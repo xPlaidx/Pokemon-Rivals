@@ -4269,11 +4269,6 @@ button:focus-visible {
   color: var(--muted);
   white-space: nowrap;
 }
-.shiny-detail-badge {
-  margin-left: auto;
-  color: #edc464;
-  font-size: 0.8rem;
-}
 .nickname-control {
   margin: 8px 0 20px;
 }
@@ -6518,7 +6513,7 @@ button:active:not(:disabled) {
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  background: var(--panel, #fff);
+  background: var(--surface);
   border-radius: 10px;
   border: 1px solid var(--border, rgba(0,0,0,0.1));
   margin: 0 0 12px;
@@ -7386,6 +7381,14 @@ html[data-battle-border="none"] .cartridge-viewport {
   background: var(--surface);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
+.color-select-list.opens-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+}
+.color-select-list {
+  overscroll-behavior: contain;
+}
 .color-select-list button {
   display: flex;
   align-items: center;
@@ -8052,7 +8055,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
   padding: 16px;
   background:
     radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
-    var(--panel, #fff);
+    var(--surface);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border, rgba(0,0,0,.1)));
 }
 .rewards-hero {
@@ -8708,7 +8711,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 .catch-summary {
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-    var(--panel, #fff);
+    var(--surface);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border, rgba(0,0,0,.1)));
 }
 .catch-summary-heading { justify-content: flex-start; gap: 10px; }
@@ -10070,7 +10073,7 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .daycare-chip img { width: 24px; height: 27px; image-rendering: pixelated; object-fit: contain; }
 
 .daycare-pick-hint { margin: 0 0 10px; font-size: 0.8rem; }
-.daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #1b2740); border: 1px solid var(--line); margin-top: 10px; }
+.daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); margin-top: 10px; }
 .daycare-pick-details { flex: 1; min-width: 0; }
 .daycare-held-item, .daycare-item-editor { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .daycare-held-item .btn, .daycare-item-editor .btn { padding: 6px 10px; }
@@ -11710,7 +11713,7 @@ html body .header-tickets .wallet-pills {
 }
 
 /* Keep the Home brand and page titles on the same safe-area grid. */
-html body .app {
+html body :is(.app, .move-learner-page) {
   --heading-inset-start: max(20px, var(--sai-l));
   --heading-inset-end: max(20px, var(--sai-r));
 }
@@ -11765,7 +11768,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
 .home-friend-trade { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 @media (max-width: 370px) {
-  html body .app {
+  html body :is(.app, .move-learner-page) {
     --heading-inset-start: max(16px, var(--sai-l));
     --heading-inset-end: max(16px, var(--sai-r));
   }
@@ -13008,9 +13011,16 @@ html body .idle-storage-picker .box-slot .idle-picker-box-fit { position: absolu
 .collection-filters { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; width: 100%; min-width: 0; grid-column: 1 / -1; }
 .collection-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0; padding: 0 12px; border-radius: 14px; background: var(--well); color: var(--muted); }
 .collection-search input[type="search"] { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--text); font: inherit; }
-.collection-favorites { flex: none; width: 44px; min-width: 44px; min-height: 44px; padding: 8px; }
-.collection-favorites[aria-pressed="true"] { color: var(--accent); background: var(--well); box-shadow: inset 0 0 0 2px currentColor; }
-.collection-favorites[aria-pressed="true"] svg { fill: currentColor; }
+.collection-favorites, .collection-shiny { flex: none; width: 44px; min-width: 44px; min-height: 44px; padding: 8px; }
+/* Off = neutral outline-free silhouette; on = gold glyph, gold ring and tint, so the state reads at a glance. */
+.collection-shiny, .collection-favorites { color: var(--text); }
+.collection-shiny .shiny-mark { display: block; margin: 0 auto; color: var(--text); opacity: .8; }
+.collection-favorites svg { fill: none; opacity: .8; }
+.collection-shiny[aria-pressed="true"], .collection-favorites[aria-pressed="true"] { color: #f5c542; background: #f5c5421f; box-shadow: inset 0 0 0 2px #f5c542; }
+.collection-shiny[aria-pressed="true"] .shiny-mark { color: #f5c542; opacity: 1; }
+.collection-favorites[aria-pressed="true"] svg { fill: currentColor; opacity: 1; }
+:root[data-theme="light"] .collection-shiny[aria-pressed="true"], :root[data-theme="light"] .collection-favorites[aria-pressed="true"] { color: #9a6a00; background: #f5c54238; box-shadow: inset 0 0 0 2px #c48a00; }
+:root[data-theme="light"] .collection-shiny[aria-pressed="true"] .shiny-mark { color: #9a6a00; }
 .collection-empty, .collection-result-count { grid-column: 1 / -1; margin: 4px 0 12px; }
 .collection-nonmatch { opacity: .2; }
 .quest-card.has-new-chip, .lab-next.has-new-chip, .lab-project.has-new-chip, .kanto-location.has-new-chip { position: relative; padding-top: 38px; }
@@ -14505,7 +14515,8 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .health-ball-row[data-side="foe"] { left: 4%; top: 100%; margin-top: 2px; }
 .health-ball-row[data-side="own"] { left: 12%; bottom: 100%; margin-bottom: 2px; }
 .doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
-.doubles-hud .health-ball-row[data-side="own"] { left: 12%; }
+/* Your balls sit beside your first card (to its left, in the empty ground), not above it where they covered the opponents' feet. */
+.doubles-hud .health-ball-row[data-side="own"] { left: auto; right: 100%; bottom: auto; top: 50%; transform: translateY(-50%); margin: 0 4px 0 0; }
 
 /* Day Care held items: shown on each parent and in the picker bar, changed from one sheet. */
 .held-item-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .78rem; font-weight: 600; color: var(--text); }
@@ -14848,7 +14859,8 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
   html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .shortcut-count { display: none; }
   html body .app.page-battle.has-battle .battle-heading-actions .hunt-badge { flex: 1.2 1 0; width: auto; min-width: 56px; height: 44px; border-radius: 999px; padding: 0 10px; font-size: 0.8rem; }
   html body .app.page-battle.has-battle .battle-heading-actions .battle-sound-toggle { flex: 0 0 56px; width: 56px; min-width: 56px; height: 44px; border-radius: 999px; }
-  html body .app.page-battle.has-battle .battle-heading-actions .battle-chain-pill { flex: none; }
+  /* The chain count sits in the top right corner of the battle screen, level with the shortcut row, so that row keeps one layout with or without a chain. */
+  html body .app.page-battle.has-battle .battle-heading-actions .battle-chain-pill { position: absolute; top: 0; right: calc(100% + 18px); flex: none; width: auto; min-width: 44px; max-width: 120px; white-space: nowrap; background: color-mix(in srgb, var(--well) 88%, transparent); box-shadow: 0 2px 10px #0000002e; pointer-events: none; }
 }
 
 /* Landscape on a notch iPhone: iOS reports the same left/right safe-area inset on both sides, but the cut-out is on one.
@@ -14919,4 +14931,20 @@ html[data-notch="right"] { --sai-l: 0px; }
   html body .app.page-battle.has-battle .battle-heading-actions > :is(.hunt-badge, .battle-sound-toggle, .landscape-quick-actions > .battle-shortcut.btn),
   html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions > .battle-shortcut.btn { border-radius: 999px; }
   html body .app.page-battle.has-battle .battle-heading-actions > .hunt-badge[aria-pressed="false"] { background: color-mix(in srgb, var(--surface) 78%, transparent); border-color: var(--glass-edge, var(--line)); box-shadow: inset 0 1px 0 #ffffff16, 0 5px 18px #0000000b; color: var(--text); }
+}
+/* Quads has four trainers: stack each bubble (picture over text) so the names and "Choosing…" never run into the next bubble. */
+.ffa-ready-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ffa-ready-bubble { overflow: hidden; }
+.ffa-ready-list:has(li:nth-child(4)) .ffa-ready-bubble { flex-direction: column; justify-content: center; gap: 2px; padding: 4px 4px 5px; border-radius: 18px; text-align: center; min-height: 64px; }
+.ffa-ready-list:has(li:nth-child(4)) .ffa-ready-text { justify-items: center; width: 100%; }
+/* Triples and Quads (portrait): the field is big, so the controls are not boxed in a small scroll area. The panel grows to its content
+   and the whole battle screen scrolls down to the bottom bar instead. */
+@media (orientation: portrait) {
+  html body .app.page-battle.has-battle .battle-layout.wide-battle { flex: none; min-height: auto; }
+  html body .app.page-battle.has-battle .battle-layout.wide-battle .battle-controls.panel { flex: none; min-height: 0; height: auto; max-height: none; overflow: visible; }
+}
+/* The battle page is clipped (overflow hidden) so single battles never scroll the page. Triples/Quads are taller than the screen in
+   portrait now, so their battle screen must scroll by touch, or the bottom of the controls (Back to Battles) sits under the bar. */
+@media (orientation: portrait) {
+  html body .app.page-battle.has-battle main:has(.battle-layout.wide-battle) { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 }

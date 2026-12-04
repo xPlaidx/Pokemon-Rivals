@@ -3,15 +3,19 @@ import { MoveCategoryNote } from "./MoveCategory";
 import { currentMoves } from "./current-moves";
 import MoveCardContent from "./MoveCardContent";
 import MoveCategory, { MoveStats } from "./MoveCategory";
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import "./move-learner-preview.css";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
-import { AppSelect, SwipePage } from "./ui";
+import { AppSelect, BackButton, SwipePage } from "./ui";
 import { FitSprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
 import { machineMoves } from "../shared/mart.js";
+import { formatMoney } from "../shared/money.js";
+import { canTeachChoice, moveLearnerMachines, moveOptionKey } from "./move-learner-machines";
+import PokeMart from "./PokeMart";
 
 export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
 export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
@@ -279,15 +283,8 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
   );
 }
 
-// The Moves popup on the Pokémon detail screen: its picture and name, the moves it knows in their own
-// box (which can be put in a new order), then a dropdown of the moves it can learn, including the TMs and HMs in the bag.
-// Pick one to learn (green) and, if it knows four, one to forget (red); then Learn (in place of the X) asks for a confirmation.
-export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
-  const [learn, setLearn] = useState("");
-  const [forget, setForget] = useState("");
-  const [confirm, setConfirm] = useState(false);
-  const [reorder, setReorder] = useState(false);
-  const [info, setInfo] = useState(null);
+// Both layouts use the same unlock, ownership and compatibility rules.
+function moveChoices(pokemon, player, now, includeShop = false) {
   const eggIds = eggMoveIds(pokemon);
   const current = currentMoves(pokemon, now);
   const known = new Set(current.map((m) => m.id));
@@ -302,8 +299,278 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
   ].filter((id) => !known.has(id) && catalog.moves[id]);
   const options = [
     ...natural.map((id) => ({ id })),
-    ...machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id)),
+    ...(includeShop
+      ? moveLearnerMachines(player, pokemon, known, new Set(natural))
+      : machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id))),
   ];
+  return { eggIds, current, known, options };
+}
+
+const SOURCE_NAMES = { all: "All", learned: "Learned", tm: "TMs", hm: "HMs" };
+const moveSource = (option) => !option.item ? "learned" : option.hm ? "hm" : "tm";
+
+function MovePreviewCard({ move, badge, selected, onClick, extraClass = "" }) {
+  const Component = onClick ? "button" : "div";
+  return (
+    <Component
+      className={`learner-card move-card-surface ${extraClass}`}
+      {...(onClick ? { type: "button", "aria-pressed": selected, onClick } : {})}
+    >
+      <MoveCardContent move={move} badge={badge} />
+    </Component>
+  );
+}
+
+export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onChange, onClose, now }) {
+  const [query, setQuery] = useState("");
+  const [source, setSource] = useState("all");
+  const [learn, setLearn] = useState("");
+  const [forget, setForget] = useState("");
+  const [screen, setScreen] = useState("browse");
+  const [inlineError, setInlineError] = useState("");
+  const [knownInfo, setKnownInfo] = useState("");
+  const scroll = useRef(null);
+  const browsePosition = useRef(0);
+  const search = useRef(null);
+  const headingBack = useRef(null);
+  const initialScreen = useRef(true);
+  const { eggIds, current, options } = moveChoices(pokemon, player, now, true);
+  const name = pokemon.nickname || speciesLabel(pokemon.species);
+  const choice = options.find((option) => moveOptionKey(option) === learn);
+  const selected = choice && catalog.moves[choice.id];
+  const forgotten = current.find((move) => move.id === forget);
+  const full = current.length >= 4;
+  const matches = options.filter((option) =>
+    (source === "all" || moveSource(option) === source)
+    && [catalog.moves[option.id].name, catalog.moves[option.id].type, option.item]
+      .some((value) => value?.toLowerCase().includes(query.trim().toLowerCase())),
+  );
+  const needSlot = full && !forgotten;
+  const showConfirm = screen === "replace";
+  const shopping = screen === "shop";
+  const teachable = canTeachChoice(choice);
+  const needsPurchase = !teachable && !!choice?.shop;
+  const teachingItem = choice?.relearn ? undefined : choice?.item;
+  const consumption = needsPurchase
+    ? shopBlocked ? "Finish the battle to shop." : `Not in Bag · ${formatMoney(choice.price)} at Pokémart`
+    : teachingItem
+      ? choice.hm ? `${machineLabel(teachingItem)} can be used again.` : `Uses one ${machineLabel(teachingItem)}.`
+      : "No item is used.";
+  const badgeFor = (m) => eggIds.has(m.id) ? <EggMoveMark /> : null;
+  const showScreen = (next) => {
+    if (screen === "browse" && scroll.current) browsePosition.current = scroll.current.scrollTop;
+    search.current?.blur();
+    setInlineError("");
+    setScreen(next);
+  };
+  useLayoutEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = screen === "browse" ? browsePosition.current : 0;
+    if (!initialScreen.current) headingBack.current?.focus({ preventScroll: true });
+    initialScreen.current = false;
+  }, [screen]);
+  const back = () => {
+    if (busy) return;
+    if (screen !== "browse") showScreen("browse");
+    else onClose();
+  };
+  const select = (id) => {
+    setLearn(id === learn ? "" : id);
+    setForget("");
+    setInlineError("");
+    search.current?.blur();
+  };
+  const submit = async () => {
+    if (busy || !selected || !teachable || needSlot) return;
+    setInlineError("");
+    const result = await onChange({ move: selected.id, replace: full ? forgotten?.id : undefined, item: teachingItem });
+    if (result?.ok === false) setInlineError(result.error || "Could not save the move. Try again.");
+  };
+  const reorder = (index, by) => {
+    const order = current.map((m) => m.id);
+    const [moved] = order.splice(index, 1);
+    order.splice(index + by, 0, moved);
+    onChange({ order });
+  };
+  const knownRow = (m) => (
+    <>
+      <MovePreviewCard move={m} badge={badgeFor(m)} selected={knownInfo === m.id} onClick={() => setKnownInfo(knownInfo === m.id ? "" : m.id)} />
+      {knownInfo === m.id && <div className="learner-inline"><p>{describe(m.id)}</p></div>}
+    </>
+  );
+  const switchSource = (key) => {
+    setSource(key);
+    if (scroll.current) scroll.current.scrollTop = 0;
+  };
+  // Don't let focusout resize the keyboard viewport under a pressed result.
+  // The result's click handler blurs explicitly after recording the selection.
+  const keepSearchFocus = (event) => {
+    if (search.current && document.activeElement === search.current && event.target.closest?.("button")) event.preventDefault();
+  };
+  const title = shopping ? "Pokémart" : showConfirm ? (full ? "Replace a move" : "Confirm move") : screen === "known" ? "Known moves" : "Learn a move";
+
+  const learner = (
+    <SwipePage
+      back={back}
+      swipeFullScreen
+      internalBack
+      liveUnderlay={screen === "browse"}
+      data-gesture-lock={busy ? "" : undefined}
+      gestureKey={screen}
+      depth={screen === "browse" ? 0 : 1}
+      className="move-learner-page"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+    >
+      <header className="subpage-heading learner-top">
+        <BackButton type="button" ref={headingBack} label={screen === "browse" ? "Back to Pokémon details" : "Back to available moves"} onClick={back} disabled={busy} />
+        <h1 className="page-title learner-title" id="detail-title">{title}</h1>
+        {screen === "browse" && (
+          <button type="button" className="btn secondary learner-known-toggle" onClick={() => showScreen("known")}>
+            <span>Known moves</span> <span className="learner-count">{current.length}/4</span>
+          </button>
+        )}
+        <p className="learner-pokemon"><FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={20} pad={1} /> {name} · Lv. {pokemon.level}</p>
+      </header>
+      <div data-swipe-scroll className="learner-scroll" ref={scroll} onPointerDownCapture={keepSearchFocus} onMouseDownCapture={keepSearchFocus}>
+        {screen === "browse" ? (
+          <div className="learner-browse">
+            <aside className="learner-wide-known">
+              <h3>Known moves <small>{current.length}/4</small></h3>
+              <div className="learner-list">{current.map((m) => <div key={m.id}>{knownRow(m)}</div>)}</div>
+            </aside>
+            <section className="learner-browser" aria-label="Available moves">
+              <div className="learner-search-row">
+                <input ref={search} type="search" aria-label="Search moves" placeholder="Search moves or TMs" value={query}
+                  onChange={(e) => { setQuery(e.target.value); if (scroll.current) scroll.current.scrollTop = 0; }} />
+                {query && <button type="button" className="btn secondary" onClick={() => { setQuery(""); search.current?.focus(); }}>Clear</button>}
+              </div>
+              <div className="learner-filters" role="group" aria-label="Move source">
+                {Object.entries(SOURCE_NAMES).map(([key, text]) => (
+                  <button type="button" key={key} className="btn secondary" aria-pressed={source === key} onClick={() => switchSource(key)}>
+                    {text}{key === "all" ? ` ${options.length}` : ""}
+                  </button>
+                ))}
+              </div>
+              <p className="learner-result-count" role="status">{matches.length} {matches.length === 1 ? "move" : "moves"} available</p>
+              {!matches.length ? (
+                <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible machines in your Bag or unlocked at the Pokémart appear here.`}</p>
+              ) : (
+                <div className="learner-groups">
+                  {(source === "all" ? ["learned", "tm", "hm"] : [source]).map((key) => {
+                    const list = matches.filter((option) => moveSource(option) === key);
+                    if (!list.length) return null;
+                    const headingId = `learner-source-${key}`;
+                    return (
+                      <section key={key} className="learner-group" aria-labelledby={source === "all" ? headingId : undefined}>
+                        {source === "all" && <h3 id={headingId} className="learner-group-title">{SOURCE_NAMES[key]}</h3>}
+                        <ul className="learner-list">
+                          {list.map((option) => {
+                            const m = catalog.moves[option.id];
+                            const key = moveOptionKey(option);
+                            const picked = learn === key;
+                            return <li key={key} className="learner-entry" data-open={picked}>
+                              <MovePreviewCard move={m} selected={picked} onClick={() => select(key)} badge={badgeFor(m)} />
+                              {picked && (
+                                <div className="learner-description">
+                                  {option.item && <span className="learner-machine-pill">
+                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
+                                  </span>}
+                                  <p>{describe(m.id)}</p>
+                                  {option.relearn && <p>This move can be relearned without using an item.</p>}
+                                </div>
+                              )}
+                            </li>;
+                          })}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        ) : shopping ? (
+          <div className="learner-narrow learner-tm-shop">
+            <PokeMart player={player} busy={busy} blocked={shopBlocked} focusedItem={learn}
+              onBuy={onBuy} onPurchaseComplete={() => showScreen("browse")} />
+          </div>
+        ) : screen === "known" ? (
+          <section className="learner-narrow" aria-label="Known moves and battle order">
+            <h3>Battle order <small>{current.length}/4</small></h3>
+            <p>Use the arrows to change the order these moves appear in battle.</p>
+            <ol className="learner-list">
+              {current.map((m, i) => <li key={m.id} className="learner-reorder">
+                <div>{knownRow(m)}</div>
+                <div>
+                  <button type="button" className="icon-button" aria-label={`Move ${m.name} up`} onClick={() => reorder(i, -1)} disabled={busy || i === 0}><Icon name="up" /></button>
+                  <button type="button" className="icon-button" aria-label={`Move ${m.name} down`} onClick={() => reorder(i, 1)} disabled={busy || i === current.length - 1}><Icon name="down" /></button>
+                </div>
+              </li>)}
+            </ol>
+          </section>
+        ) : (
+          <section className="learner-narrow" aria-label="Confirm move change">
+            {selected ? <>
+              <h3>Learning</h3>
+              <MovePreviewCard move={selected} badge={badgeFor(selected)} />
+              {full && <>
+                <h3>Choose the move to forget</h3>
+                <ol className="learner-list">
+                  {current.map((m) => <li key={m.id}>
+                    <MovePreviewCard move={m} badge={badgeFor(m)} extraClass="learner-forget" selected={m.id === forgotten?.id} onClick={() => { setForget(m.id === forget ? "" : m.id); setInlineError(""); }} />
+                  </li>)}
+                </ol>
+              </>}
+              <div className="learner-inline" aria-live="polite">
+                <strong>{forgotten ? `${forgotten.name} → ${selected.name}` : `Learn ${selected.name}`}</strong>
+                <p>{consumption}</p>
+              </div>
+            </> : <p>The selected move is no longer available. Go back to choose another.</p>}
+            {inlineError && <p className="learner-error" role="alert">{inlineError}</p>}
+          </section>
+        )}
+      </div>
+      {(screen === "browse" || showConfirm) && selected && (
+        <footer className="learner-footer">
+          <div className="panel learner-action-panel">
+            <div className="learner-footer-copy">
+              <strong>{showConfirm && forgotten ? `Forget ${forgotten.name}` : selected.name}</strong>
+              <small>{showConfirm && needSlot ? "Select a move to forget." : consumption}</small>
+            </div>
+            {needsPurchase && !showConfirm ? (
+              <button type="button" className="btn primary" disabled={busy || shopBlocked}
+                onClick={() => showScreen("shop")}>View in Pokémart</button>
+            ) : (
+              <button type="button" className="btn primary" disabled={busy || !teachable || (showConfirm && needSlot)}
+                onClick={showConfirm ? submit : () => showScreen("replace")}>
+                {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
+              </button>
+            )}
+          </div>
+        </footer>
+      )}
+    </SwipePage>
+  );
+  return createPortal(
+    <>
+      <div className="learner-swipe-shield" aria-hidden="true" data-gesture-lock />
+      {learner}
+    </>,
+    document.body,
+  );
+}
+
+// The Moves popup on the Pokémon detail screen: its picture and name, the moves it knows in their own
+// box (which can be put in a new order), then a dropdown of the moves it can learn, including the TMs and HMs in the bag.
+// Pick one to learn (green) and, if it knows four, one to forget (red); then Learn (in place of the X) asks for a confirmation.
+export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
+  const [learn, setLearn] = useState("");
+  const [forget, setForget] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [reorder, setReorder] = useState(false);
+  const [info, setInfo] = useState(null);
+  const { eggIds, current, known, options } = moveChoices(pokemon, player, now);
   const full = current.length >= 4;
   const choice = options.find((o) => o.id === learn);
   const learnMove = choice?.id || "";

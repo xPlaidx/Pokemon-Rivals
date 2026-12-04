@@ -18,6 +18,29 @@ test("quick details can favorite a Pokémon without opening its full details", a
   await expect(card.getByRole("button", { name: "Add to favorites" })).toBeVisible();
 });
 
+test("the Shiny filter button sits left of Favorites and shows only shiny Pokémon", async ({ page }) => {
+  await seed(page, (p) => {
+    p.party[2].shiny = true; // Rattata
+    p.party[1].shiny = true; // Pidgey
+  });
+  await nav(page).getByRole("button", { name: /^Pokémon/ }).click();
+  await page.getByRole("tab", { name: "Collection", exact: true }).click();
+  const shiny = page.getByRole("button", { name: "Shiny only", exact: true });
+  const fav = page.getByRole("button", { name: "Favorites only", exact: true });
+  const [sb, fb] = [await shiny.boundingBox(), await fav.boundingBox()];
+  expect(sb.x + sb.width).toBeLessThanOrEqual(fb.x);
+  await expect(shiny).toHaveAttribute("aria-pressed", "false");
+  const all = await page.locator(".box-grid button").count();
+  await shiny.click();
+  await expect(shiny).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".box-grid > button")).toHaveCount(2);
+  await page.getByRole("searchbox", { name: "Search Pokémon" }).fill("Rat");
+  await expect(page.locator(".box-grid > button")).toHaveCount(1);
+  await page.getByRole("searchbox", { name: "Search Pokémon" }).fill("");
+  await shiny.click();
+  await expect(page.locator(".box-grid button")).toHaveCount(all);
+});
+
 test("Day Care selector can give and remove held items", async ({ page }) => {
   await seed(page);
   await nav(page).getByRole("button", { name: /^Pokémon/ }).click();
@@ -45,7 +68,7 @@ const settle = (page) =>
   });
 const saved = (p) =>
   p.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);
-async function seed(page) {
+async function seed(page, tweak) {
   page.setDefaultTimeout(10000);
   const { store } = setup(),
     d = JSON.parse(store.getItem(GUEST_KEY)),
@@ -63,6 +86,7 @@ async function seed(page) {
       favorite: i === 3,
       level: 20,
     }));
+  tweak?.(p);
   p.teamIds = [p.party[0].id];
   p.boxSlots = Array(60).fill(null);
   p.party.slice(1).forEach((c, i) => (p.boxSlots[i === 2 ? 35 : i] = c.id));

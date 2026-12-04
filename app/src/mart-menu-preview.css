@@ -1,0 +1,50 @@
+/* This preview uses the regular page as the only scroll surface. When a keyboard is visible, release
+   the sticky header and give the obscured bottom of the page back to scrolling instead of masking text. */
+html[data-keyboard="up"] body .poke-mart.mart-menu-preview {
+  padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh) - var(--kb-top, 0px)));
+}
+html[data-keyboard="up"] body .mart-menu-preview > .items-sticky {
+  position: static;
+  box-shadow: none;
+}
+html body .mart-menu-preview .mart-search {
+  font-size: 16px; /* Keep iOS from zooming the page to enlarge a small search field. */
+}
+.mart-preview-inline .mart-preview-limit { font-size: .78rem; }
+.mart-preview-purchase, .mart-preview-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.mart-preview-purchase .quantity-stepper { margin: 0; gap: 1px; }
+html body .mart-preview-inline .quantity-stepper :is(.icon-button, .qty-value, .qty-input) {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+}
+html body .mart-preview-inline .quantity-stepper .icon-button {
+  display: grid;
+  place-items: center;
+}
+.mart-preview-inline .quantity-stepper .qty-input { max-width: 60px; }
+.mart-preview-inline .quantity-stepper svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+html body .mart-preview-inline .btn {
+  min-height: 44px;
+  padding-inline: 9px;
+}
+.mart-preview-purchase .btn { white-space: nowrap; }
+.mart-preview-balance small { font-size: .75rem; }
+.mart-preview-balance .btn { margin-inline-start: auto; }
+.mart-preview-error { color: var(--error, #ff7979); }
+/* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
+   results stay together; closing the keyboard brings the title and the Bag / Mart switch back. */
+html[data-keyboard="up"] body .mart-menu-preview:has(.mart-search:focus) > .items-sticky {
+  display: none;
+}

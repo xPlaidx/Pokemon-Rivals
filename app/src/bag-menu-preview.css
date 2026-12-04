@@ -1,0 +1,29 @@
+.bag-preview-row {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.compact-item-entry.bag-unpinned-start { border-top-width: 3px; }
+.bag-preview-row .bag-preview-pin, .bag-preview-row .bag-preview-pin svg { color: var(--accent); }
+.bag-preview-pin { display: inline-flex; vertical-align: middle; }
+.bag-preview-pin svg { fill: currentColor; }
+.bag-preview-action .inventory-action { min-width: 0; }
+.bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
+.bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
+.bag-preview-tools button { min-height: 44px; }
+html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
+html[data-keyboard="up"] .bag-menu-preview .items-sticky { position: static; }
+
+/* Equal-width tabs span the Items content without growing taller. */
+html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%; max-width: none; box-sizing: border-box; margin-inline: 0; gap: 5px;
+}
+html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch > button {
+  min-width: 44px; min-height: 44px;
+  padding: 4px 10px; gap: 5px; border-radius: 999px; font-size: .8rem;
+}
+html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch .tab-new-dot {
+  position: static; transform: none; width: 7px; height: 7px; flex: none;
+}

@@ -1,0 +1,165 @@
+/* Keep the live Details page visible but stop taps from reaching it mid-swipe. */
+.learner-swipe-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 119;
+  touch-action: none;
+}
+
+/* Preview pages do not use the popup rules or a clipped dropdown. */
+html body .move-learner-page {
+  --learner-card-radius: 16px; /* Same rounding as move cards on Pokémon details. */
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  height: var(--kb-vh, 100dvh);
+  top: var(--kb-top, 0px);
+  bottom: auto;
+  box-sizing: border-box;
+  padding: max(6px, var(--safe-top)) 0 var(--safe-bottom);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+.move-learner-page .learner-top {
+  position: static;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(44px, auto) auto;
+  column-gap: 8px;
+  row-gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 var(--heading-inset-end) 0 var(--heading-inset-start);
+  box-sizing: border-box;
+  box-shadow: none;
+}
+.move-learner-page .learner-top > :is(.back-arrow, .learner-known-toggle) { align-self: start; }
+.move-learner-page .learner-reorder .icon-button { min-width: 44px; min-height: 44px; }
+.move-learner-page .learner-title { min-width: 0; overflow-wrap: anywhere; }
+.learner-pokemon {
+  grid-column: 2 / -1; grid-row: 2; display: flex; align-items: center;
+  gap: 4px; margin: 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere;
+}
+.learner-pokemon .fit-sprite { flex: none; }
+.move-learner-page .learner-known-toggle {
+  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+  white-space: nowrap; padding-inline: 10px; font-size: .8rem;
+}
+.move-learner-page :is(.learner-known-toggle, .learner-search-row .btn, .learner-filters .btn) { min-height: 44px; border-radius: 999px; }
+.learner-count { font-size: .75em; color: var(--muted); }
+.move-learner-page .learner-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.learner-browse, .learner-narrow { max-width: 64rem; margin-inline: auto; padding: 6px var(--heading-inset-end) 20px var(--heading-inset-start); box-sizing: border-box; }
+.learner-narrow { max-width: 40rem; }
+.learner-wide-known { display: none; }
+.learner-search-row { display: flex; align-items: stretch; gap: 8px; }
+.move-learner-page .learner-search-row input {
+  flex: 1; min-width: 0; width: 100%; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--well); color: var(--text); font-size: max(16px, 1rem);
+}
+.learner-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.learner-filters .btn { min-height: 44px; padding: 6px 9px; }
+.learner-filters [aria-pressed=true] { outline: 1px solid var(--accent); outline-offset: -2px; }
+.learner-result-count { font-size: .82rem; margin: 8px 0; color: var(--muted); }
+.learner-group + .learner-group { margin-top: 16px; }
+.learner-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.learner-group-title::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.learner-empty { color: var(--muted); }
+.move-learner-page .learner-list { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.learner-list li { min-width: 0; }
+.move-learner-page .learner-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name type" "stats stats";
+  align-items: center; gap: 5px 8px; width: 100%; min-height: 51px; height: auto;
+  padding: 9px 12px; text-align: left; border-radius: var(--learner-card-radius);
+  color: var(--text); background: var(--well); border: 1px solid var(--line);
+}
+.move-learner-page .learner-card[aria-pressed=true] {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--well));
+}
+.move-learner-page .learner-card.learner-forget[aria-pressed=true] {
+  border-color: #e98073; background: color-mix(in srgb, #e98073 18%, var(--well));
+}
+.move-learner-page :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.move-learner-page .learner-entry {
+  border: 1px solid var(--line); border-radius: var(--learner-card-radius); background: var(--well); overflow: hidden;
+}
+.move-learner-page .learner-entry[data-open="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--well));
+}
+.move-learner-page .learner-entry > .learner-card {
+  background: transparent; border: 0;
+}
+.learner-description {
+  display: grid; gap: 6px; padding: 8px 12px 12px;
+  margin-inline: 2px; color: var(--text); overflow-wrap: anywhere;
+}
+.learner-description p { margin: 0; color: var(--muted); }
+.learner-machine-pill {
+  justify-self: start; display: inline-flex; padding: 4px 9px;
+  border-radius: 999px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); font-size: .72rem; font-weight: 700;
+}
+.learner-inline { margin: 8px 0; padding: 10px 12px; border-radius: var(--learner-card-radius); background: var(--surface); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.learner-inline p { margin: 2px 0; color: var(--muted); }
+.learner-narrow h3, .learner-wide-known h3 { margin: 12px 0 8px; }
+.learner-narrow h3 small, .learner-wide-known h3 small { color: var(--muted); }
+.learner-reorder { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.learner-reorder > div:last-child { display: flex; gap: 4px; }
+.learner-error { border: 1px solid #db7669; padding: 8px; border-radius: var(--learner-card-radius); }
+.learner-footer {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 6px var(--heading-inset-end) 8px var(--heading-inset-start);
+  box-sizing: border-box;
+}
+.move-learner-page .learner-action-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 8px 10px;
+}
+.learner-action-panel .btn { margin-inline-start: auto; }
+.learner-footer .btn { min-height: 44px; height: auto; white-space: normal; }
+.learner-footer-copy { min-width: 0; overflow-wrap: anywhere; }
+.learner-footer-copy small { display: block; color: var(--muted); }
+html[data-keyboard="up"] .move-learner-page { padding-block: 0; }
+html[data-keyboard="up"] .move-learner-page:has(.learner-search-row input:focus) .learner-footer { display: none; }
+@media (min-width: 660px) and (orientation: landscape) {
+  .learner-wide-known { display: block; position: sticky; top: 0; align-self: start; }
+  .learner-wide-known h3 { margin-top: 0; }
+  .learner-browse { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 18px; }
+  html[data-keyboard="up"] .learner-browse { display: block; }
+  html[data-keyboard="up"] .learner-wide-known { display: none; }
+}
+html[data-keyboard="up"] .move-learner-page .learner-known-toggle { display: none; }
+@media (max-width: 370px) {
+  .move-learner-page .learner-top { column-gap: 6px; }
+  .move-learner-page h1.page-title.learner-title { font-size: 1.2rem; }
+  .move-learner-page .learner-known-toggle { padding-inline: 7px; }
+}
+/* The browse snapshot sits above the real Pokémon details but below the sliding page. */
+.swipe-peek:has(.move-learner-page) { z-index: 119; }
+html body .swipe-peek .move-learner-page { position: relative; top: 0; }
+
+@media (min-width: 650px) and (max-height: 600px) {
+  .move-learner-page :is(.learner-top, .learner-browse) {
+    max-width: calc(760px + var(--heading-inset-start) + var(--heading-inset-end));
+    margin-inline: auto;
+  }
+}

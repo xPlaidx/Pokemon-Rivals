@@ -1,0 +1,299 @@
+import { test, expect } from "@playwright/test";
+import { setup } from "../server/test-support/hoenn-journey.js";
+
+const nav = (page) => page.getByRole("navigation", { name: "Main navigation" });
+async function open(page, preview, customize = () => {}) {
+  const { store } = setup();
+  const save = JSON.parse(store.getItem("rivals.guest.v1"));
+  Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
+  save.player.trainerBattles.rival.done = [];
+  save.player.items.oranberry = 3;
+  save.player.party[3].nickname = "Nightwatch";
+  customize(save.player);
+  await page.route("**/api/**", (r) => r.abort());
+  await page.addInitScript(({ save, preview }) => {
+    localStorage.setItem("rivals.mode", "guest");
+    if (!localStorage.getItem("rivals.guest.v1")) {
+      localStorage.setItem("rivals.guest.v1", JSON.stringify(save));
+      localStorage.setItem("rivals.menuPreview.v1", preview ? "1" : "0");
+    }
+    localStorage.setItem("rivals.motion", "reduced");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+  }, { save, preview });
+  await page.goto("/");
+  await expect(nav(page)).toBeVisible();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
+}
+async function bag(page) {
+  await nav(page).getByRole("button", { name: /^Items/ }).click();
+  await expect(page.getByRole("heading", { name: "Items", exact: true })).toBeVisible();
+}
+test("preview is opt-in, persists, and restores the original Bag when turned off", async ({ page }) => {
+  await open(page, false);
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
+  const settings = async () => {
+    await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    return page.getByRole("switch", { name: "New menus" });
+  };
+  const change = await settings();
+  await expect(change).not.toBeChecked();
+  await change.check();
+  await page.reload();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toBeVisible();
+  const undo = await settings();
+  await expect(undo).toBeChecked();
+  await undo.uncheck();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
+});
+test("Bag and Pokémart share the compact rows and full-width tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true);
+  await bag(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  const styles = [];
+  for (const route of [".items-bag", ".poke-mart"]) {
+    const frame = await page.locator(`${route} > .items-sticky`).boundingBox();
+    const bar = await tabs.boundingBox();
+    expect(Math.abs(frame.width - bar.width)).toBeLessThanOrEqual(1);
+    const widths = await tabs.getByRole("tab").evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+    expect(Math.abs(widths[0] - widths[1])).toBeLessThanOrEqual(1);
+    const list = page.locator(`${route} .compact-item-list`);
+    const summary = list.locator(".compact-item-summary").first();
+    styles.push(await summary.evaluate(el => {
+      const listStyle = getComputedStyle(el.closest(".compact-item-list"));
+      const row = getComputedStyle(el);
+      const meta = getComputedStyle(el.querySelector(".compact-item-meta"));
+      const icon = getComputedStyle(el.querySelector(".compact-item-icon"));
+      return [listStyle.borderRadius, listStyle.gap, row.minHeight, row.padding,
+        row.backgroundColor, meta.borderRadius, icon.width, icon.height];
+    }));
+    // Device scaling can report 53.99998 for a 54px CSS row.
+    expect(Math.round((await summary.boundingBox()).height)).toBeGreaterThanOrEqual(54);
+    if (route === ".items-bag") await tabs.getByRole("tab", { name: /Pokémart/ }).click();
+  }
+  expect(styles[0]).toEqual(styles[1]);
+  await tabs.getByRole("tab", { name: /Bag/ }).click();
+  const row = page.getByRole("button", { name: /^Oran Berry/ });
+  const arrow = row.locator("svg.bag-preview-chevron");
+  const closed = await arrow.locator("path").getAttribute("d");
+  await row.click();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
+  await expect(arrow).toHaveAttribute("width", "14");
+  await expect(arrow.locator("path")).not.toHaveAttribute("d", closed);
+  await expect(row.locator(".compact-item-meta")).toHaveText("×3");
+  await expect(page.locator(".compact-item-entry[data-item-id='oranberry'] .compact-item-detail")).toBeVisible();
+  await page.locator(".bag-preview-row").filter({ hasNotText: "Oran Berry" }).first().click();
+  await expect(row).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".compact-item-entry[data-expanded='true']")).toHaveCount(1);
+});
+
+test("Find Pokémon opens Party and Collection, and a boxed choice changes nothing until Give", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true, (p) => { p.teamIds = p.teamIds.filter(id => id !== p.party[3].id); });
+  await bag(page);
+  const item = page.getByRole("button", { name: /^Oran Berry/ });
+  await item.click();
+  const find = page.getByRole("button", { name: "Find Pokémon", exact: true });
+  await expect(page.getByRole("searchbox", { name: "Search Pokémon" })).toHaveCount(0);
+  await find.click();
+  const picker = page.getByRole("region", { name: "Choose an item recipient" });
+  await expect(picker.getByRole("heading", { name: "Find Pokémon" })).toBeVisible();
+  await expect(picker.getByRole("tab", { name: "Party" })).toHaveAttribute("aria-selected", "true");
+  await expect(picker.getByRole("button", { name: /Nightwatch/ })).toHaveCount(0);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 45, y: 180 }] });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 45 + i * 25, y: 180 }] });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+  await expect(picker).toHaveCount(0);
+  await expect(item).toHaveAttribute("aria-expanded", "true");
+  const player = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);
+  expect((await player()).items.oranberry).toBe(3);
+
+  await find.click();
+  await picker.getByRole("tab", { name: "Collection" }).click();
+  await expect(picker.getByRole("button", { name: "Next box" })).toBeVisible();
+  await picker.getByRole("searchbox", { name: "Search Pokémon" }).fill("nightwatch");
+  await picker.getByRole("button", { name: /^Nightwatch/ }).click();
+  await expect(picker).toHaveCount(0);
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Nightwatch");
+  expect((await player()).party.find((p) => p.nickname === "Nightwatch").heldItem).toBe("leftovers");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Change Pokémon", exact: true }).click();
+  await picker.getByRole("button", { name: "Back to Bag" }).click();
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Nightwatch");
+  await page.getByRole("button", { name: "Give item", exact: true }).click();
+  await expect.poll(async () => (await player()).party.find((p) => p.nickname === "Nightwatch").heldItem).toBe("oranberry");
+  expect((await player()).items.oranberry).toBe(2);
+});
+
+test("Potion picker disables healthy party members and applying it needs confirmation", async ({ page }) => {
+  await open(page, true, (p) => {
+    p.items.potion = 2;
+    p.party[2].cond = { hp: 1, maxhp: 200, pp: {}, at: Date.now() };
+  });
+  await bag(page);
+  await page.getByRole("button", { name: /^Potion/ }).click();
+  await page.getByRole("button", { name: "Find Pokémon", exact: true }).click();
+  const picker = page.getByRole("region", { name: "Choose an item recipient" });
+  await expect(picker.getByRole("button", { name: /Mewtwo/ })).toBeDisabled();
+  await picker.getByRole("button", { name: /Tyranitar/ }).click();
+  const amount = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player.items.potion);
+  expect(await amount()).toBe(2);
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Tyranitar");
+  await page.getByRole("button", { name: "Use Potion", exact: true }).click();
+  await expect.poll(amount).toBe(1);
+});
+
+test("intentional touch holds pin and unpin without opening; taps and scrolling do not pin", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true);
+  await bag(page);
+  const item = page.getByRole("button", { name: /^Oran Berry/ });
+  await item.tap();
+  await expect(item).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: /^(Un)?Pin$/i })).toHaveCount(0);
+  await item.tap();
+  const touch = await page.context().newCDPSession(page);
+  const hold = async (drag = false) => {
+    await item.scrollIntoViewIfNeeded();
+    const b = await item.boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    if (drag) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 34 }] });
+    }
+    await page.waitForTimeout(760);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await hold(true);
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
+  await hold();
+  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: /^Oran Berry pinned$/ })).toBeAttached();
+  await hold();
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
+  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await item.press("Shift+P");
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
+  await touch.detach();
+
+  const tabs = page.getByRole("tablist", { name: "Items", exact: true });
+  const shop = tabs.getByRole("tab", { name: /^Pokémart/ });
+  expect((await shop.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await shop.tap();
+  const select = page.getByRole("button", { name: "Select Potion", exact: true });
+  expect((await select.boundingBox()).width).toBeGreaterThanOrEqual(44);
+  expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
+});
+
+test("Recent brings newly acquired items forward and Bag remembers its pocket and sort", async ({ page }) => {
+  await open(page, true);
+  await bag(page);
+  const sort = page.getByRole("combobox", { name: "Sort by", exact: true });
+  const filter = page.getByRole("combobox", { name: "Show", exact: true });
+  await sort.selectOption("recent");
+  const openShop = () => page.getByRole("tab", { name: /^Pokémart/ }).click();
+  const openBagTab = () => page.getByRole("tab", { name: /^Bag/ }).click();
+  await openShop();
+  async function buy(item, id) {
+    const action = page.getByRole("button", { name: `Select ${item}`, exact: true });
+    await action.click();
+    await page.locator(`.mart-card[data-item-id="${id}"]`).getByRole("button", { name: "Buy 1 now" }).click();
+    await expect(action).toBeVisible();
+  }
+  await buy("Antidote", "antidote");
+  await buy("Potion", "potion");
+  await openBagTab();
+  await expect(sort).toHaveValue("recent");
+  const names = await page.locator(".bag-preview-row .compact-item-name strong").allTextContents();
+  expect(names).toContain("Antidote");
+  expect(names).toContain("Potion");
+  expect(names.indexOf("Potion")).toBeLessThan(names.indexOf("Antidote"));
+
+  await filter.selectOption("Battle");
+  await openShop();
+  await openBagTab();
+  await expect(filter).toHaveValue("Battle");
+  await expect(sort).toHaveValue("recent");
+  await page.reload();
+  await bag(page);
+  await expect(filter).toHaveValue("Battle");
+  await expect(sort).toHaveValue("recent");
+  await filter.selectOption("All");
+  const after = await page.locator(".bag-preview-row .compact-item-name strong").allTextContents();
+  expect(after.indexOf("Potion")).toBeLessThan(after.indexOf("Antidote"));
+});
+
+test("compact Bag search leaves only matching items and still opens the action inline", async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await open(page, true);
+  await bag(page);
+  await page.getByRole("button", { name: "Search items", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Search Bag items" });
+  await search.fill("orAn");
+  const row = page.getByRole("button", { name: /^Oran Berry/ });
+  await expect(page.locator(".bag-preview-row")).toHaveCount(1);
+  await row.click();
+  await expect(page.getByRole("button", { name: "Find Pokémon", exact: true })).toBeVisible();
+  await search.fill("no-such-item");
+  await expect(page.getByText("No items match your search.")).toBeVisible();
+  await expect(page.locator(".bag-preview-row")).toHaveCount(0);
+  await page.getByRole("button", { name: "Close item search" }).click();
+  expect(await page.locator(".bag-preview-row").count()).toBeGreaterThan(1);
+});
+
+test("pressing compact Bag and Pokémart rows highlights them without shrinking or clipping", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
+  await open(page, true);
+  await bag(page);
+  const touch = await page.context().newCDPSession(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  try {
+    for (const route of [".items-bag", ".poke-mart"]) {
+      const list = page.locator(`${route} .compact-item-list`);
+      const row = list.locator("button.compact-item-summary").first();
+      await row.scrollIntoViewIfNeeded();
+      const idleColor = await row.evaluate(el => getComputedStyle(el).backgroundColor);
+      const box = await row.boundingBox();
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      });
+      await expect(row).toHaveAttribute("data-press", "true");
+      await expect(row).not.toHaveCSS("background-color", idleColor);
+      // Sample after the global spring would have had time to change the row's scale.
+      const { scale, transform, leftInset, rightInset } = await row.evaluate(async el => {
+        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        const entry = el.parentElement.getBoundingClientRect();
+        return {
+          scale: style.scale, transform: style.transform,
+          leftInset: Math.abs(rect.left - entry.left),
+          rightInset: Math.abs(rect.right - entry.right),
+        };
+      });
+      expect(scale).toBe("none");
+      expect(transform).toBe("none");
+      expect(leftInset).toBeLessThan(0.5);
+      expect(rightInset).toBeLessThan(0.5);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+      await expect(row).not.toHaveAttribute("data-press", "true");
+      await expect(row).toHaveCSS("background-color", idleColor);
+      await expect(row).toHaveAttribute("aria-expanded", "false");
+      await row.tap();
+      await expect(row).toHaveAttribute("aria-expanded", "true");
+      if (route === ".items-bag") await tabs.getByRole("tab", { name: /^Pokémart/ }).click();
+    }
+  } finally {
+    await touch.detach();
+  }
+});

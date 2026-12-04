@@ -5,6 +5,7 @@ import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
+import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
@@ -44,7 +45,8 @@ import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
 import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
-import MoveManager, { MovesPanel } from "./MoveManager";
+import MoveManager, { MoveLearnerPage, MovesPanel } from "./MoveManager";
+import { useMenuPreview } from "./menu-preview.jsx";
 import EvolutionPopup from "./EvolutionPopup";
 import { installButtonMotion } from "./button-motion";
 import Notifications, { pushNotice, clearNotifications } from "./Notifications";
@@ -70,6 +72,7 @@ import {
   SettingSwitch,
   useGamePreferences,
   gamePreferences,
+  setForcedPacing,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
@@ -97,6 +100,8 @@ import Goals from "./Goals";
 import TestTools from "./TestTools";
 import LevelUpNotices from "./LevelUpNotices";
 import ItemsBag from "./ItemsBag";
+import { bagScope } from "./bag-preferences";
+import { rememberBagInventory } from "./bag-recent";
 import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
@@ -307,6 +312,7 @@ function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
 function App() {
+  const menuPreview = useMenuPreview();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const refresh = () => { if (!document.hidden) setClock(Date.now()); };
@@ -571,6 +577,16 @@ function App() {
     huntAfterCatch = useRef(false),
     [chainWarn, setChainWarn] = useState(null),
     [huntSwitch, setHuntSwitch] = useState(null);
+  const [recentBagRanks, setRecentBagRanks] = useState({});
+  useEffect(() => {
+    if (!p) return;
+    const next = rememberBagInventory(p);
+    setRecentBagRanks((current) => {
+      const ids = Object.keys(next);
+      return ids.length === Object.keys(current).length && ids.every((id) => next[id] === current[id])
+        ? current : next;
+    });
+  }, [p?.trainerId, p?.name, p?.guest, p?.simulated, p?.items, p?.balls, p?.great, p?.ultra, p?.master, p?.idleExpedition?.ultra]);
   // Running from the Pokémon you are chaining ends the chain, so Hunt mode asks before doing that.
   const chainAtRisk =
     !!p?.huntTarget &&
@@ -630,18 +646,27 @@ function App() {
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
   // Safety net: controls hidden for a Hunt swap always come back, even if a path above missed clearing them.
+  // A live battle on screen never keeps them hidden for more than a moment.
+  const liveBattleRef = useRef(false);
   useEffect(() => {
     const t = setInterval(() => {
       const el = document.documentElement;
-      if (el.dataset.huntSwitch && !huntNextPending.current) {
-        if (!el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
-        else if (Date.now() - Number(el.dataset.huntSwitchSince) > 4000) { delete el.dataset.huntSwitch; delete el.dataset.huntSwitchSince; }
-      } else delete el.dataset.huntSwitchSince;
-      if (el.dataset.huntSwitch && huntNextPending.current && Date.now() - huntNextPendingAt.current > 30000) {
+      const switching = !!el.dataset.huntSwitch,
+        pending = huntNextPending.current;
+      if (switching && !pending && !el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
+      const idleMs = el.dataset.huntSwitchSince ? Date.now() - Number(el.dataset.huntSwitchSince) : 0;
+      if (shouldClearHuntSwitch({ switching, pending, pendingAge: Date.now() - huntNextPendingAt.current, liveBattle: liveBattleRef.current, idleMs })) {
         delete el.dataset.huntSwitch;
-        huntNextPending.current = false;
+        if (pending && Date.now() - huntNextPendingAt.current > 30000) huntNextPending.current = false;
       }
-    }, 1000);
+      if (!el.dataset.huntSwitch || pending) delete el.dataset.huntSwitchSince;
+      // A Hunt paused for an egg hatch resumes once the hatch is gone, even if the hatch ended before the pause was
+      // noticed (otherwise the finished battle stays up with an empty control box).
+      if (huntHatchHold.current && !eggHatchingRef.current && !pending) {
+        huntHatchHold.current = false;
+        huntNextRef.current?.();
+      }
+    }, 500);
     return () => clearInterval(t);
   }, []);
   function beginHuntBattle(areaId, before) {
@@ -689,6 +714,7 @@ function App() {
   const eggHatchingRef = useRef(false);
   eggHatchingRef.current = eggHatching;
   const huntHatchHold = useRef(false);
+  const huntNextRef = useRef(null);
   useEffect(() => {
     if (eggHatching || !huntHatchHold.current) return;
     huntHatchHold.current = false;
@@ -855,6 +881,14 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  // Triples and Quads ignore the saved text and battle speed (see game-preferences.jsx). Set during render so the stage that mounts below reads it.
+  const pacingForced = page === "battle" && ["ffa", "quads"].includes(activeBattle?.format);
+  setForcedPacing(pacingForced);
+  useEffect(() => {
+    // Anything already mounted re-reads the preferences when the override turns on or off.
+    window.dispatchEvent(new Event("rivals:preferences"));
+  }, [pacingForced]);
+  liveBattleRef.current = !!activeBattle && !activeBattle.ended;
   // Part of the battle screen's key, so a screen is never carried over to another battle.
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
@@ -1299,13 +1333,17 @@ function App() {
   useEffect(() => {
     if (!confirm && !detailPanel && !idleRecall) return;
     const previous = document.activeElement;
-    const box = document.querySelector(".modal");
+    const isLearner = detailPanel === "moves" && menuPreview;
+    const box = document.querySelector(isLearner ? ".move-learner-page" : ".modal");
     const buttons = box?.querySelectorAll("button:not(:disabled)");
     buttons?.[0]?.focus();
     const trap = (e) => {
-      if (e.key !== "Tab" || !buttons?.length) return;
-      const first = buttons[0],
-        last = buttons[buttons.length - 1];
+      if (e.key !== "Tab") return;
+      const targets = isLearner
+        ? [...box.querySelectorAll("button:not(:disabled), input:not(:disabled)")].filter((el) => el.getClientRects().length)
+        : buttons;
+      if (!targets?.length) return;
+      const first = targets[0], last = targets[targets.length - 1];
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
@@ -1317,9 +1355,9 @@ function App() {
     box?.addEventListener("keydown", trap);
     return () => {
       box?.removeEventListener("keydown", trap);
-      previous?.focus();
+      previous?.focus({ preventScroll: isLearner });
     };
-  }, [confirm, detailPanel, idleRecall]);
+  }, [confirm, detailPanel, idleRecall, menuPreview]);
   const team =
     p?.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean) ||
     [];
@@ -1520,6 +1558,14 @@ function App() {
   function itemsSwitch(current) {
     return <ItemsNavigation current={current} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
+  }
+  function buyMartItem(item, quantity) {
+    return run(async () => {
+      const next = await api("mart/buy", { item, quantity });
+      const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
+      setP(next);
+      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
+    });
   }
   function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
@@ -2091,6 +2137,7 @@ function App() {
   // The battle controls are hidden (data-hunt-switch) while Hunt mode swaps battles. Every exit from that swap
   // has to bring them back, or the player is left on a frozen battle with no controls.
   const clearHuntSwitch = () => { delete document.documentElement.dataset.huntSwitch; };
+  huntNextRef.current = huntNext;
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters. A start that has hung for
     // 30 seconds (lost connection) no longer blocks a new one.
@@ -3211,6 +3258,8 @@ function App() {
               )}
               {page === "items" && (
                 <ItemsBag
+                  key={`${bagScope(p)}:${bagCategory}:${bagPokemon || ""}`}
+                  recentRanks={recentBagRanks}
                   navigation={itemsSwitch("bag")}
                   onBlocked={() => setEncounterBlock(true)}
                   player={p}
@@ -3303,14 +3352,7 @@ function App() {
                   initialSection={martSection}
                   backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
-                  onBuy={(item, quantity) =>
-                    run(async () => {
-                      const next = await api("mart/buy", { item, quantity });
-                      const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
-                      setP(next);
-                      notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
-                    })
-                  }
+                  onBuy={buyMartItem}
                   onSell={(item, quantity) =>
                     run(async () => {
                       const next = await api("mart/sell", { item, quantity });
@@ -3644,14 +3686,6 @@ function App() {
                     >
                       <ShinyMark /> Hunt
                     </Button>
-                    {chosen.shiny && (
-                      <span
-                        className="shiny-detail-badge"
-                        aria-label="Shiny Pokémon"
-                      >
-                        <ShinyMark /> Shiny
-                      </span>
-                    )}
                   </div>
                   {(() => {
                     // Move between your Pokémon without going back: the team first, then the boxes in order.
@@ -3936,7 +3970,7 @@ function App() {
                       </div>
                     </section>
                   ) : (
-                    <div className="battle-layout">
+                    <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}`}>
                       {activeBattle.format === "quads" ? (
                         <DoublesStage
                           key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
@@ -4815,7 +4849,7 @@ function App() {
                     <NotificationSettings onTestPush={guest ? null : () => sendTestPush(api)} />
                   ) : (
                     <>
-                      <Section title="Speed">
+                      <Section title="Speed" hint="Triples and Quads always play at Normal text and 1x battle speed.">
                         <BattleTextSettings value={prefs.textSpeed} onChange={(textSpeed) => setPrefs({ textSpeed })} />
                         <BattleSpeedSettings value={prefs.battleSpeed} onChange={(battleSpeed) => setPrefs({ battleSpeed })} />
                       </Section>
@@ -5310,9 +5344,13 @@ function App() {
         !presenting &&
         !confirm &&
         !detailPanel &&
+        !moveLearned &&
+        !catchSummary &&
         !idleRegion &&
         !idleRecall &&
-        (!activeBattle || activeBattle.ended) &&
+        // Hunt keeps the caught opponent's last frame on screen until the
+        // next encounter. A confirmed catch is a break, not a live battle.
+        (!activeBattle || activeBattle.ended || (growth?.hunt && growth.capture)) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <HatchPopup
             key={p.eggs.hatched[0].eventId}
@@ -5680,7 +5718,19 @@ function App() {
           viewRequest={idleViewRequest}
         />
       )}
-      {detailPanel && chosen && (
+      {detailPanel && chosen && (detailPanel === "moves" && menuPreview ? (
+        <MoveLearnerPage
+          key={chosen.id}
+          now={clock}
+          player={p}
+          pokemon={chosen}
+          busy={busy}
+          onClose={() => setDetailPanel(null)}
+          shopBlocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+          onBuy={buyMartItem}
+          onChange={(body) => run(async () => learnMove(chosen.id, body))}
+        />
+      ) : (
         <div
           className="modal-backdrop"
           onClick={(e) => {
@@ -5739,7 +5789,7 @@ function App() {
             )}
           </SwipePage>
         </div>
-      )}
+      ))}
       {encounterBlock && (p?.encounter || (activeBattle && !activeBattle.ended)) && (
         <div
           className="modal-backdrop"

@@ -53,6 +53,12 @@ const pages = [];
 function snapshotOf(node, key) {
   const clone = node.cloneNode(true);
   clone.removeAttribute("id");
+  if (node.hasAttribute("data-swipe-full-screen")) {
+    // This is only a visual copy. It must not count as the active modal or
+    // duplicate the live dialog's label IDs while the swipe is in flight.
+    clone.removeAttribute("aria-modal");
+    clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  }
   clone.style.transform = "";
   clone.style.pointerEvents = "none";
   // The clone lives under whichever page is current, so selectors such as
@@ -111,6 +117,7 @@ function snapshotOf(node, key) {
     left: rect.left,
     width: rect.width,
     scroll: window.scrollY,
+    innerScroll: [...node.querySelectorAll("[data-swipe-scroll]")].map((el) => el.scrollTop),
   };
 }
 // Pages that replace their parent's content (e.g. a Pokédex entry replacing the
@@ -158,21 +165,7 @@ function buildPeek(snap) {
   peek.append(shade);
   return peek;
 }
-// The nearest enabled page owns the gesture, including pages inside dialogs.
-// True when the touch began inside something that scrolls (a long summary list,
-// a horizontal strip...). Interacting with it must never move the card.
-function inScrollable(target, root) {
-  for (let n = target; n && n !== document.body; n = n.parentElement) {
-    const cs = getComputedStyle(n);
-    if (
-      (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) ||
-      (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1)
-    )
-      return true;
-    if (n === root) break;
-  }
-  return false;
-}
+// The nearest enabled page owns the gesture, including full-screen overlays.
 // Places an empty-screen swipe must not start from: popups, their backdrops and the tab bar.
 const EMPTY_START_BLOCKED =
   '[role="dialog"],[aria-modal="true"],[class*="backdrop"],[class*="overlay"],[class*="sheet"],nav,.bottom-nav,[data-popup-standard]';
@@ -185,6 +178,8 @@ export function SwipePage({
   as: Component = "section",
   gestureKey,
   confirmBack = false,
+  // A full-screen modal page can use the page gesture; ordinary dialogs cannot.
+  swipeFullScreen = false,
   forwardedRef,
   inheritPeek = false,
   anywhere = false,
@@ -195,6 +190,9 @@ export function SwipePage({
   // This page's Back goes to one of its own screens, never to the app's previous page: with no screen of its own to
   // reveal it shows none, rather than a screen from outside.
   internalBack = false,
+  // This overlay's real destination is already mounted and visible beneath it.
+  // Do not slide in a second copy of that screen when the swipe is released.
+  liveUnderlay = false,
   // Keeps the page's screen history when it is closed and gives it back when the same page opens again (for a page that is
   // left for a battle and restored on its way back), so its back swipe still shows the real screen before it.
   historyKey,
@@ -288,10 +286,10 @@ export function SwipePage({
       node.removeEventListener("touchstart", capture, true);
     };
   }, [gestureKey]);
-  // A popup (role="dialog") is never swiped away, in any direction: it closes with its buttons or a tap outside it.
+  const isPopup = props.role === "dialog" && !swipeFullScreen;
   useLayoutEffect(() => {
     const node = el.current;
-    if (!back || !node || props.role === "dialog") return;
+    if (!back || !node || isPopup) return;
     let drag = null;
     let frame = 0;
     let exitFrame = 0;
@@ -309,6 +307,7 @@ export function SwipePage({
       // A page nested inside the main page (Journal, Lab, Bag...) has no
       // history of its own on its first screen; the screen it came from is
       // the main page's previous screen.
+      if (liveUnderlay) return null;
       const stack = history.current.stack;
       // `backKey` names the screen back really goes to; show that one.
       return backKey
@@ -335,6 +334,9 @@ export function SwipePage({
         node.matches("main, main > .swipe-page:not(.panel):not(.modal)");
       peekLeft = fill ? 0 : left;
       node.parentNode.insertBefore(peek, node);
+      snap.clone.querySelectorAll("[data-swipe-scroll]").forEach((el, index) => {
+        el.scrollTop = snap.innerScroll[index] || 0;
+      });
       node.style.boxShadow = fill
         ? `-${left}px 0 0 0 var(--bg), -${left + 10}px 0 28px rgba(0,0,0,0.35)`
         : "-10px 0 28px rgba(0,0,0,0.35)";
@@ -399,9 +401,11 @@ export function SwipePage({
           exitFrame = 0;
           if (done) {
             // The revealed screen was already on show: don't replay its entrance.
-            const root = document.documentElement;
-            root.dataset.noStagger = "";
-            setTimeout(() => delete root.dataset.noStagger, 1000);
+            if (!liveUnderlay) {
+              const root = document.documentElement;
+              root.dataset.noStagger = "";
+              setTimeout(() => delete root.dataset.noStagger, 1000);
+            }
             // Swapping the screens can tear the revealed copy out of the page
             // (its parent re-renders), so hold on to it and put it back.
             let held = peek;
@@ -461,6 +465,7 @@ export function SwipePage({
       // would render the (possibly heavy) destination before the animation
       // can start, which is the stall seen leaving the Kanto list.
       if (
+        liveUnderlay ||
         peek ||
         scrolledHome(destinationSnapshot()) ||
         !document.startViewTransition ||
@@ -518,6 +523,9 @@ export function SwipePage({
     function start(event, point, id) {
       suppressClick.current = false;
       const inside = event.target.closest('[data-swipe-back="true"]');
+      // A portaled full-screen dialog owns the touch even while another page
+      // remains mounted beneath it.
+      if (event.target.closest('[data-swipe-full-screen]') && inside !== node) return;
       // A short page leaves empty screen below it. A touch there lands on the shell, not the page, so it counts as
       // a touch on the page (never on a popup, a backdrop or the tab bar).
       const emptyStart =
@@ -537,8 +545,7 @@ export function SwipePage({
         (inside !== node && !edgeStart) ||
         event.target.closest(
           "input,select,textarea,[data-storage-zone],[data-gesture-lock]",
-        ) ||
-        (props.role === "dialog" && inScrollable(event.target, node))
+        )
       )
         return;
       drag = {
@@ -681,7 +688,7 @@ export function SwipePage({
       hidePeek();
       suppressClick.current = false;
     };
-  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey]);
+  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey, isPopup, liveUnderlay]);
   return (
     <Component
       {...props}
@@ -690,6 +697,7 @@ export function SwipePage({
         if (forwardedRef) forwardedRef.current = node;
       }}
       data-swipe-back={back ? "true" : "false"}
+      data-swipe-full-screen={swipeFullScreen ? "" : undefined}
       className={`swipe-page ${className}`}
       onClickCapture={(e) => {
         if (suppressClick.current && e.detail !== 0) {
@@ -704,6 +712,23 @@ export function SwipePage({
   );
 }
 
+const DROPDOWN_MAX = 260;
+const DROPDOWN_MIN = 120;
+const DROPDOWN_GAP = 6;
+const DROPDOWN_EDGE = 12;
+// Where a dropdown list should open for a field at `rect`, given the list's natural height.
+export function placeDropdown(rect, natural, viewport = {}) {
+  const vh = viewport.height ?? window.visualViewport?.height ?? window.innerHeight;
+  const nav = viewport.navTop ?? document.querySelector(".bottom-nav")?.getBoundingClientRect().top;
+  const bottomEdge = Math.min(vh, nav > 0 ? nav : vh) - DROPDOWN_EDGE;
+  const below = bottomEdge - rect.bottom - DROPDOWN_GAP;
+  const above = rect.top - DROPDOWN_EDGE - DROPDOWN_GAP;
+  const want = Math.min(natural, DROPDOWN_MAX);
+  const up = below < want && above > below;
+  const room = up ? above : below;
+  return { up, max: Math.max(DROPDOWN_MIN, Math.min(DROPDOWN_MAX, Math.floor(room))) };
+}
+
 // Dropdown whose options (and current value) show a colour sample.
 // options: [[value, name, swatchNode]]
 export function ColorSelect({
@@ -714,7 +739,26 @@ export function ColorSelect({
   hideLabel = false,
 }) {
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState({ up: false, max: 260 });
   const root = useRef(null);
+  const list = useRef(null);
+  // Open downward when there is room, otherwise upward, and never taller than the room
+  // left between the screen edge (or the bottom nav) and the field, so every option can be reached.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const field = root.current, ul = list.current;
+      if (!field || !ul) return;
+      setPlace(placeDropdown(field.getBoundingClientRect(), ul.scrollHeight));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e) => {
@@ -741,7 +785,13 @@ export function ColorSelect({
         </button>
         <Icon name="chevron" size={18} />
         {open && (
-          <ul className="color-select-list" role="listbox" aria-label={label}>
+          <ul
+            ref={list}
+            className={`color-select-list${place.up ? " opens-up" : ""}`}
+            role="listbox"
+            aria-label={label}
+            style={{ maxHeight: place.max }}
+          >
             {options.map(([v, name, swatch]) => (
               <li key={v} role="option" aria-selected={v === value}>
                 <button

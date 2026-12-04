@@ -1,3 +1,82 @@
+## Version 2.0.30 (352) · Beta and Main · December 4, 2026
+
+- **Bag and Pokémart:** Press highlights stay flush across compact item rows instead of shrinking and showing a clipped box.
+- **Main:** Includes the changes from 2.0.18 through 2.0.29, including the new menu previews and battle, Collection, and Hunt fixes.
+
+## Version 2.0.29 (351) · Beta · December 4, 2026
+
+- **Bag:** With New menus enabled, the Bag matches Pokémart’s compact rows and shows owned quantities up front. Search, sorting, pins, and item use work as before.
+
+## Version 2.0.28 (350) · Beta · December 4, 2026
+
+- **Pokémart:** New menus uses compact rows with the owned count and price visible. Tap a row for details, quantity and the Buy total.
+- **Hunt:** Eggs can hatch between encounters after a catch. Continue returns you to Hunt with working battle controls.
+
+## Version 2.0.27 (349) · Beta · December 4, 2026
+
+- **Move Learner and Pokémart:** See compatible TMs you own or can buy. Open the exact TM in Pokémart and return to the same move after purchase. Learning still requires a separate confirmation.
+- **Move Learner:** Swipe back without the Pokémon Details page jumping.
+
+## Version 2.0.26 (348) · Beta · December 4, 2026
+
+- **Bag:** Find Pokémon opens Party and Collection for targeted items. Selecting a Pokémon returns to the item to confirm. Back or swipe cancels without using the item.
+
+## Version 2.0.25 (347) · Beta · December 4, 2026
+
+- **Items:** Full-width Bag and Pokémart tabs, matching item arrows, and more compact expanded Bag rows.
+- **Move Learner:** Aligned back arrow, a single-line Known moves button, and swipe-back navigation that keeps your list position and search.
+
+## Version 2.0.24 (346) · Beta · December 4, 2026
+
+- **Moves:** The Move Relearner matches the app’s page header and uses a rounded replacement panel. All separates Learned moves, TMs, and HMs.
+
+## Version 2.0.23 (345) · Beta · December 4, 2026
+
+- **Moves:** Rounded the move learner cards, removed labels under each move, and moved TM inventory to a pill inside the description.
+- **Bag:** Press and hold to pin or unpin. Recent brings newly acquired items forward below your pins.
+- **Items:** Bag and Poké Mart remember their last filter and sort. Controls are more compact, and the Mart now uses inline buying without a basket.
+
+## Version 2.0.22 (344) · Beta · December 4, 2026
+
+Opt in at **Settings → Beta previews → New menus**. Turning it off restores the original menus without changing your save.
+
+- **Moves:** Browse and search on a full page, then preview the move swap and any TM consumption before confirming.
+- **Bag:** Open items in place and search by species or nickname to find eligible recipients instead of scrolling the full collection.
+- **Poké Mart:** Buy directly from a row or review and buy multiple products in a basket. Online basket checkout requires the matching server update; local play and single-item purchases do not.
+
+## Version 2.0.21 (343) · Beta · December 4, 2026
+
+Compared with 2.0.20, two battle screen fixes.
+
+- Battle rewards: the rewards card and catch summary are no longer white when Liquid Glass is off.
+- Triples and Quads portrait: the battle screen now scrolls by touch, so the controls are no longer cut off.
+
+## Version 2.0.20 (342) · Beta · December 3, 2026
+
+Compared with 2.0.19, clearer Collection filters, dropdown placement, a landscape chain count fix and Triples and Quads fixes.
+
+- Collection: the Shiny and Favorites filter buttons now show a clear on or off state, a neutral outline when off and a gold glyph with a gold ring when on.
+- Settings: the colour dropdowns (battle border, theme and tint colours) open upward and scroll when there is not enough room below, so no option is cut off near the bottom of the screen.
+- Landscape battles: the chain count moved to the top right of the battle screen, so it no longer pushes the shortcut row over the Hunt button.
+- Triples and Quads: they always play at Normal text and 1x battle speed (your saved settings are untouched), and the Quads ready bubbles no longer overlap.
+- Triples and Quads portrait: the controls grow to fit their content and the battle screen scrolls to the bottom bar, and in Quads your ball row sits beside your first card instead of covering the opponents.
+- Doubles and Quads: spread moves such as Earthquake, Surf and Explosion now animate on every Pokémon they hit, and moves with no target such as Reflect, Spikes and Rain Dance play on their user.
+
+## Version 2.0.19 (341) · Beta · December 3, 2026
+
+Compared with 2.0.18, a Hunt mode fix, a Collection Shiny filter and the Shiny glyph in Pokémon details.
+
+- Hunt mode: a Hunt paused for an egg hatch now resumes even if the hatch finished first, and a live battle never keeps its controls hidden.
+- Collection: a new Shiny filter button sits left of Favorites and shows only your shiny Pokémon.
+- Pokémon details: a shiny is now marked by the standard Shiny glyph beside its name, replacing the separate Shiny badge in the Hunt row.
+
+## Version 2.0.18 (340) · Beta · December 3, 2026
+
+Compared with 2.0.17, a catch animation fix and smoother move animations.
+
+- Catching: the Pokémon is no longer left standing under the ball. It now rises into the ball as it shrinks, and a break-out pops it back to its spot.
+- Battle move animations follow your display's frame timing, so they run smoother on ProMotion iPhones, and no longer leave a listener behind for every move played.
+
 ## Version 2.0.17 (339) · Beta and Main · December 3, 2026
 
 Compared with 2.0.16, a portrait battle heading fix.

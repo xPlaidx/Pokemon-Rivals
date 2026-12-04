@@ -741,6 +741,7 @@ export function playMoveAnimation(
     if (done) return;
     done = true;
     scene.events.off("update", tick);
+    scene.events.off("shutdown", finish);
     for (const update of live) update();
     live.clear();
     made.forEach((o) => o.active && o.destroy());
@@ -756,6 +757,7 @@ export function playMoveAnimation(
     });
   };
   scene.events.once("shutdown", finish);
+  // finish() also runs on its own at the end of the move: drop the shutdown listener so one is not left behind for every move played.
   // A hit that has no shake of its own: the target shakes at the moment of impact, inside the move's own clock so nothing fights it.
   if (hurt && !same && !miss && !steps.some((s) => s.m === "shake" && s.w === 1))
     steps = [...steps, { t: Math.max(0, Math.round(impact / FRAME)), m: "shake", w: 1, n: 6, dl: 1, x: 3, y: 0 }];

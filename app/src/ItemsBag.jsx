@@ -1,19 +1,24 @@
 import { EV_BERRIES, evBerryEffect, evBerryMax } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
-import { useItemNewness } from "./item-newness";
+import { markItemSeen, useItemNewness } from "./item-newness";
+import { useMenuPreview } from "./menu-preview.jsx";
+import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
+import { recentBagRank } from "./bag-recent";
+import "./compact-item-list.css";
+import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
 
 import { itemUsable } from "../shared/region-content.js";
-import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
+import { readFavorites, onFavoritesChange, favoriteRank, toggleFavorite } from "./bag-favorites";
 import { catalog, speciesData } from "../shared/game-data.js";
 import MoveCardContent from "./MoveCardContent";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
 const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
-import { useItemActions } from "./ItemInfo";
-import React, { useEffect, useState } from "react";
+import { itemInfo, useItemActions } from "./ItemInfo";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
 import { canLearnTM } from "../shared/mart.js";
 import { HEAL_ITEMS, heldByNurse } from "../shared/condition.js";
@@ -21,6 +26,8 @@ import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
+import { holdTip } from "./Tips";
+import { haptic } from "./haptics";
 const KIND_ORDER = [
   "ball",
   "travel",
@@ -68,8 +75,12 @@ export default function ItemsBag({
   recipient,
   teamOnly = false,
   initialCategory = "All",
+  recentRanks = {},
   backLabel = "Back to Home",
 }) {
+  const preview = useMenuPreview();
+  const [expanded, setExpanded] = useState(null);
+  const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
   const { isNewItem, itemsRef } = useItemNewness(p);
@@ -79,21 +90,31 @@ export default function ItemsBag({
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
   const [forget, setForget] = useState("");
-  const [filter, setFilter] = useState(
-      initialCategory === "Use" ? "All" : initialCategory,
+  const [filter, setFilter] = useState(() =>
+      bagOpeningCategory(initialCategory, readBagPreferences(p).category, !!recipient),
     ),
-    [sort, setSortState] = useState(() => {
-      try {
-        return localStorage.getItem("rivals.bagSort") === "name"
-          ? "name"
-          : "type";
-      } catch {
-        return "type";
-      }
-    }),
+    [sort, setSortState] = useState(() => readBagPreferences(p).sort),
     [action, setAction] = useState(null),
     [quantity, setQuantity] = useState(1),
     [target, setTarget] = useState(recipient?.id || p.party[0]?.id || "");
+  const pickerOpen = preview && !!action && choosing;
+  const pickerScroll = useRef(null);
+  const openRecipientPicker = () => {
+    if (preview) pickerScroll.current = window.scrollY;
+    setChoosing(true);
+  };
+  const backFromPicker = () => {
+    if (busy) return;
+    setChoosing(false);
+    if (!target) setAction(null);
+  };
+  useLayoutEffect(() => {
+    if (pickerOpen) window.scrollTo(0, 0);
+    else if (pickerScroll.current != null) {
+      window.scrollTo(0, pickerScroll.current);
+      pickerScroll.current = null;
+    }
+  }, [pickerOpen]);
   const [favorites, setFavorites] = useState(() => readFavorites(p));
   useEffect(() => {
     setFavorites(readFavorites(p));
@@ -101,9 +122,7 @@ export default function ItemsBag({
   }, [p.trainerId, p.name]);
   const setSort = (value) => {
     setSortState(value);
-    try {
-      localStorage.setItem("rivals.bagSort", value);
-    } catch {}
+    writeBagPreferences(p, { sort: value });
   };
   // One list: catch balls plus every bag item that matches the filter, ordered
   // by kind (balls, battle, held, growth, charm) or alphabetically.
@@ -143,9 +162,10 @@ export default function ItemsBag({
         // Pins lead in their saved order, whatever the sort.
         Number(b.top) - Number(a.top) ||
         (a.top ? favoriteRank(favorites, a.id) - favoriteRank(favorites, b.id) : 0) ||
-        (sort === "name"
-          ? a.name.localeCompare(b.name)
-          : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
+        (sort === "recent"
+          ? recentBagRank(recentRanks, b.id) - recentBagRank(recentRanks, a.id) || a.name.localeCompare(b.name)
+          : sort === "name" ? a.name.localeCompare(b.name)
+            : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
     );
   const topCount = rows.filter((r) => r.top).length;
   const eligible = (c, item) =>
@@ -222,7 +242,7 @@ export default function ItemsBag({
       onBlocked?.();
       return;
     }
-    if (i.kind === "held") {
+    if (i.kind === "held" && !preview) {
       if (recipient) onEquip(recipient.id, id);
       else onGive(id);
       return;
@@ -233,14 +253,16 @@ export default function ItemsBag({
       onHeal?.(undefined, id);
       return;
     }
+    if (preview) setExpanded(id);
+    setCapAlert(false);
     setEVStat("");
     setHealMove("");
     setForget("");
     setQuantity(1);
     setAction(id);
-    setChoosing(!recipient);
-    setTarget(recipient?.id || recipients.find((c) => eligible(c, id))?.id || "");
-
+    if (recipient) setChoosing(false);
+    else openRecipientPicker();
+    setTarget(recipient?.id || (!preview && recipients.find((c) => eligible(c, id))?.id) || "");
   };
   useItemActions((id) =>
     canAct(id)
@@ -252,6 +274,16 @@ export default function ItemsBag({
         }
       : null,
   );
+  const previewEligible = (mon) => !!mon && !idleReserved(p, mon.id) &&
+    (ITEMS[action]?.kind === "held" ? mon.heldItem !== action : eligible(mon, action));
+  const selectRecipient = (id) => {
+    setTarget(id); setForget(""); setQuantity(1); setCapAlert(false);
+    setEVStat(""); setHealMove(""); setChoosing(false);
+  };
+  const hp = targetMon?.condition;
+  const heal = HEAL_ITEMS[action];
+  const nextHP = hp && (heal?.revive ? Math.max(1, Math.ceil(hp.maxhp * heal.revive))
+    : heal?.hp && Math.min(hp.maxhp, hp.hp + heal.hp));
   const fullPanel = action ? (
     <div className="inventory-action">
       {action === "rarecandy" &&
@@ -262,7 +294,8 @@ export default function ItemsBag({
             {capAlertText}
           </p>
         )}
-      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}</div>}
+      {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
@@ -374,7 +407,7 @@ export default function ItemsBag({
           disabled={
             busy ||
             !target ||
-            !eligible(targetMon, action) ||
+            !(preview ? previewEligible(targetMon) : eligible(targetMon, action)) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
             (action === "naturemint" && (!evStat || (targetMon?.nature || "Serious") === evStat)) ||
@@ -389,19 +422,20 @@ export default function ItemsBag({
               onBlocked?.();
               return;
             }
-            if (HEAL_ITEMS[action]) await onHeal(target, action, healMove);
+            let result;
+            if (HEAL_ITEMS[action]) result = await onHeal(target, action, healMove);
             else if (teaches(action))
-              await onTeach(target, action, needsForget ? forget : null);
+              result = await onTeach(target, action, needsForget ? forget : null);
             else if (ITEMS[action].kind === "held")
-              await onEquip(target, action);
+              result = await onEquip(target, action);
             else
-              await onCandy(
+              result = await onCandy(
                 target,
                 action,
                 action === "rarecandy" || EV_BERRIES[action] ? Math.min(quantity, Math.max(1, stepMax)) : 1,
                 action === "evresetband" || action === "bottlecap" || action === "naturemint" ? evStat : undefined,
               );
-            setAction(null);
+            if (!preview || result?.ok !== false) setAction(null);
           }}
         >
           {HEAL_ITEMS[action]
@@ -423,13 +457,13 @@ export default function ItemsBag({
   useEffect(() => {
     if (action && ITEMS[action] && !p.items?.[action]) setAction(null);
   }, [p.items?.[action]]);
-  if (action && choosing) return <ItemRecipientCollection
+  if (!preview && action && choosing) return <ItemRecipientCollection
     player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
     use teamOnly={teamOnly} eligible={c => eligible(c, action)}
     back={() => setAction(null)}
     onGive={id => { setTarget(id); setForget(""); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
   />;
-  if (action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
+  if (!preview && action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
       <header className="item-confirm-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
       {fullPanel}
@@ -437,10 +471,20 @@ export default function ItemsBag({
   </div>;
   return (
     <SwipePage
-      back={action ? () => setAction(null) : back}
-      gestureKey={action}
-      className="items-bag"
+      back={pickerOpen ? backFromPicker : action ? () => setAction(null) : back}
+      gestureKey={preview ? (pickerOpen ? "bag-recipient" : "bag-items") : action}
+      depth={preview ? (pickerOpen ? 1 : 0) : undefined}
+      internalBack={pickerOpen}
+      data-gesture-lock={pickerOpen && busy ? "" : undefined}
+      className={`items-bag${preview ? " bag-menu-preview" : ""}`}
     >
+      {pickerOpen ? (
+        <ItemRecipientCollection key={action} embedded
+          player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
+          use={ITEMS[action].kind !== "held"} teach={teaches(action)} teamOnly={teamOnly} eligible={previewEligible}
+          back={backFromPicker} onGive={selectRecipient}
+        />
+      ) : <>
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
         {(action || back) && <BackButton
@@ -502,8 +546,7 @@ export default function ItemsBag({
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
-          <option value="type">Type</option>
-          <option value="name">Name</option>
+          {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </AppSelect>
         <AppSelect
           label="Show"
@@ -512,6 +555,7 @@ export default function ItemsBag({
           onChange={(e) => {
             sound("tick");
             setFilter(e.target.value);
+            writeBagPreferences(p, { category: e.target.value });
             setAction(null);
           }}
         >
@@ -522,23 +566,80 @@ export default function ItemsBag({
             "Held",
             "Growth",
             ...["Healing", "Vitamins", "TMs"].filter((f) =>
-              Object.entries(ITEMS).some(
+              filter === f || Object.entries(ITEMS).some(
                 ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
               ),
             ),
-            ...((p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
+            ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
           ].map((category) => (
             <option key={category} value={category}>
               {category === "All" ? "All items" : category}
             </option>
           ))}
         </AppSelect></>}
-        {searchOpen && <input className="bag-search-input" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
+        {searchOpen && <input className="bag-search-input" type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
         <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
       </div>
-      <div className="inventory-list" ref={itemsRef}>
+      <div className={preview && rows.length ? "inventory-list compact-item-list" : "inventory-list"} ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
         {rows.map((row, rowIndex) => {
+          if (preview) {
+            const { id } = row;
+            const opened = expanded === id;
+            const pin = () => {
+              const pinned = toggleFavorite(p, id);
+              setPinNotice(`${row.name} ${pinned ? "pinned" : "unpinned"}`);
+              haptic();
+            };
+            const hold = holdTip(pin, 650);
+            const working = opened && action === id;
+            const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
+            const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
+            const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
+            return (
+              <section key={id} className={`compact-item-entry${rowIndex === topCount && topCount > 0 ? " bag-unpinned-start" : ""}`}
+                data-item-id={id} data-expanded={opened}>
+                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="flat" aria-expanded={opened}
+                  aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
+                  {...hold}
+                  onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}
+                  onContextMenu={(event) => event.preventDefault()}
+                  onKeyDown={(event) => {
+                    if (!event.repeat && event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey &&
+                        event.key.toLowerCase() === "p") {
+                      event.preventDefault();
+                      pin();
+                    }
+                  }}
+                  onClick={() => {
+                    markItemSeen(p, id);
+                    setExpanded(opened ? null : id);
+                    setAction(null);
+                  }}>
+                  <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
+                  <span className="compact-item-name">
+                    <strong>{row.name}
+                      {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
+                      {isNewItem(id) && <> <NewItemBadge /></>}
+                    </strong>
+                  </span>
+                  <span className="compact-item-meta">
+                    <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                    <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                  </span>
+                </button>
+                {opened && <div className="compact-item-detail bag-preview-action">
+                  <p className="item-description">{itemInfo(id, p)?.text}</p>
+                  {!working && canAct(id) && <div className="bag-preview-tools">
+                    <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
+                      {needsPicker ? "Find Pokémon" : `${title} ${row.name}`}
+                    </button>
+                  </div>}
+                  {working && fullPanel}
+                </div>}
+              </section>
+            );
+          }
           if (row.ball)
             return (
               <React.Fragment key={row.id}>
@@ -587,11 +688,15 @@ export default function ItemsBag({
           );
         })}
       </div>
+      {preview && <span className="sr-only" role="status">{pinNotice}</span>}
       <p className="small muted bag-footnote">
-        Tap an item to see it, use it, or pin it to the top of your Bag. Home shows the first two or three pins. Wild
+        {preview ? <span id="bag-pin-hint">Tap to open. Press and hold to pin or unpin (Shift+P with a keyboard). </span>
+          : "Tap an item to see it, use it, or pin it to the top of your Bag. "}
+        Home shows the first two or three pins. Wild
         and idle battles use up berries. Held items come back after practice
         battles.
       </p>
+      </>}
     </SwipePage>
   );
 }
