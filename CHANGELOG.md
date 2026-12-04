@@ -1,3 +1,7 @@
+## Version 2.0.24 (346) · Beta · December 4, 2026
+
+- **Moves:** The Move Relearner matches the app’s page header and uses a rounded replacement panel. All separates Learned moves, TMs, and HMs.
+
 ## Version 2.0.23 (345) · Beta · December 4, 2026
 
 - **Moves:** Rounded the move learner cards, removed labels under each move, and moved TM inventory to a pill inside the description.
