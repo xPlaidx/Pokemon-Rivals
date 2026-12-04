@@ -14943,3 +14943,8 @@ html[data-notch="right"] { --sai-l: 0px; }
   html body .app.page-battle.has-battle .battle-layout.wide-battle { flex: none; min-height: auto; }
   html body .app.page-battle.has-battle .battle-layout.wide-battle .battle-controls.panel { flex: none; min-height: 0; height: auto; max-height: none; overflow: visible; }
 }
+/* The battle page is clipped (overflow hidden) so single battles never scroll the page. Triples/Quads are taller than the screen in
+   portrait now, so their battle screen must scroll by touch, or the bottom of the controls (Back to Battles) sits under the bar. */
+@media (orientation: portrait) {
+  html body .app.page-battle.has-battle main:has(.battle-layout.wide-battle) { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+}
