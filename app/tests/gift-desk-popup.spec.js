@@ -47,3 +47,46 @@ test("a signed-in player sees the actual gift card, then dismisses it durably", 
   await page.reload();
   await expect(card).toHaveCount(0);
 });
+
+test("foreground gift hints use the existing alerts check and open the popup without relaunching", async ({ page }) => {
+  const { store } = setup();
+  const p = JSON.parse(store.getItem(GUEST_KEY)).player;
+  Object.assign(p, { name:"Rival", currentRegion:"kanto", regionChampions:[], regionsOpen:[], encounter:null });
+  p.trainerBattles.rival.done = [];
+  const receipt = { id:"foreground", title:"Surprise gift", message:"A gift arrived while you were playing.",
+    gift:{kind:"money", amount:1, name:"Pokédollar"}, seen:false };
+  let sent = false, meReads = 0, alerts = 0;
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.addInitScript(()=>{
+    localStorage.setItem("rivals.token","test-account-token");
+    localStorage.setItem("rivals.token.server","");
+    localStorage.setItem("rivals.whats-changed.v1","999.9.9");
+    localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","journal","research","friends"]));
+  });
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname.split("/").at(-1);
+    if(path==="me"){
+      meReads++;
+      return route.fulfill({json:sent?{...p,giftDeskReceipts:{foreground:receipt}}:p});
+    }
+    if(path==="alerts"){
+      alerts++;
+      return route.fulfill({json:{requests:[],outgoing:[],challenges:[],friends:[],giftPending:sent?"foreground":null}});
+    }
+    const data={battle:null,rooms:[],friends:[]};
+    return route.fulfill({json:Object.hasOwn(data,path)?data[path]:[]});
+  });
+  await page.goto("/");
+  await expect.poll(()=>alerts).toBeGreaterThan(0);
+  await expect(page.getByRole("dialog",{name:"Surprise gift"})).toHaveCount(0);
+  expect(meReads).toBe(1);
+  sent=true;
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent("rivals:gift-hint"));
+    window.dispatchEvent(new CustomEvent("rivals:gift-hint"));
+  });
+  const popup=page.getByRole("dialog",{name:"Surprise gift"});
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText("Added to your wallet.")).toBeVisible();
+  expect(meReads).toBe(2);
+});

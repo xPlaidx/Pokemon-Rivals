@@ -107,8 +107,9 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
         return parse(find.get(campaign));
       });
     },
-    send(campaign) {
-      return atomic(() => {
+    send(campaign, onSent) {
+      let fresh = false;
+      const result = atomic(() => {
         const row = typeof campaign === "string" ? find.get(campaign) : null;
         if (!row) throw Error("Preview this gift before sending.");
         if (row.sent !== null) return parse(row);
@@ -116,8 +117,20 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
         if (ts - row.prepared >= MAX_DRAFT_MS) throw Error("This preview expired. Preview the gift again.");
         if (!targetCount.get(campaign).n) throw Error("No eligible accounts.");
         db.prepare("UPDATE gift_desk_campaigns SET sent=? WHERE id=?").run(ts, campaign);
+        fresh = true;
         return parse(find.get(campaign));
       });
+      // The campaign is committed. A preview or repeated confirmation never sends another alert,
+      // and an APNs outage never fails the gift or rolls it back.
+      if (fresh && onSent) {
+        try {
+          const names = db.prepare(`SELECT u.name FROM gift_desk_recipients r JOIN users u
+            ON r.trainer=COALESCE(json_extract(u.data,'$.trainerId'), 'trainer-' || u.name)
+            WHERE r.campaign=?`).all(campaign).map(row => row.name);
+          Promise.resolve(onSent(names, campaign)).catch(error => console.error("Gift push failed:", error.message));
+        } catch (error) { console.error("Gift push failed:", error.message); }
+      }
+      return result;
     },
     deliver(p) {
       if (!p?.trainerId || p.simulated) return false;
@@ -139,7 +152,7 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
   };
 }
 
-export function registerGiftDesk(app, desk, { digestFile, packagedDigest = new URL("./gift-desk-admin.sha256", import.meta.url) }) {
+export function registerGiftDesk(app, desk, { digestFile, packagedDigest = new URL("./gift-desk-admin.sha256", import.meta.url), onSent }) {
   const assets = new URL("./gift-desk/", import.meta.url);
   const allowedFiles = { "": ["index.html", "html"], "/desk.js": ["desk.js", "js"], "/desk.css": ["desk.css", "css"] };
   for (const [path, [file, type]] of Object.entries(allowedFiles)) {
@@ -167,6 +180,6 @@ export function registerGiftDesk(app, desk, { digestFile, packagedDigest = new U
   });
   app.post("/gift-desk/send", allow, (req, res) => {
     if (req.body?.confirm !== true) return res.status(400).json({ error: "Confirm the preview before sending." });
-    try { res.json(desk.send(req.body.id)); } catch (err) { res.status(400).json({ error: err.message }); }
+    try { res.json(desk.send(req.body.id, onSent)); } catch (err) { res.status(400).json({ error: err.message }); }
   });
 }

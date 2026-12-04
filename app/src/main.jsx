@@ -1019,6 +1019,16 @@ function App() {
     catch { notify("Couldn’t mark the gift as seen. Try again."); }
     finally { acknowledgingGift.current = false; }
   }
+  const giftRefreshAttempt = useRef(null);
+  useEffect(() => {
+    const pending = alerts.giftPending;
+    if (!pending || !p || guest || p.simulated || !token || busy || document.hidden ||
+        p.encounter || (activeBattle && !activeBattle.ended) || Object.hasOwn(p.giftDeskReceipts || {}, pending)) return;
+    const key = `${p.trainerId}:${pending}`;
+    if (giftRefreshAttempt.current?.key === key && Date.now() - giftRefreshAttempt.current.at < 15_000) return;
+    giftRefreshAttempt.current = { key, at: Date.now() };
+    run(async () => setP(await api("me")), { reportError: false });
+  }, [alerts, p?.giftDeskReceipts, p?.encounter, p?.trainerId, guest, token, busy, activeBattle?.ended, !!activeBattle]);
   // "Thanks for playing!": a gift the server or Guest save added after an update is shown once, then marked seen.
   useEffect(() => {
     const gift = p && !p.simulated ? pendingThanks(p) : null;
@@ -1341,6 +1351,7 @@ function App() {
     // A friend push arrived while the app is open (iOS shows no banner then): look right away instead of at the next 20 seconds.
     const onPush = () => check();
     window.addEventListener("rivals:friend-push", onPush);
+    window.addEventListener("rivals:gift-hint", onPush);
     const openFriends = () => setPage("friends");
     window.addEventListener("rivals:open-friends", openFriends);
     return () => {
@@ -1349,6 +1360,7 @@ function App() {
       document.removeEventListener("visibilitychange", onShow);
       window.removeEventListener("rivals:open-friends", openFriends);
       window.removeEventListener("rivals:friend-push", onPush);
+      window.removeEventListener("rivals:gift-hint", onPush);
     };
   }, [token, p?.name, guest]);
   useEffect(() => {
@@ -1438,15 +1450,16 @@ function App() {
   }, [myAvatar, !!p, guest]);
   // Push: while signed in to a server with notifications on, this phone is registered for friend requests and challenges.
   const pushFriends = prefs.appFriends !== false && prefs.friendNotices !== false,
-    pushUpdates = prefs.appUpdates !== false;
-  const wantsPush = !!p && !guest && !!prefs.appNotices && (pushFriends || pushUpdates);
+    pushUpdates = prefs.appUpdates !== false,
+    pushGifts = prefs.appGifts === true;
+  const wantsPush = !!p && !guest && !!prefs.appNotices && (pushFriends || pushUpdates || pushGifts);
   useEffect(() => {
     if (!wantsPush) return;
-    const stop = registerPush(api, { friends: pushFriends, updates: pushUpdates });
+    const stop = registerPush(api, { friends: pushFriends, updates: pushUpdates, gifts: pushGifts });
     return () => {
       stop();
     };
-  }, [wantsPush, pushFriends, pushUpdates]);
+  }, [wantsPush, pushFriends, pushUpdates, pushGifts]);
   useEffect(() => {
     if (!wantsPush && p && !guest) unregisterPush(api);
   }, [wantsPush]);
@@ -1455,6 +1468,10 @@ function App() {
   useEffect(() => {
     if (!signedIn) return;
     const open = (screen) => {
+      if (screen === "gift") {
+        window.dispatchEvent(new CustomEvent("rivals:gift-hint"));
+        return; // bring the popup in at the next safe moment, without navigating away from battle
+      }
       if (!screen || currentPage.current === "battle") return;
       if (screen === "research") {
         setJournalTab("daily");
@@ -5476,7 +5493,7 @@ function App() {
       <PopupStandard />
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
-      {giftDelivery && !rewards[0] && !evolutionFirst && !setup && (
+      {giftDelivery && !rewards[0] && !evolutionFirst && !setup && !changedOpen && !appUpdate.prompt && !catchSummary && !growth?.capture && !eggHatching && (
         <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift} />
       )}
       {rewards[0] && !evolutionFirst && (

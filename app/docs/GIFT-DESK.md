@@ -29,3 +29,7 @@ to test setup.
 The Beta app understands the custom popup. Existing older builds ignore its metadata; only send once
 you're ready for the chosen existing accounts to receive the gift. Panel installation is a one-time
 server update; after it, preview and send do not require an app update, ZIP, or restart.
+
+## Gift notifications
+
+In Settings → Notifications, turn on App Notifications and then Gifts. The server notifies only opted-in devices of the frozen campaign audience, after exactly one confirmed send. Old registrations start off; retries do not repeat the push. An APNs failure never undoes the gift. While Rivals is open, its existing alerts check carries the unread gift ID; it refreshes the save only for a new gift and waits until combat ends. Bringing Rivals forward or tapping the gift notification uses that same existing check. There is no new polling timer.

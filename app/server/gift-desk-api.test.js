@@ -2,14 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 test("the owner previews and sends once; existing signed-in accounts get the gift on sync", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-gift-desk-"));
-  const child = spawn(process.execPath, ["server/index.js"], {env: {...process.env, NODE_ENV:"test", PORT:"0", RIVALS_HOST:"127.0.0.1", RIVALS_DATA_DIR:dir, RIVALS_TEST_REGISTRATION:"1", RIVALS_TRUSTED_PROXY_IPS:"", RIVALS_BETA_CODE:"local-test-beta"}});
+  const pushLog = join(dir,"gift-push.jsonl");
+  await writeFile(pushLog, "");
+  const child = spawn(process.execPath, ["server/index.js"], {env: {...process.env, NODE_ENV:"test", PORT:"0", RIVALS_HOST:"127.0.0.1", RIVALS_DATA_DIR:dir, RIVALS_TEST_REGISTRATION:"1", RIVALS_TRUSTED_PROXY_IPS:"", RIVALS_BETA_CODE:"local-test-beta", RIVALS_APNS_FAKE:pushLog}});
   t.after(async () => { if (child.exitCode === null) { const done = once(child,"exit"); child.kill(); await done; } await rm(dir,{recursive:true,force:true}); });
   const url = await new Promise((resolve,reject) => {
     const timer = setTimeout(() => reject(Error("Test server did not start")), 12_000);
@@ -20,7 +22,7 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   const key = "a".repeat(64);
   async function call(path, data, token) {
     const res = await fetch(url + path, { method: data ? "POST" : "GET", headers: { ...(data ? {"Content-Type":"application/json"} : {}), ...(token ? {Authorization:"Bearer "+token} : {}) }, body: data ? JSON.stringify(data) : undefined });
-    return { status: res.status, body: await res.json() };
+    return { status: res.status, body: res.status === 204 ? null : await res.json() };
   }
   const register = (name) => call("/api/auth", { name, email:name.toLowerCase()+"@example.test", password:"test-password-123", starter:"Bulbasaur",register:true });
   const { body: alice, status } = await register("Alice");
@@ -53,6 +55,10 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   assert.ok(access.token);
   assert.equal((await call("/api/gift-desk/channel",{channel:"beta",betaToken:access.token},alice.token)).status,200);
   const {body:charlie}=await register("Charlie");
+  const yes = "e".repeat(64), no = "f".repeat(64), other = "9".repeat(64);
+  assert.equal((await call("/api/push/register",{token:yes,gifts:true},alice.token)).status,204);
+  assert.equal((await call("/api/push/register",{token:no,gifts:false},alice.token)).status,204);
+  assert.equal((await call("/api/push/register",{token:other,gifts:true},bob.token)).status,204);
   const moneyOf=async (token)=>(await call("/api/me",null,token)).body.money || 0;
   const baseline=await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token)));
   const {body:moneyDraft}=await call("/gift-desk/preview",{audience:"beta",title:"Free Gift Test",gift:{kind:"money",amount:1}},key);
@@ -64,6 +70,15 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   // Switching after preview does not swap the approved recipient set.
   assert.equal((await call("/api/gift-desk/channel",{channel:"main"},alice.token)).status,200);
   assert.equal((await call("/gift-desk/send",{id:moneyDraft.id,confirm:true},key)).status,200);
+  assert.equal((await call("/gift-desk/send",{id:moneyDraft.id,confirm:true},key)).status,200);
+  const pushes = (await readFile(pushLog,"utf8")).trim().split("\n").map(JSON.parse);
+  assert.equal(pushes.length,1);
+  assert.equal(pushes[0].token,yes);
+  assert.equal(pushes[0].screen,"gift");
+  assert.equal(pushes[0].kind,"gift");
+  assert.equal(pushes[0].collapseId,"gift-"+moneyDraft.id);
+  assert.equal((await call("/api/alerts",null,alice.token)).body.giftPending,moneyDraft.id);
+  assert.equal((await call("/api/alerts",null,bob.token)).body.giftPending,null);
   assert.deepEqual(await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token))),[baseline[0]+1,baseline[1],baseline[2]]);
   assert.equal(await moneyOf(alice.token),baseline[0]+1);
 });
