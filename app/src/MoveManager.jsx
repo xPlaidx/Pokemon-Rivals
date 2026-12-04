@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import "./move-learner-preview.css";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
-import { AppSelect, SwipePage } from "./ui";
+import { AppSelect, BackButton, SwipePage } from "./ui";
 import { FitSprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
@@ -407,12 +407,12 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
       aria-modal="true"
       aria-labelledby="detail-title"
     >
-      <header className="learner-top">
-        <button type="button" ref={headingBack} className="icon-button" aria-label={screen === "browse" ? "Back to Pokémon details" : "Back to available moves"} onClick={back} disabled={busy}>
-          <Icon name="back" size={20} />
-        </button>
-        <FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={40} pad={3} />
-        <div className="learner-title"><h2 id="detail-title">{title}</h2><p>{name} · Lv. {pokemon.level}</p></div>
+      <header className="subpage-heading learner-top">
+        <BackButton type="button" ref={headingBack} label={screen === "browse" ? "Back to Pokémon details" : "Back to available moves"} onClick={back} disabled={busy} />
+        <div className="learner-title">
+          <h1 className="page-title" id="detail-title">{title}</h1>
+          <p><FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={20} pad={1} /> {name} · Lv. {pokemon.level}</p>
+        </div>
         {screen === "browse" && (
           <button type="button" className="btn secondary learner-known-toggle" onClick={() => showScreen("known")}>
             Known moves <span className="learner-count">{current.length}/4</span>
@@ -443,23 +443,35 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
               {!matches.length ? (
                 <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible TMs and HMs in your Bag appear here.`}</p>
               ) : (
-                <ul className="learner-list">
-                  {matches.map((option) => {
-                    const m = catalog.moves[option.id];
-                    const picked = selected?.id === m.id;
-                    return <li key={m.id} className="learner-entry" data-open={picked}>
-                      <MovePreviewCard move={m} selected={picked} onClick={() => select(m.id)} badge={badgeFor(m)} />
-                      {picked && (
-                        <div className="learner-description">
-                          {option.item && <span className="learner-machine-pill">
-                            {machineLabel(option.item)} · {option.hm ? "Reusable" : `${option.count} available`}
-                          </span>}
-                          <p>{describe(m.id)}</p>
-                        </div>
-                      )}
-                    </li>;
+                <div className="learner-groups">
+                  {(source === "all" ? ["learned", "tm", "hm"] : [source]).map((key) => {
+                    const list = matches.filter((option) => moveSource(option) === key);
+                    if (!list.length) return null;
+                    const headingId = `learner-source-${key}`;
+                    return (
+                      <section key={key} className="learner-group" aria-labelledby={source === "all" ? headingId : undefined}>
+                        {source === "all" && <h3 id={headingId} className="learner-group-title">{SOURCE_NAMES[key]}</h3>}
+                        <ul className="learner-list">
+                          {list.map((option) => {
+                            const m = catalog.moves[option.id];
+                            const picked = selected?.id === m.id;
+                            return <li key={m.id} className="learner-entry" data-open={picked}>
+                              <MovePreviewCard move={m} selected={picked} onClick={() => select(m.id)} badge={badgeFor(m)} />
+                              {picked && (
+                                <div className="learner-description">
+                                  {option.item && <span className="learner-machine-pill">
+                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : `${option.count} available`}
+                                  </span>}
+                                  <p>{describe(m.id)}</p>
+                                </div>
+                              )}
+                            </li>;
+                          })}
+                        </ul>
+                      </section>
+                    );
                   })}
-                </ul>
+                </div>
               )}
             </section>
           </div>
@@ -499,17 +511,18 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
           </section>
         )}
       </div>
-      {screen !== "known" && (
+      {screen !== "known" && selected && (
         <footer className="learner-footer">
-          <div className="learner-footer-copy">
-            {screen === "browse" ? (selected ? <><strong>{selected.name}</strong><small>{consumption}</small></> : <small>Select a move to preview it.</small>)
-              : (forgotten ? <><strong>Forget {forgotten.name}</strong><small>{consumption}</small></>
-                : <small>{full ? "Select a move to forget." : consumption}</small>)}
+          <div className="panel learner-action-panel">
+            <div className="learner-footer-copy">
+              <strong>{showConfirm && forgotten ? `Forget ${forgotten.name}` : selected.name}</strong>
+              <small>{showConfirm && needSlot ? "Select a move to forget." : consumption}</small>
+            </div>
+            <button type="button" className="btn primary" disabled={busy || (showConfirm && needSlot)}
+              onClick={showConfirm ? submit : () => showScreen("replace")}>
+              {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
+            </button>
           </div>
-          <button type="button" className="btn primary" disabled={busy || !selected || (showConfirm && needSlot)}
-            onClick={showConfirm ? submit : () => showScreen("replace")}>
-            {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
-          </button>
         </footer>
       )}
     </SwipePage>,

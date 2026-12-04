@@ -1,6 +1,6 @@
 /* Preview pages do not use the popup rules or a clipped dropdown. */
 html body .move-learner-page {
-  --learner-gutter: 16px;
+  --learner-gutter: 20px;
   --learner-card-radius: 16px; /* Same rounding as move cards on Pokémon details. */
   position: fixed;
   z-index: 120;
@@ -18,19 +18,19 @@ html body .move-learner-page {
   overflow: hidden;
 }
 .move-learner-page .learner-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px var(--learner-gutter);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  position: static;
+  min-height: 44px;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 var(--learner-gutter);
+  box-sizing: border-box;
+  box-shadow: none;
 }
-.move-learner-page .learner-top .icon-button,
-.move-learner-page .learner-reorder .icon-button { min-width: 44px; min-height: 44px; }
-.learner-title { flex: 1; min-width: 7rem; overflow-wrap: anywhere; }
-.learner-title h2 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
-.learner-title p { margin: 3px 0 0; font-size: .82rem; color: var(--muted); }
+.move-learner-page :is(.learner-top .back-arrow, .learner-reorder .icon-button) { min-width: 44px; min-height: 44px; }
+.learner-title { flex: 1; min-width: 0; padding-block: 3px; overflow-wrap: anywhere; }
+.learner-title p { display: flex; align-items: center; gap: 4px; margin: 1px 0 0; font-size: .82rem; color: var(--muted); }
+.learner-title .fit-sprite { flex: none; }
 .move-learner-page :is(.learner-known-toggle, .learner-search-row .btn, .learner-filters .btn) { min-height: 44px; border-radius: 999px; }
 .learner-count { font-size: .75em; color: var(--muted); }
 .move-learner-page .learner-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
@@ -46,6 +46,17 @@ html body .move-learner-page {
 .learner-filters .btn { min-height: 44px; padding: 6px 9px; }
 .learner-filters [aria-pressed=true] { outline: 1px solid var(--accent); outline-offset: -2px; }
 .learner-result-count { font-size: .82rem; margin: 8px 0; color: var(--muted); }
+.learner-group + .learner-group { margin-top: 16px; }
+.learner-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.learner-group-title::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .learner-empty { color: var(--muted); }
 .move-learner-page .learner-list { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
 .learner-list li { min-width: 0; }
@@ -90,9 +101,22 @@ html body .move-learner-page {
 .learner-reorder > div:last-child { display: flex; gap: 4px; }
 .learner-error { border: 1px solid #db7669; padding: 8px; border-radius: var(--learner-card-radius); }
 .learner-footer {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-  padding: 8px var(--learner-gutter); background: var(--surface); border-top: 1px solid var(--line);
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 6px var(--learner-gutter) 8px;
+  box-sizing: border-box;
 }
+.move-learner-page .learner-action-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 8px 10px;
+}
+.learner-action-panel .btn { margin-inline-start: auto; }
 .learner-footer .btn { min-height: 44px; height: auto; white-space: normal; }
 .learner-footer-copy { min-width: 0; overflow-wrap: anywhere; }
 .learner-footer-copy small { display: block; color: var(--muted); }
@@ -107,8 +131,6 @@ html[data-keyboard="up"] .move-learner-page:has(.learner-search-row input:focus)
 }
 html[data-keyboard="up"] .move-learner-page .learner-known-toggle { display: none; }
 @media (max-width: 480px) {
-  .move-learner-page { --learner-gutter: 10px; }
-  .move-learner-page .learner-top { flex-wrap: nowrap; gap: 6px; }
-  .move-learner-page .learner-title { min-width: 0; }
+  .move-learner-page .learner-top { gap: 6px; }
   .move-learner-page .learner-known-toggle { max-width: 30%; padding-inline: 7px; white-space: normal; font-size: .8rem; }
 }

@@ -89,6 +89,34 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
   expect((await save(page)).items.tm30 ?? 0).toBe(2);
 });
 
+test("All groups matching moves and uses the shared page and action styles", async ({ page }) => {
+  await enterMoves(page, true);
+  const learner = page.getByRole("dialog", { name: "Learn a move" });
+  const header = learner.locator(".subpage-heading");
+  await expect(header.getByRole("heading", { level: 1 })).toHaveText("Learn a move");
+  await expect(header.getByRole("button", { name: "Back to Pokémon details" })).toHaveClass(/back-arrow/);
+  await expect(learner.locator(".learner-group-title")).toHaveText(["Learned", "TMs", "HMs"]);
+  await expect(learner.getByRole("region", { name: "TMs", exact: true }).getByRole("button", { name: /Shadow Ball/ })).toBeVisible();
+  await expect(learner.getByRole("region", { name: "HMs", exact: true }).getByRole("button", { name: /Strength/ })).toBeVisible();
+  await expect(learner.locator(".learner-footer")).toHaveCount(0);
+
+  const search = learner.getByRole("searchbox", { name: "Search moves" });
+  await search.fill("tm30");
+  await expect(learner.locator(".learner-group-title")).toHaveText(["TMs"]);
+  await learner.getByRole("button", { name: /Shadow Ball/ }).click();
+  await expect(learner.locator("footer .panel").getByRole("button", { name: "Choose replacement" })).toBeEnabled();
+  await learner.getByRole("button", { name: "Choose replacement" }).click();
+  const replacement = page.getByRole("dialog", { name: "Replace a move" });
+  await expect(replacement.locator("footer .panel").getByRole("button", { name: "Replace move" })).toBeDisabled();
+  await replacement.getByRole("button", { name: "Back to available moves" }).click();
+  await expect(search).toHaveValue("tm30");
+  await learner.getByRole("button", { name: "TMs", exact: true }).click();
+  await expect(learner.locator(".learner-group-title")).toHaveCount(0);
+  await search.fill("no-such-move");
+  await expect(learner.getByText("No moves match these filters.")).toBeVisible();
+  await expect(learner.locator(".learner-group-title")).toHaveCount(0);
+});
+
 test("classic Moves dialog remains available with the preview off", async ({ page }) => {
   await enterMoves(page, false);
   const classic = page.getByRole("dialog", { name: "Moves", exact: true });
