@@ -36,3 +36,27 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch > button {
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch .tab-new-dot {
   position: static; transform: none; width: 7px; height: 7px; flex: none;
 }
+
+/* Keep the shop shortcut directly beneath the quantity at the trailing edge. */
+.bag-preview-item-description {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+html body .bag-preview-action .bag-preview-item-description > .item-description {
+  font-size: .87rem;
+  line-height: 1.4;
+
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body .bag-preview-action .bag-preview-buy {
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  padding: 4px 12px;
+  font-size: .78rem;
+}
