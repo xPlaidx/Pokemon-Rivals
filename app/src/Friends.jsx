@@ -244,7 +244,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           <button type="button" className="friends-collapse" data-press-style="flat"
             aria-controls={bodyId} aria-expanded={!collapsed}
             aria-label={`Friends, ${onlineCount} ${onlineCount === 1 ? "friend" : "friends"} online`} onClick={toggleFriends}>
-            <Icon name={collapsed ? "down" : "up"} size={15} />
+            <Icon name={collapsed ? "chevron" : "down"} size={16} />
             <span>Friends</span>
             <span className="status-chip friends-online" title="Friends online now" aria-hidden="true"><i />{onlineCount}</span>
           </button>

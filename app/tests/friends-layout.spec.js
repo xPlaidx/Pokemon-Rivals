@@ -25,6 +25,7 @@ test('Friends use aligned touch targets at phone sizes and all local actions kee
    const bounds=await row.boundingBox();
    expect(identity.x+identity.width).toBeLessThan(buttons[0].x);
    expect(Math.abs(identity.y+identity.height/2-buttons[0].y-buttons[0].h/2)).toBeLessThan(1);
+   expect(bounds.height).toBeGreaterThanOrEqual(64);
    expect(bounds.height).toBeLessThan(82);
    const text=await row.locator('.friend-name').boundingBox();
    expect(text.x+text.width).toBeLessThan(buttons[0].x);
@@ -50,8 +51,13 @@ test('Friends collapse keeps the online pill and independent header actions afte
   const messages = page.getByRole('button', { name: 'Messages and groups, 2 unread' });
   const add = page.getByRole('button', { name: '+ Add', exact: true });
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle.locator('svg path')).toHaveAttribute('d', 'm6 9 6 6 6-6');
+  await expect(toggle.locator('.friends-online')).toHaveCSS('min-height', '36px');
+  await expect(toggle.locator('.friends-online i')).toHaveCSS('width', '8px');
+  await expect(toggle.locator('.friends-online i')).toHaveCSS('height', '8px');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle.locator('svg path')).toHaveAttribute('d', 'm9 5 7 7-7 7');
   await expect(toggle.locator('.friends-online')).toHaveText('1');
   await expect(page.getByRole('button', { name: 'Message Boss' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Accept', exact: true })).toHaveCount(0);
