@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved } from "../shared/items.js";
 import { BackButton, SwipePage } from "./ui";
 import { Icon } from "./art";
@@ -17,9 +17,17 @@ export default function ItemRecipientCollection({
   back,
   onGive,
   use = false,
+  teach = false,
+  embedded = false,
   eligible = () => true,
 }) {
   const [source, setSource] = useState("party");
+  const backButton = useRef(null);
+  useLayoutEffect(() => {
+    if (embedded) backButton.current?.focus({ preventScroll: true });
+  }, [embedded]);
+  const Frame = embedded ? "section" : SwipePage;
+  const verb = teach ? "Teach" : use ? "Use" : "Give";
   const have = p.items?.[item] > 0;
   const canPick = (c) => have && !idleReserved(p, c.id) && eligible(c);
   const note = (c) =>
@@ -34,19 +42,19 @@ export default function ItemRecipientCollection({
             : "No held item";
   const tabs = teamOnly ? [["party", "Party"]] : [["party", "Party"], ["collection", "Collection"]];
   return (
-    <SwipePage back={back} className="gift-collection">
+    <Frame {...(embedded ? { "aria-label": "Choose an item recipient" } : { back })} className="gift-collection">
       <header className="subpage-heading">
-        <BackButton label="Back to Bag" onClick={back} />
+        <BackButton ref={backButton} label="Back to Bag" onClick={back} disabled={embedded && busy} />
         <h1 className="page-title">
           <Icon name="collection" size={26} />
-          {use ? "Use item" : "Give item"}
+          {embedded ? "Find Pokémon" : `${verb} item`}
         </h1>
       </header>
       <section className="panel gift-heading">
         <ItemIcon id={item} size={40} />
         <div>
-          <strong>{use ? "Use" : "Give"} {ITEMS[item].name}</strong>
-          <p>{use ? "Choose a Pokémon to use this item on." : "Choose a Pokémon. Its current item returns to your Bag."}</p>
+          <strong>{verb} {ITEMS[item].name}</strong>
+          <p>{teach ? "Choose a Pokémon to teach this move to." : use ? "Choose a Pokémon to use this item on." : "Choose a Pokémon. Its current item returns to your Bag."}</p>
         </div>
       </section>
       {!have && (
@@ -56,13 +64,14 @@ export default function ItemRecipientCollection({
         </p>
       )}
       {tabs.length > 1 && (
-        <div className="ix-tabs" role="tablist">
+        <div className="ix-tabs" role="tablist" aria-label="Pokémon source">
           {tabs.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
           ))}
         </div>
       )}
       <IdlePokemonPicker
+        fitArt={embedded}
         player={p}
         source={teamOnly ? "party" : source}
         selected={[]}
@@ -72,6 +81,6 @@ export default function ItemRecipientCollection({
         note={note}
         onToggle={(id) => (blocked ? onBlocked?.() : onGive(id))}
       />
-    </SwipePage>
+    </Frame>
   );
 }

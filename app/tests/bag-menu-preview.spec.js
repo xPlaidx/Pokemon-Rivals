@@ -2,13 +2,14 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 
 const nav = (page) => page.getByRole("navigation", { name: "Main navigation" });
-async function open(page, preview) {
+async function open(page, preview, customize = () => {}) {
   const { store } = setup();
   const save = JSON.parse(store.getItem("rivals.guest.v1"));
   Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
   save.player.trainerBattles.rival.done = [];
   save.player.items.oranberry = 3;
   save.player.party[3].nickname = "Nightwatch";
+  customize(save.player);
   await page.route("**/api/**", (r) => r.abort());
   await page.addInitScript(({ save, preview }) => {
     localStorage.setItem("rivals.mode", "guest");
@@ -73,23 +74,64 @@ test("Items tabs fill both pages and the Bag opens as one card", async ({ page }
   await expect(page.locator(".bag-preview-action")).toBeVisible();
 });
 
-test("Bag finds a boxed Pokémon by nickname and changes nothing until Give", async ({ page }) => {
-  await open(page, true);
+test("Find Pokémon opens Party and Collection, and a boxed choice changes nothing until Give", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true, (p) => { p.teamIds = p.teamIds.filter(id => id !== p.party[3].id); });
   await bag(page);
-  await page.getByRole("button", { name: /^Oran Berry/ }).click();
-  await page.getByRole("button", { name: "Give Oran Berry", exact: true }).click();
-  await expect(page.locator(".bag-preview-results")).toHaveCount(0);
-  const search = page.getByRole("searchbox", { name: "Search eligible Pokémon" });
-  await search.fill("nightwatch");
-  const result = page.getByRole("button", { name: /Nightwatch.*Lugia/ });
-  await expect(result).toBeVisible();
-  await result.click();
+  const item = page.getByRole("button", { name: /^Oran Berry/ });
+  await item.click();
+  const find = page.getByRole("button", { name: "Find Pokémon", exact: true });
+  await expect(page.getByRole("searchbox", { name: "Search Pokémon" })).toHaveCount(0);
+  await find.click();
+  const picker = page.getByRole("region", { name: "Choose an item recipient" });
+  await expect(picker.getByRole("heading", { name: "Find Pokémon" })).toBeVisible();
+  await expect(picker.getByRole("tab", { name: "Party" })).toHaveAttribute("aria-selected", "true");
+  await expect(picker.getByRole("button", { name: /Nightwatch/ })).toHaveCount(0);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 45, y: 180 }] });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 45 + i * 25, y: 180 }] });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+  await expect(picker).toHaveCount(0);
+  await expect(item).toHaveAttribute("aria-expanded", "true");
   const player = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player);
+  expect((await player()).items.oranberry).toBe(3);
+
+  await find.click();
+  await picker.getByRole("tab", { name: "Collection" }).click();
+  await expect(picker.getByRole("button", { name: "Next box" })).toBeVisible();
+  await picker.getByRole("searchbox", { name: "Search Pokémon" }).fill("nightwatch");
+  await picker.getByRole("button", { name: /^Nightwatch/ }).click();
+  await expect(picker).toHaveCount(0);
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Nightwatch");
   expect((await player()).party.find((p) => p.nickname === "Nightwatch").heldItem).toBe("leftovers");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Change Pokémon", exact: true }).click();
+  await picker.getByRole("button", { name: "Back to Bag" }).click();
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Nightwatch");
   await page.getByRole("button", { name: "Give item", exact: true }).click();
   await expect.poll(async () => (await player()).party.find((p) => p.nickname === "Nightwatch").heldItem).toBe("oranberry");
   expect((await player()).items.oranberry).toBe(2);
+});
+
+test("Potion picker disables healthy party members and applying it needs confirmation", async ({ page }) => {
+  await open(page, true, (p) => {
+    p.items.potion = 2;
+    p.party[2].cond = { hp: 1, maxhp: 200, pp: {}, at: Date.now() };
+  });
+  await bag(page);
+  await page.getByRole("button", { name: /^Potion/ }).click();
+  await page.getByRole("button", { name: "Find Pokémon", exact: true }).click();
+  const picker = page.getByRole("region", { name: "Choose an item recipient" });
+  await expect(picker.getByRole("button", { name: /Mewtwo/ })).toBeDisabled();
+  await picker.getByRole("button", { name: /Tyranitar/ }).click();
+  const amount = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player.items.potion);
+  expect(await amount()).toBe(2);
+  await expect(page.locator(".bag-selected-recipient")).toContainText("Tyranitar");
+  await page.getByRole("button", { name: "Use Potion", exact: true }).click();
+  await expect.poll(amount).toBe(1);
 });
 
 test("intentional touch holds pin and unpin without opening; taps and scrolling do not pin", async ({ page }) => {
