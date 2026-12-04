@@ -26,8 +26,9 @@ test("retired icon preferences become Classic and the Emerald balls are selectab
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
   await expect(page.locator(".opening-animation")).toHaveCount(0);
-  await page.getByRole("button", { name: "Trainer account", exact: true }).click();
-  await page.getByRole("button", { name: /Appearance/ }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Battles", exact: true }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: /^Appearance/ }).click();
   const icons = page.getByRole("group", { name: "App icons", exact: true });
   const buttons = icons.getByRole("button");
   await expect(buttons).toHaveText(["Classic", "Great Ball", "Ultra Ball", "Premier Ball", "Master Ball", "Emerald Gem", "Shiny Star", "Twilight Route"]);

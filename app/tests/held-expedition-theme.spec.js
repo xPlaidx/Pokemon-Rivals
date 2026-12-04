@@ -277,10 +277,9 @@ test("tints persist independently, original Rivals icons load, and level unlocks
     .click();
   await page.reload();
   await expect(page.locator(".level-notice")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Trainer account", exact: true })
-    .click();
-  await page.getByRole("button", { name: /App Theme Appearance/ }).click();
+  await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: /^Appearance/ }).click();
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   const defaultSwatch = page.locator(".tint-default");
   const defaultColor = await defaultSwatch.evaluate(
