@@ -634,11 +634,15 @@ function App() {
       const areaId = huntSession.current.location.areaId;
       setLastExpeditionArea({ areaId, region: areaFor(areaId)?.region || "kanto" });
     }
-    if (huntSession.current?.current?.settled && !p?.encounter && !huntSession.current.finished) {
-      if (huntMode && !huntSession.current.stopping) {
-        setHuntRetry("Your previous battle is complete. Continue when you are ready.");
+    if (huntSession.current?.current && !p?.encounter && !huntSession.current.finished) {
+      if (huntMode && !huntSession.current.stopping && huntSession.current.location?.areaId) {
+        // The server may have saved the catch before the client could mark its local result as settled.
+        // Keep the recorded Hunt data, reconcile from server state, and never invent a catch.
+        const count = chainCountFor(p);
+        setHuntRetry(count ? `Your ${speciesLabel(p.huntTarget)} chain is saved at ${count.toLocaleString()}. Continue when you’re ready.` :
+          "Your previous battle is no longer active. Continue when you’re ready.");
         setPage("battle");
-      } else {
+      } else if (huntSession.current.current.settled) {
         saveHuntSession({ ...huntSession.current, finished: true });
         setHuntMode(false);
       }
@@ -2343,6 +2347,30 @@ function App() {
       setGrowth(null);
     });
   }
+  // A server restart loses the live simulator, not the saved encounter or chain.
+  // Ask the server to resume it. Do not replay a potentially stale move or throw.
+  async function recoverWildBattle(error) {
+    if (guest || friendBattle || battle?.kind !== "wild" ||
+        !["Start a battle first.", "There is no wild encounter to catch."].includes(error?.message)) return false;
+    const [next, restored] = await Promise.all([api("me"), api("battle")]);
+    setP(next);
+    setBattle(restored);
+    setGrowth(null);
+    setBattleResult(null);
+    setPresenting(false);
+    setBattleMenu("fight");
+    if (restored?.kind === "wild" && !restored.ended) {
+      setWildBattleSequence((seq) => seq + 1);
+      setHuntRetry(null);
+      setBattleActionError("");
+      notify("Battle restored. Choose your action again.");
+    } else if (!next?.encounter && huntMode && huntSession.current?.location?.areaId) {
+      const count = chainCountFor(next);
+      setHuntRetry(count ? `Your ${speciesLabel(next.huntTarget)} chain is saved at ${count.toLocaleString()}. Continue when you’re ready.` :
+        "Your previous battle is no longer active. Continue when you’re ready.");
+    } else notify("That battle is no longer active.");
+    return true;
+  }
   async function move(choice) {
     setBattleActionError("");
     const result = await run(async () => {
@@ -2352,8 +2380,8 @@ function App() {
         setRooms((prev) => prev.map((x) => (x.id === r.id ? r : x)));
         if (r.battle.ended) setP(await api("me"));
       } else {
-        const d = await api("move", { choice });
-        applyBattleUpdate(d);
+        try { applyBattleUpdate(await api("move", { choice })); }
+        catch (error) { if (!(await recoverWildBattle(error))) throw error; }
       }
       setBattleMenu("fight");
     }, { reportError: false });
@@ -2387,6 +2415,7 @@ function App() {
       } catch (error) {
         resolveOutcome({ error: true });
         clearTimeout(fallback);
+        if (await recoverWildBattle(error)) return;
         throw error;
       }
       const caught = !d.player.encounter;
