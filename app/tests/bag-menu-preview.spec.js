@@ -71,7 +71,8 @@ test("Bag and Pokémart share the compact rows and full-width tabs", async ({ pa
       return [listStyle.borderRadius, listStyle.gap, row.minHeight, row.padding,
         row.backgroundColor, meta.borderRadius, icon.width, icon.height];
     }));
-    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(54);
+    // Device scaling can report 53.99998 for a 54px CSS row.
+    expect(Math.round((await summary.boundingBox()).height)).toBeGreaterThanOrEqual(54);
     if (route === ".items-bag") await tabs.getByRole("tab", { name: /Pokémart/ }).click();
   }
   expect(styles[0]).toEqual(styles[1]);
