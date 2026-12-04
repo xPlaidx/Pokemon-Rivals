@@ -36,7 +36,26 @@ export const masterVolume = () => {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 1;
 };
 export const BATTLE_SPEEDS = [0.5, 1, 1.5, 2, 3];
+// Triples and Quads always play at the default text and battle speed, whatever is saved. main.jsx turns this on while one of those
+// battles is on screen; the saved settings are untouched and come back for every other battle.
+let pacingForced = false;
+export function setForcedPacing(on) {
+  on = !!on;
+  pacingForced = on;
+}
+export const isPacingForced = () => pacingForced;
+// True when the saved text or battle speed differs from the default, so a forced default is worth mentioning.
+export const pacingOverridden = () => {
+  const p = savedPreferences();
+  return pacingForced && (p.textSpeed !== DEFAULTS.textSpeed || p.battleSpeed !== DEFAULTS.battleSpeed);
+};
+export const DEFAULT_PACING = { textSpeed: DEFAULTS.textSpeed, battleSpeed: DEFAULTS.battleSpeed };
 export function gamePreferences() {
+  const p = savedPreferences();
+  return pacingForced ? { ...p, ...DEFAULT_PACING } : p;
+}
+// The saved settings as the player left them (no battle override). Saving a setting always starts from these.
+function savedPreferences() {
   try {
     const p =
       JSON.parse(localStorage.getItem("rivals.game-preferences.v1")) || {};
@@ -73,7 +92,7 @@ export function useGamePreferences() {
   return [
     prefs,
     (patch) => {
-      const next = { ...gamePreferences(), ...patch };
+      const next = { ...savedPreferences(), ...patch };
       try {
         localStorage.setItem(
           "rivals.game-preferences.v1",

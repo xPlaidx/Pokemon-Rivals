@@ -5,6 +5,7 @@ import { Icon, Sprite } from "./art";
 import MoveButton from "./MoveButton";
 import SwitchRow from "./SwitchRow";
 import { FriendAvatar } from "./Friends";
+import { pacingOverridden } from "./game-preferences";
 
 // Gold, Silver and Bronze: shown as a podium with the winner in the middle.
 const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" };
@@ -61,6 +62,7 @@ export function ReadyBubbles({ battle, avatarOf, deadline }) {
           );
         })}
       </ul>
+      {pacingOverridden() && <p className="ffa-ready-timer muted small">Text and battle speed are set to the default for this battle.</p>}
       {left && <p className="ffa-ready-timer muted small">Turn timer {left}: a trainer who has not chosen then is played by an AI.</p>}
     </div>
   );
