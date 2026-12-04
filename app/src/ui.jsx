@@ -190,6 +190,9 @@ export function SwipePage({
   // This page's Back goes to one of its own screens, never to the app's previous page: with no screen of its own to
   // reveal it shows none, rather than a screen from outside.
   internalBack = false,
+  // This overlay's real destination is already mounted and visible beneath it.
+  // Do not slide in a second copy of that screen when the swipe is released.
+  liveUnderlay = false,
   // Keeps the page's screen history when it is closed and gives it back when the same page opens again (for a page that is
   // left for a battle and restored on its way back), so its back swipe still shows the real screen before it.
   historyKey,
@@ -304,6 +307,7 @@ export function SwipePage({
       // A page nested inside the main page (Journal, Lab, Bag...) has no
       // history of its own on its first screen; the screen it came from is
       // the main page's previous screen.
+      if (liveUnderlay) return null;
       const stack = history.current.stack;
       // `backKey` names the screen back really goes to; show that one.
       return backKey
@@ -397,9 +401,11 @@ export function SwipePage({
           exitFrame = 0;
           if (done) {
             // The revealed screen was already on show: don't replay its entrance.
-            const root = document.documentElement;
-            root.dataset.noStagger = "";
-            setTimeout(() => delete root.dataset.noStagger, 1000);
+            if (!liveUnderlay) {
+              const root = document.documentElement;
+              root.dataset.noStagger = "";
+              setTimeout(() => delete root.dataset.noStagger, 1000);
+            }
             // Swapping the screens can tear the revealed copy out of the page
             // (its parent re-renders), so hold on to it and put it back.
             let held = peek;
@@ -459,6 +465,7 @@ export function SwipePage({
       // would render the (possibly heavy) destination before the animation
       // can start, which is the stall seen leaving the Kanto list.
       if (
+        liveUnderlay ||
         peek ||
         scrolledHome(destinationSnapshot()) ||
         !document.startViewTransition ||
@@ -681,7 +688,7 @@ export function SwipePage({
       hidePeek();
       suppressClick.current = false;
     };
-  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey, isPopup]);
+  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey, isPopup, liveUnderlay]);
   return (
     <Component
       {...props}

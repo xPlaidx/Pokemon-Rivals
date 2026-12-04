@@ -1,3 +1,11 @@
+/* Keep the live Details page visible but stop taps from reaching it mid-swipe. */
+.learner-swipe-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 119;
+  touch-action: none;
+}
+
 /* Preview pages do not use the popup rules or a clipped dropdown. */
 html body .move-learner-page {
   --learner-card-radius: 16px; /* Same rounding as move cards on Pokémon details. */

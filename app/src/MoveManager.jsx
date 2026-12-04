@@ -397,11 +397,12 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
   };
   const title = showConfirm ? (full ? "Replace a move" : "Confirm move") : screen === "known" ? "Known moves" : "Learn a move";
 
-  return createPortal(
+  const learner = (
     <SwipePage
       back={back}
       swipeFullScreen
       internalBack
+      liveUnderlay={screen === "browse"}
       data-gesture-lock={busy ? "" : undefined}
       gestureKey={screen}
       depth={screen === "browse" ? 0 : 1}
@@ -526,7 +527,13 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
           </div>
         </footer>
       )}
-    </SwipePage>,
+    </SwipePage>
+  );
+  return createPortal(
+    <>
+      <div className="learner-swipe-shield" aria-hidden="true" data-gesture-lock />
+      {learner}
+    </>,
     document.body,
   );
 }
