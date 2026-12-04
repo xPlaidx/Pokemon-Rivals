@@ -351,3 +351,42 @@ test("Bag toolbar aligns with Pokémart and pins have their own rounded card", a
   await expect(pins).toHaveCount(0);
   await expect(regular.first()).toHaveCSS("margin-top", "0px");
 });
+
+test("expanded Bag and Pokémart items use one tint without changing the section color", async ({ page }) => {
+  await open(page, true, player => { player.items.potion = 2; });
+  await bag(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  const color = (locator) => locator.evaluate(el => getComputedStyle(el).backgroundColor);
+  const themes = [];
+  for (const theme of ["dark", "light"]) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    const tint = [];
+    for (const panel of [".items-bag", ".poke-mart"]) {
+      await tabs.getByRole("tab", { name: panel === ".items-bag" ? /^Bag/ : /^Pokémart/ }).click();
+      if (panel === ".poke-mart") await page.getByRole("combobox", { name: "Sort items" }).selectOption("type");
+      const section = page.locator(panel);
+      const row = section.locator('.compact-item-entry[data-item-id="potion"]');
+      const header = section.locator(".item-group-heading").filter({ has: section.getByRole("button", { name: "Healing", exact: true }) });
+      const summary = row.locator(".compact-item-summary");
+      const detail = row.locator(".compact-item-detail");
+      await expect(header).toBeVisible();
+      if (await summary.getAttribute("aria-expanded") === "true") await summary.click();
+      const headerBefore = await color(header);
+      const closed = await color(summary);
+      await summary.click();
+      await expect(summary).toHaveAttribute("aria-expanded", "true");
+      await expect(detail).toBeVisible();
+      const opened = await color(detail);
+      await expect(summary).toHaveCSS("background-color", opened);
+      expect(opened).not.toBe(closed);
+      expect(opened).not.toBe(headerBefore);
+      expect(await color(header)).toBe(headerBefore);
+      tint.push(opened);
+      await summary.click();
+      await expect(detail).toHaveCount(0);
+    }
+    expect(tint[0]).toBe(tint[1]);
+    themes.push(tint[0]);
+  }
+  expect(themes[0]).not.toBe(themes[1]);
+});

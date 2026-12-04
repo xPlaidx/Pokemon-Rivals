@@ -1,5 +1,6 @@
 /* One grouped surface, not a separate padded card around every product. */
 html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list {
+  --compact-item-open-surface: color-mix(in srgb, var(--accent) 7%, var(--surface));
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 17px;
@@ -33,7 +34,7 @@ html body .compact-item-list .compact-item-summary {
   outline-offset: -3px;
 }
 html body .compact-item-list .compact-item-entry[data-expanded="true"] > .compact-item-summary {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--compact-item-open-surface);
 }
 /* Keep the tint inside the full-width row and the group's rounded outer edge. */
 html body .compact-item-list button.compact-item-summary {
@@ -87,8 +88,11 @@ html body .compact-item-list button.compact-item-summary:is(:active, [data-press
   min-width: 0;
   gap: 6px;
   padding: 8px 9px 10px;
-  border-top: 1px solid var(--line);
-  background: var(--well, var(--bg));
+  /* One opened item surface from its title through the details. Section headers
+     retain their separate tint, and buttons keep their own affordances. */
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  background: var(--compact-item-open-surface, var(--surface));
+  color: var(--text);
 }
 .compact-item-detail > p {
   margin: 0;
