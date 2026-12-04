@@ -66,3 +66,47 @@ test("Bag finds a boxed Pokémon by nickname and changes nothing until Give", as
   await expect.poll(async () => (await player()).party.find((p) => p.nickname === "Nightwatch").heldItem).toBe("oranberry");
   expect((await player()).items.oranberry).toBe(2);
 });
+
+test("intentional touch holds pin and unpin without opening; taps and scrolling do not pin", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, true);
+  await bag(page);
+  const item = page.getByRole("button", { name: /^Oran Berry/ });
+  await item.tap();
+  await expect(item).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: /^(Un)?Pin$/i })).toHaveCount(0);
+  await item.tap();
+  const touch = await page.context().newCDPSession(page);
+  const hold = async (drag = false) => {
+    await item.scrollIntoViewIfNeeded();
+    const b = await item.boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    if (drag) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 34 }] });
+    }
+    await page.waitForTimeout(760);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await hold(true);
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
+  await hold();
+  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: /^Oran Berry pinned$/ })).toBeAttached();
+  await hold();
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(0);
+  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await item.press("Shift+P");
+  await expect(item.locator(".bag-preview-pin")).toHaveCount(1);
+  await touch.detach();
+
+  const tabs = page.getByRole("tablist", { name: "Items", exact: true });
+  expect((await tabs.boundingBox()).width).toBeLessThan(220);
+  const shop = tabs.getByRole("tab", { name: /^Pokémart/ });
+  expect((await shop.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await shop.tap();
+  const select = page.getByRole("button", { name: "Select Potion", exact: true });
+  expect((await select.boundingBox()).width).toBe(44);
+  expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
+});

@@ -22,9 +22,20 @@ html body .mart-menu-preview :is(.mart-buy, .mart-preview-basket-entry .btn, .ma
                                  .mart-preview-review .btn, .mart-preview-inline .qty-value, .mart-preview-review .qty-value) {
   min-height: 44px;
 }
-html body .mart-menu-preview .mart-card > .mart-buy {
-  padding-inline: 8px;
-  min-width: 64px;
+html body .mart-menu-preview .mart-card {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 6px 9px;
+  padding: 6px 8px;
+}
+html body .mart-menu-preview .mart-card > .mart-buy[aria-expanded] {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
 }
 .mart-preview-basket-entry {
   display: flex;
