@@ -386,7 +386,7 @@ export default function PokeMart({
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
                       <span id={priceId}>{price}</span>
-                      {!focused && <Icon name={expanded ? "up" : "down"} size={14} />}
+                      {!focused && <Icon name={expanded ? "down" : "chevron"} size={14} />}
                     </span>
                   </Summary>
                 ) : (
