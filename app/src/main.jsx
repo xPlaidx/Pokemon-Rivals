@@ -5,6 +5,7 @@ import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
+import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
@@ -630,18 +631,21 @@ function App() {
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
   // Safety net: controls hidden for a Hunt swap always come back, even if a path above missed clearing them.
+  // A live battle on screen never keeps them hidden for more than a moment.
+  const liveBattleRef = useRef(false);
   useEffect(() => {
     const t = setInterval(() => {
       const el = document.documentElement;
-      if (el.dataset.huntSwitch && !huntNextPending.current) {
-        if (!el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
-        else if (Date.now() - Number(el.dataset.huntSwitchSince) > 4000) { delete el.dataset.huntSwitch; delete el.dataset.huntSwitchSince; }
-      } else delete el.dataset.huntSwitchSince;
-      if (el.dataset.huntSwitch && huntNextPending.current && Date.now() - huntNextPendingAt.current > 30000) {
+      const switching = !!el.dataset.huntSwitch,
+        pending = huntNextPending.current;
+      if (switching && !pending && !el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
+      const idleMs = el.dataset.huntSwitchSince ? Date.now() - Number(el.dataset.huntSwitchSince) : 0;
+      if (shouldClearHuntSwitch({ switching, pending, pendingAge: Date.now() - huntNextPendingAt.current, liveBattle: liveBattleRef.current, idleMs })) {
         delete el.dataset.huntSwitch;
-        huntNextPending.current = false;
+        if (pending && Date.now() - huntNextPendingAt.current > 30000) huntNextPending.current = false;
       }
-    }, 1000);
+      if (!el.dataset.huntSwitch || pending) delete el.dataset.huntSwitchSince;
+    }, 500);
     return () => clearInterval(t);
   }, []);
   function beginHuntBattle(areaId, before) {
@@ -855,6 +859,7 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  liveBattleRef.current = !!activeBattle && !activeBattle.ended;
   // Part of the battle screen's key, so a screen is never carried over to another battle.
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
