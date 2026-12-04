@@ -1666,6 +1666,16 @@ app.post("/api/area-quests/claim", (req, res) => {
     res.json({ player: player(p), ...reward });
   } catch (error) { fail(res, 400, error.message); }
 });
+app.post("/api/gift-desk/channel", (req, res) => {
+  const { channel, betaToken } = req.body || {};
+  if (channel !== "main" && channel !== "beta") return fail(res, 400, "Choose Main or Beta.");
+  if (channel === "beta" && (typeof betaToken !== "string" || !/^\d{10,16}\.[A-Za-z0-9_-]{43}$/.test(betaToken) || !ota.betaAccess(betaToken))) {
+    return fail(res, 403, "Verify Beta access before reporting this branch.");
+  }
+  const until = channel === "beta" ? Number(betaToken.split(".")[0]) : null;
+  if (!giftDesk.reportChannel(req.p, channel, until)) return fail(res, 403, "Sign in to report your branch.");
+  res.json({ ok: true });
+});
 app.post("/api/gift-desk/seen", (req, res) => {
   if (!giftDesk.seen(req.p, req.body?.id)) return fail(res, 404, "Gift not found.");
   save(req.p);

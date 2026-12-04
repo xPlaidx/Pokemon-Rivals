@@ -3,11 +3,13 @@
 <title>Rivals Gift Desk</title><link rel="stylesheet" href="/gift-desk/desk.css"><script src="/gift-desk/desk.js" defer></script></head>
 <body><main><header><p class="eyebrow">RIVALS · OWNER TOOLS</p><h1>Gift Desk</h1><p>Preview a gift before sending it to existing signed-in players.</p></header>
 <section><h2>Access</h2><label>Gift Desk access code<input id="key" type="password" autocomplete="off"></label><button id="unlock">Unlock</button></section>
-<section id="composer" hidden><h2>Compose</h2><p>Audience: all existing accounts. Guest saves are excluded.</p>
+<section id="composer" hidden><h2>Compose</h2><label>Audience<select id="branch"><option value="all">All existing accounts</option><option value="beta">Beta</option><option value="main">Main</option></select></label>
+<p>Branch sends include only accounts that have synced that branch. Guest saves are excluded.</p>
 <label>Title<input id="title" value="You've been given a gift" maxlength="64"></label>
 <label>Message<textarea id="message" rows="3" maxlength="280"></textarea></label>
-<label>Gift<select id="kind"><option value="shiny-egg">Guaranteed Shiny Egg</option><option value="item">Bag item</option></select></label>
+<label>Gift<select id="kind"><option value="shiny-egg">Guaranteed Shiny Egg</option><option value="item">Bag item</option><option value="money">Pokédollars</option></select></label>
 <div id="items" hidden><label>Item<select id="item"></select></label><label>Quantity<input id="amount" type="number" min="1" max="99" value="1"></label></div>
+<label id="money-fields" hidden>Pokédollar amount<input id="money" type="number" min="1" max="999999" value="1"></label>
 <button id="preview">Preview gift</button></section>
 <section id="review" hidden><h2>Player preview</h2><article class="preview"><p class="eyebrow">GIFT RECEIVED</p><h3 id="preview-title"></h3><p id="preview-message"></p><p id="preview-item" class="reward"></p></article>
 <p id="audience"></p><label class="confirm"><input id="confirmed" type="checkbox"> I’m ready to send this exact gift.</label><button id="send" disabled>Send gift</button></section>

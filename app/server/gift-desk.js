@@ -2,6 +2,7 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { addEgg } from "../shared/eggs.js";
 import { ITEMS, ensureItems } from "../shared/items.js";
+import { addMoney, MONEY_CAP } from "../shared/money.js";
 import { STACK_MAX } from "../shared/stack.js";
 
 const BALLS = { basic: ["balls", "Poké Ball"], great: ["great", "Great Ball"], ultra: ["ultra", "Ultra Ball"], master: ["master", "Master Ball"] };
@@ -9,21 +10,32 @@ const DEFAULT_TITLE = "You've been given a gift";
 const MAX_DRAFT_MS = 15 * 60_000;
 const describe = (gift) => (gift.kind === "shiny-egg"
   ? { kind: gift.kind, amount: 1, name: "Guaranteed Shiny Egg" }
+  : gift.kind === "money" ? { kind: "money", amount: gift.amount, name: gift.amount === 1 ? "Pokédollar" : "Pokédollars" }
   : { kind: "item", id: gift.id, amount: gift.amount, name: BALLS[gift.id]?.[1] || ITEMS[gift.id]?.name });
 export function parseGiftDraft(input) {
   const title = typeof input?.title === "string" ? input.title.trim() || DEFAULT_TITLE : DEFAULT_TITLE;
   const message = typeof input?.message === "string" ? input.message.trim() : "";
   const gift = input?.gift;
+  const audience = input?.audience ?? "all";
+  if (!["all", "beta", "main"].includes(audience)) throw Error("Choose All accounts, Beta, or Main.");
   if (title.length > 64 || message.length > 280) throw Error("Use at most 64 characters for the title and 280 for the message.");
-  if (gift?.kind === "shiny-egg") return { title, message, gift: describe(gift) };
+  if (gift?.kind === "shiny-egg") return { title, message, audience, gift: describe(gift) };
+  if (gift?.kind === "money") {
+    if (!Number.isSafeInteger(gift.amount) || gift.amount < 1 || gift.amount > MONEY_CAP) throw Error("Enter a valid whole Pokédollar amount.");
+    return { title, message, audience, gift: describe(gift) };
+  }
   if (gift?.kind !== "item" || typeof gift.id !== "string" || !(Object.hasOwn(BALLS, gift.id) || Object.hasOwn(ITEMS, gift.id)) ||
       !Number.isInteger(gift.amount) || gift.amount < 1 || gift.amount > 99) {
     throw Error("Choose a valid item and an amount from 1 to 99, or one guaranteed shiny egg.");
   }
-  return { title, message, gift: describe(gift) };
+  return { title, message, audience, gift: describe(gift) };
 }
 
 function reward(p, gift, now) {
+  if (gift.kind === "money") {
+    if ((p.money || 0) + gift.amount > MONEY_CAP) return false;
+    return addMoney(p, gift.amount) === gift.amount;
+  }
   if (gift.kind === "shiny-egg") {
     // A common regional pool always works for a new trainer. The hatch is guaranteed shiny,
     // but the actual species keeps the usual surprise and legality checks.
@@ -51,11 +63,15 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
       PRIMARY KEY (campaign, trainer)
     );
     CREATE INDEX IF NOT EXISTS gift_desk_trainer ON gift_desk_recipients(trainer);
+    CREATE TABLE IF NOT EXISTS gift_desk_channels (
+      trainer TEXT PRIMARY KEY, channel TEXT NOT NULL CHECK(channel IN ('beta', 'main')),
+      verified_until INTEGER, reported INTEGER NOT NULL
+    );
   `);
   const find = db.prepare("SELECT * FROM gift_desk_campaigns WHERE id=?");
   const targetCount = db.prepare("SELECT count(*) AS n FROM gift_desk_recipients WHERE campaign=?");
   const forPlayer = db.prepare("SELECT c.* FROM gift_desk_recipients r JOIN gift_desk_campaigns c ON c.id=r.campaign WHERE r.trainer=? AND c.sent IS NOT NULL ORDER BY c.sent, c.id");
-  const parse = (row) => ({ id: row.id, ...JSON.parse(row.payload), recipients: targetCount.get(row.id).n, sentAt: row.sent ?? null });
+  const parse = (row) => ({ id: row.id, audience: "all", ...JSON.parse(row.payload), recipients: targetCount.get(row.id).n, sentAt: row.sent ?? null });
   function atomic(fn) {
     db.exec("BEGIN IMMEDIATE");
     try { const result = fn(); db.exec("COMMIT"); return result; }
@@ -63,6 +79,15 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
   }
   return {
     options: [...Object.entries(BALLS).map(([id, [, name]]) => ({ id, name })), ...Object.entries(ITEMS).map(([id, item]) => ({ id, name: item.name }))].sort((a, b) => a.name.localeCompare(b.name)),
+    reportChannel(p, channel, verifiedUntil = null) {
+      if (!p?.trainerId || p.simulated || !["beta","main"].includes(channel)) return false;
+      const at = now();
+      if (channel === "beta" && (!Number.isSafeInteger(verifiedUntil) || verifiedUntil < at)) return false;
+      db.prepare(`INSERT INTO gift_desk_channels(trainer, channel, verified_until, reported) VALUES(?,?,?,?)
+        ON CONFLICT(trainer) DO UPDATE SET channel=excluded.channel, verified_until=excluded.verified_until, reported=excluded.reported`)
+        .run(p.trainerId, channel, channel === "beta" ? verifiedUntil : null, at);
+      return true;
+    },
     preview(input) {
       const payload = parseGiftDraft(input);
       return atomic(() => {
@@ -73,8 +98,12 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
         db.prepare("INSERT INTO gift_desk_campaigns(id,payload,prepared) VALUES(?,?,?)").run(campaign, JSON.stringify(payload), ts);
         // Freeze the account IDs at preview time. No newly created or local/Guest accounts can slip into a send.
         db.prepare(`INSERT OR IGNORE INTO gift_desk_recipients(campaign,trainer)
-          SELECT ?, COALESCE(json_extract(data,'$.trainerId'), 'trainer-' || name)
-          FROM users WHERE COALESCE(json_extract(data,'$.simulated'),0)=0`).run(campaign);
+          SELECT ?, COALESCE(json_extract(u.data,'$.trainerId'), 'trainer-' || u.name)
+          FROM users u LEFT JOIN gift_desk_channels c
+            ON c.trainer=COALESCE(json_extract(u.data,'$.trainerId'), 'trainer-' || u.name)
+          WHERE COALESCE(json_extract(u.data,'$.simulated'),0)=0
+            AND (?='all' OR (c.channel=? AND (c.channel='main' OR c.verified_until>=?)))`)
+          .run(campaign,payload.audience,payload.audience,ts);
         return parse(find.get(campaign));
       });
     },

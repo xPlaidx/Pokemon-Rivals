@@ -11,7 +11,12 @@ preview ID expires in 15 minutes unless it was sent. Review the title, message, 
 then confirm and send the same ID. Sending that ID again is safe and returns the original result.
 Changing the draft in the form invalidates its preview. A new preview creates a separate campaign.
 
-Choose a guaranteed-shiny egg or a valid inventory item. A full item stack waits for space rather than
+Audience can be All existing accounts, Beta, or Main. For a branch send, use the account's last
+reported App updates branch. Beta reports require valid Beta access; expired access and accounts that
+have never synced a branch are excluded from branch-only sends. The preview freezes the selected
+audience and recipients together. A branch switch after preview does not change the approved list.
+
+Choose a guaranteed-shiny egg, a valid inventory item, or Pokédollars. A full item stack waits for space rather than
 losing any part of the gift. Each signed-in account receives a sent gift once on sync; battles defer
 delivery. Guest and simulated saves are excluded. To change a message or item before sending, make a
 new preview. A sent gift is a historical receipt and is not edited or sent again automatically.
