@@ -74,9 +74,8 @@ test("the same listing can sell owned items even when Pokémart does not stock t
   const before = await balance(page);
   await row.getByRole("button", { name: "Buy / Sell Ultra Ball in Pokémart" }).click();
   const shop = page.locator(".mart-focused");
-  const modes = shop.getByRole("group", { name: "Trade action" });
-  await expect(modes.getByRole("button", { name: "Buy", exact: true })).toBeDisabled();
-  await expect(modes.getByRole("button", { name: "Sell", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(shop.getByRole("button", { name: "Buy 1 now" })).toBeDisabled();
+  await expect(shop.getByRole("button", { name: /^Sell 1 now/ })).toBeEnabled();
   expect(await balance(page)).toEqual(before);
   await shop.getByRole("button", { name: "Increase Ultra Ball quantity" }).click();
   await shop.getByRole("button", { name: /^Sell 2 now/ }).click();
@@ -87,24 +86,33 @@ test("the same listing can sell owned items even when Pokémart does not stock t
   await expect(shop.getByText("None left to sell.")).toBeVisible();
 });
 
-test("Oran Berry Buy and Sell share a screen and reset the quantity when switching", async ({ page }) => {
+test("Oran Berry Buy and Sell share the same quantity below the picker", async ({ page }) => {
   await openBag(page, true, { oranberry: 4 });
   const row = page.locator('.items-bag .compact-item-entry[data-item-id="oranberry"]');
   await row.getByRole("button", { name: /^Oran Berry/ }).click();
   await expect(row.getByRole("button", { name: "Find Pokémon" })).toBeVisible();
   await row.getByRole("button", { name: "Buy / Sell Oran Berry in Pokémart" }).click();
   const shop = page.locator(".mart-focused");
-  const modes = shop.getByRole("group", { name: "Trade action" });
-  await shop.getByRole("button", { name: "Increase Oran Berry quantity" }).click();
-  await expect(shop.getByRole("button", { name: /^Buy 2 now/ })).toBeEnabled();
-  await modes.getByRole("button", { name: "Sell", exact: true }).click();
-  await expect(shop.getByRole("button", { name: /^Sell 1 now/ })).toBeEnabled();
-  await shop.getByRole("button", { name: "Increase Oran Berry quantity" }).click();
-  await expect(shop.getByRole("button", { name: "Sell 2 now, ₽40" })).toBeEnabled();
+  const before = (await balance(page)).money;
+  const increase = shop.getByRole("button", { name: "Increase Oran Berry quantity" });
+  await increase.click();
+  const buy = shop.getByRole("button", { name: "Buy 2 now, ₽200" });
+  const sell = shop.getByRole("button", { name: "Sell 2 now, ₽40" });
+  await expect(buy).toBeEnabled();
+  await expect(sell).toBeEnabled();
+  const [buyBox, sellBox, picker] = await Promise.all([buy.boundingBox(), sell.boundingBox(), increase.boundingBox()]);
+  expect(buyBox.x + buyBox.width).toBeLessThanOrEqual(sellBox.x);
+  expect(Math.abs(buyBox.y - sellBox.y)).toBeLessThanOrEqual(1);
+  expect(picker.y + picker.height).toBeLessThanOrEqual(buyBox.y);
   if (process.env.RIVALS_TRADE_PREVIEW_PATH) await page.screenshot({ path: process.env.RIVALS_TRADE_PREVIEW_PATH });
-  await modes.getByRole("button", { name: "Buy", exact: true }).click();
-  await expect(shop.getByRole("button", { name: /^Buy 1 now/ })).toBeEnabled();
+  await sell.click();
+  await expect.poll(async () => (await balance(page)).money).toBe(before + 40);
+  await increase.click();
+  await increase.click();
+  await expect(shop.getByRole("button", { name: /^Sell 3 now/ })).toBeDisabled();
+  await shop.getByRole("button", { name: "Buy 3 now, ₽300" }).click();
+  await expect.poll(async () => (await balance(page)).money).toBe(before + 40 - 300);
   await shop.getByRole("button", { name: "Back to Bag" }).click();
   await expect(row).toHaveAttribute("data-expanded", "true");
-  await expect(row.locator(".compact-item-meta")).toHaveText("×4");
+  await expect(row.locator(".compact-item-meta")).toHaveText("×5");
 });

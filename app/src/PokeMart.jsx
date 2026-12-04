@@ -156,7 +156,6 @@ export default function PokeMart({
   const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
   const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
-  const [tradeChoice, setTradeChoice] = useState(null);
   const [selling, setSelling] = useState(initialSection === "sell");
   const tab = selling ? "sell" : prefs.category;
   const changePreferences = patch => {
@@ -195,7 +194,6 @@ export default function PokeMart({
   // A direct listing intentionally bypasses the normal Mart filter and sort.
   const focusedStock = focused ? stocked.find(item => item.id === focusedItem) : null;
   const canSellFocused = fromBag && sellable(focusedItem);
-  const sellMode = fromBag && (tradeChoice ? tradeChoice === "sell" : !focusedStock && canSellFocused);
   const focusedListing = focusedStock || (fromBag && canSellFocused ? {
     id: focusedItem, name: martName(focusedItem), price: sellPrice(focusedItem), text: itemInfo(focusedItem, p)?.text,
   } : null);
@@ -342,19 +340,19 @@ export default function PokeMart({
             </li>
           )}
           {listedRows.map(({ row: it, header, rowProps }) => {
-            const sellStock = canSellFocused ? Math.min(STACK_MAX, ownedCount(p, it.id)) : 0;
-            const verb = sellMode ? "Sell" : "Buy";
-            const unit = sellMode ? sellPrice(it.id) : it.price;
-            const { max, reason } = sellMode
-              ? { max: sellStock, reason: sellStock < 1 ? "None left to sell." : null }
-              : fromBag && !focusedStock ? { max: 0, reason: "Not stocked in Pokémart." } : buyable(it);
-            const poor = !sellMode && !unlimited && money < it.price;
+            const sellMax = canSellFocused ? Math.min(STACK_MAX, ownedCount(p, it.id)) : 0;
+            const { max: buyMax, reason } = fromBag && !focusedStock
+              ? { max: 0, reason: "Not stocked in Pokémart." } : buyable(it);
+            const poor = (!fromBag || !!focusedStock) && !unlimited && money < it.price;
             const expanded = preview && inline?.id === it.id;
+            // One picker supports either action. Disable only the action whose limit is exceeded.
+            const max = Math.max(buyMax, sellMax);
             const quantity = Math.min(inline?.quantity || 1, Math.max(1, max));
             const tmMove = TM_MOVES[it.id] ? catalog.moves[TM_MOVES[it.id]] : null;
             const owned = it.id === "ticket" ? (p.simulated ? "∞" : p.tickets || 0) : ownedCount(p, it.id);
-            const price = formatMoney(unit);
-            const total = formatMoney(!sellMode && unlimited ? 0 : unit * quantity);
+            const price = formatMoney(it.price);
+            const total = formatMoney(unlimited ? 0 : it.price * quantity);
+            const sellTotal = fromBag ? formatMoney(sellPrice(it.id) * quantity) : null;
             const inlineId = `${listId}-inline-${it.id}`;
             const ownedId = `${listId}-owned-${it.id}`, priceId = `${listId}-price-${it.id}`;
             const Summary = focused ? "div" : "button";
@@ -399,7 +397,7 @@ export default function PokeMart({
                       </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
-                      <span id={priceId}>{price}</span>
+                      <span id={priceId}>{(!fromBag || focusedStock) && price}</span>
                       {!focused && <Icon name={expanded ? "down" : "chevron"} size={14} />}
                     </span>
                     </span>
@@ -432,24 +430,11 @@ export default function PokeMart({
                   </>
                 )}
                 {expanded && (
-                  <section id={inlineId} className="compact-item-detail mart-preview-inline" aria-label={`${verb} ${it.name}`}>
-                    {fromBag && <div className="mart-trade-switch" role="group" aria-label="Trade action">
-                      {["buy", "sell"].map(mode => {
-                        const active = (mode === "sell") === sellMode;
-                        return <button key={mode} type="button" className={`btn ${active ? "primary" : "secondary"}`}
-                          disabled={busy || (mode === "sell" ? !canSellFocused : !focusedStock)}
-                          aria-pressed={active} onClick={() => {
-                            if (active) return;
-                            setTradeChoice(mode);
-                            setInline({ id: it.id, quantity: 1 });
-                            setPurchaseError("");
-                          }}>{mode === "sell" ? "Sell" : "Buy"}</button>;
-                      })}
-                    </div>}
+                  <section id={inlineId} className="compact-item-detail mart-preview-inline" aria-label={`${fromBag ? "Buy or sell" : "Buy"} ${it.name}`}>
                     {tmMove && <p><strong>{tmMove.name}</strong> · {tmMove.type} type</p>}
                     {it.text && <p className="muted">{it.text}</p>}
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}
-                    {!sellMode && it.limit && <p className="mart-preview-limit muted">{it.limit}{Number.isFinite(it.remaining) ? ` · ${it.remaining} left` : ""}</p>}
+                    {it.limit && <p className="mart-preview-limit muted">{it.limit}{Number.isFinite(it.remaining) ? ` · ${it.remaining} left` : ""}</p>}
                     {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
                     {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {tmListing ? "this TM" : "this item"}.</p>}
                     <div className="mart-preview-purchase">
@@ -459,11 +444,28 @@ export default function PokeMart({
                         {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
                           onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
                       </div>
-                      <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)}
-                        aria-label={`${verb} ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity, sellMode)}>
-                        {verb} <span>{total}</span>
-                      </button>
+                      {fromBag ? (
+                        <div className="mart-trade-actions" role="group" aria-label="Buy or sell">
+                          <button type="button" className="btn primary" disabled={busy || blocked || quantity > buyMax}
+                            aria-label={`Buy ${quantity} now${focusedStock ? `, ${total}` : ""}`} onClick={() => tradeNow(it.id, quantity)}>
+                            Buy {focusedStock && <span>{total}</span>}
+                          </button>
+                          <button type="button" className="btn secondary" disabled={busy || blocked || quantity > sellMax}
+                            aria-label={`Sell ${quantity} now${canSellFocused ? `, ${sellTotal}` : ""}`} onClick={() => tradeNow(it.id, quantity, true)}>
+                            Sell {canSellFocused && <span>{sellTotal}</span>}
+                          </button>
+                        </div>
+                      ) : (
+                        <button type="button" className="btn primary" disabled={busy || buyMax < 1 || (focused && blocked)}
+                          aria-label={`Buy ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity)}>
+                          Buy <span>{total}</span>
+                        </button>
+                      )}
                     </div>
+                    {fromBag && buyMax > 0 && quantity > buyMax && <p className="muted">You can buy up to {buyMax}.</p>}
+                    {fromBag && canSellFocused && quantity > sellMax && <p className="muted">
+                      {sellMax ? `You can sell up to ${sellMax}.` : "None left to sell."}
+                    </p>}
                     {purchaseError && <p className="mart-preview-error" role="alert">{purchaseError}</p>}
                   </section>
                 )}
