@@ -1,3 +1,7 @@
+## Version 2.1.37 (360) · Beta · December 4, 2026
+
+- **Gift Desk:** Signed-in trainers can receive a gift with a custom message. Once the server is set up, the owner can preview and send items or shiny eggs without another app update.
+
 ## Version 2.0.36 (358) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Items bounce without flashing when tapped. Section and item carets point right when closed and down when open.
