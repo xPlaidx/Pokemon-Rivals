@@ -10,39 +10,89 @@ html[data-keyboard="up"] body .mart-menu-preview > .items-sticky {
 html body .mart-menu-preview .mart-search {
   font-size: 16px; /* Keep iOS from zooming the page to enlarge a small search field. */
 }
-html body .mart-menu-preview .mart-card .mart-row-text :is(strong, small) {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  overflow: visible;
-  line-height: 1.35;
+/* One grouped surface, not a separate padded card around every product. */
+html body .mart-menu-preview .mart-compact-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  gap: 0;
+  overflow: hidden;
 }
-html body .mart-menu-preview :is(.mart-buy, .mart-preview-inline .btn, .mart-preview-inline .qty-value) {
-  min-height: 44px;
+html body .mart-menu-preview .mart-compact-card {
+  display: block;
+  min-width: 0;
 }
-html body .mart-menu-preview .mart-card {
+.mart-compact-card + .mart-compact-card { border-top: 1px solid var(--line); }
+html body .mart-menu-preview .mart-compact-summary {
+  box-sizing: border-box;
+  display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 6px 9px;
-  padding: 6px 8px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
 }
-html body .mart-menu-preview .mart-card > .mart-buy[aria-expanded] {
+html body .mart-menu-preview button.mart-compact-summary:active:not(:disabled) {
+  transform: none;
+  background: var(--well);
+}
+.mart-compact-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+html body .mart-menu-preview .mart-compact-card[data-expanded="true"] > .mart-compact-summary {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.mart-compact-icon {
   display: grid;
   place-items: center;
-  box-sizing: border-box;
-  min-width: 44px;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--well);
 }
+.mart-compact-icon img { image-rendering: pixelated; }
+.mart-compact-name { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.mart-compact-name strong { font-size: .93rem; line-height: 1.2; }
+.mart-compact-name .new-item-badge {
+  padding-inline: 5px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--text);
+}
+.mart-compact-name .mart-owned { font-size: .75rem; line-height: 1.1; color: var(--muted); }
+.mart-compact-price {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mart-compact-price svg { color: var(--muted); }
+.mart-compact-price.is-short { color: var(--error, #ff7979); }
 .mart-preview-inline {
-  grid-column: 1 / -1;
   display: grid;
   min-width: 0;
-  gap: 7px;
-  padding: 9px;
+  gap: 6px;
+  padding: 8px 9px 10px;
+  border-top: 1px solid var(--line);
   background: var(--well, var(--bg));
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
 .mart-preview-inline p {
   margin: 0;
@@ -50,39 +100,38 @@ html body .mart-menu-preview .mart-card > .mart-buy[aria-expanded] {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.mart-preview-quantity, .mart-preview-purchase {
+.mart-preview-inline .mart-preview-limit { font-size: .78rem; }
+.mart-preview-purchase, .mart-preview-balance {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 8px;
 }
-.mart-preview-quantity .quantity-stepper {
-  margin: 0;
-  gap: 4px;
+.mart-preview-purchase .quantity-stepper { margin: 0; gap: 1px; }
+html body .mart-preview-inline .quantity-stepper :is(.icon-button, .qty-value, .qty-input) {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
 }
-.mart-preview-inline .quantity-stepper .icon-button {
+html body .mart-preview-inline .quantity-stepper .icon-button {
   display: grid;
   place-items: center;
 }
+.mart-preview-inline .quantity-stepper .qty-input { max-width: 60px; }
 .mart-preview-inline .quantity-stepper svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
-.mart-preview-purchase .btn {
-  padding-inline: 10px;
-  white-space: normal;
+html body .mart-preview-inline .btn {
+  min-height: 44px;
+  padding-inline: 9px;
 }
-.mart-preview-totals {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.mart-preview-totals small {
-  display: block;
-  margin-top: 3px;
-}
+.mart-preview-purchase .btn { white-space: nowrap; }
+.mart-preview-balance small { font-size: .75rem; }
+.mart-preview-balance .btn { margin-inline-start: auto; }
 .mart-preview-error { color: var(--error, #ff7979); }
 /* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
    results stay together; closing the keyboard brings the title and the Bag / Mart switch back. */
