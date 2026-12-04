@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "2.0.31", items: ["Bag: Favorites get their own card, and holding an item to pin it now gives a haptic pulse and a spring-back.", "Bag and Pokémart: choose All Items and Type to collapse groups. Pokémart puts limited purchases at the top."] },
   { version: "2.0.30", items: ["Bag and Pokémart: the press highlight stays flush across each compact item row, without shrinking or clipping."] },
   { version: "2.0.29", items: ["Bag: New menus now uses compact rows matching Pokémart, with owned quantities at a glance. Search, sorting, pins, and item use work as before."] },
   { version: "2.0.28", items: ["Pokémart: compact rows show the owned count and price. Tap to see details, choose a quantity, and buy.", "Hunt: fixed a freeze when a catch finishes hatching an egg. Continue to the next encounter with working battle controls."] },
