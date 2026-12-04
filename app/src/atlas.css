@@ -7381,6 +7381,14 @@ html[data-battle-border="none"] .cartridge-viewport {
   background: var(--surface);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
+.color-select-list.opens-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+}
+.color-select-list {
+  overscroll-behavior: contain;
+}
 .color-select-list button {
   display: flex;
   align-items: center;

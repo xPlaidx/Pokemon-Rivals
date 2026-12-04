@@ -704,6 +704,23 @@ export function SwipePage({
   );
 }
 
+const DROPDOWN_MAX = 260;
+const DROPDOWN_MIN = 120;
+const DROPDOWN_GAP = 6;
+const DROPDOWN_EDGE = 12;
+// Where a dropdown list should open for a field at `rect`, given the list's natural height.
+export function placeDropdown(rect, natural, viewport = {}) {
+  const vh = viewport.height ?? window.visualViewport?.height ?? window.innerHeight;
+  const nav = viewport.navTop ?? document.querySelector(".bottom-nav")?.getBoundingClientRect().top;
+  const bottomEdge = Math.min(vh, nav > 0 ? nav : vh) - DROPDOWN_EDGE;
+  const below = bottomEdge - rect.bottom - DROPDOWN_GAP;
+  const above = rect.top - DROPDOWN_EDGE - DROPDOWN_GAP;
+  const want = Math.min(natural, DROPDOWN_MAX);
+  const up = below < want && above > below;
+  const room = up ? above : below;
+  return { up, max: Math.max(DROPDOWN_MIN, Math.min(DROPDOWN_MAX, Math.floor(room))) };
+}
+
 // Dropdown whose options (and current value) show a colour sample.
 // options: [[value, name, swatchNode]]
 export function ColorSelect({
@@ -714,7 +731,26 @@ export function ColorSelect({
   hideLabel = false,
 }) {
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState({ up: false, max: 260 });
   const root = useRef(null);
+  const list = useRef(null);
+  // Open downward when there is room, otherwise upward, and never taller than the room
+  // left between the screen edge (or the bottom nav) and the field, so every option can be reached.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const field = root.current, ul = list.current;
+      if (!field || !ul) return;
+      setPlace(placeDropdown(field.getBoundingClientRect(), ul.scrollHeight));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e) => {
@@ -741,7 +777,13 @@ export function ColorSelect({
         </button>
         <Icon name="chevron" size={18} />
         {open && (
-          <ul className="color-select-list" role="listbox" aria-label={label}>
+          <ul
+            ref={list}
+            className={`color-select-list${place.up ? " opens-up" : ""}`}
+            role="listbox"
+            aria-label={label}
+            style={{ maxHeight: place.max }}
+          >
             {options.map(([v, name, swatch]) => (
               <li key={v} role="option" aria-selected={v === value}>
                 <button
