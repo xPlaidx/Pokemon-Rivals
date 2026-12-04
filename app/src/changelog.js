@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "2.0.26", items: ["Bag: Find Pokémon opens Party and Collection. Pick a recipient, then confirm on the item. Back or swipe cancels without spending it."] },
   { version: "2.0.25", items: ["Items: full-width Bag and Pokémart tabs, matching arrows, and cleaner expanded Bag rows.", "Move Learner: aligned back arrow, single-line Known moves button, and swipe back without losing your place."] },
   { version: "2.0.24", items: ["Move Relearner: standard page header, a rounded replacement panel, and distinct Learned, TM, and HM sections in All."]},
   { version: "2.0.23", items: ["Move learner: rounder cards, fewer labels, and TM stock shown inside the move description.", "Bag: press and hold to pin or unpin, and use Recent to see newly acquired items below your pins.", "Bag and Poké Mart: more compact controls and remembered filters and sort. The Mart keeps inline buying without the basket."]},
