@@ -3410,12 +3410,12 @@ function App() {
                   backLabel={martItem ? "Back to Bag" : backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
                   onBuy={buyMartItem}
-                  onSell={(item, quantity) =>
+                  onSell={(item, quantity, options) =>
                     run(async () => {
                       const next = await api("mart/sell", { item, quantity });
                       setP(next);
                       notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
-                    })
+                    }, options)
                   }
                 />
               )}
