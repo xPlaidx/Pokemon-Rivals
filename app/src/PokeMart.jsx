@@ -15,6 +15,7 @@ import { sellPrice } from "../shared/mart-data.js";
 import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
 import { useMenuPreview } from "./menu-preview.jsx";
+import "./compact-item-list.css";
 import "./mart-menu-preview.css";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
@@ -308,7 +309,7 @@ export default function PokeMart({
       </>}
       {tab !== "sell" && (
         <ul
-          className={`mart-list${preview ? " mart-compact-list" : ""}`}
+          className={`mart-list${preview ? " compact-item-list" : ""}`}
           ref={itemsRef}
           aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
@@ -332,14 +333,14 @@ export default function PokeMart({
             return (
               <li
                 key={it.id}
-                className={preview ? "mart-card mart-compact-card" :
+                className={preview ? "mart-card compact-item-entry" :
                   `panel inventory-item mart-card${it.id === (buyRows.some((row) => row.id === "centervoucher") ? "centervoucher" : "ticket") && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
                 data-item-id={it.id}
                 data-expanded={preview ? expanded : undefined}
               >
                 {preview ? (
                   <Summary
-                    className="mart-compact-summary"
+                    className="compact-item-summary"
                     {...(!focused && {
                       type: "button",
                       disabled: busy,
@@ -359,12 +360,12 @@ export default function PokeMart({
                       }),
                     })}
                   >
-                    <span className="mart-compact-icon"><ItemIcon id={it.id} size={26} /></span>
-                    <span className="mart-compact-name">
+                    <span className="compact-item-icon"><ItemIcon id={it.id} size={26} /></span>
+                    <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
-                      <small id={ownedId} className="mart-owned">×{owned} owned</small>
+                      <small id={ownedId} className="compact-item-caption">×{owned} owned</small>
                     </span>
-                    <span className={`mart-compact-price${poor ? " is-short" : ""}`}>
+                    <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
                       <span id={priceId}>{price}</span>
                       {!focused && <Icon name={expanded ? "up" : "down"} size={14} />}
                     </span>
@@ -397,7 +398,7 @@ export default function PokeMart({
                   </>
                 )}
                 {expanded && (
-                  <section id={inlineId} className="mart-preview-inline" aria-label={`Buy ${it.name}`}>
+                  <section id={inlineId} className="compact-item-detail mart-preview-inline" aria-label={`Buy ${it.name}`}>
                     {tmMove && <p><strong>{tmMove.name}</strong> · {tmMove.type} type</p>}
                     {it.text && <p className="muted">{it.text}</p>}
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}

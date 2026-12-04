@@ -70,8 +70,8 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   expect(row.height).toBeGreaterThanOrEqual(44);
   expect(row.height).toBeLessThanOrEqual(56);
   expect(row.width).toBeGreaterThan(250);
-  await expect(selectBall.locator(".mart-compact-price")).toHaveText("₽200");
-  await expect(selectBall.locator(".mart-owned")).toHaveText("×10 owned");
+  await expect(selectBall.locator(".compact-item-meta")).toHaveText("₽200");
+  await expect(selectBall.locator(".compact-item-caption")).toHaveText("×10 owned");
   await expect(ball.getByRole("group", { name: "Poké Ball quantity" })).toHaveCount(0);
   await selectBall.click();
   await ball.getByRole("button", { name: "Increase Poké Ball quantity" }).click();
@@ -94,13 +94,13 @@ test("Pokémart groups compact rows, keeps purchases separate, and fits landscap
   await page.setViewportSize({ width: 393, height: 852 });
   await openMart(page, true);
   const mart = page.locator(".mart-menu-preview");
-  const list = mart.locator(".mart-compact-list");
+  const list = mart.locator(".compact-item-list");
   const potion = list.locator('li[data-item-id="potion"]');
   const ball = list.locator('li[data-item-id="basic"]');
-  const first = list.locator(".mart-compact-summary").first();
+  const first = list.locator(".compact-item-summary").first();
   await expect(first).toBeVisible();
   await expect(list).toHaveCSS("border-radius", "17px");
-  const rows = await list.locator(".mart-compact-summary").evaluateAll(els => els.slice(0, 4).map(el => {
+  const rows = await list.locator(".compact-item-summary").evaluateAll(els => els.slice(0, 4).map(el => {
     const rect = el.getBoundingClientRect();
     return { y: rect.y, height: rect.height };
   }));
@@ -125,7 +125,7 @@ test("Pokémart groups compact rows, keeps purchases separate, and fits landscap
   await page.setViewportSize({ width: 852, height: 393 });
   await expect(ball.getByRole("button", { name: /^Buy 1 now/ })).toBeVisible();
   const row = await ball.getByRole("button", { name: "Close Poké Ball" }).boundingBox();
-  const price = await ball.locator(".mart-compact-price").boundingBox();
+  const price = await ball.locator(".compact-item-meta").boundingBox();
   expect(price.x + price.width).toBeLessThanOrEqual(row.x + row.width);
 });
 

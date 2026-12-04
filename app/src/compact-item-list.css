@@ -1,0 +1,90 @@
+/* One grouped surface, not a separate padded card around every product. */
+html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  gap: 0;
+  overflow: hidden;
+}
+html body .compact-item-list .compact-item-entry {
+  display: block;
+  min-width: 0;
+}
+.compact-item-entry + .compact-item-entry { border-top: 1px solid var(--line); }
+html body .compact-item-list .compact-item-summary {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+}
+html body .compact-item-list button.compact-item-summary:active:not(:disabled) {
+  transform: none;
+  background: var(--well);
+}
+.compact-item-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+html body .compact-item-list .compact-item-entry[data-expanded="true"] > .compact-item-summary {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.compact-item-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--well);
+}
+.compact-item-icon img { image-rendering: pixelated; }
+.compact-item-name { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.compact-item-name strong { font-size: .93rem; line-height: 1.2; }
+.compact-item-name .new-item-badge {
+  padding-inline: 5px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--text);
+}
+.compact-item-name .compact-item-caption { font-size: .75rem; line-height: 1.1; color: var(--muted); }
+.compact-item-meta {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.compact-item-meta svg { color: var(--muted); }
+.compact-item-meta.is-short { color: var(--error, #ff7979); }
+.compact-item-detail {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 8px 9px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--well, var(--bg));
+}
+.compact-item-detail > p {
+  margin: 0;
+  font-size: .87rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
