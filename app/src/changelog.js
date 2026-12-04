@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.0.33", items: ["Friends: Collapse the list and keep the online count, Messages, and Add visible. Each friend’s actions sit on the right in a shorter card.", "Eggs: Tap Info beside Incubators to see your upgrade. Drag an egg toward either screen edge to scroll while you hold it.", "Journal: The reset description, tabs, and first objective sit closer together. Legendary help is beside the description.", "Collection: Species sort shows the strongest total IVs first within each species. Species and IVs views show each boxed Pokémon’s total out of 186."] },
   { version: "2.0.32", items: ["Bag & Pokémart: Favorites and Limited Purchases collapse, headers stand out, and rows appear together. Both screens remember your setup, and Buy takes you straight from a Bag item to its exact listing."] },
   { version: "2.0.31", items: ["Bag & Pokémart: Favorites and limited purchases have their own cards. Hold to pin with haptic feedback, and choose All Items + Type to collapse item groups."] },
   { version: "2.0.30", items: ["Bag and Pokémart: the press highlight stays flush across each compact item row, without shrinking or clipping."] },

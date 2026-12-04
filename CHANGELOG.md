@@ -1,3 +1,10 @@
+## Version 2.0.33 (355) · Beta · December 4, 2026
+
+- **Friends:** Collapse the list and keep the online count, Messages, and Add visible. Each friend’s actions sit on the right in a shorter card.
+- **Eggs:** Tap Info beside Incubators to see your upgrade. Drag an egg toward either screen edge to scroll while you hold it.
+- **Journal:** The reset description, tabs, and first objective sit closer together. Legendary help is beside the description.
+- **Collection:** Species sort shows the strongest total IVs first within each species. Species and IVs views show each boxed Pokémon’s total out of 186.
+
 ## Version 2.0.32 (354) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Favorites and Limited Purchases collapse, headers stand out, and rows appear together. Both screens remember your setup, and Buy takes you straight from a Bag item to its exact listing.
