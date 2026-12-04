@@ -5149,18 +5149,8 @@ main.swipe-page,
 :root[data-glass="off"] .modal-backdrop {
   background: #0008;
 }
-/* Liquid Glass off is the flat look: solid colour, no outlines. Every
-   transition, spring and popup animation stays; only the material changes.
-   Selection and focus contrast comes from fills (accent, well), not borders.
-   Increased-contrast users keep their outlines. */
-@media not (prefers-contrast: more) {
-  /* Doubled :root so it outranks the per-palette light and dark --line values. */
-  html:root:root:root[data-glass="off"] {
-    --line: transparent;
-  }
-}
-/* Controls inside a card step up to the well colour so they stay visible
-   without an outline. */
+/* Liquid Glass off changes the material, not the borders that separate controls and rows. */
+/* Controls inside a card step up to the well colour without a glass treatment. */
 html:root[data-glass="off"]
   :is(.panel, .pokemon-row, .region-card, .battle-controls, .account-panel, .modal, .move-info, .supply-customizer, .idle-panel)
   :is(.btn:not(.primary, .claim-ready), .icon-button, .segmented, .battle-tabs button:not(.active), .battle-move:not([data-press])) {
@@ -5180,6 +5170,16 @@ html:root[data-glass="off"] :is(.home-next.is-welcome, .ct-hero, .ct-hero-chip, 
 }
 html:root[data-glass="off"] :is(.bottom-nav, .toast, .modal, .move-info, .catch-summary, .supply-customizer, .idle-panel, .game-notice) {
   box-shadow: none;
+}
+html:root[data-glass="off"] .my-pokemon-switch > button[role="tab"] {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: none;
+}
+html:root[data-glass="off"] .my-pokemon-switch > button[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 html:root[data-glass="off"] .bottom-nav .tab-lens {
   background: color-mix(in srgb, var(--accent) 22%, var(--sheet));

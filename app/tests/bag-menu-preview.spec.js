@@ -393,3 +393,53 @@ test("expanded Bag and Pokémart items use one tint without changing the section
   }
   expect(themes[0]).not.toBe(themes[1]);
 });
+
+test("Liquid Glass off keeps flat tab outlines and Bag and Pokémart separators", async ({ page }) => {
+  await open(page, true, p => { p.items.potion = 2; p.items.antidote = 2; });
+  const root = page.locator("html");
+  const assertTabs = async (group) => {
+    const tabs = await group.getByRole("tab").evaluateAll(buttons => buttons.map(button => {
+      const s = getComputedStyle(button);
+      return { selected: button.getAttribute("aria-selected") === "true",
+        color: s.borderTopColor, width: s.borderTopWidth, fill: s.backgroundColor,
+        filter: s.backdropFilter, image: s.backgroundImage, shadow: s.boxShadow };
+    }));
+    const active = tabs.find(tab => tab.selected);
+    expect(active).toBeTruthy();
+    for (const tab of tabs) {
+      expect(tab.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect(parseFloat(tab.width)).toBeGreaterThan(0);
+      expect(tab.filter).toBe("none");
+      expect(tab.image).toBe("none");
+      expect(tab.shadow).toBe("none");
+      if (!tab.selected) expect(tab.fill).not.toBe(active.fill);
+    }
+  };
+  for (const mode of ["Dark", "Light"]) {
+    await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: /^Appearance Theme/ }).click();
+    const glass = page.getByRole("switch", { name: "Liquid Glass" });
+    await page.getByRole("button", { name: mode, exact: true }).click();
+    if (!(await glass.isChecked())) await glass.click();
+    await expect(root).toHaveAttribute("data-glass", "on");
+    await glass.click();
+    await expect(root).toHaveAttribute("data-glass", "off");
+    await expect(root).toHaveAttribute("data-theme", mode.toLowerCase());
+
+    await nav(page).getByRole("button", { name: "Pokémon", exact: true }).click();
+    const pokemonTabs = page.getByRole("tablist", { name: "My Pokémon" });
+    await expect(pokemonTabs.getByRole("tab")).toHaveCount(3);
+    await pokemonTabs.getByRole("tab", { name: "Collection" }).click();
+    await assertTabs(pokemonTabs);
+    await bag(page);
+    const itemTabs = page.getByRole("tablist", { name: "Items" });
+    for (const [label, panel] of [[/^Bag/, ".items-bag"], [/^Pokémart/, ".poke-mart"]]) {
+      await itemTabs.getByRole("tab", { name: label }).click();
+      await assertTabs(itemTabs);
+      const divider = page.locator(`${panel} .compact-item-entry + .compact-item-entry`).first();
+      await expect(divider).toHaveCSS("border-top-width", "1px");
+      await expect(divider).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+    }
+  }
+});
