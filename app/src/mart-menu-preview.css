@@ -11,29 +11,21 @@ html body .mart-menu-preview .mart-search {
   font-size: 16px; /* Keep iOS from zooming the page to enlarge a small search field. */
 }
 .mart-preview-inline .mart-preview-limit { font-size: .78rem; }
-/* One checkout row: a single grouped quantity control next to the Buy action. */
+/* Center the quantity controls above Buy and keep Max beside the plus button. */
 .mart-preview-purchase {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: stretch;
+  justify-items: center;
   gap: 8px;
 }
-.mart-preview-balance {
+.mart-preview-quantity {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 8px;
 }
+html body .mart-preview-quantity > .btn { height: 44px; margin: 0; }
 html body .mart-preview-purchase .quantity-stepper {
-  display: grid;
-  grid-template-columns: repeat(3, 44px);
-  align-items: center;
-  gap: 0;
+  gap: 4px;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--well);
 }
 html body .mart-preview-purchase .quantity-stepper :is(.icon-button, .qty-value, .qty-input) {
   box-sizing: border-box;
@@ -47,13 +39,11 @@ html body .mart-preview-purchase .quantity-stepper .icon-button {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--well);
 }
 html body .mart-preview-purchase .quantity-stepper .qty-value {
-  border-inline: 1px solid var(--line);
   font-weight: 700;
 }
 html body .mart-preview-purchase .quantity-stepper .qty-input {
@@ -78,15 +68,14 @@ html body .mart-preview-purchase > .btn {
   justify-content: center;
   flex-wrap: wrap;
   gap: 1px 5px;
-  min-width: 0;
+  min-width: min(132px, 100%);
+  max-width: 100%;
   min-height: 46px;
   margin: 0;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .mart-preview-purchase > .btn span { white-space: nowrap; }
-.mart-preview-balance small { font-size: .75rem; }
-.mart-preview-balance .btn { margin-inline-start: auto; }
 .mart-preview-error { color: var(--error, #ff7979); }
 /* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
    results stay together; closing the keyboard brings the title and the Bag / Mart switch back. */

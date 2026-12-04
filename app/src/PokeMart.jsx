@@ -425,20 +425,17 @@ export default function PokeMart({
                     {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
                     {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {tmListing ? "this TM" : "this item"}.</p>}
                     <div className="mart-preview-purchase">
-                      <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
-                        onChange={value => setInline({ id: it.id, quantity: value })} />
+                      <div className="mart-preview-quantity">
+                        <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
+                          onChange={value => setInline({ id: it.id, quantity: value })} />
+                        {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
+                          onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
+                      </div>
                       <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)}
                         aria-label={`Buy ${quantity} now, ${total}`} onClick={() => buyNow(it.id, quantity)}>
                         Buy <span>{total}</span>
                       </button>
                     </div>
-                    {((!unlimited && max > 0) || max > 1) && (
-                      <div className="mart-preview-balance">
-                        {!unlimited && <small className="muted">{formatMoney(money - it.price * quantity)} left after buying</small>}
-                        {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
-                          onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
-                      </div>
-                    )}
                     {purchaseError && <p className="mart-preview-error" role="alert">{purchaseError}</p>}
                   </section>
                 )}
