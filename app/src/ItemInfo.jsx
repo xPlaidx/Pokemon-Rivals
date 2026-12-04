@@ -79,6 +79,8 @@ export default function ItemInfoHost({ player: p }) {
     const open = (e) => {
       const node = e.target.closest?.("[data-item-id]");
       if (!node) return;
+      // Compact Bag and Pokémart rows already describe the item inline.
+      if (e.target.closest(".compact-item-entry")) return;
       // Anything the player tapped that is itself a control (a button, the
       // quantity stepper...) keeps doing its own job.
       if (e.target.closest("button, a, [role=button], input, select, label")) return;
