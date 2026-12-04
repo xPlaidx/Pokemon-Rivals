@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "2.0.30", items: ["Bag and Pokémart: the press highlight stays flush across each compact item row, without shrinking or clipping."] },
   { version: "2.0.29", items: ["Bag: New menus now uses compact rows matching Pokémart, with owned quantities at a glance. Search, sorting, pins, and item use work as before."] },
   { version: "2.0.28", items: ["Pokémart: compact rows show the owned count and price. Tap to see details, choose a quantity, and buy.", "Hunt: fixed a freeze when a catch finishes hatching an egg. Continue to the next encounter with working battle controls."] },
   { version: "2.0.27", items: ["Move Learner: see compatible TMs you own or can buy. Open the exact TM in Pokémart and return to the same move after buying it.", "Move Learner: fixed the jump when swiping back to Pokémon Details."] },
