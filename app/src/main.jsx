@@ -886,8 +886,11 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
-  // Triples and Quads ignore the saved text and battle speed (see game-preferences.jsx). Set during render so the stage that mounts below reads it.
-  const pacingForced = page === "battle" && ["ffa", "quads"].includes(activeBattle?.format);
+  const friendBattle = !!currentRoom?.battle;
+  const normalizedFriendBattle = friendBattle || activeBattle?.kind === "simulated-friend";
+  // Fix the pace for friend battles, including the simulated friend formats, without changing saved settings.
+  // Set it before the stage mounts so the opening animations use the same pace as the rest of the battle.
+  const pacingForced = page === "battle" && (normalizedFriendBattle || ["ffa", "quads"].includes(activeBattle?.format));
   setForcedPacing(pacingForced);
   useEffect(() => {
     // Anything already mounted re-reads the preferences when the override turns on or off.
@@ -958,8 +961,6 @@ function App() {
     !presenting &&
     (!activeBattle || activeBattle.ended) &&
     (!p.idleSummary || p.idleSummary.acknowledged);
-  const friendBattle = !!currentRoom?.battle;
-  const normalizedFriendBattle = friendBattle || activeBattle?.kind === "simulated-friend";
   // The trainer picture a player (or Simulator rival) wears on the battlefield.
   const avatarOfTrainer = (n) => (n === p?.name ? myAvatar : friendsData.friends.find((f) => f.name === n)?.avatar || SIMULATED_AVATARS[String(n || "").toLowerCase()]);
   const [soldEgg, setSoldEgg] = useState(null);
@@ -5494,7 +5495,8 @@ function App() {
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {giftDelivery && !rewards[0] && !evolutionFirst && !setup && !changedOpen && !appUpdate.prompt && !catchSummary && !growth?.capture && !eggHatching && (
-        <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift} />
+        <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift}
+          loadImage={(id) => api(`gift-desk/image/${encodeURIComponent(id)}`)} />
       )}
       {rewards[0] && !evolutionFirst && (
         <GiftOrRewardPopup
