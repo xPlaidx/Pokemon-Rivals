@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.1.39", items: ["Bag & Pokémart: Buy or sell from the same Bag item screen. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.", "Gift notifications: New gifts appear without restarting Rivals and wait until a battle ends. Turn on Gifts in Notifications for an optional iPhone alert."] },
   { version: "2.1.38", items: ["Gift Desk: The Gift Desk can send items or Pokédollars to Beta, Main, or all existing accounts. Branch-specific gifts use the player’s last synced update branch."] },
   { version: "2.1.37", items: ["Gift Desk: Signed-in trainers can receive a gift with a custom message. Once the server is set up, the owner can preview and send items or shiny eggs without another app update."] },
   { version: "2.0.36", items: ["Bag & Pokémart: Items bounce without flashing when tapped. Section and item carets point right when closed and down when open.", "Regional level caps: Train Pokémon with Rare Candy or in higher-cap regions regardless of where you caught them. A Pokémon temporarily scales down only when it battles in a region with a lower cap."] },
