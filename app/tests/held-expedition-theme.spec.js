@@ -306,8 +306,8 @@ test("tints persist independently, original Rivals icons load, and level unlocks
     page
       .getByRole("group", { name: "App icons", exact: true })
       .getByRole("button"),
-  ).toHaveCount(6);
-  for (const name of ["Rivals Horizon"]) {
+  ).toHaveCount(8);
+  for (const name of ["Master Ball"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(
       page.getByRole("button", { name, exact: true }),
@@ -317,7 +317,7 @@ test("tints persist independently, original Rivals icons load, and level unlocks
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-tint", "coral");
   expect(await page.evaluate(() => localStorage.getItem("rivals.icon"))).toBe(
-    "rivals-horizon",
+    "master-ball",
   );
 });
 

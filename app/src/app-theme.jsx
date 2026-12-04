@@ -2,24 +2,19 @@ import React, { useEffect, useState } from "react";
 import { Section } from "./settings-ui";
 export const APP_ICONS = [
   ["classic", "Classic"],
-  ["rivals-horizon", "Rivals Horizon"],
-  ["bulbasaur", "Kanto: Bulbasaur"],
-  ["charmander", "Kanto: Charmander"],
-  ["squirtle", "Kanto: Squirtle"],
-  ["pikachu", "Pikachu"],
+  ["great-ball", "Great Ball"],
+  ["ultra-ball", "Ultra Ball"],
+  ["premier-ball", "Premier Ball"],
+  ["master-ball", "Master Ball"],
   ["emerald-gem", "Emerald Gem"],
   ["shiny-star", "Shiny Star"],
   ["twilight-route", "Twilight Route"],
-  ["rival-clash", "Rival Clash"],
 ];
 export function useAppIcon() {
   const [icon, setIcon] = useState(() => {
     try {
-      return APP_ICONS.some(
-        ([id]) => id === localStorage.getItem("rivals.icon"),
-      )
-        ? localStorage.getItem("rivals.icon")
-        : "classic";
+      const saved = localStorage.getItem("rivals.icon");
+      return APP_ICONS.some(([id]) => id === saved) ? saved : "classic";
     } catch {
       return "classic";
     }
@@ -31,8 +26,11 @@ export function useAppIcon() {
   }, [icon]);
   useEffect(() => {
     try {
-      if (localStorage.getItem("rivals.icon") === "rivals-crest")
-        change("rivals-horizon").catch(() => {});
+      const saved = localStorage.getItem("rivals.icon");
+      if (saved && !APP_ICONS.some(([id]) => id === saved)) {
+        // iOS resets the actual Home Screen icon on activation, even when this preference is missing.
+        localStorage.setItem("rivals.icon", "classic");
+      }
     } catch {}
   }, []);
   async function change(id) {

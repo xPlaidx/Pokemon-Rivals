@@ -8,6 +8,30 @@
       "sha256": "f3b208152f5818c5f24b635fec1c9e2215876154331012b52202897a677edaed"
     },
     {
+      "id": "great-ball",
+      "source": "public/emerald/items/great_ball.png",
+      "sourceSha256": "331418c7701a5eb822c6a9aa91165287d4f2fedc3ae172ed2b62884af7af31fd",
+      "sha256": "4dd0ce105a85ba0e41f146ffaaf61dd8b440df7e7c931922210743e1b1ea3818"
+    },
+    {
+      "id": "ultra-ball",
+      "source": "public/emerald/inventory/ultra_ball.png",
+      "sourceSha256": "cdd73292f4678cf93a3d2bb24d53dbad6e9b94b67c24ee636ccf3259610af113",
+      "sha256": "add65e1b5a8700982bf17b3085e999e4f0447754d6c5b1ef3454c797f6c2caa4"
+    },
+    {
+      "id": "premier-ball",
+      "source": "public/emerald/inventory/premier_ball.png",
+      "sourceSha256": "af948b55b9ea6434baec5b08617c5c8d588fa2f4ef7e1cd3239f06e9527e994e",
+      "sha256": "1ff1c04863fc4bf06e74e768dd8d4476284e15edf31811a6611309957d65fef7"
+    },
+    {
+      "id": "master-ball",
+      "source": "public/emerald/inventory/master_ball.png",
+      "sourceSha256": "edcdd2826480e78c655299a3991a030a55f8c99f07fc12df24d4f3557889356e",
+      "sha256": "d768af045219476f9d2ad599df68ffeaa000770a568d17931b47a494ccf0176c"
+    },
+    {
       "id": "bulbasaur",
       "source": "public/sprites/gen3/bulbasaur.png",
       "sourceSha256": "a0d3059166452550af22aa56e848a0681b511dea2ce3ba4fb09f1334f4e22e7e",
