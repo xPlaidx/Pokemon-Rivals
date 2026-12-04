@@ -204,7 +204,7 @@ export default function PokeMart({
   );
   const groupByType = !focused && prefs.category === "all" && prefs.sort === "type";
   const organize = !focused && (groupByType || buyRows.some(item => !!item.limit));
-  const { listed: listedRows } = useItemGroups(buyRows, {
+  const { listed: listedRows, toggleAll } = useItemGroups(buyRows, {
     player: p, list: "mart", byType: groupByType, special: item => !focused && !!item.limit,
     specialTitle: "Limited purchases", specialCollapsible: true, search: query,
   });
@@ -285,12 +285,12 @@ export default function PokeMart({
         </h1>
         <WalletPills player={p} />
       </header>
-      {navigation}
+      {navigation?.(selling ? undefined : toggleAll)}
       </div>
       <div className="items-toolbar mart-toolbar">
         <div className="items-toolbar-content" data-search-open={searchOpen}>
           <div className="items-browse-controls" inert={searchOpen}>
-            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", type:"Type", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
+            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
               {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
             </AppSelect>
             <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>

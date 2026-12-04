@@ -21,11 +21,11 @@ export function useItemGroups(rows, { player, list, byType, special, specialTitl
   const [searchChoice, setSearchChoice] = useState({ query: "", closed: {} });
   const query = search.trim();
   const active = query ? (query === searchChoice.query ? searchChoice.closed : {}) : closed;
-  const setGroupClosed = (group, value) => {
+  const setClosedGroups = (patch) => {
     if (query) {
-      setSearchChoice({ query, closed: { ...active, [group]: value } });
+      setSearchChoice({ query, closed: { ...active, ...patch } });
     } else {
-      const next = { ...closed, [group]: value };
+      const next = { ...closed, ...patch };
       setSaved({ key, closed: next });
       try {
         localStorage.setItem(key, JSON.stringify(Object.keys(next).filter(id => next[id])));
@@ -43,9 +43,12 @@ export function useItemGroups(rows, { player, list, byType, special, specialTitl
     entries.splice(entries.findIndex(([key]) => key === "special"), 1);
     entries.unshift(["special", groups.get("special")]);
   }
+  const setGroupClosed = (group, value) => setClosedGroups({ [group]: value });
+  const collapsibleKeys = [];
   const listed = entries.flatMap(([key, items]) => {
     const title = key === "special" ? specialTitle : key === "rest" ? null : ITEM_TYPE_LABELS[key] ?? ITEM_TYPE_LABELS.other;
     const collapsible = !!title && (key !== "special" || specialCollapsible);
+    if (collapsible) collapsibleKeys.push(key);
     const hidden = collapsible && !!active[key];
     const rowId = (row) => `${id}-item-${row.id}`;
     return items.map((row, i) => ({
@@ -67,7 +70,12 @@ export function useItemGroups(rows, { player, list, byType, special, specialTitl
     const type = itemType(row.id);
     if (byType && active[type]) setGroupClosed(type, false);
   };
-  return { listed, revealType };
+  const toggleAll = () => {
+    if (!collapsibleKeys.length) return;
+    const shouldClose = collapsibleKeys.every(key => !active[key]);
+    setClosedGroups(Object.fromEntries(collapsibleKeys.map(key => [key, shouldClose])));
+  };
+  return { listed, revealType, toggleAll };
 }
 
 export function ItemGroupHeading({ as: Tag = "div", title, hidden, collapsible, controls, toggle }) {

@@ -1604,8 +1604,8 @@ function App() {
     setBagCategory("All");
     setPage("items", { tab });
   }
-  function itemsSwitch(current) {
-    return <ItemsNavigation current={current} player={p} onBag={() => openItemsBag()}
+  function itemsSwitch(current, onRetap) {
+    return <ItemsNavigation current={current} onRetap={onRetap} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
   }
   function buyMartItem(item, quantity) {
@@ -3313,7 +3313,7 @@ function App() {
                 <ItemsBag
                   key={`${bagScope(p)}:${bagCategory}:${bagPokemon || ""}`}
                   recentRanks={recentBagRanks}
-                  navigation={itemsSwitch("bag")}
+                  navigation={onRetap => itemsSwitch("bag", onRetap)}
                   onBlocked={() => setEncounterBlock(true)}
                   player={p}
                   busy={busy}
@@ -3398,7 +3398,7 @@ function App() {
               )}
               {page === "mart" && (
                 <PokeMart
-                  navigation={itemsSwitch("mart")}
+                  navigation={onRetap => itemsSwitch("mart", onRetap)}
                   online={!guest && !p.simulated}
                   key={martItem || martSection}
                   focusedItem={martItem}

@@ -8,7 +8,7 @@ import TabDot from "./TabDot";
 
 // Bag and Pokémart tabs. A tab you are not on gets a green dot when it holds items you have not looked at yet
 // (the same "New" items the rows themselves are tagged with), so nothing new hides behind the other tab.
-export default function ItemsNavigation({ current, onBag, onMart, player }) {
+export default function ItemsNavigation({ current, onBag, onMart, onRetap, player }) {
   const { isNewItem } = useItemNewness(player);
   const fresh = {
     bag: !!player && Object.keys(ITEMS).some((id) => (player.items?.[id] || 0) > 0 && !heldByNurse(id) && isNewItem(id)),
@@ -36,7 +36,7 @@ export default function ItemsNavigation({ current, onBag, onMart, player }) {
             role="tab"
             aria-selected={current === id}
             className={current === id ? "active" : ""}
-            onClick={select}
+            onClick={current === id ? onRetap : select}
           >
             <Icon name={id} size={18} />
             {label}
