@@ -1,3 +1,7 @@
+## Version 2.1.38 (361) · Beta · December 4, 2026
+
+- **Gift Desk:** The Gift Desk can send items or Pokédollars to Beta, Main, or all existing accounts. Branch-specific gifts use the player’s last synced update branch.
+
 ## Version 2.1.37 (360) · Beta · December 4, 2026
 
 - **Gift Desk:** Signed-in trainers can receive a gift with a custom message. Once the server is set up, the owner can preview and send items or shiny eggs without another app update.
