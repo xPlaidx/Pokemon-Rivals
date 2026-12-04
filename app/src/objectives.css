@@ -19,6 +19,22 @@
 /* Segmented control (Journal) spans the page like the other sections */
 .objectives-page > .segmented { width: 100%; }
 
+/* Journal tabs should sit between the explanatory line and the first objective, without added gutters. */
+.research-journal.objectives-page { row-gap: 8px; }
+.app .research-journal.objectives-page > .obj-head.subpage-heading { min-height: 44px; margin-block: 0; }
+.research-journal.objectives-page .obj-intro { margin-block: 0; }
+.research-journal.objectives-page > .segmented { margin-block: 0; }
+.research-journal.objectives-page .journal-chain-info {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+
 /* Sections: a heading row with a hairline, content below. Same whether it folds or not. */
 .objectives-page .obj-section { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; align-content: start; }
 .objectives-page .obj-section > .quest-card, .objectives-page .obj-section > .lab-project { margin: 0; }

@@ -202,11 +202,16 @@ export default function ResearchJournal({
       />
       <ObjIntro>
         {tab === "legendary" ? (
-          "Legendary investigations. Clues come from idle expeditions."
-        ) : (
           <>
-            {tab === "daily" ? "Daily" : "Weekly"} objectives reset {resetLabel(tab)}. Idle Expeditions count when results resolve.
+            <span>Legendary investigations. Clues come from idle expeditions.</span>
+            <button type="button" className="icon-button journal-chain-info" aria-label="How shiny chains work" onClick={() => setLegendIntro(true)}>
+              <Icon name="info" size={18} />
+            </button>
           </>
+        ) : (
+          <span>
+            {tab === "daily" ? "Daily" : "Weekly"} objectives reset {resetLabel(tab)}. Idle Expeditions count when results resolve.
+          </span>
         )}
       </ObjIntro>
       <div className="segmented" role="group" aria-label="Research category">
@@ -232,11 +237,6 @@ export default function ResearchJournal({
           </button>
         ))}
       </div>
-      {tab === "legendary" && (
-        <button type="button" className="btn secondary legend-info" onClick={() => setLegendIntro(true)}>
-          <Icon name="info" size={16} /> How shiny chains work
-        </button>
-      )}
       {legendIntro && <LegendChainIntro onClose={closeLegendIntro} />}
       {tab !== "legendary" ? (
         <>
