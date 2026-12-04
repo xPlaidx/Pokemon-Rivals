@@ -5,7 +5,7 @@
       "id": "classic",
       "source": "public/emerald/items/poke_ball.png",
       "sourceSha256": "3149112056b1d560b3e1012d6dd94cd837d23bb110562c936b0669fcdcaa6c4e",
-      "sha256": "f3b208152f5818c5f24b635fec1c9e2215876154331012b52202897a677edaed"
+      "sha256": "bffe2d19f3655c0e86c68b10c653369be56d1f0ec1fe67e3c6923bb0f062465b"
     },
     {
       "id": "great-ball",
@@ -30,6 +30,18 @@
       "source": "public/emerald/inventory/master_ball.png",
       "sourceSha256": "edcdd2826480e78c655299a3991a030a55f8c99f07fc12df24d4f3557889356e",
       "sha256": "d768af045219476f9d2ad599df68ffeaa000770a568d17931b47a494ccf0176c"
+    },
+    {
+      "id": "safari-ball",
+      "source": "public/emerald/inventory/safari_ball.png",
+      "sourceSha256": "92283a98559e39fb525aedb0b04d9acd3dc0a97417ab7e4eb7a3b13e6430a5e9",
+      "sha256": "f0a3a6e1d18fb8600fe21f59de1cf3a1a77b286d9812597d5391c0aedcf4dca0"
+    },
+    {
+      "id": "thunder-stone",
+      "source": "public/emerald/inventory/thunder_stone.png",
+      "sourceSha256": "0a7152715ed049501fe995db1a5d2576424f5b3940c91ed61eb64e776f1956f9",
+      "sha256": "4b4de908c21b70e5a625691b0d5279a116e6063d3ebd5d8855a29991a5318ea2"
     },
     {
       "id": "bulbasaur",

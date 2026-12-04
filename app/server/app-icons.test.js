@@ -7,6 +7,9 @@ import { PNG } from "pngjs";
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
 const variants = {
+  "classic": "AppIcon",
+  "safari-ball": "AppIconSafariBall",
+  "thunder-stone": "AppIconThunderStone",
   "great-ball": "AppIconGreatBall",
   "ultra-ball": "AppIconUltraBall",
   "premier-ball": "AppIconPremierBall",
@@ -21,10 +24,16 @@ test("new icon previews match native assets and use only original Emerald colors
   for (const [id, asset] of Object.entries(variants)) {
     const entry = catalog.icons.find(icon => icon.id === id);
     assert.ok(entry);
-    assert.ok(project.split("\n").filter(line => line.includes("ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES")).every(line => line.includes(asset)));
-    assert.ok(scene.includes(`"${id}": "${asset}"`));
+    const nativeIconLists = project.split("\n").filter(line => line.includes("ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES"));
+    assert.ok(nativeIconLists.length >= 2);
+    if (id !== "classic") {
+      assert.ok(nativeIconLists.every(line => line.includes(asset)));
+      assert.ok(scene.includes(`"${id}": "${asset}"`));
+    }
     const preview = read(`public/app-icons/${id}.png`);
-    const native = read(`ios/App/App/Assets.xcassets/${asset}.appiconset/icon.png`);
+    const assetDir = `ios/App/App/Assets.xcassets/${asset}.appiconset`;
+    const contents = JSON.parse(read(`${assetDir}/Contents.json`));
+    const native = read(`${assetDir}/${contents.images[0].filename}`);
     const source = read(entry.source);
     assert.ok(native.equals(preview));
     assert.equal(hash(preview), entry.sha256);
@@ -33,6 +42,7 @@ test("new icon previews match native assets and use only original Emerald colors
     const sprite = PNG.sync.read(source);
     const pixel = (buf, i) => buf.readUInt32BE(i);
     const background = pixel(canvas.data, 0);
+    if (id === "classic") assert.equal(background, 0x0d0f13ff);
     backgrounds.add(background);
     const palette = new Set([background]);
     for (let i = 0; i < sprite.data.length; i += 4)
@@ -44,5 +54,4 @@ test("new icon previews match native assets and use only original Emerald colors
     assert.ok([...seen].every(p => (p & 0xff) === 255));
   }
   assert.equal(backgrounds.size, Object.keys(variants).length);
-  assert.equal(hash(read("public/app-icons/classic.png")), "f3b208152f5818c5f24b635fec1c9e2215876154331012b52202897a677edaed");
 });

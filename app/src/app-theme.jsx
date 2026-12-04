@@ -6,6 +6,8 @@ export const APP_ICONS = [
   ["ultra-ball", "Ultra Ball"],
   ["premier-ball", "Premier Ball"],
   ["master-ball", "Master Ball"],
+  ["safari-ball", "Safari Ball"],
+  ["thunder-stone", "Thunder Stone"],
   ["emerald-gem", "Emerald Gem"],
   ["shiny-star", "Shiny Star"],
   ["twilight-route", "Twilight Route"],
