@@ -599,7 +599,7 @@ export default function ItemsBag({
             return (
               <section key={id} className={`compact-item-entry${rowIndex === topCount && topCount > 0 ? " bag-unpinned-start" : ""}`}
                 data-item-id={id} data-expanded={opened}>
-                <button type="button" className="compact-item-summary bag-preview-row" aria-expanded={opened}
+                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="flat" aria-expanded={opened}
                   aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
                   {...hold}
                   onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}

@@ -4,6 +4,8 @@ export function installButtonMotion() {
     active = new Set();
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function target(node, value) {
+    // Grouped rows use the press state for a full-width tint, not a spring scale.
+    if (node.dataset.pressStyle === "flat") return;
     let s = states.get(node);
     if (!s) {
       s = { value: 1, v: 0, target: 1, raf: 0 };
