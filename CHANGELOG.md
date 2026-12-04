@@ -1,3 +1,11 @@
+## Version 2.0.35 (357) · Beta · December 4, 2026
+
+- **Appearance:** Foundry, Frostlight, and Canopy lead the picker, with four new themes: Nightbloom, Tidepool, Sunstone, and Stormglass. Appearance dropdowns stay above adjacent controls.
+- **App icons:** Classic now sits on near-black charcoal. Safari Ball and Thunder Stone join the icon picker.
+- **Bag & Pokémart:** Only the expanded item details change tint. Pokémart has round quantity buttons, Max beside plus, and a centered Buy button with the total.
+- **Liquid Glass:** Turning off the shimmer keeps solid tab outlines and visible list dividers.
+- **What’s New:** The close button sits inset at the top right and still scrolls with the header.
+
 ## Version 2.0.34 (356) · Beta · December 4, 2026
 
 - **Appearance:** Canopy, Frostlight, and Foundry give pages, cards, and highlights distinct colors. New Poké Ball icons join Classic.
