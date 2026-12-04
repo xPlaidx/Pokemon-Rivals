@@ -61,6 +61,7 @@ import RewardPopup, {
   rewardDetails,
 } from "./RewardPopup";
 import GiftOrRewardPopup from "./ThanksgivingGift";
+import GiftDeskPopup from "./GiftDeskPopup";
 import ShinyChain from "./ShinyChain";
 import {
   BattleSpeedSettings,
@@ -990,6 +991,17 @@ function App() {
         candy,
       },
     ]);
+  }
+  const giftDelivery = p && !guest && !p.simulated && !p.encounter && !(activeBattle && !activeBattle.ended)
+    ? Object.values(p.giftDeskReceipts || {}).find((entry) => !entry.seen)
+    : null;
+  const acknowledgingGift = useRef(false);
+  async function acknowledgeGift() {
+    if (!giftDelivery || acknowledgingGift.current) return;
+    acknowledgingGift.current = true;
+    try { setP(await api("gift-desk/seen", { id: giftDelivery.id })); }
+    catch { notify("Couldn’t mark the gift as seen. Try again."); }
+    finally { acknowledgingGift.current = false; }
   }
   // "Thanks for playing!": a gift the server or Guest save added after an update is shown once, then marked seen.
   useEffect(() => {
@@ -5448,6 +5460,9 @@ function App() {
       <PopupStandard />
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
+      {giftDelivery && !rewards[0] && !evolutionFirst && !setup && (
+        <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift} />
+      )}
       {rewards[0] && !evolutionFirst && (
         <GiftOrRewardPopup
           key={rewards[0].title}

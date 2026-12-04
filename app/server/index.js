@@ -16,6 +16,7 @@ import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, ex
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
+import { createGiftDesk, registerGiftDesk } from "./gift-desk.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
@@ -187,6 +188,7 @@ const dataDir =
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
+const giftDesk = createGiftDesk(db);
 const messages = createMessageStore(db);
 const groupMessages = createGroupMessageStore(db);
 const sessions = createSessionStore(db);
@@ -305,6 +307,8 @@ app.post("/api/party", express.json({ limit: "256kb" }));
 // Releasing or gathering from a whole selection sends one id per Pokémon, which passes 8 KB at about 200.
 app.post(["/api/pokemon/release", "/api/oak/release", "/api/items/gather"], express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "8kb" }));
+registerGiftDesk(app, giftDesk, { digestFile: join(dataDir, "gift-desk-admin.sha256") });
+
 const roster = dex.species
   .all()
   .filter((s) => s.num > 0 && s.num <= 151 && !s.forme);
@@ -328,8 +332,10 @@ function load(name) {
   ensureTrainer(p);
   ensureResearch(p);
   const thanked = grantThanksGifts(p) | grantUnlockGifts(p) | grantSplitUpdate(p);
+  const active = activeBattle(p.name);
+  const gifted = !p.encounter && (!active || active.ended) && giftDesk.deliver(p);
   const checkpointed = checkpointIdleChain(p);
-  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked) save(p);
+  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked || gifted) save(p);
   return p;
 }
 function save(p) {
@@ -1659,6 +1665,11 @@ app.post("/api/area-quests/claim", (req, res) => {
     save(p);
     res.json({ player: player(p), ...reward });
   } catch (error) { fail(res, 400, error.message); }
+});
+app.post("/api/gift-desk/seen", (req, res) => {
+  if (!giftDesk.seen(req.p, req.body?.id)) return fail(res, 404, "Gift not found.");
+  save(req.p);
+  res.json(player(req.p));
 });
 app.post("/api/gifts/claim", (req, res) => {
   const p = req.p;

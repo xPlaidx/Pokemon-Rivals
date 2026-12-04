@@ -1,0 +1,26 @@
+# Gift Desk
+
+The owner-only web page is at `/gift-desk`. It does not work until the server ZIP installs
+`server/gift-desk-admin.sha256` (or an administrator installs an override in the persistent data folder), with the SHA-256 digest of a random 64-character lowercase hexadecimal
+access code. The actual code lives in Jared's Mac login Keychain under **Rivals Gift Desk**; do not
+ship it in a ZIP, commit it, use an install code, or post it in chat. The credential is sent as a
+Bearer header over HTTPS and is kept in memory for that browser tab, not in a cookie or local storage.
+
+Use **Preview gift** to validate the reward and freeze the list of existing eligible accounts. The
+preview ID expires in 15 minutes unless it was sent. Review the title, message, quantity and count,
+then confirm and send the same ID. Sending that ID again is safe and returns the original result.
+Changing the draft in the form invalidates its preview. A new preview creates a separate campaign.
+
+Choose a guaranteed-shiny egg or a valid inventory item. A full item stack waits for space rather than
+losing any part of the gift. Each signed-in account receives a sent gift once on sync; battles defer
+delivery. Guest and simulated saves are excluded. To change a message or item before sending, make a
+new preview. A sent gift is a historical receipt and is not edited or sent again automatically.
+
+`node scripts/gift-desk.mjs preview < draft.json` and
+`node scripts/gift-desk.mjs send CONFIRMED_PREVIEW_ID` provide the same owner flow from the Mac.
+Always show the exact preview and get confirmation before sending. Do not send a real gift merely
+to test setup.
+
+The Beta app understands the custom popup. Existing older builds ignore its metadata; only send once
+you're ready for the chosen existing accounts to receive the gift. Panel installation is a one-time
+server update; after it, preview and send do not require an app update, ZIP, or restart.
