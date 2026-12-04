@@ -323,6 +323,9 @@ export function PopupScrollLock() {
       const dy = (e.touches[0]?.clientY ?? 0) - last;
       let node = e.target;
       const inside = dialog.contains(node);
+      // Full-screen modal pages contain their own scroll and handle swipe-back.
+      // The document is still locked and the app behind the page stays inert.
+      if (inside && dialog.hasAttribute("data-swipe-full-screen")) return;
       for (let n = inside ? node : null; n; n = n.parentElement) {
         const oy = getComputedStyle(n).overflowY;
         if ((oy === "auto" || oy === "scroll") && n.scrollHeight > n.clientHeight + 1) {

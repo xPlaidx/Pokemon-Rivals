@@ -11713,7 +11713,7 @@ html body .header-tickets .wallet-pills {
 }
 
 /* Keep the Home brand and page titles on the same safe-area grid. */
-html body .app {
+html body :is(.app, .move-learner-page) {
   --heading-inset-start: max(20px, var(--sai-l));
   --heading-inset-end: max(20px, var(--sai-r));
 }
@@ -11768,7 +11768,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
 .home-friend-trade { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 @media (max-width: 370px) {
-  html body .app {
+  html body :is(.app, .move-learner-page) {
     --heading-inset-start: max(16px, var(--sai-l));
     --heading-inset-end: max(16px, var(--sai-r));
   }

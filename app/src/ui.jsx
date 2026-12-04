@@ -53,6 +53,12 @@ const pages = [];
 function snapshotOf(node, key) {
   const clone = node.cloneNode(true);
   clone.removeAttribute("id");
+  if (node.hasAttribute("data-swipe-full-screen")) {
+    // This is only a visual copy. It must not count as the active modal or
+    // duplicate the live dialog's label IDs while the swipe is in flight.
+    clone.removeAttribute("aria-modal");
+    clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  }
   clone.style.transform = "";
   clone.style.pointerEvents = "none";
   // The clone lives under whichever page is current, so selectors such as
@@ -111,6 +117,7 @@ function snapshotOf(node, key) {
     left: rect.left,
     width: rect.width,
     scroll: window.scrollY,
+    innerScroll: [...node.querySelectorAll("[data-swipe-scroll]")].map((el) => el.scrollTop),
   };
 }
 // Pages that replace their parent's content (e.g. a Pokédex entry replacing the
@@ -158,21 +165,7 @@ function buildPeek(snap) {
   peek.append(shade);
   return peek;
 }
-// The nearest enabled page owns the gesture, including pages inside dialogs.
-// True when the touch began inside something that scrolls (a long summary list,
-// a horizontal strip...). Interacting with it must never move the card.
-function inScrollable(target, root) {
-  for (let n = target; n && n !== document.body; n = n.parentElement) {
-    const cs = getComputedStyle(n);
-    if (
-      (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) ||
-      (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1)
-    )
-      return true;
-    if (n === root) break;
-  }
-  return false;
-}
+// The nearest enabled page owns the gesture, including full-screen overlays.
 // Places an empty-screen swipe must not start from: popups, their backdrops and the tab bar.
 const EMPTY_START_BLOCKED =
   '[role="dialog"],[aria-modal="true"],[class*="backdrop"],[class*="overlay"],[class*="sheet"],nav,.bottom-nav,[data-popup-standard]';
@@ -185,6 +178,8 @@ export function SwipePage({
   as: Component = "section",
   gestureKey,
   confirmBack = false,
+  // A full-screen modal page can use the page gesture; ordinary dialogs cannot.
+  swipeFullScreen = false,
   forwardedRef,
   inheritPeek = false,
   anywhere = false,
@@ -288,10 +283,10 @@ export function SwipePage({
       node.removeEventListener("touchstart", capture, true);
     };
   }, [gestureKey]);
-  // A popup (role="dialog") is never swiped away, in any direction: it closes with its buttons or a tap outside it.
+  const isPopup = props.role === "dialog" && !swipeFullScreen;
   useLayoutEffect(() => {
     const node = el.current;
-    if (!back || !node || props.role === "dialog") return;
+    if (!back || !node || isPopup) return;
     let drag = null;
     let frame = 0;
     let exitFrame = 0;
@@ -335,6 +330,9 @@ export function SwipePage({
         node.matches("main, main > .swipe-page:not(.panel):not(.modal)");
       peekLeft = fill ? 0 : left;
       node.parentNode.insertBefore(peek, node);
+      snap.clone.querySelectorAll("[data-swipe-scroll]").forEach((el, index) => {
+        el.scrollTop = snap.innerScroll[index] || 0;
+      });
       node.style.boxShadow = fill
         ? `-${left}px 0 0 0 var(--bg), -${left + 10}px 0 28px rgba(0,0,0,0.35)`
         : "-10px 0 28px rgba(0,0,0,0.35)";
@@ -518,6 +516,9 @@ export function SwipePage({
     function start(event, point, id) {
       suppressClick.current = false;
       const inside = event.target.closest('[data-swipe-back="true"]');
+      // A portaled full-screen dialog owns the touch even while another page
+      // remains mounted beneath it.
+      if (event.target.closest('[data-swipe-full-screen]') && inside !== node) return;
       // A short page leaves empty screen below it. A touch there lands on the shell, not the page, so it counts as
       // a touch on the page (never on a popup, a backdrop or the tab bar).
       const emptyStart =
@@ -537,8 +538,7 @@ export function SwipePage({
         (inside !== node && !edgeStart) ||
         event.target.closest(
           "input,select,textarea,[data-storage-zone],[data-gesture-lock]",
-        ) ||
-        (props.role === "dialog" && inScrollable(event.target, node))
+        )
       )
         return;
       drag = {
@@ -681,7 +681,7 @@ export function SwipePage({
       hidePeek();
       suppressClick.current = false;
     };
-  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey]);
+  }, [Boolean(back), gestureKey, confirmBack, anywhere, backKey, isPopup]);
   return (
     <Component
       {...props}
@@ -690,6 +690,7 @@ export function SwipePage({
         if (forwardedRef) forwardedRef.current = node;
       }}
       data-swipe-back={back ? "true" : "false"}
+      data-swipe-full-screen={swipeFullScreen ? "" : undefined}
       className={`swipe-page ${className}`}
       onClickCapture={(e) => {
         if (suppressClick.current && e.detail !== 0) {

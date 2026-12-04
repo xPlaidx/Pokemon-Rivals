@@ -28,7 +28,9 @@ async function enterMoves(page, enabled) {
   await page.goto("/");
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   await page.locator(".home-party-sprites button").first().click();
+  const detailBack = await page.locator(".pokemon-detail-page .detail-heading .back-arrow").boundingBox();
   await page.getByRole("button", { name: "Moves", exact: true }).click();
+  return detailBack;
 }
 
 async function save(page) {
@@ -115,6 +117,67 @@ test("All groups matching moves and uses the shared page and action styles", asy
   await search.fill("no-such-move");
   await expect(learner.getByText("No moves match these filters.")).toBeVisible();
   await expect(learner.locator(".learner-group-title")).toHaveCount(0);
+});
+
+test("move pages share the back arrow and swipe back one screen at a time", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const detailBack = await enterMoves(page, true);
+  const browse = page.getByRole("dialog", { name: "Learn a move" });
+  const arrow = await browse.getByRole("button", { name: "Back to Pokémon details" }).boundingBox();
+  expect(Math.abs(arrow.x - detailBack.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(arrow.y - detailBack.y)).toBeLessThanOrEqual(1);
+  const knownButton = browse.getByRole("button", { name: /^Known moves/ });
+  const [label, count] = await knownButton.locator(":scope > span").evaluateAll((els) => els.map((el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.y + rect.height / 2;
+  }));
+  expect(Math.abs(label - count)).toBeLessThanOrEqual(1);
+  await expect(knownButton).toHaveCSS("white-space", "nowrap");
+
+  const cdp = await page.context().newCDPSession(page);
+  async function swipe(x, y, dx, dy = 0) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 8, y: y + dy * i / 8 }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  await swipe(160, 390, 4, -140);
+  await expect(browse).toBeVisible();
+  const scroller = browse.locator(".learner-scroll");
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(40);
+  const scrollBeforeKnown = await scroller.evaluate((el) => el.scrollTop);
+  await knownButton.click();
+  await expect(page.getByRole("dialog", { name: "Known moves" })).toBeVisible();
+  await swipe(45, 210, 210);
+  await expect(browse).toBeVisible();
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThanOrEqual(scrollBeforeKnown - 3);
+
+  const search = browse.getByRole("searchbox", { name: "Search moves" });
+  await search.fill("tm30");
+  await browse.getByRole("button", { name: /Shadow Ball/ }).click();
+  await browse.getByRole("button", { name: "Choose replacement" }).click();
+  const replacement = page.getByRole("dialog", { name: "Replace a move" });
+  await expect(replacement).toBeVisible();
+  await swipe(45, 260, 190);
+  await expect(browse).toBeVisible();
+  await expect(search).toHaveValue("tm30");
+  await expect(browse.getByText("TM30 · 3 available")).toBeVisible();
+  await swipe(10, 292, 230);
+  await expect(browse).toHaveCount(0);
+  await expect(page.locator(".pokemon-detail-page")).toBeVisible();
+  expect((await save(page)).items.tm30).toBe(3);
+  await cdp.detach();
+});
+
+test("the Move Learner arrow also aligns with the centered landscape detail page", async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  const detailBack = await enterMoves(page, true);
+  const browse = page.getByRole("dialog", { name: "Learn a move" });
+  const arrow = await browse.getByRole("button", { name: "Back to Pokémon details" }).boundingBox();
+  expect(Math.abs(arrow.x - detailBack.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(arrow.y - detailBack.y)).toBeLessThanOrEqual(1);
 });
 
 test("classic Moves dialog remains available with the preview off", async ({ page }) => {
