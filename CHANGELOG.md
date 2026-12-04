@@ -1,3 +1,7 @@
+## Version 2.0.29 (351) · Beta · December 4, 2026
+
+- **Bag:** With New menus enabled, the Bag matches Pokémart’s compact rows and shows owned quantities up front. Search, sorting, pins, and item use work as before.
+
 ## Version 2.0.28 (350) · Beta · December 4, 2026
 
 - **Pokémart:** New menus uses compact rows with the owned count and price visible. Tap a row for details, quantity and the Buy total.
