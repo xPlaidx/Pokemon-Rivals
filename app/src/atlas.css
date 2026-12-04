@@ -14948,3 +14948,29 @@ html[data-notch="right"] { --sai-l: 0px; }
 @media (orientation: portrait) {
   html body .app.page-battle.has-battle main:has(.battle-layout.wide-battle) { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 }
+
+/* Make each Pokémon's IV total visible when comparing in the sorted Collection. */
+html body .storage-board .box-grid.has-iv-totals .box-slot {
+  min-height: 78px;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > .sprite {
+  max-width: 100%;
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > small {
+  line-height: 1.1;
+  padding-bottom: 0;
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > .box-slot-ivs {
+  color: var(--text);
+  font-size: .65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-block: 2px 3px;
+}
+@media (max-width: 360px) {
+  .storage-board .box-grid.has-iv-totals {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
