@@ -1,3 +1,10 @@
+## Version 2.0.21 (343) · Beta · December 4, 2026
+
+Compared with 2.0.20, two battle screen fixes.
+
+- Battle rewards: the rewards card and catch summary are no longer white when Liquid Glass is off.
+- Triples and Quads portrait: the battle screen now scrolls by touch, so the controls are no longer cut off.
+
 ## Version 2.0.20 (342) · Beta · December 3, 2026
 
 Compared with 2.0.19, clearer Collection filters, dropdown placement, a landscape chain count fix and Triples and Quads fixes.
