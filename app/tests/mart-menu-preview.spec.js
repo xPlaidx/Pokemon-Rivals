@@ -66,20 +66,67 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   await mart.getByRole("button", { name: "Close item search", exact: true }).click();
   const ball = mart.locator('li[data-item-id="basic"]');
   const selectBall = ball.getByRole("button", { name: "Select Poké Ball", exact: true });
-  const chevron = await selectBall.boundingBox();
-  expect(chevron.width).toBe(44);
-  expect(chevron.height).toBeGreaterThanOrEqual(44);
+  const row = await selectBall.boundingBox();
+  expect(row.height).toBeGreaterThanOrEqual(44);
+  expect(row.height).toBeLessThanOrEqual(56);
+  expect(row.width).toBeGreaterThan(250);
+  await expect(selectBall.locator(".mart-compact-price")).toHaveText("₽200");
+  await expect(selectBall.locator(".mart-owned")).toHaveText("×10 owned");
+  await expect(ball.getByRole("group", { name: "Poké Ball quantity" })).toHaveCount(0);
   await selectBall.click();
   await ball.getByRole("button", { name: "Increase Poké Ball quantity" }).click();
-  await expect(ball.getByText("₽400 total")).toBeVisible();
+  const buy = ball.getByRole("button", { name: /^Buy 2 now/ });
+  await expect(buy).toHaveText("Buy ₽400");
+  const quantity = await ball.getByRole("group", { name: "Poké Ball quantity" }).boundingBox();
+  const buyBox = await buy.boundingBox();
+  expect(Math.abs(buyBox.y + buyBox.height / 2 - quantity.y - quantity.height / 2)).toBeLessThanOrEqual(1);
   await expect(ball.getByText("₽4,300 left after buying")).toBeVisible();
   await expect(mart.getByRole("button", { name: /basket|checkout/i })).toHaveCount(0);
-  await ball.getByRole("button", { name: "Buy 2 now" }).click();
+  await buy.click();
   await expect.poll(async () => (await saved(page)).money).toBe(initial.money - 700);
   const after = await saved(page);
   expect(after.balls).toBe(initial.balls + 2);
   expect(after.items.potion).toBe(initial.items.potion + 1);
 
+});
+
+test("Pokémart groups compact rows, keeps purchases separate, and fits landscape", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await openMart(page, true);
+  const mart = page.locator(".mart-menu-preview");
+  const list = mart.locator(".mart-compact-list");
+  const potion = list.locator('li[data-item-id="potion"]');
+  const ball = list.locator('li[data-item-id="basic"]');
+  const first = list.locator(".mart-compact-summary").first();
+  await expect(first).toBeVisible();
+  await expect(list).toHaveCSS("border-radius", "17px");
+  const rows = await list.locator(".mart-compact-summary").evaluateAll(els => els.slice(0, 4).map(el => {
+    const rect = el.getBoundingClientRect();
+    return { y: rect.y, height: rect.height };
+  }));
+  expect(rows.length).toBe(4);
+  rows.forEach((row, i) => {
+    expect(row.height).toBeGreaterThanOrEqual(44);
+    expect(row.height).toBeLessThanOrEqual(56);
+    if (i) expect(row.y - rows[i - 1].y - rows[i - 1].height).toBeLessThanOrEqual(1);
+  });
+  const before = await saved(page);
+  const screenshot = process.env.RIVALS_MART_SCREENSHOT;
+  if (screenshot) {
+    await list.getByRole("button", { name: "Select Antidote" }).click();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: screenshot });
+  }
+  await potion.getByRole("button", { name: "Select Potion" }).click();
+  await expect(potion.getByRole("region", { name: "Buy Potion" })).toBeVisible();
+  await ball.getByRole("button", { name: "Select Poké Ball" }).click();
+  await expect(potion.getByRole("region", { name: "Buy Potion" })).toHaveCount(0);
+  expect((await saved(page)).money).toBe(before.money);
+  await page.setViewportSize({ width: 852, height: 393 });
+  await expect(ball.getByRole("button", { name: /^Buy 1 now/ })).toBeVisible();
+  const row = await ball.getByRole("button", { name: "Close Poké Ball" }).boundingBox();
+  const price = await ball.locator(".mart-compact-price").boundingBox();
+  expect(price.x + price.width).toBeLessThanOrEqual(row.x + row.width);
 });
 
 test("preview Mart remembers category and sort across reopening and reload without leaving Sell on", async ({ page }) => {
