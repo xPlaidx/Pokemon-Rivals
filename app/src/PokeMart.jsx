@@ -16,6 +16,7 @@ import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
 import { useMenuPreview } from "./menu-preview.jsx";
 import "./compact-item-list.css";
+import { ItemGroupHeading, useItemGroups } from "./ItemGroups";
 import "./mart-menu-preview.css";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
@@ -191,8 +192,14 @@ export default function PokeMart({
   const buyRows = focused ? stocked.filter(item => item.id === focusedItem) : sortMartRows(
     stocked.filter(item => (searchingAll || (prefs.category === "new"
       ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category))) && matches(item)),
-    prefs.sort, p.itemUsage, prefs.category === "all",
+    prefs.sort, p.itemUsage, prefs.category === "all" && prefs.sort !== "type",
   );
+  const groupByType = !focused && prefs.category === "all" && prefs.sort === "type";
+  const organize = !focused && (groupByType || buyRows.some(item => !!item.limit));
+  const { listed: listedRows } = useItemGroups(buyRows, {
+    byType: groupByType, special: item => !focused && !!item.limit,
+    specialTitle: "Limited purchases", search: query,
+  });
   const sellRows = sortMartRows(
     tab === "sell"
       ? [
@@ -269,7 +276,7 @@ export default function PokeMart({
       <div className="items-toolbar mart-toolbar">
         <div className="items-toolbar-content" data-search-open={searchOpen}>
           <div className="items-browse-controls" inert={searchOpen}>
-            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
+            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", type:"Type", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
               {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
             </AppSelect>
             <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>
@@ -309,7 +316,7 @@ export default function PokeMart({
       </>}
       {tab !== "sell" && (
         <ul
-          className={`mart-list${preview ? " compact-item-list" : ""}`}
+          className={`mart-list${preview ? " compact-item-list" : ""}${organize ? preview ? " item-group-list" : " item-group-list legacy-item-groups" : ""}`}
           ref={itemsRef}
           aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
@@ -318,7 +325,7 @@ export default function PokeMart({
               {focused ? "This TM is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
-          {buyRows.map((it) => {
+          {listedRows.map(({ row: it, header, rowProps }) => {
             const { max, reason } = buyable(it);
             const poor = !unlimited && money < it.price;
             const expanded = preview && inline?.id === it.id;
@@ -331,10 +338,11 @@ export default function PokeMart({
             const ownedId = `${listId}-owned-${it.id}`, priceId = `${listId}-price-${it.id}`;
             const Summary = focused ? "div" : "button";
             return (
+              <React.Fragment key={it.id}>
+              {header && <ItemGroupHeading as="li" {...header} />}
               <li
-                key={it.id}
-                className={preview ? "mart-card compact-item-entry" :
-                  `panel inventory-item mart-card${it.id === (buyRows.some((row) => row.id === "centervoucher") ? "centervoucher" : "ticket") && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
+                {...(organize ? rowProps : {})}
+                className={preview ? "mart-card compact-item-entry" : "panel inventory-item mart-card"}
                 data-item-id={it.id}
                 data-expanded={preview ? expanded : undefined}
               >
@@ -364,7 +372,9 @@ export default function PokeMart({
                     <span className="compact-item-icon"><ItemIcon id={it.id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
-                      <small id={ownedId} className="compact-item-caption">×{owned} owned</small>
+                      <small id={ownedId} className="compact-item-caption">
+                        ×{owned} owned{organize && it.limit ? ` · ${it.remaining} left` : ""}
+                      </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
                       <span id={priceId}>{price}</span>
@@ -425,6 +435,7 @@ export default function PokeMart({
                   </section>
                 )}
               </li>
+              </React.Fragment>
             );
           })}
         </ul>

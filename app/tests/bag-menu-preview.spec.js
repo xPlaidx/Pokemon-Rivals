@@ -343,8 +343,9 @@ test("Bag toolbar aligns with Pokémart and pins have their own rounded card", a
   const pins = page.locator('.compact-item-entry[data-bag-group="pinned"]');
   const regular = page.locator('.compact-item-entry[data-bag-group="items"]');
   await expect(pins.last()).toHaveCSS("border-bottom-left-radius", "17px");
-  await expect(regular.first()).toHaveCSS("border-top-left-radius", "17px");
-  const last = await pins.last().boundingBox(), first = await regular.first().boundingBox();
+  const firstGroup = page.locator(".item-group-heading").filter({ has: page.locator(".item-group-toggle") }).first();
+  await expect(firstGroup).toHaveCSS("border-top-left-radius", "17px");
+  const last = await pins.last().boundingBox(), first = await firstGroup.boundingBox();
   expect(first.y - last.y - last.height).toBeGreaterThanOrEqual(7);
   await page.getByRole("combobox", { name: "Show", exact: true }).selectOption("Held");
   await expect(pins).toHaveCount(0);

@@ -4,29 +4,6 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* Two card outlines, but keep every row keyed under the same parent so pinning
-   does not replace the held button mid-gesture. */
-html body .bag-menu-preview .compact-item-list.bag-preview-groups {
-  background: transparent;
-  border: 0;
-  overflow: visible;
-}
-.bag-preview-groups > .compact-item-entry {
-  background: var(--surface);
-  border-inline: 1px solid var(--line);
-  overflow: hidden;
-}
-.bag-preview-groups > [data-group-start] {
-  border-top: 1px solid var(--line);
-  border-start-start-radius: 17px;
-  border-start-end-radius: 17px;
-}
-.bag-preview-groups > .compact-item-entry + [data-group-start] { margin-top: 8px; }
-.bag-preview-groups > [data-group-end] {
-  border-bottom: 1px solid var(--line);
-  border-end-start-radius: 17px;
-  border-end-end-radius: 17px;
-}
 .bag-preview-face {
   display: grid;
   grid-column: 1 / -1;

@@ -11,14 +11,15 @@ import { buyItem, sellItem, teachTM } from '../shared/mart.js';
 import { Dex } from '@pkmn/sim';
 
 test('shop categories separate cures from healing while retaining hybrid medicines in both',()=>{
- assert.deepEqual(MART_CATEGORIES.map(x=>x[1]),['All','New','Heals','Status','TM','Vitamins','Balls','Evolution','Held','Berries']);
- assert.deepEqual(MART_SORTS.map(x=>x[1]),['Alphabetical','Price high','Price low','Most used']);
+ assert.deepEqual(MART_CATEGORIES.map(x=>x[1]),['All Items','New','Heals','Status','TM','Vitamins','Balls','Evolution','Held','Berries']);
+ assert.deepEqual(MART_SORTS.map(x=>x[1]),['Alphabetical','Type','Price high','Price low','Most used']);
  for(const [id,category] of [['potion','heals'],['ether','heals'],['revive','heals'],['antidote','status'],['fullrestore','heals'],['fullrestore','status'],['basic','balls'],['tm01','tm'],['protein','vitamins'],['fire_stone','evolution'],['charcoal','held']]) assert.ok(martCategoryMatches(id,category),`${id}: ${category}`);
  assert.equal(martCategoryMatches('antidote','heals'),false);
  assert.equal(martCategoryMatches('potion','status'),false);
 });
 test('every sort is deterministic and leaves inventory intact; All pins tickets first',()=>{
  const rows=[{id:'basic',name:'Poké Ball',price:200},{id:'potion',name:'Potion',price:300},{id:'antidote',name:'Antidote',price:100},{id:'ticket',name:'Expedition Ticket',price:500}],before=structuredClone(rows);
+ assert.deepEqual(sortMartRows(rows,'type').map(x=>x.id),['basic','ticket','antidote','potion']);
  assert.deepEqual(sortMartRows(rows,'alphabetical').map(x=>x.id),['antidote','ticket','basic','potion']);
  assert.deepEqual(sortMartRows(rows,'price-high').map(x=>x.id),['ticket','potion','basic','antidote']);
  assert.deepEqual(sortMartRows(rows,'price-low').map(x=>x.id),['antidote','basic','potion','ticket']);

@@ -1,10 +1,11 @@
 import { MART } from './mart-data.js';
+import { compareItemTypes } from './item-types.js';
 import { HEAL_ITEMS } from './condition.js';
 export const MART_CATEGORIES = [
-  ['all','All'], ['new','New'], ['heals','Heals'], ['status','Status'], ['tm','TM'],
+  ['all','All Items'], ['new','New'], ['heals','Heals'], ['status','Status'], ['tm','TM'],
   ['vitamins','Vitamins'], ['balls','Balls'], ['evolution','Evolution'], ['held','Held'], ['berries','Berries'],
 ];
-export const MART_SORTS = [['alphabetical','Alphabetical'],['price-high','Price high'],['price-low','Price low'],['most-used','Most used']];
+export const MART_SORTS = [['alphabetical','Alphabetical'],['type','Type'],['price-high','Price high'],['price-low','Price low'],['most-used','Most used']];
 export function martCategoryMatches(id, category) {
   const section = MART[id]?.section, rule = HEAL_ITEMS[id];
   if (category === 'all') return true;
@@ -21,7 +22,7 @@ export function sortMartRows(rows, sort, usage = {}, pinTicket = false) {
       const order = pinned(a.id) - pinned(b.id);
       if (order) return order;
     }
-    const rank = sort === 'price-high' ? b.price-a.price : sort === 'price-low' ? a.price-b.price : sort === 'most-used' ? used(b.id)-used(a.id) : 0;
+    const rank = sort === 'type' ? compareItemTypes(a.id, b.id) : sort === 'price-high' ? b.price-a.price : sort === 'price-low' ? a.price-b.price : sort === 'most-used' ? used(b.id)-used(a.id) : 0;
     return rank || a.name.localeCompare(b.name, 'en', {sensitivity:'base',numeric:true});
   });
 }
