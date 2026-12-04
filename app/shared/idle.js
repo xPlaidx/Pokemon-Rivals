@@ -2,7 +2,7 @@ import { bump } from "./research-extra.js";
 import { regionBadgeCount } from "./region-progress.js";
 import { grantRewards } from "./rewards.js";
 import { areaFor } from "./expeditions.js";
-import { scaleSet, isOverCap, toBattleHp, realHp } from "./level-scale.js";
+import { battleRegionFor, capInRegion, scaleSet, toBattleHp, realHp } from "./level-scale.js";
 import { recordItemUse } from "./item-usage.js";
 import { recordAreaCatch, recordAreaIdle } from "./area-quests.js";
 import { recordAreaEncounter } from "./area-encounters.js";
@@ -315,10 +315,10 @@ function autoChoose(b, side, dex) {
     if (candidates.length) b.choose(side, `move ${candidates[0].i + 1}`);
   }
 }
-export function idleGrowth(c, amount, condition, dex, evolutions, encounter) {
+export function idleGrowth(c, amount, condition, dex, evolutions, encounter, cap = 100) {
   const before = condition.maxhp ?? valuesFor(c, dex).stats.hp;
   const species = c.species;
-  gainExperience(null, c, luckyEggXp(c, amount), evolutions, encounter, condition.hp > 0);
+  gainExperience(null, c, luckyEggXp(c, amount), evolutions, encounter, condition.hp > 0, cap);
   const after = valuesFor(c, dex).stats.hp;
   if (condition.hp > 0)
     condition.hp =
@@ -354,8 +354,9 @@ export function settleIdle(
   const rand = randomSource(s.seed),
     team = s.team;
   // Pokémon above the region's level cap fight at the cap and earn no EXP (see level-scale.js).
-  const capRegion = areaFor(s.region)?.region;
-  const overCap = (c) => isOverCap(draft, c, capRegion);
+  const capRegion = battleRegionFor(draft, s.region);
+  const cap = capInRegion(draft, capRegion);
+  const canEarnXp = (c) => c.level < cap;
   const battleSet = (c) => scaleSet(draft, c, asSet(c, dex), capRegion, dex);
   const conditions = Object.fromEntries(
     team.map((c) => {
@@ -612,7 +613,7 @@ export function settleIdle(
       // discount multiply it.
       let xp = 0;
       if (defeated || caught) {
-        const standing = team.filter((c) => conditions[c.id].hp > 0 && !overCap(c)).map((c) => c.id),
+        const standing = team.filter((c) => conditions[c.id].hp > 0 && canEarnXp(c)).map((c) => c.id),
           fighters = standing.filter((id) => participants.has(id)),
           amounts = splitExperience({
             base: speciesData(wild.species)?.baseExperience ?? 65,
@@ -628,7 +629,7 @@ export function settleIdle(
           const amount = amounts.get(c.id);
           if (!amount) continue;
           earned[c.id].push({ xp: amount, encounter: index + 1, conscious: true });
-          idleGrowth(c, amount, conditions[c.id], dex, summary.evolutions, index + 1);
+          idleGrowth(c, amount, conditions[c.id], dex, summary.evolutions, index + 1, cap);
         }
       }
       if (team.every((c) => conditions[c.id].hp <= 0)) {
@@ -734,7 +735,8 @@ export function settleIdle(
         items: {},
       };
       if (won) {
-        const ids = fighters.map((c) => c.id);
+        const xpFighters = fighters.filter(canEarnXp);
+        const ids = xpFighters.map((c) => c.id);
         report.xp = trainer.party.reduce(
           (sum, m) =>
             sum +
@@ -759,7 +761,7 @@ export function settleIdle(
         summary.money += report.money;
         summary.xp += report.xp;
         // Only the Pokémon that fought earn it (fainted ones get nothing).
-        for (const c of fighters.filter((x) => !overCap(x)))
+        for (const c of xpFighters)
           earned[c.id].push({
             xp: report.xp,
             encounter: count + 1,
@@ -796,7 +798,7 @@ export function settleIdle(
     if (initialHeld[c.id] && !c.heldItem && live.heldItem === initialHeld[c.id])
       live.heldItem = null;
     for (const { xp, encounter, conscious } of earned[c.id])
-      gainExperience(draft, live, luckyEggXp(live, xp), summary.evolutions, encounter, conscious);
+      gainExperience(draft, live, luckyEggXp(live, xp), summary.evolutions, encounter, conscious, cap);
     // Friendship: the expedition counts as walking (a 50% chance of +1 for every 4 encounters), and a
     // Pokémon that fainted out there loses a little.
     for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);

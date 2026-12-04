@@ -96,3 +96,5 @@ Work on source and tests by default. Do not compile/package until the user expli
 ## Future Rivals update cards
 
 Write one card per player-facing feature area, not per commit or sub-change. Start with a short header that covers the whole group, then add one or two brief sentences that tell players what changed or how to use it. Use the same groups in the in-app changelog, OTA notes, and GitHub release copy. In `src/changelog.js` and OTA notes, use `Title: Description` for each card. Separate distinct OTA cards with `|` when supplying `--notes`; otherwise the publisher uses the app changelog.
+
+- Pokémon keep their trained level regardless of catch region. Rare Candy and Day Care aren't gated by regional badges (Lv. 100 still applies). Regional wild, trainer and idle battles use the destination's badge cap for effective battle stats and battle EXP; higher trained levels are never overwritten. This is shared game logic, so deploy the matching backend when releasing it to account players.

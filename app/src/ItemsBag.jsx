@@ -16,9 +16,7 @@ import { readFavorites, onFavoritesChange, favoriteRank, toggleFavorite } from "
 import { catalog, speciesData } from "../shared/game-data.js";
 import MoveCardContent from "./MoveCardContent";
 import { evolutionFor } from "../shared/pokemon-growth.js";
-import { capForMon } from "../shared/region-progress.js";
 
-const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 import { itemInfo, useItemActions } from "./ItemInfo";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
@@ -199,7 +197,7 @@ export default function ItemsBag({
             : item === "beautytreat"
             ? c.species === "Feebas" && (c.beauty || 0) < 255
             : item === "rarecandy"
-              ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
+              ? c.level < 100
               : ITEMS[item]?.kind === "vitamin"
                 ? vitaminRoom(c, item) > 0
                 : teaches(item)
@@ -209,23 +207,11 @@ export default function ItemsBag({
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
   const validForget = needsForget && targetMon.moves.some((move) => move.id === forget);
-  // Rare Candies stop at the level cap of the region the Pokémon was acquired in.
-  const candyCap = targetMon ? Math.min(100, capForMon(p, targetMon)) : 100,
-    candyRoom = targetMon
-      ? Math.min(p.items?.rarecandy || 0, 100 - targetMon.level)
-      : 0,
-    candyMax = targetMon
-      ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level))
-      : 0,
-    capLimited = !!targetMon && candyMax < candyRoom,
+  const candyMax = targetMon ? Math.max(0, Math.min(p.items?.rarecandy || 0, 100 - targetMon.level)) : 0,
     berryMax = targetMon && EV_BERRIES[action] ? evBerryMax(targetMon, action, p.items?.[action] || 0) : 0,
     stepMax = action === "rarecandy" ? candyMax : berryMax,
     stepName = action === "rarecandy" ? "Rare Candy" : ITEMS[action]?.name || "berry",
     berryAfter = targetMon && EV_BERRIES[action] ? Math.max(0, (targetMon.evs?.[EV_BERRIES[action].stat] || 0) - 10 * quantity) : 0;
-  const capAlertText = targetMon
-    ? `${targetMon.nickname || targetMon.species} is at the level cap for ${REGION_NAMES[targetMon.region || "kanto"] || "its region"} (Lv. ${candyCap}). Earn the next Gym badge to raise it further.`
-    : "";
-  const [capAlert, setCapAlert] = useState(false);
   // What the item popup's button does for a Bag item (Use, Give or Teach), or null when it has none.
   const canAct = (id) => {
     const i = ITEMS[id];
@@ -252,7 +238,6 @@ export default function ItemsBag({
       return;
     }
     if (preview) setExpanded(id);
-    setCapAlert(false);
     setEVStat("");
     setHealMove("");
     setForget("");
@@ -275,7 +260,7 @@ export default function ItemsBag({
   const previewEligible = (mon) => !!mon && !idleReserved(p, mon.id) &&
     (ITEMS[action]?.kind === "held" ? mon.heldItem !== action : eligible(mon, action));
   const selectRecipient = (id) => {
-    setTarget(id); setForget(""); setQuantity(1); setCapAlert(false);
+    setTarget(id); setForget(""); setQuantity(1);
     setEVStat(""); setHealMove(""); setChoosing(false);
   };
   const hp = targetMon?.condition;
@@ -284,14 +269,6 @@ export default function ItemsBag({
     : heal?.hp && Math.min(hp.maxhp, hp.hp + heal.hp));
   const fullPanel = action ? (
     <div className="inventory-action">
-      {action === "rarecandy" &&
-        targetMon &&
-        (candyMax === 0 || capAlert) &&
-        capLimited && (
-          <p className="level-cap-alert" role="alert">
-            {capAlertText}
-          </p>
-        )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}</div>}
       {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
@@ -360,16 +337,12 @@ export default function ItemsBag({
           >
             −
           </HoldButton>
-          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} onOverMax={() => capLimited && setCapAlert(true)} />
+          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} />
           <HoldButton
             className="icon-button"
             aria-label={`Increase ${stepName} quantity`}
-            disabled={busy || (quantity >= stepMax && (action !== "rarecandy" || !capLimited))}
-            onStep={() =>
-              quantity >= stepMax
-                ? action === "rarecandy" && setCapAlert(true)
-                : setQuantity(quantity + 1)
-            }
+            disabled={busy || quantity >= stepMax}
+            onStep={() => setQuantity(quantity + 1)}
           >
             +
           </HoldButton>
@@ -389,7 +362,7 @@ export default function ItemsBag({
               : action === "beautytreat"
               ? `${ITEMS[action].text} Beauty: ${targetMon?.beauty || 0}/255.`
               : action === "rarecandy"
-                ? "Each Rare Candy raises the selected Pokémon by one level."
+                ? "Each Rare Candy raises the selected Pokémon by one level, up to Lv. 100. Regional battle caps still apply."
                 : ITEMS[action].kind === "vitamin"
                   ? `${ITEMS[action].text} Pokémon that can't gain more of these EVs are grayed out.`
                   : teaches(action)
@@ -459,7 +432,7 @@ export default function ItemsBag({
     player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
     use teamOnly={teamOnly} eligible={c => eligible(c, action)}
     back={() => setAction(null)}
-    onGive={id => { setTarget(id); setForget(""); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
+    onGive={id => { setTarget(id); setForget(""); setQuantity(1); setChoosing(false); window.scrollTo(0, 0); }}
   />;
   if (!preview && action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>

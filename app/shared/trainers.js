@@ -607,7 +607,7 @@ export function awardTrainerWin(p, entry, participants, rand, now = Date.now()) 
     boss = isBoss(def);
   let xp = 0;
   for (const mon of party) {
-    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER, noExpIds(entry.battle));
+    xp += awardBattleXp(p, mon, participants, TRAINER_XP_MULTIPLIER, noExpIds(entry.battle), areaFor(def.area)?.region || regionOf(def));
     awardEVs(p, mon.species, participants);
   }
   const avg = Math.round(party.reduce((n, m) => n + m.level, 0) / (party.length || 1));

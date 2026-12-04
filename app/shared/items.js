@@ -12,7 +12,6 @@ import {
   normalizeGrowth,
 } from "./pokemon-growth.js";
 import { trainerLevel } from "./trainer-progress.js";
-import { capForMon } from "./region-progress.js";
 import { advanceAI, useBasePP } from "./battle.js";
 import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
@@ -1591,23 +1590,7 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
     recordItemUse(p, item);
     return;
   }
-  if (item === "rarecandy" && c.level >= capForMon(p, c))
-    throw Error(
-      `${c.nickname || c.species} is at the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`,
-    );
-  const max =
-    item === "rarecandy"
-      ? Math.min(p.items[item], 100 - c.level, capForMon(p, c) - c.level)
-      : 1;
-  if (
-    item === "rarecandy" &&
-    Number.isSafeInteger(quantity) &&
-    quantity > max &&
-    quantity <= Math.min(p.items[item], 100 - c.level)
-  )
-    throw Error(
-      `${c.nickname || c.species} can only go up to the level cap for ${REGION_LABELS[c.region || "kanto"] || "its region"} (Lv. ${capForMon(p, c)}). Earn the next Gym badge to level up further.`,
-    );
+  const max = item === "rarecandy" ? Math.min(p.items[item], 100 - c.level) : 1;
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > max)
     throw Error(
       "Choose a quantity within your stock and the Pokémon’s remaining levels.",
@@ -1627,7 +1610,6 @@ export function useGrowthItem(p, id, item = "rarecandy", quantity = 1, stat = nu
   recordItemUse(p, item, quantity);
 }
 
-const REGION_LABELS = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 export const useRareCandy = useGrowthItem;
 // Every HM whose Gym badge the player holds (FireRed: badge 1 Flash, 2 Cut, 3 Fly, 4 Strength, 5 Surf,
 // 6 Rock Smash, 7 Waterfall). Returns the HM ids newly given.

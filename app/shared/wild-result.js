@@ -1,7 +1,6 @@
-import { isScaled } from "./level-scale.js";
+import { battleRegionFor, capInRegion, isScaled } from "./level-scale.js";
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
-import { capForMon } from "./region-progress.js";
 import { speciesData } from "./game-data.js";
 import { awayIds, isFaintedNow } from "./condition.js";
 import { awardEVs } from "./individuals.js";
@@ -57,13 +56,13 @@ export function splitExperience({ base, level, multiplier = 1, fighters = [], st
   }
   return out;
 }
-// At the badge level cap (or 100): no more EXP, and no share of the split, until the next badge raises the cap.
-const atLevelCap = (p, mon) => mon.level >= Math.min(100, capForMon(p, mon));
-export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainted = new Set()) {
+// At the cap of this battle's region (or Lv. 100), skip EXP and don't dilute the others' share.
+export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainted = new Set(), region = battleRegionFor(p, wild?.area)) {
   const away = awayIds(p);
+  const cap = capInRegion(p, region);
   const { baseExperience = 65 } = speciesData(wild.species) || {};
   const team = p.party.filter(
-    (mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id) && !fainted.has(mon.id) && !isFaintedNow(mon, Date.now(), !!p.simulated) && !atLevelCap(p, mon),
+    (mon) => (!p.teamIds || p.teamIds.includes(mon.id)) && !away.has(mon.id) && !fainted.has(mon.id) && !isFaintedNow(mon, Date.now(), !!p.simulated) && mon.level < cap,
   );
   const standing = team.map((mon) => mon.id);
   // The Pokémon that fought and are still standing (an older save with no record counts the whole team).
@@ -71,7 +70,7 @@ export function awardBattleXp(p, wild, participants = [], multiplier = 1, fainte
   const amounts = splitExperience({ base: baseExperience, level: wild.level, multiplier, fighters, standing });
   for (const mon of team) {
     const amount = amounts.get(mon.id);
-    if (amount) gainExperience(p, mon, luckyEggXp(mon, amount));
+    if (amount) gainExperience(p, mon, luckyEggXp(mon, amount), undefined, undefined, true, cap);
   }
   // What a Pokémon that fought earned (shown to the player).
   const lead = fighters.find((id) => amounts.has(id));

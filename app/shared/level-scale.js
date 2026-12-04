@@ -1,9 +1,13 @@
 // Level caps in battle: a Pokémon above the cap of the region it is battling in fights at the cap (its stats are worked
 // out at that level; moves and species stay) and earns no EXP. Its HP is kept as a share between its real and capped
 // maximums, so nothing is gained or lost by being scaled.
+import { areaFor } from "./expeditions.js";
 import { levelCapIn } from "./region-progress.js";
 import { valuesFor } from "./pokemon-details.js";
 
+// Use the actual encounter area first, then the player's region for legacy saves.
+export const battleRegionFor = (p, area) =>
+  areaFor(area || p?.encounter?.area || p?.expeditionLocation)?.region || p?.currentRegion || "kanto";
 export const capInRegion = (p, region) => (region ? Math.min(100, levelCapIn(p, region)) : 100);
 export const isOverCap = (p, c, region) => !!c && c.level > capInRegion(p, region);
 

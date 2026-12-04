@@ -28,8 +28,6 @@ export function levelCapIn(p, region) {
   if (!next) return info.championCap;
   return Math.max(next.ace, ...info.badges.filter((b) => b.number < next.number).map((b) => b.ace));
 }
-// The cap a Pokémon levels up to: its own region's (where it was caught, hatched or started), set by that region's badges.
-export const capForMon = (p, c) => levelCapIn(p, c?.region || "kanto");
 // Why a Pokémon cannot explore or go on idle expeditions in a region (null when it can): it is above the region's cap.
 // This holds in every region, Kanto included: a Pokémon raised past the cap sits out until the next badge.
 export function explorationBlock(p, c, region) {
