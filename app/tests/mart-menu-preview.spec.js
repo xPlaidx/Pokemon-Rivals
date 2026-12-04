@@ -10,11 +10,14 @@ async function openMart(page, preview) {
   data.player.items.potion = 3;
   await page.route("**/api/**", route => route.abort());
   await page.addInitScript(({ data, key, preview }) => {
-    localStorage.setItem("rivals.mode", "guest");
-    localStorage.setItem(key, JSON.stringify(data));
-    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
-    localStorage.setItem("rivals.motion", "reduced");
-    localStorage.setItem("rivals.menuPreview.v1", preview ? "1" : "0");
+    if (!sessionStorage.getItem("mart-preview-seeded")) {
+      sessionStorage.setItem("mart-preview-seeded", "yes");
+      localStorage.setItem("rivals.mode", "guest");
+      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+      localStorage.setItem("rivals.motion", "reduced");
+      localStorage.setItem("rivals.menuPreview.v1", preview ? "1" : "0");
+    }
     const vv = new EventTarget();
     vv.scale = 1;
     vv.offsetTop = 0;
@@ -34,7 +37,7 @@ const resizeKeyboard = (page, height) => page.evaluate(height => {
   window.visualViewport.dispatchEvent(new Event("resize"));
 }, height);
 
-test("preview Mart fits short keyboard, buys inline, and checks out two items together", async ({ page }) => {
+test("preview Mart fits a short keyboard and buys exact quantities inline without a basket", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openMart(page, true);
   const initial = await saved(page);
@@ -60,26 +63,46 @@ test("preview Mart fits short keyboard, buys inline, and checks out two items to
   await expect(mart.getByRole("dialog")).toHaveCount(0);
   await potion.getByRole("button", { name: "Buy 1 now" }).click();
   await expect.poll(async () => (await saved(page)).items.potion).toBe(initial.items.potion + 1);
-  await potion.getByRole("button", { name: "Select Potion", exact: true }).click();
-  await potion.getByRole("button", { name: "Add 1 to basket" }).click();
-  await expect(potion.getByText("1 in basket")).toBeVisible();
   await mart.getByRole("button", { name: "Close item search", exact: true }).click();
   const ball = mart.locator('li[data-item-id="basic"]');
-  await ball.getByRole("button", { name: "Select Poké Ball", exact: true }).click();
+  const selectBall = ball.getByRole("button", { name: "Select Poké Ball", exact: true });
+  const chevron = await selectBall.boundingBox();
+  expect(chevron.width).toBe(44);
+  expect(chevron.height).toBeGreaterThanOrEqual(44);
+  await selectBall.click();
   await ball.getByRole("button", { name: "Increase Poké Ball quantity" }).click();
-  await ball.getByRole("button", { name: "Add 2 to basket" }).click();
-  await mart.getByRole("button", { name: "Basket · 3 items" }).click();
-  await expect(mart.getByRole("heading", { name: "Basket" })).toBeVisible();
-  const pending = await saved(page);
-  expect(pending.money).toBe(initial.money - 300);
-  expect(pending.balls).toBe(initial.balls);
-  await expect(mart.getByText("₽700 total · 3 items")).toBeVisible();
-  await mart.getByRole("button", { name: "Checkout · ₽700" }).click();
-  await expect.poll(async () => (await saved(page)).money).toBe(initial.money - 1000);
+  await expect(ball.getByText("₽400 total")).toBeVisible();
+  await expect(ball.getByText("₽4,300 left after buying")).toBeVisible();
+  await expect(mart.getByRole("button", { name: /basket|checkout/i })).toHaveCount(0);
+  await ball.getByRole("button", { name: "Buy 2 now" }).click();
+  await expect.poll(async () => (await saved(page)).money).toBe(initial.money - 700);
   const after = await saved(page);
   expect(after.balls).toBe(initial.balls + 2);
-  expect(after.items.potion).toBe(initial.items.potion + 2);
-  await expect(mart.getByRole("button", { name: "Basket", exact: true })).toBeVisible();
+  expect(after.items.potion).toBe(initial.items.potion + 1);
+
+});
+
+test("preview Mart remembers category and sort across reopening and reload without leaving Sell on", async ({ page }) => {
+  await openMart(page, true);
+  const mart = page.locator(".mart-menu-preview");
+  const category = mart.getByRole("combobox", { name: "Item category" });
+  const sort = mart.getByRole("combobox", { name: "Sort items" });
+  await category.selectOption("balls");
+  await sort.selectOption("price-high");
+  await mart.getByRole("button", { name: "Sell items", exact: true }).click();
+  await expect(category).toBeDisabled();
+  await page.getByRole("tab", { name: /^Bag/ }).click();
+  await page.getByRole("tab", { name: /^Pokémart/ }).click();
+  await expect(category).toBeEnabled();
+  await expect(category).toHaveValue("balls");
+  await expect(sort).toHaveValue("price-high");
+  await expect(mart.getByRole("button", { name: "Sell items", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Items", exact: true }).click();
+  await page.getByRole("tab", { name: /^Pokémart/ }).click();
+  await expect(category).toHaveValue("balls");
+  await expect(sort).toHaveValue("price-high");
 });
 
 test("classic Mart still opens the purchase popup when preview is off", async ({ page }) => {

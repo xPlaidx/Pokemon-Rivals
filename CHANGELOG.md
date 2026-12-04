@@ -1,3 +1,9 @@
+## Version 2.0.23 (345) · Beta · December 4, 2026
+
+- **Moves:** Rounded the move learner cards, removed labels under each move, and moved TM inventory to a pill inside the description.
+- **Bag:** Press and hold to pin or unpin. Recent brings newly acquired items forward below your pins.
+- **Items:** Bag and Poké Mart remember their last filter and sort. Controls are more compact, and the Mart now uses inline buying without a basket.
+
 ## Version 2.0.22 (344) · Beta · December 4, 2026
 
 Opt in at **Settings → Beta previews → New menus**. Turning it off restores the original menus without changing your save.

@@ -100,6 +100,8 @@ import Goals from "./Goals";
 import TestTools from "./TestTools";
 import LevelUpNotices from "./LevelUpNotices";
 import ItemsBag from "./ItemsBag";
+import { bagScope } from "./bag-preferences";
+import { rememberBagInventory } from "./bag-recent";
 import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
@@ -575,6 +577,16 @@ function App() {
     huntAfterCatch = useRef(false),
     [chainWarn, setChainWarn] = useState(null),
     [huntSwitch, setHuntSwitch] = useState(null);
+  const [recentBagRanks, setRecentBagRanks] = useState({});
+  useEffect(() => {
+    if (!p) return;
+    const next = rememberBagInventory(p);
+    setRecentBagRanks((current) => {
+      const ids = Object.keys(next);
+      return ids.length === Object.keys(current).length && ids.every((id) => next[id] === current[id])
+        ? current : next;
+    });
+  }, [p?.trainerId, p?.name, p?.guest, p?.simulated, p?.items, p?.balls, p?.great, p?.ultra, p?.master, p?.idleExpedition?.ultra]);
   // Running from the Pokémon you are chaining ends the chain, so Hunt mode asks before doing that.
   const chainAtRisk =
     !!p?.huntTarget &&
@@ -3238,6 +3250,8 @@ function App() {
               )}
               {page === "items" && (
                 <ItemsBag
+                  key={`${bagScope(p)}:${bagCategory}:${bagPokemon || ""}`}
+                  recentRanks={recentBagRanks}
                   navigation={itemsSwitch("bag")}
                   onBlocked={() => setEncounterBlock(true)}
                   player={p}
@@ -3337,14 +3351,6 @@ function App() {
                       setP(next);
                       notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
                     })
-                  }
-                  onCheckout={(items) =>
-                    run(async () => {
-                      const next = await api("mart/checkout", { items });
-                      setP(next);
-                      const total = items.reduce((count, line) => count + line.quantity, 0);
-                      notify(`Bought ${total} ${total === 1 ? "item" : "items"}.`);
-                    }, { reportError: false })
                   }
                   onSell={(item, quantity) =>
                     run(async () => {
