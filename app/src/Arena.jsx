@@ -274,20 +274,32 @@ export default function Arena({
       }
       async capture({ ball: kind, trainer, outcome, complete, species }) {
         const foe = species ? String(species).toUpperCase() : "The Pokémon";
-        const target = this.fighters.opponent;
-        if (!target) {
-          complete();
-          return;
-        }
         const delay = (ms) =>
           new Promise((resolve) => this.time.delayedCall(ms, resolve));
         const tween = (config) =>
           new Promise((resolve) =>
             this.tweens.add({ ...config, onComplete: resolve }),
           );
-        const endX = target.x,
-          ground = Math.min(target.y, 216) - 16;
+        // Load the ball's picture BEFORE looking at the Pokémon: a picture that was not loaded yet finishes loading with a
+        // full redraw of the field, which replaces the Pokémon's image. A target picked up earlier would then be a dead
+        // copy: it shrinks and hides while the Pokémon the player sees stays put under the ball.
         const texture = await loadThrownBall(this, kind);
+        const target = this.fighters.opponent;
+        if (!target) {
+          complete();
+          return;
+        }
+        // Settle the Pokémon: a move animation or entry frame still running would carry it off its spot (or put its size
+        // back) while the ball closes on it.
+        this.tweens.killTweensOf(target);
+        const baseScale = target.scaleX > 0.5 ? target.scaleX : 3;
+        if (target.homeY !== undefined) target.setY(target.homeY);
+        target.setScale(baseScale).setAlpha(1).clearTint();
+        const endX = target.x,
+          standY = target.y,
+          // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
+          midY = standY - target.displayHeight * 0.5,
+          ground = Math.min(standY, 216) - 16;
         this.announce(ballThrowText(trainer, kind));
         const ball = this.add
           .image(20, 315, texture)
@@ -313,7 +325,7 @@ export default function Arena({
                     .setPosition(
                       20 + (endX - 20) * f,
                       315 +
-                        (target.y - 80 - 315) * f -
+                        (midY - 315) * f -
                         Math.sin(f * Math.PI) * 140,
                     )
                     .setAngle(f * 360);
@@ -325,11 +337,14 @@ export default function Arena({
             ref.current.dataset.capturePhase = "absorb";
             playBattleEffect("se_ball_open");
             haptic("medium");
+            ball.setPosition(endX, midY);
             target.setTint(0xffcce6);
+            // The Pokémon is drawn from its feet, so it also rises to the ball: it shrinks INTO the ball, not into the ground.
             await tween({
               targets: target,
               scaleX: 0.1,
               scaleY: 0.1,
+              y: midY,
               alpha: 0,
               duration: 200,
             });
@@ -346,7 +361,7 @@ export default function Arena({
           }
           const result = await outcome;
           if (result.error) {
-            target.setVisible(true).setAlpha(1).setScale(3).clearTint();
+            target.setVisible(true).setAlpha(1).setScale(baseScale).setY(standY).clearTint();
             return;
           }
           ref.current.dataset.capturePhase = "rocking";
@@ -383,13 +398,14 @@ export default function Arena({
             ref.current.dataset.capturePhase = "breakout";
             playBattleEffect("se_ball_open");
             haptic("strong");
-            target.setVisible(true).setAlpha(0).setScale(0.1).clearTint();
-            if (this.reduced) target.setAlpha(1).setScale(3);
+            target.setVisible(true).setAlpha(0).setScale(0.1).setY(ground).clearTint();
+            if (this.reduced) target.setAlpha(1).setScale(baseScale).setY(standY);
             else
               await tween({
                 targets: target,
-                scaleX: 3,
-                scaleY: 3,
+                scaleX: baseScale,
+                scaleY: baseScale,
+                y: standY,
                 alpha: 1,
                 duration: 220,
               });
