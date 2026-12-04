@@ -5344,9 +5344,13 @@ function App() {
         !presenting &&
         !confirm &&
         !detailPanel &&
+        !moveLearned &&
+        !catchSummary &&
         !idleRegion &&
         !idleRecall &&
-        (!activeBattle || activeBattle.ended) &&
+        // Hunt keeps the caught opponent's last frame on screen until the
+        // next encounter. A confirmed catch is a break, not a live battle.
+        (!activeBattle || activeBattle.ended || (growth?.hunt && growth.capture)) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <HatchPopup
             key={p.eggs.hatched[0].eventId}
