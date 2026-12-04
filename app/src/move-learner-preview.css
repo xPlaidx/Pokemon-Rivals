@@ -1,6 +1,5 @@
 /* Preview pages do not use the popup rules or a clipped dropdown. */
 html body .move-learner-page {
-  --learner-gutter: 20px;
   --learner-card-radius: 16px; /* Same rounding as move cards on Pokémon details. */
   position: fixed;
   z-index: 120;
@@ -12,29 +11,40 @@ html body .move-learner-page {
   top: var(--kb-top, 0px);
   bottom: auto;
   box-sizing: border-box;
-  padding: max(4px, env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: max(6px, var(--safe-top)) 0 var(--safe-bottom);
   background: var(--bg);
   color: var(--text);
   overflow: hidden;
 }
 .move-learner-page .learner-top {
   position: static;
-  min-height: 44px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(44px, auto) auto;
+  column-gap: 8px;
+  row-gap: 0;
   width: 100%;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 0 var(--learner-gutter);
+  margin: 0;
+  padding: 0 var(--heading-inset-end) 0 var(--heading-inset-start);
   box-sizing: border-box;
   box-shadow: none;
 }
-.move-learner-page :is(.learner-top .back-arrow, .learner-reorder .icon-button) { min-width: 44px; min-height: 44px; }
-.learner-title { flex: 1; min-width: 0; padding-block: 3px; overflow-wrap: anywhere; }
-.learner-title p { display: flex; align-items: center; gap: 4px; margin: 1px 0 0; font-size: .82rem; color: var(--muted); }
-.learner-title .fit-sprite { flex: none; }
+.move-learner-page .learner-top > :is(.back-arrow, .learner-known-toggle) { align-self: start; }
+.move-learner-page .learner-reorder .icon-button { min-width: 44px; min-height: 44px; }
+.move-learner-page .learner-title { min-width: 0; overflow-wrap: anywhere; }
+.learner-pokemon {
+  grid-column: 2 / -1; grid-row: 2; display: flex; align-items: center;
+  gap: 4px; margin: 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere;
+}
+.learner-pokemon .fit-sprite { flex: none; }
+.move-learner-page .learner-known-toggle {
+  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+  white-space: nowrap; padding-inline: 10px; font-size: .8rem;
+}
 .move-learner-page :is(.learner-known-toggle, .learner-search-row .btn, .learner-filters .btn) { min-height: 44px; border-radius: 999px; }
 .learner-count { font-size: .75em; color: var(--muted); }
-.move-learner-page .learner-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.learner-browse, .learner-narrow { max-width: 64rem; margin-inline: auto; padding: 12px var(--learner-gutter) 20px; }
+.move-learner-page .learner-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.learner-browse, .learner-narrow { max-width: 64rem; margin-inline: auto; padding: 6px var(--heading-inset-end) 20px var(--heading-inset-start); box-sizing: border-box; }
 .learner-narrow { max-width: 40rem; }
 .learner-wide-known { display: none; }
 .learner-search-row { display: flex; align-items: stretch; gap: 8px; }
@@ -104,7 +114,7 @@ html body .move-learner-page {
   width: 100%;
   max-width: 40rem;
   margin-inline: auto;
-  padding: 6px var(--learner-gutter) 8px;
+  padding: 6px var(--heading-inset-end) 8px var(--heading-inset-start);
   box-sizing: border-box;
 }
 .move-learner-page .learner-action-panel {
@@ -130,7 +140,18 @@ html[data-keyboard="up"] .move-learner-page:has(.learner-search-row input:focus)
   html[data-keyboard="up"] .learner-wide-known { display: none; }
 }
 html[data-keyboard="up"] .move-learner-page .learner-known-toggle { display: none; }
-@media (max-width: 480px) {
-  .move-learner-page .learner-top { gap: 6px; }
-  .move-learner-page .learner-known-toggle { max-width: 30%; padding-inline: 7px; white-space: normal; font-size: .8rem; }
+@media (max-width: 370px) {
+  .move-learner-page .learner-top { column-gap: 6px; }
+  .move-learner-page h1.page-title.learner-title { font-size: 1.2rem; }
+  .move-learner-page .learner-known-toggle { padding-inline: 7px; }
+}
+/* The browse snapshot sits above the real Pokémon details but below the sliding page. */
+.swipe-peek:has(.move-learner-page) { z-index: 119; }
+html body .swipe-peek .move-learner-page { position: relative; top: 0; }
+
+@media (min-width: 650px) and (max-height: 600px) {
+  .move-learner-page :is(.learner-top, .learner-browse) {
+    max-width: calc(760px + var(--heading-inset-start) + var(--heading-inset-end));
+    margin-inline: auto;
+  }
 }

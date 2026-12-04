@@ -3,7 +3,7 @@ import { MoveCategoryNote } from "./MoveCategory";
 import { currentMoves } from "./current-moves";
 import MoveCardContent from "./MoveCardContent";
 import MoveCategory, { MoveStats } from "./MoveCategory";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import "./move-learner-preview.css";
 import { createPortal } from "react-dom";
 import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
@@ -352,7 +352,7 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
     setInlineError("");
     setScreen(next);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = screen === "browse" ? browsePosition.current : 0;
     if (!initialScreen.current) headingBack.current?.focus({ preventScroll: true });
     initialScreen.current = false;
@@ -400,6 +400,9 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
   return createPortal(
     <SwipePage
       back={back}
+      swipeFullScreen
+      internalBack
+      data-gesture-lock={busy ? "" : undefined}
       gestureKey={screen}
       depth={screen === "browse" ? 0 : 1}
       className="move-learner-page"
@@ -409,17 +412,15 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
     >
       <header className="subpage-heading learner-top">
         <BackButton type="button" ref={headingBack} label={screen === "browse" ? "Back to Pokémon details" : "Back to available moves"} onClick={back} disabled={busy} />
-        <div className="learner-title">
-          <h1 className="page-title" id="detail-title">{title}</h1>
-          <p><FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={20} pad={1} /> {name} · Lv. {pokemon.level}</p>
-        </div>
+        <h1 className="page-title learner-title" id="detail-title">{title}</h1>
         {screen === "browse" && (
           <button type="button" className="btn secondary learner-known-toggle" onClick={() => showScreen("known")}>
-            Known moves <span className="learner-count">{current.length}/4</span>
+            <span>Known moves</span> <span className="learner-count">{current.length}/4</span>
           </button>
         )}
+        <p className="learner-pokemon"><FitSprite species={pokemon.species} form={pokemon.form} gender={pokemon.gender} shiny={pokemon.shiny} size={20} pad={1} /> {name} · Lv. {pokemon.level}</p>
       </header>
-      <div className="learner-scroll" ref={scroll} onPointerDownCapture={keepSearchFocus} onMouseDownCapture={keepSearchFocus}>
+      <div data-swipe-scroll className="learner-scroll" ref={scroll} onPointerDownCapture={keepSearchFocus} onMouseDownCapture={keepSearchFocus}>
         {screen === "browse" ? (
           <div className="learner-browse">
             <aside className="learner-wide-known">
