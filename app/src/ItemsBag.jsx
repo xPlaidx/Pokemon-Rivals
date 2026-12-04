@@ -160,7 +160,7 @@ export default function ItemsBag({
             : compareItemTypes(a.id, b.id)),
     );
   const groupByType = filter === "All" && sort === "type";
-  const { listed: sections, revealType } = useItemGroups(rows, {
+  const { listed: sections, revealType, toggleAll } = useItemGroups(rows, {
     player: p, list: "bag", byType: groupByType, special: row => row.top,
     specialTitle: "Favorites", specialCollapsible: true, search,
   });
@@ -529,7 +529,7 @@ export default function ItemsBag({
           </button>
         )}
       </header>
-      {navigation}
+      {navigation?.(toggleAll)}
       </div>
       {recipient && (
         <section className="panel bag-recipient">

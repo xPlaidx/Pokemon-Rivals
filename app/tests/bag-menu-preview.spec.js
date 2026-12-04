@@ -366,7 +366,8 @@ test("only expanded Bag and Pokémart descriptions change tint", async ({ page }
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     const tint = [];
     for (const panel of [".items-bag", ".poke-mart"]) {
-      await tabs.getByRole("tab", { name: panel === ".items-bag" ? /^Bag/ : /^Pokémart/ }).click();
+      const targetTab = tabs.getByRole("tab", { name: panel === ".items-bag" ? /^Bag/ : /^Pokémart/ });
+      if (await targetTab.getAttribute("aria-selected") !== "true") await targetTab.click();
       if (panel === ".poke-mart") await page.getByRole("combobox", { name: "Sort items" }).selectOption("type");
       const section = page.locator(panel);
       const row = section.locator('.compact-item-entry[data-item-id="potion"]');
@@ -450,11 +451,61 @@ test("Liquid Glass off keeps flat tab outlines and Bag and Pokémart separators"
     await bag(page);
     const itemTabs = page.getByRole("tablist", { name: "Items" });
     for (const [label, panel] of [[/^Bag/, ".items-bag"], [/^Pokémart/, ".poke-mart"]]) {
-      await itemTabs.getByRole("tab", { name: label }).click();
+      const targetTab = itemTabs.getByRole("tab", { name: label });
+      if (await targetTab.getAttribute("aria-selected") !== "true") await targetTab.click();
       await assertTabs(itemTabs);
       const divider = page.locator(`${panel} .compact-item-entry + .compact-item-entry`).first();
       await expect(divider).toHaveCSS("border-top-width", "1px");
       await expect(divider).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
     }
   }
+});
+
+test("retapping Bag or Pokémart toggles all visible sections without resetting filters", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await open(page, true, p => {
+    p.items.potion = 3;
+    p.items.rarecandy = 2;
+  });
+  await bag(page);
+  const tabs = page.getByRole("tablist", { name: "Items" });
+  const bagTab = tabs.getByRole("tab", { name: /^Bag/ });
+  const martTab = tabs.getByRole("tab", { name: /^Pokémart/ });
+  const bagSort = page.getByRole("combobox", { name: "Sort by" });
+  const martSort = page.getByRole("combobox", { name: "Sort items" });
+  await bagSort.selectOption("type");
+  const font = control => control.evaluate(el => {
+    const displayed = el.parentElement.querySelector(".app-select-compact-display");
+    const style = getComputedStyle(displayed && getComputedStyle(displayed).display !== "none" ? displayed : el);
+    return [style.fontFamily, style.fontSize, style.fontWeight];
+  });
+  const bagFont = await font(bagSort);
+  await expect(page.getByRole("button", { name: "Favorites", exact: true })).toBeVisible();
+  const groups = page.locator(".item-group-toggle:visible");
+  const checkAll = async (expanded) => {
+    expect(await groups.count()).toBeGreaterThan(1);
+    await expect(groups.locator(`xpath=self::*[@aria-expanded="${expanded}"]`)).toHaveCount(await groups.count());
+  };
+  await groups.first().click();
+  await expect(groups.first()).toHaveAttribute("aria-expanded", "false");
+  await bagTab.click();
+  await checkAll("true");
+  await bagTab.click();
+  await checkAll("false");
+  await martTab.click();
+  await martSort.selectOption("type");
+  expect(await font(martSort)).toEqual(bagFont);
+  await checkAll("true");
+  await martTab.click();
+  await checkAll("false");
+  await bagTab.click();
+  await expect(bagSort).toHaveValue("type");
+  await checkAll("false");
+  await bagTab.click();
+  await checkAll("true");
+  await martTab.click();
+  await expect(martSort).toHaveValue("type");
+  await checkAll("false");
+  await martTab.click();
+  await checkAll("true");
 });
