@@ -1,3 +1,11 @@
+## Version 2.0.19 (341) · Beta · December 3, 2026
+
+Compared with 2.0.18, a Hunt mode fix, a Collection Shiny filter and the Shiny glyph in Pokémon details.
+
+- Hunt mode: a Hunt paused for an egg hatch now resumes even if the hatch finished first, and a live battle never keeps its controls hidden.
+- Collection: a new Shiny filter button sits left of Favorites and shows only your shiny Pokémon.
+- Pokémon details: a shiny is now marked by the standard Shiny glyph beside its name, replacing the separate Shiny badge in the Hunt row.
+
 ## Version 2.0.18 (340) · Beta · December 3, 2026
 
 Compared with 2.0.17, a catch animation fix and smoother move animations.
