@@ -11668,8 +11668,8 @@ html body .header-tickets .wallet-pills {
 .friends-title h3 { margin: 0; }
 .friends-panel .friends-title + .status-chip { margin-inline-start: auto; }
 
-.mart-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.mart-toolbar .mart-search-toggle { flex: none; display: grid; place-items: center; margin-inline-start: auto; }
+.items-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.items-toolbar .items-search-toggle { flex: none; display: grid; place-items: center; margin-inline-start: auto; }
 .mart-price { font-size: 0.78rem; white-space: nowrap; }
 .mart-price.is-short { color: var(--error, #f24444); }
 .poke-mart .mart-card.mart-travel { margin-bottom: 16px; position: relative; }
@@ -11752,7 +11752,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
 :root[data-theme="light"][data-tint] .bottom-nav button[data-tab="friends"].live.active > svg {
   color: #d63043;
 }
-.mart-toolbar .mart-search-toggle {
+.items-toolbar .items-search-toggle {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -11763,7 +11763,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
   margin: 0;
   border: 1px solid var(--line);
 }
-.mart-toolbar .mart-search-toggle { box-sizing: border-box; width: 44px; height: 44px; padding-block: 0; flex: none; }
+.items-toolbar .items-search-toggle { box-sizing: border-box; width: 44px; height: 44px; padding-block: 0; flex: none; }
 .mart-row-text > .mart-price { justify-self: start; }
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
 .home-friend-trade { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
@@ -11810,7 +11810,7 @@ html body .app .wallet-heading {
 html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inline-start: 0; }
 
 /* Both panels move within the same clipped row. The list and toggle keep their positions. */
-.mart-toolbar-content {
+.items-toolbar-content {
   display: grid;
   grid-template-rows: 44px;
   flex: 1;
@@ -11818,18 +11818,18 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
   overflow: hidden;
   border-radius: 12px;
 }
-.mart-toolbar-content > * {
+.items-toolbar-content > * {
   grid-area: 1 / 1;
   min-width: 0;
   transition: transform 210ms cubic-bezier(.2, .75, .25, 1);
 }
-.mart-toolbar-content .mart-tabs { margin: 0; padding: 0; align-items: center; }
-.mart-search-panel { transform: translateY(100%); }
-.mart-toolbar-content[data-search-open="true"] .mart-tabs { transform: translateY(-100%); }
-.mart-toolbar-content[data-search-open="true"] .mart-search-panel { transform: translateY(0); }
-.mart-search-panel .mart-search { display: block; box-sizing: border-box; width: 100%; height: 44px; min-width: 0; min-height: 0; margin: 0; padding-block: 0; }
+.items-toolbar-content .mart-tabs { margin: 0; padding: 0; align-items: center; }
+.items-search-panel { transform: translateY(100%); }
+.items-toolbar-content[data-search-open="true"] .mart-tabs { transform: translateY(-100%); }
+.items-toolbar-content[data-search-open="true"] .items-search-panel { transform: translateY(0); }
+.items-search-panel .items-search-input { display: block; box-sizing: border-box; width: 100%; height: 44px; min-width: 0; min-height: 0; margin: 0; padding-block: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .mart-toolbar-content > * { transition: none; }
+  .items-toolbar-content > * { transition: none; }
 }
 
 /* Home greeting scrolls away with the page instead of sticking under the header */
@@ -13140,12 +13140,12 @@ html body .friends-panel .friend-list .friend-actions .btn { position:relative; 
 .friend-unread { position:absolute; top:-5px; right:3px; display:grid; place-items:center; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--accent); color:var(--ink); font-size:.6rem; line-height:1; font-weight:800; }
 
 /* Two remembered selectors replace the horizontal shop category tabs. */
-.mart-browse-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; }
-.mart-browse-controls .app-select-field { min-width:0; margin:0; }
-.mart-browse-controls .app-select-control { min-width:0; width:100%; }
-html body .mart-browse-controls select { width:100%; height:44px; min-height:44px; padding:8px 25px 8px 10px; font-size:.75rem; }
-.mart-browse-controls .app-select-control > svg { width:14px; height:14px; right:8px; }
-.mart-toolbar-content[data-search-open="true"] .mart-browse-controls { transform:translateY(-100%); }
+.items-browse-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; }
+.items-browse-controls .app-select-field { min-width:0; margin:0; }
+.items-browse-controls .app-select-control { min-width:0; width:100%; }
+html body .items-browse-controls select { width:100%; height:44px; min-height:44px; padding:8px 25px 8px 10px; font-size:.75rem; }
+.items-browse-controls .app-select-control > svg { width:14px; height:14px; right:8px; }
+.items-toolbar-content[data-search-open="true"] .items-browse-controls { transform:translateY(-100%); }
 .mart-mode-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:4px 0 10px; }
 .mart-mode-row > span { color:var(--muted); font-size:.8rem; }
 html body .mart-mode-row > .btn { min-height:44px; padding:6px 12px; font-size:.8rem; }
@@ -13266,9 +13266,9 @@ html body .area-quests > :is(.area-quest,.fishing-goal-chain) { padding:12px; }
 .egg-move-icon { display:inline-flex; align-items:center; vertical-align:middle; color:var(--accent); }
 .egg-move-icon > svg { display:block; flex:none; }
 /* Shop controls stay ordered Sort, Filter, Sell, Search on one row. */
-.mart-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
-html body .mart-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
-html body .mart-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
+.items-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
+html body .items-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
+html body .items-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
 
 /* Release previews prioritize the Pokémon and exact family candy balances. */
 .release-modal .release-heading { display:flex; align-items:center; gap:12px; }
@@ -13354,25 +13354,25 @@ html body .idle-storage-picker .box-slot > .sprite { flex: none; }
 .home-friend-mon > .sprite { flex: none; }
 .home-friend-mon > span { min-width: 0; overflow-wrap: anywhere; }
 /* Native selects keep their picker with an inset, rounded focus highlight. */
-html body .mart-browse-controls .app-select-control select { border-radius: 999px; }
-html body .mart-browse-controls .app-select-control select:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.mart-toolbar-content { border-radius: 0; }
-html body .mart-toolbar .mart-reset-filters { display: grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+html body .items-browse-controls .app-select-control select { border-radius: 999px; }
+html body .items-browse-controls .app-select-control select:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.items-toolbar-content { border-radius: 0; }
+html body .items-toolbar .mart-reset-filters { display: grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
 /* Short closed sort labels leave room for the category; native picker names stay full. */
 .app-select-compact-display { display: none; }
 @media (max-width: 600px) {
-  .mart-toolbar { gap: 4px; }
-  .mart-browse-controls { grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 4px; }
-  html body .mart-browse-controls select { padding-left: 6px; padding-right: 22px; font-size: .7rem; }
-  .mart-browse-controls .app-select-compact .app-select-control { position: relative; }
-  html body .mart-browse-controls .app-select-compact select { color: transparent; }
-  html body .mart-browse-controls .app-select-compact option { color: var(--text); }
-  .mart-browse-controls .app-select-compact-display { display: block; position: absolute; left: 6px; right: 20px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .65rem; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
-  .mart-browse-controls .app-select-control > svg { right: 6px; }
+  .items-toolbar { gap: 4px; }
+  .items-browse-controls { grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 4px; }
+  html body .items-browse-controls select { padding-left: 6px; padding-right: 22px; font-size: .7rem; }
+  .items-browse-controls .app-select-compact .app-select-control { position: relative; }
+  html body .items-browse-controls .app-select-compact select { color: transparent; }
+  html body .items-browse-controls .app-select-compact option { color: var(--text); }
+  .items-browse-controls .app-select-compact-display { display: block; position: absolute; left: 6px; right: 20px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .65rem; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
+  .items-browse-controls .app-select-control > svg { right: 6px; }
 }
 @media (max-width: 370px) {
-  html body .mart-browse-controls select { font-size: .65rem; padding-right: 18px; }
-  .mart-browse-controls .app-select-control > svg { width: 12px; right: 4px; }
+  html body .items-browse-controls select { font-size: .65rem; padding-right: 18px; }
+  .items-browse-controls .app-select-control > svg { width: 12px; right: 4px; }
 }
 
 /* Safari Zone: a cleaner Search button, and a caught Poké Ball in each tile's upper-right corner (as on the battle screen). */
@@ -13385,17 +13385,17 @@ html body .mart-toolbar .mart-reset-filters { display: grid; place-items: center
 .safari-caught { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(0 0 0 / 0.35); color: var(--text); }
 
 /* Dropdown text is centered. On the Pokémart row the sort gets a little more room and the category a little less. */
-html body .mart-browse-controls select,
+html body .items-browse-controls select,
 html body .dex-header-tools select { text-align: center; text-align-last: center; }
 @media (max-width: 600px) {
-  .mart-browse-controls { grid-template-columns: 84px minmax(0, 1fr) 44px; }
-  html body .mart-browse-controls select { padding-left: 22px; padding-right: 22px; }
-  .mart-browse-controls .app-select-compact-display { left: 22px; right: 22px; text-align: center; font-size: .72rem; }
-  .mart-browse-controls .app-select-control > svg { right: 6px; }
+  .items-browse-controls { grid-template-columns: 84px minmax(0, 1fr) 44px; }
+  html body .items-browse-controls select { padding-left: 22px; padding-right: 22px; }
+  .items-browse-controls .app-select-compact-display { left: 22px; right: 22px; text-align: center; font-size: .72rem; }
+  .items-browse-controls .app-select-control > svg { right: 6px; }
 }
 @media (max-width: 370px) {
-  .mart-browse-controls { grid-template-columns: 76px minmax(0, 1fr) 44px; }
-  html body .mart-browse-controls select { padding-left: 18px; padding-right: 18px; }
+  .items-browse-controls { grid-template-columns: 76px minmax(0, 1fr) 44px; }
+  html body .items-browse-controls select { padding-left: 18px; padding-right: 18px; }
 }
 html body .dex-header-tools select { padding-left: 26px; padding-right: 26px; }
 
@@ -14263,12 +14263,13 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 .frontier-overview .frontier-symbols { flex:none; justify-content:center; gap:8px; }
 .frontier-overview .frontier-bp { min-width:82px; justify-content:center; text-align:center; }
 
-/* Give both selectors and the Sell button a balanced share of the toolbar. */
-.mart-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
-html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:999px; font-size:.8rem; }
+/* Bag and Pokémart share the grid; the Bag category fills the unused Sell slot. */
+.items-browse-controls.bag-browse-controls > .app-select-field:last-child { grid-column: span 2; }
+.items-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
+html body .items-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:999px; font-size:.8rem; }
 @media (max-width:600px) {
-  .mart-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
-  html body .mart-browse-controls .mart-sell-toggle { min-width:64px; }
+  .items-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
+  html body .items-browse-controls .mart-sell-toggle { min-width:64px; }
 }
 
 /* Short landscape screens: use the space that was reserved for the old side rail. */

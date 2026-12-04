@@ -4,7 +4,39 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.compact-item-entry.bag-unpinned-start { border-top-width: 3px; }
+/* Two card outlines, but keep every row keyed under the same parent so pinning
+   does not replace the held button mid-gesture. */
+html body .bag-menu-preview .compact-item-list.bag-preview-groups {
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+.bag-preview-groups > .compact-item-entry {
+  background: var(--surface);
+  border-inline: 1px solid var(--line);
+  overflow: hidden;
+}
+.bag-preview-groups > [data-group-start] {
+  border-top: 1px solid var(--line);
+  border-start-start-radius: 17px;
+  border-start-end-radius: 17px;
+}
+.bag-preview-groups > .compact-item-entry + [data-group-start] { margin-top: 8px; }
+.bag-preview-groups > [data-group-end] {
+  border-bottom: 1px solid var(--line);
+  border-end-start-radius: 17px;
+  border-end-end-radius: 17px;
+}
+.bag-preview-face {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+}
+html body .bag-items-toolbar .items-search-input { font-size: 16px; }
+html[data-keyboard="up"] body .bag-menu-preview:has(.items-search-input:focus) > .items-sticky { display: none; }
 .bag-preview-row .bag-preview-pin, .bag-preview-row .bag-preview-pin svg { color: var(--accent); }
 .bag-preview-pin { display: inline-flex; vertical-align: middle; }
 .bag-preview-pin svg { fill: currentColor; }
@@ -12,7 +44,7 @@
 .bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
 .bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
 .bag-preview-tools button { min-height: 44px; }
-html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
+html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh) - var(--kb-top, 0px))); }
 html[data-keyboard="up"] .bag-menu-preview .items-sticky { position: static; }
 
 /* Equal-width tabs span the Items content without growing taller. */
