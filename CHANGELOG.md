@@ -1,7 +1,6 @@
 ## Version 2.0.31 (353) · Beta · December 4, 2026
 
-- **Bag:** Search and filters line up with Pokémart. Favorites have a card of their own; holding a row to pin it gives a haptic pulse and a spring-back.
-- **Bag and Pokémart:** All Items + Type shows collapsible item groups. Pokémart puts limited purchases at the top.
+- **Bag & Pokémart:** Matching search and filters, a Favorites card with haptic pinning, and limited purchases at the top of Pokémart. Choose All Items + Type to collapse item groups.
 
 ## Version 2.0.30 (352) · Beta and Main · December 4, 2026
 

@@ -1,9 +1,9 @@
 import React from "react";
 import { changelog, releaseLabel } from "./changelog";
-import { Icon } from "./art";
+import { NoteList } from "./ReleaseNotes";
 
 // Settings → What's New: the release notes for the latest builds.
-export default function WhatsNewPage({ current }) {
+export default function WhatsNewPage() {
   return (
     <div className="whats-new-list">
       {changelog.slice(0, 8).map((entry, i) => (
@@ -12,14 +12,7 @@ export default function WhatsNewPage({ current }) {
             {releaseLabel(entry.version)}
             {i === 0 && <span className="new-pill">Latest</span>}
           </h2>
-          <ul>
-            {entry.items.map((item) => (
-              <li key={item}>
-                <Icon name="check" size={16} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <NoteList items={entry.items} />
         </section>
       ))}
     </div>
