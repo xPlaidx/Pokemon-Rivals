@@ -171,6 +171,57 @@ test("move pages share the back arrow and swipe back one screen at a time", asyn
   await cdp.detach();
 });
 
+for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }]) {
+  test(`learner swipe keeps the live Pokémon details in place at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await enterMoves(page, true);
+    const browse = page.getByRole("dialog", { name: "Learn a move" });
+    const details = page.locator(".pokemon-detail-page");
+    const moves = details.getByRole("button", { name: "Moves", exact: true });
+    await page.evaluate(() => {
+      window.learnerSwipeTransitions = 0;
+      const original = document.startViewTransition?.bind(document);
+      if (original) document.startViewTransition = (...args) => {
+        window.learnerSwipeTransitions++;
+        return original(...args);
+      };
+    });
+    const before = await moves.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const x = 16, y = Math.round(viewport.height * 0.6);
+    const start = () => cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    const end = () => cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const drag = async (dx) => {
+      for (let i = 1; i <= 8; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx * i / 8, y }] });
+      }
+    };
+
+    // A partially revealed Details page must not accept touches or move.
+    await start();
+    await drag(58);
+    await expect.poll(async () => (await browse.boundingBox()).x).toBeGreaterThan(25);
+    const blocked = await page.evaluate(({ x, y }) =>
+      document.elementFromPoint(x, y)?.classList.contains("learner-swipe-shield"), { x: 16, y });
+    expect(await moves.boundingBox()).toEqual(before);
+    // Explicit touch cancellation must return to exactly the starting screen.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await expect.poll(async () => (await browse.boundingBox()).x).toBe(0);
+
+    await start();
+    await drag(Math.round(viewport.width * 0.55));
+    await end();
+    await expect(browse).toHaveCount(0);
+    await expect(details).toBeVisible();
+    expect(await page.evaluate(() => window.learnerSwipeTransitions)).toBe(0);
+    expect(blocked).toBe(true);
+    const after = await moves.boundingBox();
+    expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
+    await expect(page.locator(".swipe-peek")).toHaveCount(0);
+    await cdp.detach();
+  });
+}
+
 test("the Move Learner arrow also aligns with the centered landscape detail page", async ({ page }) => {
   await page.setViewportSize({ width: 852, height: 393 });
   const detailBack = await enterMoves(page, true);

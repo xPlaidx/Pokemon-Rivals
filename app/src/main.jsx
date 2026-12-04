@@ -1355,7 +1355,7 @@ function App() {
     box?.addEventListener("keydown", trap);
     return () => {
       box?.removeEventListener("keydown", trap);
-      previous?.focus();
+      previous?.focus({ preventScroll: isLearner });
     };
   }, [confirm, detailPanel, idleRecall, menuPreview]);
   const team =
