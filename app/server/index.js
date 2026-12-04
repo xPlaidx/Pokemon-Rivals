@@ -307,7 +307,10 @@ app.post("/api/party", express.json({ limit: "256kb" }));
 // Releasing or gathering from a whole selection sends one id per Pokémon, which passes 8 KB at about 200.
 app.post(["/api/pokemon/release", "/api/oak/release", "/api/items/gather"], express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "8kb" }));
-registerGiftDesk(app, giftDesk, { digestFile: join(dataDir, "gift-desk-admin.sha256") });
+registerGiftDesk(app, giftDesk, {
+  digestFile: join(dataDir, "gift-desk-admin.sha256"),
+  onSent: (names, campaign) => push.notifyGifts(names, campaign),
+});
 
 const roster = dex.species
   .all()
@@ -763,6 +766,8 @@ app.get("/api/alerts", (req, res) => {
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
+    // Share only the ID on the existing alerts poll; the app refreshes the full save on a new gift.
+    giftPending: Object.values(p.giftDeskReceipts || {}).find(gift => !gift.seen)?.id ?? null,
     // Who this trainer asked and who their friends are, so the app can announce "X accepted your request".
     outgoing: [...new Set(requestsOf(p).outgoing)],
     friends: p.friends,
@@ -1106,7 +1111,7 @@ app.post("/api/push/register", (req, res) => {
   const token = String(req.body?.token ?? "");
   if (!/^[0-9a-f]{64,200}$/i.test(token)) return fail(res, 400, "That is not a valid device token.");
   console.log(`Push register from phone ...${token.slice(-6)}`);
-  push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false });
+  push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false, gifts: req.body?.gifts === true });
   res.sendStatus(204);
 });
 // Sends a test notification to the caller's own phones (Settings > Alerts), so push can be checked end to end.
