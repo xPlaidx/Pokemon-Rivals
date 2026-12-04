@@ -1,0 +1,92 @@
+/* Distinct page, card, well, and highlight colors rather than one hue at several intensities. */
+:root[data-palette="canopy"] {
+  --bg: #0f1b15;
+  --surface: #243b2d;
+  --sheet: #1b3025;
+  --well: #314f3a;
+  --accent: #d6f788;
+  --ink: #192e17;
+  --text: #f4f8ec;
+  --muted: #bfd0ad;
+  --line: #4e6851;
+  --nav: #182a1fec;
+  --palette-light-source: #38572b;
+}
+:root[data-theme="light"][data-palette="canopy"] {
+  --bg: #eaf0dc;
+  --surface: #fbfff3;
+  --sheet: #f6fdeb;
+  --well: #d8e6ca;
+  --accent: #355b20;
+  --ink: #ffffff;
+  --text: #233522;
+  --muted: #475d40;
+  --line: #afc39e;
+  --nav: #f8fff1ed;
+  --palette-light-source: #c7dda7;
+}
+
+:root[data-palette="frostlight"] {
+  --bg: #101827;
+  --surface: #283750;
+  --sheet: #1e3047;
+  --well: #344b63;
+  --accent: #88e9ef;
+  --ink: #142d3a;
+  --text: #f2f9ff;
+  --muted: #becfe3;
+  --line: #4f6984;
+  --nav: #17253aed;
+  --palette-light-source: #255961;
+}
+:root[data-theme="light"][data-palette="frostlight"] {
+  --bg: #dcebf6;
+  --surface: #f7fcff;
+  --sheet: #eefaff;
+  --well: #cbdfed;
+  --accent: #006070;
+  --ink: #ffffff;
+  --text: #162e45;
+  --muted: #3d5a71;
+  --line: #a2bcd1;
+  --nav: #f3fcffed;
+  --palette-light-source: #b5e1e8;
+}
+
+:root[data-palette="foundry"] {
+  --bg: #21151d;
+  --surface: #422d37;
+  --sheet: #352330;
+  --well: #563c42;
+  --accent: #ffc476;
+  --ink: #402319;
+  --text: #fff6ec;
+  --muted: #e0c9bd;
+  --line: #755865;
+  --nav: #30212ced;
+  --palette-light-source: #673a2f;
+}
+:root[data-theme="light"][data-palette="foundry"] {
+  --bg: #f2e0d7;
+  --surface: #fff9ef;
+  --sheet: #fff4e7;
+  --well: #ecd4c7;
+  --accent: #84432c;
+  --ink: #ffffff;
+  --text: #422923;
+  --muted: #69483e;
+  --line: #c8a99b;
+  --nav: #fff7eded;
+  --palette-light-source: #f3cbac;
+}
+
+/* The scene lighting belongs to the palette, so an explicit Background color disables it. */
+:root:is([data-palette="canopy"], [data-palette="frostlight"], [data-palette="foundry"]):not([data-custom-background])
+.app:not(.page-welcome):not(.page-battle) {
+  background-image: radial-gradient(ellipse at 82% 0%, var(--palette-light-source) 0%, transparent 65%);
+  background-repeat: no-repeat;
+  background-size: 100% min(70dvh, 580px);
+}
+.swatch-canopy { background: linear-gradient(135deg, #0f1b15 0 42%, #416950 42% 72%, #d6f788 72%); }
+.swatch-frostlight { background: linear-gradient(135deg, #101827 0 42%, #526a86 42% 72%, #88e9ef 72%); }
+.swatch-foundry { background: linear-gradient(135deg, #21151d 0 42%, #87525d 42% 72%, #ffc476 72%); }
