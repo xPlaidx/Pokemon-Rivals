@@ -1,3 +1,22 @@
+## Version 2.2.39 (363) · Main · December 4, 2026
+
+- **Gift Desk:** Receive gifts with custom messages. The owner can send items, shiny eggs, or Pokédollars to Beta, Main, or all existing accounts without shipping another update.
+- **Gift notifications:** Gifts appear without restarting Rivals, and the popup waits until battle ends. Turn on Gifts in Notifications for an optional iPhone alert.
+- **Bag & Pokémart:** Buy or sell from one Bag item screen with a shared quantity picker. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.
+
+## Version 2.1.39 (362) · Beta · December 4, 2026
+
+- **Bag & Pokémart:** Buy or sell from the same Bag item screen. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.
+- **Gift notifications:** New gifts appear without restarting Rivals and wait until a battle ends. Turn on Gifts in Notifications for an optional iPhone alert.
+
+## Version 2.1.38 (361) · Beta · December 4, 2026
+
+- **Gift Desk:** The Gift Desk can send items or Pokédollars to Beta, Main, or all existing accounts. Branch-specific gifts use the player’s last synced update branch.
+
+## Version 2.1.37 (360) · Beta · December 4, 2026
+
+- **Gift Desk:** Signed-in trainers can receive a gift with a custom message. Once the server is set up, the owner can preview and send items or shiny eggs without another app update.
+
 ## Version 2.1.36 (359) · Main · December 4, 2026
 
 - **Appearance:** Seven new color themes give pages, cards, and highlights distinct colors, with Foundry, Frostlight, and Canopy first. Dropdowns stay above nearby controls, and turning off Liquid Glass keeps tab outlines and list dividers.

@@ -20,7 +20,7 @@ import { evolutionFor } from "../shared/pokemon-growth.js";
 import { itemInfo, useItemActions } from "./ItemInfo";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
-import { canLearnTM, martLock, martPurchaseRoom, martRemaining } from "../shared/mart.js";
+import { canLearnTM, martLock, ownedCount, sellable } from "../shared/mart.js";
 import { HEAL_ITEMS, heldByNurse } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
@@ -160,7 +160,7 @@ export default function ItemsBag({
             : compareItemTypes(a.id, b.id)),
     );
   const groupByType = filter === "All" && sort === "type";
-  const { listed: sections, revealType } = useItemGroups(rows, {
+  const { listed: sections, revealType, toggleAll } = useItemGroups(rows, {
     player: p, list: "bag", byType: groupByType, special: row => row.top,
     specialTitle: "Favorites", specialCollapsible: true, search,
   });
@@ -529,7 +529,7 @@ export default function ItemsBag({
           </button>
         )}
       </header>
-      {navigation}
+      {navigation?.(toggleAll)}
       </div>
       {recipient && (
         <section className="panel bag-recipient">
@@ -587,9 +587,10 @@ export default function ItemsBag({
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
-            const shopAvailable = opened && onShopItem && !martLock(p, id) &&
-              p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband") &&
-              martRemaining(p, id) > 0 && martPurchaseRoom(p, id) > 0;
+            const shopAvailable = opened && onShopItem && (
+              (sellable(id) && ownedCount(p, id) > 0) ||
+              (!martLock(p, id) && p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband"))
+            );
             const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
@@ -638,8 +639,8 @@ export default function ItemsBag({
                   <div className="bag-preview-item-description">
                     <p className="item-description">{itemInfo(id, p)?.text}</p>
                     {shopAvailable && <button type="button" className="btn secondary bag-preview-buy"
-                      disabled={busy} aria-label={`Buy ${row.name} in Pokémart`}
-                      onClick={() => onShopItem(id)}>Buy</button>}
+                      disabled={busy} aria-label={`Buy / Sell ${row.name} in Pokémart`}
+                      onClick={() => onShopItem(id)}>Buy / Sell</button>}
                   </div>
                   {!working && canAct(id) && <div className={`bag-preview-tools${needsPicker ? " bag-preview-recipient-tools" : ""}`}>
                     <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>

@@ -16,6 +16,7 @@ import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, ex
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
+import { createGiftDesk, registerGiftDesk } from "./gift-desk.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
 import { grantUnlockGifts } from "../shared/unlock-gifts.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
@@ -187,6 +188,7 @@ const dataDir =
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 migrateAccounts(db);
+const giftDesk = createGiftDesk(db);
 const messages = createMessageStore(db);
 const groupMessages = createGroupMessageStore(db);
 const sessions = createSessionStore(db);
@@ -305,6 +307,11 @@ app.post("/api/party", express.json({ limit: "256kb" }));
 // Releasing or gathering from a whole selection sends one id per Pokémon, which passes 8 KB at about 200.
 app.post(["/api/pokemon/release", "/api/oak/release", "/api/items/gather"], express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "8kb" }));
+registerGiftDesk(app, giftDesk, {
+  digestFile: join(dataDir, "gift-desk-admin.sha256"),
+  onSent: (names, campaign) => push.notifyGifts(names, campaign),
+});
+
 const roster = dex.species
   .all()
   .filter((s) => s.num > 0 && s.num <= 151 && !s.forme);
@@ -328,8 +335,10 @@ function load(name) {
   ensureTrainer(p);
   ensureResearch(p);
   const thanked = grantThanksGifts(p) | grantUnlockGifts(p) | grantSplitUpdate(p);
+  const active = activeBattle(p.name);
+  const gifted = !p.encounter && (!active || active.ended) && giftDesk.deliver(p);
   const checkpointed = checkpointIdleChain(p);
-  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked) save(p);
+  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked || gifted) save(p);
   return p;
 }
 function save(p) {
@@ -757,6 +766,8 @@ app.get("/api/alerts", (req, res) => {
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
+    // Share only the ID on the existing alerts poll; the app refreshes the full save on a new gift.
+    giftPending: Object.values(p.giftDeskReceipts || {}).find(gift => !gift.seen)?.id ?? null,
     // Who this trainer asked and who their friends are, so the app can announce "X accepted your request".
     outgoing: [...new Set(requestsOf(p).outgoing)],
     friends: p.friends,
@@ -1100,7 +1111,7 @@ app.post("/api/push/register", (req, res) => {
   const token = String(req.body?.token ?? "");
   if (!/^[0-9a-f]{64,200}$/i.test(token)) return fail(res, 400, "That is not a valid device token.");
   console.log(`Push register from phone ...${token.slice(-6)}`);
-  push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false });
+  push.register(req.p.name, token.toLowerCase(), { friends: req.body?.friends !== false, updates: req.body?.updates !== false, gifts: req.body?.gifts === true });
   res.sendStatus(204);
 });
 // Sends a test notification to the caller's own phones (Settings > Alerts), so push can be checked end to end.
@@ -1659,6 +1670,21 @@ app.post("/api/area-quests/claim", (req, res) => {
     save(p);
     res.json({ player: player(p), ...reward });
   } catch (error) { fail(res, 400, error.message); }
+});
+app.post("/api/gift-desk/channel", (req, res) => {
+  const { channel, betaToken } = req.body || {};
+  if (channel !== "main" && channel !== "beta") return fail(res, 400, "Choose Main or Beta.");
+  if (channel === "beta" && (typeof betaToken !== "string" || !/^\d{10,16}\.[A-Za-z0-9_-]{43}$/.test(betaToken) || !ota.betaAccess(betaToken))) {
+    return fail(res, 403, "Verify Beta access before reporting this branch.");
+  }
+  const until = channel === "beta" ? Number(betaToken.split(".")[0]) : null;
+  if (!giftDesk.reportChannel(req.p, channel, until)) return fail(res, 403, "Sign in to report your branch.");
+  res.json({ ok: true });
+});
+app.post("/api/gift-desk/seen", (req, res) => {
+  if (!giftDesk.seen(req.p, req.body?.id)) return fail(res, 404, "Gift not found.");
+  save(req.p);
+  res.json(player(req.p));
 });
 app.post("/api/gifts/claim", (req, res) => {
   const p = req.p;

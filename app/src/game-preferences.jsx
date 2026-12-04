@@ -10,6 +10,7 @@ const DEFAULTS = {
   battleSpeed: 1,
   appNotices: false,
   appFriends: true, // push: friend requests and battle requests while the app is closed
+  appGifts: false, // opt in to notifications for server-delivered gifts
   appUpdates: true, // push: a new version of Pokemon Rivals is available
   inGameNotices: true,
   battleShortcut: "",
@@ -150,6 +151,7 @@ export function NotificationSettings({ onTestPush = null }) {
         <ToggleRow label="App Notifications" checked={p.appNotices} onChange={setAppNotices} />
         {permissionNote && <small className="sx-note" role="status">{permissionNote}</small>}
         {p.appNotices && <ToggleRow label="New app versions" checked={p.appUpdates !== false} onChange={(appUpdates) => set({ appUpdates })} />}
+        {p.appNotices && typeof onTestPush === "function" && <ToggleRow label="Gifts" checked={p.appGifts === true} onChange={(appGifts) => set({ appGifts })} />}
         {p.appNotices && onTestPush && (
           <>
             <ActionRow
