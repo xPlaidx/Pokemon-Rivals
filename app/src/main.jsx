@@ -71,6 +71,7 @@ import {
   SettingSwitch,
   useGamePreferences,
   gamePreferences,
+  setForcedPacing,
 } from "./game-preferences";
 import MainTabs from "./MainTabs";
 import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
@@ -866,6 +867,13 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  // Triples and Quads ignore the saved text and battle speed (see game-preferences.jsx). Set during render so the stage that mounts below reads it.
+  const pacingForced = page === "battle" && ["ffa", "quads"].includes(activeBattle?.format);
+  setForcedPacing(pacingForced);
+  useEffect(() => {
+    // Anything already mounted re-reads the preferences when the override turns on or off.
+    window.dispatchEvent(new Event("rivals:preferences"));
+  }, [pacingForced]);
   liveBattleRef.current = !!activeBattle && !activeBattle.ended;
   // Part of the battle screen's key, so a screen is never carried over to another battle.
   const battleSerial = useRef(FIRST_SERIAL);
@@ -3941,7 +3949,7 @@ function App() {
                       </div>
                     </section>
                   ) : (
-                    <div className="battle-layout">
+                    <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}`}>
                       {activeBattle.format === "quads" ? (
                         <DoublesStage
                           key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
@@ -4820,7 +4828,7 @@ function App() {
                     <NotificationSettings onTestPush={guest ? null : () => sendTestPush(api)} />
                   ) : (
                     <>
-                      <Section title="Speed">
+                      <Section title="Speed" hint="Triples and Quads always play at Normal text and 1x battle speed.">
                         <BattleTextSettings value={prefs.textSpeed} onChange={(textSpeed) => setPrefs({ textSpeed })} />
                         <BattleSpeedSettings value={prefs.battleSpeed} onChange={(battleSpeed) => setPrefs({ battleSpeed })} />
                       </Section>

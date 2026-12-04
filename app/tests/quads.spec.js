@@ -58,7 +58,7 @@ async function play(page, until, turns = 80) {
 }
 for (const width of [320, 393, 430]) {
   test(`the Simulator account plays a whole Quads battle, layout at ${width}px`, async ({ page }) => {
-    test.setTimeout(240000);
+    test.setTimeout(600000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: 852 });
@@ -76,6 +76,13 @@ for (const width of [320, 393, 430]) {
     await expect(page.locator(".doubles-hud.is-you")).toHaveCount(1);
     await expect(page.locator(".doubles-stage .battle-message").first()).toContainText(/What will \w+ do\?/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    // The four ready bubbles sit side by side without running into each other.
+    const bubbles = await Promise.all((await page.locator(".ffa-ready-bubble").all()).map(box));
+    expect(bubbles.length).toBe(4);
+    for (let i = 1; i < bubbles.length; i++) expect(bubbles[i].x).toBeGreaterThanOrEqual(bubbles[i - 1].x + bubbles[i - 1].width - 1);
+    // Quads plays at the default speeds whatever is saved (these tests save 3x), says so, and leaves the saved settings alone.
+    await expect(page.getByText("Text and battle speed are set to the default for this battle.")).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("rivals.game-preferences.v1")).battleSpeed)).toBe(3);
     await page.screenshot({ path: `work/quads/start-${width}.png` });
     // Targeting: foes are offered (a move that can hit your partner offers them too, as a separate, marked row).
     const move = page.locator(".quads-controls .move-grid button").first();
@@ -89,7 +96,12 @@ for (const width of [320, 393, 430]) {
       await page.screenshot({ path: `work/quads/targets-${width}.png` });
       await aim.click();
     }
-    await play(page, page.locator(".quads-teams"));
+    // Quads always plays at 1x now, so only the middle width plays a whole battle; the others play a few turns and check the layout.
+    await play(page, page.locator(".quads-teams"), width === 393 ? 400 : 3);
+    if (width !== 393) {
+      expect(errors).toEqual([]);
+      return;
+    }
     await expect(page.locator(".quads-teams")).toBeVisible({ timeout: 120000 });
     await page.screenshot({ path: `work/quads/end-${width}.png` });
     await expect(page.locator(".quads-team-card")).toHaveCount(2);

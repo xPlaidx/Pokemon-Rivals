@@ -27,7 +27,7 @@ async function enter(page, d, prefs = { battleSpeed: 3 }) {
 }
 const box = async (locator) => (await locator.boundingBox());
 test("the Simulator account plays a whole three-way battle against two trainer AIs", async ({ page }) => {
-  test.setTimeout(240000);
+  test.setTimeout(600000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await enter(page, fixture());
@@ -66,7 +66,7 @@ test("the Simulator account plays a whole three-way battle against two trainer A
   }
   await page.screenshot({ path: "work/ffa/start.png" });
   let target = false;
-  for (let turn = 0; turn < 60; turn++) {
+  for (let turn = 0; turn < 300; turn++) {
     const done = page.locator(".ffa-podium");
     if (await done.isVisible()) break;
     const move = page.locator(".ffa-controls .move-grid button").first();
