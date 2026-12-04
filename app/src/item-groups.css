@@ -7,7 +7,6 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-gro
 }
 .item-group-list > .item-group-heading {
   color: var(--text);
-  background: var(--surface);
   min-width: 0;
   overflow: hidden;
 }
@@ -36,9 +35,18 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-gro
 .item-group-toggle:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-group-list > :is(.compact-item-entry, .item-group-heading) {
   border-inline: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--item-group-surface, var(--surface));
   overflow: hidden;
   margin-bottom: 0;
+}
+/* Hidden rows should repaint together when they reenter, not replay the inventory
+   page's staggered entrance. Keep normal caret and pressed-state feedback. */
+html body .item-group-list > :is(.item-group-heading, [data-item-group]) {
+  animation: none;
+}
+.item-group-list > .item-group-heading {
+  --item-group-surface: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: var(--item-group-surface);
 }
 .item-group-list > .item-group-heading + .compact-item-entry { border-top: 1px solid var(--line); }
 .item-group-list > [data-group-start] {

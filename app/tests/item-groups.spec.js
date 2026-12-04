@@ -24,7 +24,7 @@ for (const preview of [true, false]) {
       localStorage.setItem(key, JSON.stringify(data));
       localStorage.setItem("rivals.menuPreview.v1", preview ? "1" : "0");
       localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
-      localStorage.setItem("rivals.motion", "reduced");
+      localStorage.removeItem("rivals.motion");
     }, { key: GUEST_KEY, data, preview });
     await page.goto("/");
     await expect(page.locator(".opening-animation")).toHaveCount(0);
@@ -45,6 +45,9 @@ for (const preview of [true, false]) {
     await expect(bagPotion).toBeHidden();
     await bagHealing.click();
     await expect(bagPotion).toBeVisible();
+    await expect(bagPotion).toHaveCSS("animation-name", "none");
+    expect(await bagHealing.locator("..").evaluate(el => getComputedStyle(el).backgroundColor))
+      .not.toBe(await bagPotion.evaluate(el => getComputedStyle(el).backgroundColor));
     await bag.getByRole("combobox", { name: "Sort by" }).selectOption("name");
     await expect(bagHealing).toHaveCount(0);
     await expect(bagPotion).toBeVisible();
@@ -79,6 +82,9 @@ for (const preview of [true, false]) {
     await limited.click();
     await expect(limited).toHaveAttribute("aria-expanded", "true");
     await expect(voucher).toBeVisible();
+    await expect(voucher).toHaveCSS("animation-name", "none");
+    expect(await limited.locator("..").evaluate(el => getComputedStyle(el).backgroundColor))
+      .not.toBe(await voucher.evaluate(el => getComputedStyle(el).backgroundColor));
     const balls = mart.getByRole("button", { name: "Poké Balls", exact: true });
     const ball = mart.locator('li.mart-card[data-item-id="basic"]');
     await expect(balls).toHaveAttribute("aria-expanded", "true");
