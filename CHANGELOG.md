@@ -1,3 +1,10 @@
+## Version 2.0.34 (356) · Beta · December 4, 2026
+
+- **Appearance:** Canopy, Frostlight, and Foundry give pages, cards, and highlights distinct colors. New Poké Ball icons join Classic.
+- **Bag & Pokémart:** Expanded items keep one tint and no longer open a second popup. Find Pokémon is centered, and quantity and Buy line up.
+- **Friends:** The caret points right when closed and down when open. The green online badge is back to its original size, and friend cards have more room.
+- **What’s New:** The close button scrolls with the header, Got it sits after the notes, and the scrollbar clears the rounded corners.
+
 ## Version 2.0.33 (355) · Beta · December 4, 2026
 
 - **Friends:** Collapse the list and keep the online count, Messages, and Add visible. Each friend’s actions sit on the right in a shorter card.
