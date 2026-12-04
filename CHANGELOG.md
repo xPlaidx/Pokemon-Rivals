@@ -1,3 +1,8 @@
+## Version 2.0.27 (349) · Beta · December 4, 2026
+
+- **Move Learner and Pokémart:** See compatible TMs you own or can buy. Open the exact TM in Pokémart and return to the same move after purchase. Learning still requires a separate confirmation.
+- **Move Learner:** Swipe back without the Pokémon Details page jumping.
+
 ## Version 2.0.26 (348) · Beta · December 4, 2026
 
 - **Bag:** Find Pokémon opens Party and Collection for targeted items. Selecting a Pokémon returns to the item to confirm. Back or swipe cancels without using the item.
