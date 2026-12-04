@@ -76,11 +76,18 @@ html body .whats-changed-scroll::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--text, #888) 38%, transparent);
   border-radius: 99px;
 }
-.whats-changed-hero { position: relative; }
-.whats-changed-hero .rn-hero { padding-inline: 36px; }
-.whats-changed-hero .rn-close {
-  top: 0;
-  right: 0;
+.whats-changed-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.whats-changed-hero .rn-hero {
+  grid-area: 1 / 1;
+  padding-inline: 52px;
+}
+html body .whats-changed-hero > .rn-close {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  place-self: start end;
+  margin: 4px 6px 0 0;
+  z-index: 1;
   width: 44px;
   height: 44px;
   display: grid;

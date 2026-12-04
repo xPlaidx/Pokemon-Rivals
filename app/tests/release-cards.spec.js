@@ -73,6 +73,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 852, height: 393 }
     expect(card.x + card.width - scroll.x - scroll.width).toBeGreaterThanOrEqual(10);
     const start = await header.boundingBox();
     const xStart = await close.boundingBox();
+    const rightInset = card.x + card.width - xStart.x - xStart.width;
+    const topInset = xStart.y - card.y;
+    expect(rightInset).toBeGreaterThanOrEqual(16);
+    expect(rightInset).toBeLessThanOrEqual(36);
+    expect(topInset).toBeGreaterThanOrEqual(16);
+    expect(xStart.width).toBeGreaterThanOrEqual(44);
+    expect(xStart.height).toBeGreaterThanOrEqual(44);
+    await close.click({ trial: true });
     await scroller.evaluate(el => { el.scrollTop = 100; });
     const moved = await header.boundingBox();
     const xMoved = await close.boundingBox();
