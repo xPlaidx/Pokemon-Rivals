@@ -6513,7 +6513,7 @@ button:active:not(:disabled) {
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  background: var(--panel, #fff);
+  background: var(--surface);
   border-radius: 10px;
   border: 1px solid var(--border, rgba(0,0,0,0.1));
   margin: 0 0 12px;
@@ -8047,7 +8047,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
   padding: 16px;
   background:
     radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
-    var(--panel, #fff);
+    var(--surface);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border, rgba(0,0,0,.1)));
 }
 .rewards-hero {
@@ -8703,7 +8703,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 .catch-summary {
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-    var(--panel, #fff);
+    var(--surface);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border, rgba(0,0,0,.1)));
 }
 .catch-summary-heading { justify-content: flex-start; gap: 10px; }
@@ -10065,7 +10065,7 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .daycare-chip img { width: 24px; height: 27px; image-rendering: pixelated; object-fit: contain; }
 
 .daycare-pick-hint { margin: 0 0 10px; font-size: 0.8rem; }
-.daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #1b2740); border: 1px solid var(--line); margin-top: 10px; }
+.daycare-pick-bar { position: sticky; bottom: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); margin-top: 10px; }
 .daycare-pick-details { flex: 1; min-width: 0; }
 .daycare-held-item, .daycare-item-editor { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .daycare-held-item .btn, .daycare-item-editor .btn { padding: 6px 10px; }
