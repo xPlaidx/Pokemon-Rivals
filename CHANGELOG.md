@@ -1,3 +1,8 @@
+## Version 2.0.30 (352) · Beta and Main · December 4, 2026
+
+- **Bag and Pokémart:** Press highlights stay flush across compact item rows instead of shrinking and showing a clipped box.
+- **Main:** Includes the changes from 2.0.18 through 2.0.29, including the new menu previews and battle, Collection, and Hunt fixes.
+
 ## Version 2.0.29 (351) · Beta · December 4, 2026
 
 - **Bag:** With New menus enabled, the Bag matches Pokémart’s compact rows and shows owned quantities up front. Search, sorting, pins, and item use work as before.
