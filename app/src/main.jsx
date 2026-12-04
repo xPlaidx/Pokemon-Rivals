@@ -45,7 +45,8 @@ import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
 import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
-import MoveManager, { MovesPanel } from "./MoveManager";
+import MoveManager, { MoveLearnerPage, MovesPanel } from "./MoveManager";
+import { useMenuPreview } from "./menu-preview.jsx";
 import EvolutionPopup from "./EvolutionPopup";
 import { installButtonMotion } from "./button-motion";
 import Notifications, { pushNotice, clearNotifications } from "./Notifications";
@@ -309,6 +310,7 @@ function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
 function App() {
+  const menuPreview = useMenuPreview();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const refresh = () => { if (!document.hidden) setClock(Date.now()); };
@@ -1319,13 +1321,17 @@ function App() {
   useEffect(() => {
     if (!confirm && !detailPanel && !idleRecall) return;
     const previous = document.activeElement;
-    const box = document.querySelector(".modal");
+    const isLearner = detailPanel === "moves" && menuPreview;
+    const box = document.querySelector(isLearner ? ".move-learner-page" : ".modal");
     const buttons = box?.querySelectorAll("button:not(:disabled)");
     buttons?.[0]?.focus();
     const trap = (e) => {
-      if (e.key !== "Tab" || !buttons?.length) return;
-      const first = buttons[0],
-        last = buttons[buttons.length - 1];
+      if (e.key !== "Tab") return;
+      const targets = isLearner
+        ? [...box.querySelectorAll("button:not(:disabled), input:not(:disabled)")].filter((el) => el.getClientRects().length)
+        : buttons;
+      if (!targets?.length) return;
+      const first = targets[0], last = targets[targets.length - 1];
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
@@ -1339,7 +1345,7 @@ function App() {
       box?.removeEventListener("keydown", trap);
       previous?.focus();
     };
-  }, [confirm, detailPanel, idleRecall]);
+  }, [confirm, detailPanel, idleRecall, menuPreview]);
   const team =
     p?.teamIds.map((id) => p.party.find((c) => c.id === id)).filter(Boolean) ||
     [];
@@ -3331,6 +3337,14 @@ function App() {
                       setP(next);
                       notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
                     })
+                  }
+                  onCheckout={(items) =>
+                    run(async () => {
+                      const next = await api("mart/checkout", { items });
+                      setP(next);
+                      const total = items.reduce((count, line) => count + line.quantity, 0);
+                      notify(`Bought ${total} ${total === 1 ? "item" : "items"}.`);
+                    }, { reportError: false })
                   }
                   onSell={(item, quantity) =>
                     run(async () => {
@@ -5693,7 +5707,17 @@ function App() {
           viewRequest={idleViewRequest}
         />
       )}
-      {detailPanel && chosen && (
+      {detailPanel && chosen && (detailPanel === "moves" && menuPreview ? (
+        <MoveLearnerPage
+          key={chosen.id}
+          now={clock}
+          player={p}
+          pokemon={chosen}
+          busy={busy}
+          onClose={() => setDetailPanel(null)}
+          onChange={(body) => run(async () => learnMove(chosen.id, body))}
+        />
+      ) : (
         <div
           className="modal-backdrop"
           onClick={(e) => {
@@ -5752,7 +5776,7 @@ function App() {
             )}
           </SwipePage>
         </div>
-      )}
+      ))}
       {encounterBlock && (p?.encounter || (activeBattle && !activeBattle.ended)) && (
         <div
           className="modal-backdrop"

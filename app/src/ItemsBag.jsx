@@ -1,18 +1,21 @@
 import { EV_BERRIES, evBerryEffect, evBerryMax } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
-import { useItemNewness } from "./item-newness";
+import { markItemSeen, useItemNewness } from "./item-newness";
+import { useMenuPreview } from "./menu-preview.jsx";
+import BagRecipientSearch from "./BagRecipientSearch";
+import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
 
 import { itemUsable } from "../shared/region-content.js";
-import { readFavorites, onFavoritesChange, favoriteRank } from "./bag-favorites";
+import { readFavorites, onFavoritesChange, favoriteRank, toggleFavorite } from "./bag-favorites";
 import { catalog, speciesData } from "../shared/game-data.js";
 import MoveCardContent from "./MoveCardContent";
 import { evolutionFor } from "../shared/pokemon-growth.js";
 import { capForMon } from "../shared/region-progress.js";
 
 const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
-import { useItemActions } from "./ItemInfo";
+import { itemInfo, useItemActions } from "./ItemInfo";
 import React, { useEffect, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
 import { canLearnTM } from "../shared/mart.js";
@@ -70,6 +73,8 @@ export default function ItemsBag({
   initialCategory = "All",
   backLabel = "Back to Home",
 }) {
+  const preview = useMenuPreview();
+  const [expanded, setExpanded] = useState(null);
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
   const { isNewItem, itemsRef } = useItemNewness(p);
@@ -222,7 +227,7 @@ export default function ItemsBag({
       onBlocked?.();
       return;
     }
-    if (i.kind === "held") {
+    if (i.kind === "held" && !preview) {
       if (recipient) onEquip(recipient.id, id);
       else onGive(id);
       return;
@@ -233,13 +238,15 @@ export default function ItemsBag({
       onHeal?.(undefined, id);
       return;
     }
+    if (preview) setExpanded(id);
+    setCapAlert(false);
     setEVStat("");
     setHealMove("");
     setForget("");
     setQuantity(1);
     setAction(id);
     setChoosing(!recipient);
-    setTarget(recipient?.id || recipients.find((c) => eligible(c, id))?.id || "");
+    setTarget(recipient?.id || (!preview && recipients.find((c) => eligible(c, id))?.id) || "");
 
   };
   useItemActions((id) =>
@@ -252,6 +259,16 @@ export default function ItemsBag({
         }
       : null,
   );
+  const previewEligible = (mon) => !!mon && !idleReserved(p, mon.id) &&
+    (ITEMS[action]?.kind === "held" ? mon.heldItem !== action : eligible(mon, action));
+  const selectRecipient = (id) => {
+    setTarget(id); setForget(""); setQuantity(1); setCapAlert(false);
+    setEVStat(""); setHealMove(""); setChoosing(false);
+  };
+  const hp = targetMon?.condition;
+  const heal = HEAL_ITEMS[action];
+  const nextHP = hp && (heal?.revive ? Math.max(1, Math.ceil(hp.maxhp * heal.revive))
+    : heal?.hp && Math.min(hp.maxhp, hp.hp + heal.hp));
   const fullPanel = action ? (
     <div className="inventory-action">
       {action === "rarecandy" &&
@@ -263,6 +280,7 @@ export default function ItemsBag({
           </p>
         )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={() => setChoosing(true)}>Change Pokémon</button>}</div>}
+      {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
@@ -374,7 +392,7 @@ export default function ItemsBag({
           disabled={
             busy ||
             !target ||
-            !eligible(targetMon, action) ||
+            !(preview ? previewEligible(targetMon) : eligible(targetMon, action)) ||
             !p.items?.[action] ||
             (action === "rarecandy" && candyMax < 1) ||
             (action === "naturemint" && (!evStat || (targetMon?.nature || "Serious") === evStat)) ||
@@ -389,19 +407,20 @@ export default function ItemsBag({
               onBlocked?.();
               return;
             }
-            if (HEAL_ITEMS[action]) await onHeal(target, action, healMove);
+            let result;
+            if (HEAL_ITEMS[action]) result = await onHeal(target, action, healMove);
             else if (teaches(action))
-              await onTeach(target, action, needsForget ? forget : null);
+              result = await onTeach(target, action, needsForget ? forget : null);
             else if (ITEMS[action].kind === "held")
-              await onEquip(target, action);
+              result = await onEquip(target, action);
             else
-              await onCandy(
+              result = await onCandy(
                 target,
                 action,
                 action === "rarecandy" || EV_BERRIES[action] ? Math.min(quantity, Math.max(1, stepMax)) : 1,
                 action === "evresetband" || action === "bottlecap" || action === "naturemint" ? evStat : undefined,
               );
-            setAction(null);
+            if (!preview || result?.ok !== false) setAction(null);
           }}
         >
           {HEAL_ITEMS[action]
@@ -423,13 +442,13 @@ export default function ItemsBag({
   useEffect(() => {
     if (action && ITEMS[action] && !p.items?.[action]) setAction(null);
   }, [p.items?.[action]]);
-  if (action && choosing) return <ItemRecipientCollection
+  if (!preview && action && choosing) return <ItemRecipientCollection
     player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
     use teamOnly={teamOnly} eligible={c => eligible(c, action)}
     back={() => setAction(null)}
     onGive={id => { setTarget(id); setForget(""); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
   />;
-  if (action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
+  if (!preview && action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
       <header className="item-confirm-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
       {fullPanel}
@@ -439,7 +458,7 @@ export default function ItemsBag({
     <SwipePage
       back={action ? () => setAction(null) : back}
       gestureKey={action}
-      className="items-bag"
+      className={`items-bag${preview ? " bag-menu-preview" : ""}`}
     >
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
@@ -533,12 +552,47 @@ export default function ItemsBag({
             </option>
           ))}
         </AppSelect></>}
-        {searchOpen && <input className="bag-search-input" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
+        {searchOpen && <input className="bag-search-input" type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
         <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
       </div>
       <div className="inventory-list" ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
         {rows.map((row, rowIndex) => {
+          if (preview) {
+            const { id } = row;
+            const opened = expanded === id;
+            const working = opened && action === id;
+            const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
+            const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
+            return <React.Fragment key={id}>
+              <section className="panel bag-preview-entry">
+                <button type="button" className="bag-preview-row" aria-expanded={opened} onClick={() => {
+                  markItemSeen(p, id);
+                  setExpanded(opened ? null : id);
+                  setAction(null);
+                }}>
+                  <ItemIcon id={id} size={40} />
+                  <span><strong>{row.name} {isNewItem(id) && <NewItemBadge />}</strong></span>
+                  <small className="inventory-count">{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</small>
+                  <span aria-hidden="true">{opened ? "⌃" : "⌄"}</span>
+                </button>
+                {opened && <div className="bag-preview-action">
+                  <p className="item-description">{itemInfo(id, p)?.text}</p>
+                  <div className="bag-preview-tools">
+                    {!working && canAct(id) && <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
+                      {title} {row.name}
+                    </button>}
+                    <button type="button" className="btn secondary" aria-pressed={row.top} onClick={() => toggleFavorite(p, id)}>
+                      {row.top ? "Unpin" : "Pin"}
+                    </button>
+                  </div>
+                  {working && (choosing ? <BagRecipientSearch key={id} pokemon={recipients} eligible={previewEligible}
+                    activeIds={p.teamIds || []} busy={busy} onSelect={selectRecipient} /> : fullPanel)}
+                </div>}
+              </section>
+              {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
+            </React.Fragment>;
+          }
           if (row.ball)
             return (
               <React.Fragment key={row.id}>

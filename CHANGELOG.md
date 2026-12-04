@@ -1,3 +1,11 @@
+## Version 2.0.22 (344) · Beta · December 4, 2026
+
+Opt in at **Settings → Beta previews → New menus**. Turning it off restores the original menus without changing your save.
+
+- **Moves:** Browse and search on a full page, then preview the move swap and any TM consumption before confirming.
+- **Bag:** Open items in place and search by species or nickname to find eligible recipients instead of scrolling the full collection.
+- **Poké Mart:** Buy directly from a row or review and buy multiple products in a basket. Online basket checkout requires the matching server update; local play and single-item purchases do not.
+
 ## Version 2.0.21 (343) · Beta · December 4, 2026
 
 Compared with 2.0.20, two battle screen fixes.

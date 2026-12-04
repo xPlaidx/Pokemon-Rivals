@@ -1,0 +1,57 @@
+.items-bag.bag-menu-preview .bag-preview-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.items-bag.bag-menu-preview .bag-preview-row {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: .65rem;
+  align-items: center;
+  padding: .75rem;
+  min-height: 52px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.items-bag.bag-menu-preview .bag-preview-row[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.bag-preview-row :is(span, strong, small) { min-width: 0; overflow-wrap: anywhere; }
+.bag-preview-row p { margin: .2rem 0 0; }
+.bag-preview-action { grid-column: 1 / -1; min-width: 0; padding: .75rem; border-top: 1px solid var(--line); }
+.bag-preview-action .inventory-action { min-width: 0; }
+.bag-preview-action .item-description { overflow-wrap: anywhere; }
+.bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
+.bag-preview-search input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: .45rem 0;
+  font-size: 1rem;
+  padding: .55rem .7rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.bag-preview-results { display: grid; gap: .4rem; padding: 0; margin: .5rem 0; list-style: none; }
+.bag-preview-results .btn {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: left;
+  gap: .6rem;
+  align-items: center;
+  min-height: 48px;
+  white-space: normal;
+}
+.bag-preview-results .btn span { overflow-wrap: anywhere; }
+.bag-preview-results small { display: block; }
+.bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .55rem 0 .75rem; }
+.bag-preview-tools button { min-height: 44px; }
+html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
+html[data-keyboard="up"] .bag-menu-preview .items-sticky { position: static; }

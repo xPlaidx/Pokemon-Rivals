@@ -1,0 +1,116 @@
+/* This preview uses the regular page as the only scroll surface. When a keyboard is visible, release
+   the sticky header and give the obscured bottom of the page back to scrolling instead of masking text. */
+html[data-keyboard="up"] body .poke-mart.mart-menu-preview {
+  padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh) - var(--kb-top, 0px)));
+}
+html[data-keyboard="up"] body .mart-menu-preview > .items-sticky {
+  position: static;
+  box-shadow: none;
+}
+html body .mart-menu-preview .mart-search {
+  font-size: 16px; /* Keep iOS from zooming the page to enlarge a small search field. */
+}
+html body .mart-menu-preview .mart-card .mart-row-text :is(strong, small),
+.mart-preview-line strong,
+.mart-preview-line small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  line-height: 1.35;
+}
+html body .mart-menu-preview :is(.mart-buy, .mart-preview-basket-entry .btn, .mart-preview-inline .btn,
+                                 .mart-preview-review .btn, .mart-preview-inline .qty-value, .mart-preview-review .qty-value) {
+  min-height: 44px;
+}
+html body .mart-menu-preview .mart-card > .mart-buy {
+  padding-inline: 8px;
+  min-width: 64px;
+}
+.mart-preview-basket-entry {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 7px;
+}
+.mart-preview-basket-entry > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.mart-preview-inline {
+  grid-column: 1 / -1;
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 10px;
+  background: var(--well, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.mart-preview-inline p,
+.mart-preview-summary p {
+  margin: 0;
+  font-size: .87rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mart-preview-quantity, .mart-preview-actions, .mart-preview-line-actions,
+.mart-preview-summary, .mart-preview-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mart-preview-quantity .quantity-stepper, .mart-preview-line-actions .quantity-stepper {
+  margin: 0;
+  gap: 4px;
+}
+.mart-menu-preview :is(.mart-preview-inline, .mart-preview-review) .quantity-stepper .icon-button {
+  display: grid;
+  place-items: center;
+}
+.mart-menu-preview :is(.mart-preview-inline, .mart-preview-review) .quantity-stepper svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mart-preview-actions .btn {
+  flex: 1 1 max-content;
+  padding-inline: 10px;
+  white-space: normal;
+}
+.mart-preview-totals small, .mart-preview-line small, .mart-preview-summary small {
+  display: block;
+  margin-top: 3px;
+}
+.mart-preview-feedback {
+  display: grid;
+  gap: 3px;
+}
+.mart-preview-feedback:empty { display: none; }
+.mart-preview-error { color: var(--error, #ff7979); }
+.mart-preview-review-heading {
+  margin-bottom: 8px;
+  scroll-margin-top: calc(var(--rivals-topbar-height, var(--safe-top, 0px)) + 7rem);
+}
+.mart-preview-review-heading h2 { margin: 0; }
+.mart-preview-line {
+  padding: 10px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.mart-preview-line-actions {
+  grid-column: 1 / -1;
+}
+.mart-preview-summary { margin-top: 8px; padding: 10px; }
+.mart-preview-summary p { flex-basis: 100%; }
+/* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
+   results stay together; closing the keyboard brings the title, switch, and basket back. */
+html[data-keyboard="up"] body .mart-menu-preview:has(.mart-search:focus) > :is(.items-sticky, .mart-preview-basket-entry) {
+  display: none;
+}

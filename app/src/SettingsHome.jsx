@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Icon, Sprite, TrainerPortrait } from "./art";
-import { Section, SelectRow, ActionRow } from "./settings-ui";
+import { Section, SelectRow, ActionRow, ToggleRow } from "./settings-ui";
 import { BADGES } from "../shared/trainer-progress.js";
 import { STATUS_TEXT } from "./server-connection";
 import { stepsAvailable } from "./steps";
+import { setMenuPreview, useMenuPreview } from "./menu-preview.jsx";
 
 const GROUPS = [
   {
@@ -63,6 +64,7 @@ export default function SettingsHome({
   checkingUpdate,
   onCheckUpdates,
 }) {
+  const menuPreview = useMenuPreview();
   const [wantBeta, setWantBeta] = useState(false);
   const [code, setCode] = useState("");
   const [accessError, setAccessError] = useState("");
@@ -136,6 +138,9 @@ export default function SettingsHome({
           </form>
         )}
         {canCheckUpdates && <ActionRow label={checkingUpdate ? "Checking…" : "Check for Updates"} hint="Look for a newer build" onClick={() => onCheckUpdates?.()} disabled={checkingUpdate} />}
+      </Section>
+      <Section title="Beta previews" hint="Turn this off to restore the original menus. Your save is unchanged.">
+        <ToggleRow label="New menus" hint="Move learner, Bag, and Poké Mart" checked={menuPreview} onChange={setMenuPreview} />
       </Section>
       <div className="settings-account-actions">
         <button className="settings-logout" onClick={onLogout}>

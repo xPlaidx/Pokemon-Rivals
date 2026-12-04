@@ -57,6 +57,7 @@ import { battleEnvironment } from "../shared/battle-environment.js";
 import { recordAreaEncounter } from "../shared/area-encounters.js";
 import { renamePokemon, favoritePokemon } from "../shared/pokemon-identity.js";
 import { buyItem, sellItem, teachTM, martLock, MART } from "../shared/mart.js";
+import { checkoutMart } from "../shared/mart-basket.js";
 import { friendshipOf } from "../shared/friendship.js";
 import { tradeBlock, tradeCard, executeTrade } from "../shared/trades.js";
 import { isBallId, ballCount, spendBall, ballMultiplier } from "../shared/balls.js";
@@ -1136,6 +1137,7 @@ app.get("/api/me", (req, res) => {
 for (const path of [
   "lab/donate",
   "mart/buy",
+  "mart/checkout",
   "mart/sell",
   "items/teach",
   "items/equip",
@@ -1193,6 +1195,7 @@ for (const path of [
     try {
       if (path === "lab/donate") donateResearch(p, req.body);
       else if (path === "mart/buy") buyItem(p, req.body.item, req.body.quantity === undefined ? 1 : req.body.quantity);
+      else if (path === "mart/checkout") checkoutMart(p, req.body?.items);
       else if (path === "mart/sell") sellItem(p, req.body.item, req.body.quantity === undefined ? 1 : req.body.quantity);
       else if (path === "items/teach") teachTM(p, req.body.id, req.body.item, req.body.replace ?? null);
       else if (path === "items/equip")
