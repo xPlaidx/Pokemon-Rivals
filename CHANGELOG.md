@@ -1,3 +1,7 @@
+## Version 2.0.26 (348) · Beta · December 4, 2026
+
+- **Bag:** Find Pokémon opens Party and Collection for targeted items. Selecting a Pokémon returns to the item to confirm. Back or swipe cancels without using the item.
+
 ## Version 2.0.25 (347) · Beta · December 4, 2026
 
 - **Items:** Full-width Bag and Pokémart tabs, matching item arrows, and more compact expanded Bag rows.
