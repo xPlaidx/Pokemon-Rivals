@@ -401,6 +401,18 @@ test("Liquid Glass off keeps flat tab outlines and Bag and Pokémart separators"
   await open(page, true, p => { p.items.potion = 2; p.items.antidote = 2; });
   const root = page.locator("html");
   const assertTabs = async (group) => {
+    const selected = group.getByRole("tab", { selected: true });
+    await expect(selected).toHaveCount(1);
+    // The color transitions during selection; assert the settled appearance.
+    const accent = await selected.evaluate(el => {
+      const swatch = document.createElement("span");
+      swatch.style.color = "var(--accent)";
+      el.append(swatch);
+      const color = getComputedStyle(swatch).color;
+      swatch.remove();
+      return color;
+    });
+    await expect(selected).toHaveCSS("background-color", accent);
     const tabs = await group.getByRole("tab").evaluateAll(buttons => buttons.map(button => {
       const s = getComputedStyle(button);
       return { selected: button.getAttribute("aria-selected") === "true",

@@ -1,3 +1,7 @@
+## Version 2.0.36 (358) · Beta · December 4, 2026
+
+- **Bag & Pokémart:** Items bounce without flashing when tapped. Section and item carets point right when closed and down when open.
+
 ## Version 2.0.35 (357) · Beta · December 4, 2026
 
 - **Appearance:** Foundry, Frostlight, and Canopy lead the picker, with four new themes: Nightbloom, Tidepool, Sunstone, and Stormglass. Appearance dropdowns stay above adjacent controls.
