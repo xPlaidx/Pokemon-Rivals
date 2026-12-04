@@ -1,14 +1,15 @@
 import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
-import { addEgg, hatchEgg } from "../shared/eggs.js";
+import { addEgg, ensureEggState, hatchEgg, SPECIAL_EGG_MIN } from "../shared/eggs.js";
 
 test("Special Egg discovery is a saved mystery popup with no milestone counter", async ({ page }) => {
   const { store } = setup(); const data = JSON.parse(store.getItem(GUEST_KEY));
   const p = data.player;
   Object.assign(p, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
   p.trainerBattles.rival.done = [];
-  for (let i = 0; i < 10; i++) hatchEgg(p, addEgg(p, { species: "Pidgey", tier: "common" }));
+  ensureEggState(p).specialHatchTarget = SPECIAL_EGG_MIN;
+  for (let i = 0; i < SPECIAL_EGG_MIN; i++) hatchEgg(p, addEgg(p, { species: "Pidgey", tier: "common" }));
   p.eggs.hatched = [];
   const calls = [], errors = [];
   page.on("pageerror", e => errors.push(e.message));
