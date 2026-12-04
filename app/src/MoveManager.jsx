@@ -13,6 +13,9 @@ import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
 import descriptions from "./move-descriptions.json";
 import { holdTip } from "./Tips";
 import { machineMoves } from "../shared/mart.js";
+import { formatMoney } from "../shared/money.js";
+import { canTeachChoice, moveLearnerMachines, moveOptionKey } from "./move-learner-machines";
+import PokeMart from "./PokeMart";
 
 export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
 export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
@@ -281,7 +284,7 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
 }
 
 // Both layouts use the same unlock, ownership and compatibility rules.
-function moveChoices(pokemon, player, now) {
+function moveChoices(pokemon, player, now, includeShop = false) {
   const eggIds = eggMoveIds(pokemon);
   const current = currentMoves(pokemon, now);
   const known = new Set(current.map((m) => m.id));
@@ -296,7 +299,9 @@ function moveChoices(pokemon, player, now) {
   ].filter((id) => !known.has(id) && catalog.moves[id]);
   const options = [
     ...natural.map((id) => ({ id })),
-    ...machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id)),
+    ...(includeShop
+      ? moveLearnerMachines(player, pokemon, known, new Set(natural))
+      : machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id))),
   ];
   return { eggIds, current, known, options };
 }
@@ -316,7 +321,7 @@ function MovePreviewCard({ move, badge, selected, onClick, extraClass = "" }) {
   );
 }
 
-export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now }) {
+export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onChange, onClose, now }) {
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
   const [learn, setLearn] = useState("");
@@ -329,9 +334,9 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
   const search = useRef(null);
   const headingBack = useRef(null);
   const initialScreen = useRef(true);
-  const { eggIds, current, options } = moveChoices(pokemon, player, now);
+  const { eggIds, current, options } = moveChoices(pokemon, player, now, true);
   const name = pokemon.nickname || speciesLabel(pokemon.species);
-  const choice = options.find((option) => option.id === learn);
+  const choice = options.find((option) => moveOptionKey(option) === learn);
   const selected = choice && catalog.moves[choice.id];
   const forgotten = current.find((move) => move.id === forget);
   const full = current.length >= 4;
@@ -342,9 +347,15 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
   );
   const needSlot = full && !forgotten;
   const showConfirm = screen === "replace";
-  const consumption = choice?.item
-    ? choice.hm ? `${machineLabel(choice.item)} can be used again.` : `Uses one ${machineLabel(choice.item)}.`
-    : "No item is used.";
+  const shopping = screen === "shop";
+  const teachable = canTeachChoice(choice);
+  const needsPurchase = !teachable && !!choice?.shop;
+  const teachingItem = choice?.relearn ? undefined : choice?.item;
+  const consumption = needsPurchase
+    ? shopBlocked ? "Finish the battle to shop." : `Not in Bag · ${formatMoney(choice.price)} at Pokémart`
+    : teachingItem
+      ? choice.hm ? `${machineLabel(teachingItem)} can be used again.` : `Uses one ${machineLabel(teachingItem)}.`
+      : "No item is used.";
   const badgeFor = (m) => eggIds.has(m.id) ? <EggMoveMark /> : null;
   const showScreen = (next) => {
     if (screen === "browse" && scroll.current) browsePosition.current = scroll.current.scrollTop;
@@ -369,9 +380,9 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
     search.current?.blur();
   };
   const submit = async () => {
-    if (busy || !selected || needSlot) return;
+    if (busy || !selected || !teachable || needSlot) return;
     setInlineError("");
-    const result = await onChange({ move: selected.id, replace: full ? forgotten?.id : undefined, item: choice.item });
+    const result = await onChange({ move: selected.id, replace: full ? forgotten?.id : undefined, item: teachingItem });
     if (result?.ok === false) setInlineError(result.error || "Could not save the move. Try again.");
   };
   const reorder = (index, by) => {
@@ -395,7 +406,7 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
   const keepSearchFocus = (event) => {
     if (search.current && document.activeElement === search.current && event.target.closest?.("button")) event.preventDefault();
   };
-  const title = showConfirm ? (full ? "Replace a move" : "Confirm move") : screen === "known" ? "Known moves" : "Learn a move";
+  const title = shopping ? "Pokémart" : showConfirm ? (full ? "Replace a move" : "Confirm move") : screen === "known" ? "Known moves" : "Learn a move";
 
   return createPortal(
     <SwipePage
@@ -442,7 +453,7 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
               </div>
               <p className="learner-result-count" role="status">{matches.length} {matches.length === 1 ? "move" : "moves"} available</p>
               {!matches.length ? (
-                <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible TMs and HMs in your Bag appear here.`}</p>
+                <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible machines in your Bag or unlocked at the Pokémart appear here.`}</p>
               ) : (
                 <div className="learner-groups">
                   {(source === "all" ? ["learned", "tm", "hm"] : [source]).map((key) => {
@@ -455,15 +466,17 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
                         <ul className="learner-list">
                           {list.map((option) => {
                             const m = catalog.moves[option.id];
-                            const picked = selected?.id === m.id;
-                            return <li key={m.id} className="learner-entry" data-open={picked}>
-                              <MovePreviewCard move={m} selected={picked} onClick={() => select(m.id)} badge={badgeFor(m)} />
+                            const key = moveOptionKey(option);
+                            const picked = learn === key;
+                            return <li key={key} className="learner-entry" data-open={picked}>
+                              <MovePreviewCard move={m} selected={picked} onClick={() => select(key)} badge={badgeFor(m)} />
                               {picked && (
                                 <div className="learner-description">
                                   {option.item && <span className="learner-machine-pill">
-                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : `${option.count} available`}
+                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
                                   </span>}
                                   <p>{describe(m.id)}</p>
+                                  {option.relearn && <p>This move can be relearned without using an item.</p>}
                                 </div>
                               )}
                             </li>;
@@ -475,6 +488,11 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
                 </div>
               )}
             </section>
+          </div>
+        ) : shopping ? (
+          <div className="learner-narrow learner-tm-shop">
+            <PokeMart player={player} busy={busy} blocked={shopBlocked} focusedItem={learn}
+              onBuy={onBuy} onPurchaseComplete={() => showScreen("browse")} />
           </div>
         ) : screen === "known" ? (
           <section className="learner-narrow" aria-label="Known moves and battle order">
@@ -512,17 +530,22 @@ export function MoveLearnerPage({ pokemon, player, busy, onChange, onClose, now 
           </section>
         )}
       </div>
-      {screen !== "known" && selected && (
+      {(screen === "browse" || showConfirm) && selected && (
         <footer className="learner-footer">
           <div className="panel learner-action-panel">
             <div className="learner-footer-copy">
               <strong>{showConfirm && forgotten ? `Forget ${forgotten.name}` : selected.name}</strong>
               <small>{showConfirm && needSlot ? "Select a move to forget." : consumption}</small>
             </div>
-            <button type="button" className="btn primary" disabled={busy || (showConfirm && needSlot)}
-              onClick={showConfirm ? submit : () => showScreen("replace")}>
-              {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
-            </button>
+            {needsPurchase && !showConfirm ? (
+              <button type="button" className="btn primary" disabled={busy || shopBlocked}
+                onClick={() => showScreen("shop")}>View in Pokémart</button>
+            ) : (
+              <button type="button" className="btn primary" disabled={busy || !teachable || (showConfirm && needSlot)}
+                onClick={showConfirm ? submit : () => showScreen("replace")}>
+                {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
+              </button>
+            )}
           </div>
         </footer>
       )}
