@@ -79,7 +79,11 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   await expect(buy).toHaveText("Buy ₽400");
   const quantity = await ball.getByRole("group", { name: "Poké Ball quantity" }).boundingBox();
   const buyBox = await buy.boundingBox();
-  expect(Math.abs(buyBox.y + buyBox.height / 2 - quantity.y - quantity.height / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(buyBox.y - quantity.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(buyBox.height - quantity.height)).toBeLessThanOrEqual(1);
+  expect(buyBox.x - quantity.x - quantity.width).toBeCloseTo(8, 0);
+  const detail = await ball.locator(".compact-item-detail").boundingBox();
+  expect(buyBox.x + buyBox.width).toBeLessThanOrEqual(detail.x + detail.width);
   await expect(ball.getByText("₽4,300 left after buying")).toBeVisible();
   await expect(mart.getByRole("button", { name: /basket|checkout/i })).toHaveCount(0);
   await buy.click();
