@@ -108,11 +108,13 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
       db.exec(`ALTER TABLE push_tokens ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`);
     } catch {}
   }
+  try { db.exec("ALTER TABLE push_tokens ADD COLUMN gifts INTEGER NOT NULL DEFAULT 0"); } catch {}
   const upsert = db.prepare(
-    "INSERT INTO push_tokens (token,name,updated_at,friends,updates) VALUES (?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at, friends=excluded.friends, updates=excluded.updates",
+    "INSERT INTO push_tokens (token,name,updated_at,friends,updates,gifts) VALUES (?,?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at, friends=excluded.friends, updates=excluded.updates, gifts=excluded.gifts",
   );
   const forName = db.prepare("SELECT token FROM push_tokens WHERE name=? AND friends=1");
   const forNameAny = db.prepare("SELECT token FROM push_tokens WHERE name=?");
+  const forGiftName = db.prepare("SELECT token FROM push_tokens WHERE name=? AND gifts=1");
   const forUpdates = db.prepare("SELECT token FROM push_tokens WHERE updates=1");
   const drop = db.prepare("DELETE FROM push_tokens WHERE token=?");
   const dropName = db.prepare("DELETE FROM push_tokens WHERE name=?");
@@ -147,7 +149,7 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
   return {
     configured: !!config,
     // A phone belongs to one trainer at a time: signing in as someone else moves the token.
-    register: (name, token, { friends = true, updates = true } = {}) => void upsert.run(token, name, now(), friends ? 1 : 0, updates ? 1 : 0),
+    register: (name, token, { friends = true, updates = true, gifts = false } = {}) => void upsert.run(token, name, now(), friends ? 1 : 0, updates ? 1 : 0, gifts ? 1 : 0),
     unregister: (token) => void drop.run(token),
     forget: (name) => void dropName.run(name),
     tokensFor: (name) => forNameAny.all(name).map((r) => r.token),
@@ -161,6 +163,14 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
     // A trainer's own phones, whatever they opted into (the "send a test" button).
     notifyOwn(name, message, options) {
       return deliver(forNameAny.all(name), message, options);
+    },
+    // Use only the frozen gift recipients, and only devices that explicitly opted into gifts.
+    notifyGifts(names, campaign) {
+      const rows = [...new Set(names)].flatMap(name => forGiftName.all(name));
+      return deliver(rows, {
+        title: "You’ve got a gift", body: "Open Pokémon Rivals to see what you received.",
+        screen: "gift", kind: "gift",
+      }, { collapseId: `gift-${campaign}` });
     },
     // Every phone that asked for app-update pushes (the same message is sent once per phone).
     notifyUpdates(message, options) {

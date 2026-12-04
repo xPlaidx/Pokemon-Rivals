@@ -14,6 +14,12 @@ const channelKey = (key, channel) => channel === "beta" ? `${key}.beta` : key;
 export function readUpdateChannel() {
   try { const channel = updateChannel(localStorage.getItem(CHANNEL_KEY) || "main"); return channel === "beta" && !betaToken() ? "main" : channel; } catch { return "main"; }
 }
+// The server validates the existing Beta token before using this as a gift audience.
+export function giftDeskBranchReport(channel) {
+  if (channel === "main") return { channel };
+  const token = betaToken();
+  return channel === "beta" && token ? { channel, betaToken: token } : null;
+}
 const DISMISSED_KEY = "rivals.update-later.v1";
 // How soon a new release should show up: when the app comes to the front (if the last look was over a minute ago),
 // every 10 minutes while it is open, and immediately when a push says a new version is out.

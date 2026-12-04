@@ -5,18 +5,18 @@ let current = "";
 export const pushAvailable = () => !!handler();
 
 // Asks iOS for a token (the answer can also arrive later as an event) and tells the server about it, along with which
-// kinds of push this phone wants ({ friends, updates }). Calling again with different choices updates the server.
-export function registerPush(api, { friends = true, updates = true } = {}) {
+// kinds of push this phone wants ({ friends, updates, gifts }). Calling again with different choices updates the server.
+export function registerPush(api, { friends = true, updates = true, gifts = false } = {}) {
   const native = handler();
   if (!native) return () => {};
   let token = "";
   const send = (value) => {
     if (value) token = value;
     if (!token) return;
-    const signature = `${token}|${friends}|${updates}`;
+    const signature = `${token}|${friends}|${updates}|${gifts}`;
     if (signature === current) return;
     current = signature;
-    api("push/register", { token, friends, updates }).catch(() => {
+    api("push/register", { token, friends, updates, gifts }).catch(() => {
       current = ""; // try again next time
     });
   };
