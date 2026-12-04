@@ -1,3 +1,7 @@
+## Version 2.0.32 (354) · Beta · December 4, 2026
+
+- **Bag & Pokémart:** Favorites and Limited Purchases collapse, headers stand out, and rows appear together. Both screens remember your setup, and Buy takes you straight from a Bag item to its exact listing.
+
 ## Version 2.0.31 (353) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Matching search and filters, a Favorites card with haptic pinning, and limited purchases at the top of Pokémart. Choose All Items + Type to collapse item groups.

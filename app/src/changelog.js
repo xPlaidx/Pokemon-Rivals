@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.0.32", items: ["Bag & Pokémart: Favorites and Limited Purchases collapse, headers stand out, and rows appear together. Both screens remember your setup, and Buy takes you straight from a Bag item to its exact listing."] },
   { version: "2.0.31", items: ["Bag & Pokémart: Favorites and limited purchases have their own cards. Hold to pin with haptic feedback, and choose All Items + Type to collapse item groups."] },
   { version: "2.0.30", items: ["Bag and Pokémart: the press highlight stays flush across each compact item row, without shrinking or clipping."] },
   { version: "2.0.29", items: ["Bag: New menus now uses compact rows matching Pokémart, with owned quantities at a glance. Search, sorting, pins, and item use work as before."] },
