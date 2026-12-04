@@ -306,11 +306,11 @@ app.post(
 app.post("/api/party", express.json({ limit: "256kb" }));
 // Releasing or gathering from a whole selection sends one id per Pokémon, which passes 8 KB at about 200.
 app.post(["/api/pokemon/release", "/api/oak/release", "/api/items/gather"], express.json({ limit: "256kb" }));
-app.use(express.json({ limit: "8kb" }));
 registerGiftDesk(app, giftDesk, {
   digestFile: join(dataDir, "gift-desk-admin.sha256"),
   onSent: (names, campaign) => push.notifyGifts(names, campaign),
 });
+app.use(express.json({ limit: "8kb" }));
 
 const roster = dex.species
   .all()
@@ -1680,6 +1680,11 @@ app.post("/api/gift-desk/channel", (req, res) => {
   const until = channel === "beta" ? Number(betaToken.split(".")[0]) : null;
   if (!giftDesk.reportChannel(req.p, channel, until)) return fail(res, 403, "Sign in to report your branch.");
   res.json({ ok: true });
+});
+app.get("/api/gift-desk/image/:id", (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const image = giftDesk.image(req.p, req.params.id);
+  return image ? res.json(image) : fail(res, 404, "Gift image not found.");
 });
 app.post("/api/gift-desk/seen", (req, res) => {
   if (!giftDesk.seen(req.p, req.body?.id)) return fail(res, 404, "Gift not found.");

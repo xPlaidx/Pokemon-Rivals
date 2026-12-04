@@ -64,7 +64,7 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.equal((await call("friends/request", { name: "Bob" }, alice)).status, 409, "no duplicate requests");
   assert.deepEqual((await list(alice)).outgoing, ["Bob"]);
   assert.deepEqual((await list(bob)).incoming, ["Alice"]);
-  assert.deepEqual((await call("alerts", undefined, bob)).data, { requests: ["Alice"], outgoing: [], friends: [], challenges: [], trades: [] }, "the app can check for new requests cheaply");
+  assert.deepEqual((await call("alerts", undefined, bob)).data, { requests: ["Alice"], outgoing: [], friends: [], challenges: [], trades: [], giftPending: null }, "the app can check for new requests cheaply");
   assert.equal((await call("friends/challenge", { name: "Bob", mode: "owned" }, alice)).status, 403, "only friends can be challenged");
 
   // Accepting

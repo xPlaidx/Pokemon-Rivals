@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let key = "", draft = null;
+let key = "", draft = null, revision = 0;
 const status = (text) => { $("status").textContent = text; };
 async function api(endpoint, body) {
   const response = await fetch("/gift-desk/" + endpoint, {
@@ -13,6 +13,8 @@ async function api(endpoint, body) {
 }
 function clearDraft() {
   draft = null;
+  $("preview-image").removeAttribute("src");
+  $("preview-image").hidden = true;
   $("review").hidden = true;
   $("confirmed").checked = false;
   $("send").disabled = true;
@@ -27,21 +29,45 @@ $("unlock").onclick = async () => {
   } catch (error) { key = ""; $("composer").hidden = true; clearDraft(); status(error.message); }
 };
 $("composer").oninput = () => {
+  revision++;
   clearDraft();
+  $("image-description").hidden = !$("image").files.length;
   $("items").hidden = $("kind").value !== "item";
   $("money-fields").hidden = $("kind").value !== "money";
 };
+async function readImage(file, alt) {
+  if (!file) return null;
+  if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 192 * 1024) throw Error("Choose a JPEG or PNG under 192 KB.");
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error("The selected image could not be opened."));
+    reader.readAsDataURL(file);
+  });
+  const decoded = new Image();
+  decoded.src = data;
+  await decoded.decode().catch(() => { throw Error("The selected image could not be opened."); });
+  if (decoded.naturalWidth > 1600 || decoded.naturalHeight > 1600) throw Error("Use an image at most 1,600 pixels per side.");
+  return { data, alt };
+}
 $("preview").onclick = async () => {
   clearDraft();
+  const before = ++revision;
   const gift = $("kind").value === "item" ? {kind:"item",id:$("item").value,amount:Number($("amount").value)} : $("kind").value === "money" ? {kind:"money", amount:Number($("money").value)} : {kind:"shiny-egg"};
-  const signature = () => ["title","message","kind","item","amount","money","branch"].map(id => $(id).value).join("\u0000");
-  const before = signature();
   try {
-    const result = await api("preview", { title:$("title").value, message:$("message").value, audience:$("branch").value, gift });
-    if (signature() !== before) return;
+    const image = await readImage($("image").files[0], $("image-alt").value);
+    if (before !== revision) return;
+    const result = await api("preview", { title:$("title").value, message:$("message").value, audience:$("branch").value, gift, ...(image && {image}) });
+    if (before !== revision) return;
+    if (image && result.image?.data !== image.data) throw Error("The server didn’t accept the image. Nothing has been sent.");
     draft = result;
     $("preview-title").textContent = draft.title;
     $("preview-message").textContent = draft.message;
+    if (draft.image) {
+      $("preview-image").src = draft.image.data;
+      $("preview-image").alt = draft.image.alt;
+      $("preview-image").hidden = false;
+    }
     $("preview-item").textContent = `×${draft.gift.amount} ${draft.gift.name}`;
     const label = { all:"All existing accounts", beta:"Beta", main:"Main" }[draft.audience];
     $("audience").textContent = `${label} · ${draft.recipients} eligible account(s). This preview expires in 15 minutes.`;

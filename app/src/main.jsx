@@ -5494,7 +5494,8 @@ function App() {
       <BattleShutter phase={shutter} />
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {giftDelivery && !rewards[0] && !evolutionFirst && !setup && !changedOpen && !appUpdate.prompt && !catchSummary && !growth?.capture && !eggHatching && (
-        <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift} />
+        <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift}
+          loadImage={(id) => api(`gift-desk/image/${encodeURIComponent(id)}`)} />
       )}
       {rewards[0] && !evolutionFirst && (
         <GiftOrRewardPopup

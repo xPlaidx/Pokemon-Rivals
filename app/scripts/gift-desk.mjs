@@ -22,4 +22,8 @@ if (action === "preview" && body.audience && result.audience !== body.audience) 
 if (action === "preview" && result.gift?.kind !== body.gift?.kind) {
   throw Error("Server did not honor the selected reward. Do not send this preview.");
 }
-console.log(JSON.stringify(result, null, 2));
+if (action === "preview" && body.image && result.image?.data !== body.image.data) {
+  throw Error("Server did not honor the gift image. Do not send this preview.");
+}
+const printable = result.image ? { ...result, image: { alt: result.image.alt, attached: true } } : result;
+console.log(JSON.stringify(printable, null, 2));
