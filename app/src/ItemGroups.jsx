@@ -77,7 +77,7 @@ export function ItemGroupHeading({ as: Tag = "div", title, hidden, collapsible, 
         <button type="button" className="item-group-toggle" data-press-style="flat"
           aria-expanded={!hidden} aria-controls={controls} onClick={toggle}>
           {title}
-          <Icon name={hidden ? "down" : "up"} size={15} />
+          <Icon name={hidden ? "chevron" : "down"} size={15} />
         </button>
       ) : <h2>{title}</h2>}
     </Tag>

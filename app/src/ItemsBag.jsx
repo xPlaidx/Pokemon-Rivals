@@ -657,7 +657,7 @@ export default function ItemsBag({
                     </span>
                     <span className="compact-item-meta">
                       <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
-                      <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                      <Icon className="bag-preview-chevron" name={opened ? "down" : "chevron"} size={14} />
                     </span>
                   </span>
                 </button>
