@@ -160,7 +160,8 @@ export default function ItemsBag({
     );
   const groupByType = filter === "All" && sort === "type";
   const { listed: sections, revealType } = useItemGroups(rows, {
-    byType: groupByType, special: row => row.top, specialTitle: "Favorites", search,
+    player: p, list: "bag", byType: groupByType, special: row => row.top,
+    specialTitle: "Favorites", specialCollapsible: true, search,
   });
   const eligible = (c, item) =>
     !c ? false : HEAL_ITEMS[item]?.ppUp

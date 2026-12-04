@@ -59,8 +59,26 @@ for (const preview of [true, false]) {
     await expect(ticket).toHaveAttribute("data-item-group", "special");
     const voucher = mart.locator('li.mart-card[data-item-id="centervoucher"]');
     await expect(voucher).toHaveAttribute("data-item-group", "special");
-    await expect(mart.locator('li.mart-card[data-item-id="potion"]')).toHaveAttribute("data-item-group", "rest");
+    const potion = mart.locator('li.mart-card[data-item-id="potion"]');
+    await expect(potion).toHaveAttribute("data-item-group", "rest");
+    const limited = mart.getByRole("button", { name: "Limited purchases", exact: true });
+    await expect(limited).toHaveAttribute("aria-expanded", "true");
+    await limited.click();
+    await expect(limited).toHaveAttribute("aria-expanded", "false");
+    await expect(limited.locator("..")).toHaveCSS("border-bottom-left-radius", preview ? "17px" : "14px");
+    await expect(ticket).toBeHidden();
+    await expect(voucher).toBeHidden();
+    await expect(potion).toBeVisible();
+    await mart.getByRole("button", { name: "Search items", exact: true }).click();
+    await mart.getByRole("searchbox", { name: "Filter items" }).fill("voucher");
+    await expect(voucher).toBeVisible();
+    await mart.getByRole("button", { name: "Close item search", exact: true }).click();
+    await expect(voucher).toBeHidden();
     await sort.selectOption("type");
+    await expect(limited).toHaveAttribute("aria-expanded", "false");
+    await limited.click();
+    await expect(limited).toHaveAttribute("aria-expanded", "true");
+    await expect(voucher).toBeVisible();
     const balls = mart.getByRole("button", { name: "Poké Balls", exact: true });
     const ball = mart.locator('li.mart-card[data-item-id="basic"]');
     await expect(balls).toHaveAttribute("aria-expanded", "true");
@@ -82,9 +100,47 @@ for (const preview of [true, false]) {
     } else {
       await expect(voucher.getByRole("button", { name: /^Buy .*Center Voucher/ })).toBeEnabled();
     }
+    await limited.click();
+    await category.selectOption("heals");
     await page.getByRole("tab", { name: /^Bag/ }).click();
+    const bagSort = bag.getByRole("combobox", { name: "Sort by" });
+    const bagCategory = bag.getByRole("combobox", { name: "Show" });
+    const favorites = bag.getByRole("button", { name: "Favorites", exact: true });
+    const pinnedBall = bag.locator('section[data-item-id="basic"]');
+    await expect(favorites).toHaveAttribute("aria-expanded", "true");
+    await favorites.click();
+    await expect(pinnedBall).toBeHidden();
+    await bagCategory.selectOption("Held");
+
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
+    for (const name of [/^Pokémon/, /^Expeditions/]) {
+      await nav.getByRole("button", { name }).click();
+      await nav.getByRole("button", { name: "Items", exact: true }).click();
+      await page.getByRole("tab", { name: /^Bag/ }).click();
+      await expect(bagSort).toHaveValue("name");
+      await expect(bagCategory).toHaveValue("Held");
+      await page.getByRole("tab", { name: /^Pokémart/ }).click();
+      await expect(sort).toHaveValue("type");
+      await expect(category).toHaveValue("heals");
+    }
+    await page.reload();
+    await expect(page.locator(".opening-animation")).toHaveCount(0);
+    await nav.getByRole("button", { name: "Items", exact: true }).click();
+    await page.getByRole("tab", { name: /^Bag/ }).click();
+    await expect(bagSort).toHaveValue("name");
+    await expect(bagCategory).toHaveValue("Held");
+    await bagCategory.selectOption("All");
+    await expect(favorites).toHaveAttribute("aria-expanded", "false");
+    await expect(pinnedBall).toBeHidden();
+    await favorites.click();
+    await expect(pinnedBall).toBeVisible();
+
     await page.getByRole("tab", { name: /^Pokémart/ }).click();
     await expect(sort).toHaveValue("type");
-    await expect(balls).toBeVisible();
+    await expect(category).toHaveValue("heals");
+    await category.selectOption("all");
+    await expect(limited).toHaveAttribute("aria-expanded", "false");
+    await expect(balls).toHaveAttribute("aria-expanded", "false");
+    await expect(voucher).toBeHidden();
   });
 }

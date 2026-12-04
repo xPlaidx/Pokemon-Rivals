@@ -1,20 +1,35 @@
 import React, { useId, useState } from "react";
 import { Icon } from "./art";
+import { bagScope } from "./bag-preferences.js";
 import { ITEM_TYPE_LABELS, itemType } from "../shared/item-types.js";
 import "./item-groups.css";
 
+function readClosedGroups(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved)) return Object.fromEntries(saved.filter(id => typeof id === "string").map(id => [id, true]));
+  } catch {}
+  return {};
+}
+
 // Rows stay keyed siblings even when a Bag item moves to or from Favorites on a long press.
-export function useItemGroups(rows, { byType, special, specialTitle, search }) {
+export function useItemGroups(rows, { player, list, byType, special, specialTitle, specialCollapsible = false, search }) {
   const id = useId();
-  const [closed, setClosed] = useState({});
+  const key = `rivals.itemGroups.v1:${bagScope(player)}:${list}`;
+  const [saved, setSaved] = useState(() => ({ key, closed: readClosedGroups(key) }));
+  const closed = saved.key === key ? saved.closed : readClosedGroups(key);
   const [searchChoice, setSearchChoice] = useState({ query: "", closed: {} });
   const query = search.trim();
   const active = query ? (query === searchChoice.query ? searchChoice.closed : {}) : closed;
-  const setGroupClosed = (key, value) => {
+  const setGroupClosed = (group, value) => {
     if (query) {
-      setSearchChoice({ query, closed: { ...active, [key]: value } });
+      setSearchChoice({ query, closed: { ...active, [group]: value } });
     } else {
-      setClosed((previous) => ({ ...previous, [key]: value }));
+      const next = { ...closed, [group]: value };
+      setSaved({ key, closed: next });
+      try {
+        localStorage.setItem(key, JSON.stringify(Object.keys(next).filter(id => next[id])));
+      } catch {}
     }
   };
   const groups = new Map();
@@ -30,7 +45,7 @@ export function useItemGroups(rows, { byType, special, specialTitle, search }) {
   }
   const listed = entries.flatMap(([key, items]) => {
     const title = key === "special" ? specialTitle : key === "rest" ? null : ITEM_TYPE_LABELS[key] ?? ITEM_TYPE_LABELS.other;
-    const collapsible = !!title && key !== "special";
+    const collapsible = !!title && (key !== "special" || specialCollapsible);
     const hidden = collapsible && !!active[key];
     const rowId = (row) => `${id}-item-${row.id}`;
     return items.map((row, i) => ({

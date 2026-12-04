@@ -65,7 +65,7 @@ html body .item-group-list.legacy-item-groups > [data-item-group="special"][data
   border-end-start-radius: 14px;
   border-end-end-radius: 14px;
 }
-html body .item-group-list.legacy-item-groups > .item-group-heading:has(+ [data-item-group="special"]) {
+html body .item-group-list.legacy-item-groups > .item-group-heading:not([data-group-end]):has(+ [data-item-group="special"]) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
