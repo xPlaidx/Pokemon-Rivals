@@ -1,3 +1,7 @@
+## Version 2.1.40 (364) · Beta · December 4, 2026
+
+- **Gift Desk:** Add a JPEG or PNG to a gift and preview it before sending. The image appears with the reward in the player’s gift popup.
+
 ## Version 2.1.39 (362) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Buy or sell from the same Bag item screen. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.
