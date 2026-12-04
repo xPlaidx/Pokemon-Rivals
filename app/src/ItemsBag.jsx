@@ -4,6 +4,7 @@ import { markItemSeen, useItemNewness } from "./item-newness";
 import { useMenuPreview } from "./menu-preview.jsx";
 import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
 import { recentBagRank } from "./bag-recent";
+import "./compact-item-list.css";
 import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
@@ -579,7 +580,7 @@ export default function ItemsBag({
         {searchOpen && <input className="bag-search-input" type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
         <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
       </div>
-      <div className="inventory-list" ref={itemsRef}>
+      <div className={preview && rows.length ? "inventory-list compact-item-list" : "inventory-list"} ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
         {rows.map((row, rowIndex) => {
           if (preview) {
@@ -595,9 +596,10 @@ export default function ItemsBag({
             const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
-            return <React.Fragment key={id}>
-              <section className="panel bag-preview-entry">
-                <button type="button" className="bag-preview-row" aria-expanded={opened}
+            return (
+              <section key={id} className={`compact-item-entry${rowIndex === topCount && topCount > 0 ? " bag-unpinned-start" : ""}`}
+                data-item-id={id} data-expanded={opened}>
+                <button type="button" className="compact-item-summary bag-preview-row" aria-expanded={opened}
                   aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
                   {...hold}
                   onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}
@@ -610,19 +612,23 @@ export default function ItemsBag({
                     }
                   }}
                   onClick={() => {
-                  markItemSeen(p, id);
-                  setExpanded(opened ? null : id);
-                  setAction(null);
-                }}>
-                  <ItemIcon id={id} size={30} />
-                  <span className="bag-preview-name"><strong>{row.name}</strong>
-                    {row.top && <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span>}
-                    {isNewItem(id) && <NewItemBadge />}
+                    markItemSeen(p, id);
+                    setExpanded(opened ? null : id);
+                    setAction(null);
+                  }}>
+                  <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
+                  <span className="compact-item-name">
+                    <strong>{row.name}
+                      {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
+                      {isNewItem(id) && <> <NewItemBadge /></>}
+                    </strong>
                   </span>
-                  <small className="inventory-count">{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</small>
-                  <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                  <span className="compact-item-meta">
+                    <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                    <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                  </span>
                 </button>
-                {opened && <div className="bag-preview-action">
+                {opened && <div className="compact-item-detail bag-preview-action">
                   <p className="item-description">{itemInfo(id, p)?.text}</p>
                   {!working && canAct(id) && <div className="bag-preview-tools">
                     <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
@@ -632,8 +638,7 @@ export default function ItemsBag({
                   {working && fullPanel}
                 </div>}
               </section>
-              {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
-            </React.Fragment>;
+            );
           }
           if (row.ball)
             return (

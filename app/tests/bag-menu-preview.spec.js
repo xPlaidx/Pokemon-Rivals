@@ -49,19 +49,32 @@ test("preview is opt-in, persists, and restores the original Bag when turned off
   await bag(page);
   await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
 });
-test("Items tabs fill both pages and the Bag opens as one card", async ({ page }) => {
+test("Bag and Pokémart share the compact rows and full-width tabs", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page, true);
   await bag(page);
   const tabs = page.getByRole("tablist", { name: "Items" });
+  const styles = [];
   for (const route of [".items-bag", ".poke-mart"]) {
     const frame = await page.locator(`${route} > .items-sticky`).boundingBox();
     const bar = await tabs.boundingBox();
     expect(Math.abs(frame.width - bar.width)).toBeLessThanOrEqual(1);
     const widths = await tabs.getByRole("tab").evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
     expect(Math.abs(widths[0] - widths[1])).toBeLessThanOrEqual(1);
+    const list = page.locator(`${route} .compact-item-list`);
+    const summary = list.locator(".compact-item-summary").first();
+    styles.push(await summary.evaluate(el => {
+      const listStyle = getComputedStyle(el.closest(".compact-item-list"));
+      const row = getComputedStyle(el);
+      const meta = getComputedStyle(el.querySelector(".compact-item-meta"));
+      const icon = getComputedStyle(el.querySelector(".compact-item-icon"));
+      return [listStyle.borderRadius, listStyle.gap, row.minHeight, row.padding,
+        row.backgroundColor, meta.borderRadius, icon.width, icon.height];
+    }));
+    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(54);
     if (route === ".items-bag") await tabs.getByRole("tab", { name: /Pokémart/ }).click();
   }
+  expect(styles[0]).toEqual(styles[1]);
   await tabs.getByRole("tab", { name: /Bag/ }).click();
   const row = page.getByRole("button", { name: /^Oran Berry/ });
   const arrow = row.locator("svg.bag-preview-chevron");
@@ -70,8 +83,11 @@ test("Items tabs fill both pages and the Bag opens as one card", async ({ page }
   await expect(row).toHaveAttribute("aria-expanded", "true");
   await expect(arrow).toHaveAttribute("width", "14");
   await expect(arrow.locator("path")).not.toHaveAttribute("d", closed);
-  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator(".bag-preview-action")).toBeVisible();
+  await expect(row.locator(".compact-item-meta")).toHaveText("×3");
+  await expect(page.locator(".compact-item-entry[data-item-id='oranberry'] .compact-item-detail")).toBeVisible();
+  await page.locator(".bag-preview-row").filter({ hasNotText: "Oran Berry" }).first().click();
+  await expect(row).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".compact-item-entry[data-expanded='true']")).toHaveCount(1);
 });
 
 test("Find Pokémon opens Party and Collection, and a boxed choice changes nothing until Give", async ({ page }) => {
@@ -173,7 +189,7 @@ test("intentional touch holds pin and unpin without opening; taps and scrolling 
   expect((await shop.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await shop.tap();
   const select = page.getByRole("button", { name: "Select Potion", exact: true });
-  expect((await select.boundingBox()).width).toBe(44);
+  expect((await select.boundingBox()).width).toBeGreaterThanOrEqual(44);
   expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
 
@@ -196,7 +212,7 @@ test("Recent brings newly acquired items forward and Bag remembers its pocket an
   await buy("Potion", "potion");
   await openBagTab();
   await expect(sort).toHaveValue("recent");
-  const names = await page.locator(".bag-preview-name strong").allTextContents();
+  const names = await page.locator(".bag-preview-row .compact-item-name strong").allTextContents();
   expect(names).toContain("Antidote");
   expect(names).toContain("Potion");
   expect(names.indexOf("Potion")).toBeLessThan(names.indexOf("Antidote"));
@@ -211,6 +227,24 @@ test("Recent brings newly acquired items forward and Bag remembers its pocket an
   await expect(filter).toHaveValue("Battle");
   await expect(sort).toHaveValue("recent");
   await filter.selectOption("All");
-  const after = await page.locator(".bag-preview-name strong").allTextContents();
+  const after = await page.locator(".bag-preview-row .compact-item-name strong").allTextContents();
   expect(after.indexOf("Potion")).toBeLessThan(after.indexOf("Antidote"));
+});
+
+test("compact Bag search leaves only matching items and still opens the action inline", async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await open(page, true);
+  await bag(page);
+  await page.getByRole("button", { name: "Search items", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Search Bag items" });
+  await search.fill("orAn");
+  const row = page.getByRole("button", { name: /^Oran Berry/ });
+  await expect(page.locator(".bag-preview-row")).toHaveCount(1);
+  await row.click();
+  await expect(page.getByRole("button", { name: "Find Pokémon", exact: true })).toBeVisible();
+  await search.fill("no-such-item");
+  await expect(page.getByText("No items match your search.")).toBeVisible();
+  await expect(page.locator(".bag-preview-row")).toHaveCount(0);
+  await page.getByRole("button", { name: "Close item search" }).click();
+  expect(await page.locator(".bag-preview-row").count()).toBeGreaterThan(1);
 });

@@ -1,38 +1,14 @@
-.items-bag.bag-menu-preview .bag-preview-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  padding: 0;
-  overflow: hidden;
-}
-.items-bag.bag-menu-preview .bag-preview-row {
-  grid-column: 1 / -1;
-  width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: .5rem;
-  align-items: center;
-  padding: .35rem .6rem;
-  min-height: 44px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  text-align: left;
+.bag-preview-row {
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.bag-preview-chevron { color: var(--muted); }
-.bag-preview-row[aria-expanded="true"] .bag-preview-chevron { color: var(--accent); }
-.bag-preview-row :is(span, strong, small) { min-width: 0; overflow-wrap: anywhere; }
-.bag-preview-name { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
-.bag-preview-pin { display: inline-flex; color: var(--accent); }
+.compact-item-entry.bag-unpinned-start { border-top-width: 3px; }
+.bag-preview-row .bag-preview-pin, .bag-preview-row .bag-preview-pin svg { color: var(--accent); }
+.bag-preview-pin { display: inline-flex; vertical-align: middle; }
 .bag-preview-pin svg { fill: currentColor; }
-.bag-preview-action { grid-column: 1 / -1; min-width: 0; padding: .45rem .6rem .6rem; border-top: 1px solid var(--line); }
 .bag-preview-action .inventory-action { min-width: 0; }
-.bag-preview-action .item-description { margin: 0; overflow-wrap: anywhere; }
 .bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
 .bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
 .bag-preview-tools button { min-height: 44px; }
