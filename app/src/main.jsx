@@ -3949,7 +3949,7 @@ function App() {
                       </div>
                     </section>
                   ) : (
-                    <div className="battle-layout">
+                    <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}`}>
                       {activeBattle.format === "quads" ? (
                         <DoublesStage
                           key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}

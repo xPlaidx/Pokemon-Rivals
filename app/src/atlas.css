@@ -14502,7 +14502,8 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .health-ball-row[data-side="foe"] { left: 4%; top: 100%; margin-top: 2px; }
 .health-ball-row[data-side="own"] { left: 12%; bottom: 100%; margin-bottom: 2px; }
 .doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
-.doubles-hud .health-ball-row[data-side="own"] { left: 12%; }
+/* Your balls sit beside your first card (to its left, in the empty ground), not above it where they covered the opponents' feet. */
+.doubles-hud .health-ball-row[data-side="own"] { left: auto; right: 100%; bottom: auto; top: 50%; transform: translateY(-50%); margin: 0 4px 0 0; }
 
 /* Day Care held items: shown on each parent and in the picker bar, changed from one sheet. */
 .held-item-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .78rem; font-weight: 600; color: var(--text); }
@@ -14922,3 +14923,9 @@ html[data-notch="right"] { --sai-l: 0px; }
 .ffa-ready-bubble { overflow: hidden; }
 .ffa-ready-list:has(li:nth-child(4)) .ffa-ready-bubble { flex-direction: column; justify-content: center; gap: 2px; padding: 4px 4px 5px; border-radius: 18px; text-align: center; min-height: 64px; }
 .ffa-ready-list:has(li:nth-child(4)) .ffa-ready-text { justify-items: center; width: 100%; }
+/* Triples and Quads (portrait): the field is big, so the controls are not boxed in a small scroll area. The panel grows to its content
+   and the whole battle screen scrolls down to the bottom bar instead. */
+@media (orientation: portrait) {
+  html body .app.page-battle.has-battle .battle-layout.wide-battle { flex: none; min-height: auto; }
+  html body .app.page-battle.has-battle .battle-layout.wide-battle .battle-controls.panel { flex: none; min-height: 0; height: auto; max-height: none; overflow: visible; }
+}

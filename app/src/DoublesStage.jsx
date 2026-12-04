@@ -91,9 +91,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
     const b = latest.current,
       side = event.actor === b.side ? "self" : "opponent",
       i = slotIndex(event.actorSlot),
-      tSide = event.target === b.side ? "self" : "opponent",
-      t = slotIndex(event.targetSlot),
+      // A move with no target of its own (Reflect, Spikes, Rain Dance) plays on its user, not on the first opponent.
+      tSide = !event.target ? side : event.target === b.side ? "self" : "opponent",
+      t = !event.target ? i : slotIndex(event.targetSlot),
       mon = shownRef.current[side][i];
+    if (event.kind === "switch" || event.kind === "faint") multi.current = null;
     if (event.kind === "switch") {
       const species = String(event.details || "").split(",")[0];
       const now = stateMon(side, i);
@@ -123,9 +125,14 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       const dollDrop = after.some((v) => v.kind === "sub" && v.phase === "start" && v.actor === event.actor && v.actorSlot === event.actorSlot);
       const miss = after.some((v) => ["-miss", "-immune", "-fail"].includes(v.kind));
       // A move that hit the same Pokémon several times plays once for each hit, each followed by that hit's HP drop.
-      const hits = after.filter((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot && !v.residual).length;
+      const hitsOn = (target, slot) => after.filter((v) => v.kind === "-damage" && v.target === target && v.targetSlot === slot && !v.residual).length;
+      const hits = hitsOn(event.target, event.targetSlot);
       const info = { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss, dollDrop };
-      multi.current = hits > 1 ? { info, total: hits, seen: 0, key: `${event.target}${event.targetSlot}` } : null;
+      // Every Pokémon the move struck (Earthquake and Surf hit up to three in Quads): the animation plays on each in turn as its HP drops.
+      const counts = {};
+      for (const v of after) if (v.kind === "-damage" && !v.residual) counts[`${v.target}${v.targetSlot}`] = hitsOn(v.target, v.targetSlot);
+      const key = `${event.target}${event.targetSlot}`;
+      multi.current = Object.keys(counts).length > 1 || hits > 1 ? { info, counts, done: new Set(landed ? [key] : []), seen: {} } : null;
       await Promise.all([field("move", info), dwell(line, 450)]);
     } else if (event.kind === "-damage") {
       const now = stateMon(tSide, t);
@@ -136,10 +143,15 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
         await dwell(event.residualText, 600);
       }
       const m = multi.current;
-      if (m && !event.residual && m.key === `${event.target}${event.targetSlot}`) {
-        if (m.seen > 0) await field("move", { ...m.info, damage: true, miss: false });
-        m.seen++;
-        if (m.seen >= m.total) multi.current = null;
+      const hitKey = `${event.target}${event.targetSlot}`;
+      if (m && !event.residual) {
+        // The second and third victims of a spread move get the animation too; several hits on one Pokémon play once per hit.
+        const again = { ...m.info, tSide, tSlot: t, damage: true, miss: false };
+        if (!m.done.has(hitKey)) {
+          m.done.add(hitKey);
+          await field("move", again);
+        } else if ((m.seen[hitKey] || 0) > 0 && (m.counts[hitKey] || 0) > 1) await field("move", again);
+        m.seen[hitKey] = (m.seen[hitKey] || 0) + 1;
       }
       // This hit's own HP when the event carries it (two hits on one Pokémon in a turn each move the bar); otherwise
       // whatever the battle state says now (events from an older server).
