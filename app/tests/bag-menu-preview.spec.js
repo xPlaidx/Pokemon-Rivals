@@ -366,7 +366,7 @@ test("expanded Bag and Pokémart items use one tint without changing the section
       if (panel === ".poke-mart") await page.getByRole("combobox", { name: "Sort items" }).selectOption("type");
       const section = page.locator(panel);
       const row = section.locator('.compact-item-entry[data-item-id="potion"]');
-      const header = section.locator(".item-group-heading").filter({ has: section.getByRole("button", { name: "Healing", exact: true }) });
+      const header = section.locator(".item-group-heading").filter({ has: page.getByRole("button", { name: "Healing", exact: true }) });
       const summary = row.locator(".compact-item-summary");
       const detail = row.locator(".compact-item-detail");
       await expect(header).toBeVisible();
