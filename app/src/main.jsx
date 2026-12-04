@@ -5,6 +5,7 @@ import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
+import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
@@ -630,18 +631,27 @@ function App() {
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
   // Safety net: controls hidden for a Hunt swap always come back, even if a path above missed clearing them.
+  // A live battle on screen never keeps them hidden for more than a moment.
+  const liveBattleRef = useRef(false);
   useEffect(() => {
     const t = setInterval(() => {
       const el = document.documentElement;
-      if (el.dataset.huntSwitch && !huntNextPending.current) {
-        if (!el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
-        else if (Date.now() - Number(el.dataset.huntSwitchSince) > 4000) { delete el.dataset.huntSwitch; delete el.dataset.huntSwitchSince; }
-      } else delete el.dataset.huntSwitchSince;
-      if (el.dataset.huntSwitch && huntNextPending.current && Date.now() - huntNextPendingAt.current > 30000) {
+      const switching = !!el.dataset.huntSwitch,
+        pending = huntNextPending.current;
+      if (switching && !pending && !el.dataset.huntSwitchSince) el.dataset.huntSwitchSince = String(Date.now());
+      const idleMs = el.dataset.huntSwitchSince ? Date.now() - Number(el.dataset.huntSwitchSince) : 0;
+      if (shouldClearHuntSwitch({ switching, pending, pendingAge: Date.now() - huntNextPendingAt.current, liveBattle: liveBattleRef.current, idleMs })) {
         delete el.dataset.huntSwitch;
-        huntNextPending.current = false;
+        if (pending && Date.now() - huntNextPendingAt.current > 30000) huntNextPending.current = false;
       }
-    }, 1000);
+      if (!el.dataset.huntSwitch || pending) delete el.dataset.huntSwitchSince;
+      // A Hunt paused for an egg hatch resumes once the hatch is gone, even if the hatch ended before the pause was
+      // noticed (otherwise the finished battle stays up with an empty control box).
+      if (huntHatchHold.current && !eggHatchingRef.current && !pending) {
+        huntHatchHold.current = false;
+        huntNextRef.current?.();
+      }
+    }, 500);
     return () => clearInterval(t);
   }, []);
   function beginHuntBattle(areaId, before) {
@@ -689,6 +699,7 @@ function App() {
   const eggHatchingRef = useRef(false);
   eggHatchingRef.current = eggHatching;
   const huntHatchHold = useRef(false);
+  const huntNextRef = useRef(null);
   useEffect(() => {
     if (eggHatching || !huntHatchHold.current) return;
     huntHatchHold.current = false;
@@ -855,6 +866,7 @@ function App() {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  liveBattleRef.current = !!activeBattle && !activeBattle.ended;
   // Part of the battle screen's key, so a screen is never carried over to another battle.
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
@@ -2091,6 +2103,7 @@ function App() {
   // The battle controls are hidden (data-hunt-switch) while Hunt mode swaps battles. Every exit from that swap
   // has to bring them back, or the player is left on a frozen battle with no controls.
   const clearHuntSwitch = () => { delete document.documentElement.dataset.huntSwitch; };
+  huntNextRef.current = huntNext;
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters. A start that has hung for
     // 30 seconds (lost connection) no longer blocks a new one.
