@@ -5,7 +5,7 @@ export function installButtonMotion() {
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function target(button, value) {
     if (button.dataset.pressStyle === "flat") return;
-    // Grouped Bag rows keep their backgrounds still while only the contents spring.
+    // Grouped item rows keep their backgrounds still while only the contents spring.
     const node = button.dataset.pressStyle === "content"
       ? button.querySelector("[data-press-content]")
       : button;

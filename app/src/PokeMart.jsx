@@ -359,7 +359,7 @@ export default function PokeMart({
                     className="compact-item-summary"
                     {...(!focused && {
                       type: "button",
-                      "data-press-style": "flat",
+                      "data-press-style": "content",
                       disabled: busy,
                       "aria-label": `${expanded ? "Close" : "Select"} ${it.name}`,
                       "aria-describedby": `${ownedId} ${priceId}`,
@@ -377,6 +377,7 @@ export default function PokeMart({
                       }),
                     })}
                   >
+                    <span className="compact-item-face" data-press-content>
                     <span className="compact-item-icon"><ItemIcon id={it.id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
@@ -387,6 +388,7 @@ export default function PokeMart({
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
                       <span id={priceId}>{price}</span>
                       {!focused && <Icon name={expanded ? "up" : "down"} size={14} />}
+                    </span>
                     </span>
                   </Summary>
                 ) : (

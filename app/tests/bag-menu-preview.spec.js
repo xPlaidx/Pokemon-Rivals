@@ -271,7 +271,8 @@ test("compact Bag search leaves only matching items and still opens the action i
   expect(await page.locator(".bag-preview-row").count()).toBeGreaterThan(1);
 });
 
-test("pressing compact Bag and Pokémart rows highlights them without shrinking or clipping", async ({ page }) => {
+test("Bag and Pokémart item contents spring without shifting the row or flashing", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
   await open(page, true);
   await bag(page);
@@ -289,7 +290,7 @@ test("pressing compact Bag and Pokémart rows highlights them without shrinking 
         touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
       });
       await expect(row).toHaveAttribute("data-press", "true");
-      await expect(row).not.toHaveCSS("background-color", idleColor);
+      await expect(row).toHaveCSS("background-color", idleColor);
       // Sample after the global spring would have had time to change the row's scale.
       const { scale, contentScale, transform, leftInset, rightInset } = await row.evaluate(async el => {
         for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
@@ -304,18 +305,18 @@ test("pressing compact Bag and Pokémart rows highlights them without shrinking 
         };
       });
       expect(scale).toBe("none");
-      if (route === ".items-bag") expect(Number(contentScale)).toBeLessThan(1);
-      else expect(contentScale).toBe("none");
+      expect(Number(contentScale)).toBeLessThan(1);
       expect(transform).toBe("none");
       expect(leftInset).toBeLessThan(0.5);
       expect(rightInset).toBeLessThan(0.5);
       await touch.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
       await expect(row).not.toHaveAttribute("data-press", "true");
-      if (route === ".items-bag") await expect(row.locator("[data-press-content]")).toHaveCSS("scale", "none");
+      await expect(row.locator("[data-press-content]")).toHaveCSS("scale", "none");
       await expect(row).toHaveCSS("background-color", idleColor);
       await expect(row).toHaveAttribute("aria-expanded", "false");
       await row.tap();
       await expect(row).toHaveAttribute("aria-expanded", "true");
+      await expect(row).toHaveCSS("background-color", idleColor);
       if (route === ".items-bag") await tabs.getByRole("tab", { name: /^Pokémart/ }).click();
     }
   } finally {

@@ -33,17 +33,15 @@ html body .compact-item-list .compact-item-summary {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
-/* Press feedback stays inside the full-width row and the group's rounded outer edge. */
-html body .compact-item-list button.compact-item-summary {
-  transition: background-color 100ms ease-out;
-}
-html body .compact-item-list button.compact-item-summary:is(:active, [data-press]):not(:disabled) {
-  transform: none;
-  transition: none;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-}
-@media (prefers-reduced-motion: reduce) {
-  html body .compact-item-list button.compact-item-summary { transition: none; }
+/* Keep the button hit area, dividers and background still while its contents spring. */
+.compact-item-summary { -webkit-tap-highlight-color: transparent; }
+.compact-item-face {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
 }
 .compact-item-icon {
   display: grid;
