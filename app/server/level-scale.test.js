@@ -51,3 +51,20 @@ test("a Pokémon above the cap fights at the cap, earns no EXP and keeps its HP 
     assert.ok(after[1].level > 5 || after[1].xp > 0, `${kind}: the one within the cap still earns`);
   }
 });
+
+test("the same trained Pokémon uses the cap of the region it enters", () => {
+  for (const [area, level, scaled] of [["route-1", 14, true], ["johto-route-29", 16, false]]) {
+    const g = client();
+    g.edit(p => {
+      p.regionsOpen = ["johto"];
+      p.badges = ["zephyr"];
+      p.tickets = 5;
+      const c = p.party[0];
+      Object.assign(c, { level: 16, xp: 0, region: "kanto" });
+    });
+    const result = g.c.api("expedition", { region: area, method: "land" });
+    assert.equal(result.battle.self.level, level);
+    assert.equal(Boolean(result.battle.self.scaled), scaled);
+    assert.equal(g.player().party[0].level, 16);
+  }
+});

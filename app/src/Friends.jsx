@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPortrait, BadgeIcon } from "./art";
 import { TipPopup, useTip } from "./Tips";
 import { BADGES } from "../shared/trainer-progress.js";
 import PinBadge from "./PinBadge";
 import { pinDef } from "../shared/trainer-pins.js";
+import "./friends-panel.css";
 
 const ago = (t, now = Date.now()) => {
   if (!t) return "Not seen yet";
@@ -208,15 +209,25 @@ function SpectatorView({ id, api, onClose }) {
 export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(null);
   const [watching, setWatching] = useState(null);
+  const bodyId = useId();
+  const collapseKey = `rivals.friendsCollapsed.v1:${myName || ""}`;
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(collapseKey) === "1"; } catch { return false; }
+  });
+  const toggleFriends = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem(collapseKey, next ? "1" : "0"); } catch {}
+  };
   const { friends, incoming, outgoing, loaded = true } = data;
   const selected = friends.find((f) => f.name === open);
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
   const messageCount = groupUnread + unread.reduce((n, r) => n + (r.count || 0), 0);
   const onlineCount = friends.filter((f) => f.online).length;
-  const showAdd = adding || (loaded && friends.length === 0);
+  const showAdd = adding ?? (!collapsed && loaded && friends.length === 0);
   return (
     <section className="panel friends-panel">
       <TipPopup
@@ -228,11 +239,16 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           "Friend battles are just for fun: no rewards, only your win and loss record.",
         ]}
       />
-      <div className="panel-heading">
-        <div className="friends-title">
-          <h3>Friends</h3>
-          <span className="status-chip friends-online" title="Friends online now" aria-label={`${onlineCount} friends online`}><i aria-hidden="true" />{onlineCount}</span>
-        </div>
+      <div className="panel-heading friends-heading">
+        <h3 className="friends-title">
+          <button type="button" className="friends-collapse" data-press-style="flat"
+            aria-controls={bodyId} aria-expanded={!collapsed}
+            aria-label={`Friends, ${onlineCount} ${onlineCount === 1 ? "friend" : "friends"} online`} onClick={toggleFriends}>
+            <Icon name={collapsed ? "chevron" : "down"} size={16} />
+            <span>Friends</span>
+            <span className="status-chip friends-online" title="Friends online now" aria-hidden="true"><i />{onlineCount}</span>
+          </button>
+        </h3>
         {onMessages && (
           <button type="button" className="btn secondary friends-add-button friends-messages-button" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
             <Icon name="mail" size={18} />
@@ -240,20 +256,19 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
             {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
           </button>
         )}
-        {(friends.length > 0 || !loaded) && (
-          <button type="button" className="btn secondary friends-add-button" aria-expanded={adding} onClick={() => setAdding(!adding)}>
-            {adding ? "Close" : "+ Add"}
-          </button>
-        )}
+        <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} onClick={() => setAdding(!showAdd)}>
+          {showAdd ? "Close" : "+ Add"}
+        </button>
       </div>
 
+      <div id={bodyId} className="friends-body" hidden={collapsed}>
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
           <button type="button" className="btn secondary" onClick={() => setWatching(battle.id)}>Watch</button>
         </div>)}
       </div>}
-      {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
+
 
       {friends.length ? (
         <div className="friend-list">
@@ -261,30 +276,33 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
             .sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name))
             .map((f) => (
               <div className="friend-row" key={f.name}>
-                <button type="button" className="friend-open" onClick={() => setOpen(f.name)} aria-label={`${f.name}'s trainer card`}>
+                <button type="button" className="friend-open" onClick={() => setOpen(f.name)} aria-label={`${f.name}'s trainer card`}
+                  aria-description={`${f.online ? "Online" : ago(f.lastSeen)}. ${recordText(f.record) || "No battles yet"}`}>
                   <FriendAvatar name={f.name} avatar={f.avatar} />
                   <span className="friend-name">
                     <strong>{f.name}</strong>
                     <small className={f.online ? "presence online" : "presence"}>
-                      <i aria-hidden="true" /> {f.online ? "Online" : ago(f.lastSeen)}
+                      <i aria-hidden="true" /><span>{f.online ? "Online" : ago(f.lastSeen)}</span>
                     </small>
                     <small className="record-line">{recordText(f.record) || "No battles yet"}</small>
                   </span>
                 </button>
-                <span className="friend-actions" style={{gridTemplateColumns: `repeat(${1 + Number(!!onMessage) + Number(!!onTrade)}, minmax(0, 1fr))`}}>
-                  {onMessage && <button type="button" className="btn secondary" disabled={busy} onClick={() => onMessage(f.name)} aria-label={`Message ${f.name}`} aria-description={unreadFor(f.name) ? `${unreadFor(f.name)} unread messages` : undefined}><span>Message</span>{unreadFor(f.name) > 0 && <span className="friend-unread" aria-hidden="true">{unreadFor(f.name) > 99 ? "99+" : unreadFor(f.name)}</span>}</button>}
+                <span className="friend-actions friend-quick-actions">
+                  {onMessage && <button type="button" className="btn secondary" disabled={busy} onClick={() => onMessage(f.name)} title="Message" aria-label={`Message ${f.name}`} aria-description={unreadFor(f.name) ? `${unreadFor(f.name)} unread messages` : undefined}><Icon name="mail" size={18} />{unreadFor(f.name) > 0 && <span className="friend-unread" aria-hidden="true">{unreadFor(f.name) > 99 ? "99+" : unreadFor(f.name)}</span>}</button>}
                   <button
                     type="button"
                     className="btn primary"
                     aria-label={`Battle ${f.name}`}
+                    aria-description={openChallengeWith === f.name ? "Waiting for response" : undefined}
+                    title={openChallengeWith === f.name ? "Waiting for response" : "Battle"}
                     disabled={busy || !canChallenge || openChallengeWith === f.name}
                     onClick={() => onChallenge(f.name)}
                   >
-                    {openChallengeWith === f.name ? "Waiting…" : "Battle"}
+                    <Icon name={openChallengeWith === f.name ? "clock" : "battle"} size={18} />
                   </button>
                   {onTrade && (
-                    <button type="button" className="btn secondary trade-button" aria-label={`Trade with ${f.name}`} disabled={busy} onClick={() => onTrade(f.name)}>
-                      Trade
+                    <button type="button" className="btn secondary trade-button" aria-label={`Trade with ${f.name}`} title="Trade" disabled={busy} onClick={() => onTrade(f.name)}>
+                      <Icon name="handshake" size={18} />
                     </button>
                   )}
                 </span>
@@ -345,6 +363,9 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
           ))}
         </div>
       )}
+
+      </div>
+      {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
 
       {showAdd && (
       <div className="friends-add">

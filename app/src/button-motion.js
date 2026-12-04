@@ -3,9 +3,13 @@ export function installButtonMotion() {
   const states = new WeakMap(),
     active = new Set();
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function target(node, value) {
-    // Grouped rows use the press state for a full-width tint, not a spring scale.
-    if (node.dataset.pressStyle === "flat") return;
+  function target(button, value) {
+    if (button.dataset.pressStyle === "flat") return;
+    // Grouped item rows keep their backgrounds still while only the contents spring.
+    const node = button.dataset.pressStyle === "content"
+      ? button.querySelector("[data-press-content]")
+      : button;
+    if (!node) return;
     let s = states.get(node);
     if (!s) {
       s = { value: 1, v: 0, target: 1, raf: 0 };
@@ -73,6 +77,7 @@ export function installButtonMotion() {
     document.removeEventListener("pointerup", up, true);
     document.removeEventListener("pointercancel", up, true);
     window.removeEventListener("blur", up);
+    if (pressed) delete pressed.dataset.press;
     for (const node of active) {
       cancelAnimationFrame(states.get(node).raf);
       node.style.scale = "";

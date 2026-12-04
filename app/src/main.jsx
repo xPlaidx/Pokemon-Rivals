@@ -139,7 +139,6 @@ import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { storageSlots, applyParty } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
-import { capForMon } from "../shared/region-progress.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
 import { breedSpecies } from "../shared/eggs.js";
@@ -876,6 +875,11 @@ function App() {
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
   const [martReturn, setMartReturn] = useState(null);
   const [martSection, setMartSection] = useState("all");
+  const [martItem, setMartItem] = useState(null);
+  const bagShopResume = useRef(null);
+  useEffect(() => {
+    if (page === "items") bagShopResume.current = null;
+  }, [page]);
   const currentRoom = rooms.find((r) => r.id === roomId);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
@@ -1567,12 +1571,13 @@ function App() {
       notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
     });
   }
-  function openMart(section = "all", from = currentPage.current) {
+  function openMart(section = "all", from = currentPage.current, item = null) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
       setEncounterBlock(true);
       return;
     }
     setMartSection(section);
+    setMartItem(item);
     setMartReturn(from === "mart" ? martReturn : from);
     markExchangesSeen();
     setPage("mart");
@@ -2701,7 +2706,10 @@ function App() {
     frontier: () => setPage("friends"),
     builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
-    mart: martReturn ? () => setPage(martReturn) : null,
+    mart: martReturn ? () => {
+      if (martItem && martReturn === "items") bagShopResume.current = martItem;
+      setPage(martReturn);
+    } : null,
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -3269,6 +3277,7 @@ function App() {
                   }
                   back={pageBack}
                   initialCategory={bagCategory}
+                  initialExpanded={bagShopResume.current}
                   backLabel={backLabel(bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   teamOnly={bagReturn === "explore"}
@@ -3297,6 +3306,8 @@ function App() {
                   }
                   onRecall={() => setIdleRecall(true)}
                   onShop={() => openMart("all", null)}
+                  onShopItem={(item) => openMart("all", "items", item)}
+                  online={!guest && !p.simulated}
                   onHeal={(id, item, move) =>
                     run(async () =>
                       setP(await api("items/heal", { id, item, move })),
@@ -3344,13 +3355,14 @@ function App() {
                 <PokeMart
                   navigation={itemsSwitch("mart")}
                   online={!guest && !p.simulated}
-                  key={martSection}
+                  key={martItem || martSection}
+                  focusedItem={martItem}
                   player={p}
                   busy={busy}
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
-                  backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
+                  backLabel={martItem ? "Back to Bag" : backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
                   onBuy={buyMartItem}
                   onSell={(item, quantity) =>
@@ -3567,11 +3579,7 @@ function App() {
                                 </strong>
                                 <small className="party-level-row">
                                   {c.nickname ? c.species + " · " : ""}
-                                  {(() => {
-                                    // At the badge level cap: the level is a red pill (no more EXP until the next badge).
-                                    const cap = capForMon(p, c);
-                                    return cap < 100 && c.level >= cap ? <span className="lv-pill capped" title={`Level cap (Lv. ${cap})`}>Lv. {c.level}</span> : <span>Lv. {c.level}</span>;
-                                  })()}
+                                  <span>Lv. {c.level}</span>
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
                                       {c.types.map((t) => (
@@ -3603,9 +3611,8 @@ function App() {
                                         />
                                       </span>
                                       {(() => {
-                                        // A thin EXP line right under the HP bar; grey and full at the level cap (no more EXP until the next badge).
-                                        const cap = capForMon(p, c),
-                                          capped = (cap < 100 && c.level >= cap) || c.level >= 100;
+                                        // Permanent EXP uses the trained level, regardless of region.
+                                        const capped = c.level >= 100;
                                         return (
                                           <span className="party-exp-track" data-capped={capped ? "true" : undefined} aria-label={capped ? "At the level cap" : `EXP ${Math.round(experienceProgress(c))}% to the next level`}>
                                             <i style={{ width: `${capped ? 100 : Math.round(experienceProgress(c))}%` }} />

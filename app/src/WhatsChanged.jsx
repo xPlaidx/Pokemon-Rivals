@@ -55,7 +55,7 @@ export default function WhatsChanged({ ready, established, onOpenChange }) {
   useEffect(() => {
     if (!entries) return;
     const prior = document.activeElement;
-    box.current?.querySelector("button")?.focus();
+    box.current?.querySelector("button")?.focus({ preventScroll: true });
     const key = (e) => {
       if (e.key === "Escape") close();
     };
@@ -67,7 +67,7 @@ export default function WhatsChanged({ ready, established, onOpenChange }) {
   }, [entries]);
   if (!entries) return null;
   return (
-    <div className="catch-summary-backdrop" onClick={close}>
+    <div className="catch-summary-backdrop" data-popup-standard="off" onClick={close}>
       <SwipePage
         forwardedRef={box}
         back={close}
@@ -77,21 +77,25 @@ export default function WhatsChanged({ ready, established, onOpenChange }) {
         aria-label="What's changed"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="icon-button rn-close" onClick={close} aria-label="Close what's changed">
-          <Icon name="close" />
-        </button>
-        <ReleaseHero label={releaseLabel(entries[0].version)} line="Here's what's new since you last played." tag="WHAT'S NEW" />
-        <div className="whats-changed-list rn-scroll">
-          {entries.map((e, n) => (
-            <section key={e.version} className="rn-version">
-              {n > 0 && <h3>{releaseLabel(e.version)}</h3>}
-              <NoteList items={e.items} start={n * 4} />
-            </section>
-          ))}
+        <div className="whats-changed-scroll">
+          <header className="whats-changed-hero">
+            <button type="button" className="icon-button rn-close" onClick={close} aria-label="Close what's changed">
+              <Icon name="close" />
+            </button>
+            <ReleaseHero label={releaseLabel(entries[0].version)} line="Here's what's new since you last played." tag="WHAT'S NEW" />
+          </header>
+          <div className="whats-changed-list">
+            {entries.map((e, n) => (
+              <section key={e.version} className="rn-version">
+                {n > 0 && <h3>{releaseLabel(e.version)}</h3>}
+                <NoteList items={e.items} start={n * 4} />
+              </section>
+            ))}
+          </div>
+          <button type="button" className="btn primary whats-changed-done" onClick={close}>
+            Got it
+          </button>
         </div>
-        <button className="btn primary" onClick={close}>
-          Got it
-        </button>
       </SwipePage>
     </div>
   );

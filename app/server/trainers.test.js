@@ -165,8 +165,10 @@ test("idle expeditions can end with an auto-resolved trainer battle, about 5% to
   const t = found.trainer;
   assert.ok(t.name && t.party.length);
   assert.equal(typeof t.won, "boolean");
-  if (t.won) assert.ok(t.trainerXp > 0 && t.xp > 0 && t.items.balls > 0);
-  else assert.equal(t.trainerXp, 0);
+  if (t.won) {
+    assert.ok(t.trainerXp > 0 && t.items.balls > 0);
+    assert.equal(t.xp, 0, "the capped Pokémon earns no EXP, but the trainer still gets rewards");
+  } else assert.equal(t.trainerXp, 0);
   assert.ok(attempts < 120, "about 1 in 8 full expeditions"); // sanity on the odds
 });
 
@@ -291,11 +293,11 @@ test("level caps follow the next Gym leader's strongest Pokémon and lift after 
   assert.equal(levelCap({ simulated: true, trainerBattles: { rival: { done: ["champion"] } } }), 100);
   const c = { id: "a", species: "Rattata", level: 13, xp: 0, growthVersion: 1 };
   const p = { party: [c] };
-  gainExperience(p, c, totalExperience("Rattata", 40));
+  gainExperience(p, c, totalExperience("Rattata", 40), undefined, undefined, true, levelCap(p));
   assert.equal(c.level, 14);
   assert.equal(c.xp, 0); // EXP past the cap is not stored
   p.badges = ["boulder"];
-  gainExperience(p, c, totalExperience("Rattata", 40));
+  gainExperience(p, c, totalExperience("Rattata", 40), undefined, undefined, true, levelCap(p));
   assert.equal(c.level, 21);
 });
 

@@ -77,10 +77,33 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   await ball.getByRole("button", { name: "Increase Poké Ball quantity" }).click();
   const buy = ball.getByRole("button", { name: /^Buy 2 now/ });
   await expect(buy).toHaveText("Buy ₽400");
-  const quantity = await ball.getByRole("group", { name: "Poké Ball quantity" }).boundingBox();
+  const stepper = ball.getByRole("group", { name: "Poké Ball quantity" });
+  const plus = stepper.getByRole("button", { name: "Increase Poké Ball quantity" });
+  const minus = stepper.getByRole("button", { name: "Decrease Poké Ball quantity" });
+  const max = ball.getByRole("button", { name: "Max", exact: true });
+  const buttons = await ball.locator(".mart-preview-quantity").boundingBox();
+  const plusBox = await plus.boundingBox();
+  const maxBox = await max.boundingBox();
   const buyBox = await buy.boundingBox();
-  expect(Math.abs(buyBox.y + buyBox.height / 2 - quantity.y - quantity.height / 2)).toBeLessThanOrEqual(1);
-  await expect(ball.getByText("₽4,300 left after buying")).toBeVisible();
+  const detail = await ball.locator(".compact-item-detail").boundingBox();
+  expect(maxBox.x).toBeGreaterThan(plusBox.x + plusBox.width);
+  expect(maxBox.y + maxBox.height / 2).toBeCloseTo(plusBox.y + plusBox.height / 2, 0);
+  expect(buyBox.y).toBeGreaterThan(buttons.y + buttons.height);
+  expect(buttons.x + buttons.width / 2).toBeCloseTo(detail.x + detail.width / 2, 0);
+  expect(buyBox.x + buyBox.width / 2).toBeCloseTo(detail.x + detail.width / 2, 0);
+  for (const button of [minus, plus]) {
+    await expect(button).toHaveCSS("border-radius", "50%");
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  await expect(ball.getByText("left after buying", { exact: false })).toHaveCount(0);
+  await minus.click();
+  await expect(ball.getByRole("button", { name: /^Buy 1 now/ })).toBeVisible();
+  await max.click();
+  await expect(max).toBeDisabled();
+  await stepper.locator(".qty-value").click();
+  await stepper.locator(".qty-input").fill("2");
+  await stepper.locator(".qty-input").press("Enter");
+  await expect(buy).toHaveText("Buy ₽400");
   await expect(mart.getByRole("button", { name: /basket|checkout/i })).toHaveCount(0);
   await buy.click();
   await expect.poll(async () => (await saved(page)).money).toBe(initial.money - 700);
@@ -99,8 +122,8 @@ test("Pokémart groups compact rows, keeps purchases separate, and fits landscap
   const ball = list.locator('li[data-item-id="basic"]');
   const first = list.locator(".compact-item-summary").first();
   await expect(first).toBeVisible();
-  await expect(list).toHaveCSS("border-radius", "17px");
-  const rows = await list.locator(".compact-item-summary").evaluateAll(els => els.slice(0, 4).map(el => {
+  await expect(list.locator(".item-group-heading").first()).toHaveCSS("border-top-left-radius", "17px");
+  const rows = await list.locator('[data-item-group="rest"] > .compact-item-summary').evaluateAll(els => els.slice(0, 4).map(el => {
     const rect = el.getBoundingClientRect();
     return { y: rect.y, height: rect.height };
   }));

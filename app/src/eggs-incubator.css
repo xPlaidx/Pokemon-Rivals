@@ -1,0 +1,8 @@
+.eggs-panel .incubators-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eggs-panel .incubators-heading h2 { margin: 0; }
+.incubators-heading .info-button { position: relative; flex: none; }
+.incubators-heading .info-button::after { content: ""; position: absolute; inset: -6px; }

@@ -5149,18 +5149,8 @@ main.swipe-page,
 :root[data-glass="off"] .modal-backdrop {
   background: #0008;
 }
-/* Liquid Glass off is the flat look: solid colour, no outlines. Every
-   transition, spring and popup animation stays; only the material changes.
-   Selection and focus contrast comes from fills (accent, well), not borders.
-   Increased-contrast users keep their outlines. */
-@media not (prefers-contrast: more) {
-  /* Doubled :root so it outranks the per-palette light and dark --line values. */
-  html:root:root:root[data-glass="off"] {
-    --line: transparent;
-  }
-}
-/* Controls inside a card step up to the well colour so they stay visible
-   without an outline. */
+/* Liquid Glass off changes the material, not the borders that separate controls and rows. */
+/* Controls inside a card step up to the well colour without a glass treatment. */
 html:root[data-glass="off"]
   :is(.panel, .pokemon-row, .region-card, .battle-controls, .account-panel, .modal, .move-info, .supply-customizer, .idle-panel)
   :is(.btn:not(.primary, .claim-ready), .icon-button, .segmented, .battle-tabs button:not(.active), .battle-move:not([data-press])) {
@@ -5180,6 +5170,16 @@ html:root[data-glass="off"] :is(.home-next.is-welcome, .ct-hero, .ct-hero-chip, 
 }
 html:root[data-glass="off"] :is(.bottom-nav, .toast, .modal, .move-info, .catch-summary, .supply-customizer, .idle-panel, .game-notice) {
   box-shadow: none;
+}
+html:root[data-glass="off"] .my-pokemon-switch > button[role="tab"] {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: none;
+}
+html:root[data-glass="off"] .my-pokemon-switch > button[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 html:root[data-glass="off"] .bottom-nav .tab-lens {
   background: color-mix(in srgb, var(--accent) 22%, var(--sheet));
@@ -8764,12 +8764,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 }
 
 .whats-changed { text-align: left; }
-.whats-changed .catch-summary-heading { margin-bottom: 8px; }
-.whats-changed-list { display: grid; gap: 14px; margin: 8px 0 14px; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; }
-.whats-changed-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.whats-changed-items li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 14px; background: var(--well); font-size: 0.9rem; }
-.whats-changed-items li svg { flex: none; margin-top: 2px; color: var(--accent); }
-.whats-changed > .btn { width: 100%; }
+
 
 /* Press-and-hold tab shortcuts: no iOS callout or text selection */
 .bottom-nav button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -9293,9 +9288,6 @@ html[data-popup], html[data-popup] body { overflow: hidden; overscroll-behavior:
 @keyframes new-dot-pulse { 50% { box-shadow: 0 0 0 2px var(--surface, #1d2738), 0 0 14px rgba(52, 199, 89, 0.9); } }
 .whats-new-list { display: grid; gap: 12px; }
 .whats-new-entry h2 { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 0 0 8px; }
-.whats-new-entry ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.whats-new-entry li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; }
-.whats-new-entry li svg { flex: none; margin-top: 2px; color: var(--accent); }
 
 /* ── Welcome tour: sprites, scenes and set-up ─────────────────────────────── */
 .welcome-splash { z-index: 8000; }
@@ -11668,8 +11660,8 @@ html body .header-tickets .wallet-pills {
 .friends-title h3 { margin: 0; }
 .friends-panel .friends-title + .status-chip { margin-inline-start: auto; }
 
-.mart-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.mart-toolbar .mart-search-toggle { flex: none; display: grid; place-items: center; margin-inline-start: auto; }
+.items-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.items-toolbar .items-search-toggle { flex: none; display: grid; place-items: center; margin-inline-start: auto; }
 .mart-price { font-size: 0.78rem; white-space: nowrap; }
 .mart-price.is-short { color: var(--error, #f24444); }
 .poke-mart .mart-card.mart-travel { margin-bottom: 16px; position: relative; }
@@ -11752,7 +11744,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
 :root[data-theme="light"][data-tint] .bottom-nav button[data-tab="friends"].live.active > svg {
   color: #d63043;
 }
-.mart-toolbar .mart-search-toggle {
+.items-toolbar .items-search-toggle {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -11763,7 +11755,7 @@ html body .app .screen-battle > .section-heading > .section-heading-copy {
   margin: 0;
   border: 1px solid var(--line);
 }
-.mart-toolbar .mart-search-toggle { box-sizing: border-box; width: 44px; height: 44px; padding-block: 0; flex: none; }
+.items-toolbar .items-search-toggle { box-sizing: border-box; width: 44px; height: 44px; padding-block: 0; flex: none; }
 .mart-row-text > .mart-price { justify-self: start; }
 .home-friend-event > .friend-avatar { display: grid; flex: none; }
 .home-friend-trade { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
@@ -11810,7 +11802,7 @@ html body .app .wallet-heading {
 html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inline-start: 0; }
 
 /* Both panels move within the same clipped row. The list and toggle keep their positions. */
-.mart-toolbar-content {
+.items-toolbar-content {
   display: grid;
   grid-template-rows: 44px;
   flex: 1;
@@ -11818,18 +11810,18 @@ html body .wallet-heading .wallet-pills > .ticket-pill.header-pill { margin-inli
   overflow: hidden;
   border-radius: 12px;
 }
-.mart-toolbar-content > * {
+.items-toolbar-content > * {
   grid-area: 1 / 1;
   min-width: 0;
   transition: transform 210ms cubic-bezier(.2, .75, .25, 1);
 }
-.mart-toolbar-content .mart-tabs { margin: 0; padding: 0; align-items: center; }
-.mart-search-panel { transform: translateY(100%); }
-.mart-toolbar-content[data-search-open="true"] .mart-tabs { transform: translateY(-100%); }
-.mart-toolbar-content[data-search-open="true"] .mart-search-panel { transform: translateY(0); }
-.mart-search-panel .mart-search { display: block; box-sizing: border-box; width: 100%; height: 44px; min-width: 0; min-height: 0; margin: 0; padding-block: 0; }
+.items-toolbar-content .mart-tabs { margin: 0; padding: 0; align-items: center; }
+.items-search-panel { transform: translateY(100%); }
+.items-toolbar-content[data-search-open="true"] .mart-tabs { transform: translateY(-100%); }
+.items-toolbar-content[data-search-open="true"] .items-search-panel { transform: translateY(0); }
+.items-search-panel .items-search-input { display: block; box-sizing: border-box; width: 100%; height: 44px; min-width: 0; min-height: 0; margin: 0; padding-block: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .mart-toolbar-content > * { transition: none; }
+  .items-toolbar-content > * { transition: none; }
 }
 
 /* Home greeting scrolls away with the page instead of sticking under the header */
@@ -12466,7 +12458,7 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 .rn-scroll { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; margin: 4px -4px 12px; padding: 2px 4px; display: grid; gap: 12px; }
 .rn-version h3 { margin: 4px 0 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .rn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.rn-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: var(--well); animation: rn-in 0.42s ease both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.rn-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); animation: rn-in 0.42s ease both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
 .rn-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone, var(--accent)) 24%, transparent); color: var(--tone, var(--accent)); }
 .rn-item[data-tone="egg"] { --tone: #ffb86b; } .rn-item[data-tone="shiny"] { --tone: #ffd45e; } .rn-item[data-tone="sound"] { --tone: #8ad1ff; }
 .rn-item[data-tone="battle"] { --tone: #ff7a7a; } .rn-item[data-tone="dex"] { --tone: #ff9ec2; } .rn-item[data-tone="shop"] { --tone: #7fe3a1; }
@@ -13140,12 +13132,12 @@ html body .friends-panel .friend-list .friend-actions .btn { position:relative; 
 .friend-unread { position:absolute; top:-5px; right:3px; display:grid; place-items:center; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--accent); color:var(--ink); font-size:.6rem; line-height:1; font-weight:800; }
 
 /* Two remembered selectors replace the horizontal shop category tabs. */
-.mart-browse-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; }
-.mart-browse-controls .app-select-field { min-width:0; margin:0; }
-.mart-browse-controls .app-select-control { min-width:0; width:100%; }
-html body .mart-browse-controls select { width:100%; height:44px; min-height:44px; padding:8px 25px 8px 10px; font-size:.75rem; }
-.mart-browse-controls .app-select-control > svg { width:14px; height:14px; right:8px; }
-.mart-toolbar-content[data-search-open="true"] .mart-browse-controls { transform:translateY(-100%); }
+.items-browse-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; }
+.items-browse-controls .app-select-field { min-width:0; margin:0; }
+.items-browse-controls .app-select-control { min-width:0; width:100%; }
+html body .items-browse-controls select { width:100%; height:44px; min-height:44px; padding:8px 25px 8px 10px; font-size:.75rem; }
+.items-browse-controls .app-select-control > svg { width:14px; height:14px; right:8px; }
+.items-toolbar-content[data-search-open="true"] .items-browse-controls { transform:translateY(-100%); }
 .mart-mode-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:4px 0 10px; }
 .mart-mode-row > span { color:var(--muted); font-size:.8rem; }
 html body .mart-mode-row > .btn { min-height:44px; padding:6px 12px; font-size:.8rem; }
@@ -13266,9 +13258,9 @@ html body .area-quests > :is(.area-quest,.fishing-goal-chain) { padding:12px; }
 .egg-move-icon { display:inline-flex; align-items:center; vertical-align:middle; color:var(--accent); }
 .egg-move-icon > svg { display:block; flex:none; }
 /* Shop controls stay ordered Sort, Filter, Sell, Search on one row. */
-.mart-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
-html body .mart-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
-html body .mart-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
+.items-browse-controls { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:6px; }
+html body .items-browse-controls .mart-sell-toggle { height:44px; min-height:44px; min-width:44px; padding:0 8px; font-size:.75rem; white-space:nowrap; }
+html body .items-browse-controls select { text-overflow:ellipsis; padding-left:8px; }
 
 /* Release previews prioritize the Pokémon and exact family candy balances. */
 .release-modal .release-heading { display:flex; align-items:center; gap:12px; }
@@ -13354,25 +13346,25 @@ html body .idle-storage-picker .box-slot > .sprite { flex: none; }
 .home-friend-mon > .sprite { flex: none; }
 .home-friend-mon > span { min-width: 0; overflow-wrap: anywhere; }
 /* Native selects keep their picker with an inset, rounded focus highlight. */
-html body .mart-browse-controls .app-select-control select { border-radius: 999px; }
-html body .mart-browse-controls .app-select-control select:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.mart-toolbar-content { border-radius: 0; }
-html body .mart-toolbar .mart-reset-filters { display: grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+html body .items-browse-controls .app-select-control select { border-radius: 999px; }
+html body .items-browse-controls .app-select-control select:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.items-toolbar-content { border-radius: 0; }
+html body .items-toolbar .mart-reset-filters { display: grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
 /* Short closed sort labels leave room for the category; native picker names stay full. */
 .app-select-compact-display { display: none; }
 @media (max-width: 600px) {
-  .mart-toolbar { gap: 4px; }
-  .mart-browse-controls { grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 4px; }
-  html body .mart-browse-controls select { padding-left: 6px; padding-right: 22px; font-size: .7rem; }
-  .mart-browse-controls .app-select-compact .app-select-control { position: relative; }
-  html body .mart-browse-controls .app-select-compact select { color: transparent; }
-  html body .mart-browse-controls .app-select-compact option { color: var(--text); }
-  .mart-browse-controls .app-select-compact-display { display: block; position: absolute; left: 6px; right: 20px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .65rem; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
-  .mart-browse-controls .app-select-control > svg { right: 6px; }
+  .items-toolbar { gap: 4px; }
+  .items-browse-controls { grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 4px; }
+  html body .items-browse-controls select { padding-left: 6px; padding-right: 22px; font-size: .7rem; }
+  .items-browse-controls .app-select-compact .app-select-control { position: relative; }
+  html body .items-browse-controls .app-select-compact select { color: transparent; }
+  html body .items-browse-controls .app-select-compact option { color: var(--text); }
+  .items-browse-controls .app-select-compact-display { display: block; position: absolute; left: 6px; right: 20px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .65rem; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
+  .items-browse-controls .app-select-control > svg { right: 6px; }
 }
 @media (max-width: 370px) {
-  html body .mart-browse-controls select { font-size: .65rem; padding-right: 18px; }
-  .mart-browse-controls .app-select-control > svg { width: 12px; right: 4px; }
+  html body .items-browse-controls select { font-size: .65rem; padding-right: 18px; }
+  .items-browse-controls .app-select-control > svg { width: 12px; right: 4px; }
 }
 
 /* Safari Zone: a cleaner Search button, and a caught Poké Ball in each tile's upper-right corner (as on the battle screen). */
@@ -13385,17 +13377,17 @@ html body .mart-toolbar .mart-reset-filters { display: grid; place-items: center
 .safari-caught { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(0 0 0 / 0.35); color: var(--text); }
 
 /* Dropdown text is centered. On the Pokémart row the sort gets a little more room and the category a little less. */
-html body .mart-browse-controls select,
+html body .items-browse-controls select,
 html body .dex-header-tools select { text-align: center; text-align-last: center; }
 @media (max-width: 600px) {
-  .mart-browse-controls { grid-template-columns: 84px minmax(0, 1fr) 44px; }
-  html body .mart-browse-controls select { padding-left: 22px; padding-right: 22px; }
-  .mart-browse-controls .app-select-compact-display { left: 22px; right: 22px; text-align: center; font-size: .72rem; }
-  .mart-browse-controls .app-select-control > svg { right: 6px; }
+  .items-browse-controls { grid-template-columns: 84px minmax(0, 1fr) 44px; }
+  html body .items-browse-controls select { padding-left: 22px; padding-right: 22px; }
+  .items-browse-controls .app-select-compact-display { left: 22px; right: 22px; text-align: center; font-size: .72rem; }
+  .items-browse-controls .app-select-control > svg { right: 6px; }
 }
 @media (max-width: 370px) {
-  .mart-browse-controls { grid-template-columns: 76px minmax(0, 1fr) 44px; }
-  html body .mart-browse-controls select { padding-left: 18px; padding-right: 18px; }
+  .items-browse-controls { grid-template-columns: 76px minmax(0, 1fr) 44px; }
+  html body .items-browse-controls select { padding-left: 18px; padding-right: 18px; }
 }
 html body .dex-header-tools select { padding-left: 26px; padding-right: 26px; }
 
@@ -14263,12 +14255,13 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 .frontier-overview .frontier-symbols { flex:none; justify-content:center; gap:8px; }
 .frontier-overview .frontier-bp { min-width:82px; justify-content:center; text-align:center; }
 
-/* Give both selectors and the Sell button a balanced share of the toolbar. */
-.mart-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
-html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:999px; font-size:.8rem; }
+/* Bag and Pokémart share the grid; the Bag category fills the unused Sell slot. */
+.items-browse-controls.bag-browse-controls > .app-select-field:last-child { grid-column: span 2; }
+.items-browse-controls { grid-template-columns:minmax(72px,.8fr) minmax(0,1fr) 68px; gap:6px; }
+html body .items-browse-controls .mart-sell-toggle { min-width:68px; width:100%; border-radius:999px; font-size:.8rem; }
 @media (max-width:600px) {
-  .mart-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
-  html body .mart-browse-controls .mart-sell-toggle { min-width:64px; }
+  .items-browse-controls { grid-template-columns:minmax(66px,.8fr) minmax(0,1fr) 64px; gap:4px; }
+  html body .items-browse-controls .mart-sell-toggle { min-width:64px; }
 }
 
 /* Short landscape screens: use the space that was reserved for the old side rail. */
@@ -14498,6 +14491,10 @@ html body .mart-browse-controls .mart-sell-toggle { min-width:68px; width:100%; 
 .screen-guides .mechanics-card { margin-top: 0; }
 .online-settings .panel { margin-bottom: 0; }
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
+/* Keep each row's button layers local so they cannot paint over another row's open menu. */
+.screen-app-theme .sx-list:has(.color-select-list) > .sx-row { isolation: isolate; }
+.screen-app-theme .sx-row:has(.color-select-list),
+.screen-app-theme .color-select-control:has(.color-select-list) { z-index: 2; }
 .pokemon-detail-values .evolution-registered { display: inline-flex; flex: none; opacity: 0.35; filter: grayscale(1); }
 .pokemon-detail-values .evolution-registered.is-registered { opacity: 1; filter: none; }
 
@@ -14947,4 +14944,30 @@ html[data-notch="right"] { --sai-l: 0px; }
    portrait now, so their battle screen must scroll by touch, or the bottom of the controls (Back to Battles) sits under the bar. */
 @media (orientation: portrait) {
   html body .app.page-battle.has-battle main:has(.battle-layout.wide-battle) { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+}
+
+/* Make each Pokémon's IV total visible when comparing in the sorted Collection. */
+html body .storage-board .box-grid.has-iv-totals .box-slot {
+  min-height: 78px;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > .sprite {
+  max-width: 100%;
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > small {
+  line-height: 1.1;
+  padding-bottom: 0;
+}
+html body .storage-board .box-grid.has-iv-totals .box-slot > .box-slot-ivs {
+  color: var(--text);
+  font-size: .65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-block: 2px 3px;
+}
+@media (max-width: 360px) {
+  .storage-board .box-grid.has-iv-totals {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }

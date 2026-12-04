@@ -4,15 +4,17 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.compact-item-entry.bag-unpinned-start { border-top-width: 3px; }
+html body .bag-items-toolbar .items-search-input { font-size: 16px; }
+html[data-keyboard="up"] body .bag-menu-preview:has(.items-search-input:focus) > .items-sticky { display: none; }
 .bag-preview-row .bag-preview-pin, .bag-preview-row .bag-preview-pin svg { color: var(--accent); }
 .bag-preview-pin { display: inline-flex; vertical-align: middle; }
 .bag-preview-pin svg { fill: currentColor; }
 .bag-preview-action .inventory-action { min-width: 0; }
 .bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
 .bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
+.bag-preview-recipient-tools { justify-content: center; }
 .bag-preview-tools button { min-height: 44px; }
-html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
+html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh) - var(--kb-top, 0px))); }
 html[data-keyboard="up"] .bag-menu-preview .items-sticky { position: static; }
 
 /* Equal-width tabs span the Items content without growing taller. */
@@ -26,4 +28,28 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch > button {
 }
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch .tab-new-dot {
   position: static; transform: none; width: 7px; height: 7px; flex: none;
+}
+
+/* Keep the shop shortcut directly beneath the quantity at the trailing edge. */
+.bag-preview-item-description {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+html body .bag-preview-action .bag-preview-item-description > .item-description {
+  font-size: .87rem;
+  line-height: 1.4;
+
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body .bag-preview-action .bag-preview-buy {
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  padding: 4px 12px;
+  font-size: .78rem;
 }

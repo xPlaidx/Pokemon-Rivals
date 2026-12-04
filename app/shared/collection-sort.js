@@ -4,6 +4,7 @@ import { STAT_KEYS } from "./individuals.js";
 
 // A stat with no saved IV counts as 31, as it does in battle.
 const ivsOf = (c) => STAT_KEYS.map((k) => c.ivs?.[k] ?? 31);
+export const MAX_IV_TOTAL = STAT_KEYS.length * 31;
 export const ivTotal = (c) => ivsOf(c).reduce((sum, v) => sum + v, 0);
 const perfectIvs = (c) => ivsOf(c).filter((v) => v === 31).length;
 // Higher total first; then more perfect IVs, then the higher level.

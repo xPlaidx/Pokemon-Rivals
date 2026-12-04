@@ -5,6 +5,8 @@ import { useMenuPreview } from "./menu-preview.jsx";
 import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
 import { recentBagRank } from "./bag-recent";
 import "./compact-item-list.css";
+import { ItemGroupHeading, useItemGroups } from "./ItemGroups";
+import { compareItemTypes } from "../shared/item-types.js";
 import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
@@ -14,32 +16,18 @@ import { readFavorites, onFavoritesChange, favoriteRank, toggleFavorite } from "
 import { catalog, speciesData } from "../shared/game-data.js";
 import MoveCardContent from "./MoveCardContent";
 import { evolutionFor } from "../shared/pokemon-growth.js";
-import { capForMon } from "../shared/region-progress.js";
 
-const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "Sinnoh" };
 import { itemInfo, useItemActions } from "./ItemInfo";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
-import { canLearnTM } from "../shared/mart.js";
+import { canLearnTM, martLock, martPurchaseRoom, martRemaining } from "../shared/mart.js";
 import { HEAL_ITEMS, heldByNurse } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 import { holdTip } from "./Tips";
-import { haptic } from "./haptics";
-const KIND_ORDER = [
-  "ball",
-  "travel",
-  "battle",
-  "healing",
-  "held",
-  "growth",
-  "vitamin",
-  "hm",
-  "tm",
-  "charm",
-];
+import { haptic, hapticLevel } from "./haptics";
 // TMs and HMs are taught the same way and share the "TMs" filter.
 const teaches = (id) => ["tm", "hm"].includes(ITEMS[id]?.kind);
 const kindMatches = (kind, filter) =>
@@ -71,21 +59,25 @@ export default function ItemsBag({
   onGive,
   onTeach,
   onShop,
+  onShopItem,
+  online,
   navigation,
   recipient,
   teamOnly = false,
   initialCategory = "All",
+  initialExpanded = null,
   recentRanks = {},
   backLabel = "Back to Home",
 }) {
   const preview = useMenuPreview();
-  const [expanded, setExpanded] = useState(null);
+  const [expanded, setExpanded] = useState(initialExpanded);
   const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
   const { isNewItem, itemsRef } = useItemNewness(p);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const searchField = useRef(null);
   const [choosing, setChoosing] = useState(false);
   const [evStat, setEVStat] = useState("");
   const [healMove, setHealMove] = useState("");
@@ -165,9 +157,13 @@ export default function ItemsBag({
         (sort === "recent"
           ? recentBagRank(recentRanks, b.id) - recentBagRank(recentRanks, a.id) || a.name.localeCompare(b.name)
           : sort === "name" ? a.name.localeCompare(b.name)
-            : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
+            : compareItemTypes(a.id, b.id)),
     );
-  const topCount = rows.filter((r) => r.top).length;
+  const groupByType = filter === "All" && sort === "type";
+  const { listed: sections, revealType } = useItemGroups(rows, {
+    player: p, list: "bag", byType: groupByType, special: row => row.top,
+    specialTitle: "Favorites", specialCollapsible: true, search,
+  });
   const eligible = (c, item) =>
     !c ? false : HEAL_ITEMS[item]?.ppUp
       ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
@@ -201,7 +197,7 @@ export default function ItemsBag({
             : item === "beautytreat"
             ? c.species === "Feebas" && (c.beauty || 0) < 255
             : item === "rarecandy"
-              ? c.level < 100 // at the cap a Pokémon can still be picked: the alert explains why it cannot level up
+              ? c.level < 100
               : ITEMS[item]?.kind === "vitamin"
                 ? vitaminRoom(c, item) > 0
                 : teaches(item)
@@ -211,23 +207,11 @@ export default function ItemsBag({
   const targetMon = p.party.find((c) => c.id === target);
   const needsForget = teaches(action) && (targetMon?.moves?.length || 0) >= 4;
   const validForget = needsForget && targetMon.moves.some((move) => move.id === forget);
-  // Rare Candies stop at the level cap of the region the Pokémon was acquired in.
-  const candyCap = targetMon ? Math.min(100, capForMon(p, targetMon)) : 100,
-    candyRoom = targetMon
-      ? Math.min(p.items?.rarecandy || 0, 100 - targetMon.level)
-      : 0,
-    candyMax = targetMon
-      ? Math.max(0, Math.min(candyRoom, candyCap - targetMon.level))
-      : 0,
-    capLimited = !!targetMon && candyMax < candyRoom,
+  const candyMax = targetMon ? Math.max(0, Math.min(p.items?.rarecandy || 0, 100 - targetMon.level)) : 0,
     berryMax = targetMon && EV_BERRIES[action] ? evBerryMax(targetMon, action, p.items?.[action] || 0) : 0,
     stepMax = action === "rarecandy" ? candyMax : berryMax,
     stepName = action === "rarecandy" ? "Rare Candy" : ITEMS[action]?.name || "berry",
     berryAfter = targetMon && EV_BERRIES[action] ? Math.max(0, (targetMon.evs?.[EV_BERRIES[action].stat] || 0) - 10 * quantity) : 0;
-  const capAlertText = targetMon
-    ? `${targetMon.nickname || targetMon.species} is at the level cap for ${REGION_NAMES[targetMon.region || "kanto"] || "its region"} (Lv. ${candyCap}). Earn the next Gym badge to raise it further.`
-    : "";
-  const [capAlert, setCapAlert] = useState(false);
   // What the item popup's button does for a Bag item (Use, Give or Teach), or null when it has none.
   const canAct = (id) => {
     const i = ITEMS[id];
@@ -254,7 +238,6 @@ export default function ItemsBag({
       return;
     }
     if (preview) setExpanded(id);
-    setCapAlert(false);
     setEVStat("");
     setHealMove("");
     setForget("");
@@ -277,7 +260,7 @@ export default function ItemsBag({
   const previewEligible = (mon) => !!mon && !idleReserved(p, mon.id) &&
     (ITEMS[action]?.kind === "held" ? mon.heldItem !== action : eligible(mon, action));
   const selectRecipient = (id) => {
-    setTarget(id); setForget(""); setQuantity(1); setCapAlert(false);
+    setTarget(id); setForget(""); setQuantity(1);
     setEVStat(""); setHealMove(""); setChoosing(false);
   };
   const hp = targetMon?.condition;
@@ -286,14 +269,6 @@ export default function ItemsBag({
     : heal?.hp && Math.min(hp.maxhp, hp.hp + heal.hp));
   const fullPanel = action ? (
     <div className="inventory-action">
-      {action === "rarecandy" &&
-        targetMon &&
-        (candyMax === 0 || capAlert) &&
-        capLimited && (
-          <p className="level-cap-alert" role="alert">
-            {capAlertText}
-          </p>
-        )}
       {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}</div>}
       {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
@@ -362,16 +337,12 @@ export default function ItemsBag({
           >
             −
           </HoldButton>
-          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} onOverMax={() => capLimited && setCapAlert(true)} />
+          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} />
           <HoldButton
             className="icon-button"
             aria-label={`Increase ${stepName} quantity`}
-            disabled={busy || (quantity >= stepMax && (action !== "rarecandy" || !capLimited))}
-            onStep={() =>
-              quantity >= stepMax
-                ? action === "rarecandy" && setCapAlert(true)
-                : setQuantity(quantity + 1)
-            }
+            disabled={busy || quantity >= stepMax}
+            onStep={() => setQuantity(quantity + 1)}
           >
             +
           </HoldButton>
@@ -391,7 +362,7 @@ export default function ItemsBag({
               : action === "beautytreat"
               ? `${ITEMS[action].text} Beauty: ${targetMon?.beauty || 0}/255.`
               : action === "rarecandy"
-                ? "Each Rare Candy raises the selected Pokémon by one level."
+                ? "Each Rare Candy raises the selected Pokémon by one level, up to Lv. 100. Regional battle caps still apply."
                 : ITEMS[action].kind === "vitamin"
                   ? `${ITEMS[action].text} Pokémon that can't gain more of these EVs are grayed out.`
                   : teaches(action)
@@ -461,7 +432,7 @@ export default function ItemsBag({
     player={p} item={action} busy={busy} blocked={blocked} onBlocked={onBlocked}
     use teamOnly={teamOnly} eligible={c => eligible(c, action)}
     back={() => setAction(null)}
-    onGive={id => { setTarget(id); setForget(""); setQuantity(1); setCapAlert(false); setChoosing(false); window.scrollTo(0, 0); }}
+    onGive={id => { setTarget(id); setForget(""); setQuantity(1); setChoosing(false); window.scrollTo(0, 0); }}
   />;
   if (!preview && action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
@@ -469,6 +440,53 @@ export default function ItemsBag({
       {fullPanel}
     </section>
   </div>;
+  const filterControls = (
+    <>
+      <AppSelect
+        label="Sort by"
+        hideLabel
+        value={sort}
+        onChange={(e) => setSort(e.target.value)}
+      >
+        {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </AppSelect>
+      <AppSelect
+        label="Show"
+        hideLabel
+        value={filter}
+        onChange={(e) => {
+          sound("tick");
+          setFilter(e.target.value);
+          writeBagPreferences(p, { category: e.target.value });
+          setAction(null);
+        }}
+      >
+        {[
+          "All",
+          "New",
+          "Battle",
+          "Held",
+          "Growth",
+          ...["Healing", "Vitamins", "TMs"].filter((f) =>
+            filter === f || Object.entries(ITEMS).some(
+              ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
+            ),
+          ),
+          ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
+        ].map((category) => (
+          <option key={category} value={category}>
+            {category === "All" ? "All Items" : category}
+          </option>
+        ))}
+      </AppSelect>
+    </>
+  );
+  const searchInput = (
+    <input ref={searchField} className={preview ? "items-search-input" : "bag-search-input"} type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />
+  );
+  const searchToggle = (
+    <button type="button" className={`btn secondary ${preview ? "items-search-toggle" : "bag-search-toggle"}`} aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
+  );
   return (
     <SwipePage
       back={pickerOpen ? backFromPicker : action ? () => setAction(null) : back}
@@ -539,70 +557,55 @@ export default function ItemsBag({
           )}
         </section>
       )}
-      <div className={`bag-filters${searchOpen ? " is-searching" : ""}`}>
-        {!searchOpen && <><AppSelect
-          label="Sort by"
-          hideLabel
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          {BAG_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-        </AppSelect>
-        <AppSelect
-          label="Show"
-          hideLabel
-          value={filter}
-          onChange={(e) => {
-            sound("tick");
-            setFilter(e.target.value);
-            writeBagPreferences(p, { category: e.target.value });
-            setAction(null);
-          }}
-        >
-          {[
-            "All",
-            "New",
-            "Battle",
-            "Held",
-            "Growth",
-            ...["Healing", "Vitamins", "TMs"].filter((f) =>
-              filter === f || Object.entries(ITEMS).some(
-                ([id, i]) => kindMatches(i.kind, f) && (p.items?.[id] || 0) > 0 && !heldByNurse(id),
-              ),
-            ),
-            ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
-          ].map((category) => (
-            <option key={category} value={category}>
-              {category === "All" ? "All items" : category}
-            </option>
-          ))}
-        </AppSelect></>}
-        {searchOpen && <input className="bag-search-input" type="search" enterKeyHint="search" aria-label="Search Bag items" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />}
-        <button type="button" className="btn secondary bag-search-toggle" aria-label={searchOpen ? "Close item search" : "Search items"} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) setSearch(""); }}><Icon name={searchOpen ? "back" : "search"} size={20} /></button>
-      </div>
-      <div className={preview && rows.length ? "inventory-list compact-item-list" : "inventory-list"} ref={itemsRef}>
+      {preview ? (
+        <div className="items-toolbar bag-items-toolbar">
+          <div className="items-toolbar-content" data-search-open={searchOpen}>
+            <div className="items-browse-controls bag-browse-controls" inert={searchOpen}>{filterControls}</div>
+            <div className="items-search-panel" inert={!searchOpen}>{searchOpen && searchInput}</div>
+          </div>
+          {searchToggle}
+        </div>
+      ) : (
+        <div className={`bag-filters${searchOpen ? " is-searching" : ""}`}>
+          {searchOpen ? searchInput : filterControls}
+          {searchToggle}
+        </div>
+      )}
+      <div className={preview && rows.length ? "inventory-list compact-item-list item-group-list" : "inventory-list item-group-list legacy-item-groups"} ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
-        {rows.map((row, rowIndex) => {
+        {sections.map(({ row, header, rowProps }) => {
+          const heading = header && <ItemGroupHeading {...header} />;
           if (preview) {
             const { id } = row;
             const opened = expanded === id;
             const pin = () => {
               const pinned = toggleFavorite(p, id);
+              if (!pinned) revealType(row);
               setPinNotice(`${row.name} ${pinned ? "pinned" : "unpinned"}`);
-              haptic();
+              // A distinct confirmation at the hold threshold, not just the pointer-down tap.
+              haptic(hapticLevel() === "strong" ? "strong" : "medium");
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
+            const shopAvailable = opened && onShopItem && !martLock(p, id) &&
+              p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband") &&
+              martRemaining(p, id) > 0 && martPurchaseRoom(p, id) > 0;
             const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
             return (
-              <section key={id} className={`compact-item-entry${rowIndex === topCount && topCount > 0 ? " bag-unpinned-start" : ""}`}
-                data-item-id={id} data-expanded={opened}>
-                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="flat" aria-expanded={opened}
+              <React.Fragment key={id}>
+              {heading}
+              <section key={id} className="compact-item-entry" {...rowProps}
+                data-item-id={id} data-expanded={opened} data-bag-group={row.top ? "pinned" : "items"}>
+                <button type="button" className="compact-item-summary bag-preview-row" data-press-style="content" aria-expanded={opened}
                   aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
                   {...hold}
-                  onPointerDown={(event) => { if (event.button === 0 && event.isPrimary) hold.onPointerDown(event); }}
+                  onPointerDown={(event) => {
+                    // Avoid shifting the row out from under the tap when the keyboard closes.
+                    if (document.activeElement === searchField.current) event.preventDefault();
+                    if (event.button === 0 && event.isPrimary) hold.onPointerDown(event);
+                  }}
                   onContextMenu={(event) => event.preventDefault()}
                   onKeyDown={(event) => {
                     if (!event.repeat && event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey &&
@@ -612,25 +615,33 @@ export default function ItemsBag({
                     }
                   }}
                   onClick={() => {
+                    searchField.current?.blur();
                     markItemSeen(p, id);
                     setExpanded(opened ? null : id);
                     setAction(null);
                   }}>
-                  <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
-                  <span className="compact-item-name">
-                    <strong>{row.name}
-                      {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
-                      {isNewItem(id) && <> <NewItemBadge /></>}
-                    </strong>
-                  </span>
-                  <span className="compact-item-meta">
-                    <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
-                    <Icon className="bag-preview-chevron" name={opened ? "up" : "down"} size={14} />
+                  <span className="compact-item-face" data-press-content>
+                    <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
+                    <span className="compact-item-name">
+                      <strong>{row.name}
+                        {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
+                        {isNewItem(id) && <> <NewItemBadge /></>}
+                      </strong>
+                    </span>
+                    <span className="compact-item-meta">
+                      <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                      <Icon className="bag-preview-chevron" name={opened ? "down" : "chevron"} size={14} />
+                    </span>
                   </span>
                 </button>
                 {opened && <div className="compact-item-detail bag-preview-action">
-                  <p className="item-description">{itemInfo(id, p)?.text}</p>
-                  {!working && canAct(id) && <div className="bag-preview-tools">
+                  <div className="bag-preview-item-description">
+                    <p className="item-description">{itemInfo(id, p)?.text}</p>
+                    {shopAvailable && <button type="button" className="btn secondary bag-preview-buy"
+                      disabled={busy} aria-label={`Buy ${row.name} in Pokémart`}
+                      onClick={() => onShopItem(id)}>Buy</button>}
+                  </div>
+                  {!working && canAct(id) && <div className={`bag-preview-tools${needsPicker ? " bag-preview-recipient-tools" : ""}`}>
                     <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
                       {needsPicker ? "Find Pokémon" : `${title} ${row.name}`}
                     </button>
@@ -638,13 +649,16 @@ export default function ItemsBag({
                   {working && fullPanel}
                 </div>}
               </section>
+              </React.Fragment>
             );
           }
           if (row.ball)
             return (
               <React.Fragment key={row.id}>
+              {heading}
               <section
                 className="panel inventory-item"
+                {...rowProps}
                 key={row.id}
                 data-item-id={row.id}
               >
@@ -659,13 +673,13 @@ export default function ItemsBag({
                 </div>
                 <small className="inventory-count">×{row.n}</small>
               </section>
-              {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
               </React.Fragment>
             );
           const { id, item: i } = row;
           return (
             <React.Fragment key={id}>
-              <section className="panel inventory-item" data-item-id={id}>
+              {heading}
+              <section className="panel inventory-item" data-item-id={id} {...rowProps}>
                 <ItemIcon id={id} size={40} />
                 <div>
                   <strong>{i.name} {isNewItem(id) && <NewItemBadge />}</strong>
@@ -679,11 +693,6 @@ export default function ItemsBag({
                   </small>
                 )}
               </section>
-              {topCount > 0 &&
-                rowIndex === topCount - 1 &&
-                rowIndex < rows.length - 1 && (
-                  <hr className="bag-divider" aria-hidden="true" />
-                )}
             </React.Fragment>
           );
         })}

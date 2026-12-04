@@ -16,6 +16,7 @@ import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
 import { useMenuPreview } from "./menu-preview.jsx";
 import "./compact-item-list.css";
+import { ItemGroupHeading, useItemGroups } from "./ItemGroups";
 import "./mart-menu-preview.css";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { Icon } from "./art";
@@ -146,9 +147,11 @@ export default function PokeMart({
 }) {
   const menusPreview = useMenuPreview();
   const focused = !!focusedItem;
+  const fromBag = focused && !!back;
+  const tmListing = focused && !fromBag;
   const listId = useId();
   const preview = menusPreview || focused;
-  const Frame = focused ? "section" : SwipePage;
+  const Frame = tmListing ? "section" : SwipePage;
   const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
   const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
@@ -191,8 +194,14 @@ export default function PokeMart({
   const buyRows = focused ? stocked.filter(item => item.id === focusedItem) : sortMartRows(
     stocked.filter(item => (searchingAll || (prefs.category === "new"
       ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category))) && matches(item)),
-    prefs.sort, p.itemUsage, prefs.category === "all",
+    prefs.sort, p.itemUsage, prefs.category === "all" && prefs.sort !== "type",
   );
+  const groupByType = !focused && prefs.category === "all" && prefs.sort === "type";
+  const organize = !focused && (groupByType || buyRows.some(item => !!item.limit));
+  const { listed: listedRows } = useItemGroups(buyRows, {
+    player: p, list: "mart", byType: groupByType, special: item => !focused && !!item.limit,
+    specialTitle: "Limited purchases", specialCollapsible: true, search: query,
+  });
   const sellRows = sortMartRows(
     tab === "sell"
       ? [
@@ -244,7 +253,8 @@ export default function PokeMart({
       const result = await onBuy(id, quantity);
       if (result?.ok) {
         cue("coin");
-        if (focused) onPurchaseComplete?.();
+        if (onPurchaseComplete) onPurchaseComplete();
+        else if (focused) setInline({ id, quantity: 1 });
         else setInline(previous => previous?.id === id ? null : previous);
       } else if (result?.error) setPurchaseError(result.error);
     } finally {
@@ -252,8 +262,13 @@ export default function PokeMart({
     }
   });
   return (
-    <Frame {...(focused ? { "aria-label": "Pokémart listing" } : { back })}
+    <Frame {...(tmListing ? { "aria-label": "Pokémart listing" } : { back })}
       className={`poke-mart${preview ? " mart-menu-preview" : ""}${focused ? " mart-focused" : ""}`}>
+      {fromBag && <header className="subpage-heading wallet-heading">
+        <BackButton label={backLabel} onClick={back} />
+        <h1 className="page-title">Pokémart</h1>
+        <WalletPills player={p} />
+      </header>}
       {!focused && <>
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
@@ -266,10 +281,10 @@ export default function PokeMart({
       </header>
       {navigation}
       </div>
-      <div className="mart-toolbar">
-        <div className="mart-toolbar-content" data-search-open={searchOpen}>
-          <div className="mart-browse-controls" inert={searchOpen}>
-            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
+      <div className="items-toolbar mart-toolbar">
+        <div className="items-toolbar-content" data-search-open={searchOpen}>
+          <div className="items-browse-controls" inert={searchOpen}>
+            <AppSelect label="Sort items" hideLabel compactDisplay={{alphabetical:"A–Z", type:"Type", "price-high":"₽↓", "price-low":"₽↑", "most-used":"Used"}[prefs.sort]} value={prefs.sort} onChange={e => changePreferences({sort:e.target.value})}>
               {MART_SORTS.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
             </AppSelect>
             <AppSelect label="Item category" hideLabel value={prefs.category} disabled={selling} onChange={e => changePreferences({category:e.target.value})}>
@@ -277,10 +292,10 @@ export default function PokeMart({
             </AppSelect>
             <button type="button" className="btn secondary mart-sell-toggle" aria-label={selling ? "Back to shop" : "Sell items"} aria-pressed={selling} onClick={() => { setSelling(!selling); setSheet(null); setInline(null); setPurchaseError(""); sound("tick"); }}>{selling ? "Shop" : "Sell"}</button>
           </div>
-          <div className="mart-search-panel" inert={!searchOpen}>
+          <div className="items-search-panel" inert={!searchOpen}>
             <input
               ref={searchField}
-              className="mart-search"
+              className="items-search-input mart-search"
               type="search"
               aria-label="Filter items"
               placeholder={preview && !selling ? "Search all shop items" : "Search items"}
@@ -297,7 +312,7 @@ export default function PokeMart({
         <button
           type="button"
           ref={searchToggle}
-          className="btn secondary mart-search-toggle"
+          className="btn secondary items-search-toggle mart-search-toggle"
           aria-label={searchOpen ? "Close item search" : "Search items"}
           aria-expanded={searchOpen}
           onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
@@ -309,16 +324,16 @@ export default function PokeMart({
       </>}
       {tab !== "sell" && (
         <ul
-          className={`mart-list${preview ? " compact-item-list" : ""}`}
+          className={`mart-list${preview ? " compact-item-list" : ""}${organize ? preview ? " item-group-list" : " item-group-list legacy-item-groups" : ""}`}
           ref={itemsRef}
-          aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
+          aria-label={focused ? tmListing ? "Selected TM" : "Selected item" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {focused ? "This TM is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
+              {focused ? tmListing ? "This TM is no longer stocked." : "This item is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
-          {buyRows.map((it) => {
+          {listedRows.map(({ row: it, header, rowProps }) => {
             const { max, reason } = buyable(it);
             const poor = !unlimited && money < it.price;
             const expanded = preview && inline?.id === it.id;
@@ -331,10 +346,11 @@ export default function PokeMart({
             const ownedId = `${listId}-owned-${it.id}`, priceId = `${listId}-price-${it.id}`;
             const Summary = focused ? "div" : "button";
             return (
+              <React.Fragment key={it.id}>
+              {header && <ItemGroupHeading as="li" {...header} />}
               <li
-                key={it.id}
-                className={preview ? "mart-card compact-item-entry" :
-                  `panel inventory-item mart-card${it.id === (buyRows.some((row) => row.id === "centervoucher") ? "centervoucher" : "ticket") && tab === "all" && buyRows.length > 1 ? " mart-travel" : ""}`}
+                {...(organize ? rowProps : {})}
+                className={preview ? "mart-card compact-item-entry" : "panel inventory-item mart-card"}
                 data-item-id={it.id}
                 data-expanded={preview ? expanded : undefined}
               >
@@ -343,7 +359,7 @@ export default function PokeMart({
                     className="compact-item-summary"
                     {...(!focused && {
                       type: "button",
-                      "data-press-style": "flat",
+                      "data-press-style": "content",
                       disabled: busy,
                       "aria-label": `${expanded ? "Close" : "Select"} ${it.name}`,
                       "aria-describedby": `${ownedId} ${priceId}`,
@@ -361,14 +377,18 @@ export default function PokeMart({
                       }),
                     })}
                   >
+                    <span className="compact-item-face" data-press-content>
                     <span className="compact-item-icon"><ItemIcon id={it.id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
-                      <small id={ownedId} className="compact-item-caption">×{owned} owned</small>
+                      <small id={ownedId} className="compact-item-caption">
+                        ×{owned} owned{organize && it.limit ? ` · ${it.remaining} left` : ""}
+                      </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
                       <span id={priceId}>{price}</span>
-                      {!focused && <Icon name={expanded ? "up" : "down"} size={14} />}
+                      {!focused && <Icon name={expanded ? "down" : "chevron"} size={14} />}
+                    </span>
                     </span>
                   </Summary>
                 ) : (
@@ -405,26 +425,24 @@ export default function PokeMart({
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}
                     {it.limit && <p className="mart-preview-limit muted">{it.limit}{Number.isFinite(it.remaining) ? ` · ${it.remaining} left` : ""}</p>}
                     {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
-                    {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {focused ? "this TM" : "this item"}.</p>}
+                    {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {tmListing ? "this TM" : "this item"}.</p>}
                     <div className="mart-preview-purchase">
-                      <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
-                        onChange={value => setInline({ id: it.id, quantity: value })} />
+                      <div className="mart-preview-quantity">
+                        <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
+                          onChange={value => setInline({ id: it.id, quantity: value })} />
+                        {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
+                          onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
+                      </div>
                       <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)}
                         aria-label={`Buy ${quantity} now, ${total}`} onClick={() => buyNow(it.id, quantity)}>
                         Buy <span>{total}</span>
                       </button>
                     </div>
-                    {((!unlimited && max > 0) || max > 1) && (
-                      <div className="mart-preview-balance">
-                        {!unlimited && <small className="muted">{formatMoney(money - it.price * quantity)} left after buying</small>}
-                        {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
-                          onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
-                      </div>
-                    )}
                     {purchaseError && <p className="mart-preview-error" role="alert">{purchaseError}</p>}
                   </section>
                 )}
               </li>
+              </React.Fragment>
             );
           })}
         </ul>

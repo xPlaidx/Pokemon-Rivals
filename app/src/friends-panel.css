@@ -1,0 +1,61 @@
+html body .friends-panel .friends-heading {
+  justify-content: initial;
+  gap: 6px;
+}
+.friends-heading .friends-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.friends-collapse > svg { flex: none; color: var(--muted); }
+.friends-collapse:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.friends-heading .friends-online i { flex: none; }
+html body .friends-panel .friends-heading > .friends-add-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+.friends-body:not([hidden]) { display: grid; gap: 12px; }
+html body .friends-panel .friends-body .friend-list > .friend-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px 2px;
+}
+html body .friends-panel .friends-body .friend-list .friend-open {
+  min-height: 44px;
+  gap: 8px;
+}
+.friends-body .friend-open .friend-avatar { flex: 0 0 auto; }
+.friends-body .friend-open .friend-name { grid-template-columns: minmax(0, 1fr); width: 100%; }
+.friends-body .friend-open .presence i { flex: none; }
+.friends-body .friend-open :is(.presence > span, .record-line) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .friends-panel .friend-list .friend-quick-actions {
+  grid-auto-flow: column;
+  grid-auto-columns: 44px;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+html body .friends-panel .friend-list .friend-quick-actions > .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+@media (max-width: 360px) {
+  html body .friends-panel .friends-heading > .friends-messages-button { width: 44px; padding: 0; justify-content: center; }
+  .friends-heading .friends-messages-button > span:not(.friends-mail-dot) { display: none; }
+  .friends-body .friend-open .friend-avatar { max-width: 32px; max-height: 32px; }
+  html body .friends-body .friend-open .friend-name :is(.record-line, .presence) { font-size: .68rem; }
+}

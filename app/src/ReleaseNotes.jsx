@@ -33,7 +33,7 @@ export function NoteList({ items, start = 0 }) {
     <ul className="rn-list">
       {items.map((line, i) => {
         const { title, body } = splitNote(line),
-          [, icon, tone] = topicOf(line);
+          [, icon, tone] = TOPICS.find(([pattern]) => pattern.test(title)) || topicOf(line);
         return (
           <li key={i} className="rn-item" data-tone={tone} style={{ "--i": start + i }}>
             <span className="rn-icon" aria-hidden="true">

@@ -277,10 +277,9 @@ test("tints persist independently, original Rivals icons load, and level unlocks
     .click();
   await page.reload();
   await expect(page.locator(".level-notice")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Trainer account", exact: true })
-    .click();
-  await page.getByRole("button", { name: /App Theme Appearance/ }).click();
+  await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: /^Appearance/ }).click();
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   const defaultSwatch = page.locator(".tint-default");
   const defaultColor = await defaultSwatch.evaluate(
@@ -306,8 +305,8 @@ test("tints persist independently, original Rivals icons load, and level unlocks
     page
       .getByRole("group", { name: "App icons", exact: true })
       .getByRole("button"),
-  ).toHaveCount(6);
-  for (const name of ["Rivals Horizon"]) {
+  ).toHaveCount(8);
+  for (const name of ["Master Ball"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(
       page.getByRole("button", { name, exact: true }),
@@ -317,7 +316,7 @@ test("tints persist independently, original Rivals icons load, and level unlocks
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-tint", "coral");
   expect(await page.evaluate(() => localStorage.getItem("rivals.icon"))).toBe(
-    "rivals-horizon",
+    "master-ball",
   );
 });
 

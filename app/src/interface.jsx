@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ColorSelect } from "./ui";
 import { Row } from "./settings-ui";
+import "./dynamic-themes.css";
 export function useLiquidGlass() {
   const [enabled, setEnabled] = useState(() => {
     try {
@@ -54,6 +55,13 @@ export function Appearance({ mode, onChange }) {
   );
 }
 export const PALETTES = [
+  "foundry",
+  "frostlight",
+  "canopy",
+  "nightbloom",
+  "tidepool",
+  "sunstone",
+  "stormglass",
   "emerald",
   "ocean",
   "amethyst",
@@ -238,6 +246,7 @@ export function applyColors(c, root = document.documentElement) {
   for (const k of COLOR_VARS) root.style.removeProperty(k);
   for (const k of ["sections", "typetint", "contrast", "page"]) delete root.dataset[k];
   const choice = COLOR_BACKGROUNDS.find((b) => b[0] === c.bg)?.[2];
+  root.toggleAttribute("data-custom-background", !!choice);
   if (!choice) return ensureContrast(root);
   const set = (k, v) => root.style.setProperty(k, v);
   if (root.dataset.theme !== "light") {

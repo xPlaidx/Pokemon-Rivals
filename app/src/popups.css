@@ -48,3 +48,50 @@ html body .catch-summary-backdrop.builds-backdrop > .builds-modal .tower-setup-s
 html body .popup-panel > .rn-close { position: sticky; top: calc(12px - var(--popup-pad-top, 18px)); right: auto; z-index: 6; display: grid; place-items: center; width: 44px; height: 44px; margin: calc(12px - var(--popup-pad-top, 18px)) 0 -44px auto; }
 html body .popup-panel > .egg-sheet-x { position: sticky; top: calc(10px - var(--popup-pad-top, 16px)); right: auto; z-index: 6; margin: calc(10px - var(--popup-pad-top, 16px)) 0 -36px auto; justify-self: end; }
 html body .popup-panel > .egg-sheet-x + * { margin-top: calc(-1 * var(--popup-gap, 12px)) !important; }
+
+
+/* What's New uses one inset scroller; unlike generic popups its controls scroll with the notes. */
+html body .catch-summary-backdrop > .whats-changed.rn-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 12px;
+}
+.whats-changed-scroll {
+  display: grid;
+  align-content: start;
+  row-gap: 12px;
+  min-height: 0;
+  max-height: 100%;
+  padding: 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html body .whats-changed-scroll::-webkit-scrollbar { display: block; width: 5px; }
+html body .whats-changed-scroll::-webkit-scrollbar-track { background: transparent; margin-block: 4px; }
+html body .whats-changed-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text, #888) 38%, transparent);
+  border-radius: 99px;
+}
+.whats-changed-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.whats-changed-hero .rn-hero {
+  grid-area: 1 / 1;
+  padding-inline: 52px;
+}
+html body .whats-changed-hero > .rn-close {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  place-self: start end;
+  margin: 4px 6px 0 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.whats-changed-list { display: grid; gap: 14px; }
+.whats-changed-done { width: 100%; min-height: 48px; margin: 0; }
