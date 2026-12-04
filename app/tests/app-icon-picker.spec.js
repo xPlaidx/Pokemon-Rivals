@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-test("retired icon preferences become Classic and the Emerald balls are selectable", async ({ page }) => {
+test("retired icon preferences become Classic and the Emerald icon options are selectable", async ({ page }) => {
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(data.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
@@ -31,17 +31,17 @@ test("retired icon preferences become Classic and the Emerald balls are selectab
   await page.getByRole("button", { name: /^Appearance/ }).click();
   const icons = page.getByRole("group", { name: "App icons", exact: true });
   const buttons = icons.getByRole("button");
-  await expect(buttons).toHaveText(["Classic", "Great Ball", "Ultra Ball", "Premier Ball", "Master Ball", "Emerald Gem", "Shiny Star", "Twilight Route"]);
+  await expect(buttons).toHaveText(["Classic", "Great Ball", "Ultra Ball", "Premier Ball", "Master Ball", "Safari Ball", "Thunder Stone", "Emerald Gem", "Shiny Star", "Twilight Route"]);
   await expect(icons.getByRole("button", { name: "Classic", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("rivals.icon"))).toBe("classic");
   await expect.poll(() => icons.locator("img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
-  for (const name of ["Great Ball", "Ultra Ball", "Premier Ball", "Master Ball"]) {
+  for (const name of ["Great Ball", "Ultra Ball", "Premier Ball", "Master Ball", "Safari Ball", "Thunder Stone"]) {
     const option = icons.getByRole("button", { name, exact: true });
     await option.click();
     await expect(option).toHaveAttribute("aria-pressed", "true");
   }
-  expect(await page.evaluate(() => window.iconChanges)).toEqual(["great-ball", "ultra-ball", "premier-ball", "master-ball"]);
+  expect(await page.evaluate(() => window.iconChanges)).toEqual(["great-ball", "ultra-ball", "premier-ball", "master-ball", "safari-ball", "thunder-stone"]);
   await page.reload();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("rivals.icon"))).toBe("master-ball");
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/app-icons/master-ball.png");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("rivals.icon"))).toBe("thunder-stone");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/app-icons/thunder-stone.png");
 });

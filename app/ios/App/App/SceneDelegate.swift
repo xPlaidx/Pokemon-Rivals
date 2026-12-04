@@ -771,6 +771,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         let names: [String: String] = [
             "great-ball": "AppIconGreatBall", "ultra-ball": "AppIconUltraBall",
             "premier-ball": "AppIconPremierBall", "master-ball": "AppIconMasterBall",
+            "safari-ball": "AppIconSafariBall", "thunder-stone": "AppIconThunderStone",
             "emerald-gem": "AppIconEmeraldGem", "shiny-star": "AppIconShinyStar",
             "twilight-route": "AppIconTwilightRoute"
         ]
