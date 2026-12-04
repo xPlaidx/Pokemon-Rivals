@@ -14,6 +14,7 @@ import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
 import { DAILY_STEP_CAP } from "../shared/egg-steps.js";
+import "./eggs-incubator.css";
 
 // Each rarity has its own colour, body and spots.
 const visualTier = egg => egg.special ? "special" : egg.tier;
@@ -435,6 +436,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
   const [picked, setPicked] = useState(null);
   const [eggFilter, setEggFilter] = useState({ rarity: "all", sort: "order" });
   const [filterMenu, setFilterMenu] = useState(null); // "sort" | "rarity" | null
+  const incubatorTip = useTip("incubator-info", { ready: false });
   const list = p.eggs?.list || [],
     slots = incubatorSlots(p),
     inside = list.filter((e) => e.since != null),
@@ -449,6 +451,8 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
   // egg in an incubator can be dragged onto a waiting egg to swap them.
   const [drag, setDrag] = useState(null);
   const suppress = useRef(false);
+  const dragCleanup = useRef(null);
+  useEffect(() => () => dragCleanup.current?.(), []);
   const dropOn = (src, over) => {
     if (!over) return;
     const [target, id] = over.split(":");
@@ -469,12 +473,41 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
     } else if (target === "card") onSwap?.(id, src.egg.id);
   };
   const startDrag = (e, kind, egg) => {
-    if (busy || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const st = { kind, egg, sx: e.clientX, sy: e.clientY, active: false, timer: null, pid: e.pointerId };
+    if (busy || dragCleanup.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const st = { kind, egg, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, active: false, pid: e.pointerId, frame: 0, tick: null };
     const at = (x, y) => document.elementFromPoint(x, y)?.closest("[data-drop]")?.getAttribute("data-drop") || null;
+    const updateTarget = () => {
+      const over = at(st.x, st.y);
+      setDrag((d) => d && (d.x !== st.x || d.y !== st.y || d.over !== over ? { ...d, x: st.x, y: st.y, over } : d));
+    };
+    const queueScroll = () => {
+      if (!st.frame && st.active) st.frame = requestAnimationFrame(edgeScroll);
+    };
+    // Scroll while the grip is near the edge, even if the finger stops moving.
+    // Recheck the drop target because the incubators move underneath the grip.
+    function edgeScroll(now) {
+      st.frame = 0;
+      if (!st.active) return;
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop || 0;
+      const height = viewport?.height || window.innerHeight;
+      const zone = Math.min(110, height * 0.22);
+      const edge = Math.max(-1, Math.min(1, (st.y - (top + height - zone)) / zone));
+      const rise = Math.max(-1, Math.min(1, (st.y - (top + zone)) / zone));
+      const pressure = rise < 0 ? rise : Math.max(0, edge);
+      const frameMs = st.tick === null ? 16 : Math.min(32, now - st.tick);
+      st.tick = now;
+      if (!pressure) { st.tick = null; return; }
+      const before = window.scrollY;
+      const delta = Math.sign(pressure) * Math.max(1, Math.round(0.76 * pressure ** 2 * frameMs));
+      window.scrollBy({ top: delta, behavior: "instant" });
+      updateTarget();
+      if (window.scrollY !== before) queueScroll();
+      else st.tick = null;
+    }
     const activate = () => {
       st.active = true;
-      setDrag({ kind, egg, x: st.sx, y: st.sy, over: null });
+      setDrag({ kind, egg, x: st.x, y: st.y, over: at(st.x, st.y) });
       try {
         navigator.vibrate?.(8);
       } catch {}
@@ -486,21 +519,29 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
       if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
     };
-    const end = () => {
-      clearTimeout(st.timer);
+    const cleanup = () => {
+      st.active = false;
+      cancelAnimationFrame(st.frame);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
       document.removeEventListener("touchmove", block, true);
+      dragCleanup.current = null;
+    };
+    const end = () => {
+      cleanup();
       setDrag(null);
     };
     function move(ev) {
       if (ev.pointerId !== st.pid) return;
+      st.x = ev.clientX;
+      st.y = ev.clientY;
       if (!st.active) {
-        if (Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) < 8) return;
+        if (Math.hypot(st.x - st.sx, st.y - st.sy) < 8) return;
         activate();
       }
-      setDrag((d) => d && { ...d, x: ev.clientX, y: ev.clientY, over: at(ev.clientX, ev.clientY) });
+      updateTarget();
+      queueScroll();
     }
     function up(ev) {
       if (ev.pointerId !== st.pid) return;
@@ -516,6 +557,7 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
     function cancel(ev) {
       if (ev.pointerId === st.pid) end();
     }
+    dragCleanup.current = cleanup;
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
@@ -560,16 +602,20 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
           <p className="muted egg-rules-where">Read it again in Settings → Tips & guides.</p>
         </div>
       )}
-      <h2>
-        Incubators ({inside.length}/{slots})
-      </h2>
-      {grade > 0 && (
-        <p className="muted incubator-grade">
-          {INCUBATOR_GRADES[grade].name} incubators: eggs hatch {sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.
-          {grade === 1 && " Lava-armoured shells keep every egg snug."}
-          {grade >= 2 && " The Flame Body keeps every egg burning warm."}
-        </p>
-      )}
+      <div className="incubators-heading">
+        <h2>Incubators ({inside.length}/{slots})</h2>
+        <InfoButton onClick={incubatorTip.show} label="Incubator info" />
+      </div>
+      <TipPopup
+        tip={incubatorTip}
+        title={`${INCUBATOR_GRADES[grade].name} Incubators`}
+        points={grade === 0
+          ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
+          : [
+              grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
+              `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
+            ]}
+      />
       <div className="incubator-row">
         {Array.from({ length: slots }, (_, i) => {
           const egg = bySlot[i];
