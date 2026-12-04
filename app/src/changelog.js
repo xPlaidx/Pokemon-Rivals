@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.1.41", items: ["Friend Battles: Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged."] },
   { version: "2.1.40", items: ["Gift Desk: Add a JPEG or PNG to a gift and preview it before sending. The image appears with the reward in the player’s gift popup."] },
   { version: "2.1.39", items: ["Bag & Pokémart: Buy or sell from the same Bag item screen. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.", "Gift notifications: New gifts appear without restarting Rivals and wait until a battle ends. Turn on Gifts in Notifications for an optional iPhone alert."] },
   { version: "2.1.38", items: ["Gift Desk: The Gift Desk can send items or Pokédollars to Beta, Main, or all existing accounts. Branch-specific gifts use the player’s last synced update branch."] },
