@@ -355,7 +355,7 @@ test("Bag toolbar aligns with Pokémart and pins have their own rounded card", a
   await expect(regular.first()).toHaveCSS("margin-top", "0px");
 });
 
-test("expanded Bag and Pokémart items use one tint without changing the section color", async ({ page }) => {
+test("only expanded Bag and Pokémart descriptions change tint", async ({ page }) => {
   await open(page, true, player => { player.items.potion = 2; });
   await bag(page);
   const tabs = page.getByRole("tablist", { name: "Items" });
@@ -376,12 +376,14 @@ test("expanded Bag and Pokémart items use one tint without changing the section
       if (await summary.getAttribute("aria-expanded") === "true") await summary.click();
       const headerBefore = await color(header);
       const closed = await color(summary);
+      const listColor = await color(row.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' compact-item-list ')][1]"));
       await summary.click();
       await expect(summary).toHaveAttribute("aria-expanded", "true");
       await expect(detail).toBeVisible();
       const opened = await color(detail);
-      await expect(summary).toHaveCSS("background-color", opened);
+      await expect(summary).toHaveCSS("background-color", closed);
       expect(opened).not.toBe(closed);
+      expect(opened).not.toBe(listColor);
       expect(opened).not.toBe(headerBefore);
       expect(await color(header)).toBe(headerBefore);
       tint.push(opened);
