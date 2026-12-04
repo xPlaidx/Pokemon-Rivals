@@ -9293,9 +9293,6 @@ html[data-popup], html[data-popup] body { overflow: hidden; overscroll-behavior:
 @keyframes new-dot-pulse { 50% { box-shadow: 0 0 0 2px var(--surface, #1d2738), 0 0 14px rgba(52, 199, 89, 0.9); } }
 .whats-new-list { display: grid; gap: 12px; }
 .whats-new-entry h2 { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 0 0 8px; }
-.whats-new-entry ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.whats-new-entry li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; }
-.whats-new-entry li svg { flex: none; margin-top: 2px; color: var(--accent); }
 
 /* ── Welcome tour: sprites, scenes and set-up ─────────────────────────────── */
 .welcome-splash { z-index: 8000; }
@@ -12466,7 +12463,7 @@ button.dex-caught-badge.is-shiny.active svg { color: #1b1200; stroke: #1b1200; }
 .rn-scroll { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; margin: 4px -4px 12px; padding: 2px 4px; display: grid; gap: 12px; }
 .rn-version h3 { margin: 4px 0 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .rn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.rn-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: var(--well); animation: rn-in 0.42s ease both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.rn-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); animation: rn-in 0.42s ease both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
 .rn-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone, var(--accent)) 24%, transparent); color: var(--tone, var(--accent)); }
 .rn-item[data-tone="egg"] { --tone: #ffb86b; } .rn-item[data-tone="shiny"] { --tone: #ffd45e; } .rn-item[data-tone="sound"] { --tone: #8ad1ff; }
 .rn-item[data-tone="battle"] { --tone: #ff7a7a; } .rn-item[data-tone="dex"] { --tone: #ff9ec2; } .rn-item[data-tone="shop"] { --tone: #7fe3a1; }
