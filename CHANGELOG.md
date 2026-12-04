@@ -1,3 +1,14 @@
+## Version 2.1.36 (359) · Main · December 4, 2026
+
+- **Appearance:** Seven new color themes give pages, cards, and highlights distinct colors, with Foundry, Frostlight, and Canopy first. Dropdowns stay above nearby controls, and turning off Liquid Glass keeps tab outlines and list dividers.
+- **App icons:** Classic now uses a near-black background. Choose Great, Ultra, Premier, Master, or Safari Ball, or try Thunder Stone.
+- **Bag & Pokémart:** Favorites, limited purchases, and Type groups collapse, and both tabs remember filters, sorting, and open sections. Jump from Bag to the exact listing, or buy with centered quantity controls; the item rows bounce without flashing.
+- **Friends:** Collapse the Friends panel without hiding the online count, Messages, or Add. Each friend has a shorter card with their actions on the right.
+- **Eggs & Journal:** Drag an egg near the edge to scroll and tap Info to see your incubator upgrade. Journal objectives sit closer to the tabs.
+- **Collection:** Species and IVs views show each boxed Pokémon’s total out of 186. Species sorting puts the highest totals first within each species.
+- **Regional level caps:** Train Pokémon with Rare Candy or in higher-cap regions regardless of where you caught them. Pokémon temporarily scale down only during battles in a lower-cap region.
+- **What’s New:** Related changes share one card. The close button sits inset at the top right and scrolls with the header; Got it is at the end of the notes.
+
 ## Version 2.0.36 (358) · Beta · December 4, 2026
 
 - **Bag & Pokémart:** Items bounce without flashing when tapped. Section and item carets point right when closed and down when open.
