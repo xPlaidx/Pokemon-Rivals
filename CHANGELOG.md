@@ -1,3 +1,8 @@
+## Version 2.0.25 (347) · Beta · December 4, 2026
+
+- **Items:** Full-width Bag and Pokémart tabs, matching item arrows, and more compact expanded Bag rows.
+- **Move Learner:** Aligned back arrow, a single-line Known moves button, and swipe-back navigation that keeps your list position and search.
+
 ## Version 2.0.24 (346) · Beta · December 4, 2026
 
 - **Moves:** The Move Relearner matches the app’s page header and uses a rounded replacement panel. All separates Learned moves, TMs, and HMs.

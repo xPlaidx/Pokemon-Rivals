@@ -2,6 +2,7 @@
 // the "What's Changed" popup shows every entry newer than the last version the
 // player has seen. `version` matches MARKETING_VERSION (e.g. "0.27").
 export const changelog = [
+  { version: "2.0.25", items: ["Items: full-width Bag and Pokémart tabs, matching arrows, and cleaner expanded Bag rows.", "Move Learner: aligned back arrow, single-line Known moves button, and swipe back without losing your place."] },
   { version: "2.0.24", items: ["Move Relearner: standard page header, a rounded replacement panel, and distinct Learned, TM, and HM sections in All."]},
   { version: "2.0.23", items: ["Move learner: rounder cards, fewer labels, and TM stock shown inside the move description.", "Bag: press and hold to pin or unpin, and use Recent to see newly acquired items below your pins.", "Bag and Poké Mart: more compact controls and remembered filters and sort. The Mart keeps inline buying without the basket."]},
   { version: "2.0.22", items: ["Try New menus under Settings → Beta previews. Turn the switch off to get the original menus back.", "The move learner gets a full searchable page. The Bag opens in place and lets you search for an eligible Pokémon.", "Buy directly in a Poké Mart row, or put several items in a basket and check out together. Online basket checkout requires the matching game server."]},
