@@ -33,10 +33,15 @@ test("Appearance themes vary the page, cards and highlights in light and dark mo
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: /^Appearance Theme/ }).click();
   const menu = page.getByRole("button", { name: "Color theme", exact: true });
+  const preferred = ["Foundry", "Frostlight", "Canopy", "Nightbloom", "Tidepool", "Sunstone", "Stormglass"];
+  const list = page.getByRole("listbox", { name: "Color theme" });
+  await menu.click();
+  expect((await list.getByRole("button").allTextContents()).slice(0, preferred.length)).toEqual(preferred);
+  await menu.click();
   const roots = new Set();
   for (const mode of ["Dark", "Light"]) {
     await page.getByRole("button", { name: mode, exact: true }).click();
-    for (const theme of ["Canopy", "Frostlight", "Foundry"]) {
+    for (const theme of preferred) {
       await menu.click();
       await page.getByRole("listbox", { name: "Color theme" }).getByRole("button", { name: theme, exact: true }).click();
       await expect(page.locator("html")).toHaveAttribute("data-palette", theme.toLowerCase());
@@ -61,8 +66,8 @@ test("Appearance themes vary the page, cards and highlights in light and dark mo
       roots.add(bg);
     }
   }
-  expect(roots.size).toBe(6);
+  expect(roots.size).toBe(14);
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "foundry");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "stormglass");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });

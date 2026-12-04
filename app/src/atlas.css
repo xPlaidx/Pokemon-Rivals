@@ -14491,6 +14491,10 @@ html body .items-browse-controls .mart-sell-toggle { min-width:68px; width:100%;
 .screen-guides .mechanics-card { margin-top: 0; }
 .online-settings .panel { margin-bottom: 0; }
 .sx-control .color-select-control, .sx-control .color-select-control > button { width: 100%; }
+/* Keep each row's button layers local so they cannot paint over another row's open menu. */
+.screen-app-theme .sx-list:has(.color-select-list) > .sx-row { isolation: isolate; }
+.screen-app-theme .sx-row:has(.color-select-list),
+.screen-app-theme .color-select-control:has(.color-select-list) { z-index: 2; }
 .pokemon-detail-values .evolution-registered { display: inline-flex; flex: none; opacity: 0.35; filter: grayscale(1); }
 .pokemon-detail-values .evolution-registered.is-registered { opacity: 1; filter: none; }
 

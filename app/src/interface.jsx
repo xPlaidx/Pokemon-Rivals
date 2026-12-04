@@ -55,6 +55,13 @@ export function Appearance({ mode, onChange }) {
   );
 }
 export const PALETTES = [
+  "foundry",
+  "frostlight",
+  "canopy",
+  "nightbloom",
+  "tidepool",
+  "sunstone",
+  "stormglass",
   "emerald",
   "ocean",
   "amethyst",
@@ -65,9 +72,6 @@ export const PALETTES = [
   "mint",
   "slate",
   "midnight",
-  "canopy",
-  "frostlight",
-  "foundry",
 ];
 export function usePalette() {
   const [palette, setPalette] = useState(() => {
