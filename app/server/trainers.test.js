@@ -291,11 +291,11 @@ test("level caps follow the next Gym leader's strongest Pokémon and lift after 
   assert.equal(levelCap({ simulated: true, trainerBattles: { rival: { done: ["champion"] } } }), 100);
   const c = { id: "a", species: "Rattata", level: 13, xp: 0, growthVersion: 1 };
   const p = { party: [c] };
-  gainExperience(p, c, totalExperience("Rattata", 40));
+  gainExperience(p, c, totalExperience("Rattata", 40), undefined, undefined, true, levelCap(p));
   assert.equal(c.level, 14);
   assert.equal(c.xp, 0); // EXP past the cap is not stored
   p.badges = ["boulder"];
-  gainExperience(p, c, totalExperience("Rattata", 40));
+  gainExperience(p, c, totalExperience("Rattata", 40), undefined, undefined, true, levelCap(p));
   assert.equal(c.level, 21);
 });
 

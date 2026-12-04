@@ -13,7 +13,7 @@ import { Icon, Sprite, TrainerPortrait } from "./art";
 import { SwipePage } from "./ui";
 import { RewardChipItems } from "./reward-chips";
 import { Celebrate, CountText, CountUp } from "./premium";
-import { capForMon } from "../shared/region-progress.js";
+import { battleRegionFor, capInRegion } from "../shared/level-scale.js";
 import { natureClass, NatureArrow } from "./NatureMark";
 export function rewardDetails(
   before,
@@ -110,9 +110,9 @@ export function battleRewardGroups(before, after, finisherId = null) {
   ].filter(({ amount }) => amount > 0);
   // Team Pokémon stuck at the badge level cap (they earn no EXP until the next badge).
   // One that just levelled up to the cap shows its level-up, not this note; it only names the ones that were already capped.
+  const cap = capInRegion(before, battleRegionFor(before));
   const capped = (after.party || []).filter((mon) => {
-    const cap = capForMon(after, mon),
-      old = before.party?.find((c) => c.id === mon.id);
+    const old = before.party?.find((c) => c.id === mon.id);
     return (
       cap < 100 &&
       mon.level >= cap &&
@@ -136,8 +136,7 @@ export function CappedNote({ capped }) {
   return (
     <p className="rewards-none level-cap-note">
       Level cap reached: {names.join(", ")}
-      {capped.length > 3 ? ` and ${capped.length - 3} more` : ""} can't level up
-      until you earn the next Gym badge.
+      {capped.length > 3 ? ` and ${capped.length - 3} more` : ""} can't earn EXP in this region at their current level.
     </p>
   );
 }

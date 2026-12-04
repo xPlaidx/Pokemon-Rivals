@@ -6,7 +6,6 @@ import experience from "./data/experience.json" with { type: "json" };
 import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
 import { registerDex } from "./trainer-progress.js";
-import { capForMon } from "./region-progress.js";
 import { noteHoennEvolution } from "./hoenn-journal.js";
 import { noteEvolved } from "./johto-journal.js";
 import { adjustFriendship, friendshipOf } from "./friendship.js";
@@ -144,13 +143,14 @@ export function gainExperience(
   evolutions,
   encounter,
   allowEvolution = true,
+  maxLevel = 100,
 ) {
   if (amount <= 0) return;
   normalizeGrowth(c);
   c.moveIds ??= ownedMoves(c);
   c.learnedMoveIds ??= [...c.moveIds];
-  // Levels stop at the badge level cap of the Pokémon's region; EXP past it is not stored.
-  const cap = Math.min(100, capForMon(p, c));
+  // Only a battle/expedition caller supplies a local cap. Training is never limited by origin.
+  const cap = Math.min(100, maxLevel);
   while (c.level < cap && amount >= experienceNeeded(c) - c.xp) {
     amount -= experienceNeeded(c) - c.xp;
     c.xp = 0;

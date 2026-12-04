@@ -1,4 +1,4 @@
-import { scaleSet } from "../shared/level-scale.js";
+import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet } from "../shared/friend-battle.js";
@@ -349,7 +349,7 @@ export function createGuestClient(
       const lineup = kind === "wild" ? battleTeam(p, now, dex) : team(p);
       entry?.battle.destroy();
       const b = new Battle({ formatid: "gen4customgame" });
-      const capRegion = kind === "wild" ? areaFor(opponent?.area)?.region : null;
+      const capRegion = kind === "wild" ? battleRegionFor(p, opponent?.area) : null;
       b.setPlayer("p1", {
         name: p.name,
         team: lineup.map((c) => scaleSet(p, c, { ...toSet(c), item: battleHeld(p, c) }, capRegion, dex)),

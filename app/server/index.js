@@ -1,5 +1,5 @@
 import { bump as bumpResearch } from "../shared/research-extra.js";
-import { scaleSet } from "../shared/level-scale.js";
+import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { applyCustomSimItemsTo } from "../shared/custom-sim-items.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
@@ -1394,7 +1394,7 @@ function beginWild(p, resume = false) {
   const b = createBattle(
     [p.name, "Wild encounter"],
     [
-      lineup.map((c) => scaleSet(p, c, { ...set(c), item: battleHeld(p, c) }, areaFor(p.encounter?.area)?.region, dex)),
+      lineup.map((c) => scaleSet(p, c, { ...set(c), item: battleHeld(p, c) }, battleRegionFor(p, p.encounter?.area), dex)),
       [set(p.encounter)],
     ],
   );

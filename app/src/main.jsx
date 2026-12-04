@@ -139,7 +139,6 @@ import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { storageSlots, applyParty } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
-import { capForMon } from "../shared/region-progress.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
 import { breedSpecies } from "../shared/eggs.js";
@@ -3580,11 +3579,7 @@ function App() {
                                 </strong>
                                 <small className="party-level-row">
                                   {c.nickname ? c.species + " · " : ""}
-                                  {(() => {
-                                    // At the badge level cap: the level is a red pill (no more EXP until the next badge).
-                                    const cap = capForMon(p, c);
-                                    return cap < 100 && c.level >= cap ? <span className="lv-pill capped" title={`Level cap (Lv. ${cap})`}>Lv. {c.level}</span> : <span>Lv. {c.level}</span>;
-                                  })()}
+                                  <span>Lv. {c.level}</span>
                                   {c.types?.length > 0 && (
                                     <span className="type-list party-types">
                                       {c.types.map((t) => (
@@ -3616,9 +3611,8 @@ function App() {
                                         />
                                       </span>
                                       {(() => {
-                                        // A thin EXP line right under the HP bar; grey and full at the level cap (no more EXP until the next badge).
-                                        const cap = capForMon(p, c),
-                                          capped = (cap < 100 && c.level >= cap) || c.level >= 100;
+                                        // Permanent EXP uses the trained level, regardless of region.
+                                        const capped = c.level >= 100;
                                         return (
                                           <span className="party-exp-track" data-capped={capped ? "true" : undefined} aria-label={capped ? "At the level cap" : `EXP ${Math.round(experienceProgress(c))}% to the next level`}>
                                             <i style={{ width: `${capped ? 100 : Math.round(experienceProgress(c))}%` }} />

@@ -125,18 +125,16 @@ test("a new region's starter joins at Lv. 5, once, and only in an opened region"
   }
 });
 
-import { capForMon } from "../shared/region-progress.js";
-import { gainExperience } from "../shared/pokemon-growth.js";
 import { useGrowthItem } from "../shared/items.js";
-test("a Pokémon levels up to the cap of the region it was acquired in, and Rare Candy says so", () => {
-  const q = p({ badges: [], items: { rarecandy: 5 }, party: [{ id: "k", species: "Charmander", level: 13, xp: 0, region: "kanto" }, { id: "j", species: "Pidgey", level: 12, xp: 0, region: "johto" }], teamIds: ["k", "j"] });
-  assert.equal(capForMon(q, q.party[0]), 14, "Kanto: Brock's ace");
-  assert.equal(capForMon(q, q.party[1]), 13, "Johto: Falkner's ace");
-  assert.throws(() => useGrowthItem(q, "k", "rarecandy", 3), /level cap/);
-  useGrowthItem(q, "k", "rarecandy", 1);
-  assert.equal(q.party[0].level, 14);
-  assert.throws(() => useGrowthItem(q, "k", "rarecandy", 1), /Charmander is at the level cap for Kanto \(Lv\. 14\)/);
-  assert.throws(() => useGrowthItem(q, "j", "rarecandy", 2), /level cap/);
-  useGrowthItem(q, "j", "rarecandy", 1);
-  assert.throws(() => useGrowthItem(q, "j", "rarecandy", 1), /for Johto \(Lv\. 13\)/);
+test("Rare Candy raises trained levels above the region where a Pokémon was acquired", () => {
+  const q = p({ badges: [], currentRegion: "johto", items: { rarecandy: 5 }, party: [
+    { id: "k", species: "Charmander", level: 13, xp: 0, region: "kanto" },
+    { id: "j", species: "Pidgey", level: 12, xp: 0, region: "johto" },
+  ], teamIds: ["k", "j"] });
+  useGrowthItem(q, "k", "rarecandy", 3);
+  useGrowthItem(q, "j", "rarecandy", 2);
+  assert.deepEqual(q.party.map(c => [c.region, c.level]), [["kanto", 16], ["johto", 14]]);
+  assert.equal(q.items.rarecandy, 0);
+  assert.equal(levelCapIn(q, "kanto"), 14);
+  assert.equal(levelCapIn(q, "johto"), 13);
 });

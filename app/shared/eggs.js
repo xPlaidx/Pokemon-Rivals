@@ -26,7 +26,6 @@ import { randomTraits, STAT_KEYS, POWER_ITEM_STATS } from "./individuals.js";
 import { registerDex } from "./trainer-progress.js";
 import { projectReady } from "./items.js";
 import { daycareIds } from "./daycare.js";
-import { capForMon } from "./region-progress.js";
 import {
   normalizeGrowth,
   experienceNeeded,
@@ -712,10 +711,10 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
 export const TRAIN_EXP_PER_HOUR = 0.08; // of the EXP the next level needs
 export const TRAIN_MAX_LEVELS = 10; // levels a Pokémon can earn in one Day Care stay
 const TRAIN_CATCHUP_HOURS = 72;
-// The highest level Day Care training can take this Pokémon to: the normal level cap, or 10 levels above where it started.
-const trainCeiling = (p, c) => {
+// Day Care stops at Lv. 100 or ten levels above the start of this stay.
+const trainCeiling = (c) => {
   c.daycareFrom ??= c.level;
-  return Math.min(100, capForMon(p, c), c.daycareFrom + TRAIN_MAX_LEVELS);
+  return Math.min(100, c.daycareFrom + TRAIN_MAX_LEVELS);
 };
 const breedable = (c) =>
   c && !groupsOf(c.species).includes("NO_EGGS_DISCOVERED");
@@ -900,7 +899,7 @@ function settleTraining(p, now) {
       // every few seconds must earn the same training as one offline check.
       let remaining = hours;
       let fraction = Math.max(0, Math.min(1, c.daycareXpFraction || 0));
-      const ceiling = trainCeiling(p, c);
+      const ceiling = trainCeiling(c);
       while (remaining > 1e-10 && c.level < ceiling) {
         const needed = experienceNeeded(c), rate = needed * TRAIN_EXP_PER_HOUR;
         const toLevel = Math.max(0, needed - c.xp - fraction);
