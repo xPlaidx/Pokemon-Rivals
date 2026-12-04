@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { giftArt } from "../server/test-support/gift-art.js";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
@@ -54,8 +55,9 @@ test("foreground gift hints use the existing alerts check and open the popup wit
   Object.assign(p, { name:"Rival", currentRegion:"kanto", regionChampions:[], regionsOpen:[], encounter:null });
   p.trainerBattles.rival.done = [];
   const receipt = { id:"foreground", title:"Surprise gift", message:"A gift arrived while you were playing.",
-    gift:{kind:"money", amount:1, name:"Pokédollar"}, seen:false };
-  let sent = false, meReads = 0, alerts = 0;
+    gift:{kind:"money", amount:1, name:"Pokédollar"}, hasImage:true, seen:false };
+  const image = giftArt();
+  let sent = false, meReads = 0, alerts = 0, imageReads = 0;
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.addInitScript(()=>{
     localStorage.setItem("rivals.token","test-account-token");
@@ -64,7 +66,13 @@ test("foreground gift hints use the existing alerts check and open the popup wit
     localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","journal","research","friends"]));
   });
   await page.route("**/api/**", route => {
-    const path = new URL(route.request().url()).pathname.split("/").at(-1);
+    const pathname = new URL(route.request().url()).pathname;
+    if(pathname.endsWith("/gift-desk/image/foreground")){
+      imageReads++;
+      expect(route.request().headers().authorization).toBe("Bearer test-account-token");
+      return route.fulfill({json:image});
+    }
+    const path = pathname.split("/").at(-1);
     if(path==="me"){
       meReads++;
       return route.fulfill({json:sent?{...p,giftDeskReceipts:{foreground:receipt}}:p});
@@ -80,6 +88,7 @@ test("foreground gift hints use the existing alerts check and open the popup wit
   await expect.poll(()=>alerts).toBeGreaterThan(0);
   await expect(page.getByRole("dialog",{name:"Surprise gift"})).toHaveCount(0);
   expect(meReads).toBe(1);
+  expect(imageReads).toBe(0);
   sent=true;
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent("rivals:gift-hint"));
@@ -89,4 +98,12 @@ test("foreground gift hints use the existing alerts check and open the popup wit
   await expect(popup).toBeVisible();
   await expect(popup.getByText("Added to your wallet.")).toBeVisible();
   expect(meReads).toBe(2);
+  const art = popup.getByRole("img", {name:image.alt});
+  await expect(art).toBeVisible();
+  await expect.poll(() => art.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(imageReads).toBe(1);
+  if (process.env.RIVALS_GIFT_ART_PREVIEW) {
+    await expect(page.locator(".opening-animation")).toHaveCount(0);
+    await page.screenshot({path:process.env.RIVALS_GIFT_ART_PREVIEW,animations:"disabled"});
+  }
 });

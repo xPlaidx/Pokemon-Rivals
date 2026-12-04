@@ -1,3 +1,5 @@
+import express from "express";
+import { parseGiftImage } from "./gift-image.js";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { addEgg } from "../shared/eggs.js";
@@ -19,16 +21,18 @@ export function parseGiftDraft(input) {
   const audience = input?.audience ?? "all";
   if (!["all", "beta", "main"].includes(audience)) throw Error("Choose All accounts, Beta, or Main.");
   if (title.length > 64 || message.length > 280) throw Error("Use at most 64 characters for the title and 280 for the message.");
-  if (gift?.kind === "shiny-egg") return { title, message, audience, gift: describe(gift) };
+  const image = parseGiftImage(input?.image);
+  const draft = { title, message, audience, ...(image && { image }) };
+  if (gift?.kind === "shiny-egg") return { ...draft, gift: describe(gift) };
   if (gift?.kind === "money") {
     if (!Number.isSafeInteger(gift.amount) || gift.amount < 1 || gift.amount > MONEY_CAP) throw Error("Enter a valid whole Pokédollar amount.");
-    return { title, message, audience, gift: describe(gift) };
+    return { ...draft, gift: describe(gift) };
   }
   if (gift?.kind !== "item" || typeof gift.id !== "string" || !(Object.hasOwn(BALLS, gift.id) || Object.hasOwn(ITEMS, gift.id)) ||
       !Number.isInteger(gift.amount) || gift.amount < 1 || gift.amount > 99) {
     throw Error("Choose a valid item and an amount from 1 to 99, or one guaranteed shiny egg.");
   }
-  return { title, message, audience, gift: describe(gift) };
+  return { ...draft, gift: describe(gift) };
 }
 
 function reward(p, gift, now) {
@@ -70,7 +74,7 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
   `);
   const find = db.prepare("SELECT * FROM gift_desk_campaigns WHERE id=?");
   const targetCount = db.prepare("SELECT count(*) AS n FROM gift_desk_recipients WHERE campaign=?");
-  const forPlayer = db.prepare("SELECT c.* FROM gift_desk_recipients r JOIN gift_desk_campaigns c ON c.id=r.campaign WHERE r.trainer=? AND c.sent IS NOT NULL ORDER BY c.sent, c.id");
+  const forPlayer = db.prepare("SELECT c.id FROM gift_desk_recipients r JOIN gift_desk_campaigns c ON c.id=r.campaign WHERE r.trainer=? AND c.sent IS NOT NULL ORDER BY c.sent, c.id");
   const parse = (row) => ({ id: row.id, audience: "all", ...JSON.parse(row.payload), recipients: targetCount.get(row.id).n, sentAt: row.sent ?? null });
   function atomic(fn) {
     db.exec("BEGIN IMMEDIATE");
@@ -137,12 +141,18 @@ export function createGiftDesk(db, { now = Date.now, id = randomUUID } = {}) {
       let changed = false;
       for (const row of forPlayer.all(p.trainerId)) {
         if (p.giftDeskReceipts?.[row.id]) continue;
-        const { title, message, gift } = JSON.parse(row.payload);
+        const { title, message, gift, image } = JSON.parse(find.get(row.id).payload);
         if (!reward(p, gift, now())) continue;
-        (p.giftDeskReceipts ??= {})[row.id] = { id: row.id, title, message, gift, seen: false };
+        (p.giftDeskReceipts ??= {})[row.id] = { id: row.id, title, message, gift, ...(image && { hasImage: true }), seen: false };
         changed = true;
       }
       return changed;
+    },
+    image(p, campaign) {
+      if (!p?.trainerId || p.simulated || !Object.hasOwn(p.giftDeskReceipts || {}, campaign) ||
+          !p.giftDeskReceipts[campaign].hasImage || p.giftDeskReceipts[campaign].seen) return null;
+      const row = find.get(campaign);
+      return row?.sent != null ? JSON.parse(row.payload).image || null : null;
     },
     seen(p, campaign) {
       if (typeof campaign !== "string" || !Object.hasOwn(p.giftDeskReceipts || {}, campaign)) return false;
@@ -157,7 +167,7 @@ export function registerGiftDesk(app, desk, { digestFile, packagedDigest = new U
   const allowedFiles = { "": ["index.html", "html"], "/desk.js": ["desk.js", "js"], "/desk.css": ["desk.css", "css"] };
   for (const [path, [file, type]] of Object.entries(allowedFiles)) {
     app.get("/gift-desk" + path, (req, res) => {
-      res.set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+      res.set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
       res.set("X-Content-Type-Options", "nosniff").set("Referrer-Policy", "no-referrer").type(type).send(readFileSync(new URL(file, assets)));
     });
   }
@@ -175,10 +185,16 @@ export function registerGiftDesk(app, desk, { digestFile, packagedDigest = new U
     next();
   }
   app.get("/gift-desk/options", allow, (_req, res) => res.json(desk.options));
-  app.post("/gift-desk/preview", allow, (req, res) => {
+  const previewBody = express.json({ limit: "264kb", inflate: false });
+  const sendBody = express.json({ limit: "8kb", inflate: false });
+  const bounded = parser => (req, res, next) => parser(req, res, err => {
+    if (!err) return next();
+    return res.status(err.status === 413 ? 413 : 400).json({ error: "The gift request is invalid or too large." });
+  });
+  app.post("/gift-desk/preview", allow, bounded(previewBody), (req, res) => {
     try { res.json(desk.preview(req.body)); } catch (err) { res.status(400).json({ error: err.message }); }
   });
-  app.post("/gift-desk/send", allow, (req, res) => {
+  app.post("/gift-desk/send", allow, bounded(sendBody), (req, res) => {
     if (req.body?.confirm !== true) return res.status(400).json({ error: "Confirm the preview before sending." });
     try { res.json(desk.send(req.body.id, onSent)); } catch (err) { res.status(400).json({ error: err.message }); }
   });

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { giftArt } from "./test-support/gift-art.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
@@ -61,7 +62,17 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   assert.equal((await call("/api/push/register",{token:other,gifts:true},bob.token)).status,204);
   const moneyOf=async (token)=>(await call("/api/me",null,token)).body.money || 0;
   const baseline=await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token)));
-  const {body:moneyDraft}=await call("/gift-desk/preview",{audience:"beta",title:"Free Gift Test",gift:{kind:"money",amount:1}},key);
+  const image = giftArt();
+  const betaGift = {audience:"beta", title:"Free Gift Test", gift:{kind:"money",amount:1}};
+  assert.equal((await call("/gift-desk/preview",{...betaGift,image:{data:"https://example.test/art.png"}},key)).status,400);
+  assert.equal((await call("/gift-desk/preview",{...betaGift,image:{data:"data:image/svg+xml;base64,PHN2Zy8+"}},key)).status,400);
+  assert.equal((await call("/gift-desk/preview",{...betaGift,image:{data:"data:image/png;base64,Z21hbA=="}},key)).status,400);
+  assert.equal((await call("/gift-desk/preview",{...betaGift,image:{data:"data:image/png;base64,"+"A".repeat(300000)}},key)).status,413);
+  assert.equal((await call("/gift-desk/preview",{...betaGift,image},alice.token)).status,403);
+  const {body:moneyDraft}=await call("/gift-desk/preview",{...betaGift,image},key);
+  assert.deepEqual(moneyDraft.image,image);
+  const artPath = "/api/gift-desk/image/" + moneyDraft.id;
+  assert.equal((await call(artPath,null,alice.token)).status,404);
   assert.equal(moneyDraft.audience,"beta");
   assert.equal(moneyDraft.recipients,1);
   const {body:mainDraft}=await call("/gift-desk/preview",{audience:"main",gift:{kind:"money",amount:1}},key);
@@ -81,4 +92,13 @@ test("the owner previews and sends once; existing signed-in accounts get the gif
   assert.equal((await call("/api/alerts",null,bob.token)).body.giftPending,null);
   assert.deepEqual(await Promise.all([alice,bob,charlie].map(v=>moneyOf(v.token))),[baseline[0]+1,baseline[1],baseline[2]]);
   assert.equal(await moneyOf(alice.token),baseline[0]+1);
+  const receipt=(await call("/api/me",null,alice.token)).body.giftDeskReceipts[moneyDraft.id];
+  assert.equal(receipt.hasImage,true);
+  assert.equal(receipt.image,undefined); // do not copy the bytes into every player sync
+  assert.deepEqual(await call(artPath,null,alice.token),{status:200,body:image});
+  assert.equal((await call(artPath,null,bob.token)).status,404);
+  assert.equal((await call(artPath,null,charlie.token)).status,404);
+  assert.equal((await call(artPath)).status,401);
+  await call("/api/gift-desk/seen",{id:moneyDraft.id},alice.token);
+  assert.equal((await call(artPath,null,alice.token)).status,404);
 });

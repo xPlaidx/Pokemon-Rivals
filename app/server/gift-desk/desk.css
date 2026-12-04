@@ -9,3 +9,5 @@ button{padding:10px 16px;border-radius:12px;border:0;background:#8bddb0;color:#1
 button:disabled{opacity:.5} .confirm{display:flex;align-items:center;gap:8px}.confirm input{width:auto}
 .preview{text-align:center;overflow-wrap:anywhere;background:#152521;border:1px solid #6e9a87;border-radius:16px;padding:20px;margin-bottom:12px}.reward{display:inline-block;color:#fff3b4;background:#473722;border-radius:10px;padding:8px 14px}
 [hidden]{display:none!important}
+
+.gift-image{display:block;margin:0 auto 12px;max-inline-size:100%;max-block-size:220px;object-fit:contain;border-radius:12px}
