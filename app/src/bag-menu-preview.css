@@ -34,31 +34,6 @@
 .bag-preview-action .inventory-action { min-width: 0; }
 .bag-preview-action .item-description { margin: 0; overflow-wrap: anywhere; }
 .bag-preview-action .bag-selected-recipient { flex-wrap: wrap; }
-.bag-preview-search input {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin: .45rem 0;
-  font-size: 1rem;
-  padding: .55rem .7rem;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-}
-.bag-preview-results { display: grid; gap: .4rem; padding: 0; margin: .5rem 0; list-style: none; }
-.bag-preview-results .btn {
-  display: grid;
-  width: 100%;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  text-align: left;
-  gap: .6rem;
-  align-items: center;
-  min-height: 48px;
-  white-space: normal;
-}
-.bag-preview-results .btn span { overflow-wrap: anywhere; }
-.bag-preview-results small { display: block; }
 .bag-preview-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .4rem 0 0; }
 .bag-preview-tools button { min-height: 44px; }
 html[data-keyboard="up"] .bag-menu-preview { padding-bottom: max(0px, calc(100dvh - var(--kb-vh, 100dvh))); }
