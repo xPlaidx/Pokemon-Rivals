@@ -5,6 +5,8 @@ import { useMenuPreview } from "./menu-preview.jsx";
 import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
 import { recentBagRank } from "./bag-recent";
 import "./compact-item-list.css";
+import { ItemGroupHeading, useItemGroups } from "./ItemGroups";
+import { compareItemTypes } from "../shared/item-types.js";
 import "./bag-menu-preview.css";
 import ItemRecipientCollection from "./ItemRecipientCollection";
 import { WalletPills } from "./PokeMart";
@@ -28,18 +30,6 @@ import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 import { holdTip } from "./Tips";
 import { haptic, hapticLevel } from "./haptics";
-const KIND_ORDER = [
-  "ball",
-  "travel",
-  "battle",
-  "healing",
-  "held",
-  "growth",
-  "vitamin",
-  "hm",
-  "tm",
-  "charm",
-];
 // TMs and HMs are taught the same way and share the "TMs" filter.
 const teaches = (id) => ["tm", "hm"].includes(ITEMS[id]?.kind);
 const kindMatches = (kind, filter) =>
@@ -166,9 +156,12 @@ export default function ItemsBag({
         (sort === "recent"
           ? recentBagRank(recentRanks, b.id) - recentBagRank(recentRanks, a.id) || a.name.localeCompare(b.name)
           : sort === "name" ? a.name.localeCompare(b.name)
-            : KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)),
+            : compareItemTypes(a.id, b.id)),
     );
-  const topCount = rows.filter((r) => r.top).length;
+  const groupByType = filter === "All" && sort === "type";
+  const { listed: sections, revealType } = useItemGroups(rows, {
+    byType: groupByType, special: row => row.top, specialTitle: "Favorites", search,
+  });
   const eligible = (c, item) =>
     !c ? false : HEAL_ITEMS[item]?.ppUp
       ? (c.moves || []).some((m) => (c.ppUps?.[m.id] || 0) < 3)
@@ -505,7 +498,7 @@ export default function ItemsBag({
           ...(filter === "Charm" || (p.items?.shinycharm || 0) > 0 ? ["Charm"] : []),
         ].map((category) => (
           <option key={category} value={category}>
-            {category === "All" ? "All items" : category}
+            {category === "All" ? "All Items" : category}
           </option>
         ))}
       </AppSelect>
@@ -601,14 +594,16 @@ export default function ItemsBag({
           {searchToggle}
         </div>
       )}
-      <div className={preview && rows.length ? "inventory-list compact-item-list bag-preview-groups" : "inventory-list"} ref={itemsRef}>
+      <div className={preview && rows.length ? "inventory-list compact-item-list item-group-list" : "inventory-list item-group-list legacy-item-groups"} ref={itemsRef}>
         {rows.length === 0 && <p className="muted">{search.trim() ? "No items match your search." : "Nothing here yet."}</p>}
-        {rows.map((row, rowIndex) => {
+        {sections.map(({ row, header, rowProps }) => {
+          const heading = header && <ItemGroupHeading {...header} />;
           if (preview) {
             const { id } = row;
             const opened = expanded === id;
             const pin = () => {
               const pinned = toggleFavorite(p, id);
+              if (!pinned) revealType(row);
               setPinNotice(`${row.name} ${pinned ? "pinned" : "unpinned"}`);
               // A distinct confirmation at the hold threshold, not just the pointer-down tap.
               haptic(hapticLevel() === "strong" ? "strong" : "medium");
@@ -619,10 +614,10 @@ export default function ItemsBag({
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
             return (
-              <section key={id} className="compact-item-entry"
-                data-item-id={id} data-expanded={opened} data-bag-group={row.top ? "pinned" : "items"}
-                data-group-start={rowIndex === 0 || rowIndex === topCount ? "" : undefined}
-                data-group-end={rowIndex === rows.length - 1 || rowIndex === topCount - 1 ? "" : undefined}>
+              <React.Fragment key={id}>
+              {heading}
+              <section key={id} className="compact-item-entry" {...rowProps}
+                data-item-id={id} data-expanded={opened} data-bag-group={row.top ? "pinned" : "items"}>
                 <button type="button" className="compact-item-summary bag-preview-row" data-press-style="content" aria-expanded={opened}
                   aria-describedby="bag-pin-hint" aria-keyshortcuts="Shift+P"
                   {...hold}
@@ -669,13 +664,16 @@ export default function ItemsBag({
                   {working && fullPanel}
                 </div>}
               </section>
+              </React.Fragment>
             );
           }
           if (row.ball)
             return (
               <React.Fragment key={row.id}>
+              {heading}
               <section
                 className="panel inventory-item"
+                {...rowProps}
                 key={row.id}
                 data-item-id={row.id}
               >
@@ -690,13 +688,13 @@ export default function ItemsBag({
                 </div>
                 <small className="inventory-count">×{row.n}</small>
               </section>
-              {topCount > 0 && rowIndex === topCount - 1 && rowIndex < rows.length - 1 && <hr className="bag-divider" aria-hidden="true" />}
               </React.Fragment>
             );
           const { id, item: i } = row;
           return (
             <React.Fragment key={id}>
-              <section className="panel inventory-item" data-item-id={id}>
+              {heading}
+              <section className="panel inventory-item" data-item-id={id} {...rowProps}>
                 <ItemIcon id={id} size={40} />
                 <div>
                   <strong>{i.name} {isNewItem(id) && <NewItemBadge />}</strong>
@@ -710,11 +708,6 @@ export default function ItemsBag({
                   </small>
                 )}
               </section>
-              {topCount > 0 &&
-                rowIndex === topCount - 1 &&
-                rowIndex < rows.length - 1 && (
-                  <hr className="bag-divider" aria-hidden="true" />
-                )}
             </React.Fragment>
           );
         })}

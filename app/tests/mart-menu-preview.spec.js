@@ -99,8 +99,8 @@ test("Pokémart groups compact rows, keeps purchases separate, and fits landscap
   const ball = list.locator('li[data-item-id="basic"]');
   const first = list.locator(".compact-item-summary").first();
   await expect(first).toBeVisible();
-  await expect(list).toHaveCSS("border-radius", "17px");
-  const rows = await list.locator(".compact-item-summary").evaluateAll(els => els.slice(0, 4).map(el => {
+  await expect(list.locator(".item-group-heading").first()).toHaveCSS("border-top-left-radius", "17px");
+  const rows = await list.locator('[data-item-group="rest"] > .compact-item-summary').evaluateAll(els => els.slice(0, 4).map(el => {
     const rect = el.getBoundingClientRect();
     return { y: rect.y, height: rect.height };
   }));

@@ -13,16 +13,16 @@ async function shop(page){await page.getByRole('button',{name:'Open Bag',exact:t
 test('shop dropdown categories and sorting persist through navigation and reload; search and selling still work',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await start(page);
  const category=page.getByRole('combobox',{name:'Item category'}),sort=page.getByRole('combobox',{name:'Sort items'});
- await expect(category.locator('option')).toHaveText(['All','New','Heals','Status','TM','Vitamins','Balls','Evolution','Held','Berries']);
- await expect(sort.locator('option')).toHaveText(['Alphabetical','Price high','Price low','Most used']);
+ await expect(category.locator('option')).toHaveText(['All Items','New','Heals','Status','TM','Vitamins','Balls','Evolution','Held','Berries']);
+ await expect(sort.locator('option')).toHaveText(['Alphabetical','Type','Price high','Price low','Most used']);
  await category.selectOption('heals');await sort.selectOption('price-high');
- await expect(page.locator('li.mart-card').first()).toHaveAttribute('data-item-id','fullrestore');
+ await expect(page.locator('li.mart-card:not([data-item-group=special])').first()).toHaveAttribute('data-item-id','fullrestore');
  await expect(page.locator('li.mart-card[data-item-id="antidote"]')).toHaveCount(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Home/}).click();await shop(page);
  await expect(category).toHaveValue('heals');await expect(sort).toHaveValue('price-high');
  await page.reload();await expect(page.locator('.opening-animation')).toHaveCount(0);await shop(page);
  await expect(category).toHaveValue('heals');await expect(sort).toHaveValue('price-high');
- await sort.selectOption('most-used');await expect(page.locator('li.mart-card').first()).toHaveAttribute('data-item-id','potion');
+ await sort.selectOption('most-used');await expect(page.locator('li.mart-card:not([data-item-group=special])').first()).toHaveAttribute('data-item-id','potion');
  await category.selectOption('berries');await expect(page.locator('li.mart-card[data-item-id="potion"]')).toHaveCount(0);for(const c of await page.locator('li.mart-card').all())expect(await c.getAttribute('data-item-id')).toMatch(/berry$/);
  await category.selectOption('status');await expect(page.locator('li.mart-card[data-item-id="antidote"]')).toBeVisible();await expect(page.locator('li.mart-card[data-item-id="potion"]')).toHaveCount(0);
  for(const size of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
