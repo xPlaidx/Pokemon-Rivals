@@ -651,6 +651,22 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
     private let steps = RivalsSteps()
     private let widgets = RivalsWidgetStore()
     private let feedback = UIImpactFeedbackGenerator(style: .light)
+    // Keep retired assets in the catalog for this transition, but never offer them to the bridge.
+    private let retiredAppIcons: Set<String> = [
+        "AppIconBulbasaur", "AppIconCharmander", "AppIconSquirtle", "AppIconPikachu",
+        "AppIconRivalClash", "AppIconRivalsHorizon", "AppIconRivalsCrest"
+    ]
+    private var restoringRetiredAppIcon = false
+
+    private func restoreRetiredAppIconIfNeeded() {
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, !restoringRetiredAppIcon,
+              let current = app.alternateIconName, retiredAppIcons.contains(current) else { return }
+        restoringRetiredAppIcon = true
+        app.setAlternateIconName(nil) { [weak self] _ in
+            DispatchQueue.main.async { self?.restoringRetiredAppIcon = false }
+        }
+    }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame else { return }
@@ -752,7 +768,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             }
             return
         }
-        let names: [String: String] = ["bulbasaur": "AppIconBulbasaur", "charmander": "AppIconCharmander", "squirtle": "AppIconSquirtle", "pikachu": "AppIconPikachu", "rivals-horizon": "AppIconRivalsHorizon", "emerald-gem": "AppIconEmeraldGem", "shiny-star": "AppIconShinyStar", "twilight-route": "AppIconTwilightRoute", "rival-clash": "AppIconRivalClash"]
+        let names: [String: String] = [
+            "great-ball": "AppIconGreatBall", "ultra-ball": "AppIconUltraBall",
+            "premier-ball": "AppIconPremierBall", "master-ball": "AppIconMasterBall",
+            "emerald-gem": "AppIconEmeraldGem", "shiny-star": "AppIconShinyStar",
+            "twilight-route": "AppIconTwilightRoute"
+        ]
         guard message.name == "rivalsAppIcon", message.frameInfo.isMainFrame,
               let id = message.body as? String, id == "classic" || names[id] != nil else {
             replyHandler(nil, "Choose a supported app icon.")
@@ -810,6 +831,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
 
     func sceneWillResignActive(_ scene: UIScene) { audio.stopAll() }
     func sceneDidBecomeActive(_ scene: UIScene) {
+        restoreRetiredAppIconIfNeeded()
         rivalsBridge?.webView?.evaluateJavaScript("window.dispatchEvent(new Event('rivals:audio-resume'))", completionHandler: nil)
         if UNUserNotificationCenter.current().delegate !== RivalsNotifier.shared {
             UNUserNotificationCenter.current().delegate = RivalsNotifier.shared

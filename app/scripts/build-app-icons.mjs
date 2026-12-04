@@ -4,6 +4,11 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const icons = [
   ["classic", "AppIcon", "public/emerald/items/poke_ball.png", [19, 45, 34]],
+  ["great-ball", "AppIconGreatBall", "public/emerald/items/great_ball.png", [23, 42, 67]],
+  ["ultra-ball", "AppIconUltraBall", "public/emerald/inventory/ultra_ball.png", [70, 39, 28]],
+  ["premier-ball", "AppIconPremierBall", "public/emerald/inventory/premier_ball.png", [64, 27, 49]],
+  ["master-ball", "AppIconMasterBall", "public/emerald/inventory/master_ball.png", [25, 55, 54]],
+  // Retain the old native assets so iOS can migrate a previously selected icon.
   [
     "bulbasaur",
     "AppIconBulbasaur",
