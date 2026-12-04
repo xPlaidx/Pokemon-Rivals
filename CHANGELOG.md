@@ -1,3 +1,8 @@
+## Version 2.0.28 (350) · Beta · December 4, 2026
+
+- **Pokémart:** New menus uses compact rows with the owned count and price visible. Tap a row for details, quantity and the Buy total.
+- **Hunt:** Eggs can hatch between encounters after a catch. Continue returns you to Hunt with working battle controls.
+
 ## Version 2.0.27 (349) · Beta · December 4, 2026
 
 - **Move Learner and Pokémart:** See compatible TMs you own or can buy. Open the exact TM in Pokémart and return to the same move after purchase. Learning still requires a separate confirmation.
