@@ -8764,12 +8764,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 }
 
 .whats-changed { text-align: left; }
-.whats-changed .catch-summary-heading { margin-bottom: 8px; }
-.whats-changed-list { display: grid; gap: 14px; margin: 8px 0 14px; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; }
-.whats-changed-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.whats-changed-items li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 14px; background: var(--well); font-size: 0.9rem; }
-.whats-changed-items li svg { flex: none; margin-top: 2px; color: var(--accent); }
-.whats-changed > .btn { width: 100%; }
+
 
 /* Press-and-hold tab shortcuts: no iOS callout or text selection */
 .bottom-nav button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

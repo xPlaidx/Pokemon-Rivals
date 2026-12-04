@@ -41,3 +41,48 @@ test("grouped release notes use title-and-description cards in the update prompt
     await expect(card).toContainText("All Items + Type");
   }
 });
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 852, height: 393 }]) {
+  test(`What's New scrolls the header and footer together at ${viewport.width}px`, async ({ page }) => {
+    const { store } = setup();
+    const data = JSON.parse(store.getItem(GUEST_KEY));
+    Object.assign(data.player, { currentRegion: "kanto", regionChampions: [], regionsOpen: [] });
+    data.player.trainerBattles.rival.done = [];
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(({ key, data, seen }) => {
+      localStorage.setItem("rivals.mode", "guest");
+      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem("rivals.whats-changed.v1", seen);
+      localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["journal", "quests", "pokemon"]));
+    }, { key: GUEST_KEY, data, seen: changelog[4].version });
+    await page.route("**/api/**", route => route.abort());
+    await page.goto("/");
+    const dialog = page.getByRole("dialog", { name: "What's changed" });
+    const scroller = dialog.locator(".whats-changed-scroll");
+    const header = dialog.locator(".whats-changed-hero");
+    const close = dialog.getByRole("button", { name: "Close what's changed" });
+    const done = dialog.getByRole("button", { name: "Got it", exact: true });
+    await expect(close).toBeInViewport();
+    await expect(done).not.toBeInViewport();
+    await expect(dialog.locator("[data-popup-pin]")).toHaveCount(0);
+    const scroll = await scroller.boundingBox();
+    const card = await dialog.boundingBox();
+    expect(scroll.y - card.y).toBeGreaterThanOrEqual(12);
+    expect(card.y + card.height - scroll.y - scroll.height).toBeGreaterThanOrEqual(12);
+    expect(card.x + card.width - scroll.x - scroll.width).toBeGreaterThanOrEqual(10);
+    const start = await header.boundingBox();
+    const xStart = await close.boundingBox();
+    await scroller.evaluate(el => { el.scrollTop = 100; });
+    const moved = await header.boundingBox();
+    const xMoved = await close.boundingBox();
+    expect(start.y - moved.y).toBeCloseTo(100, 0);
+    expect(xStart.y - xMoved.y).toBeCloseTo(100, 0);
+    await expect(close).not.toBeInViewport();
+    await expect(done).not.toBeInViewport();
+    await scroller.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(done).toBeInViewport();
+    await done.click();
+    await expect(dialog).toHaveCount(0);
+  });
+}
