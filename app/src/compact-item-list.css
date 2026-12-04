@@ -28,16 +28,24 @@ html body .compact-item-list .compact-item-summary {
   text-align: start;
   font: inherit;
 }
-html body .compact-item-list button.compact-item-summary:active:not(:disabled) {
-  transform: none;
-  background: var(--well);
-}
 .compact-item-summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
 html body .compact-item-list .compact-item-entry[data-expanded="true"] > .compact-item-summary {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+/* Keep the tint inside the full-width row and the group's rounded outer edge. */
+html body .compact-item-list button.compact-item-summary {
+  transition: background-color 100ms ease-out;
+}
+html body .compact-item-list button.compact-item-summary:is(:active, [data-press]):not(:disabled) {
+  transform: none;
+  transition: none;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .compact-item-list button.compact-item-summary { transition: none; }
 }
 .compact-item-icon {
   display: grid;

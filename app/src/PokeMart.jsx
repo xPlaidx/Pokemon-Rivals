@@ -343,6 +343,7 @@ export default function PokeMart({
                     className="compact-item-summary"
                     {...(!focused && {
                       type: "button",
+                      "data-press-style": "flat",
                       disabled: busy,
                       "aria-label": `${expanded ? "Close" : "Select"} ${it.name}`,
                       "aria-describedby": `${ownedId} ${priceId}`,
