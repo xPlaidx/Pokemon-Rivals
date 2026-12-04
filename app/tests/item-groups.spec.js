@@ -6,11 +6,12 @@ import { PROJECTS } from "../shared/items.js";
 
 for (const preview of [true, false]) {
   test(`limited purchases and collapsible Bag and Mart type groups (${preview ? "compact" : "classic"})`, async ({ page }) => {
+    page.setDefaultTimeout(8000);
     const { store } = setup();
     const data = JSON.parse(store.getItem(GUEST_KEY));
     const p = data.player;
     Object.assign(p, { balls: 10, tickets: 0, money: 10000, currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
-    p.items = { ...p.items, potion: 2, oranberry: 3 };
+    p.items = { ...p.items, potion: 2, oranberry: 3, centervoucher: 0 };
     p.pokedex = { seen: Object.keys(catalog.pokemon), caught: Object.keys(catalog.pokemon) };
     p.oak = { projects: Object.fromEntries(PROJECTS.filter(g => g.id !== "logistics").map(g => [g.id, g.cost])), bonuses: {}, trades: {} };
     p.trainerBattles.rival.done = [];
@@ -56,7 +57,8 @@ for (const preview of [true, false]) {
     await expect(mart.locator(".mart-list").first().locator(":scope > li").first()).toHaveText("Limited purchases");
     const ticket = mart.locator('li.mart-card[data-item-id="ticket"]');
     await expect(ticket).toHaveAttribute("data-item-group", "special");
-    await expect(mart.locator('li.mart-card[data-item-id="centervoucher"]')).toHaveAttribute("data-item-group", "special");
+    const voucher = mart.locator('li.mart-card[data-item-id="centervoucher"]');
+    await expect(voucher).toHaveAttribute("data-item-group", "special");
     await expect(mart.locator('li.mart-card[data-item-id="potion"]')).toHaveAttribute("data-item-group", "rest");
     await sort.selectOption("type");
     const balls = mart.getByRole("button", { name: "Poké Balls", exact: true });
@@ -72,13 +74,13 @@ for (const preview of [true, false]) {
     await category.selectOption("all");
     await expect(ball).toBeHidden();
     if (preview) {
-      await ticket.getByRole("button", { name: "Select Expedition Ticket" }).click();
-      await expect(ticket.getByText(/3\/day/)).toBeVisible();
-      await ticket.getByRole("button", { name: /Buy 1 now/ }).click();
-      await expect(ticket.getByText(/2 left/)).toBeVisible();
-      await expect(ticket).toHaveAttribute("data-item-group", "special");
+      await voucher.getByRole("button", { name: /^Select .*Center Voucher/ }).click();
+      await expect(voucher.getByText(/1\/day/)).toBeVisible();
+      await voucher.getByRole("button", { name: /Buy 1 now/ }).click();
+      await expect(voucher.getByText(/0 left/)).toBeVisible();
+      await expect(voucher).toHaveAttribute("data-item-group", "special");
     } else {
-      await expect(ticket.getByRole("button", { name: /^Buy Expedition Ticket/ })).toBeVisible();
+      await expect(voucher.getByRole("button", { name: /^Buy .*Center Voucher/ })).toBeEnabled();
     }
     await page.getByRole("tab", { name: /^Bag/ }).click();
     await page.getByRole("tab", { name: /^Pokémart/ }).click();
