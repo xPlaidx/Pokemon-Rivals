@@ -22,7 +22,7 @@ const REGION_NAMES = { kanto: "Kanto", johto: "Johto", hoenn: "Hoenn", sinnoh: "
 import { itemInfo, useItemActions } from "./ItemInfo";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ITEMS, idleReserved, vitaminRoom, hasEVs } from "../shared/items.js";
-import { canLearnTM } from "../shared/mart.js";
+import { canLearnTM, martLock, martPurchaseRoom, martRemaining } from "../shared/mart.js";
 import { HEAL_ITEMS, heldByNurse } from "../shared/condition.js";
 import { Sprite, Icon } from "./art";
 import { BackButton, SwipePage, AppSelect } from "./ui";
@@ -61,15 +61,18 @@ export default function ItemsBag({
   onGive,
   onTeach,
   onShop,
+  onShopItem,
+  online,
   navigation,
   recipient,
   teamOnly = false,
   initialCategory = "All",
+  initialExpanded = null,
   recentRanks = {},
   backLabel = "Back to Home",
 }) {
   const preview = useMenuPreview();
-  const [expanded, setExpanded] = useState(null);
+  const [expanded, setExpanded] = useState(initialExpanded);
   const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
@@ -611,6 +614,9 @@ export default function ItemsBag({
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
+            const shopAvailable = opened && onShopItem && !martLock(p, id) &&
+              p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband") &&
+              martRemaining(p, id) > 0 && martPurchaseRoom(p, id) > 0;
             const title = ITEMS[id]?.kind === "held" ? "Give" : teaches(id) ? "Teach" : "Use";
             const needsPicker = !recipient && id !== "escaperope" && !HEAL_ITEMS[id]?.party;
             const unavailable = busy || !itemUsable(p, id) || !(p.items?.[id] > 0) || (id === "escaperope" && !p.idleExpedition);
@@ -656,7 +662,12 @@ export default function ItemsBag({
                   </span>
                 </button>
                 {opened && <div className="compact-item-detail bag-preview-action">
-                  <p className="item-description">{itemInfo(id, p)?.text}</p>
+                  <div className="bag-preview-item-description">
+                    <p className="item-description">{itemInfo(id, p)?.text}</p>
+                    {shopAvailable && <button type="button" className="btn secondary bag-preview-buy"
+                      disabled={busy} aria-label={`Buy ${row.name} in Pokémart`}
+                      onClick={() => onShopItem(id)}>Buy</button>}
+                  </div>
                   {!working && canAct(id) && <div className="bag-preview-tools">
                     <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
                       {needsPicker ? "Find Pokémon" : `${title} ${row.name}`}

@@ -147,9 +147,11 @@ export default function PokeMart({
 }) {
   const menusPreview = useMenuPreview();
   const focused = !!focusedItem;
+  const fromBag = focused && !!back;
+  const tmListing = focused && !fromBag;
   const listId = useId();
   const preview = menusPreview || focused;
-  const Frame = focused ? "section" : SwipePage;
+  const Frame = tmListing ? "section" : SwipePage;
   const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
   const [prefs, setPrefs] = useState(() => readMartPreferences(p, initialSection));
@@ -251,7 +253,8 @@ export default function PokeMart({
       const result = await onBuy(id, quantity);
       if (result?.ok) {
         cue("coin");
-        if (focused) onPurchaseComplete?.();
+        if (onPurchaseComplete) onPurchaseComplete();
+        else if (focused) setInline({ id, quantity: 1 });
         else setInline(previous => previous?.id === id ? null : previous);
       } else if (result?.error) setPurchaseError(result.error);
     } finally {
@@ -259,8 +262,13 @@ export default function PokeMart({
     }
   });
   return (
-    <Frame {...(focused ? { "aria-label": "Pokémart listing" } : { back })}
+    <Frame {...(tmListing ? { "aria-label": "Pokémart listing" } : { back })}
       className={`poke-mart${preview ? " mart-menu-preview" : ""}${focused ? " mart-focused" : ""}`}>
+      {fromBag && <header className="subpage-heading wallet-heading">
+        <BackButton label={backLabel} onClick={back} />
+        <h1 className="page-title">Pokémart</h1>
+        <WalletPills player={p} />
+      </header>}
       {!focused && <>
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
@@ -318,11 +326,11 @@ export default function PokeMart({
         <ul
           className={`mart-list${preview ? " compact-item-list" : ""}${organize ? preview ? " item-group-list" : " item-group-list legacy-item-groups" : ""}`}
           ref={itemsRef}
-          aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
+          aria-label={focused ? tmListing ? "Selected TM" : "Selected item" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {focused ? "This TM is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
+              {focused ? tmListing ? "This TM is no longer stocked." : "This item is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
           {listedRows.map(({ row: it, header, rowProps }) => {
@@ -415,7 +423,7 @@ export default function PokeMart({
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}
                     {it.limit && <p className="mart-preview-limit muted">{it.limit}{Number.isFinite(it.remaining) ? ` · ${it.remaining} left` : ""}</p>}
                     {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
-                    {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {focused ? "this TM" : "this item"}.</p>}
+                    {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {tmListing ? "this TM" : "this item"}.</p>}
                     <div className="mart-preview-purchase">
                       <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
                         onChange={value => setInline({ id: it.id, quantity: value })} />
