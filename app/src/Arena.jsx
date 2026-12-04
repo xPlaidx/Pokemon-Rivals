@@ -1231,6 +1231,9 @@ export default function Arena({
       scene: Field,
       transparent: true,
       pixelArt: true,
+      // Follow the display's own frame times (ProMotion runs 60-120 Hz and varies): the default smoothing averages the
+      // last frames, so motion drifts against the screen and judders. Move clocks are time-based, so any rate stays on speed.
+      fps: { smoothStep: false, target: 120 },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       audio: { noAudio: true },
       callbacks: { preBoot: (g) => g.registry.set("battle", battle) },
