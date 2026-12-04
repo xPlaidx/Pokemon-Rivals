@@ -17,6 +17,7 @@ import { awayIds } from "../shared/condition.js";
 import { haptic } from "./haptics";
 import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
 import { sameParty } from "../shared/battle-safe.js";
+import { ivTotal, MAX_IV_TOTAL } from "../shared/collection-sort.js";
 export default function StorageBoard({
   player: p,
   selected,
@@ -52,11 +53,12 @@ export default function StorageBoard({
   // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
   // brings back your own arrangement. Releasing from a sorted view closes the gaps there (see releasePokemon).
   const listMode = isListSort(filters.sort);
+  const showIvs = filters.sort === "species" || filters.sort === "ivs";
   const pagedFavorites = filters.favorites;
   const bySpecies = listMode || pagedFavorites;
   const boxed = slots.map(pokemon).filter(Boolean);
   const sortedBoxed = pagedFavorites ? (listMode ? sortedList(boxed, filters.sort) : boxed).filter(filters.matches) : listMode ? sortedList(boxed, filters.sort) : [];
-  const listLabel = pagedFavorites ? "Favorites" : { shiny: "Shiny", eggs: "From eggs", ivs: "Best IVs" }[filters.sort] || "A-Z";
+  const listLabel = pagedFavorites ? "Favorites" : { shiny: "Shiny", eggs: "From eggs", ivs: "Best IVs", species: "Species · Best IVs first" }[filters.sort] || "A-Z";
   const boxCount = bySpecies
       ? Math.max(1, Math.ceil(sortedBoxed.length / BOX_SIZE))
       : Math.ceil(slots.length / BOX_SIZE),
@@ -378,13 +380,14 @@ export default function StorageBoard({
           </div>
         )}
         <div
-          className="box-grid"
+          className={`box-grid${showIvs ? " has-iv-totals" : ""}`}
           aria-label={
             filters.active ? "Matching boxed Pokémon" : `Box ${currentBox + 1}`
           }
         >
           {visibleSlots.map(({ id, index, sorted }) => {
             const c = pokemon(id);
+            const total = c && showIvs ? ivTotal(c) : null;
             return c ? (
               <button
                 key={index}
@@ -393,7 +396,7 @@ export default function StorageBoard({
                 className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!releasing && !gathering && selected === c.id ? "selected" : ""}${(releasing || gathering) && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={sorted ? undefined : index}
-                aria-label={`${c.species}, level ${c.level}, stored${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
+                aria-label={`${c.species}, level ${c.level}, stored${total !== null ? `, total IVs ${total} out of ${MAX_IV_TOTAL}` : ""}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
                 aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >
@@ -409,6 +412,9 @@ export default function StorageBoard({
                     </>
                   )}
                 </small>
+                {total !== null && (
+                  <small className="box-slot-ivs" aria-hidden="true">{total}/{MAX_IV_TOTAL}</small>
+                )}
               </button>
             ) : (
               <div
