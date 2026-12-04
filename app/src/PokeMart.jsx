@@ -198,7 +198,7 @@ export default function PokeMart({
   const organize = !focused && (groupByType || buyRows.some(item => !!item.limit));
   const { listed: listedRows } = useItemGroups(buyRows, {
     byType: groupByType, special: item => !focused && !!item.limit,
-    specialTitle: "Limited purchases", search: query,
+    specialTitle: "Limited purchases", specialCollapsible: true, search: query,
   });
   const sellRows = sortMartRows(
     tab === "sell"

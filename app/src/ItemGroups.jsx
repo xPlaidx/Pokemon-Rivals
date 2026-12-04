@@ -4,7 +4,7 @@ import { ITEM_TYPE_LABELS, itemType } from "../shared/item-types.js";
 import "./item-groups.css";
 
 // Rows stay keyed siblings even when a Bag item moves to or from Favorites on a long press.
-export function useItemGroups(rows, { byType, special, specialTitle, search }) {
+export function useItemGroups(rows, { byType, special, specialTitle, specialCollapsible = false, search }) {
   const id = useId();
   const [closed, setClosed] = useState({});
   const [searchChoice, setSearchChoice] = useState({ query: "", closed: {} });
@@ -30,7 +30,7 @@ export function useItemGroups(rows, { byType, special, specialTitle, search }) {
   }
   const listed = entries.flatMap(([key, items]) => {
     const title = key === "special" ? specialTitle : key === "rest" ? null : ITEM_TYPE_LABELS[key] ?? ITEM_TYPE_LABELS.other;
-    const collapsible = !!title && key !== "special";
+    const collapsible = !!title && (key !== "special" || specialCollapsible);
     const hidden = collapsible && !!active[key];
     const rowId = (row) => `${id}-item-${row.id}`;
     return items.map((row, i) => ({
