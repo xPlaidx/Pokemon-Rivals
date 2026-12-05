@@ -266,9 +266,55 @@ export default function ItemsBag({
   const heal = HEAL_ITEMS[action];
   const nextHP = hp && (heal?.revive ? Math.max(1, Math.ceil(hp.maxhp * heal.revive))
     : heal?.hp && Math.min(hp.maxhp, hp.hp + heal.hp));
+  const showQuantity = action === "rarecandy" ? candyMax > 0 : berryMax > 1;
+  const quantityControl = showQuantity && (
+    <div className="quantity-stepper" role="group" aria-label={`${stepName} quantity`}>
+      <HoldButton className="icon-button" aria-label={`Decrease ${stepName} quantity`}
+        disabled={busy || quantity <= 1} onStep={() => setQuantity(quantity - 1)}>−</HoldButton>
+      <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax}
+        disabled={busy} onChange={setQuantity} />
+      <HoldButton className="icon-button" aria-label={`Increase ${stepName} quantity`}
+        disabled={busy || quantity >= stepMax} onStep={() => setQuantity(quantity + 1)}>+</HoldButton>
+    </div>
+  );
+  const maxQuantity = showQuantity && action !== "rarecandy" && (
+    <button type="button" className="btn secondary" disabled={busy || quantity >= stepMax}
+      onClick={() => setQuantity(stepMax)}>Max</button>
+  );
+  // The expanded item already shows item.text; reserve the inline confirmation for new information.
+  const actionNote = (() => {
+    if (!action) return "";
+    const item = ITEMS[action];
+    const description = preview ? "" : item.text + " ";
+    if (heal) return description + "HP and PP then recover on their own over 30 minutes.";
+    if (item.kind === "held") return "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement.";
+    if (action === "rarecandy") return (preview ? "" : "Each Rare Candy raises the selected Pokémon by one level, up to Lv. 100. ") + "Regional battle caps still apply.";
+    if (action === "beautytreat") return description + `Beauty: ${targetMon?.beauty || 0}/255.`;
+    if (action === "punchingbag") return (preview ? "" : "Uses one Punching Bag to reset all six EVs to zero. ") + "Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out.";
+    if (item.kind === "vitamin") return description + "Pokémon that can't gain more of these EVs are grayed out.";
+    if (teaches(action)) return description + "Pokémon that can't learn it are grayed out.";
+    if (preview) return "";
+    return EV_BERRIES[action] || ["evresetband", "bottlecap", "goldbottlecap", "naturemint", "abilitypill"].includes(action)
+      ? item.text
+      : "Uses one item to evolve the selected Pokémon.";
+  })();
+  const inlineQuantity = preview && showQuantity;
   const fullPanel = action ? (
     <div className="inventory-action">
-      {targetMon && <div className="bag-selected-recipient"><Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} /><span><small>Pokémon</small><strong>{targetMon.nickname || targetMon.species}</strong><small>Lv. {targetMon.level}</small></span>{!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}</div>}
+      {targetMon && <div className={`bag-selected-recipient${inlineQuantity ? " has-inline-quantity" : ""}`}>
+        <Sprite species={targetMon.species} form={targetMon.form} gender={targetMon.gender} shiny={targetMon.shiny} size={48} />
+        <span>
+          {!inlineQuantity && <small>Pokémon</small>}
+          <strong>{targetMon.nickname || targetMon.species}</strong>
+          <small>Lv. {targetMon.level}</small>
+        </span>
+        {inlineQuantity && <div className="bag-recipient-quantity">
+          <small aria-hidden="true">Quantity</small>
+          {quantityControl}
+          {maxQuantity}
+        </div>}
+        {!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}
+      </div>}
       {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
       {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
@@ -320,54 +366,12 @@ export default function ItemsBag({
           </div>
         </section>
       )}
-      {(action === "rarecandy" ? candyMax > 0 : berryMax > 1) && (
-        <div className="item-quantity-row">
+      {!preview && quantityControl && <div className="item-quantity-row">
         <strong>Quantity</strong>
-        <div
-          className="quantity-stepper"
-          role="group"
-          aria-label={`${stepName} quantity`}
-        >
-          <HoldButton
-            className="icon-button"
-            aria-label={`Decrease ${stepName} quantity`}
-            disabled={busy || quantity <= 1}
-            onStep={() => setQuantity(quantity - 1)}
-          >
-            −
-          </HoldButton>
-          <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax} disabled={busy} onChange={setQuantity} />
-          <HoldButton
-            className="icon-button"
-            aria-label={`Increase ${stepName} quantity`}
-            disabled={busy || quantity >= stepMax}
-            onStep={() => setQuantity(quantity + 1)}
-          >
-            +
-          </HoldButton>
-        </div>
-        {action !== "rarecandy" && <button type="button" className="btn secondary" disabled={busy || quantity >= stepMax} onClick={() => setQuantity(stepMax)}>Max</button>}
-        </div>
-      )}
-      <p>
-        {HEAL_ITEMS[action]
-          ? `${ITEMS[action].text} HP and PP then recover on their own over 30 minutes.`
-          : ITEMS[action].kind === "held"
-            ? "One held item per Pokémon. Replacing it returns the previous item to your bag. Items taken into idle stay reserved until settlement."
-            : EV_BERRIES[action] ? ITEMS[action].text
-            : action === "evresetband" || action === "bottlecap" || action === "goldbottlecap" || action === "naturemint" ? ITEMS[action].text
-            : action === "punchingbag"
-              ? "Uses one Punching Bag to reset all six EVs to zero. Your Pokémon’s stats will decrease accordingly. Pokémon with no EVs are grayed out."
-              : action === "beautytreat"
-              ? `${ITEMS[action].text} Beauty: ${targetMon?.beauty || 0}/255.`
-              : action === "rarecandy"
-                ? "Each Rare Candy raises the selected Pokémon by one level, up to Lv. 100. Regional battle caps still apply."
-                : ITEMS[action].kind === "vitamin"
-                  ? `${ITEMS[action].text} Pokémon that can't gain more of these EVs are grayed out.`
-                  : teaches(action)
-                    ? `${ITEMS[action].text} Pokémon that can't learn it are grayed out.`
-                    : "Uses one item to evolve the selected Pokémon."}
-      </p>
+        {quantityControl}
+        {maxQuantity}
+      </div>}
+      {actionNote && <p>{actionNote}</p>}
       <div className="button-row">
         <button className="btn secondary" onClick={() => setAction(null)}>
           Cancel

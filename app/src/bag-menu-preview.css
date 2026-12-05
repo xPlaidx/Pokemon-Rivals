@@ -87,19 +87,36 @@ html body .bag-preview-action .bag-preview-buy {
   line-height: 1.2;
   white-space: normal;
 }
-.bag-preview-action .item-quantity-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 8px;
+.bag-preview-action .bag-selected-recipient.has-inline-quantity {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  column-gap: 6px;
 }
-.bag-preview-action .item-quantity-row > strong { font-size: .9rem; }
-.bag-preview-action .item-quantity-row:has(> .btn) > strong { grid-column: 1 / -1; }
-.bag-preview-action .item-quantity-row:has(> .btn) .quantity-stepper { justify-self: end; min-width: 0; }
-.bag-preview-action .item-quantity-row .quantity-stepper { margin: 0; gap: 6px; }
-.bag-preview-action .item-quantity-row .quantity-stepper > * { flex: none; }
-.bag-preview-action .item-quantity-row .qty-value { min-width: 42px; min-height: 44px; font-variant-numeric: tabular-nums; }
-.bag-preview-action .item-quantity-row > .btn { min-height: 44px; margin: 0; padding: 4px 10px; }
+.bag-preview-action .bag-selected-recipient.has-inline-quantity > .sprite { width: 32px; height: 32px; }
+.bag-preview-action .bag-selected-recipient.has-inline-quantity > span > strong { font-size: .94rem; }
+@media (min-width: 375px) {
+  .bag-preview-action .bag-selected-recipient.has-inline-quantity { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .bag-preview-action .bag-selected-recipient.has-inline-quantity > .sprite { width: 44px; height: 44px; }
+}
+.bag-preview-action .bag-recipient-quantity {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.bag-preview-action .bag-recipient-quantity .quantity-stepper { margin: 0; gap: 4px; }
+.bag-preview-action .bag-recipient-quantity .quantity-stepper > * { flex: none; }
+.bag-preview-action .bag-recipient-quantity :is(.qty-value, .qty-input) {
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.bag-preview-action .bag-recipient-quantity > .btn { min-height: 44px; margin: 0; padding: 4px 10px; }
+.bag-preview-action .bag-selected-recipient.has-inline-quantity > button {
+  grid-column: 1 / -1;
+  justify-self: end;
+  max-width: none;
+}
 .bag-preview-action .inventory-action > .button-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
