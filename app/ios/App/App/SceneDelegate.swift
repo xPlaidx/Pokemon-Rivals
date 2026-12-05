@@ -781,7 +781,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             "twilight-route": "AppIconTwilightRoute"
         ]
         guard message.name == "rivalsAppIcon", message.frameInfo.isMainFrame,
-              let id = message.body as? String, id == "classic" || names[id] != nil else {
+              let id = message.body as? String else {
+            replyHandler(nil, "Choose a supported app icon.")
+            return
+        }
+        let name: String?
+        if id.range(of: #"^classic:(palette|background)-[a-z]+$"#, options: .regularExpression) != nil {
+            let preset = id.split(separator: ":")[1]
+            let candidate = "AppIconClassic" + preset.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
+            let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any]
+            let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+            guard alternates?[candidate] != nil else {
+                replyHandler(nil, "That Classic icon color isn’t in this build.")
+                return
+            }
+            name = candidate
+        } else if id == "classic" || names[id] != nil {
+            name = names[id]
+        } else {
             replyHandler(nil, "Choose a supported app icon.")
             return
         }
@@ -790,7 +807,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
                 replyHandler(nil, "App icon changes are unavailable on this device.")
                 return
             }
-            let name = names[id]
             if UIApplication.shared.alternateIconName == name { replyHandler("ok", nil); return }
             UIApplication.shared.setAlternateIconName(name) { error in
                 if let error = error { replyHandler(nil, error.localizedDescription) }

@@ -1,0 +1,172 @@
+{
+  "source": "public/emerald/items/poke_ball.png",
+  "sourceSha256": "3149112056b1d560b3e1012d6dd94cd837d23bb110562c936b0669fcdcaa6c4e",
+  "markSha256": "22f8254ed2c567f47fc971c5a0d7362d205b73a26745352ecd50442eafbd682c",
+  "variants": {
+    "palette-foundry": {
+      "asset": "AppIconClassicPaletteFoundry",
+      "color": "#573c3b",
+      "sha256": "5bae7186ac67afdf370fe1c7af874913b16f9db04286696b9bf380e66126e394"
+    },
+    "palette-frostlight": {
+      "asset": "AppIconClassicPaletteFrostlight",
+      "color": "#365674",
+      "sha256": "6c646d67a4be7b22f46a10d4106cdb2c74161c022bc90d7954610da54623094c"
+    },
+    "palette-canopy": {
+      "asset": "AppIconClassicPaletteCanopy",
+      "color": "#365540",
+      "sha256": "5fd824126cd11689b37107839efd6940b1878b1a591c62f97ea3c94d99bf709f"
+    },
+    "palette-nightbloom": {
+      "asset": "AppIconClassicPaletteNightbloom",
+      "color": "#543d68",
+      "sha256": "b89cdf4c01a2f0c21710ea385e06cd30a1dd1a9001f26ffd29e17b7560889b16"
+    },
+    "palette-tidepool": {
+      "asset": "AppIconClassicPaletteTidepool",
+      "color": "#27585b",
+      "sha256": "616d32f0a737ff810b62550d33277d2bded574c63599f54adb9e9a79c440d46f"
+    },
+    "palette-sunstone": {
+      "asset": "AppIconClassicPaletteSunstone",
+      "color": "#655132",
+      "sha256": "7cdfd51eda9aa1939f0e312b2a449b8fa26bdaeb0a082fdcafb131dced684961"
+    },
+    "palette-stormglass": {
+      "asset": "AppIconClassicPaletteStormglass",
+      "color": "#3a4660",
+      "sha256": "00e4d6c54b982c301debeb74a15765d325f8e9c5e47d6aa5c3e97a95cb49348a"
+    },
+    "palette-emerald": {
+      "asset": "AppIconClassicPaletteEmerald",
+      "color": "#16503a",
+      "sha256": "118877560694358e39a0677c0515a57a04744f4fc643be9efd9c451a173e2748"
+    },
+    "palette-ocean": {
+      "asset": "AppIconClassicPaletteOcean",
+      "color": "#23466c",
+      "sha256": "1374f98eba71656951e7f68e9b852afea196c480266b0e772afb9ae1af4b1ea3"
+    },
+    "palette-amethyst": {
+      "asset": "AppIconClassicPaletteAmethyst",
+      "color": "#53377c",
+      "sha256": "af626aff3da6db083712d0c3356d17949f2ef5ffd1bb0340968c62fbf0e3352e"
+    },
+    "palette-sunset": {
+      "asset": "AppIconClassicPaletteSunset",
+      "color": "#71391f",
+      "sha256": "c5068810840e59339f29bf744af5425c95c3a121f1e547595274f6c596beafa0"
+    },
+    "palette-ruby": {
+      "asset": "AppIconClassicPaletteRuby",
+      "color": "#751f32",
+      "sha256": "2c96b15dbacbcf63d86b1568a5e51a4e7c973e925ec879b174e378ce13150b0f"
+    },
+    "palette-rose": {
+      "asset": "AppIconClassicPaletteRose",
+      "color": "#743750",
+      "sha256": "b6134702e2137b7ce8472b84fe5c026e81d4d217d9f81098eae1c648e9f499e8"
+    },
+    "palette-amber": {
+      "asset": "AppIconClassicPaletteAmber",
+      "color": "#725018",
+      "sha256": "3d35789e8217e07710e379797247bdb9a349ec509fe45c024888ff93415a8abc"
+    },
+    "palette-mint": {
+      "asset": "AppIconClassicPaletteMint",
+      "color": "#266650",
+      "sha256": "d5a700592bf099a106b44d433f182a1a70e459f010758d16dbb9bec317c064b8"
+    },
+    "palette-slate": {
+      "asset": "AppIconClassicPaletteSlate",
+      "color": "#424c5a",
+      "sha256": "f178abe323dd87171f2a802e99d730f5faa374fbb742d0972937479f96d4f4b0"
+    },
+    "palette-midnight": {
+      "asset": "AppIconClassicPaletteMidnight",
+      "color": "#202039",
+      "sha256": "0069ed1521541bf9d88c0c7ed0b20a61f1005341e6b8e6cc86d5e12c57e8dcc1"
+    },
+    "background-navy": {
+      "asset": "AppIconClassicBackgroundNavy",
+      "color": "#12264a",
+      "sha256": "3c07c28fc3bbef8dc50efc6f41e8eea99510b62001d81ca83765e7a37064ebe1"
+    },
+    "background-royal": {
+      "asset": "AppIconClassicBackgroundRoyal",
+      "color": "#1a3a8f",
+      "sha256": "5fb6643a0e1213e8ea111ac12cb161576d2f4e790b7e1dd029e8df401274bc32"
+    },
+    "background-sky": {
+      "asset": "AppIconClassicBackgroundSky",
+      "color": "#0f4c75",
+      "sha256": "febb8af565f054e0be627559a0ef90a993c3d7595f24338d4b01fdd9581a7b6b"
+    },
+    "background-teal": {
+      "asset": "AppIconClassicBackgroundTeal",
+      "color": "#0c5252",
+      "sha256": "231b672192462e3c1e43e4ec3a89e759ee6150e5a9fcccf496a9fe66b628f6e4"
+    },
+    "background-forest": {
+      "asset": "AppIconClassicBackgroundForest",
+      "color": "#14472b",
+      "sha256": "d9d13f49ded37e0f773bb23910f7b18273abb767cb8488ad4efb53d8a55698f1"
+    },
+    "background-olive": {
+      "asset": "AppIconClassicBackgroundOlive",
+      "color": "#454c12",
+      "sha256": "996819dac447a5135a9292fb6be02343baf8f91d06ed2f8e4cc42eae6bab94a9"
+    },
+    "background-gold": {
+      "asset": "AppIconClassicBackgroundGold",
+      "color": "#5c4708",
+      "sha256": "1078c53eb196e6bc596ed407a653ce4ae5f388ff29ec210fc917f69f12406c02"
+    },
+    "background-rust": {
+      "asset": "AppIconClassicBackgroundRust",
+      "color": "#6b3010",
+      "sha256": "58f24778499d1d449e21e4daa5c8126a670f5ea3d9f22dfdf3ff9c5771c36ef4"
+    },
+    "background-brown": {
+      "asset": "AppIconClassicBackgroundBrown",
+      "color": "#46301c",
+      "sha256": "55abb4f2d32af7590ba2c143f5f5f8db36ff1032cb4fc5a62e343b0005c5720d"
+    },
+    "background-crimson": {
+      "asset": "AppIconClassicBackgroundCrimson",
+      "color": "#6b1522",
+      "sha256": "9f8327f8b9a4028a10dfcb6ef073ee8feb60807efe18c71288d06137720767b9"
+    },
+    "background-magenta": {
+      "asset": "AppIconClassicBackgroundMagenta",
+      "color": "#6b1a50",
+      "sha256": "414c2c7aec1442b97f70e5a5ac58055bc3c5f3fd971c799db169ffaebe9e04d8"
+    },
+    "background-purple": {
+      "asset": "AppIconClassicBackgroundPurple",
+      "color": "#3f1f7a",
+      "sha256": "6c3874d33514d5c7adb3cf5d14831dfa6c8f05d2e8d3c7a9d36ee16f62231592"
+    },
+    "background-indigo": {
+      "asset": "AppIconClassicBackgroundIndigo",
+      "color": "#262384",
+      "sha256": "37f602178e7a26e433dbfb9df44bdde9ea7f352b60fe3d6e6c62f1fb28d41090"
+    },
+    "background-slate": {
+      "asset": "AppIconClassicBackgroundSlate",
+      "color": "#2e3948",
+      "sha256": "2a4e24b66a8e075821d3d528cbc98b37307f78e78ad1ef5e25ff4c80556a0634"
+    },
+    "background-charcoal": {
+      "asset": "AppIconClassicBackgroundCharcoal",
+      "color": "#1e1e22",
+      "sha256": "2c353fb179df1c3ab38e37ed9412abfdafdd7c49f1d9fe4d55a8c5b8b84b112a"
+    },
+    "background-black": {
+      "asset": "AppIconClassicBackgroundBlack",
+      "color": "#050506",
+      "sha256": "b5deae9cc5130a6d445bb7e298dec10ef7f5fff76bf6989805af0a8fbd1dbe15"
+    }
+  }
+}
