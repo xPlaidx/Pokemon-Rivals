@@ -1,3 +1,11 @@
+## Version 2.1.45 (371) · Beta · December 5, 2026
+
+- **Battle Bag:** Expand compact rows to read about an item before using it. Pockets remember what you close, items target only your battle party, and Poké Balls appear only in wild battles.
+- **Battle sprites:** Shinx, Luxio and other Gen IV Pokémon stay the right size when sent out in singles, doubles and multi battles.
+- **Bag & menus:** Beta now always uses the new Bag, Pokémart and Move Learner. When using an item, quantity sits beside the selected Pokémon and the description appears just once.
+- **Classic icon:** The in-app preview follows your background. Turn on Match app theme under App icon to match the Classic iPhone Home Screen icon too.
+- **Pokémon Details:** Tap Smogon beside Move to box for that Pokémon’s Gen IV guide. Sending Pokémon to Day Care is still available from Eggs.
+
 ## Version 2.1.44 (369) · Beta · December 4, 2026
 
 - **Messages:** Tap Message on a friend to open just their chat. The keyboard no longer crowds the composer, and new messages won’t pull you away from older ones.
