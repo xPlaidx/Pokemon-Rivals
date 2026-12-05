@@ -1,3 +1,8 @@
+## Version 2.1.46 (372) · Beta · December 5, 2026
+
+- **Shiny hunts:** Battle images are reused instead of piling up in memory across encounters, reducing memory pressure during long hunts.
+- **Battle performance:** Large collections cause less stutter between encounters. An optional server update also makes online battle responses smaller.
+
 ## Version 2.1.45 (371) · Beta · December 5, 2026
 
 - **Battle Bag:** Expand compact rows to read about an item before using it. Pockets remember what you close, items target only your battle party, and Poké Balls appear only in wild battles.
