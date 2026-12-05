@@ -6,11 +6,16 @@ import { GUEST_KEY } from "../src/guest.js";
 for (const mode of ["local", "online"]) {
   test(`${mode} Pokémon details work without a per-Pokémon Dex payload`, async ({ page }) => {
     const { store, client } = setup();
+    test.setTimeout(20000);
     const save = JSON.parse(store.getItem(GUEST_KEY));
+    Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
+    save.player.trainerBattles.rival.done = [];
+    store.setItem(GUEST_KEY, JSON.stringify(save));
     const player = client.api("me");
     let advertised = false;
     await page.addInitScript(({ mode, key, save }) => {
       localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+      localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "journal", "research", "idle", "expeditions", "oak-lab", "friends"]));
       if (mode === "local") {
         localStorage.setItem("rivals.mode", "guest");
         localStorage.setItem(key, JSON.stringify(save));
@@ -31,7 +36,7 @@ for (const mode of ["local", "online"]) {
 
     await page.goto("/");
     await expect(page.locator(".opening-animation")).toHaveCount(0);
-    await page.locator(".home-party-sprites button").first().click();
+    await page.locator(".home-party-sprites button").first().click({ timeout: 8000 });
     await expect(page.locator(".values-hero h2")).toHaveText("Mewtwo");
     await expect(page.getByRole("heading", { name: "Evolution requirements" })).toBeVisible();
     const learnset = page.locator(".species-learnset");
