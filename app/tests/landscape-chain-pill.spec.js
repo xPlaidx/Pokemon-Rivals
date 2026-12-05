@@ -59,6 +59,9 @@ for (const count of [7, 77, 777]) {
         return { l: r.left, r: r.right, t: r.top, b: r.bottom };
       }));
       expect(shortcuts).toHaveLength(2);
+      const counts = rail.locator(".shortcut-count");
+      await expect(counts).toHaveText(["x8", "x12"]);
+      for (const count of await counts.all()) await expect(count).toBeVisible();
       const controls = await rect(page.locator(".battle-controls"));
       for (const slot of shortcuts) {
         expect(overlap(slot, field)).toBe(false);
@@ -69,7 +72,11 @@ for (const count of [7, 77, 777]) {
       expect(Math.abs(shortcuts[0].l - controls.l)).toBeLessThan(2);
       expect(Math.abs(shortcuts[1].r - controls.r)).toBeLessThan(2);
       expect(controls.b - controls.t).toBeLessThan(height * 0.72);
-      await expect(page.locator(".battle-controls .battle-move")).toHaveCount(4);
+      const moves = page.locator(".battle-controls .battle-move");
+      await expect(moves).toHaveCount(4);
+      const lastMove = await rect(moves.last());
+      expect(lastMove.b - lastMove.t).toBeGreaterThanOrEqual(Math.floor(height * 0.20));
+      expect(lastMove.b).toBeLessThanOrEqual(controls.b);
       if (count === 77 && width === 852 && process.env.RIVALS_LANDSCAPE_PREVIEW)
         await page.screenshot({ path: process.env.RIVALS_LANDSCAPE_PREVIEW, animations: "disabled" });
     }
@@ -91,6 +98,9 @@ test("landscape shortcut row is identical with and without a chain, and with no 
   expect(Math.abs(hunt0.l - hunt1.l)).toBeLessThan(1);
   expect(Math.abs(hunt0.r - hunt1.r)).toBeLessThan(1);
   await expect(p2.getByLabel("Shiny chain 77", { exact: true })).toBeVisible();
+  const empty = p2.locator(".landscape-quick-actions .battle-shortcut");
+  await expect(empty.locator(".shortcut-count")).toHaveText(["x0", "x0"]);
+  for (const button of await empty.all()) await expect(button).toBeDisabled();
   const sound = p2.getByRole("group", { name: "Battlefield controls" }).locator(".battle-sound-toggle");
   const current = await sound.getAttribute("aria-label");
   await sound.click();

@@ -15036,6 +15036,11 @@ html body .storage-board .box-grid.has-iv-totals .box-slot > .box-slot-ivs {
     max-width: none;
     border-radius: 16px;
   }
+  html body .app.page-battle.has-battle main:has(.battle-layout.has-field-tools) .landscape-quick-actions .shortcut-count {
+    display: inline;
+    color: var(--text);
+    font-size: .85rem;
+  }
   html body .app.page-battle.has-battle .battle-layout.has-field-tools .battle-controls.panel {
     align-self: start;
     height: auto;
@@ -15047,6 +15052,6 @@ html body .storage-board .box-grid.has-iv-totals .box-slot > .box-slot-ivs {
   }
   html body .app.page-battle.has-battle .battle-layout.has-field-tools .battle-controls .move-grid:has(> .battle-move) {
     flex: none;
-    grid-auto-rows: minmax(clamp(54px, 17dvh, 78px), auto);
+    grid-auto-rows: minmax(clamp(66px, 21dvh, 94px), auto);
   }
 }
