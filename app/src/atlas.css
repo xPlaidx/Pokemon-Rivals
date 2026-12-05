@@ -9702,6 +9702,10 @@ small.area-progress { display: flex !important; flex-wrap: wrap; gap: 4px 10px; 
 .move-pick span:first-child { display: grid; gap: 2px; }
 .move-pick small { color: var(--muted); font-size: 0.74rem; }
 .move-pick > .move-option[data-chosen="true"] { border-color: #ff6b6b; background: color-mix(in srgb, #ff6b6b 18%, var(--well)); }
+/* The level-up popup keeps the compact bulk action next to its wrapping title. */
+.pending-move-heading { display: flex; align-items: flex-start; gap: 8px; }
+.pending-move-heading h2 { min-width: 0; flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
+.pending-move-heading .pending-move-keep-all { flex: none; min-height: 44px; margin: 0; padding: 4px 10px; font-size: .78rem; white-space: nowrap; }
 .move-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 4px; }
 .move-actions .btn { width: 100%; margin: 0; white-space: normal; }
 .unexplored { color: #ffb454; }
