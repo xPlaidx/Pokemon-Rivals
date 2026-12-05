@@ -11284,14 +11284,15 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 .hunt-places { display: grid; gap: 8px; margin-bottom: 16px; }
 .hunt-places h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
 
-/* Releasing Pokémon: Collection pick mode and the confirmation. */
+/* Collection multi-select and release confirmation. */
 .storage-release-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .storage-release-bar.is-active { justify-content: space-between; padding: 8px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
 .storage-release-bar .release-count { margin-inline-end: auto; color: var(--muted); }
 .storage-release-bar .release-count strong { color: var(--text); font-size: 1.05rem; }
 .storage-release-bar .btn { min-height: 44px; }
 .release-hint { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
-.box-slot.release-picked { outline: 3px solid var(--error, #f24444); outline-offset: -3px; background: color-mix(in srgb, var(--error, #f24444) 18%, var(--well)); }
+.storage-board.is-selecting :is(.box-slot, .party-slots button) { touch-action: pan-y; }
+.storage-board button.batch-picked { outline: 3px solid var(--accent, #39a37f); outline-offset: -3px; background: color-mix(in srgb, var(--accent, #39a37f) 18%, var(--well)); }
 .detail-actions .release-button { margin-top: 4px; }
 .release-sprites { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 8px 0; }
 .release-warning { display: flex; align-items: center; gap: 6px; color: var(--warning, #f2b544); font-weight: 600; }
@@ -11566,7 +11567,7 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .trade-anim * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
-/* Release Pokémon: red, centered, the last button under the box. */
+/* Collection selection entry point under the box. */
 .storage-release-bar { justify-content: center; margin: 16px 0 8px; }
 .storage-release-bar .release-start { min-width: 200px; min-height: 46px; }
 .storage-release-bar.is-active { justify-content: center; flex-wrap: wrap; }
@@ -11676,6 +11677,7 @@ html body .header-tickets .wallet-pills {
 .storage-release-bar .release-count { justify-self: start; }
 .storage-release-bar .release-select-box { justify-self: end; }
 .storage-release-bar.is-active .btn { width: 100%; margin: 0; }
+.storage-move-modal .button-row { margin-top: 12px; }
 
 .friendship-hearts { display: flex; gap: 2px; margin-top: 5px; color: var(--muted); }
 .friendship-heart { display: block; width: 18px; height: 18px; position: relative; }

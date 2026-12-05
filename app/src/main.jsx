@@ -139,7 +139,7 @@ import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
 import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import { storageSlots, applyParty } from "../shared/storage.js";
+import { storageSlots, applyParty, planBoxMove } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
@@ -3571,6 +3571,14 @@ function App() {
                               notify(error.message, true);
                             }
                           }}
+                          onMove={(ids, destination) =>
+                            run(async () => {
+                              const current = playerNow.current;
+                              const plan = planBoxMove(current, ids, destination);
+                              setP(await api("party", plan));
+                              notify(`Moved selection to ${current.boxNames?.[destination] || `Box ${destination + 1}`}.`);
+                            }, { reportError: false })
+                          }
                           busy={busy || !!p.gymRun?.active}
                           partyLocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                           lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : p.encounter || (activeBattle && !activeBattle.ended) ? "Your party and Bag are locked during a battle. You can still rearrange and release stored Pokémon." : null}
