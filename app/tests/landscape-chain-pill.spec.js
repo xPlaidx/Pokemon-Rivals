@@ -58,6 +58,8 @@ for (const count of [7, 77, 777]) {
         return { l: r.left, r: r.right, t: r.top, b: r.bottom };
       }));
       expect(shortcuts).toHaveLength(2);
+      expect(Math.abs(pr.l - shortcuts[0].l)).toBeLessThan(1);
+      expect(Math.abs(sound.r - shortcuts[1].r)).toBeLessThan(1);
       const counts = rail.locator(".shortcut-count");
       await expect(counts).toHaveText(["x8", "x12"]);
       for (const count of await counts.all()) await expect(count).toBeVisible();

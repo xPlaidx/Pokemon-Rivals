@@ -14897,6 +14897,7 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
     padding: 0 8px;
     border-radius: 999px;
   }
+  html body .app.page-battle.has-battle .battle-utility-row .battle-chain-pill { margin-inline-end: auto; }
   html body .app.page-battle.has-battle .battle-utility-row .hunt-badge { min-width: 56px; }
   html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions {
     display: grid;
