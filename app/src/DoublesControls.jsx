@@ -1,11 +1,11 @@
 // The command panel for a double battle: pick an action for each of your two Pokémon in turn, then send both at once.
 import React, { useEffect, useMemo, useState } from "react";
-import { ITEMS, battleUsable, BATTLE_RESTORE } from "../shared/items.js";
+import { BATTLE_RESTORE } from "../shared/items.js";
+import BattleBag from "./BattleBag";
 import BattleItemTargets from "./BattleItemTargets";
 import { Icon, Sprite } from "./art";
 import MoveButton from "./MoveButton";
 import SwitchRow from "./SwitchRow";
-import { ItemIcon } from "./item-art";
 import { speciesLabel } from "../shared/game-data.js";
 
 // Moves aimed at one chosen Pokémon. "normal" and "any" may hit a foe or an ally; the others are narrower.
@@ -28,7 +28,7 @@ export function targetChoices(kind, slot, foes, mine) {
   return out;
 }
 
-export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, items = {}, shortcuts = null }) {
+export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, player = {}, shortcuts = null }) {
   const request = battle.request;
   const mine = battle.selfActive || [];
   const foes = battle.opponentActive || [];
@@ -120,23 +120,9 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
       </>
     );
   } else if (mode === "bag") {
-    // The same Bag as a single battle: an icon, the name and how many you have.
     title = null;
-    const usable = Object.entries(ITEMS).filter(([id]) => battleUsable(id) && (items[id] || 0) - picks.filter((p) => p.startsWith(`item ${id} `)).length > 0);
-    body = (
-      <div className="move-grid">
-        {usable.length === 0 && <p className="muted">You have no items you can use in battle.</p>}
-        {usable.map(([id, item]) => (
-          <button key={id} type="button" className="btn secondary" disabled={disabled} onClick={() => { setBagItem(id); setMode("bagtarget"); }}>
-            <ItemIcon id={id} />
-            <span>
-              {item.name}
-              <small>x{items[id]}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-    );
+    body = <BattleBag player={player} queued={picks} disabled={disabled}
+      onItem={(id) => { setBagItem(id); setMode("bagtarget"); }} />;
   } else if (mode === "bagtarget") {
     title = null;
     body = (
