@@ -31,7 +31,7 @@ for (const [angle, side] of [[90,'left'],[270,'right']]) for (const [w,h] of [[9
     if (side==='left') { expect(r.sl).toBeGreaterThanOrEqual(58); expect(r.cr).toBeGreaterThan(r.iw-12); }
     else { expect(r.sl).toBeLessThanOrEqual(12); expect(r.cr).toBeLessThanOrEqual(r.iw-58); expect(r.cr).toBeGreaterThan(r.iw-62); }
     // Hunt and sound remain pills; the larger right-rail shortcuts use rounded rectangles.
-    const radii = await page.locator('.battle-field-actions button').evaluateAll((bs) => bs.map((b) => [getComputedStyle(b).borderTopLeftRadius, b.getBoundingClientRect().height]));
+    const radii = await page.locator('.battle-utility-row button').evaluateAll((bs) => bs.map((b) => [getComputedStyle(b).borderTopLeftRadius, b.getBoundingClientRect().height]));
     expect(radii).toHaveLength(2);
     for (const [rad, hgt] of radii) { expect(rad).not.toContain('%'); expect(parseFloat(rad)).toBeGreaterThanOrEqual(hgt / 2); }
     await expect(page.locator('.landscape-quick-actions .battle-shortcut').first()).toHaveCSS('border-top-left-radius', '16px');

@@ -32,7 +32,7 @@ const rect = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect();
 const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
 for (const count of [7, 77, 777]) {
-  test(`landscape chain ${count} sits in the stage's top right and never overlaps the shortcut row`, async ({ page }) => {
+  test(`landscape chain ${count} sits above the shortcuts and controls fill the right rail`, async ({ page }) => {
     await open(page, fixture(count));
     for (const [width, height] of [[667, 375], [852, 393], [932, 430]]) {
       await page.setViewportSize({ width, height });
@@ -41,17 +41,16 @@ for (const count of [7, 77, 777]) {
       await page.waitForTimeout(400);
       const pr = await rect(pill);
       const stage = await rect(page.locator(".cartridge-viewport").first());
-      expect(pr.r).toBeLessThanOrEqual(stage.r + 1);
-      expect(pr.l).toBeGreaterThanOrEqual(stage.l);
+      expect(pr.l).toBeGreaterThanOrEqual(stage.r - 1);
       expect(pr.t).toBeLessThan(stage.t + 60);
-      const tools = page.getByRole("group", { name: "Battlefield controls" });
+      const tools = page.locator(".battle-utility-row");
       const field = await rect(page.locator(".battle-field").first());
       const hunt = await rect(tools.getByRole("button", { name: "Hunt mode" }));
       const sound = await rect(tools.locator(".battle-sound-toggle"));
       expect(pr.r).toBeLessThanOrEqual(hunt.l);
       expect(hunt.r).toBeLessThanOrEqual(sound.l);
-      expect(Math.abs(sound.r - field.r)).toBeLessThan(8);
-      expect(Math.abs(hunt.t - field.t)).toBeLessThan(8);
+      expect(sound.r).toBeLessThanOrEqual(width);
+      expect(Math.abs(hunt.t - sound.t)).toBeLessThan(1);
       expect(hunt.r - hunt.l).toBeGreaterThan(50);
       const rail = page.locator(".battle-heading-actions .landscape-quick-actions");
       const shortcuts = await rail.getByRole("button").evaluateAll(els => els.map(e => {
@@ -66,12 +65,13 @@ for (const count of [7, 77, 777]) {
       for (const slot of shortcuts) {
         expect(overlap(slot, field)).toBe(false);
         expect(slot.b - slot.t).toBeGreaterThanOrEqual(56);
+        expect(slot.t).toBeGreaterThan(sound.b);
         expect(slot.b).toBeLessThan(controls.t);
       }
       expect(Math.abs((shortcuts[0].r - shortcuts[0].l) - (shortcuts[1].r - shortcuts[1].l))).toBeLessThan(1);
       expect(Math.abs(shortcuts[0].l - controls.l)).toBeLessThan(2);
       expect(Math.abs(shortcuts[1].r - controls.r)).toBeLessThan(2);
-      expect(controls.b - controls.t).toBeLessThan(height * 0.72);
+      expect(height - controls.b).toBeLessThanOrEqual(10);
       const moves = page.locator(".battle-controls .battle-move");
       await expect(moves).toHaveCount(4);
       const lastMove = await rect(moves.last());
@@ -101,12 +101,12 @@ test("landscape shortcut row is identical with and without a chain, and with no 
   const empty = p2.locator(".landscape-quick-actions .battle-shortcut");
   await expect(empty.locator(".shortcut-count")).toHaveText(["x0", "x0"]);
   for (const button of await empty.all()) await expect(button).toBeDisabled();
-  const sound = p2.getByRole("group", { name: "Battlefield controls" }).locator(".battle-sound-toggle");
+  const sound = p2.locator(".battle-utility-row .battle-sound-toggle");
   const current = await sound.getAttribute("aria-label");
   await sound.click();
   await expect(sound).not.toHaveAttribute("aria-label", current);
   await p2.setViewportSize({ width: 393, height: 852 });
-  await expect(p2.locator(".battle-field-actions")).toHaveCount(0);
+  await expect(p2.locator(".battle-heading-actions .landscape-quick-actions")).toBeHidden();
   await expect(p2.locator(".battle-heading-actions .battle-sound-toggle")).toBeVisible();
   await expect(p2.locator(".battle-command-row .battle-quick-actions")).toBeVisible();
 });

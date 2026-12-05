@@ -51,7 +51,7 @@ function trainersOf(battle, youSlot, avatarOf) {
     { id: "foe", back: false, avatar: avatar(battle.opponent?.trainer), pic: battle.trainer?.pic, spots: ["opponent0", "opponent1"] },
   ];
 }
-export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null, fieldTools = null }) {
+export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null }) {
   const [prefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   useBattleMusic(battle);
@@ -239,7 +239,6 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           data-environment={battle.environment?.background || "tall-grass"}
           style={{ "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${battle.environment?.backdrop || battle.environment?.background || "tall-grass"}.png")` }}
         >
-          {fieldTools && <div className="battle-field-actions" role="group" aria-label="Battlefield controls">{fieldTools}</div>}
           <Suspense fallback={<div className="arena-loading">Preparing battlefield…</div>}>
             <DoublesArena ref={arena} battle={battle} trainers={trainers.current.list} intro={trainers.current.intro} />
           </Suspense>

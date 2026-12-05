@@ -70,7 +70,7 @@ test("battle chain, Hunt and audio pills have matching heights", async ({ page }
   await nav(page, "Battles").click();
   for (const [width, height] of [[320, 740], [393, 852], [852, 393]]) {
     await page.setViewportSize({ width, height });
-    const pills = page.locator(width > height ? ".battle-field-actions" : ".battle-heading-actions");
+    const pills = page.locator(".battle-heading-actions");
     await expect(pills.locator(".battle-chain-pill")).toBeVisible();
     const heights = await pills.locator(".battle-chain-pill, .hunt-badge, .battle-sound-toggle").evaluateAll(els => els.map(el => el.getBoundingClientRect().height));
     expect(heights).toHaveLength(3);
