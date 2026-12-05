@@ -47,7 +47,31 @@ test("Select moves boxed Pokémon across boxes, then supports confirmed batch re
   await page.getByRole("button", { name: "Next box" }).click();
   await boxButton("Eevee").click();
   await expect(page.locator(".release-count")).toHaveText("2 selected");
-  const move = page.getByRole("button", { name: "Move to box", exact: true });
+  const bar = page.locator(".storage-release-bar");
+  const done = bar.getByRole("button", { name: "Done", exact: true });
+  const selectBox = bar.getByRole("button", { name: "Deselect box", exact: true });
+  const move = bar.getByRole("button", { name: "Move to box", exact: true });
+  const gather = bar.getByRole("button", { name: "Gather", exact: true });
+  const release = bar.getByRole("button", { name: "Release", exact: true });
+  const [frame, count, finish, pick, transfer, collect, remove] = await Promise.all(
+    [bar, bar.locator(".release-count"), done, selectBox, move, gather, release].map(node => node.boundingBox())
+  );
+  expect(finish.x).toBeGreaterThan(count.x);
+  expect(Math.abs(count.y + count.height / 2 - finish.y - finish.height / 2)).toBeLessThan(2);
+  expect(pick.y).toBeGreaterThanOrEqual(finish.y + finish.height);
+  expect([transfer.y, collect.y]).toEqual([pick.y, pick.y]);
+  expect(pick.x + pick.width).toBeLessThan(transfer.x);
+  expect(transfer.x + transfer.width).toBeLessThan(collect.x);
+  expect(collect.x + collect.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+  expect(remove.width).toBeGreaterThanOrEqual(160);
+  expect(remove.y).toBeGreaterThanOrEqual(collect.y + collect.height);
+  expect(Math.abs(remove.x + remove.width / 2 - frame.x - frame.width / 2)).toBeLessThan(2);
+  for (const button of [finish, pick, transfer, collect, remove]) expect(button.height).toBeGreaterThanOrEqual(44);
+  await expect(gather).toBeDisabled();
+  await selectBox.click();
+  await expect(bar.locator(".release-count")).toHaveText("1 selected");
+  await bar.getByRole("button", { name: "Select box", exact: true }).click();
+  await expect(bar.locator(".release-count")).toHaveText("2 selected");
   await move.click();
   const picker = page.getByRole("dialog", { name: "Move to box" });
   const destination = picker.getByLabel("Destination box");
@@ -69,7 +93,6 @@ test("Select moves boxed Pokémon across boxes, then supports confirmed batch re
   await select.click();
   await boxButton("Pidgey").click();
   await boxButton("Eevee").click();
-  const release = page.getByRole("button", { name: "Release", exact: true });
   await release.click();
   const ask = page.getByRole("dialog", { name: "Release 2 Pokémon?" });
   await ask.getByRole("button", { name: "Keep" }).click();

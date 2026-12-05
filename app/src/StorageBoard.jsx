@@ -295,7 +295,7 @@ export default function StorageBoard({
         </div>
       </section>
       <p className="sr-only box-hint" id="storage-instructions">
-        {selecting ? "Tap to select or deselect Pokémon." : "Drag a Pokémon to move it. Tap to select, then tap again for details."}
+        {selecting ? "Tap to select or deselect Pokémon. Picks stay selected when you switch boxes." : "Drag a Pokémon to move it. Tap to select, then tap again for details."}
       </p>
       <div
         className={`storage-box${targetClass("box")}`}
@@ -523,22 +523,27 @@ export default function StorageBoard({
         <div className={`storage-release-bar${selecting ? " is-active" : ""}`}>
           {selecting ? (
             <>
-              <span className="release-count" role="status"><strong>{pickedIds.length}</strong> selected</span>
-              <button type="button" className="btn ghost release-select-box" disabled={busy || !visibleIds.length}
-                onClick={() => setPicked(prev => {
-                  const next = new Set(prev);
-                  for (const id of visibleIds) allVisiblePicked ? next.delete(id) : next.add(id);
-                  return next;
-                })}>
-                {allVisiblePicked ? "Deselect" : "Select"} {filters.active ? "results" : "box"}
-              </button>
-              {onMove && <button type="button" className="btn secondary" disabled={busy || !pickedIds.length || hasPartyPick}
-                onClick={() => { setMoveError(""); setMoveBox(""); }}>Move to box</button>}
-              <button type="button" className="btn secondary" disabled={busy || !onGather || !hasHolder}
-                onClick={() => onGather(pickedIds, endSelection)}>Gather</button>
-              {onRelease && <button type="button" className="btn danger" disabled={busy || !pickedIds.length || hasPartyPick}
+              <div className="storage-selection-status">
+                <span className="release-count" role="status"><strong>{pickedIds.length}</strong> selected</span>
+                <button type="button" className="btn ghost" disabled={busy} onClick={endSelection}>Done</button>
+              </div>
+              <div className="storage-selection-actions" role="group" aria-label="Selection actions">
+                <button type="button" className="btn secondary" disabled={busy || !visibleIds.length}
+                  onClick={() => setPicked(prev => {
+                    const next = new Set(prev);
+                    for (const id of visibleIds) allVisiblePicked ? next.delete(id) : next.add(id);
+                    return next;
+                  })}>
+                  {allVisiblePicked ? "Deselect" : "Select"} {filters.active ? "results" : "box"}
+                </button>
+                {onMove && <button type="button" className="btn secondary" disabled={busy || !pickedIds.length || hasPartyPick}
+                  onClick={() => { setMoveError(""); setMoveBox(""); }}>Move to box</button>}
+                <button type="button" className="btn secondary" disabled={busy || !onGather || !hasHolder}
+                  onClick={() => onGather(pickedIds, endSelection)}>Gather</button>
+              </div>
+              {onRelease && <button type="button" className="btn danger storage-selection-release" disabled={busy || !pickedIds.length || hasPartyPick}
                 onClick={() => onRelease(pickedIds, endSelection)}>Release</button>}
-              <button type="button" className="btn ghost" disabled={busy} onClick={endSelection}>Done</button>
+              {hasPartyPick && <p className="release-hint">Party Pokémon can only be selected for gathering.</p>}
             </>
           ) : (
             <button type="button" className="btn secondary release-start"
@@ -549,9 +554,6 @@ export default function StorageBoard({
           )}
         </div>
       )}
-      {selecting && <p className="release-hint">{hasPartyPick
-        ? "Party Pokémon can be selected for gathering only. Deselect them to move or release boxed Pokémon."
-        : "Tap Pokémon to pick them. Your selection stays when you switch boxes."}</p>}
       {moveBox !== null && createPortal(
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && closeMove()}>
           <SwipePage back={closeMove} className="panel modal release-modal storage-move-modal" role="dialog" aria-modal="true" aria-labelledby="move-box-title">

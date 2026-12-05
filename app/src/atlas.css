@@ -11286,7 +11286,6 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 
 /* Collection multi-select and release confirmation. */
 .storage-release-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.storage-release-bar.is-active { justify-content: space-between; padding: 8px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
 .storage-release-bar .release-count { margin-inline-end: auto; color: var(--muted); }
 .storage-release-bar .release-count strong { color: var(--text); font-size: 1.05rem; }
 .storage-release-bar .btn { min-height: 44px; }
@@ -11570,7 +11569,6 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Collection selection entry point under the box. */
 .storage-release-bar { justify-content: center; margin: 16px 0 8px; }
 .storage-release-bar .release-start { min-width: 200px; min-height: 46px; }
-.storage-release-bar.is-active { justify-content: center; flex-wrap: wrap; }
 /* Item popup: a star puts the item on the Home Bag card. */
 .item-info { position: relative; }
 .item-favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--well); color: var(--muted); cursor: pointer; }
@@ -11670,13 +11668,26 @@ html body .header-tickets .wallet-pills {
 
 .storage-release-bar.is-active {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 10px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+  margin: 12px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
 }
-.storage-release-bar .release-count { justify-self: start; }
-.storage-release-bar .release-select-box { justify-self: end; }
-.storage-release-bar.is-active .btn { width: 100%; margin: 0; }
+.storage-selection-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.storage-release-bar .release-count { white-space: nowrap; margin-inline-end: auto; }
+.storage-release-bar.is-active .btn { min-height: 44px; padding-inline: 12px; margin: 0; }
+.storage-selection-actions { display: flex; align-items: stretch; gap: 6px; }
+.storage-release-bar.is-active .storage-selection-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.storage-selection-release { justify-self: center; width: min(160px, 100%); }
+.storage-release-bar.is-active .release-hint { margin: 0; text-align: center; }
 .storage-move-modal .button-row { margin-top: 12px; }
 
 .friendship-hearts { display: flex; gap: 2px; margin-top: 5px; color: var(--muted); }
