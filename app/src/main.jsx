@@ -116,6 +116,7 @@ import {
   projectReady,
   projectAvailable,
   idleReserved,
+  planHeldGather,
 } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { AppSelect } from "./ui";
@@ -459,6 +460,7 @@ function App() {
   const [bagReturn, setBagReturn] = useState(null);
   // Releasing Pokémon asks first: { ids, done } (done runs after a successful release).
   const [releaseAsk, setReleaseAsk] = useState(null);
+  const [gatherAsk, setGatherAsk] = useState(null);
   const [tint, setTint] = useTint();
   useLayoutEffect(() => applyBattleBorder(), []);
   const [bagPokemon, setBagPokemon] = useState(null),
@@ -3562,13 +3564,13 @@ function App() {
                           }
                           onError={notify}
                           onRelease={(ids, done) => setReleaseAsk({ ids, done })}
-                          onGather={p.encounter || (activeBattle && !activeBattle.ended) ? undefined : (ids, done) =>
-                            run(async () => {
-                              setP(await api("items/gather", { ids }));
-                              done();
-                              notify("Held items moved to your bag.");
-                            })
-                          }
+                          onGather={p.encounter || (activeBattle && !activeBattle.ended) ? undefined : (ids, done) => {
+                            try {
+                              setGatherAsk({ ids, done, preview: planHeldGather(p, ids) });
+                            } catch (error) {
+                              notify(error.message, true);
+                            }
+                          }}
                           busy={busy || !!p.gymRun?.active}
                           partyLocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                           lockNote={p.gymRun?.active ? "Your party is locked until you finish or leave the Gym run." : p.encounter || (activeBattle && !activeBattle.ended) ? "Your party and Bag are locked during a battle. You can still rearrange and release stored Pokémon." : null}
@@ -6173,6 +6175,49 @@ function App() {
           </SwipePage>
         </div>
       )}
+      {gatherAsk && (() => {
+        const { ids, done, preview, error } = gatherAsk;
+        const close = () => !busy && setGatherAsk(null);
+        const confirmGather = async () => {
+          const result = await run(async () => {
+            const expected = Object.fromEntries(preview.transfers.map(({ id, item }) => [id, item]));
+            setP(await api("items/gather", { ids, expected }));
+            setGatherAsk(null);
+            done();
+            notify(`${preview.count} ${preview.count === 1 ? "item" : "items"} moved to your Bag.`);
+          }, { reportError: false });
+          if (!result.ok) setGatherAsk(current => current && { ...current, error: result.error });
+        };
+        return (
+          <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
+            <SwipePage back={close} className="panel modal release-modal" role="dialog" aria-modal="true" aria-labelledby="gather-title">
+              <header className="release-heading"><h2 id="gather-title">Gather held items?</h2></header>
+              <p className="muted release-permanent">{preview.count
+                ? `Move ${preview.count} ${preview.count === 1 ? "item" : "items"} to your Bag.`
+                : preview.skipped ? "These items are unavailable or your Bag is full." : "None of the selected Pokémon are holding items."}</p>
+              {preview.count > 0 && (
+                <div className="release-candy-list" role="list" aria-label="Items to gather">
+                  {Object.entries(preview.gathered).sort(([a], [b]) => ITEMS[a].name.localeCompare(ITEMS[b].name)).map(([item, count]) => (
+                    <div className="release-candy-row" role="listitem" key={item}>
+                      <ItemIcon id={item} size={28} /><span><b>{ITEMS[item].name}</b></span><strong>×{count}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {preview.count > 0 && preview.skipped > 0 && (
+                <p className="muted release-permanent">{preview.skipped} {preview.skipped === 1 ? "item stays" : "items stay"} with their holders because they’re unavailable or the Bag stack is full.</p>
+              )}
+              {error && <p role="alert" className="release-warning">{error}</p>}
+              <div className="button-row">
+                <Button autoFocus variant="secondary" disabled={busy} onClick={close}>Cancel</Button>
+                <Button variant="primary" disabled={busy || !preview.count || !!p.encounter || (!!activeBattle && !activeBattle.ended)} onClick={confirmGather}>
+                  Gather items
+                </Button>
+              </div>
+            </SwipePage>
+          </div>
+        );
+      })()}
       {releaseAsk && (() => {
         const mons = releaseAsk.ids.map((id) => p?.party.find((c) => c.id === id)).filter(Boolean),
           one = mons.length === 1 ? mons[0] : null,

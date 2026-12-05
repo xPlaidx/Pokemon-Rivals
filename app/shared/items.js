@@ -1453,25 +1453,42 @@ export function equipItem(p, id, item) {
   c.heldItem = item;
   syncHeldForm(c); // Giratina's Origin Form and Arceus' type follow what it holds
 }
-// Takes the held items off several Pokémon at once and puts them in the bag. Pokémon away on an expedition, and items whose
-// bag stack is full, are left alone. Returns what was gathered.
-export function gatherHeldItems(p, ids) {
-  ensureItems(p);
-  if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || new Set(ids).size !== ids.length) throw Error("Choose Pokémon to gather from.");
-  const gathered = {};
+// The same plan powers the confirmation and the actual transfer. It never writes to the player.
+export function planHeldGather(p, ids) {
+  if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || new Set(ids).size !== ids.length) throw Error("Choose up to 1,000 Pokémon to gather from.");
+  const owned = new Map(p.party.map(c => [c.id, c]));
+  const gathered = {}, transfers = [];
   let skipped = 0;
   for (const id of ids) {
-    const c = p.party.find((c) => c.id === id);
+    const c = owned.get(id);
     if (!c) throw Error("Choose owned Pokémon.");
-    if (!c.heldItem) continue;
-    if (idleReserved(p, id) || (!p.simulated && (p.items[c.heldItem] || 0) >= STACK_MAX)) { skipped++; continue; }
-    p.items[c.heldItem] = Math.min(STACK_MAX, (p.items[c.heldItem] || 0) + 1);
-    gathered[c.heldItem] = (gathered[c.heldItem] || 0) + 1;
+    const item = c.heldItem;
+    if (!item) continue;
+    if (!Object.hasOwn(ITEMS, item) || idleReserved(p, id) ||
+        (!p.simulated && (p.items?.[item] || 0) + (gathered[item] || 0) >= STACK_MAX)) {
+      skipped++;
+      continue;
+    }
+    gathered[item] = (gathered[item] || 0) + 1;
+    transfers.push({ id, item });
+  }
+  return { gathered, transfers, count: transfers.length, skipped };
+}
+
+export function gatherHeldItems(p, ids, expected) {
+  ensureItems(p);
+  const { gathered, transfers, count, skipped } = planHeldGather(p, ids);
+  if (expected !== undefined && (!expected || Object.keys(expected).length !== transfers.length ||
+      !transfers.every(({ id, item }) => Object.hasOwn(expected, id) && expected[id] === item)))
+    throw Error("Held items or Bag space changed. Close this preview and try again.");
+  if (!count) throw Error(skipped ? "Those items cannot be gathered right now (Pokémon away, or your bag is full of them)." : "None of those Pokémon are holding an item.");
+  const owned = new Map(p.party.map(c => [c.id, c]));
+  for (const { id, item } of transfers) {
+    const c = owned.get(id);
+    p.items[item] = Math.min(STACK_MAX, (p.items[item] || 0) + 1);
     c.heldItem = null;
     syncHeldForm(c);
   }
-  const count = Object.values(gathered).reduce((n, v) => n + v, 0);
-  if (!count) throw Error(skipped ? "Those items cannot be gathered right now (Pokémon away, or your bag is full of them)." : "None of those Pokémon are holding an item.");
   return { gathered, count, skipped };
 }
 export function consumeHeld(p, b) {

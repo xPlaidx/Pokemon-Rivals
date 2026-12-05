@@ -1208,7 +1208,7 @@ for (const path of [
       else if (path === "items/teach") teachTM(p, req.body.id, req.body.item, req.body.replace ?? null);
       else if (path === "items/equip")
         equipItem(p, req.body.id, req.body.item ?? null);
-      else if (path === "items/gather") gatherHeldItems(p, req.body.ids);
+      else if (path === "items/gather") gatherHeldItems(p, req.body.ids, req.body.expected);
       else if (path === "eggs/steps") applyEggSteps(p, req.body);
       else if (path === "cosmetics/buy") buyCosmetic(p, req.body.kind, req.body.id);
       else if (path === "cosmetics/equip") equipCosmetic(p, req.body.kind, req.body.kind === "seals" || req.body.kind === "pins" ? req.body.ids : req.body.id);
