@@ -14525,14 +14525,8 @@ html body .items-browse-controls .mart-sell-toggle { min-width:68px; width:100%;
 .health-ball-row[data-side="foe"] { left: 4%; top: 100%; margin-top: 2px; }
 .health-ball-row[data-side="own"] { left: 12%; bottom: 100%; margin-bottom: 2px; }
 .doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
-/* Give the absolutely positioned counter intrinsic width instead of sizing it like the HP canvas.
-   The own counter is anchored on its right edge and otherwise can collapse to just its padding. */
-.doubles-hud .hp-panel .ball-row canvas { width: auto !important; height: 8px !important; }
-/* Quads keeps the counter beside the first card. In Friends Doubles it sits above that card, toward the right. */
+/* Your balls sit beside your first card (to its left, in the empty ground), not above it where they covered the opponents' feet. */
 .doubles-hud .health-ball-row[data-side="own"] { left: auto; right: 100%; bottom: auto; top: 50%; transform: translateY(-50%); margin: 0 4px 0 0; }
-.doubles-field.own-tray-above .doubles-hud .health-ball-row[data-side="own"] {
-  right: 27%; bottom: 100%; top: auto; transform: none; margin: 0 0 2px;
-}
 
 /* Day Care held items: shown on each parent and in the picker bar, changed from one sheet. */
 .held-item-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .78rem; font-weight: 600; color: var(--text); }

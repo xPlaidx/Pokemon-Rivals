@@ -25,7 +25,7 @@ const keyOf = (side, slot) => `${side}${slot}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], intro = false, foeLift = 0 }, apiRef) {
+const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], intro = false }, apiRef) {
   const ref = useRef();
   const gameRef = useRef();
   const scene = useRef(null);
@@ -50,8 +50,6 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
   }));
 
   useEffect(() => {
-    // Open a little room above the player HUD without changing the other formats.
-    const spots = { ...SPOTS, opponent: SPOTS.opponent.map(([x, y]) => [x, y - foeLift]) };
     class Field extends Phaser.Scene {
       preload() {
         const registry = this.game.registry.get("battle");
@@ -86,12 +84,12 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         if (!field.has("viewport")) field.add("viewport", 0, 0, 0, 240, 112);
         this.add.image(0, 0, "emerald-field", "viewport").setOrigin(0, 0).setDisplaySize(720, 336).texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
         // The trainers stand where their Pokémon will, slide in at the opening and throw each ball.
-        const at = (k) => spots[k.replace(/\d$/, "")][Number(k.slice(-1))];
+        const at = (k) => SPOTS[k.replace(/\d$/, "")][Number(k.slice(-1))];
         this.trainers = new Trainers(
           this,
           trainers.map((d) => {
-            const trainerSpots = d.spots.map(at);
-            return { ...d, x: trainerSpots.reduce((a, b) => a + b[0], 0) / trainerSpots.length, y: Math.max(...trainerSpots.map((b) => b[1])), size: SIZE, edge: d.back ? -150 : 870 };
+            const spots = d.spots.map(at);
+            return { ...d, x: spots.reduce((a, b) => a + b[0], 0) / spots.length, y: Math.max(...spots.map((b) => b[1])), size: SIZE, edge: d.back ? -150 : 870 };
           }),
         );
         this.introDone = intro ? this.trainers.stand() : Promise.resolve();
@@ -131,7 +129,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         this.subs[k] = false;
         if (!this.textures.exists(key)) return null;
         const back = side === "self",
-          [x, y] = spots[side][slot],
+          [x, y] = SPOTS[side][slot],
           id = spriteId(spriteName(mon)),
           offset = standOffset(key, id, back);
         const image = this.add
@@ -169,7 +167,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
           if (recall) await this.pause(recall);
           const mine = side === "self",
             ratio = SIZE / 192,
-            [x, y] = spots[side][slot],
+            [x, y] = SPOTS[side][slot],
             hand = this.trainers.prepare(k);
           if (hand) await this.pause(hand.wait);
           await throwBall(this, { fromX: hand ? hand.fromX : mine ? -30 : 750, fromY: hand ? hand.fromY : y - (mine ? 105 : 86) * ratio, toX: x + (mine ? 24 : -10) * ratio, toY: y - 26 * ratio, ratio });
@@ -230,7 +228,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         // SUBSTITUTE: the Pokémon is replaced by the doll, which drops in and bounces on the ground line of its spot.
         if (dollDrop && !miss) {
           this.subs[k] = true;
-          const dropped = dropDoll(this, a, { back: side === "self", size: SIZE, baseY: spots[side][slot][1], reduced: reduced() });
+          const dropped = dropDoll(this, a, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1], reduced: reduced() });
           return this.pause(dropped.duration);
         }
         const homes = new Map([[a, { x: a.x, y: a.y }], [target, { x: target.x, y: target.y }]]);
@@ -279,7 +277,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
           image = this.fighters[k];
         if (!image?.active) return Promise.resolve();
         if (phase === "start") {
-          if (!isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: spots[side][slot][1] });
+          if (!isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
           this.subs[k] = true;
           return this.pause(reduced() ? 60 : 120);
         }
@@ -299,7 +297,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
             if (this.fighters[k]?.active && this.species[k] === spriteName(mon)) {
               // The doll is up exactly when the battle state says (a doll the events missed is put right).
               const image = this.fighters[k];
-              if (!!mon.sub && !isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: spots[side][slot][1] });
+              if (!!mon.sub && !isDoll(image)) showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
               else if (!mon.sub && isDoll(image)) hideDoll(this, image);
               this.subs[k] = !!mon.sub;
               continue;
@@ -307,7 +305,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
             const key = await this.ensure(mon, side === "self");
             const image = this.place(side, slot, mon, key);
             if (image && mon.sub) {
-              showDoll(this, image, { back: side === "self", size: SIZE, baseY: spots[side][slot][1] });
+              showDoll(this, image, { back: side === "self", size: SIZE, baseY: SPOTS[side][slot][1] });
               this.subs[k] = true;
             }
           }
