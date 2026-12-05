@@ -11686,7 +11686,7 @@ html body .header-tickets .wallet-pills {
   overflow-wrap: anywhere;
   text-align: center;
 }
-.storage-selection-release { justify-self: center; }
+.storage-selection-release { justify-self: center; width: min(160px, 100%); }
 .storage-release-bar.is-active .release-hint { margin: 0; text-align: center; }
 .storage-move-modal .button-row { margin-top: 12px; }
 

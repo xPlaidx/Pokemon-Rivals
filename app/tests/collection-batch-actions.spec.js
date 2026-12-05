@@ -63,6 +63,7 @@ test("Select moves boxed Pokémon across boxes, then supports confirmed batch re
   expect(pick.x + pick.width).toBeLessThan(transfer.x);
   expect(transfer.x + transfer.width).toBeLessThan(collect.x);
   expect(collect.x + collect.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+  expect(remove.width).toBeGreaterThanOrEqual(160);
   expect(remove.y).toBeGreaterThanOrEqual(collect.y + collect.height);
   expect(Math.abs(remove.x + remove.width / 2 - frame.x - frame.width / 2)).toBeLessThan(2);
   for (const button of [finish, pick, transfer, collect, remove]) expect(button.height).toBeGreaterThanOrEqual(44);
