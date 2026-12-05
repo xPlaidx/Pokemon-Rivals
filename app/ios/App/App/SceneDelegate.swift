@@ -697,10 +697,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         feedback.impactOccurred(intensity: intensity)
         feedback.prepare()
     }
-    // The Pokémon reference pages open in Safari's in-app browser. Only these two sites are accepted.
+    // The Pokémon reference pages open in Safari's in-app browser. Keep the destination allowlisted.
     private func openReference(_ text: String?) {
-        guard let text, let url = URL(string: text), url.scheme == "https",
-              let host = url.host, ["pokemondb.net", "www.serebii.net"].contains(host) else { return }
+        guard let text, let url = URL(string: text), url.scheme == "https", let host = url.host else { return }
+        let smogonSpecies = host == "www.smogon.com" && url.user == nil && url.password == nil &&
+            url.port == nil && url.query == nil && url.fragment == nil &&
+            url.path.range(of: #"^/dex/dp/pokemon/[a-z0-9-]+/?$"#, options: .regularExpression) != nil
+        guard ["pokemondb.net", "www.serebii.net"].contains(host) || smogonSpecies else { return }
         DispatchQueue.main.async { [weak self] in
             var top: UIViewController? = self?.window?.rootViewController
             while let next = top?.presentedViewController { top = next }
