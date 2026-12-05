@@ -8616,10 +8616,24 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 /* Trainers at a location */
 .trainer-battles { margin: 18px 0 8px; }
 .trainer-battles > .section-title-row { margin-bottom: 12px; }
-.gym-run-status { margin-bottom: 12px; }
-.gym-run-status p { margin: 8px 0 12px; }
+.trainer-battles .gym-trainers-bag { flex: none; margin: 0 0 0 auto; min-height: 44px; }
 .trainer-battles h2 { margin: 0 0 4px; font-size: 1.1rem; }
-.trainer-battles > p { margin: 0 0 10px; font-size: 0.82rem; }
+.trainer-battles-body > p { margin: 0 0 10px; font-size: 0.82rem; }
+.trainer-battles .trainer-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.trainer-section-toggle > svg { flex: none; color: var(--muted); }
+.trainer-section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .trainer-battles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .trainer-row {
   display: grid;
@@ -9702,6 +9716,10 @@ small.area-progress { display: flex !important; flex-wrap: wrap; gap: 4px 10px; 
 .move-pick span:first-child { display: grid; gap: 2px; }
 .move-pick small { color: var(--muted); font-size: 0.74rem; }
 .move-pick > .move-option[data-chosen="true"] { border-color: #ff6b6b; background: color-mix(in srgb, #ff6b6b 18%, var(--well)); }
+/* The level-up popup keeps the compact bulk action next to its wrapping title. */
+.pending-move-heading { display: flex; align-items: flex-start; gap: 8px; }
+.pending-move-heading h2 { min-width: 0; flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
+.pending-move-heading .pending-move-keep-all { flex: none; min-height: 44px; margin: 0; padding: 4px 10px; font-size: .78rem; white-space: nowrap; }
 .move-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 4px; }
 .move-actions .btn { width: 100%; margin: 0; white-space: normal; }
 .unexplored { color: #ffb454; }
@@ -11284,14 +11302,14 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 .hunt-places { display: grid; gap: 8px; margin-bottom: 16px; }
 .hunt-places h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
 
-/* Releasing Pokémon: Collection pick mode and the confirmation. */
+/* Collection multi-select and release confirmation. */
 .storage-release-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.storage-release-bar.is-active { justify-content: space-between; padding: 8px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
 .storage-release-bar .release-count { margin-inline-end: auto; color: var(--muted); }
 .storage-release-bar .release-count strong { color: var(--text); font-size: 1.05rem; }
 .storage-release-bar .btn { min-height: 44px; }
 .release-hint { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
-.box-slot.release-picked { outline: 3px solid var(--error, #f24444); outline-offset: -3px; background: color-mix(in srgb, var(--error, #f24444) 18%, var(--well)); }
+.storage-board.is-selecting :is(.box-slot, .party-slots button) { touch-action: pan-y; }
+.storage-board button.batch-picked { outline: 3px solid var(--accent, #39a37f); outline-offset: -3px; background: color-mix(in srgb, var(--accent, #39a37f) 18%, var(--well)); }
 .detail-actions .release-button { margin-top: 4px; }
 .release-sprites { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 8px 0; }
 .release-warning { display: flex; align-items: center; gap: 6px; color: var(--warning, #f2b544); font-weight: 600; }
@@ -11566,10 +11584,9 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .trade-anim * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
-/* Release Pokémon: red, centered, the last button under the box. */
+/* Collection selection entry point under the box. */
 .storage-release-bar { justify-content: center; margin: 16px 0 8px; }
 .storage-release-bar .release-start { min-width: 200px; min-height: 46px; }
-.storage-release-bar.is-active { justify-content: center; flex-wrap: wrap; }
 /* Item popup: a star puts the item on the Home Bag card. */
 .item-info { position: relative; }
 .item-favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--well); color: var(--muted); cursor: pointer; }
@@ -11669,13 +11686,27 @@ html body .header-tickets .wallet-pills {
 
 .storage-release-bar.is-active {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 10px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+  margin: 12px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
 }
-.storage-release-bar .release-count { justify-self: start; }
-.storage-release-bar .release-select-box { justify-self: end; }
-.storage-release-bar.is-active .btn { width: 100%; margin: 0; }
+.storage-selection-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.storage-release-bar .release-count { white-space: nowrap; margin-inline-end: auto; }
+.storage-release-bar.is-active .btn { min-height: 44px; padding-inline: 12px; margin: 0; }
+.storage-selection-actions { display: flex; align-items: stretch; gap: 6px; }
+.storage-release-bar.is-active .storage-selection-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.storage-selection-release { justify-self: center; width: min(160px, 100%); }
+.storage-release-bar.is-active .release-hint { margin: 0; text-align: center; }
+.storage-move-modal .button-row { margin-top: 12px; }
 
 .friendship-hearts { display: flex; gap: 2px; margin-top: 5px; color: var(--muted); }
 .friendship-heart { display: block; width: 18px; height: 18px; position: relative; }
@@ -12713,7 +12744,7 @@ html body .pokemon-row.is-away { opacity: 0.5; filter: grayscale(1); }
   }
   html body .app.page-battle.has-battle .battle-heading-actions { display: flex; align-items: center; gap: 6px; }
   html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions { display: flex; gap: 6px; }
-  html body .app.page-battle.has-battle .battle-heading-actions :is(.battle-shortcut.btn, .hunt-badge, .battle-sound-toggle) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; justify-content: center; align-items: center; border-radius: 50%; }
+  html body .app.page-battle.has-battle .battle-heading-actions .battle-shortcut.btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; justify-content: center; align-items: center; border-radius: 50%; }
   html body .app.page-battle.has-battle .landscape-quick-actions .shortcut-label { display: none; }
   html body .app.page-battle.has-battle .landscape-quick-actions .shortcut-add { font-size: 1.4rem; line-height: 1; }
   html body .app.page-battle.has-battle .battle-command-row .battle-quick-actions { display: none; }
@@ -14846,18 +14877,73 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .modal-backdrop.bp-confirm-backdrop { z-index: 140; }
 .bp-confirm { width: min(420px, 100%); }
 
-/* Landscape top row: wide pill buttons (sprite only, no counts) that fill the width of the controls column
-   and sit right above it, never over the battle screen. */
+.battle-utility-row { display: contents; }
+/* Landscape: utility pills, stocked shortcuts, and turn controls stack in the right rail. */
 @media (orientation: landscape) and (max-height: 600px) {
-  html body .app.page-battle.has-battle main > .section-heading { left: auto; right: var(--battle-inset-right); width: calc(var(--battle-avail-w) - var(--battle-stage-w) - 10px); }
-  html body .app.page-battle.has-battle .battle-heading-actions { width: 100%; gap: 6px; }
-  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions { flex: 2.5 1 0; min-width: 0; gap: 6px; }
-  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .battle-shortcut.btn { flex: 1 1 0; width: auto; min-width: 44px; height: 44px; border-radius: 999px; padding: 0 6px; }
-  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .shortcut-count { display: none; }
-  html body .app.page-battle.has-battle .battle-heading-actions .hunt-badge { flex: 1.2 1 0; width: auto; min-width: 56px; height: 44px; border-radius: 999px; padding: 0 10px; font-size: 0.8rem; }
-  html body .app.page-battle.has-battle .battle-heading-actions .battle-sound-toggle { flex: 0 0 56px; width: 56px; min-width: 56px; height: 44px; border-radius: 999px; }
-  /* The chain count sits in the top right corner of the battle screen, level with the shortcut row, so that row keeps one layout with or without a chain. */
-  html body .app.page-battle.has-battle .battle-heading-actions .battle-chain-pill { position: absolute; top: 0; right: calc(100% + 18px); flex: none; width: auto; min-width: 44px; max-width: 120px; white-space: nowrap; background: color-mix(in srgb, var(--well) 88%, transparent); box-shadow: 0 2px 10px #0000002e; pointer-events: none; }
+  html body .app.page-battle.has-battle main {
+    --battle-shortcut-height: clamp(56px, 16dvh, 68px);
+    --battle-rail-offset: 50px;
+  }
+  html body .app.page-battle.has-battle main:has(.landscape-quick-actions) {
+    --battle-rail-offset: calc(58px + var(--battle-shortcut-height));
+  }
+  html body .app.page-battle.has-battle main > .section-heading {
+    left: auto;
+    right: var(--battle-inset-right);
+    width: calc(var(--battle-avail-w) - var(--battle-stage-w) - 10px);
+  }
+  html body .app.page-battle.has-battle .battle-heading-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 6px;
+  }
+  html body .app.page-battle.has-battle .battle-utility-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 44px;
+  }
+  html body .app.page-battle.has-battle .battle-utility-row :is(.battle-chain-pill, .hunt-badge, .battle-sound-toggle) {
+    flex: none;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border-radius: 999px;
+  }
+  html body .app.page-battle.has-battle .battle-utility-row .battle-chain-pill { margin-inline-end: auto; }
+  html body .app.page-battle.has-battle .battle-utility-row .hunt-badge { min-width: 56px; }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions .battle-shortcut.btn {
+    width: 100%;
+    min-width: 44px;
+    max-width: none;
+    height: var(--battle-shortcut-height);
+    border-radius: 16px;
+    padding: 0 6px;
+  }
+  html body .app.page-battle.has-battle .landscape-quick-actions .shortcut-count {
+    color: var(--text);
+    font-size: .85rem;
+  }
+  html body .app.page-battle.has-battle .battle-controls.panel {
+    align-self: start;
+    height: calc(100% - var(--battle-rail-offset));
+    max-height: calc(100% - var(--battle-rail-offset));
+    margin-top: var(--battle-rail-offset);
+  }
+  html body .app.page-battle.has-battle .battle-command-row .battle-tabs button { min-height: 44px; }
+  html body .app.page-battle.has-battle .battle-controls .move-grid:has(> .battle-move) {
+    grid-auto-rows: minmax(49px, 1fr);
+  }
 }
 
 /* Landscape on a notch iPhone: iOS reports the same left/right safe-area inset on both sides, but the cut-out is on one.
@@ -14922,13 +15008,6 @@ html[data-notch="right"] { --sai-l: 0px; }
   }
 }
 
-/* Landscape: Hunt and sound use the same pill corners as the ball/item shortcuts (an older rule gave them a 50% radius,
-   which stretched them into ellipses once they became wider than tall). */
-@media (orientation: landscape) and (max-height: 600px) {
-  html body .app.page-battle.has-battle .battle-heading-actions > :is(.hunt-badge, .battle-sound-toggle, .landscape-quick-actions > .battle-shortcut.btn),
-  html body .app.page-battle.has-battle .battle-heading-actions .landscape-quick-actions > .battle-shortcut.btn { border-radius: 999px; }
-  html body .app.page-battle.has-battle .battle-heading-actions > .hunt-badge[aria-pressed="false"] { background: color-mix(in srgb, var(--surface) 78%, transparent); border-color: var(--glass-edge, var(--line)); box-shadow: inset 0 1px 0 #ffffff16, 0 5px 18px #0000000b; color: var(--text); }
-}
 /* Quads has four trainers: stack each bubble (picture over text) so the names and "Choosing…" never run into the next bubble. */
 .ffa-ready-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ffa-ready-bubble { overflow: hidden; }

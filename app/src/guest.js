@@ -558,7 +558,7 @@ export function createGuestClient(
         else if (path === "items/teach") teachTM(p, body.id, body.item, body.replace ?? null);
         else if (path === "items/equip")
           equipItem(p, body.id, body.item ?? null);
-        else if (path === "items/gather") gatherHeldItems(p, body.ids);
+        else if (path === "items/gather") gatherHeldItems(p, body.ids, body.expected);
         else if (path === "eggs/steps") applyEggSteps(p, body);
         else if (path === "cosmetics/buy") buyCosmetic(p, body.kind, body.id);
         else if (path === "cosmetics/equip") equipCosmetic(p, body.kind, body.kind === "seals" || body.kind === "pins" ? body.ids : body.id);

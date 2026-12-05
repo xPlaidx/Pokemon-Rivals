@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 import { mkdirSync } from "node:fs";
-// Friend battles (here against a simulated rival) show each team as a row of three balls beside the HP cards, at the three phone widths.
+// Friend battles (here against a simulated rival) show team counters at three phone widths. Doubles only shows the opposing team.
 const nav = (page, name) => page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: new RegExp(`^${name}(,|$)`) });
 function fixture() {
   const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY));
@@ -26,7 +26,7 @@ async function enter(page, d) {
   mkdirSync("work/fb", { recursive: true });
 }
 for (const width of [320, 393, 430]) for (const style of ["Singles", "Doubles"]) {
-  test(`${style} friend battle shows both teams' balls at ${width}px`, async ({ page }) => {
+  test(`${style} friend battle shows the expected Poké Ball counters at ${width}px`, async ({ page }) => {
     test.setTimeout(90000);
     await page.setViewportSize({ width, height: 852 });
     await enter(page, fixture());
@@ -35,7 +35,8 @@ for (const width of [320, 393, 430]) for (const style of ["Singles", "Doubles"])
     await page.getByRole("button", { name: style, exact: true }).click();
     await page.getByRole("button", { name: /Start simulated battle/ }).click();
     const rows = page.locator(".health-ball-row");
-    await expect(rows).toHaveCount(2, { timeout: 20000 });
+    await expect(rows).toHaveCount(style === "Doubles" ? 1 : 2, { timeout: 20000 });
+    if (style === "Doubles") await expect(rows.first()).toHaveAttribute("data-side", "foe");
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `work/fb/${style.toLowerCase()}-${width}.png` });
     for (const row of await rows.all()) {

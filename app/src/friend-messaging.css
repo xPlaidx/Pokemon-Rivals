@@ -1,0 +1,75 @@
+/* Keep the conversation, not its controls, as the largest part of the sheet. */
+:root .modal-backdrop.message-sheet .panel.modal.friend-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(100%, 560px);
+  height: min(680px, 100%);
+  min-height: 0;
+  padding: 10px 12px;
+}
+:root[data-messages-compact="1"] .modal-backdrop.message-sheet { padding-block: 4px; }
+:root[data-messages-compact="1"] .modal-backdrop.message-sheet .panel.modal.friend-messages { gap: 5px; padding: 6px 8px; }
+
+.message-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.message-sheet .message-topbar select { min-height: 44px; padding-inline: 10px; font-size: 1rem; font-weight: 700; }
+.message-sheet .message-direct-recipient {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.message-sheet .message-direct-recipient strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-sheet .friend-messages :is(.message-topbar, .message-composer) .icon-button {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.05rem;
+}
+.message-stream { position: relative; display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+.message-sheet .message-stream .friend-message-list {
+  min-height: 0;
+  gap: 6px;
+  padding: 4px 1px 10px;
+  scroll-padding-bottom: 46px;
+}
+.message-stream .friend-message { padding: 7px 10px; max-width: 90%; }
+.message-stream .friend-message p { margin: 2px 0; }
+.message-stream .friend-message time { display: block; text-align: end; font-size: .65rem; }
+.message-empty { align-self: center; padding: 14px 8px; text-align: center; }
+.message-stream .message-jump { position: absolute; align-self: center; bottom: 4px; z-index: 2; min-height: 44px; margin: 0; background: var(--surface); }
+.message-sheet .friend-messages .message-composer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px;
+  flex: none;
+  margin: 0;
+}
+.message-sheet .friend-messages .message-composer textarea {
+  field-sizing: content;
+  margin: 0;
+  padding: 10px;
+  min-height: 44px;
+  max-height: 88px;
+  font-size: 16px;
+}
+.message-composer .btn { min-height: 44px; margin: 0; padding-inline: 11px; }
+.message-limit { grid-column: 2 / -1; justify-self: end; color: var(--muted); }
+.message-sheet .message-quick-replies { flex: none; padding-block: 2px; }
+.message-sheet .message-chat-tools { flex: none; overflow: auto; max-height: 30vh; }
+.message-sheet .message-group-heading { flex: none; padding: 4px 0; }
+.message-sheet .message-error { margin: 0; color: var(--danger, var(--text)); font-size: .82rem; }

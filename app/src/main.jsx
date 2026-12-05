@@ -116,6 +116,7 @@ import {
   projectReady,
   projectAvailable,
   idleReserved,
+  planHeldGather,
 } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { AppSelect } from "./ui";
@@ -138,7 +139,7 @@ import ResearchJournal from "./ResearchJournal";
 import { useNewness } from "./newness";
 import TabDot from "./TabDot";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import { storageSlots, applyParty } from "../shared/storage.js";
+import { storageSlots, applyParty, planBoxMove } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
@@ -147,6 +148,7 @@ import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
 import PokeMart, { WalletPills, martName } from "./PokeMart";
+import BagTradePopup from "./BagTradePopup";
 import TradeScreen, { TradeAnimation } from "./Trade";
 import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
@@ -459,6 +461,7 @@ function App() {
   const [bagReturn, setBagReturn] = useState(null);
   // Releasing Pokémon asks first: { ids, done } (done runs after a successful release).
   const [releaseAsk, setReleaseAsk] = useState(null);
+  const [gatherAsk, setGatherAsk] = useState(null);
   const [tint, setTint] = useTint();
   useLayoutEffect(() => applyBattleBorder(), []);
   const [bagPokemon, setBagPokemon] = useState(null),
@@ -634,11 +637,15 @@ function App() {
       const areaId = huntSession.current.location.areaId;
       setLastExpeditionArea({ areaId, region: areaFor(areaId)?.region || "kanto" });
     }
-    if (huntSession.current?.current?.settled && !p?.encounter && !huntSession.current.finished) {
-      if (huntMode && !huntSession.current.stopping) {
-        setHuntRetry("Your previous battle is complete. Continue when you are ready.");
+    if (huntSession.current?.current && !p?.encounter && !huntSession.current.finished) {
+      if (huntMode && !huntSession.current.stopping && huntSession.current.location?.areaId) {
+        // The server may have saved the catch before the client could mark its local result as settled.
+        // Keep the recorded Hunt data, reconcile from server state, and never invent a catch.
+        const count = chainCountFor(p);
+        setHuntRetry(count ? `Your ${speciesLabel(p.huntTarget)} chain is saved at ${count.toLocaleString()}. Continue when you’re ready.` :
+          "Your previous battle is no longer active. Continue when you’re ready.");
         setPage("battle");
-      } else {
+      } else if (huntSession.current.current.settled) {
         saveHuntSession({ ...huntSession.current, finished: true });
         setHuntMode(false);
       }
@@ -876,11 +883,8 @@ function App() {
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
   const [martReturn, setMartReturn] = useState(null);
   const [martSection, setMartSection] = useState("all");
-  const [martItem, setMartItem] = useState(null);
-  const bagShopResume = useRef(null);
-  useEffect(() => {
-    if (page === "items") bagShopResume.current = null;
-  }, [page]);
+  const [bagTradeItem, setBagTradeItem] = useState(null);
+  useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
   const currentRoom = rooms.find((r) => r.id === roomId);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
@@ -1609,21 +1613,34 @@ function App() {
     return <ItemsNavigation current={current} onRetap={onRetap} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
   }
-  function buyMartItem(item, quantity) {
+  function buyMartItem(item, quantity, options) {
     return run(async () => {
       const next = await api("mart/buy", { item, quantity });
       const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
       setP(next);
       notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
-    });
+    }, options);
   }
-  function openMart(section = "all", from = currentPage.current, item = null) {
+  function sellMartItem(item, quantity, options) {
+    return run(async () => {
+      const next = await api("mart/sell", { item, quantity });
+      setP(next);
+      notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
+    }, options);
+  }
+  function openBagTrade(item) {
+    if (p?.encounter || (activeBattle && !activeBattle.ended)) {
+      setEncounterBlock(true);
+      return;
+    }
+    setBagTradeItem(item);
+  }
+  function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
       setEncounterBlock(true);
       return;
     }
     setMartSection(section);
-    setMartItem(item);
     setMartReturn(from === "mart" ? martReturn : from);
     markExchangesSeen();
     setPage("mart");
@@ -1969,12 +1986,25 @@ function App() {
                 ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
                 : openBattleSettings()}
             >
-              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
+              {item ? <><ItemIcon id={id} size={compact ? 34 : 24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
             </button>
           );
         })}
       </div>
     );
+  }
+  function renderFieldTools() {
+    const wild = battle?.kind === "wild" && !friendBattle;
+    const chain = wild && p.huntTarget ? chainCountFor(p) : 0;
+    return <>
+      {chain > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chain}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chain.toLocaleString()}</span></span>}
+      {wild && <button type="button" className="hunt-badge" disabled={busy || !!huntSummary}
+        {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">Hunt</button>}
+      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
+        onClick={() => { setSound(!sound); setBattleAudioEnabled(!sound); }}>
+        <Icon name={sound ? "sound" : "muted"} size={20} />
+      </button>
+    </>;
   }
   function applyBattleUpdate(d) {
     queueBattleLearned(p, d.player);
@@ -2377,6 +2407,30 @@ function App() {
       setGrowth(null);
     });
   }
+  // A server restart loses the live simulator, not the saved encounter or chain.
+  // Ask the server to resume it. Do not replay a potentially stale move or throw.
+  async function recoverWildBattle(error) {
+    if (guest || friendBattle || battle?.kind !== "wild" ||
+        !["Start a battle first.", "There is no wild encounter to catch."].includes(error?.message)) return false;
+    const [next, restored] = await Promise.all([api("me"), api("battle")]);
+    setP(next);
+    setBattle(restored);
+    setGrowth(null);
+    setBattleResult(null);
+    setPresenting(false);
+    setBattleMenu("fight");
+    if (restored?.kind === "wild" && !restored.ended) {
+      setWildBattleSequence((seq) => seq + 1);
+      setHuntRetry(null);
+      setBattleActionError("");
+      notify("Battle restored. Choose your action again.");
+    } else if (!next?.encounter && huntMode && huntSession.current?.location?.areaId) {
+      const count = chainCountFor(next);
+      setHuntRetry(count ? `Your ${speciesLabel(next.huntTarget)} chain is saved at ${count.toLocaleString()}. Continue when you’re ready.` :
+        "Your previous battle is no longer active. Continue when you’re ready.");
+    } else notify("That battle is no longer active.");
+    return true;
+  }
   async function move(choice) {
     setBattleActionError("");
     const result = await run(async () => {
@@ -2386,8 +2440,8 @@ function App() {
         setRooms((prev) => prev.map((x) => (x.id === r.id ? r : x)));
         if (r.battle.ended) setP(await api("me"));
       } else {
-        const d = await api("move", { choice });
-        applyBattleUpdate(d);
+        try { applyBattleUpdate(await api("move", { choice })); }
+        catch (error) { if (!(await recoverWildBattle(error))) throw error; }
       }
       setBattleMenu("fight");
     }, { reportError: false });
@@ -2421,6 +2475,7 @@ function App() {
       } catch (error) {
         resolveOutcome({ error: true });
         clearTimeout(fallback);
+        if (await recoverWildBattle(error)) return;
         throw error;
       }
       const caught = !d.player.encounter;
@@ -2752,10 +2807,7 @@ function App() {
     frontier: () => setPage("friends"),
     builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
-    mart: martReturn ? () => {
-      if (martItem && martReturn === "items") bagShopResume.current = martItem;
-      setPage(martReturn);
-    } : null,
+    mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -3323,7 +3375,6 @@ function App() {
                   }
                   back={pageBack}
                   initialCategory={bagCategory}
-                  initialExpanded={bagShopResume.current}
                   backLabel={backLabel(bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   teamOnly={bagReturn === "explore"}
@@ -3352,7 +3403,7 @@ function App() {
                   }
                   onRecall={() => setIdleRecall(true)}
                   onShop={() => openMart("all", null)}
-                  onShopItem={(item) => openMart("all", "items", item)}
+                  onShopItem={openBagTrade}
                   online={!guest && !p.simulated}
                   onHeal={(id, item, move) =>
                     run(async () =>
@@ -3401,23 +3452,16 @@ function App() {
                 <PokeMart
                   navigation={onRetap => itemsSwitch("mart", onRetap)}
                   online={!guest && !p.simulated}
-                  key={martItem || martSection}
-                  focusedItem={martItem}
+                  key={martSection}
                   player={p}
                   busy={busy}
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
-                  backLabel={martItem ? "Back to Bag" : backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
+                  backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
                   onBuy={buyMartItem}
-                  onSell={(item, quantity, options) =>
-                    run(async () => {
-                      const next = await api("mart/sell", { item, quantity });
-                      setP(next);
-                      notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
-                    }, options)
-                  }
+                  onSell={sellMartItem}
                 />
               )}
               {page === "research" && (
@@ -3562,12 +3606,20 @@ function App() {
                           }
                           onError={notify}
                           onRelease={(ids, done) => setReleaseAsk({ ids, done })}
-                          onGather={p.encounter || (activeBattle && !activeBattle.ended) ? undefined : (ids, done) =>
+                          onGather={p.encounter || (activeBattle && !activeBattle.ended) ? undefined : (ids, done) => {
+                            try {
+                              setGatherAsk({ ids, done, preview: planHeldGather(p, ids) });
+                            } catch (error) {
+                              notify(error.message, true);
+                            }
+                          }}
+                          onMove={(ids, destination) =>
                             run(async () => {
-                              setP(await api("items/gather", { ids }));
-                              done();
-                              notify("Held items moved to your bag.");
-                            })
+                              const current = playerNow.current;
+                              const plan = planBoxMove(current, ids, destination);
+                              setP(await api("party", plan));
+                              notify(`Moved selection to ${current.boxNames?.[destination] || `Box ${destination + 1}`}.`);
+                            }, { reportError: false })
                           }
                           busy={busy || !!p.gymRun?.active}
                           partyLocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
@@ -3975,21 +4027,11 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
-                      {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
-                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
+                      <div className="battle-utility-row">
+                        {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
+                        {renderFieldTools()}
+                      </div>
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
-                    {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
-                        Hunt
-                      </button>
-                    )}
-                      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
-                        onClick={() => {
-                          setSound(!sound);
-                          setBattleAudioEnabled(!sound);
-                        }}>
-                        <Icon name={sound ? "sound" : "muted"} size={20} />
-                      </button>
                     </div>
                   </SectionHeading>
                   {huntRetry && <section className="panel hunt-retry" aria-label="Hunt paused">
@@ -4273,6 +4315,7 @@ function App() {
                             {!presenting &&
                               !busy &&
                               !activeBattle.waiting &&
+                              activeBattle.format !== "doubles" &&
                               activeBattle.request?.forceSwitch && (
                                 <h2>Choose your next partner.</h2>
                               )}
@@ -5284,6 +5327,7 @@ function App() {
             presenting ||
             !!confirm ||
             !!idleRecall ||
+            !!bagTradeItem ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -5459,10 +5503,18 @@ function App() {
                 aria-label="Learn a move"
                 className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : detailPanel === "candies" ? " candies-modal" : ""}`}
               >
-                <h2>
-                  {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
-                  {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
-                </h2>
+                <header className="pending-move-heading">
+                  <h2>
+                    {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
+                    {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
+                  </h2>
+                  {pokemon.pendingMoves.length > 1 && (
+                    <button type="button" className="btn secondary pending-move-keep-all" disabled={busy}
+                      onClick={() => run(async () => learnMove(pokemon.id, { dismissOffers: pokemon.pendingMoves }))}>
+                      Keep All
+                    </button>
+                  )}
+                </header>
                 <MoveManager
                   key={`${pokemon.id}:${pokemon.pendingMoves[0]}`}
                   pokemon={pokemon}
@@ -5767,6 +5819,7 @@ function App() {
           blocked={
             !!confirm ||
             !!idleRecall ||
+            !!bagTradeItem ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -5774,6 +5827,11 @@ function App() {
           }
           viewRequest={idleViewRequest}
         />
+      )}
+      {bagTradeItem && page === "items" && (
+        <BagTradePopup key={bagTradeItem} item={bagTradeItem} player={p} online={!guest && !p.simulated}
+          busy={busy} blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+          onClose={() => setBagTradeItem(null)} onBuy={buyMartItem} onSell={sellMartItem} />
       )}
       {detailPanel && chosen && (detailPanel === "moves" && menuPreview ? (
         <MoveLearnerPage
@@ -5919,7 +5977,7 @@ function App() {
           </SwipePage>
         </div>
       )}
-      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith.startsWith("group:") || friendsData.friends.some(f => f.name === messageWith) ? messageWith : ""} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onChallenge={name => { setMessageWith(null); setPage("battle"); challengeFriend(name); }} onTrade={name => { setMessageWith(null); openTrade(name); }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
+      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith} directOnly={!!messageWith && !messageWith.startsWith("group:")} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onChallenge={name => { setMessageWith(null); setPage("battle"); challengeFriend(name); }} onTrade={name => { setMessageWith(null); openTrade(name); }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
       {idleRecall && (
         <div
           className="modal-backdrop"
@@ -6173,6 +6231,49 @@ function App() {
           </SwipePage>
         </div>
       )}
+      {gatherAsk && (() => {
+        const { ids, done, preview, error } = gatherAsk;
+        const close = () => !busy && setGatherAsk(null);
+        const confirmGather = async () => {
+          const result = await run(async () => {
+            const expected = Object.fromEntries(preview.transfers.map(({ id, item }) => [id, item]));
+            setP(await api("items/gather", { ids, expected }));
+            setGatherAsk(null);
+            done();
+            notify(`${preview.count} ${preview.count === 1 ? "item" : "items"} moved to your Bag.`);
+          }, { reportError: false });
+          if (!result.ok) setGatherAsk(current => current && { ...current, error: result.error });
+        };
+        return (
+          <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
+            <SwipePage back={close} className="panel modal release-modal" role="dialog" aria-modal="true" aria-labelledby="gather-title">
+              <header className="release-heading"><h2 id="gather-title">Gather held items?</h2></header>
+              <p className="muted release-permanent">{preview.count
+                ? `Move ${preview.count} ${preview.count === 1 ? "item" : "items"} to your Bag.`
+                : preview.skipped ? "These items are unavailable or your Bag is full." : "None of the selected Pokémon are holding items."}</p>
+              {preview.count > 0 && (
+                <div className="release-candy-list" role="list" aria-label="Items to gather">
+                  {Object.entries(preview.gathered).sort(([a], [b]) => ITEMS[a].name.localeCompare(ITEMS[b].name)).map(([item, count]) => (
+                    <div className="release-candy-row" role="listitem" key={item}>
+                      <ItemIcon id={item} size={28} /><span><b>{ITEMS[item].name}</b></span><strong>×{count}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {preview.count > 0 && preview.skipped > 0 && (
+                <p className="muted release-permanent">{preview.skipped} {preview.skipped === 1 ? "item stays" : "items stay"} with their holders because they’re unavailable or the Bag stack is full.</p>
+              )}
+              {error && <p role="alert" className="release-warning">{error}</p>}
+              <div className="button-row">
+                <Button autoFocus variant="secondary" disabled={busy} onClick={close}>Cancel</Button>
+                <Button variant="primary" disabled={busy || !preview.count || !!p.encounter || (!!activeBattle && !activeBattle.ended)} onClick={confirmGather}>
+                  Gather items
+                </Button>
+              </div>
+            </SwipePage>
+          </div>
+        );
+      })()}
       {releaseAsk && (() => {
         const mons = releaseAsk.ids.map((id) => p?.party.find((c) => c.id === id)).filter(Boolean),
           one = mons.length === 1 ? mons[0] : null,

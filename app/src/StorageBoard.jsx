@@ -18,6 +18,7 @@ import { haptic } from "./haptics";
 import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
 import { sameParty } from "../shared/battle-safe.js";
 import { ivTotal, MAX_IV_TOTAL } from "../shared/collection-sort.js";
+import { AppSelect, SwipePage } from "./ui";
 export default function StorageBoard({
   player: p,
   selected,
@@ -28,6 +29,7 @@ export default function StorageBoard({
   onError,
   onRelease,
   onGather,
+  onMove,
   onFavorite,
   busy,
   partyLocked = false,
@@ -38,9 +40,9 @@ export default function StorageBoard({
     [over, setOver] = useState(null),
     [editing, setEditing] = useState(false),
     [name, setName] = useState(""),
-    // Mass release: tap boxed Pokémon to pick them, then release them together.
-    [releasing, setReleasing] = useState(false),
-    [gathering, setGathering] = useState(false),
+    [selecting, setSelecting] = useState(false),
+    [moveBox, setMoveBox] = useState(null),
+    [moveError, setMoveError] = useState(""),
     [picked, setPicked] = useState(() => new Set());
   const filters = useCollectionFilters(true);
   const scrollFrame = useRef(0);
@@ -80,13 +82,18 @@ export default function StorageBoard({
           .slice(currentBox * BOX_SIZE, (currentBox + 1) * BOX_SIZE)
           .map((id, i) => ({ id, index: currentBox * BOX_SIZE + i }));
   const matching = p.party.filter(filters.matches);
-  // Pokémon holding an item that can be gathered now (party and boxes, honouring the search).
-  const holders = p.party.filter((c) => c.heldItem && filters.matches(c) && !away.has(c.id)).map((c) => c.id);
-  const holdingAny = p.party.some((c) => c.heldItem && !away.has(c.id));
-  const resetFilterSelection = () => {
-    onSelect(null);
-    setPicked(new Set());
-  };
+  const pickedIds = [...picked].filter(id => p.party.some(c => c.id === id));
+  const hasPartyPick = pickedIds.some(id => p.teamIds.includes(id));
+  const hasHolder = p.party.some(c => picked.has(c.id) && c.heldItem);
+  const visibleIds = visibleSlots.map(({ id }) => id).filter(Boolean);
+  const allVisiblePicked = visibleIds.length > 0 && visibleIds.every(id => picked.has(id));
+  const destinations = moveBox === null ? [] : Array.from({ length: slots.length / BOX_SIZE }, (_, index) => {
+    const home = slots.slice(index * BOX_SIZE, (index + 1) * BOX_SIZE);
+    const moving = pickedIds.length - home.filter(id => picked.has(id)).length;
+    const free = home.filter(id => !id).length;
+    return { index, moving, free, label: p.boxNames?.[index] || `Box ${index + 1}` };
+  });
+  const destination = destinations.find(({ index }) => String(index) === moveBox);
   function locate(x, y) {
     const el = document.elementFromPoint(x, y)?.closest("[data-storage-zone]");
     return el
@@ -208,13 +215,24 @@ export default function StorageBoard({
       haptic("light");
       return next;
     });
-  const endRelease = () => {
-    setReleasing(false);
-    setGathering(false);
+  const endSelection = () => {
+    setSelecting(false);
     setPicked(new Set());
   };
+  const closeMove = () => {
+    if (!busy) { setMoveBox(null); setMoveError(""); }
+  };
+  async function confirmMove() {
+    if (!destination || !destination.moving || destination.free < destination.moving || busy) return;
+    setMoveError("");
+    const result = await onMove(pickedIds, destination.index);
+    if (!result.ok) return setMoveError(result.error);
+    setMoveBox(null);
+    if (!bySpecies && !filters.active) setBox(destination.index);
+    endSelection();
+  }
   function handlers(c) {
-    if (releasing || gathering) return { onClick: () => togglePick(c.id) };
+    if (selecting) return { onClick: () => togglePick(c.id) };
     return {
       onPointerDown: (e) => down(e, c),
       onPointerMove: (e) => move(e, c),
@@ -234,8 +252,8 @@ export default function StorageBoard({
       : "";
   }
   return (
-    <div className="storage-board">
-      <CollectionFilters filters={filters} onChange={resetFilterSelection} sortable />
+    <div className={`storage-board${selecting ? " is-selecting" : ""}`}>
+      <CollectionFilters filters={filters} onChange={() => onSelect(null)} sortable />
       {filters.active && !matching.length && <CollectionEmpty />}
       <section
         className={`box-party${targetClass("party")}`}
@@ -248,13 +266,13 @@ export default function StorageBoard({
             return c ? (
               <button
                 key={i}
-                {...(releasing ? {} : handlers(c))}
-                disabled={busy || releasing || !filters.matches(c) || (gathering && !c.heldItem)}
+                {...handlers(c)}
+                disabled={busy || !filters.matches(c) || (selecting && !picked.has(c.id) && (!onGather || !c.heldItem))}
                 data-storage-zone="party"
                 data-storage-index={i}
-                className={`${c.heldItem ? "has-held-item " : ""}${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${!gathering && selected === c.id ? "selected" : ""}${gathering && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
+                className={`${c.heldItem ? "has-held-item " : ""}${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${!selecting && selected === c.id ? "selected" : ""}${selecting && picked.has(c.id) ? " batch-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
                 aria-label={`Select party ${c.species}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}`}
-                aria-pressed={selected === c.id}
+                aria-pressed={selecting ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
@@ -277,7 +295,7 @@ export default function StorageBoard({
         </div>
       </section>
       <p className="sr-only box-hint" id="storage-instructions">
-        Drag a Pokémon to move it. Tap to select, then tap again for details.
+        {selecting ? "Tap to select or deselect Pokémon. Picks stay selected when you switch boxes." : "Drag a Pokémon to move it. Tap to select, then tap again for details."}
       </p>
       <div
         className={`storage-box${targetClass("box")}`}
@@ -392,12 +410,12 @@ export default function StorageBoard({
               <button
                 key={index}
                 {...handlers(c)}
-                disabled={busy || (gathering && !c.heldItem)}
-                className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!releasing && !gathering && selected === c.id ? "selected" : ""}${(releasing || gathering) && picked.has(c.id) ? " release-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
+                disabled={busy}
+                className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!selecting && selected === c.id ? "selected" : ""}${selecting && picked.has(c.id) ? " batch-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={sorted ? undefined : index}
-                aria-label={`${c.species}, level ${c.level}, stored${total !== null ? `, total IVs ${total} out of ${MAX_IV_TOTAL}` : ""}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}${releasing ? (picked.has(c.id) ? ", picked to release" : ", tap to pick") : ""}`}
-                aria-pressed={releasing ? picked.has(c.id) : selected === c.id}
+                aria-label={`${c.species}, level ${c.level}, stored${total !== null ? `, total IVs ${total} out of ${MAX_IV_TOTAL}` : ""}${c.favorite ? ", favorite" : ""}${away.has(c.id) ? ", away on expedition" : ""}`}
+                aria-pressed={selecting ? picked.has(c.id) : selected === c.id}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
@@ -429,7 +447,7 @@ export default function StorageBoard({
         </div>
       </div>
 
-      {chosen && !releasing && !gathering && (
+      {chosen && !selecting && (
         <section
           className="storage-selection is-openable"
           aria-label={`${chosen.nickname || chosen.species}, open details`}
@@ -500,123 +518,64 @@ export default function StorageBoard({
           ) : null}
         </section>
       )}
-      {/* Release always sits at the very bottom, under the box. */}
       {lockNote && <p className="release-hint storage-lock-note">{lockNote}</p>}
-      {(onRelease || onGather) && (
-        <div className={`storage-release-bar${releasing || gathering ? " is-active" : ""}`}>
-          {gathering ? (
+      {(onRelease || onGather || onMove) && (
+        <div className={`storage-release-bar${selecting ? " is-active" : ""}`}>
+          {selecting ? (
             <>
-              <span className="release-count">
-                <strong>{picked.size}</strong> selected
-              </span>
-              <button
-                type="button"
-                className="btn ghost release-select-box"
-                disabled={busy || !holders.length}
-                onClick={() => setPicked(picked.size === holders.length ? new Set() : new Set(holders))}
-              >
-                {picked.size === holders.length && holders.length ? "Deselect all" : "Select all"}
-              </button>
-              <button type="button" className="btn secondary" disabled={busy} onClick={endRelease}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={busy || !picked.size}
-                onClick={() => onGather([...picked], endRelease)}
-              >
-                Gather
-              </button>
-            </>
-          ) : releasing ? (
-            <>
-              <span className="release-count">
-                <strong>{picked.size}</strong> selected
-              </span>
-              <button
-                type="button"
-                className="btn ghost release-select-box"
-                disabled={busy || !visibleSlots.some(({ id }) => id)}
-                onClick={() => {
-                  const here = visibleSlots.map(({ id }) => id).filter(Boolean);
-                  const all = here.every((id) => picked.has(id));
-                  setPicked((prev) => {
+              <div className="storage-selection-status">
+                <span className="release-count" role="status"><strong>{pickedIds.length}</strong> selected</span>
+                <button type="button" className="btn ghost" disabled={busy} onClick={endSelection}>Done</button>
+              </div>
+              <div className="storage-selection-actions" role="group" aria-label="Selection actions">
+                <button type="button" className="btn secondary" disabled={busy || !visibleIds.length}
+                  onClick={() => setPicked(prev => {
                     const next = new Set(prev);
-                    for (const id of here) all ? next.delete(id) : next.add(id);
+                    for (const id of visibleIds) allVisiblePicked ? next.delete(id) : next.add(id);
                     return next;
-                  });
-                }}
-              >
-                {visibleSlots
-                  .map(({ id }) => id)
-                  .filter(Boolean)
-                  .every((id) => picked.has(id)) &&
-                visibleSlots.some(({ id }) => id)
-                  ? filters.active
-                    ? "Deselect results"
-                    : "Deselect box"
-                  : filters.active
-                    ? "Select results"
-                    : "Select box"}
-              </button>
-              <button
-                type="button"
-                className="btn secondary"
-                disabled={busy}
-                onClick={endRelease}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                disabled={busy || !picked.size}
-                onClick={() => onRelease([...picked], endRelease)}
-              >
-                Release
-              </button>
+                  })}>
+                  {allVisiblePicked ? "Deselect" : "Select"} {filters.active ? "results" : "box"}
+                </button>
+                {onMove && <button type="button" className="btn secondary" disabled={busy || !pickedIds.length || hasPartyPick}
+                  onClick={() => { setMoveError(""); setMoveBox(""); }}>Move to box</button>}
+                <button type="button" className="btn secondary" disabled={busy || !onGather || !hasHolder}
+                  onClick={() => onGather(pickedIds, endSelection)}>Gather</button>
+              </div>
+              {onRelease && <button type="button" className="btn danger storage-selection-release" disabled={busy || !pickedIds.length || hasPartyPick}
+                onClick={() => onRelease(pickedIds, endSelection)}>Release</button>}
+              {hasPartyPick && <p className="release-hint">Party Pokémon can only be selected for gathering.</p>}
             </>
           ) : (
-            <>
-              {onGather && (
-                <button
-                  type="button"
-                  className="btn secondary gather-start"
-                  disabled={busy || !holdingAny}
-                  onClick={() => {
-                    onSelect(null);
-                    setEditing(false);
-                    setGathering(true);
-                  }}
-                >
-                  Gather items
-                </button>
-              )}
-              {onRelease && (
-                <button
-                  type="button"
-                  className="btn danger release-start"
-                  disabled={busy || !slots.some(Boolean)}
-                  onClick={() => {
-                    onSelect(null);
-                    setEditing(false);
-                    setReleasing(true);
-                  }}
-                >
-                  Release Pokémon
-                </button>
-              )}
-            </>
+            <button type="button" className="btn secondary release-start"
+              disabled={busy || (!slots.some(Boolean) && (!onGather || !p.teamIds.some(id => pokemon(id)?.heldItem)))}
+              onClick={() => { onSelect(null); setEditing(false); setSelecting(true); }}>
+              Select
+            </button>
           )}
         </div>
       )}
-      {gathering && <p className="release-hint">Tap Pokémon holding an item to pick them. Their items go to your bag.</p>}
-      {releasing && (
-        <p className="release-hint">
-          Tap boxed Pokémon to pick them. Party Pokémon can be released from
-          their details page.
-        </p>
+      {moveBox !== null && createPortal(
+        <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && closeMove()}>
+          <SwipePage back={closeMove} className="panel modal release-modal storage-move-modal" role="dialog" aria-modal="true" aria-labelledby="move-box-title">
+            <header className="release-heading"><h2 id="move-box-title">Move to box</h2></header>
+            <p className="muted release-permanent">Pick a destination with room for the selection. Pokémon already in that box stay in place.</p>
+            <AppSelect label="Destination box" autoFocus value={moveBox} disabled={busy}
+              onChange={e => { setMoveError(""); setMoveBox(e.target.value); }}>
+              <option value="">Choose a box</option>
+              {destinations.map(({ index, moving, free, label }) => (
+                <option value={String(index)} key={index} disabled={!moving || free < moving}>{label} · {free} free</option>
+              ))}
+            </AppSelect>
+            {moveError && <p role="alert" className="release-warning">{moveError}</p>}
+            <div className="button-row">
+              <button type="button" className="btn secondary" disabled={busy} onClick={closeMove}>Cancel</button>
+              <button type="button" className="btn primary" disabled={busy || !destination?.moving || destination.free < destination.moving} onClick={confirmMove}>
+                {destination?.moving ? `Move ${destination.moving}` : "Move"}
+              </button>
+            </div>
+          </SwipePage>
+        </div>,
+        document.body,
       )}
       {dragged &&
         createPortal(

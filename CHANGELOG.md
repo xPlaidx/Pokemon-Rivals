@@ -1,3 +1,27 @@
+## Version 2.4.44 (370) · Main · December 4, 2026
+
+- **Collection:** Select Pokémon across boxes to move or release them together. Gather previews the exact held items and quantities before you confirm.
+- **Bag:** Buy / Sell opens a popup with separate Max limits for each tab. Use buttons are centered, and item confirmation lines up the recipient, quantity, and buttons.
+- **Level-up Moves:** Keep All skips the remaining offers for that Pokémon without changing its current moves. You can relearn skipped moves later.
+- **Battles:** Landscape puts Chain, Hunt, and Mute above bigger shortcuts with item counts. Friends Doubles shows one replacement prompt and only the opponent’s Poké Ball count.
+- **Shiny Hunts:** If a hunt is interrupted, Rivals shows your saved chain and lets you resume without resetting it.
+- **Messages:** Tap Message on a friend to open just their chat. The composer stays above the keyboard, and new messages don’t pull you away from older ones.
+- **Trainers:** Collapse trainer lists to reach Area Sightings sooner. Gyms keep the rules in Info and the Bag button on the right during a run.
+
+## Version 2.1.44 (369) · Beta · December 4, 2026
+
+- **Messages:** Tap Message on a friend to open just their chat. The keyboard no longer crowds the composer, and new messages won’t pull you away from older ones.
+- **Bag:** Buy / Sell opens a popup without leaving the Bag. Each tab has its own Max, so you can buy what fits and you can afford, or sell what you own.
+- **Trainers:** Tap the caret to collapse trainer lists and reach Area Sightings sooner. Gym rules are under Info, and Bag stays on the right during a run.
+
+## Version 2.1.43 (368) · Beta · December 4, 2026
+
+- **Collection:** Select Pokémon across boxes to move or release them together, or preview the exact items they’re holding before gathering them.
+- **Bag:** Use buttons are centered. After choosing a Pokémon, the recipient, quantity, and confirmation controls line up.
+- **Level-up Moves:** Keep All skips the remaining offers for that Pokémon while keeping its current moves. You can relearn skipped moves later.
+- **Battles:** In landscape, the chain, Hunt, and mute sit above larger shortcuts with item counts. Friends Doubles shows one replacement prompt and only the opponent’s Poké Ball count.
+- **Shiny Hunts:** An interrupted hunt shows your saved chain and lets you resume without resetting it.
+
 ## Version 2.3.41 (366) · Main · December 4, 2026
 
 - **Friend Battles:** Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged.

@@ -30,7 +30,7 @@ const BALLS = [
   ["ultra", "Ultra Ball"],
 ];
 
-function Stepper({ name, value, max, onChange, busy }) {
+export function Stepper({ name, value, max, onChange, busy }) {
   return (
     <div
       className="quantity-stepper"
@@ -131,6 +131,39 @@ export function WalletPills({
   );
 }
 
+export function buyAvailability(p, it, unlimited, preview = true) {
+  const money = p.money || 0;
+  if (preview && p.simulated && it.id === "ticket") return { max: 0, reason: "Unlimited tickets" };
+  const cap = it.id === "ticket" ? ticketCapacity(p) : STACK_MAX;
+  const room = martPurchaseRoom(p, it.id);
+  const max = Math.max(
+    0,
+    Math.min(
+      it.remaining,
+      room,
+      unlimited ? STACK_MAX : Math.floor(money / it.price),
+    ),
+  );
+  const reason =
+    unlimited && it.id === "ticket"
+      ? null
+      : room < 1
+        ? it.id === "ticket"
+          ? "Ticket wallet full"
+          : it.owned < cap ? "Space reserved for your expedition" : "Bag full"
+        : !it.remaining
+          ? "Limit reached"
+          : !unlimited && money < it.price
+            ? null // the price shows in red instead
+            : null;
+  return { max, reason };
+}
+
+export function isMartStocked(p, item, online) {
+  return !item.lock && p.itemUnlocks?.[item.id] !== false &&
+    !(online && !p.itemUnlocks && item.id === "evresetband");
+}
+
 export default function PokeMart({
   player: p,
   online = false,
@@ -148,8 +181,7 @@ export default function PokeMart({
 }) {
   const menusPreview = useMenuPreview();
   const focused = !!focusedItem;
-  const fromBag = focused && !!back;
-  const tmListing = focused && !fromBag;
+  const tmListing = focused;
   const listId = useId();
   const preview = menusPreview || focused;
   const Frame = tmListing ? "section" : SwipePage;
@@ -186,18 +218,9 @@ export default function PokeMart({
   const unlimited = p.simulated && (!preview || !p.finiteSupplies);
   const act = (fn) => (blocked ? onBlocked?.() : fn());
 
-  const stocked = sections.flatMap(section => section.items).filter(item =>
-    !item.lock && p.itemUnlocks?.[item.id] !== false &&
-    !(online && !p.itemUnlocks && item.id === "evresetband"),
-  );
+  const stocked = sections.flatMap(section => section.items).filter(item => isMartStocked(p, item, online));
   const searchingAll = preview && searchOpen && !!query.trim();
-  // A direct listing intentionally bypasses the normal Mart filter and sort.
-  const focusedStock = focused ? stocked.find(item => item.id === focusedItem) : null;
-  const canSellFocused = fromBag && sellable(focusedItem);
-  const focusedListing = focusedStock || (fromBag && canSellFocused ? {
-    id: focusedItem, name: martName(focusedItem), price: sellPrice(focusedItem), text: itemInfo(focusedItem, p)?.text,
-  } : null);
-  const buyRows = focused ? (focusedListing ? [focusedListing] : []) : sortMartRows(
+  const buyRows = focused ? stocked.filter(item => item.id === focusedItem) : sortMartRows(
     stocked.filter(item => (searchingAll || (prefs.category === "new"
       ? isNewItem(item.id) : martCategoryMatches(item.id, prefs.category))) && matches(item)),
     prefs.sort, p.itemUsage, prefs.category === "all" && prefs.sort !== "type",
@@ -223,33 +246,7 @@ export default function PokeMart({
           })),
         ].filter((r) => r.owned > 0 && sellable(r.id) && matches(r)).map(r => ({...r, price: sellPrice(r.id)}))
       : [], prefs.sort, p.itemUsage);
-  // How many of an item can be bought right now, and why not when it's none.
-  const buyable = (it) => {
-    if (preview && p.simulated && it.id === "ticket") return { max: 0, reason: "Unlimited tickets" };
-    const cap = it.id === "ticket" ? ticketCapacity(p) : STACK_MAX;
-    const room = martPurchaseRoom(p, it.id);
-    const max = Math.max(
-      0,
-      Math.min(
-        it.remaining,
-        room,
-        unlimited ? STACK_MAX : Math.floor(money / it.price),
-      ),
-    );
-    const reason =
-      unlimited && it.id === "ticket"
-        ? null
-        : room < 1
-          ? it.id === "ticket"
-            ? "Ticket wallet full"
-            : it.owned < cap ? "Space reserved for your expedition" : "Bag full"
-          : !it.remaining
-            ? "Limit reached"
-            : !unlimited && money < it.price
-              ? null // the price shows in red instead
-              : null;
-    return { max, reason };
-  };
+  const buyable = (it) => buyAvailability(p, it, unlimited, preview);
 
   const tradeNow = (id, quantity, sell = false) => act(async () => {
     if (submitting.current) return;
@@ -270,11 +267,6 @@ export default function PokeMart({
   return (
     <Frame {...(tmListing ? { "aria-label": "Pokémart listing" } : { back })}
       className={`poke-mart${preview ? " mart-menu-preview" : ""}${focused ? " mart-focused" : ""}`}>
-      {fromBag && <header className="subpage-heading wallet-heading">
-        <BackButton label={backLabel} onClick={back} />
-        <h1 className="page-title">Pokémart</h1>
-        <WalletPills player={p} />
-      </header>}
       {!focused && <>
       <div className="items-sticky">
       <header className="subpage-heading wallet-heading">
@@ -332,27 +324,22 @@ export default function PokeMart({
         <ul
           className={`mart-list${preview ? " compact-item-list" : ""}${organize ? preview ? " item-group-list" : " item-group-list legacy-item-groups" : ""}`}
           ref={itemsRef}
-          aria-label={focused ? tmListing ? "Selected TM" : "Selected item" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
+          aria-label={focused ? "Selected TM" : searchingAll ? "Shop search results" : MART_CATEGORIES.find(([id]) => id === prefs.category)?.[1]}
         >
           {!buyRows.length && (
             <li className="muted mart-empty">
-              {focused ? tmListing ? "This TM is no longer stocked." : "This item is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
+              {focused ? "This TM is no longer stocked." : query.trim() ? searchingAll ? "No matching items. Try another search." : "No matching items. Try another search or category." : prefs.category !== "all" ? "No available items in this category. Choose another category." : "No items unlocked yet."}
             </li>
           )}
           {listedRows.map(({ row: it, header, rowProps }) => {
-            const sellMax = canSellFocused ? Math.min(STACK_MAX, ownedCount(p, it.id)) : 0;
-            const { max: buyMax, reason } = fromBag && !focusedStock
-              ? { max: 0, reason: "Not stocked in Pokémart." } : buyable(it);
-            const poor = (!fromBag || !!focusedStock) && !unlimited && money < it.price;
+            const { max, reason } = buyable(it);
+            const poor = !unlimited && money < it.price;
             const expanded = preview && inline?.id === it.id;
-            // One picker supports either action. Disable only the action whose limit is exceeded.
-            const max = Math.max(buyMax, sellMax);
             const quantity = Math.min(inline?.quantity || 1, Math.max(1, max));
             const tmMove = TM_MOVES[it.id] ? catalog.moves[TM_MOVES[it.id]] : null;
             const owned = it.id === "ticket" ? (p.simulated ? "∞" : p.tickets || 0) : ownedCount(p, it.id);
             const price = formatMoney(it.price);
             const total = formatMoney(unlimited ? 0 : it.price * quantity);
-            const sellTotal = fromBag ? formatMoney(sellPrice(it.id) * quantity) : null;
             const inlineId = `${listId}-inline-${it.id}`;
             const ownedId = `${listId}-owned-${it.id}`, priceId = `${listId}-price-${it.id}`;
             const Summary = focused ? "div" : "button";
@@ -397,7 +384,7 @@ export default function PokeMart({
                       </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
-                      <span id={priceId}>{(!fromBag || focusedStock) && price}</span>
+                      <span id={priceId}>{price}</span>
                       {!focused && <Icon name={expanded ? "down" : "chevron"} size={14} />}
                     </span>
                     </span>
@@ -430,7 +417,7 @@ export default function PokeMart({
                   </>
                 )}
                 {expanded && (
-                  <section id={inlineId} className="compact-item-detail mart-preview-inline" aria-label={`${fromBag ? "Buy or sell" : "Buy"} ${it.name}`}>
+                  <section id={inlineId} className="compact-item-detail mart-preview-inline" aria-label={`Buy ${it.name}`}>
                     {tmMove && <p><strong>{tmMove.name}</strong> · {tmMove.type} type</p>}
                     {it.text && <p className="muted">{it.text}</p>}
                     {tmMove && descriptions[TM_MOVES[it.id]] && <p className="muted">{descriptions[TM_MOVES[it.id]]}</p>}
@@ -444,28 +431,11 @@ export default function PokeMart({
                         {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
                           onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
                       </div>
-                      {fromBag ? (
-                        <div className="mart-trade-actions" role="group" aria-label="Buy or sell">
-                          <button type="button" className="btn primary" disabled={busy || blocked || quantity > buyMax}
-                            aria-label={`Buy ${quantity} now${focusedStock ? `, ${total}` : ""}`} onClick={() => tradeNow(it.id, quantity)}>
-                            Buy {focusedStock && <span>{total}</span>}
-                          </button>
-                          <button type="button" className="btn secondary" disabled={busy || blocked || quantity > sellMax}
-                            aria-label={`Sell ${quantity} now${canSellFocused ? `, ${sellTotal}` : ""}`} onClick={() => tradeNow(it.id, quantity, true)}>
-                            Sell {canSellFocused && <span>{sellTotal}</span>}
-                          </button>
-                        </div>
-                      ) : (
-                        <button type="button" className="btn primary" disabled={busy || buyMax < 1 || (focused && blocked)}
-                          aria-label={`Buy ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity)}>
-                          Buy <span>{total}</span>
-                        </button>
-                      )}
+                      <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)}
+                        aria-label={`Buy ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity)}>
+                        Buy <span>{total}</span>
+                      </button>
                     </div>
-                    {fromBag && buyMax > 0 && quantity > buyMax && <p className="muted">You can buy up to {buyMax}.</p>}
-                    {fromBag && canSellFocused && quantity > sellMax && <p className="muted">
-                      {sellMax ? `You can sell up to ${sellMax}.` : "None left to sell."}
-                    </p>}
                     {purchaseError && <p className="mart-preview-error" role="alert">{purchaseError}</p>}
                   </section>
                 )}
