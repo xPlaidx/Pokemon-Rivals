@@ -574,3 +574,43 @@ test("retapping Bag or Pokémart toggles all visible sections without resetting 
   await martTab.click();
   await checkAll("true");
 });
+
+test("Beta always uses the new Bag, Pokémart, and Move Learner without changing Main's saved setting", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded-beta-menus")) return;
+    sessionStorage.setItem("seeded-beta-menus", "1");
+    localStorage.setItem("rivals.update-channel.v1", "beta");
+    localStorage.setItem("rivals.beta-access.v1", "fixture-beta-access");
+  });
+  // Old installs that had previews disabled should still get all three new menus.
+  await open(page, false);
+  const settings = async () => {
+    await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+  };
+  const branch = page.getByRole("combobox", { name: "Update branch" });
+  const toggle = page.getByRole("switch", { name: "New menus" });
+  await settings();
+  await expect(branch).toHaveValue("beta");
+  await expect(toggle).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Beta previews" })).toHaveCount(0);
+
+  await page.reload();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toBeVisible();
+  await page.getByRole("tab", { name: /Pokémart/ }).click();
+  await expect(page.locator(".mart-menu-preview")).toBeVisible();
+  await nav(page).getByRole("button", { name: /^Home/ }).click();
+  await page.locator(".home-party-sprites button").first().click();
+  await page.getByRole("button", { name: "Moves", exact: true }).click();
+  const learner = page.getByRole("dialog", { name: "Learn a move" });
+  await expect(learner.getByRole("searchbox", { name: "Search moves" })).toBeVisible();
+  await learner.getByRole("button", { name: /^Back/ }).click();
+
+  await settings();
+  await branch.selectOption("main");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
+});
