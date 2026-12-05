@@ -8616,8 +8616,7 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 /* Trainers at a location */
 .trainer-battles { margin: 18px 0 8px; }
 .trainer-battles > .section-title-row { margin-bottom: 12px; }
-.gym-run-status { margin-bottom: 12px; }
-.gym-run-status p { margin: 8px 0 12px; }
+.trainer-battles .gym-trainers-bag { flex: none; margin: 0 0 0 auto; min-height: 44px; }
 .trainer-battles h2 { margin: 0 0 4px; font-size: 1.1rem; }
 .trainer-battles > p { margin: 0 0 10px; font-size: 0.82rem; }
 .trainer-battles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

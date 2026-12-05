@@ -246,13 +246,18 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
     trainerTip = useTip("trainers", { ready: !isGym && list.length > 0, covers: [] });
   const regionTitle = (area.region || "kanto").replace(/^./, (c) => c.toUpperCase()),
     isLeaguePlace = /(^|-)pokemon-league$/.test(area.id);
+  const title = isGym ? "Gym Trainers" : "Trainers";
+  const gymRunActiveHere = isGym && player.gymRun?.active && player.gymRun.area === area.id;
   // The League place always says what is needed, even before any League member can be fought.
   if (!list.length && !(isLeaguePlace && onLeague)) return null;
   return (
-    <section className="trainer-battles" aria-label="Trainers">
+    <section className="trainer-battles" aria-label={title}>
       <div className="section-title-row">
-        <h2>Trainers</h2>
-        <InfoButton onClick={isGym ? gymTip.show : trainerTip.show} label="How trainer battles work" />
+        <h2>{title}</h2>
+        <InfoButton onClick={isGym ? gymTip.show : trainerTip.show} label={isGym ? "How Gyms work" : "How trainer battles work"} />
+        {gymRunActiveHere && onBag && (
+          <button type="button" className="btn secondary gym-trainers-bag" disabled={blocked} onClick={onBag}>Bag</button>
+        )}
       </div>
       <TipPopup
         tip={trainerTip}
@@ -268,9 +273,10 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
         title="How Gyms work"
         icon="shield"
         points={[
-          "Beat the Gym's trainers in order, then the leader.",
+          "Beat every Gym Trainer in order, then the Gym Leader, all in one visit.",
           "Use Bag items between battles. HP, PP and status carry over, with no automatic recovery during a run.",
-          `Leaving the Gym or losing resets the run. Your party stays locked until the run ends. The leader awards a badge that opens more of ${regionTitle}.`,
+          "Leaving the Gym or losing resets the run. You cannot change your party until the run ends.",
+          `The leader awards a badge that opens more of ${regionTitle}.`,
         ]}
       />
       {(/(^|-)pokemon-league$/.test(area.id)) && onLeague && (
@@ -280,14 +286,10 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
         const rival = requiredRivalForGym(player, gymAt(area.id)?.id);
         return <p className="gym-rival-required">Defeat {rival.name} first. <button type="button" className="btn secondary" disabled={blocked} onClick={() => onRivalLocation(rival.area)}>Visit {rival.location}</button></p>;
       })()}
-      {isGym && (
-        <section className="panel gym-run-status" aria-label="Gym run">
-          <strong>{player.gymRun?.active && player.gymRun.area === area.id
-            ? `Gym run · ${player.gymRun.step} of ${list.filter(t => t.kind === "gymtrainer").length + 1} battles won`
-            : "Beat every trainer, then the Gym Leader in one visit."}</strong>
-          <p>Leaving or losing resets this run. You can use Bag items between battles, but cannot change your party.</p>
-          {player.gymRun?.active && <button className="btn secondary" disabled={blocked} onClick={onBag}>Bag</button>}
-        </section>
+      {gymRunActiveHere && (
+        <p className="gym-run-status muted" role="status">
+          Gym run · {player.gymRun.step} of {list.filter(t => t.kind === "gymtrainer").length + 1} battles won
+        </p>
       )}
       <ul>
         {list.map((t) => {

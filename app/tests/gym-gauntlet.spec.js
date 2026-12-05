@@ -27,7 +27,7 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   await page.route("**/api/**", route => { calls.push(route.request().url()); return route.abort(); });
   await page.addInitScript(({ saved }) => {
     localStorage.setItem("rivals.mode", "guest");
-    localStorage.setItem("rivals.whats-changed.v1", "1.5.9");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
     localStorage.setItem("rivals.guest.v1", saved);
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["gym", "trainers"]));
   }, { saved: savedRun() });
@@ -37,7 +37,19 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   const gotIt = page.getByRole("button", { name: "Got it", exact: true });
   if (await gotIt.isVisible()) await gotIt.click();
   await nav.getByRole("button", { name: /^Expeditions/ }).click();
-  const rows = page.locator(".trainer-battles .trainer-row");
+  const trainers = page.getByRole("region", { name: "Gym Trainers", exact: true });
+  const header = trainers.locator(".section-title-row");
+  const info = header.getByRole("button", { name: "How Gyms work", exact: true });
+  const bag = header.getByRole("button", { name: "Bag", exact: true });
+  await expect(header.getByRole("heading", { name: "Gym Trainers", exact: true })).toBeVisible();
+  await expect(trainers.getByText(/Leaving the Gym or losing resets/)).toHaveCount(0);
+  await info.click();
+  const rules = page.getByRole("dialog", { name: "How Gyms work" });
+  await expect(rules.getByText(/all in one visit/)).toBeVisible();
+  await expect(rules.getByText(/Use Bag items between battles/)).toBeVisible();
+  await expect(rules.getByText(/You cannot change your party/)).toBeVisible();
+  await rules.getByRole("button", { name: "Got it", exact: true }).click();
+  const rows = trainers.locator(".trainer-row");
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0).getByRole("button")).toBeEnabled();
   await expect(rows.nth(0)).toContainText("2.");
@@ -67,13 +79,16 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   await expect(warning).toBeVisible();
   await page.getByRole("button", { name: "Stay in Gym", exact: true }).click();
   await expect(warning).toHaveCount(0);
-  await page.getByRole("region", { name: "Gym run" }).getByRole("button", { name: "Bag", exact: true }).click();
+  await bag.click();
   await expect(page.getByRole("heading", { name: "Items", exact: true })).toBeVisible();
   await nav.getByRole("button", { name: /^Expeditions/ }).click();
   await expect(page.locator(".gym-run-status")).toContainText("1 of 3");
   for (const viewport of [{ width: 852, height: 393 }, { width: 320, height: 700 }]) {
     await page.setViewportSize(viewport);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const [barBox, bagBox, infoBox] = await Promise.all([header.boundingBox(), bag.boundingBox(), info.boundingBox()]);
+    expect(Math.abs(barBox.x + barBox.width - bagBox.x - bagBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(infoBox.y + infoBox.height / 2 - bagBox.y - bagBox.height / 2)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: `screenshots/gym-run-${viewport.width}.png`, fullPage: true });
   }
   await back.click();
@@ -87,6 +102,9 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   await expect(rows.nth(0).getByRole("button")).toBeEnabled();
   await expect(rows.nth(1).getByRole("button")).toBeDisabled();
   await expect(rows.nth(2).getByRole("button")).toBeDisabled();
+  await expect(bag).toHaveCount(0);
+  await expect(trainers.locator(".gym-run-status")).toHaveCount(0);
+  await expect(info).toBeVisible();
   expect(errors).toEqual([]);
   expect(calls).toEqual([]);
 });
