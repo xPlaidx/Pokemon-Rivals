@@ -148,6 +148,7 @@ import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
 import PokeMart, { WalletPills, martName } from "./PokeMart";
+import BagTradePopup from "./BagTradePopup";
 import TradeScreen, { TradeAnimation } from "./Trade";
 import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
@@ -882,11 +883,8 @@ function App() {
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
   const [martReturn, setMartReturn] = useState(null);
   const [martSection, setMartSection] = useState("all");
-  const [martItem, setMartItem] = useState(null);
-  const bagShopResume = useRef(null);
-  useEffect(() => {
-    if (page === "items") bagShopResume.current = null;
-  }, [page]);
+  const [bagTradeItem, setBagTradeItem] = useState(null);
+  useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
   const currentRoom = rooms.find((r) => r.id === roomId);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
@@ -1615,21 +1613,34 @@ function App() {
     return <ItemsNavigation current={current} onRetap={onRetap} player={p} onBag={() => openItemsBag()}
       onMart={() => openMart("all", null)} />;
   }
-  function buyMartItem(item, quantity) {
+  function buyMartItem(item, quantity, options) {
     return run(async () => {
       const next = await api("mart/buy", { item, quantity });
       const premier = (next.items?.premierball || 0) - (p.items?.premierball || 0);
       setP(next);
       notify(`Bought ${quantity} ${martName(item)} for ${formatMoney(priceOf(item) * quantity)}.${premier > 0 && item !== "premierball" ? ` The clerk added ${premier === 1 ? "a Premier Ball" : `${premier} Premier Balls`}!` : ""}`);
-    });
+    }, options);
   }
-  function openMart(section = "all", from = currentPage.current, item = null) {
+  function sellMartItem(item, quantity, options) {
+    return run(async () => {
+      const next = await api("mart/sell", { item, quantity });
+      setP(next);
+      notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
+    }, options);
+  }
+  function openBagTrade(item) {
+    if (p?.encounter || (activeBattle && !activeBattle.ended)) {
+      setEncounterBlock(true);
+      return;
+    }
+    setBagTradeItem(item);
+  }
+  function openMart(section = "all", from = currentPage.current) {
     if (!!p?.encounter || (activeBattle && !activeBattle.ended)) {
       setEncounterBlock(true);
       return;
     }
     setMartSection(section);
-    setMartItem(item);
     setMartReturn(from === "mart" ? martReturn : from);
     markExchangesSeen();
     setPage("mart");
@@ -2796,10 +2807,7 @@ function App() {
     frontier: () => setPage("friends"),
     builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
-    mart: martReturn ? () => {
-      if (martItem && martReturn === "items") bagShopResume.current = martItem;
-      setPage(martReturn);
-    } : null,
+    mart: martReturn ? () => setPage(martReturn) : null,
     research: () => setPage("home"),
     "shiny-chain": () => setPage("home"),
     goals: () => setPage("home"),
@@ -3367,7 +3375,6 @@ function App() {
                   }
                   back={pageBack}
                   initialCategory={bagCategory}
-                  initialExpanded={bagShopResume.current}
                   backLabel={backLabel(bagReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   recipient={p.party.find((c) => c.id === bagPokemon)}
                   teamOnly={bagReturn === "explore"}
@@ -3396,7 +3403,7 @@ function App() {
                   }
                   onRecall={() => setIdleRecall(true)}
                   onShop={() => openMart("all", null)}
-                  onShopItem={(item) => openMart("all", "items", item)}
+                  onShopItem={openBagTrade}
                   online={!guest && !p.simulated}
                   onHeal={(id, item, move) =>
                     run(async () =>
@@ -3445,23 +3452,16 @@ function App() {
                 <PokeMart
                   navigation={onRetap => itemsSwitch("mart", onRetap)}
                   online={!guest && !p.simulated}
-                  key={martItem || martSection}
-                  focusedItem={martItem}
+                  key={martSection}
                   player={p}
                   busy={busy}
                   blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
                   onBlocked={() => setEncounterBlock(true)}
                   initialSection={martSection}
-                  backLabel={martItem ? "Back to Bag" : backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
+                  backLabel={backLabel(martReturn === "items" ? "Back to Bag" : martReturn === "collection" ? "Back to My Pokémon" : "Back to Home")}
                   back={pageBack}
                   onBuy={buyMartItem}
-                  onSell={(item, quantity, options) =>
-                    run(async () => {
-                      const next = await api("mart/sell", { item, quantity });
-                      setP(next);
-                      notify(`Sold ${quantity} ${martName(item)} for ${formatMoney(sellPrice(item) * quantity)}.`);
-                    }, options)
-                  }
+                  onSell={sellMartItem}
                 />
               )}
               {page === "research" && (
@@ -5327,6 +5327,7 @@ function App() {
             presenting ||
             !!confirm ||
             !!idleRecall ||
+            !!bagTradeItem ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -5818,6 +5819,7 @@ function App() {
           blocked={
             !!confirm ||
             !!idleRecall ||
+            !!bagTradeItem ||
             !!detailPanel ||
             !!catchSummary ||
             rewards.length > 0 ||
@@ -5825,6 +5827,11 @@ function App() {
           }
           viewRequest={idleViewRequest}
         />
+      )}
+      {bagTradeItem && page === "items" && (
+        <BagTradePopup key={bagTradeItem} item={bagTradeItem} player={p} online={!guest && !p.simulated}
+          busy={busy} blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+          onClose={() => setBagTradeItem(null)} onBuy={buyMartItem} onSell={sellMartItem} />
       )}
       {detailPanel && chosen && (detailPanel === "moves" && menuPreview ? (
         <MoveLearnerPage
