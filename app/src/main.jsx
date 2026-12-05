@@ -1188,9 +1188,10 @@ function App() {
     const guard = new AbortController(),
       giveUp = setTimeout(() => guard.abort(), 25000);
     let r;
+    const localDex = ["me", "expedition", "move", "catch"].includes(path) ? "&dex=local-v1" : "";
     try {
       // The phone's UTC offset rides along as a query value (not a header, so an older server needs no change).
-      r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset(), {
+      r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset() + localDex, {
         method: body === undefined ? "GET" : "POST",
         headers: {
           "Content-Type": "application/json",

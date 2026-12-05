@@ -27,7 +27,7 @@ export const STATUS_NAMES = {
 const ppMaxOf = (id, c) => ppWithUps(catalog.moves[id]?.pp ?? 5, c?.ppUps?.[id]);
 
 function full(c, dex) {
-  const maxhp = valuesFor(c, dex).stats.hp;
+  const maxhp = valuesFor(c, dex, false).stats.hp;
   const moves = ownedMoves(c);
   return {
     hp: maxhp,

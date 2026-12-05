@@ -370,11 +370,11 @@ function pickedMons(q, ids, builds = null) {
   const pool = friendPool(q, "collection");
   return (ids || []).map((id) => pool.find((c) => c.id === id)).filter(Boolean).map((c) => applyBuild(q, c, builds?.[c.id]));
 }
-function details(c, simulated = false) {
+function details(c, simulated = false, includeReferenceData = true) {
   const s = dex.species.get(formSpecies(c.species, c.form));
   return {
     ...c,
-    ...valuesFor(c, dex),
+    ...valuesFor(c, dex, includeReferenceData),
     condition: conditionNow(c, Date.now(), dex, simulated),
     types: s.types,
     ability: abilityFor(c, dex),
@@ -383,7 +383,7 @@ function details(c, simulated = false) {
     moves: ownedMoves(c).map((id) => catalog.moves[id]),
   };
 }
-function player(p) {
+function player(p, includeReferenceData = true) {
   syncTrainer(p);
   ensureOakRequests(p);
   ensureEggs(p);
@@ -394,9 +394,12 @@ function player(p) {
     fieldMethods: fieldMethodUnlocks(p),
     itemUnlocks: Object.fromEntries(Object.keys(MART).map(id => [id, !martLock(p,id)])),
     idleExpedition: idleView(p, { Battle, dex }),
-    party: p.party.map((c) => details(c, p.simulated)),
+    party: p.party.map((c) => details(c, p.simulated, includeReferenceData)),
   };
 }
+// Only clients that advertise the bundled Dex can skip the repeated static
+// reference data. All owned Pokémon and battle state still come from the server.
+const sendDexReference = (req) => req.query.dex !== "local-v1";
 function occupied(name) {
   const room = [...rooms.values()].find(
     (r) => r.names.includes(name) && r.battle && !r.battle.ended,
@@ -1142,7 +1145,7 @@ app.get("/api/account/export", (req, res) => {
 });
 app.get("/api/me", (req, res) => {
   save(req.p);
-  res.json(player(req.p));
+  res.json(player(req.p, sendDexReference(req)));
 });
 for (const path of [
   "lab/donate",
@@ -1607,7 +1610,7 @@ app.post("/api/expedition", (req, res) => {
   } else p.hunt.sinceShiny++;
   save(p);
   const entry = beginWild(p);
-  res.json({ player: player(p), battle: localView(entry) });
+  res.json({ player: player(p, sendDexReference(req)), battle: localView(entry) });
 });
 // ── Safari Zone: a short run (23 steps, 24 Safari Balls), no battles ──
 const safari = (work) => (req, res) => {
@@ -1926,7 +1929,7 @@ app.post("/api/move", (req, res) => {
   settleTrainerResult(p, e, randomInt);
   settleFrontierResult(p, e);
   save(p);
-  res.json({ battle: localView(e), player: player(p) });
+  res.json({ battle: localView(e), player: player(p, sendDexReference(req)) });
 });
 app.post("/api/catch", (req, res) => {
   const p = req.p,
@@ -2000,7 +2003,7 @@ app.post("/api/catch", (req, res) => {
   }
   save(p);
   res.json({
-    player: player(p),
+    player: player(p, sendDexReference(req)),
     battle: caught ? null : localView(e),
     caught: caughtPokemon,
     message,
