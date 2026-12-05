@@ -56,6 +56,8 @@ test("online collection and move responses negotiate compression without changin
   const db = new DatabaseSync(join(dir, "game.sqlite"));
   const p = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("Transport").data);
   p.rivalPending = false;
+  p.starterPending = false;
+  p.master = 2;
   p.party = Array.from({ length: 100 }, (_, i) => ({ ...structuredClone(p.party[0]), id: `mon-${i}` }));
   p.teamIds = p.party.slice(0, 6).map(c => c.id);
   db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p), p.name);
@@ -73,6 +75,15 @@ test("online collection and move responses negotiate compression without changin
   assert.deepEqual(state(gzip.data), state(plain.data));
   assert.deepEqual(state(br.data), state(plain.data));
   assert.ok(gzip.bytes < plain.bytes * 0.3, `${gzip.bytes} compressed vs ${plain.bytes} plain bytes`);
+  const lean = await call("me?dex=local-v1", undefined, "identity");
+  assert.equal(lean.status, 200);
+  assert.ok(plain.data.party.every(mon => mon.referenceData?.levelUp));
+  const withoutReference = data => ({ ...data, party: data.party.map(({ referenceData, ...mon }) => mon) });
+  assert.deepEqual(state(lean.data), state(withoutReference(plain.data)));
+  assert.ok(lean.bytes < plain.bytes * 0.8, `reference-only saving: ${plain.bytes} → ${lean.bytes} bytes`);
+  const unrecognized = await call("me?dex=unknown", undefined, "identity");
+  assert.deepEqual(state(unrecognized.data), state(plain.data));
+
   const start = await call("battle", {});
   assert.equal(start.status, 200);
   const move = await call("move", { choice: "move 1" });
@@ -83,6 +94,28 @@ test("online collection and move responses negotiate compression without changin
   assert.ok(move.data.battle.events.some(event => event.kind === "move"));
   assert.equal(move.data.player.name, "Transport");
   assert.ok(move.bytes < plain.bytes * 0.3);
+  // Existing installs still get the full response on moves (above). The opt-in
+  // expedition/catch/move endpoints keep the active battle and all owned Pokémon.
+  assert.ok(move.data.player.party.every(mon => mon.referenceData));
+  const withoutDex = ({ player }) => player.party.every(mon => !Object.hasOwn(mon, "referenceData"));
+  await call("flee", {});
+  const wild = await call("expedition?dex=local-v1", { region: "forest" });
+  assert.equal(wild.status, 200);
+  assert.ok(withoutDex(wild.data));
+  assert.equal(wild.data.battle.kind, "wild");
+  const caught = await call("catch?dex=local-v1", { ball: "master" });
+  assert.equal(caught.status, 200);
+  assert.ok(withoutDex(caught.data));
+  assert.equal(caught.data.player.party.length, 101);
+  assert.equal(caught.data.player.master, 1);
+  assert.equal(caught.data.battle, null);
+  assert.ok(caught.data.caught.species);
+  await call("battle", {});
+  const leanMove = await call("move?dex=local-v1", { choice: "move 1" });
+  assert.equal(leanMove.status, 200);
+  assert.ok(withoutDex(leanMove.data));
+  assert.equal(leanMove.data.player.party.length, 101);
+  console.log(`100-mon collection without static dex reference: ${lean.bytes} vs ${plain.bytes} decoded bytes`);
   token = "invalid";
   const denied = await call("me");
   assert.equal(denied.status, 401);

@@ -258,7 +258,7 @@ function longTermOf(copy) {
   ];
 }
 // Oak’s ticket supplies live on the Research screen (Field Research), not in Goals.
-export const readyResearchField = (p) => (p ? areaQuestsAt(structuredClone(p), "pallet-town").filter((q) => q.ready && !q.claimed).map((goal) => ({ goal, key: `field:${goal.id}`, page: "research-points" })) : []);
+export const readyResearchField = (p) => (p ? areaQuestsAt(p, "pallet-town").filter((q) => q.ready && !q.claimed).map((goal) => ({ goal, key: `field:${goal.id}`, page: "research-points" })) : []);
 export function readyOakRequests(p, now = Date.now()) {
   return p
     ? oakRequestsOf(structuredClone(p), now)
@@ -270,5 +270,5 @@ const oakRequestsOf = (copy, now) => oakRequestViews(copy, now).filter((r) => r.
 // screens), on one shared copy. See view-cache.js.
 export const shownReadyGoals = (p) => (p?.quests ? perPlayer(p, "readyGoals", () => goalsOf(draftOf(p))) : []);
 export const shownReadyLongTermGoals = (p) => (p ? perPlayer(p, "readyLongTermGoals", () => longTermOf(draftOf(p))) : []);
-export const shownReadyResearchField = (p) => (p ? perPlayer(p, "readyResearchField", () => readyResearchField(draftOf(p))) : []);
+export const shownReadyResearchField = (p) => (p ? perPlayer(p, "readyResearchField", () => readyResearchField(p)) : []);
 export const shownReadyOakRequests = (p) => (p ? perPlayer(p, "readyOakRequests", () => oakRequestsOf(draftOf(p), Date.now())) : []);
