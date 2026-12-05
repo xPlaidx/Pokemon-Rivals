@@ -37,7 +37,7 @@ const balance = page => page.evaluate(key => {
   return { money, ultra };
 }, GUEST_KEY);
 
-test("Bag Buy lines up with the count and opens only that Pokémart listing without spending", async ({ page }) => {
+test("Bag Buy lines up with the count and opens a modal without spending or leaving the Bag", async ({ page }) => {
   await openBag(page, true);
   await page.getByRole("tab", { name: /^Pokémart/ }).click();
   const category = page.getByRole("combobox", { name: "Item category" });
@@ -52,15 +52,17 @@ test("Bag Buy lines up with the count and opens only that Pokémart listing with
   expect(button.y).toBeGreaterThan(count.y + count.height - 1);
   const before = await balance(page);
   await buy.click();
-  const shop = page.locator(".mart-focused");
-  await expect(shop.getByRole("heading", { name: "Pokémart", exact: true })).toBeVisible();
-  await expect(shop.locator("li.mart-card")).toHaveCount(1);
-  await expect(shop.locator("li.mart-card")).toHaveAttribute("data-item-id", "ultra");
+  const shop = page.getByRole("dialog", { name: "Ultra Ball" });
+  await expect(shop).toBeVisible();
+  await expect(shop.getByRole("tab", { name: "Buy" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".items-bag")).toHaveCount(1);
   expect(await balance(page)).toEqual(before);
   await shop.getByRole("button", { name: "Increase Ultra Ball quantity" }).click();
   await shop.getByRole("button", { name: /^Buy 2 now/ }).click();
   await expect.poll(() => balance(page)).toEqual({ money: before.money - 1800, ultra: before.ultra + 2 });
-  await shop.getByRole("button", { name: "Back to Bag" }).click();
+  await shop.getByRole("button", { name: "Close Buy / Sell" }).click();
+  await expect(shop).toHaveCount(0);
+  await expect(buy).toBeFocused();
   await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("name");
   await expect(row).toHaveAttribute("data-expanded", "true");
   await page.getByRole("tab", { name: /^Pokémart/ }).click();
@@ -73,8 +75,11 @@ test("the same listing can sell owned items even when Pokémart does not stock t
   await row.getByRole("button", { name: /^Ultra Ball/ }).click();
   const before = await balance(page);
   await row.getByRole("button", { name: "Buy / Sell Ultra Ball in Pokémart" }).click();
-  const shop = page.locator(".mart-focused");
+  const shop = page.getByRole("dialog", { name: "Ultra Ball" });
+  await expect(shop.getByRole("tab", { name: "Sell" })).toHaveAttribute("aria-selected", "true");
+  await shop.getByRole("tab", { name: "Buy" }).click();
   await expect(shop.getByRole("button", { name: "Buy 1 now" })).toBeDisabled();
+  await shop.getByRole("tab", { name: "Sell" }).click();
   await expect(shop.getByRole("button", { name: /^Sell 1 now/ })).toBeEnabled();
   expect(await balance(page)).toEqual(before);
   await shop.getByRole("button", { name: "Increase Ultra Ball quantity" }).click();
@@ -86,33 +91,40 @@ test("the same listing can sell owned items even when Pokémart does not stock t
   await expect(shop.getByText("None left to sell.")).toBeVisible();
 });
 
-test("Oran Berry Buy and Sell share the same quantity below the picker", async ({ page }) => {
+test("Buy and Sell tabs give Max independent limits and reset quantity on switch", async ({ page }) => {
   await openBag(page, true, { oranberry: 4 });
   const row = page.locator('.items-bag .compact-item-entry[data-item-id="oranberry"]');
   await row.getByRole("button", { name: /^Oran Berry/ }).click();
   await expect(row.getByRole("button", { name: "Find Pokémon" })).toBeVisible();
   await row.getByRole("button", { name: "Buy / Sell Oran Berry in Pokémart" }).click();
-  const shop = page.locator(".mart-focused");
+  const shop = page.getByRole("dialog", { name: "Oran Berry" });
   const before = (await balance(page)).money;
-  const increase = shop.getByRole("button", { name: "Increase Oran Berry quantity" });
-  await increase.click();
-  const buy = shop.getByRole("button", { name: "Buy 2 now, ₽200" });
-  const sell = shop.getByRole("button", { name: "Sell 2 now, ₽40" });
-  await expect(buy).toBeEnabled();
-  await expect(sell).toBeEnabled();
-  const [buyBox, sellBox, picker] = await Promise.all([buy.boundingBox(), sell.boundingBox(), increase.boundingBox()]);
-  expect(buyBox.x + buyBox.width).toBeLessThanOrEqual(sellBox.x);
-  expect(Math.abs(buyBox.y - sellBox.y)).toBeLessThanOrEqual(1);
-  expect(picker.y + picker.height).toBeLessThanOrEqual(buyBox.y);
+  const buy = shop.getByRole("tab", { name: "Buy" });
+  const sell = shop.getByRole("tab", { name: "Sell" });
+  const max = shop.getByRole("button", { name: "Max", exact: true });
+  await max.click();
+  await expect(shop.getByRole("button", { name: "Buy 50 now, ₽5,000" })).toBeEnabled();
+  await buy.focus();
+  await buy.press("ArrowRight");
+  await expect(sell).toBeFocused();
+  await expect(sell).toHaveAttribute("aria-selected", "true");
+  await expect(shop.getByRole("button", { name: "Sell 1 now, ₽20" })).toBeEnabled();
+  await max.click();
+  await expect(shop.getByRole("button", { name: "Sell 4 now, ₽80" })).toBeEnabled();
+  expect((await balance(page)).money).toBe(before);
+  await page.setViewportSize({ width: 740, height: 320 });
+  const sellNow = shop.getByRole("button", { name: "Sell 4 now, ₽80" });
+  await expect(sellNow).toBeInViewport({ ratio: 1 });
   if (process.env.RIVALS_TRADE_PREVIEW_PATH) await page.screenshot({ path: process.env.RIVALS_TRADE_PREVIEW_PATH });
-  await sell.click();
-  await expect.poll(async () => (await balance(page)).money).toBe(before + 40);
-  await increase.click();
-  await increase.click();
-  await expect(shop.getByRole("button", { name: /^Sell 3 now/ })).toBeDisabled();
-  await shop.getByRole("button", { name: "Buy 3 now, ₽300" }).click();
-  await expect.poll(async () => (await balance(page)).money).toBe(before + 40 - 300);
-  await shop.getByRole("button", { name: "Back to Bag" }).click();
+  await sellNow.click();
+  await expect.poll(async () => (await balance(page)).money).toBe(before + 80);
+  await buy.click();
+  await expect(shop.getByRole("button", { name: "Buy 1 now, ₽100" })).toBeEnabled();
+  await shop.getByRole("button", { name: "Increase Oran Berry quantity" }).click();
+  await shop.getByRole("button", { name: "Buy 2 now, ₽200" }).click();
+  await expect.poll(async () => (await balance(page)).money).toBe(before + 80 - 200);
+  await page.keyboard.press("Escape");
+  await expect(shop).toHaveCount(0);
   await expect(row).toHaveAttribute("data-expanded", "true");
-  await expect(row.locator(".compact-item-meta")).toHaveText("×5");
+  await expect(row.locator(".compact-item-meta")).toHaveText("×2");
 });

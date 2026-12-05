@@ -1,0 +1,25 @@
+html body .bag-trade-popup {
+  margin: auto;
+  width: min(390px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 14px;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.bag-trade-popup::backdrop {
+  background: #020b08ad;
+  backdrop-filter: blur(5px);
+}
+.bag-trade-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+html body .bag-trade-header h2 { margin: 0; font-size: 1.12rem; }
+.bag-trade-header .icon-button { width: 44px; height: 44px; padding: 0; }
+.bag-trade-header small { display: block; }
+.bag-trade-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-block: 12px 8px; }
+html body .bag-trade-tabs .btn { min-height: 44px; margin: 0; }
+.bag-trade-content > p { margin: 8px 0; font-size: .82rem; }
+.bag-trade-content .mart-preview-purchase { margin-block: 10px 0; }

@@ -65,12 +65,11 @@ export default function ItemsBag({
   recipient,
   teamOnly = false,
   initialCategory = "All",
-  initialExpanded = null,
   recentRanks = {},
   backLabel = "Back to Home",
 }) {
   const preview = useMenuPreview();
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [expanded, setExpanded] = useState(null);
   const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.
   const recipients = p.party.filter((c) => (!teamOnly || (p.teamIds || []).includes(c.id)));
@@ -639,7 +638,7 @@ export default function ItemsBag({
                   <div className="bag-preview-item-description">
                     <p className="item-description">{itemInfo(id, p)?.text}</p>
                     {shopAvailable && <button type="button" className="btn secondary bag-preview-buy"
-                      disabled={busy} aria-label={`Buy / Sell ${row.name} in Pokémart`}
+                      disabled={busy} aria-haspopup="dialog" aria-label={`Buy / Sell ${row.name} in Pokémart`}
                       onClick={() => onShopItem(id)}>Buy / Sell</button>}
                   </div>
                   {!working && canAct(id) && <div className="bag-preview-tools">
