@@ -14527,7 +14527,10 @@ html body .items-browse-controls .mart-sell-toggle { min-width:68px; width:100%;
 .doubles-hud .health-ball-row[data-side="foe"] { left: 0; }
 /* Give the absolutely positioned counter intrinsic width instead of sizing it like the HP canvas.
    The own counter is anchored on its right edge and otherwise can collapse to just its padding. */
-.doubles-hud .hp-panel .ball-row canvas { width: auto !important; height: 8px !important; }
+.doubles-hud .hp-panel .ball-row canvas,
+.doubles-own-team-tray .ball-row canvas { width: auto !important; height: 8px !important; }
+.doubles-field.own-tray-below .doubles-hud.ally { translate: 0 -14px; }
+.health-ball-row.doubles-own-team-tray[data-side="own"] { left: auto; right: 2%; bottom: 1%; margin: 0; }
 /* Your balls sit beside your first card (to its left, in the empty ground), not above it where they covered the opponents' feet. */
 .doubles-hud .health-ball-row[data-side="own"] { left: auto; right: 100%; bottom: auto; top: 50%; transform: translateY(-50%); margin: 0 4px 0 0; }
 
