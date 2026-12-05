@@ -467,7 +467,7 @@ function App() {
   const [bagPokemon, setBagPokemon] = useState(null),
     [pendingGift, setPendingGift] = useState(null),
     [bagCategory, setBagCategory] = useState("All");
-  const [appIcon, setAppIcon] = useAppIcon();
+  const appIcon = useAppIcon(palette, colors.bg, (error) => notify(error, true));
   const shinyTip = useTip("shiny-hunt", { ready: false });
   const huntHold = useHoldTip(() => shinyTip.show());
   // Shiny hunting: after a few catches in a row of the tracked Pokémon the player is asked whether to skip the full
@@ -5189,9 +5189,12 @@ function App() {
                     />
                   </Section>
                   <AppIconOptions
-                    value={appIcon}
-                    onChange={(id) => run(() => setAppIcon(id))}
-                    busy={busy}
+                    value={appIcon.icon}
+                    onChange={(id) => run(() => appIcon.change(id))}
+                    busy={busy || appIcon.changing}
+                    matchTheme={appIcon.matchTheme}
+                    canMatch={appIcon.canMatch}
+                    onMatchChange={(match) => run(() => appIcon.changeMatch(match))}
                   />
                 </>
               )}

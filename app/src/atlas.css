@@ -1655,6 +1655,9 @@ button:focus-visible {
   border-radius: 15px;
   image-rendering: pixelated;
 }
+.app-icon-choice .classic-icon-preview {
+  background-color: var(--bg, #0d0f13);
+}
 .app-icon-choice[aria-pressed="true"] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

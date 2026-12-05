@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
+import { classicIconPresets } from "../src/classic-icon.js";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -54,4 +55,36 @@ test("new icon previews match native assets and use only original Emerald colors
     assert.ok([...seen].every(p => (p & 0xff) === 255));
   }
   assert.equal(backgrounds.size, Object.keys(variants).length);
+});
+
+test("bundled Classic tints preserve every original Poké Ball pixel", () => {
+  const catalog = JSON.parse(read("public/app-icons/classic-sources.json"));
+  const project = read("ios/App/App.xcodeproj/project.pbxproj").toString();
+  const options = Array.from(project.matchAll(/ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "([^"]+)"/g), ([, names]) => names.split(" "));
+  assert.equal(options.length, 2);
+  const markImage = read("public/app-icons/classic-mark.png");
+  const mark = PNG.sync.read(markImage);
+  assert.equal(mark.data[3], 0);
+  assert.equal(hash(markImage), catalog.markSha256);
+  assert.equal(hash(read(catalog.source)), catalog.sourceSha256);
+  assert.deepEqual(Object.keys(catalog.variants), Object.keys(classicIconPresets));
+  for (const [id, color] of Object.entries(classicIconPresets)) {
+    const { asset, sha256 } = catalog.variants[id];
+    assert.equal(asset, "AppIconClassic" + id.split("-").map(s => s[0].toUpperCase() + s.slice(1)).join(""));
+    assert.ok(options.every(names => names.includes(asset)));
+    const dir = `ios/App/App/Assets.xcassets/${asset}.appiconset`;
+    const manifest = JSON.parse(read(dir + "/Contents.json"));
+    const image = read(dir + "/" + manifest.images[0].filename);
+    assert.ok(image.equals(read(`public/app-icons/classic-${id}.png`)));
+    assert.equal(hash(image), sha256);
+    const { data, width, height } = PNG.sync.read(image);
+    assert.deepEqual([width, height], [1024, 1024]);
+    const background = parseInt(color.slice(1) + "ff", 16);
+    let mismatched = 0;
+    for (let offset = 0; offset < data.length; offset += 4) {
+      const expected = mark.data[offset + 3] ? mark.data.readUInt32BE(offset) : background;
+      if (data.readUInt32BE(offset) !== expected) mismatched++;
+    }
+    assert.equal(mismatched, 0, id);
+  }
 });

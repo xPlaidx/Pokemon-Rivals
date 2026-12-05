@@ -93,7 +93,7 @@ The sections below record earlier milestones (alpha 0.2 and the first betas). Th
 
 ## Theme, trainer profile and local testing
 
-Settings > App Theme contains appearance, ten color themes and five Emerald app icons. Trainer ID on the Settings landing page identifies the account/save. Native icon changes use the iOS alternate-icon API; browsers update the favicon. Icon provenance is recorded under public/app-icons and icons can be regenerated with `node scripts/build-app-icons.mjs`.
+Settings > Appearance contains color themes and app icons. Classic’s in-app preview follows the current background. On iPhone, the optional Match app theme switch also chooses a bundled Home Screen icon for the current palette or background color. Other icon choices are independent of the theme. Trainer ID on the Settings landing page identifies the account/save. Icon provenance is recorded under public/app-icons. Regenerate Classic theme icons with `node scripts/build-app-icons.mjs --classic-themes`.
 
 Choose Simulated on the welcome screen for a temporary, isolated local test save with unlimited tickets/items and Finish 4 hours now in idle Progress Summary. It uses rivals.simulated.v1 and never changes Guest or registered progress. Exit the current save through Settings to reach the welcome screen.
 
