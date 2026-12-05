@@ -642,7 +642,7 @@ export default function ItemsBag({
                       disabled={busy} aria-label={`Buy / Sell ${row.name} in Pokémart`}
                       onClick={() => onShopItem(id)}>Buy / Sell</button>}
                   </div>
-                  {!working && canAct(id) && <div className={`bag-preview-tools${needsPicker ? " bag-preview-recipient-tools" : ""}`}>
+                  {!working && canAct(id) && <div className="bag-preview-tools">
                     <button type="button" className="btn primary" disabled={unavailable} onClick={() => startAction(id)}>
                       {needsPicker ? "Find Pokémon" : `${title} ${row.name}`}
                     </button>

@@ -136,6 +136,26 @@ test("Find Pokémon opens Party and Collection, and a boxed choice changes nothi
   expect((await player()).items.oranberry).toBe(2);
 });
 
+test("direct Use buttons share the Find Pokémon alignment without moving Buy / Sell", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await open(page, true, p => { p.items.repel = 2; p.items.escaperope = 2; });
+  await bag(page);
+  for (const [id, name] of [["repel", "Repel"], ["escaperope", "Escape Rope"]]) {
+    const item = page.locator(`.compact-item-entry[data-item-id="${id}"]`);
+    await item.locator(".compact-item-summary").click();
+    const detail = item.locator(".compact-item-detail");
+    const use = item.getByRole("button", { name: `Use ${name}`, exact: true });
+    await expect(use).toBeVisible();
+    const frame = await detail.boundingBox(), action = await use.boundingBox();
+    expect(Math.abs(action.x + action.width / 2 - frame.x - frame.width / 2)).toBeLessThan(1);
+    const shop = item.getByRole("button", { name: `Buy / Sell ${name} in Pokémart` });
+    await expect(shop).toBeVisible();
+    const shortcut = await shop.boundingBox();
+    expect(frame.x + frame.width - shortcut.x - shortcut.width).toBeLessThanOrEqual(12);
+    expect(shortcut.y + shortcut.height).toBeLessThanOrEqual(action.y);
+  }
+});
+
 test("Potion picker disables healthy party members and applying it needs confirmation", async ({ page }) => {
   await open(page, true, (p) => {
     p.items.potion = 2;
