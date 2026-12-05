@@ -1,3 +1,9 @@
+## Version 2.1.44 (369) · Beta · December 4, 2026
+
+- **Messages:** Tap Message on a friend to open just their chat. The keyboard no longer crowds the composer, and new messages won’t pull you away from older ones.
+- **Bag:** Buy / Sell opens a popup without leaving the Bag. Each tab has its own Max, so you can buy what fits and you can afford, or sell what you own.
+- **Trainers:** Tap the caret to collapse trainer lists and reach Area Sightings sooner. Gym rules are under Info, and Bag stays on the right during a run.
+
 ## Version 2.1.43 (368) · Beta · December 4, 2026
 
 - **Collection:** Select Pokémon across boxes to move or release them together, or preview the exact items they’re holding before gathering them.
