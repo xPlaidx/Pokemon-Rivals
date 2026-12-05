@@ -14984,3 +14984,69 @@ html body .storage-board .box-grid.has-iv-totals .box-slot > .box-slot-ivs {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+
+/* Landscape: battlefield toggles are attached to the actual arena; the right rail is for taking the turn. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html body .app.page-battle.has-battle main:has(.battle-layout.has-field-tools) {
+    --battle-shortcut-height: clamp(56px, 17dvh, 72px);
+    --battle-shortcut-space: 0px;
+  }
+  html body .app.page-battle.has-battle main:has(.battle-layout.has-field-tools):has(.landscape-quick-actions) {
+    --battle-shortcut-space: calc(var(--battle-shortcut-height) + 8px);
+  }
+  html body .app.page-battle.has-battle .battle-field-actions {
+    position: absolute;
+    inset: 4px 5px auto auto;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  html body .app.page-battle.has-battle .battle-field-actions > :is(.battle-chain-pill, .hunt-badge, .battle-sound-toggle) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    color: var(--text);
+  }
+  html body .app.page-battle.has-battle .battle-field-actions .hunt-badge {
+    min-width: 52px;
+  }
+  html body .app.page-battle.has-battle .battle-field-actions .hunt-badge[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 32%, var(--surface));
+    border-color: var(--accent);
+  }
+  html body .app.page-battle.has-battle main:has(.battle-layout.has-field-tools) .battle-heading-actions .landscape-quick-actions {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body .app.page-battle.has-battle main:has(.battle-layout.has-field-tools) .landscape-quick-actions .battle-shortcut.btn {
+    width: 100%;
+    height: var(--battle-shortcut-height);
+    max-width: none;
+    border-radius: 16px;
+  }
+  html body .app.page-battle.has-battle .battle-layout.has-field-tools .battle-controls.panel {
+    align-self: start;
+    height: auto;
+    max-height: calc(100% - var(--battle-shortcut-space));
+    margin-top: var(--battle-shortcut-space);
+  }
+  html body .app.page-battle.has-battle .battle-layout.has-field-tools .battle-command-row .battle-tabs button {
+    min-height: 44px;
+  }
+  html body .app.page-battle.has-battle .battle-layout.has-field-tools .battle-controls .move-grid:has(> .battle-move) {
+    flex: none;
+    grid-auto-rows: minmax(clamp(54px, 17dvh, 78px), auto);
+  }
+}

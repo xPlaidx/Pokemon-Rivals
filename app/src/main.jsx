@@ -159,7 +159,7 @@ import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
 import { badgeEarned } from "../shared/badge-earned.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
 import FavoriteMark from "./FavoriteMark";
@@ -312,7 +312,16 @@ const minutesText = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
+const landscapeBattleQuery = typeof matchMedia === "function"
+  ? matchMedia("(orientation: landscape) and (max-height: 600px)") : null;
+const landscapeBattleMatches = () => !!landscapeBattleQuery?.matches;
+function subscribeLandscapeBattle(notify) {
+  landscapeBattleQuery?.addEventListener("change", notify);
+  return () => landscapeBattleQuery?.removeEventListener("change", notify);
+}
+
 function App() {
+  const landscapeBattle = useSyncExternalStore(subscribeLandscapeBattle, landscapeBattleMatches, () => false);
   const menuPreview = useMenuPreview();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -889,6 +898,8 @@ function App() {
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
   const friendBattle = !!currentRoom?.battle;
+  // Triples uses the upper-right corner for a foe's HP card; keep its audio control in the rail.
+  const useBattlefieldTools = landscapeBattle && !!activeBattle && activeBattle.format !== "ffa";
   const normalizedFriendBattle = friendBattle || activeBattle?.kind === "simulated-friend";
   // Fix the pace for friend battles, including the simulated friend formats, without changing saved settings.
   // Set it before the stage mounts so the opening animations use the same pace as the rest of the battle.
@@ -1971,12 +1982,25 @@ function App() {
                 ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
                 : openBattleSettings()}
             >
-              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
+              {item ? <><ItemIcon id={id} size={compact && useBattlefieldTools ? 34 : 24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
             </button>
           );
         })}
       </div>
     );
+  }
+  function renderFieldTools() {
+    const wild = battle?.kind === "wild" && !friendBattle;
+    const chain = wild && p.huntTarget ? chainCountFor(p) : 0;
+    return <>
+      {chain > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chain}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chain.toLocaleString()}</span></span>}
+      {wild && <button type="button" className="hunt-badge" disabled={busy || !!huntSummary}
+        {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">Hunt</button>}
+      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
+        onClick={() => { setSound(!sound); setBattleAudioEnabled(!sound); }}>
+        <Icon name={sound ? "sound" : "muted"} size={20} />
+      </button>
+    </>;
   }
   function applyBattleUpdate(d) {
     queueBattleLearned(p, d.player);
@@ -3986,20 +4010,8 @@ function App() {
                   >
                     <div className="battle-heading-actions">
                       {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
-                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
-                    {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
-                        Hunt
-                      </button>
-                    )}
-                      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
-                        onClick={() => {
-                          setSound(!sound);
-                          setBattleAudioEnabled(!sound);
-                        }}>
-                        <Icon name={sound ? "sound" : "muted"} size={20} />
-                      </button>
+                      {!useBattlefieldTools && renderFieldTools()}
                     </div>
                   </SectionHeading>
                   {huntRetry && <section className="panel hunt-retry" aria-label="Hunt paused">
@@ -4033,9 +4045,10 @@ function App() {
                       </div>
                     </section>
                   ) : (
-                    <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}`}>
+                    <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}${useBattlefieldTools ? " has-field-tools" : ""}`}>
                       {activeBattle.format === "quads" ? (
                         <DoublesStage
+                          fieldTools={useBattlefieldTools ? renderFieldTools() : null}
                           key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={quadsAsDoubles(activeBattle)}
                           playIntro={battleIntro}
@@ -4056,6 +4069,7 @@ function App() {
                         />
                       ) : activeBattle.format === "doubles" ? (
                         <DoublesStage
+                          fieldTools={useBattlefieldTools ? renderFieldTools() : null}
                           key={`${currentRoom?.id || `doubles-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
                           playIntro={battleIntro}
@@ -4066,6 +4080,7 @@ function App() {
                         />
                       ) : (
                       <BattleStage
+                        fieldTools={useBattlefieldTools ? renderFieldTools() : null}
                         key={`${wildBattleSequence}:${battleSerial.current.serial}`}
                         // A friend's singles battle is a trainer battle on screen: the friend's trainer stands across the field,
                         // wearing the picture they chose, and throws each ball (a room's snapshot has no kind of its own).

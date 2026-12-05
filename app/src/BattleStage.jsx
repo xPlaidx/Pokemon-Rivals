@@ -387,6 +387,7 @@ export default function BattleStage({
   wildEV = false,
   caughtSpecies = [],
   friendBalls = false,
+  fieldTools = null,
 }) {
   const [framePrefs] = useGamePreferences();
   battle = { ...battle, environment: visualEnvironment(battle.environment, framePrefs.visualStyle) };
@@ -506,6 +507,7 @@ export default function BattleStage({
             "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${backdrop}.png")`,
           }}
         >
+          {fieldTools && <div className="battle-field-actions" role="group" aria-label="Battlefield controls">{fieldTools}</div>}
           <Suspense
             fallback={
               <div

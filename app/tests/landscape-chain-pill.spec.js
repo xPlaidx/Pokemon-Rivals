@@ -9,7 +9,7 @@ function fixture(count, balls = true) {
   d.player.trainerBattles.rival.done = [];
   d.player.huntTarget = "Pikachu";
   d.player.huntChain = count ? { species: "Pikachu", count } : null;
-  if (!balls) Object.assign(d.player, { great: 0, ultra: 0 });
+  Object.assign(d.player, { great: balls ? 12 : 0, ultra: balls ? 8 : 0 });
   store.setItem(GUEST_KEY, JSON.stringify(d));
   client.api("expedition", { region: "forest" });
   return JSON.parse(store.getItem(GUEST_KEY));
@@ -18,7 +18,8 @@ async function open(page, d) {
   await page.addInitScript((d) => {
     localStorage.setItem("rivals.mode", "guest");
     localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
-    localStorage.setItem("rivals.whats-changed.v1", "1.1.3");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+    localStorage.setItem("rivals.game-preferences.v1", JSON.stringify({ catchShortcut: "ultra", battleShortcut: "great" }));
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["idle","gym","trainers","research","quests","journal","pokemon","oak-lab"]));
   }, d);
   await page.goto("/");
@@ -43,13 +44,34 @@ for (const count of [7, 77, 777]) {
       expect(pr.r).toBeLessThanOrEqual(stage.r + 1);
       expect(pr.l).toBeGreaterThanOrEqual(stage.l);
       expect(pr.t).toBeLessThan(stage.t + 60);
-      const row = page.locator(".battle-heading-actions > :is(.landscape-quick-actions, .hunt-badge, .battle-sound-toggle)");
-      for (const r of await row.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }))) expect(overlap(pr, r)).toBe(false);
-      const hunt = await rect(page.getByRole("button", { name: "Hunt mode" }));
-      const sound = await rect(page.locator(".battle-sound-toggle"));
+      const tools = page.getByRole("group", { name: "Battlefield controls" });
+      const field = await rect(page.locator(".battle-field").first());
+      const hunt = await rect(tools.getByRole("button", { name: "Hunt mode" }));
+      const sound = await rect(tools.locator(".battle-sound-toggle"));
+      expect(pr.r).toBeLessThanOrEqual(hunt.l);
       expect(hunt.r).toBeLessThanOrEqual(sound.l);
+      expect(Math.abs(sound.r - field.r)).toBeLessThan(8);
+      expect(Math.abs(hunt.t - field.t)).toBeLessThan(8);
       expect(hunt.r - hunt.l).toBeGreaterThan(50);
-      await page.screenshot({ path: `../../work/chain-pill/landscape-${count}-${width}.png` });
+      const rail = page.locator(".battle-heading-actions .landscape-quick-actions");
+      const shortcuts = await rail.getByRole("button").evaluateAll(els => els.map(e => {
+        const r = e.getBoundingClientRect();
+        return { l: r.left, r: r.right, t: r.top, b: r.bottom };
+      }));
+      expect(shortcuts).toHaveLength(2);
+      const controls = await rect(page.locator(".battle-controls"));
+      for (const slot of shortcuts) {
+        expect(overlap(slot, field)).toBe(false);
+        expect(slot.b - slot.t).toBeGreaterThanOrEqual(56);
+        expect(slot.b).toBeLessThan(controls.t);
+      }
+      expect(Math.abs((shortcuts[0].r - shortcuts[0].l) - (shortcuts[1].r - shortcuts[1].l))).toBeLessThan(1);
+      expect(Math.abs(shortcuts[0].l - controls.l)).toBeLessThan(2);
+      expect(Math.abs(shortcuts[1].r - controls.r)).toBeLessThan(2);
+      expect(controls.b - controls.t).toBeLessThan(height * 0.72);
+      await expect(page.locator(".battle-controls .battle-move")).toHaveCount(4);
+      if (count === 77 && width === 852 && process.env.RIVALS_LANDSCAPE_PREVIEW)
+        await page.screenshot({ path: process.env.RIVALS_LANDSCAPE_PREVIEW, animations: "disabled" });
     }
   });
 }
@@ -69,4 +91,12 @@ test("landscape shortcut row is identical with and without a chain, and with no 
   expect(Math.abs(hunt0.l - hunt1.l)).toBeLessThan(1);
   expect(Math.abs(hunt0.r - hunt1.r)).toBeLessThan(1);
   await expect(p2.getByLabel("Shiny chain 77", { exact: true })).toBeVisible();
+  const sound = p2.getByRole("group", { name: "Battlefield controls" }).locator(".battle-sound-toggle");
+  const current = await sound.getAttribute("aria-label");
+  await sound.click();
+  await expect(sound).not.toHaveAttribute("aria-label", current);
+  await p2.setViewportSize({ width: 393, height: 852 });
+  await expect(p2.locator(".battle-field-actions")).toHaveCount(0);
+  await expect(p2.locator(".battle-heading-actions .battle-sound-toggle")).toBeVisible();
+  await expect(p2.locator(".battle-command-row .battle-quick-actions")).toBeVisible();
 });

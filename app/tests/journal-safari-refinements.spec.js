@@ -21,7 +21,7 @@ async function enter(page, d, forceCatch = false) {
   await page.addInitScript(({ d, forceCatch }) => {
     localStorage.setItem("rivals.mode", "guest");
     if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
-    localStorage.setItem("rivals.whats-changed.v1", "1.2.0");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["idle", "safari", "pokemon", "quests", "journal", "gym", "trainers", "research", "oak-lab"]));
     if (forceCatch) crypto.getRandomValues = array => array.fill(0);
   }, { d, forceCatch });
@@ -70,7 +70,7 @@ test("battle chain, Hunt and audio pills have matching heights", async ({ page }
   await nav(page, "Battles").click();
   for (const [width, height] of [[320, 740], [393, 852], [852, 393]]) {
     await page.setViewportSize({ width, height });
-    const pills = page.locator(".battle-heading-actions");
+    const pills = page.locator(width > height ? ".battle-field-actions" : ".battle-heading-actions");
     await expect(pills.locator(".battle-chain-pill")).toBeVisible();
     const heights = await pills.locator(".battle-chain-pill, .hunt-badge, .battle-sound-toggle").evaluateAll(els => els.map(el => el.getBoundingClientRect().height));
     expect(heights).toHaveLength(3);
