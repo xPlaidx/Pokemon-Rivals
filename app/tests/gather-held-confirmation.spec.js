@@ -7,7 +7,8 @@ test("Gather lists exact item quantities, and Cancel leaves held items and the B
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const p = data.player, [lead, template] = p.party;
-  Object.assign(p, { currentRegion: "kanto", regionChampions: [], regionsOpen: [] });
+  Object.assign(p, { currentRegion: "kanto", regionChampions: [], regionsOpen: [], badges: [] });
+  p.trainerBattles.rival.done = [];
   p.items = { oranberry: 0, sitrusberry: 0 };
   p.party = [lead, ...[
     ["g1", "Pidgey", "oranberry"], ["g2", "Eevee", "oranberry"], ["g3", "Rattata", "sitrusberry"],
@@ -30,7 +31,7 @@ test("Gather lists exact item quantities, and Cancel leaves held items and the B
   }
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Pokémon", exact: true }).click();
   await page.getByRole("tab", { name: "Collection", exact: true }).click();
-  await page.getByRole("button", { name: "Gather items", exact: true }).click();
+  await page.getByRole("button", { name: "Select", exact: true }).click();
   for (const name of [/Pidgey.*stored/, /Eevee.*stored/, /Rattata.*stored/])
     await page.getByRole("button", { name }).click();
   const gather = page.getByRole("button", { name: "Gather", exact: true });
