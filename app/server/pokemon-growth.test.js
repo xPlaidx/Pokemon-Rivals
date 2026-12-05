@@ -61,3 +61,21 @@ test("Rare Candy batches validate the whole quantity before growing or spending"
   assert.throws(() => useGrowthItem(p, c.id), /quantity|cap/);
   assert.equal(p.items.rarecandy, 1);
 });
+
+test("Keep All dismisses only the presented offers and preserves current and relearnable moves", () => {
+  const moves = ["watergun", "rapidspin", "recover", "camouflage"];
+  const c = { id: "a", species: "Staryu", level: 55, moveIds: [...moves],
+    learnedMoveIds: [...moves, "powergem", "hydropump", "cosmicpower"], pendingMoves: ["powergem", "hydropump", "cosmicpower"] };
+  const other = { id: "b", species: "Staryu", level: 55, pendingMoves: ["hydropump"] };
+  const p = { party: [c, other] };
+  assert.throws(() => manageMoves(p, { id: c.id, dismissOffers: true }), /pending move offers/);
+  assert.deepEqual(c.pendingMoves, ["powergem", "hydropump", "cosmicpower"]);
+  // Cosmic Power arrived after the client opened the popup. Don't dismiss it or another Pokémon's offers.
+  for (let i = 0; i < 2; i++) manageMoves(p, { id: c.id, dismissOffers: ["powergem", "hydropump"] });
+  assert.deepEqual(c.pendingMoves, ["cosmicpower"]);
+  assert.deepEqual(other.pendingMoves, ["hydropump"]);
+  assert.deepEqual(c.moveIds, moves);
+  assert.ok(c.learnedMoveIds.includes("hydropump"));
+  manageMoves(p, { id: c.id, move: "hydropump", replace: "watergun" });
+  assert.deepEqual(c.moveIds, ["hydropump", ...moves.slice(1)]);
+});

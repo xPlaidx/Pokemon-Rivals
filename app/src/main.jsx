@@ -5469,10 +5469,18 @@ function App() {
                 aria-label="Learn a move"
                 className={`panel modal detail-modal${detailPanel === "moves" ? " moves-modal" : detailPanel === "candies" ? " candies-modal" : ""}`}
               >
-                <h2>
-                  {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
-                  {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
-                </h2>
+                <header className="pending-move-heading">
+                  <h2>
+                    {pokemon.nickname || speciesLabel(pokemon.species)} wants to learn{" "}
+                    {catalog.moves[pokemon.pendingMoves[0]]?.name || "a new move"}
+                  </h2>
+                  {pokemon.pendingMoves.length > 1 && (
+                    <button type="button" className="btn secondary pending-move-keep-all" disabled={busy}
+                      onClick={() => run(async () => learnMove(pokemon.id, { dismissOffers: pokemon.pendingMoves }))}>
+                      Keep All
+                    </button>
+                  )}
+                </header>
                 <MoveManager
                   key={`${pokemon.id}:${pokemon.pendingMoves[0]}`}
                   pokemon={pokemon}
