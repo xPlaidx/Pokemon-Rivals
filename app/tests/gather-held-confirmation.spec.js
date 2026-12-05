@@ -40,12 +40,10 @@ test("Gather lists exact item quantities, and Cancel leaves held items and the B
     const p = JSON.parse(localStorage.getItem(key)).player;
     return [p.items.oranberry || 0, p.items.sitrusberry || 0, p.party.filter(c => /^g[123]$/.test(c.id)).map(c => c.heldItem)];
   }, GUEST_KEY);
-  await page.getByRole("button", { name: "Actions", exact: true }).click();
   await gather.click();
   await expect(dialog.getByRole("listitem")).toHaveText([/Oran Berry.*×2/, /Sitrus Berry.*×1/]);
   await dialog.getByRole("button", { name: "Cancel" }).click();
   expect(await stash()).toEqual([0, 0, ["oranberry", "oranberry", "sitrusberry"]]);
-  await page.getByRole("button", { name: "Actions", exact: true }).click();
   await gather.click();
   await dialog.getByRole("button", { name: "Gather items" }).click();
   await expect(dialog).toHaveCount(0);
