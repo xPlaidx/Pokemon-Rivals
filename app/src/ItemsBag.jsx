@@ -1,7 +1,6 @@
 import { EV_BERRIES, evBerryEffect, evBerryMax } from "../shared/ev-berries.js";
 import NewItemBadge from "./NewItemBadge";
 import { markItemSeen, useItemNewness } from "./item-newness";
-import { useMenuPreview } from "./menu-preview.jsx";
 import { BAG_SORTS, bagOpeningCategory, readBagPreferences, writeBagPreferences } from "./bag-preferences";
 import { recentBagRank } from "./bag-recent";
 import "./compact-item-list.css";
@@ -48,6 +47,7 @@ const STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Attack",
 const STAT_IDS = Object.keys(STAT_NAMES);
 export default function ItemsBag({
   player: p,
+  menuPreview: preview = false,
   busy,
   blocked,
   onBlocked,
@@ -68,7 +68,6 @@ export default function ItemsBag({
   recentRanks = {},
   backLabel = "Back to Home",
 }) {
-  const preview = useMenuPreview();
   const [expanded, setExpanded] = useState(null);
   const [pinNotice, setPinNotice] = useState("");
   // Opened from the battle/explore screen, only the active team can be picked; otherwise any Pokémon you own.

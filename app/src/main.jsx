@@ -314,7 +314,6 @@ function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
 function App() {
-  const menuPreview = useMenuPreview();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const refresh = () => { if (!document.hidden) setClock(Date.now()); };
@@ -905,6 +904,7 @@ function App() {
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   const appUpdate = useAppUpdate({ hold: changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
+  const menuPreview = useMenuPreview(appUpdate.channel);
   // Report only the signed-in account's selected branch; an older server can silently decline.
   const branchReportQueue = useRef(Promise.resolve());
   useEffect(() => {
@@ -3364,6 +3364,7 @@ function App() {
               )}
               {page === "items" && (
                 <ItemsBag
+                  menuPreview={menuPreview}
                   key={`${bagScope(p)}:${bagCategory}:${bagPokemon || ""}`}
                   recentRanks={recentBagRanks}
                   navigation={onRetap => itemsSwitch("bag", onRetap)}
@@ -3450,6 +3451,7 @@ function App() {
               )}
               {page === "mart" && (
                 <PokeMart
+                  menuPreview={menuPreview}
                   navigation={onRetap => itemsSwitch("mart", onRetap)}
                   online={!guest && !p.simulated}
                   key={martSection}

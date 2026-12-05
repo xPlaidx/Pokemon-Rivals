@@ -14,7 +14,6 @@ import { martView, ownedCount, sellable, martName, martPurchaseRoom } from "../s
 import { sellPrice } from "../shared/mart-data.js";
 import { ITEMS } from "../shared/items.js";
 import { formatMoney } from "../shared/money.js";
-import { useMenuPreview } from "./menu-preview.jsx";
 import "./compact-item-list.css";
 import { ItemGroupHeading, useItemGroups } from "./ItemGroups";
 import "./mart-menu-preview.css";
@@ -166,6 +165,7 @@ export function isMartStocked(p, item, online) {
 
 export default function PokeMart({
   player: p,
+  menuPreview = false,
   online = false,
   busy,
   blocked,
@@ -179,11 +179,10 @@ export default function PokeMart({
   onBuy,
   onSell,
 }) {
-  const menusPreview = useMenuPreview();
   const focused = !!focusedItem;
   const tmListing = focused;
   const listId = useId();
-  const preview = menusPreview || focused;
+  const preview = menuPreview || focused;
   const Frame = tmListing ? "section" : SwipePage;
   const { isNewItem, itemsRef } = useItemNewness(p);
   const sections = martView(p);
