@@ -1,6 +1,10 @@
-## Version 2.1.42 (367) · Beta · December 4, 2026
+## Version 2.1.43 (368) · Beta · December 4, 2026
 
-- **Collection:** Select Pokémon across boxes to move or release them together, or gather their held items after reviewing the exact quantities.
+- **Collection:** Select Pokémon across boxes to move or release them together, or preview the exact items they’re holding before gathering them.
+- **Bag:** Use buttons are centered. After choosing a Pokémon, the recipient, quantity, and confirmation controls line up.
+- **Level-up Moves:** Keep All skips the remaining offers for that Pokémon while keeping its current moves. You can relearn skipped moves later.
+- **Battles:** In landscape, the chain, Hunt, and mute sit above larger shortcuts with item counts. Friends Doubles shows one replacement prompt and only the opponent’s Poké Ball count.
+- **Shiny Hunts:** An interrupted hunt shows your saved chain and lets you resume without resetting it.
 
 ## Version 2.1.41 (365) · Beta · December 4, 2026
 
