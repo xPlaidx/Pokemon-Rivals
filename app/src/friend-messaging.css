@@ -19,6 +19,18 @@
   flex: none;
 }
 .message-sheet .message-topbar select { min-height: 44px; padding-inline: 10px; font-size: 1rem; font-weight: 700; }
+.message-sheet .message-direct-recipient {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.message-sheet .message-direct-recipient strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .message-sheet .friend-messages :is(.message-topbar, .message-composer) .icon-button {
   min-width: 44px;
   width: 44px;

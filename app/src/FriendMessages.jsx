@@ -11,6 +11,7 @@ export default function FriendMessages({
   me,
   friends,
   initialFriend = "",
+  directOnly = false,
   onClose,
   onRead,
   onConversation,
@@ -60,6 +61,7 @@ export default function FriendMessages({
   const apiNow = useRef(api);
   apiNow.current = api;
   useEffect(() => {
+    if (directOnly) return;
     let active = true,
       inflight = false;
     const refresh = async () => {
@@ -85,7 +87,7 @@ export default function FriendMessages({
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, []);
+  }, [directOnly]);
   useEffect(() => {
     apiNow.current("messages/mutes").then((r) => setMutes(r.mutes || [])).catch(() => {});
   }, []);
@@ -397,7 +399,12 @@ export default function FriendMessages({
       >
         <header className="message-topbar">
           <h2 id="friend-messages-title" className="sr-only">Messages</h2>
-          <select
+          {directOnly ? (
+            <div className="message-direct-recipient">
+              <small className="muted">Direct message</small>
+              <strong title={friend}>{friend}</strong>
+            </div>
+          ) : <select
             aria-label="Message conversation"
             value={friend}
             disabled={busy || creating}
@@ -410,7 +417,7 @@ export default function FriendMessages({
             {!!groups.length && <optgroup label="Groups">
               {groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name}{g.unread > 0 ? ` (${g.unread} unread)` : ""}</option>)}
             </optgroup>}
-          </select>
+          </select>}
           <button type="button" className="icon-button message-options" aria-label="Conversation options"
             aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}
             disabled={creating}>•••</button>
@@ -418,8 +425,8 @@ export default function FriendMessages({
         </header>
         {!creating && toolsOpen && (
           <div className="message-chat-tools" aria-label="Conversation options">
-            <button type="button" className="btn secondary" disabled={busy || !groupsReady || !friends.length}
-              onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>New group</button>
+            {!directOnly && <button type="button" className="btn secondary" disabled={busy || !groupsReady || !friends.length}
+              onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>New group</button>}
             {friend && <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
               {muted ? "Unmute" : "Mute"}
             </button>}

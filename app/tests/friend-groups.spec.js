@@ -16,7 +16,7 @@ test('three real local accounts create a named group, exchange escaped text, cle
  // A committed send whose response is lost must retry with the same id, yielding one server row.
  let first=true;const attempts=[];await page.route('**/api/groups/send?*',async route=>{attempts.push(route.request().postDataJSON().clientId);if(first){first=false;await route.fetch({url:target(route)});await route.abort('failed');}else await route.fallback();});await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('retry group message');await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByRole('alert')).toBeVisible();await page.waitForTimeout(2200);await expect(dialog.getByRole('alert')).toBeVisible();await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByRole('log').getByText('retry group message',{exact:true})).toBeVisible();await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toHaveValue('');expect(attempts).toHaveLength(2);expect(attempts[0]).toBe(attempts[1]);
  await call('groups/send',{group:group.id,text:'Hello from Cara',clientId:`browser-cara-${id}`},c);await expect(dialog.getByText('Hello from Cara',{exact:true})).toBeVisible({timeout:10000});await expect.poll(async()=>(await call('alerts',undefined,a)).groupMessages?.length||0).toBe(0);expect((await call('alerts',undefined,b)).groupMessages[0].count).toBe(3);
- for(const [width,height] of [[320,740],[393,852],[852,393]]){await page.setViewportSize({width,height});await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toBeVisible();const sendBox=await dialog.getByRole('button',{name:'Send',exact:true}).boundingBox(); expect(sendBox.y+sendBox.height).toBeLessThanOrEqual(height);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.waitForTimeout(500);await page.screenshot({path:`work/friend-groups/group-${width}.png`});}
+ for(const [width,height] of [[320,740],[393,852],[852,393]]){await page.setViewportSize({width,height});await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toBeVisible();await expect.poll(async()=>{ const box=await dialog.getByRole('button',{name:'Send',exact:true}).boundingBox(); return box ? box.y+box.height : Infinity; }).toBeLessThanOrEqual(height);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.waitForTimeout(500);await page.screenshot({path:`work/friend-groups/group-${width}.png`});}
  await options.click();await dialog.getByRole('button',{name:'Leave group',exact:true}).click();await expect(dialog.getByText('Leave this group?',{exact:true})).toBeVisible();await dialog.getByRole('button',{name:'Leave group',exact:true}).click();await expect(dialog.locator('.message-group-heading')).toHaveCount(0);expect((await call('groups',undefined,a)).groups).toHaveLength(0);expect((await call(`groups/messages?group=${group.id}`,undefined,b)).messages).toHaveLength(3);
  await page.setViewportSize({width:393,height:852});
  const next=(await call('groups/create',{name:'Notification crew',members:[alice],clientId:`notify-group-${id}`},b)).group;
@@ -25,12 +25,39 @@ test('three real local accounts create a named group, exchange escaped text, cle
  const notice=page.locator('.game-notice').filter({hasText:'New messages in Notification crew.'});await expect(notice).toBeVisible({timeout:10000});await notice.click();await expect(dialog.getByRole('combobox',{name:'Message conversation'}).locator('option:checked')).toHaveText(/Notification crew/);await expect(dialog.getByText('Open the right group',{exact:true})).toBeVisible();expect(errors).toEqual([]);
 });
 
-test('existing one-to-one conversations still send and acknowledge privately',async({page})=>{
- const id=Date.now().toString().slice(-7),alice=`DirectA${id}`,bob=`DirectB${id}`,a=await account(alice),b=await account(bob);
- await call('friends/request',{name:bob},a);await call('friends/respond',{name:alice,accept:true},b);await call('messages/send',{name:alice,text:'Original direct conversation',clientId:`direct-first-${id}`},b);
- await enter(page,a);await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Battles/}).click();await page.getByRole('button',{name:`Message ${bob}`,exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Messages',exact:true});await expect(dialog.getByText('Original direct conversation',{exact:true})).toBeVisible();await expect.poll(async()=>(await call('alerts',undefined,a)).messages?.length||0).toBe(0);
- await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('Direct reply');await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByText('Direct reply',{exact:true})).toBeVisible();expect((await call(`messages?with=${alice}`,undefined,b)).messages.at(-1).text).toBe('Direct reply');
+test("a friend's Message button opens only their direct chat after a group was open", async ({ page }) => {
+  const id = Date.now().toString().slice(-7), alice = `DirectA${id}`, bob = `DirectB${id}`, cara = `DirectC${id}`;
+  const a = await account(alice), b = await account(bob), c = await account(cara);
+  for (const [name, token] of [[bob, b], [cara, c]]) {
+    await call("friends/request", { name }, a);
+    await call("friends/respond", { name: alice, accept: true }, token);
+  }
+  await call("messages/send", { name: alice, text: "Original direct conversation", clientId: `direct-first-${id}` }, c);
+  const crew = (await call("groups/create", { name: "Battle crew", members: [bob, cara], clientId: `direct-crew-${id}` }, a)).group;
+  await call("groups/send", { group: crew.id, text: "In the group", clientId: `direct-group-message-${id}` }, a);
+  await enter(page, a);
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: /^Battles/ }).click();
+  const inbox = page.getByRole("button", { name: /Messages (and|&) groups/ });
+  const dialog = page.getByRole("dialog", { name: "Messages", exact: true });
+  const picker = dialog.getByRole("combobox", { name: "Message conversation" });
+  await inbox.click();
+  await picker.selectOption(`group:${crew.id}`);
+  await expect(dialog.getByText("In the group", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close messages" }).click();
+  await page.getByRole("button", { name: `Message ${cara}`, exact: true }).click();
+  await expect(dialog.locator(".message-direct-recipient")).toContainText(cara);
+  await expect(picker).toHaveCount(0);
+  await expect(dialog.getByText("Original direct conversation", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("In the group", { exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Conversation options" }).click();
+  await expect(dialog.getByRole("button", { name: "New group", exact: true })).toHaveCount(0);
+  await expect.poll(async () => (await call("alerts", undefined, a)).messages?.length || 0).toBe(0);
+  await dialog.getByRole("textbox", { name: "Message", exact: true }).fill("Direct reply");
+  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(dialog.getByText("Direct reply", { exact: true })).toBeVisible();
+  expect((await call(`messages?with=${alice}`, undefined, c)).messages.at(-1).text).toBe("Direct reply");
+  expect((await call(`messages?with=${alice}`, undefined, b)).messages).toHaveLength(0);
+  expect((await call(`groups/messages?group=${crew.id}`, undefined, b)).messages.map(m => m.text)).toEqual(["In the group"]);
 });
 
 test("messages keep drafts by conversation, respect history scroll and leave room above the keyboard", async ({ page }) => {
@@ -51,11 +78,12 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
   await page.setViewportSize({ width: 393, height: 852 });
   await enter(page, a);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: /^Battles/ }).click();
-  await page.getByRole("button", { name: `Message ${scout}`, exact: true }).click();
+  await page.getByRole("button", { name: /Messages (and|&) groups/ }).click();
   const dialog = page.getByRole("dialog", { name: "Messages", exact: true });
   const stream = dialog.getByRole("log", { name: "Conversation" });
   const compose = dialog.getByRole("textbox", { name: "Message", exact: true });
   const choose = dialog.getByRole("combobox", { name: "Message conversation" });
+  await choose.selectOption(scout);
   await expect(stream.getByText(/Training log 22:/)).toBeInViewport();
   await compose.fill("Draft for my first friend");
   await choose.selectOption(rival);
