@@ -1975,12 +1975,25 @@ function App() {
                 ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
                 : openBattleSettings()}
             >
-              {item ? <><ItemIcon id={id} size={24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
+              {item ? <><ItemIcon id={id} size={compact ? 34 : 24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
             </button>
           );
         })}
       </div>
     );
+  }
+  function renderFieldTools() {
+    const wild = battle?.kind === "wild" && !friendBattle;
+    const chain = wild && p.huntTarget ? chainCountFor(p) : 0;
+    return <>
+      {chain > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chain}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chain.toLocaleString()}</span></span>}
+      {wild && <button type="button" className="hunt-badge" disabled={busy || !!huntSummary}
+        {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">Hunt</button>}
+      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
+        onClick={() => { setSound(!sound); setBattleAudioEnabled(!sound); }}>
+        <Icon name={sound ? "sound" : "muted"} size={20} />
+      </button>
+    </>;
   }
   function applyBattleUpdate(d) {
     queueBattleLearned(p, d.player);
@@ -4014,21 +4027,11 @@ function App() {
                     }
                   >
                     <div className="battle-heading-actions">
-                      {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
-                      {battle?.kind === "wild" && !friendBattle && p.huntTarget && chainCountFor(p) > 0 && <span className="battle-chain-pill" aria-label={`Shiny chain ${chainCountFor(p)}`} title={`${speciesLabel(p.huntTarget)} chain`}><ChainMark /><span>{chainCountFor(p).toLocaleString()}</span></span>}
+                      <div className="battle-utility-row">
+                        {!normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
+                        {renderFieldTools()}
+                      </div>
                       {activeBattle && !activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture && renderBattleShortcuts(true)}
-                    {battle?.kind === "wild" && !friendBattle && (
-                      <button type="button" className="hunt-badge" disabled={busy || !!huntSummary} {...holdTip(() => setHuntIntro(true))} onClick={() => toggleHuntMode(!huntMode)} aria-pressed={huntMode} aria-label="Hunt mode">
-                        Hunt
-                      </button>
-                    )}
-                      <button type="button" className="icon-button battle-sound-toggle" aria-label={sound ? "Mute battle sound" : "Unmute battle sound"}
-                        onClick={() => {
-                          setSound(!sound);
-                          setBattleAudioEnabled(!sound);
-                        }}>
-                        <Icon name={sound ? "sound" : "muted"} size={20} />
-                      </button>
                     </div>
                   </SectionHeading>
                   {huntRetry && <section className="panel hunt-retry" aria-label="Hunt paused">
