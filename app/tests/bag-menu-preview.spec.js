@@ -91,6 +91,51 @@ test("Bag and Pokémart share the compact rows and full-width tabs", async ({ pa
   await expect(page.locator(".compact-item-entry[data-expanded='true']")).toHaveCount(1);
 });
 
+test("Rare Candy confirmation aligns the recipient, quantity, and actions on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await open(page, true, p => {
+    p.items.rarecandy = 80;
+    Object.assign(p.party[0], { species: "Staryu", nickname: "Staryu", level: 20, xp: 0, moveIds: ["watergun"] });
+  });
+  await bag(page);
+  const item = page.locator('.compact-item-entry[data-item-id="rarecandy"]');
+  await item.getByRole("button", { name: /^Rare Candy/ }).click();
+  const pick = async () => {
+    await item.getByRole("button", { name: "Find Pokémon", exact: true }).click();
+    await page.getByRole("region", { name: "Choose an item recipient" }).getByRole("button", { name: /Staryu/ }).click();
+  };
+  await pick();
+  await item.getByRole("button", { name: /^Rare Candy quantity: 1[.]/ }).click();
+  const input = item.getByRole("textbox", { name: "Rare Candy quantity" });
+  await input.fill("50");
+  await input.press("Enter");
+  const panel = item.locator(".inventory-action");
+  const recipient = panel.locator(".bag-selected-recipient");
+  const label = panel.getByText("Quantity", { exact: true });
+  const stepper = panel.getByRole("group", { name: "Rare Candy quantity", exact: true });
+  const cancel = panel.getByRole("button", { name: "Cancel", exact: true });
+  const use = panel.getByRole("button", { name: "Use 50 Rare Candies", exact: true });
+  const rects = await Promise.all([panel, recipient, label, stepper, cancel, use].map(el => el.boundingBox()));
+  const [frame, selected, quantity, controls, left, right] = rects;
+  expect(Math.abs(selected.x - frame.x)).toBeLessThan(1);
+  expect(Math.abs(selected.width - frame.width)).toBeLessThan(1);
+  expect(Math.abs(quantity.y + quantity.height / 2 - controls.y - controls.height / 2)).toBeLessThan(2);
+  expect(Math.abs(left.y - right.y)).toBeLessThan(1);
+  expect(Math.abs(left.height - right.height)).toBeLessThan(1);
+  expect(left.height).toBeGreaterThanOrEqual(44);
+  expect(right.x + right.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+  if (process.env.RIVALS_BAG_CONFIRM_PREVIEW)
+    await item.screenshot({ path: process.env.RIVALS_BAG_CONFIRM_PREVIEW, animations: "disabled" });
+  const count = () => page.evaluate(() => JSON.parse(localStorage.getItem("rivals.guest.v1")).player.items.rarecandy);
+  await cancel.click();
+  expect(await count()).toBe(80);
+  await pick();
+  await item.getByRole("button", { name: "Increase Rare Candy quantity" }).click();
+  await item.getByRole("button", { name: "Use 2 Rare Candies", exact: true }).click();
+  await expect.poll(count).toBe(78);
+});
+
 test("Find Pokémon opens Party and Collection, and a boxed choice changes nothing until Give", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page, true, (p) => { p.teamIds = p.teamIds.filter(id => id !== p.party[3].id); });
