@@ -11286,7 +11286,6 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 
 /* Collection multi-select and release confirmation. */
 .storage-release-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.storage-release-bar.is-active { justify-content: space-between; padding: 8px 10px; border-radius: 16px; background: var(--well); border: 1px solid var(--line); }
 .storage-release-bar .release-count { margin-inline-end: auto; color: var(--muted); }
 .storage-release-bar .release-count strong { color: var(--text); font-size: 1.05rem; }
 .storage-release-bar .btn { min-height: 44px; }
@@ -11570,7 +11569,6 @@ button.money-pill { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Collection selection entry point under the box. */
 .storage-release-bar { justify-content: center; margin: 16px 0 8px; }
 .storage-release-bar .release-start { min-width: 200px; min-height: 46px; }
-.storage-release-bar.is-active { justify-content: center; flex-wrap: wrap; }
 /* Item popup: a star puts the item on the Home Bag card. */
 .item-info { position: relative; }
 .item-favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--well); color: var(--muted); cursor: pointer; }
@@ -11669,14 +11667,49 @@ html body .header-tickets .wallet-pills {
 .mart-travel::after { content: ""; position: absolute; inset: auto 0 -14px; border-bottom: 1px solid var(--line); }
 
 .storage-release-bar.is-active {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  margin: 12px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
 }
-.storage-release-bar .release-count { justify-self: start; }
-.storage-release-bar .release-select-box { justify-self: end; }
-.storage-release-bar.is-active .btn { width: 100%; margin: 0; }
+.storage-release-bar .release-count { white-space: nowrap; margin-inline-end: auto; }
+.storage-release-bar.is-active .btn { min-height: 44px; padding-inline: 12px; margin: 0; white-space: nowrap; }
+.storage-actions-wrap { position: relative; }
+.storage-actions-trigger { display: inline-flex; align-items: center; gap: 5px; }
+.storage-actions-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.storage-actions-popover {
+  position: absolute;
+  z-index: 12;
+  inset-inline-end: 0;
+  bottom: calc(100% + 6px);
+  min-width: 160px;
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+.storage-action {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+.storage-action:not(:disabled):is(:hover,:active,:focus-visible) { background: var(--well); }
+.storage-action.is-destructive { color: var(--error, #f24444); }
+.storage-action:disabled { opacity: .48; }
+.storage-actions-popover .release-hint { padding: 6px 8px; margin: 0; }
 .storage-move-modal .button-row { margin-top: 12px; }
 
 .friendship-hearts { display: flex; gap: 2px; margin-top: 5px; color: var(--muted); }
