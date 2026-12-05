@@ -53,3 +53,66 @@ html body .bag-preview-action .bag-preview-buy {
   padding: 4px 12px;
   font-size: .78rem;
 }
+
+/* Bring the recipient, optional inputs and confirmation back onto the same inset as the item description. */
+.bag-preview-action .inventory-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+}
+.bag-preview-action .inventory-action > p { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.4; }
+.bag-preview-action .bag-selected-recipient {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+}
+.bag-preview-action .bag-selected-recipient > .sprite { width: 44px; height: 44px; }
+.bag-preview-action .bag-selected-recipient > span { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.bag-preview-action .bag-selected-recipient small { color: var(--muted); }
+.bag-preview-action .bag-selected-recipient > button {
+  margin: 0;
+  min-height: 44px;
+  max-width: 102px;
+  padding: 4px 8px;
+  font-size: .75rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+.bag-preview-action .item-quantity-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+.bag-preview-action .item-quantity-row > strong { font-size: .9rem; }
+.bag-preview-action .item-quantity-row:has(> .btn) > strong { grid-column: 1 / -1; }
+.bag-preview-action .item-quantity-row:has(> .btn) .quantity-stepper { justify-self: end; min-width: 0; }
+.bag-preview-action .item-quantity-row .quantity-stepper { margin: 0; gap: 6px; }
+.bag-preview-action .item-quantity-row .quantity-stepper > * { flex: none; }
+.bag-preview-action .item-quantity-row .qty-value { min-width: 42px; min-height: 44px; font-variant-numeric: tabular-nums; }
+.bag-preview-action .item-quantity-row > .btn { min-height: 44px; margin: 0; padding: 4px 10px; }
+.bag-preview-action .inventory-action > .button-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 8px;
+  margin: 0;
+}
+.bag-preview-action .inventory-action > .button-row > .btn {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
