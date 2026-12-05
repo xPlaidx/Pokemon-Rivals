@@ -11381,6 +11381,7 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 .transfer-row > .party-transfer, .collection-layout .pokemon-detail .transfer-row > .party-transfer { margin-top: 0; }
 .transfer-row.has-side > .btn { min-height: 50px; padding-inline: 8px; }
 .transfer-row.has-side > .btn:not(.party-transfer) { font-size: 13px; }
+.transfer-row > .smogon-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; text-decoration: none; }
 .detail-actions-release { grid-template-columns: 1fr; }
 .detail-actions-release .release-button { width: 100%; margin-top: 0; }
 

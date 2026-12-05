@@ -143,7 +143,7 @@ import { storageSlots, applyParty, planBoxMove } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
-import { breedSpecies } from "../shared/eggs.js";
+import { SmogonLink } from "./DexLinks";
 import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
@@ -1762,7 +1762,7 @@ function App() {
     ids.splice(to, 0, ids.splice(from, 1)[0]);
     transferStorage({ ids });
   }
-  // `side` (the Day Care button, when there is one) sits to the right of Move to box.
+  // The Smogon reference sits to the right of the party transfer button.
   const transferControls = (side) => chosen && (
     <div className="transfer-controls">
       <div className={side ? "transfer-row has-side" : "transfer-row"}>
@@ -3875,43 +3875,17 @@ function App() {
                     busy={busy}
                     onRetrain={(body) => run(async () => setP(await api("pokemon/retrain", body)))}
                   />
-                  {transferControls(
-                    (p.daycare?.pairs?.length || 0) > 0 &&
-                      (inDaycare(p, chosen.id) ? (
-                        <Button
-                          variant="secondary"
-                          disabled={busy}
-                          onClick={() => run(async () => setP(await api("daycare/withdraw", { id: chosen.id })))}
-                        >
-                          Take back from Day Care
-                        </Button>
-                      ) : (
-                        (() => {
-                          const pairs = p.daycare.pairs,
-                            free = pairs.map((x, i) => ({ x, i })).filter(({ x }) => !x.a || !x.b),
-                            match = free.find(({ x }) => {
-                              const o = p.party.find((c) => c.id === (x.a || x.b));
-                              return o && breedSpecies(o, chosen);
-                            }),
-                            target = match || free.find(({ x }) => x.a || x.b) || free[0];
-                          return (
-                            <Button
-                              variant="secondary"
-                              disabled={busy || !target}
-                              onClick={() =>
-                                !!p.encounter || (!!activeBattle && !activeBattle.ended)
-                                  ? setEncounterBlock(true)
-                                  : run(async () => {
-                                      setP(await api("daycare/deposit", { id: chosen.id, pair: target.i }));
-                                      setPage("daycare");
-                                    })
-                              }
-                            >
-                              {target ? "Send to Day Care" : "Day Care is full"}
-                            </Button>
-                          );
-                        })()
-                      )),
+                  {transferControls(<SmogonLink species={chosen.species} form={chosen.form} />)}
+                  {inDaycare(p, chosen.id) && (
+                    <div className="detail-actions detail-actions-release">
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() => run(async () => setP(await api("daycare/withdraw", { id: chosen.id })))}
+                      >
+                        Take back from Day Care
+                      </Button>
+                    </div>
                   )}
                   <div className="detail-actions detail-actions-release">
                     <Button
