@@ -8618,7 +8618,22 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 .trainer-battles > .section-title-row { margin-bottom: 12px; }
 .trainer-battles .gym-trainers-bag { flex: none; margin: 0 0 0 auto; min-height: 44px; }
 .trainer-battles h2 { margin: 0 0 4px; font-size: 1.1rem; }
-.trainer-battles > p { margin: 0 0 10px; font-size: 0.82rem; }
+.trainer-battles-body > p { margin: 0 0 10px; font-size: 0.82rem; }
+.trainer-battles .trainer-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.trainer-section-toggle > svg { flex: none; color: var(--muted); }
+.trainer-section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .trainer-battles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .trainer-row {
   display: grid;

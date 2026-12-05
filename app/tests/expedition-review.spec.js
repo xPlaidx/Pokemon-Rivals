@@ -100,3 +100,29 @@ await expect(survey).toContainText('Trainer Lv. 20');
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('rivals.guest.v1')).player);expect(Object.keys(saved.areaQuests.claimed)).toHaveLength(3);expect(saved.areaQuests.eeveeExpedition).toBeNull();
  expect(errors).toEqual([]);expect(calls).toEqual([]);
 });
+
+test("route Trainers start expanded and collapsing brings Area sightings closer", async ({ page }) => {
+  await seed(page);
+  await kanto(page);
+  await page.getByRole("button", { name: "Open Route 11", exact: true }).click();
+  const trainers = page.getByRole("region", { name: "Trainers", exact: true });
+  const toggle = trainers.getByRole("button", { name: "Trainers", exact: true });
+  const rows = trainers.locator(".trainer-row");
+  const sightings = page.getByRole("heading", { name: "Area sightings", exact: true });
+  const distance = () => page.evaluate(() => {
+    const above = document.querySelector(".trainer-battles .section-title-row").getBoundingClientRect();
+    const below = document.querySelector(".area-sightings").getBoundingClientRect();
+    return below.top - above.bottom;
+  });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(rows.first()).toBeVisible();
+  await expect(sightings).toBeVisible();
+  const before = await distance();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(rows.first()).toBeHidden();
+  expect(await distance()).toBeLessThan(before - 80);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(rows.first()).toBeVisible();
+});

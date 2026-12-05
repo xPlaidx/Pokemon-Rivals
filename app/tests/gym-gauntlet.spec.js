@@ -42,6 +42,12 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   const info = header.getByRole("button", { name: "How Gyms work", exact: true });
   const bag = header.getByRole("button", { name: "Bag", exact: true });
   await expect(header.getByRole("heading", { name: "Gym Trainers", exact: true })).toBeVisible();
+  const toggle = header.getByRole("button", { name: "Gym Trainers", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(trainers.locator(".trainer-row").first()).toBeHidden();
+  await expect(bag).toBeVisible();
   await expect(trainers.getByText(/Leaving the Gym or losing resets/)).toHaveCount(0);
   await info.click();
   const rules = page.getByRole("dialog", { name: "How Gyms work" });
@@ -49,6 +55,8 @@ test("Gym lists every step, preserves Bag/canceled exits and resets only confirm
   await expect(rules.getByText(/Use Bag items between battles/)).toBeVisible();
   await expect(rules.getByText(/You cannot change your party/)).toBeVisible();
   await rules.getByRole("button", { name: "Got it", exact: true }).click();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const rows = trainers.locator(".trainer-row");
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0).getByRole("button")).toBeEnabled();

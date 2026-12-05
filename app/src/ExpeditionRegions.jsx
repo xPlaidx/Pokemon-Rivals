@@ -15,7 +15,7 @@ import { createPortal } from "react-dom";
 import IdleExpeditions from "./IdleExpeditions";
 import { WalletPills } from "./PokeMart";
 import { ItemIcon } from "./item-art";
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useId } from "react";
 import { Icon, Sprite, TrainerPic, BadgeIcon, ShinyMark } from "./art";
 import {
   expeditionRegions,
@@ -238,6 +238,8 @@ function LeagueRun({ player, blocked, onLeague, region, onRivalLocation, onBag }
   );
 }
 function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, onBag, onRivalLocation }) {
+  const [expanded, setExpanded] = useState(true);
+  const trainersId = useId();
   const now = Date.now(),
     originalList = trainerList(player, area.id, now),
     list = sortTrainerList(originalList);
@@ -253,7 +255,13 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
   return (
     <section className="trainer-battles" aria-label={title}>
       <div className="section-title-row">
-        <h2>{title}</h2>
+        <h2>
+          <button type="button" className="trainer-section-toggle" data-press-style="flat"
+            aria-expanded={expanded} aria-controls={trainersId} onClick={() => setExpanded(open => !open)}>
+            <Icon name={expanded ? "down" : "chevron"} size={16} />
+            <span>{title}</span>
+          </button>
+        </h2>
         <InfoButton onClick={isGym ? gymTip.show : trainerTip.show} label={isGym ? "How Gyms work" : "How trainer battles work"} />
         {gymRunActiveHere && onBag && (
           <button type="button" className="btn secondary gym-trainers-bag" disabled={blocked} onClick={onBag}>Bag</button>
@@ -279,79 +287,81 @@ function TrainerBattles({ player, area, tickets, blocked, onTrainer, onLeague, o
           `The leader awards a badge that opens more of ${regionTitle}.`,
         ]}
       />
-      {(/(^|-)pokemon-league$/.test(area.id)) && onLeague && (
-        <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} onRivalLocation={onRivalLocation} onBag={onBag} />
-      )}
-      {isGym && requiredRivalForGym(player, gymAt(area.id)?.id) && (() => {
-        const rival = requiredRivalForGym(player, gymAt(area.id)?.id);
-        return <p className="gym-rival-required">Defeat {rival.name} first. <button type="button" className="btn secondary" disabled={blocked} onClick={() => onRivalLocation(rival.area)}>Visit {rival.location}</button></p>;
-      })()}
-      {gymRunActiveHere && (
-        <p className="gym-run-status muted" role="status">
-          Gym run · {player.gymRun.step} of {list.filter(t => t.kind === "gymtrainer").length + 1} battles won
-        </p>
-      )}
-      <ul>
-        {list.map((t) => {
-          const levels = t.party.map((m) => m.level),
-            lo = Math.min(...levels),
-            hi = Math.max(...levels),
-            needsTicket = t.state === "ready" && t.ticket && !tickets,
-            first = t.kind === "gym" || t.kind === "elite" || t.kind === "champion" ? "Challenge" : "Battle",
-            label =
-              t.state === "done"
-                ? "Defeated"
-                : t.state === "cooldown"
-                ? `Ready in ${waitText(t.readyAt - now)}`
-                : t.state === "locked"
-                  ? "Locked"
-                  : t.state === "earned"
-                    ? "Badge earned"
-                    : player.gymRun?.active && ["gymtrainer", "gym"].includes(t.kind) && t.state === "ready"
-                      ? "Continue"
-                    : t.seeker
-                      ? t.kind === "gymtrainer" ? "Begin run · VS Seeker" : "Rematch · VS Seeker"
-                    : t.ticket && t.kind === "gymtrainer"
-                      ? "Begin run · 1 ticket"
-                    : t.rematch
-                      ? player?.simulated
-                        ? "Rematch"
-                        : "Rematch · 1 ticket"
-                      : first;
-          return (
-            <li key={t.id} className="panel trainer-row" data-state={t.state}>
-              <TrainerPic pic={t.pic} size={64} className="trainer-row-pic" />
-              <div className="trainer-info">
-                <strong>
-                  {t.kind === "rival" && <Icon name="battle" size={14} />}{" "}
-                  {isGym && ["gymtrainer", "gym"].includes(t.kind) ? `${originalList.filter(x => ["gymtrainer", "gym"].includes(x.kind)).findIndex(x => x.id === t.id) + 1}. ` : ""}{t.name}
-                </strong>
-                {t.badge && (
-                  <span className="trainer-badge">
-                    <BadgeIcon id={t.badge.id} earned={t.badge.earned} size={18} />
-                    {t.badge.name}
-                  </span>
-                )}
-                <small>
-                  {lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`} ·{" "}
-                  {t.party.length} Pokémon{t.double ? " · Double battle" : ""}
-                  {t.wins ? ` · Won ${t.wins}×` : ""}
-                </small>
-                {t.state === "locked" && <small className="muted">{t.reason}</small>}
-              </div>
-              <button
-                className="btn secondary"
-                disabled={blocked || t.state !== "ready" || needsTicket}
-                data-state={t.state}
-                onClick={() => onTrainer(t.id, area.id)}
-                aria-label={`${label}: ${t.name}`}
-              >
-                {needsTicket ? "No tickets" : label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div id={trainersId} className="trainer-battles-body" hidden={!expanded}>
+        {isLeaguePlace && onLeague && (
+          <LeagueRun player={player} blocked={blocked} onLeague={onLeague} region={area.region} onRivalLocation={onRivalLocation} onBag={onBag} />
+        )}
+        {isGym && requiredRivalForGym(player, gymAt(area.id)?.id) && (() => {
+          const rival = requiredRivalForGym(player, gymAt(area.id)?.id);
+          return <p className="gym-rival-required">Defeat {rival.name} first. <button type="button" className="btn secondary" disabled={blocked} onClick={() => onRivalLocation(rival.area)}>Visit {rival.location}</button></p>;
+        })()}
+        {gymRunActiveHere && (
+          <p className="gym-run-status muted" role="status">
+            Gym run · {player.gymRun.step} of {list.filter(t => t.kind === "gymtrainer").length + 1} battles won
+          </p>
+        )}
+        <ul>
+          {list.map((t) => {
+            const levels = t.party.map((m) => m.level),
+              lo = Math.min(...levels),
+              hi = Math.max(...levels),
+              needsTicket = t.state === "ready" && t.ticket && !tickets,
+              first = t.kind === "gym" || t.kind === "elite" || t.kind === "champion" ? "Challenge" : "Battle",
+              label =
+                t.state === "done"
+                  ? "Defeated"
+                  : t.state === "cooldown"
+                  ? `Ready in ${waitText(t.readyAt - now)}`
+                  : t.state === "locked"
+                    ? "Locked"
+                    : t.state === "earned"
+                      ? "Badge earned"
+                      : player.gymRun?.active && ["gymtrainer", "gym"].includes(t.kind) && t.state === "ready"
+                        ? "Continue"
+                      : t.seeker
+                        ? t.kind === "gymtrainer" ? "Begin run · VS Seeker" : "Rematch · VS Seeker"
+                      : t.ticket && t.kind === "gymtrainer"
+                        ? "Begin run · 1 ticket"
+                      : t.rematch
+                        ? player?.simulated
+                          ? "Rematch"
+                          : "Rematch · 1 ticket"
+                        : first;
+            return (
+              <li key={t.id} className="panel trainer-row" data-state={t.state}>
+                <TrainerPic pic={t.pic} size={64} className="trainer-row-pic" />
+                <div className="trainer-info">
+                  <strong>
+                    {t.kind === "rival" && <Icon name="battle" size={14} />}{" "}
+                    {isGym && ["gymtrainer", "gym"].includes(t.kind) ? `${originalList.filter(x => ["gymtrainer", "gym"].includes(x.kind)).findIndex(x => x.id === t.id) + 1}. ` : ""}{t.name}
+                  </strong>
+                  {t.badge && (
+                    <span className="trainer-badge">
+                      <BadgeIcon id={t.badge.id} earned={t.badge.earned} size={18} />
+                      {t.badge.name}
+                    </span>
+                  )}
+                  <small>
+                    {lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`} ·{" "}
+                    {t.party.length} Pokémon{t.double ? " · Double battle" : ""}
+                    {t.wins ? ` · Won ${t.wins}×` : ""}
+                  </small>
+                  {t.state === "locked" && <small className="muted">{t.reason}</small>}
+                </div>
+                <button
+                  className="btn secondary"
+                  disabled={blocked || t.state !== "ready" || needsTicket}
+                  data-state={t.state}
+                  onClick={() => onTrainer(t.id, area.id)}
+                  aria-label={`${label}: ${t.name}`}
+                >
+                  {needsTicket ? "No tickets" : label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -856,6 +866,7 @@ export default function ExpeditionRegions({
         ))}
         {areaUnlocked(player, area) && (
         <TrainerBattles
+          key={area.id}
           player={player}
           area={area}
           tickets={tickets}
