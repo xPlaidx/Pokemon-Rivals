@@ -1,3 +1,7 @@
+## Version 2.1.42 (367) · Beta · December 4, 2026
+
+- **Collection:** Select Pokémon across boxes to move or release them together, or gather their held items after reviewing the exact quantities.
+
 ## Version 2.1.41 (365) · Beta · December 4, 2026
 
 - **Friend Battles:** Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged.
