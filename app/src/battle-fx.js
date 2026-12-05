@@ -66,15 +66,28 @@ export function throwBall(scene, { fromX, fromY, toX, toY, ratio = 1 }) {
   });
 }
 
+// Scale the actual texture frame to the arena's target size. A Gen IV frame is 80 px, not Emerald's 64 px.
+export function growBattleSprite(scene, sprite, size, duration, initialScale) {
+  sprite.setDisplaySize(size, size);
+  const { scaleX, scaleY } = sprite;
+  sprite.setScale(initialScale);
+  scene.tweens.add({ targets: sprite, scaleX, scaleY, duration });
+}
+
 // ---- entrance frames ------------------------------------------------------------------------------------------------
 // Emerald animates a foe's front picture as it comes out of its ball (the frames and holds are the cartridge's own).
-export const entrySheet = (mon) => "entry-" + spriteKey(spriteName(mon, true), { shiny: mon.shiny });
+export const entrySheet = (mon) => {
+  const key = spriteKey(spriteName(mon, true), { shiny: mon.shiny });
+  // These 64 px entrance frames are Emerald art, not frames of the 80 px Gen IV picture.
+  return key.startsWith("gen3") ? "entry-" + key : null;
+};
 // Loads the entrance sheet of one Pokémon (once); resolves with its key, or null when it has none or it did not load. Uses the
 // scene's `loading` chain so the loader is never asked twice at once.
 export function ensureEntrySheet(scene, mon) {
   const id = spriteId(spriteName(mon));
   if (!entryFrames[id]) return Promise.resolve(null);
   const key = entrySheet(mon);
+  if (!key) return Promise.resolve(null);
   if (scene.textures.exists(key)) return Promise.resolve(key);
   scene.loading = (scene.loading || Promise.resolve()).then(
     () =>
