@@ -4,6 +4,7 @@ import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js"
 import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
+import BattleBag from "./BattleBag";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
@@ -4314,7 +4315,7 @@ function App() {
                                 waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
                                 onChoose={move}
                                 shortcuts={friendBattle ? renderBattleMessages() : null}
-                                items={p.items}
+                                player={p}
                                 onForfeit={() => setConfirm(friendBattle ? "Forfeit this battle? Your friend will win." : "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle.")}
                                 onDone={() => setPage(friendBattle ? "friends" : "explore")}
                               />
@@ -4406,84 +4407,13 @@ function App() {
                                       }}
                                     />
                                   ) : (
-                                    <div className="move-grid">
-                                      {!friendBattle &&
-                                        battle?.kind === "wild" && (
-                                          <>
-                                            <Button
-                                              variant="secondary"
-                                              disabled={
-                                                busy || presenting || !p.balls
-                                              }
-                                              onClick={() => doCatch("basic")}
-                                            >
-                                              <ItemIcon id="basic" /><span>Poké Ball<small>x{p.balls}</small></span>
-                                            </Button>
-                                            <Button
-                                              variant="secondary"
-                                              disabled={
-                                                busy || presenting || !p.great
-                                              }
-                                              onClick={() => doCatch("great")}
-                                            >
-                                              <ItemIcon id="great" /><span>Great Ball<small>x{p.great}</small></span>
-                                            </Button>
-                                            {(p.ultra > 0 ||
-                                              projectReady(p, "ultra")) && (
-                                              <Button
-                                                variant="secondary"
-                                                disabled={
-                                                  busy || presenting || !p.ultra
-                                                }
-                                                onClick={() => doCatch("ultra")}
-                                              >
-                                                <ItemIcon id="ultra" /><span>Ultra Ball<small>x{p.ultra}</small></span>
-                                              </Button>
-                                            )}
-                                            {p.master > 0 && (
-                                              <Button
-                                                variant="secondary"
-                                                disabled={busy || presenting}
-                                                onClick={() => doCatch("master")}
-                                              >
-                                                <ItemIcon id="master" /><span>Master Ball<small>x{p.master}</small></span>
-                                              </Button>
-                                            )}
-                                            {/* Gen 3 specialty balls (Net, Dive, Nest, Repeat, Timer, Luxury, Premier). */}
-                                            {Object.entries(ITEMS)
-                                              .filter(([id, item]) => item.kind === "ball" && (p.items?.[id] || 0) > 0)
-                                              .map(([id, item]) => (
-                                                <Button key={id} variant="secondary" disabled={busy || presenting} onClick={() => doCatch(id)}>
-                                                  <ItemIcon id={id} />
-                                                  <span>
-                                                    {item.name}
-                                                    <small>x{p.items[id]}</small>
-                                                  </span>
-                                                </Button>
-                                              ))}
-                                          </>
-                                        )}
-                                      {Object.entries(ITEMS)
-                                        .filter(
-                                          ([id, item]) =>
-                                            battleUsable(id) &&
-                                            (p.items?.[id] || 0) > 0,
-                                        )
-                                        .map(([id, item]) => (
-                                          <Button
-                                            variant="secondary"
-                                            key={id}
-                                            disabled={busy || presenting}
-                                            onClick={() => setBattleBagItem(id)}
-                                          >
-                                            <ItemIcon id={id} />
-                                            <span>
-                                              {item.name}
-                                              <small>x{p.items[id]}</small>
-                                            </span>
-                                          </Button>
-                                        ))}
-                                    </div>
+                                    <BattleBag
+                                      player={p}
+                                      allowCatch={!friendBattle && battle?.kind === "wild"}
+                                      disabled={busy || presenting}
+                                      onCatch={doCatch}
+                                      onItem={setBattleBagItem}
+                                    />
                                   )
                                 ) : (
                                   <div className="move-grid">
