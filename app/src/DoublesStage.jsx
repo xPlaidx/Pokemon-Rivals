@@ -249,7 +249,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           ))}
           {[0, 1].map((i) => shown.self[i] && (
             <div key={`shud${i}`} className={`doubles-hud ally slot${i}${youSlot === i ? " is-you" : ""}`}>
-              <Health mon={shown.self[i]} doubles ballRow={friendBalls && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
+              <Health mon={shown.self[i]} doubles ballRow={friendBalls && youSlot != null && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
             </div>
           ))}
         </div>

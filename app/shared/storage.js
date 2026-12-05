@@ -123,6 +123,32 @@ export function planStorageDrop(p, id, zone, index = null) {
   return { ids: draft.teamIds, boxSlots: draft.boxSlots };
 }
 
+// Move only boxed Pokémon into empty slots, in their stored order, without changing the party.
+export function planBoxMove(p, picked, destination) {
+  const slots = storageSlots(p);
+  if (!Number.isInteger(destination) || destination < 0 || destination >= slots.length / BOX_SIZE)
+    throw Error("Choose an existing box.");
+  if (!Array.isArray(picked)) throw Error("Select boxed Pokémon to move.");
+  const selected = new Set(picked);
+  const boxed = new Set(slots.filter(Boolean));
+  if (!selected.size || selected.size !== picked.length || picked.some(id => !boxed.has(id)))
+    throw Error("Select only boxed Pokémon to move between boxes.");
+  const start = destination * BOX_SIZE, end = start + BOX_SIZE;
+  const moving = [], open = [];
+  slots.forEach((id, index) => {
+    if (index >= start && index < end) {
+      if (!id) open.push(index);
+    } else if (selected.has(id)) moving.push({ id, index });
+  });
+  if (!moving.length) throw Error("All selected Pokémon are already in that box.");
+  if (open.length < moving.length) throw Error("That box doesn’t have room for all selected Pokémon.");
+  moving.forEach(({ id, index }, i) => {
+    slots[index] = null;
+    slots[open[i]] = id;
+  });
+  return { ids: [...p.teamIds], boxSlots: slots };
+}
+
 export function renameBox(p, index, name) {
   const count = Math.ceil(storageSlots(p).length / BOX_SIZE);
   if (!Number.isSafeInteger(index) || index < 0 || index >= count)

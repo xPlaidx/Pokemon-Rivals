@@ -62,7 +62,7 @@ html body .mart-preview-inline .btn {
   min-height: 44px;
   padding-inline: 9px;
 }
-html body :is(.mart-preview-purchase, .mart-trade-actions) > .btn {
+html body .mart-preview-purchase > .btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,19 +75,10 @@ html body :is(.mart-preview-purchase, .mart-trade-actions) > .btn {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-:is(.mart-preview-purchase, .mart-trade-actions) > .btn span { white-space: nowrap; }
+.mart-preview-purchase > .btn span { white-space: nowrap; }
 .mart-preview-error { color: var(--error, #ff7979); }
 /* Hide secondary chrome while searching on a short software-keyboard viewport. Search and its
    results stay together; closing the keyboard brings the title and the Bag / Mart switch back. */
 html[data-keyboard="up"] body .mart-menu-preview:has(.mart-search:focus) > .items-sticky {
   display: none;
 }
-
-.mart-trade-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  width: min(290px, 100%);
-  margin-inline: auto;
-}
-html body .mart-preview-inline .mart-trade-actions > .btn { min-width: 0; width: 100%; }

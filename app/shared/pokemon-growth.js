@@ -287,9 +287,18 @@ export function evolutionFor(c, item, p = null) {
   );
 }
 
-export function manageMoves(p, { id, move, replace, dismiss, order }) {
+export function manageMoves(p, { id, move, replace, dismiss, order, dismissOffers }) {
   const c = p.party.find((mon) => mon.id === id);
   if (!c) throw Error("Choose an owned Pokémon.");
+  if (dismissOffers !== undefined) {
+    if (move || replace || dismiss || order || !Array.isArray(dismissOffers) || !dismissOffers.length ||
+        dismissOffers.some((value) => typeof value !== "string" || !value))
+      throw Error("Choose the pending move offers to skip.");
+    // Only dismiss the offers seen by this client. A newer level-up may have queued more since.
+    const seen = new Set(dismissOffers);
+    c.pendingMoves = (c.pendingMoves || []).filter((id) => !seen.has(id));
+    return;
+  }
   c.moveIds ??= ownedMoves(c);
   // Reordering: the same moves in a new order (the order is the battle menu order). Nothing is learned or forgotten.
   if (order) {

@@ -21,7 +21,7 @@ async function enter(page, d, forceCatch = false) {
   await page.addInitScript(({ d, forceCatch }) => {
     localStorage.setItem("rivals.mode", "guest");
     if (!localStorage.getItem("rivals.guest.v1")) localStorage.setItem("rivals.guest.v1", JSON.stringify(d));
-    localStorage.setItem("rivals.whats-changed.v1", "1.2.0");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["idle", "safari", "pokemon", "quests", "journal", "gym", "trainers", "research", "oak-lab"]));
     if (forceCatch) crypto.getRandomValues = array => array.fill(0);
   }, { d, forceCatch });

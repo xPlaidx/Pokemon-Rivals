@@ -1,0 +1,117 @@
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { martName, martView, ownedCount, sellable } from "../shared/mart.js";
+import { sellPrice } from "../shared/mart-data.js";
+import { formatMoney } from "../shared/money.js";
+import { STACK_MAX } from "../shared/stack.js";
+import { Stepper, buyAvailability, isMartStocked } from "./PokeMart";
+import { ItemIcon } from "./item-art";
+import { itemInfo } from "./ItemInfo";
+import { cue } from "./polish";
+import "./bag-trade-popup.css";
+
+export default function BagTradePopup({ item, player, online, busy, blocked, onClose, onBuy, onSell }) {
+  const id = useId();
+  const dialog = useRef(null);
+  const buyTab = useRef(null), sellTab = useRef(null);
+  const submitting = useRef(false);
+  const name = martName(item);
+  const owned = ownedCount(player, item);
+  const description = itemInfo(item, player)?.text;
+  const listing = martView(player).flatMap(section => section.items).find(row => row.id === item);
+  const stocked = listing && isMartStocked(player, listing, online);
+  const unlimited = player.simulated && !player.finiteSupplies;
+  const buy = stocked ? buyAvailability(player, listing, unlimited) : { max: 0, reason: "Not stocked in Pokémart." };
+  const canSell = sellable(item);
+  const sellMax = canSell ? Math.min(owned, STACK_MAX) : 0;
+  const [mode, setMode] = useState(() => buy.max || !sellMax ? "buy" : "sell");
+  const [count, setCount] = useState(1);
+  const [error, setError] = useState("");
+  const selling = mode === "sell";
+  const max = selling ? sellMax : buy.max;
+  const quantity = Math.min(count, Math.max(1, max));
+  const unit = selling ? sellPrice(item) : stocked && !unlimited ? listing.price : 0;
+  const action = selling ? "Sell" : "Buy";
+  const total = formatMoney(unit * quantity);
+  const reason = selling
+    ? !canSell ? "This item can’t be sold." : !sellMax ? "None left to sell." : ""
+    : buy.reason || (stocked && buy.max < 1 ? `You need ${formatMoney(listing.price - (player.money || 0))} more to buy this item.` : "");
+  const close = () => { if (!busy && !submitting.current) onClose(); };
+
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    const opener = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const select = (next) => {
+    if (busy || submitting.current || next === mode) return;
+    setMode(next);
+    setCount(1);
+    setError("");
+  };
+  async function submit() {
+    if (blocked || busy || submitting.current || max < 1) return;
+    submitting.current = true;
+    setError("");
+    try {
+      const result = await (selling ? onSell : onBuy)(item, quantity, { reportError: false });
+      if (result?.ok) {
+        cue(selling ? "sell" : "coin");
+        setCount(1);
+      } else if (result?.error) setError(result.error);
+    } finally { submitting.current = false; }
+  }
+
+  return createPortal(
+    <dialog ref={dialog} className="panel modal bag-trade-popup" aria-labelledby={`${id}-title`}
+      onCancel={event => { event.preventDefault(); close(); }}
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) close();
+      }}>
+      <header className="bag-trade-header">
+        <ItemIcon id={item} size={38} />
+        <div><h2 id={`${id}-title`}>{name}</h2><small className="muted">×{owned} owned · {formatMoney(player.money || 0)}</small></div>
+        <button type="button" className="icon-button" aria-label="Close Buy / Sell" onClick={close} disabled={busy} autoFocus>×</button>
+      </header>
+      <div className="bag-trade-tabs" role="tablist" aria-label="Buy or sell"
+        onKeyDown={event => {
+          if (busy || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === "Home" ? "buy" : event.key === "End" ? "sell" : selling ? "buy" : "sell";
+          select(next);
+          (next === "buy" ? buyTab : sellTab).current?.focus();
+        }}>
+        {[["buy", "Buy", buyTab], ["sell", "Sell", sellTab]].map(([key, label, ref]) => (
+          <button type="button" role="tab" key={key} id={`${id}-${key}`} ref={ref}
+            className={`btn ${mode === key ? "primary" : "secondary"}`} aria-selected={mode === key}
+            aria-controls={`${id}-panel`} tabIndex={mode === key ? 0 : -1} disabled={busy}
+            onClick={() => select(key)}>{label}</button>
+        ))}
+      </div>
+      <section className="mart-preview-inline bag-trade-content" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${mode}`}>
+        {description && <p className="muted">{description}</p>}
+        {reason && <p className="muted">{reason}</p>}
+        {blocked && <p className="muted">Finish the battle to shop.</p>}
+        <div className="mart-preview-purchase">
+          <div className="mart-preview-quantity">
+            <Stepper name={name} value={quantity} max={max} busy={busy || blocked || max < 1} onChange={setCount} />
+            <button type="button" className="btn secondary" disabled={busy || blocked || quantity >= max}
+              onClick={() => setCount(max)}>Max</button>
+          </div>
+          <button type="button" className="btn primary" disabled={busy || blocked || max < 1}
+            aria-label={`${action} ${quantity} now${max ? `, ${total}` : ""}`} onClick={submit}>
+            {action} {max > 0 && <span>{total}</span>}
+          </button>
+        </div>
+        {error && <p className="mart-preview-error" role="alert">{error}</p>}
+      </section>
+    </dialog>, document.body,
+  );
+}
