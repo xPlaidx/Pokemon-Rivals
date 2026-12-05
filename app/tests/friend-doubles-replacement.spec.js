@@ -64,9 +64,11 @@ for (const size of [{ width: 320, height: 680 }, { width: 393, height: 852 }, { 
       expect(tray.y).toBeGreaterThanOrEqual(bounds.y - 1);
       expect(tray.y + tray.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1);
       if (side === "own") {
-        const hp = await field.locator(".doubles-hud.ally.slot1").boundingBox();
-        expect(tray.y).toBeGreaterThanOrEqual(hp.y + hp.height);
-        expect(tray.x + tray.width).toBeGreaterThan(bounds.x + bounds.width * 0.95);
+        const hp = await field.locator(".doubles-hud.ally.slot0").boundingBox();
+        expect(tray.y + tray.height).toBeLessThanOrEqual(hp.y);
+        expect(hp.y - tray.y - tray.height).toBeLessThanOrEqual(3);
+        expect(tray.x).toBeGreaterThan(bounds.x + bounds.width * 0.65);
+        expect(tray.x + tray.width).toBeLessThan(hp.x + hp.width);
       }
     }
     const replacement = page.getByRole("button", { name: /Pikachu Lv\. 50/ });

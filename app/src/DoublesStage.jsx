@@ -4,7 +4,7 @@ import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BallRow, Health, BattleText } from "./BattleStage";
+import { Health, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
@@ -230,18 +230,18 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
   }, [lastEvent]);
   // Double battles use the region's own boxes and text box, as single battles do (Johto and Sinnoh have their own).
   const theme = battle.environment?.theme || null;
-  const trayBelow = friendBalls && youSlot == null;
+  const trayAbove = friendBalls && youSlot == null;
   return (
     <BattleThemeContext.Provider value={theme}>
     <div className="battle-stage cartridge-stage doubles-stage" data-theme-doubles={theme || undefined}>
       <div className="cartridge-viewport">
         <div
-          className={`battle-field doubles-field${trayBelow ? " own-tray-below" : ""}`}
+          className={`battle-field doubles-field${trayAbove ? " own-tray-above" : ""}`}
           data-environment={battle.environment?.background || "tall-grass"}
           style={{ "--battle-backdrop": `url("${import.meta.env.BASE_URL}emerald/battle/${battle.environment?.backdrop || battle.environment?.background || "tall-grass"}.png")` }}
         >
           <Suspense fallback={<div className="arena-loading">Preparing battlefield…</div>}>
-            <DoublesArena ref={arena} battle={battle} trainers={trainers.current.list} intro={trainers.current.intro} foeLift={trayBelow ? 20 : 0} />
+            <DoublesArena ref={arena} battle={battle} trainers={trainers.current.list} intro={trainers.current.intro} foeLift={trayAbove ? 32 : 0} />
           </Suspense>
           {[1, 0].map((i) => shown.opponent[i] && (
             <div key={`ohud${i}`} className={`doubles-hud foe slot${i}`}>
@@ -250,11 +250,9 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           ))}
           {[0, 1].map((i) => shown.self[i] && (
             <div key={`shud${i}`} className={`doubles-hud ally slot${i}${youSlot === i ? " is-you" : ""}`}>
-              <Health mon={shown.self[i]} doubles ballRow={friendBalls && !trayBelow && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
+              <Health mon={shown.self[i]} doubles ballRow={friendBalls && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
             </div>
           ))}
-          {trayBelow && teamBalls.self?.length > 0 && shown.self.some(Boolean) &&
-            <div className="health-ball-row doubles-own-team-tray" data-side="own"><BallRow balls={teamBalls.self} /></div>}
         </div>
         <BattleText text={text} />
       </div>

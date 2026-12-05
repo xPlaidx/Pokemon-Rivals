@@ -50,7 +50,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
   }));
 
   useEffect(() => {
-    // Open a little room above the raised player HUD without changing the other formats.
+    // Open a little room above the player HUD without changing the other formats.
     const spots = { ...SPOTS, opponent: SPOTS.opponent.map(([x, y]) => [x, y - foeLift]) };
     class Field extends Phaser.Scene {
       preload() {
