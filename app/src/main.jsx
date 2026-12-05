@@ -4283,6 +4283,7 @@ function App() {
                             {!presenting &&
                               !busy &&
                               !activeBattle.waiting &&
+                              activeBattle.format !== "doubles" &&
                               activeBattle.request?.forceSwitch && (
                                 <h2>Choose your next partner.</h2>
                               )}
