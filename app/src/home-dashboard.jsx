@@ -1,5 +1,4 @@
-import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
-import { draftOf } from "./view-cache.js";
+import HomeGoals from "./HomeGoals";
 import { heldByNurse } from "../shared/condition.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import { ticketQuest } from "../shared/ticket-capacity.js";
@@ -12,15 +11,13 @@ import { createPortal } from "react-dom";
 import { BackButton, SwipePage, AppSelect } from "./ui";
 import { ITEMS } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
-import { questGoals, chainViews } from "../shared/research-quests.js";
+import { questGoals } from "../shared/research-quests.js";
 import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
-import QuestArt from "./QuestArt";
 import { pickGuide, partyAtCap } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
-import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyOakRequests as readyOakRequests } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { awayIds, conditionLater } from "../shared/condition.js";
-import { MILESTONES, milestoneReached } from "../shared/milestones.js";
 import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
 import { EggArt } from "./Eggs";
 import { eggStatus, eggSpeedFor, incubatorSlots } from "../shared/eggs.js";
@@ -845,57 +842,7 @@ export function HomeDashboard({
           </div>
         </div>
     ),
-    goals: (() => {
-      const list = chainViews(draftOf(p)),
-        field = readyLongTermGoals(p).filter(r => /^(field|species|mastery):/.test(r.key)).map(r => ({...r.goal, rowKey: r.key})),
-        ready = readyLongTermGoals(p).length,
-        open = list.filter((c) => !c.done),
-        speciesGoals = allSpeciesResearch(p).filter(v => !v.ready && v.points > 0 && v.rank < v.ranks).map(v => ({ id: "species-research", rowKey: `species:${v.family}`, title: `${speciesLabel(v.family)} research`, text: `Earn ${v.next} research points`, value: v.points, target: v.next })),
-        masteryGoals = allAreaMastery(p).filter(v => !v.ready && v.percent > 0 && v.tier < 4).map(v => ({ id: "area-mastery", rowKey: `mastery:${v.id}`, title: `${v.name} mastery`, text: "Explore and catch Pokémon", value: v.percent, target: 100 })),
-        candidates = [...open.filter(c => !c.ready), ...speciesGoals, ...masteryGoals].sort((a,b) => (b.value / Math.max(1,b.target)) - (a.value / Math.max(1,a.target))),
-        show = [...field, ...open.filter((c) => c.ready), ...candidates].slice(0, 2),
-        chainsDone = list.filter((c) => c.done).length,
-        mDone = MILESTONES.filter((m) => milestoneReached(p, m.id)).length;
-      return (
-        <section className="panel home-party-card home-activity-card home-goals" aria-label="Goals">
-          <button type="button" className="home-card-label" aria-label="Open goals" onClick={() => onGoals()}>
-            <Icon name="check" size={20} />
-            Goals
-            <span className="home-goals-trailing">
-            {ready > 0 && (
-              <span className="journal-ready" role="status" aria-label={`${ready} ready`}>
-                <span className="card-new-dot" aria-hidden="true" />
-              </span>
-            )}
-            <Icon className="home-disclosure" name="chevron" size={16} />
-            </span>
-          </button>
-          <span className="home-goals-list">
-            {show.map((c) => (
-              <button type="button" className="home-goal-row" key={c.rowKey || c.id} data-ready={c.ready} onClick={() => onGoals(c.id)} aria-label={`${c.title}: ${c.text}`}>
-                <span className="home-goal-art">
-                  <QuestArt id={c.id} size={48} pad={7} />
-                </span>
-                <span className="home-goal-text">
-                  <strong>{c.title}</strong>
-                  <small>{c.text}</small>
-                  <span className="home-goal-bar">
-                    <i style={{ width: `${Math.min(100, Math.round((100 * Math.min(c.value, c.target)) / c.target))}%` }} />
-                  </span>
-                </span>
-                <b className="home-goal-count">
-                  {Math.min(c.value, c.target)}/{c.target}
-                </b>
-              </button>
-            ))}
-            {!show.length && <span className="home-goals-empty">All chains complete</span>}
-          </span>
-          <span className="home-goals-foot">
-            Chains {chainsDone}/{list.length} · Milestones {mDone}/{MILESTONES.length}
-          </span>
-        </section>
-      );
-    })(),
+    goals: <HomeGoals player={p} onOpen={onGoals} />,
     chain: (() => {
       const target = p.huntTarget,
         chance = target ? shinyChanceFor(p, target) : 0,
