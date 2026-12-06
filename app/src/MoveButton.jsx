@@ -5,6 +5,8 @@ import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { catalog } from "../shared/game-data.js";
 import { SwipePage, BackButton } from "./ui";
+import { battleMoveStats } from "./battle-move-stats.js";
+import "./battle-move-stats.css";
 // A long one-word move name breaks at its natural join (Thunder-bolt) instead of anywhere, by marking where it may split.
 const NAME_PARTS = ["thunder", "flame", "solar", "razor", "poison", "shadow", "double", "hyper", "mega", "body", "giga", "water", "mud", "rock", "sand", "leech", "light", "quick", "sword", "belly", "brick", "cross", "dynamic", "aerial", "bullet", "bubble", "dream", "extreme", "faint", "fury", "heat", "leaf", "mean", "mirror", "night", "psycho", "rolling", "sacred", "shock", "skull", "sleep", "sludge", "smoke", "sweet", "swift", "tail", "teeter", "vital", "wing", "whirl", "sheer", "spike", "metal", "magic", "lock", "lovely", "iron", "focus", "false", "icy", "fire", "ice", "aqua", "blast", "dragon", "hydro", "rapid", "seed", "fake", "pound", "ancient", "will", "mach", "sand", "gunk", "baby", "wake", "drill"].sort((a, b) => b.length - a.length);
 export function breakName(name) {
@@ -61,6 +63,7 @@ export default function MoveButton({
           power: 0,
           accuracy: true,
         });
+  const stats = battleMoveStats({ ...data, id: m.id });
   const clear = () => clearTimeout(timer.current);
   const inspect = () => {
     held.current = true;
@@ -96,7 +99,7 @@ export default function MoveButton({
         data-gesture-lock
         disabled={disabled}
         aria-disabled={disabled || unavailable}
-        aria-label={`${m.move} PP ${m.pp} / ${m.maxpp}`}
+        aria-label={`${m.move} PP ${m.pp} / ${m.maxpp}; Power: ${stats.powerDetail}; Accuracy: ${stats.accuracyDetail}`}
         onTouchStart={(e) => {
           if (e.touches.length === 1) begin(e.touches[0], e.timeStamp);
         }}
@@ -156,6 +159,10 @@ export default function MoveButton({
             PP {m.pp}/{m.maxpp}
           </small>
         </span>
+        <span className="battle-move-figures" aria-hidden="true">
+          <span>PWR <b>{stats.power}</b></span>
+          <span>ACC <b>{stats.accuracy}</b></span>
+        </span>
       </button>
       {info &&
         createPortal(
@@ -188,13 +195,8 @@ export default function MoveButton({
               <dl className="values-facts">
                 {[
                   ["Category", data.category],
-                  ["Power", data.power || "—"],
-                  [
-                    "Accuracy",
-                    data.accuracy === true
-                      ? "Always hits"
-                      : `${data.accuracy}%`,
-                  ],
+                  ["Power", stats.powerDetail],
+                  ["Accuracy", stats.accuracyDetail],
                   ["PP", `${m.pp} / ${m.maxpp}`],
                 ].map(([k, v]) => (
                   <div key={k}>
