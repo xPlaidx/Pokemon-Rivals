@@ -1,3 +1,8 @@
+## Version 2.7.0 (376) · Main and Beta · December 6, 2026
+
+- **Competitive Builds:** Save the Pokémon’s current moves and held item right from the Builds dropdown. A changed setup saves as a new build, leaving earlier builds alone.
+- **EV Berries:** Use several at once to raise friendship even at 0 EVs. Max stops when neither friendship nor EVs can change.
+
 ## Version 2.6.1 (375) · Beta · December 6, 2026
 
 - **Competitive Builds:** Save the Pokémon’s current moves and held item right from the Builds dropdown. A changed setup saves as a new build, leaving earlier builds alone.
