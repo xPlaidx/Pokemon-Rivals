@@ -56,3 +56,19 @@ test("Smogon opens a separate tab even when Day Care hasn’t been unlocked", as
   await expect(tab.locator("body")).toHaveText("Dratini strategy");
   await expect(details.getByText("Wriggles", { exact: true })).toBeVisible();
 });
+
+test("Smogon uses the same label size as PokémonDB and Serebii", async ({ page }) => {
+  const details = await enter(page, false);
+  const smogon = details.getByRole("link", { name: "Smogon", exact: true });
+  const otherLinks = ["PokémonDB", "Serebii"].map(name => details.getByRole("button", { name, exact: true }));
+  const fontSize = locator => locator.evaluate(el => getComputedStyle(el).fontSize);
+  for (const width of [320, 393]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(smogon).toBeVisible();
+    const sizes = await Promise.all([smogon, ...otherLinks].map(fontSize));
+    expect(sizes).toEqual([sizes[1], sizes[1], sizes[1]]);
+    const rect = await smogon.boundingBox();
+    expect(rect.height).toBeGreaterThanOrEqual(44);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(width);
+  }
+});
