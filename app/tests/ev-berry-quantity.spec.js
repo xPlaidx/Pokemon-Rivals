@@ -26,7 +26,7 @@ for (const width of [320, 393, 430]) {
     const data = fixture();
     data.player.items = { pomegberry: 5 };
     data.player.party[0].evs = { hp: 25, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-    data.player.party[0].friendship = 0;
+    data.player.party[0].friendship = 255;
     await open(page, data);
     await page.getByRole('button', { name: 'Open Bag', exact: true }).click();
     await page.getByRole('combobox', { name: 'Show' }).selectOption('Growth');

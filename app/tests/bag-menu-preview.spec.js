@@ -153,7 +153,7 @@ test("Pokémon detail Bag keeps Berry quantity and Max in the selected Pokémon 
   await page.setViewportSize({ width: 320, height: 760 });
   await open(page, true, p => {
     p.items.pomegberry = 10;
-    Object.assign(p.party[0], { species: "Dratini", nickname: "Long Named Dratini", level: 20, evs: { hp: 35 } });
+    Object.assign(p.party[0], { species: "Dratini", nickname: "Long Named Dratini", level: 20, friendship: 255, evs: { hp: 35 } });
   });
   await page.locator(".home-party-sprites button").first().click();
   await page.locator(".held-item-link:not(.moves-link)").click();
@@ -650,4 +650,25 @@ test("Beta always uses the new Bag, Pokémart, and Move Learner without changing
   await expect(toggle).not.toBeChecked();
   await bag(page);
   await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
+});
+
+test("Bag uses several EV berries for friendship when the stat is already zero", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await open(page, true, p => {
+    p.items.pomegberry = 10;
+    Object.assign(p.party[0], { species: "Dratini", nickname: "Berries QA", level: 20, friendship: 249, evs: { hp: 0 } });
+  });
+  await page.locator(".home-party-sprites button").first().click();
+  await page.locator(".held-item-link:not(.moves-link)").click();
+  const item = page.locator('.compact-item-entry[data-item-id="pomegberry"]');
+  await item.getByRole("button", { name: /^Pomeg Berry/ }).click();
+  await item.getByRole("button", { name: "Use Pomeg Berry", exact: true }).click();
+  await expect(item.getByText("HP: already at 0 EVs")).toBeVisible();
+  await item.getByRole("button", { name: "Max", exact: true }).click();
+  await item.getByRole("button", { name: "Use 3 Pomeg Berries", exact: true }).click();
+  const read = () => page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem("rivals.guest.v1")).player;
+    return [p.items.pomegberry, p.party[0].friendship, p.party[0].evs.hp];
+  });
+  await expect.poll(read).toEqual([7, 255, 0]);
 });

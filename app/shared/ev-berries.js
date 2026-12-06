@@ -1,5 +1,5 @@
 import { speciesData } from "./game-data.js";
-import { friendshipOf, adjustFriendship } from "./friendship.js";
+import { friendshipOf, adjustFriendship, MAX_FRIENDSHIP } from "./friendship.js";
 export const EV_BERRIES = {
   pomegberry: { name: "Pomeg Berry", stat: "hp", label: "HP", file: "pomeg_berry" },
   kelpsyberry: { name: "Kelpsy Berry", stat: "atk", label: "Attack", file: "kelpsy_berry" },
@@ -12,14 +12,23 @@ export function evBerryEffect(c, id) {
   const berry = EV_BERRIES[id];
   if (!c || !berry) return null;
   const before = c.evs?.[berry.stat] || 0, after = Math.max(0, before - 10);
-  return { ...berry, before, after, loss: before - after, effective: before > 0 || friendshipOf(c) < 255 };
+  return { ...berry, before, after, loss: before - after, effective: before > 0 || friendshipOf(c) < MAX_FRIENDSHIP };
 }
-// Most berries that still do something: one per 10 EVs left, or a single one when only friendship can change.
+// A berry is useful while either its EV stat or friendship can still change.
 export function evBerryMax(c, id, owned = Infinity) {
   const effect = evBerryEffect(c, id);
-  if (!effect?.effective) return 0;
-  const useful = effect.before > 0 ? Math.ceil(effect.before / 10) : 1;
-  return Math.max(0, Math.min(useful, Math.floor(owned)));
+  const available = Math.floor(owned);
+  if (!effect?.effective || !(available > 0)) return 0;
+  const evUses = Math.ceil(effect.before / 10);
+  // Use the actual friendship rules so tiers, Soothe Bell and Luxury Ball all
+  // contribute to the same Max in the Bag and on the server. Do not edit c.
+  const preview = { ...c };
+  let friendshipUses = 0;
+  while (friendshipUses < available && friendshipOf(preview) < MAX_FRIENDSHIP) {
+    if (adjustFriendship(preview, "evBerry") <= 0) break;
+    friendshipUses++;
+  }
+  return Math.min(available, Math.max(evUses, friendshipUses));
 }
 // Emerald item effects: -10 EVs, clamped to zero (no later-generation 100-EV shortcut), +10/5/2 friendship.
 export function useEVBerry(c, id, quantity = 1) {
