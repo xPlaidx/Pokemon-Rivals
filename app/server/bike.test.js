@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Battle, Dex } from "@pkmn/sim";
-import { startIdle, settleIdle, idleView, IDLE_DURATION, IDLE_ENCOUNTERS } from "../shared/idle.js";
+import { startIdle, settleIdle, idleView, IDLE_DURATION, idleEncounterTimes } from "../shared/idle.js";
 import { discoverItem, projectReady, projectLock, PROJECTS } from "../shared/items.js";
 import { MACH_RIDES, MACH_PROJECT, currentBike, FUEL } from "../shared/bike.js";
 
@@ -22,13 +22,15 @@ test("Rydel's Cycle Works is an Oak project", () => {
   assert.equal(currentBike(player()), null);
 });
 
-test("Acro Bike: one Torkoal Coal makes the expedition 3 hours with the same 32 encounters", () => {
+test("Acro Bike: one Torkoal Coal makes the expedition 3 hours with the same encounters", () => {
   const p = withBike();
   const s = go(p, { bike: true });
   assert.equal(s.endsAt - s.startedAt, 3 * HOUR);
   assert.equal(s.rules.bike, "acro");
-  assert.equal(s.rules.encounters, IDLE_ENCOUNTERS);
-  assert.equal(s.rules.intervalMs * s.rules.encounters, 3 * HOUR);
+  const walking = go(withBike());
+  const walkingTimes = idleEncounterTimes(walking);
+  assert.ok(walkingTimes.length > 32);
+  assert.deepEqual(idleEncounterTimes(s), walkingTimes.map(at => s.startedAt + (at - walking.startedAt) * 0.75));
   assert.equal(p.items[FUEL], 2);
   assert.equal(p.bike.rides, 1);
   assert.equal(p.tickets, 39);

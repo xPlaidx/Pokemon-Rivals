@@ -1,6 +1,7 @@
 import { bump } from "./research-extra.js";
 import { regionBadgeCount } from "./region-progress.js";
 import { grantRewards } from "./rewards.js";
+import { awardCatchCandy, isRepeatCatch } from "./catch-candy.js";
 import { areaFor } from "./expeditions.js";
 import { battleRegionFor, capInRegion, scaleSet, toBattleHp, realHp } from "./level-scale.js";
 import { recordItemUse } from "./item-usage.js";
@@ -64,10 +65,9 @@ import {
 import { formSpecies, setPlaceForm } from "./forms.js";
 import { currentBike, FUEL, fuelCount } from "./bike.js";
 export const IDLE_DURATION = 4 * 60 * 60 * 1000;
-export const IDLE_INTERVAL = 7.5 * 60 * 1000;
-// One ball can be used per encounter. Keep setup, validation and simulation
-// in sync whenever the expedition duration or encounter interval changes.
-export const IDLE_ENCOUNTERS = Math.floor(IDLE_DURATION / IDLE_INTERVAL);
+const IDLE_MIN_GAP_SECONDS = 3 * 60;
+const IDLE_MAX_GAP_SECONDS = 6 * 60;
+const IDLE_CATCH_ATTEMPTS = 3;
 export const IDLE_XP_MULTIPLIER = 3;
 // What makes a ticket worth spending on an expedition (raised Nov 25, 2026): double Pokédollars from its battles, a
 // wage for every encounter that grows with the region's badges, and a Rare Candy for every 8 encounters.
@@ -76,24 +76,39 @@ export const IDLE_WAGE = 100;
 export const IDLE_WAGE_PER_BADGE = 50;
 export const IDLE_ENCOUNTERS_PER_CANDY = 8;
 export const idleWage = (p, region) => IDLE_WAGE + IDLE_WAGE_PER_BADGE * Math.min(8, regionBadgeCount(p, areaFor(region)?.region || "kanto"));
-const intervalFor = s => s.rules?.intervalMs || 10 * 60 * 1000;
 const copy = (x) => JSON.parse(JSON.stringify(x));
-function elapsedEncounters(session, now) {
-  return Math.min(
-    session.rules?.encounters || 24,
-    Math.max(
-      0,
-      Math.floor(
-        (Math.min(now, session.endsAt) - session.startedAt) / intervalFor(session),
-      ),
-    ),
-  );
+
+// Draw from a separate seeded stream so the schedule is stable across reloads,
+// previews and settlement, without consuming any battle, shiny or loot rolls.
+export function idleEncounterTimes(session, now = session.endsAt) {
+  const elapsed = Math.max(0, Math.min(now, session.endsAt) - session.startedAt);
+  const range = session.rules?.gapSeconds;
+  if (!range) {
+    // Expeditions started before this update finish on their original rules.
+    const interval = session.rules?.intervalMs || 10 * 60 * 1000;
+    const count = Math.min(session.rules?.encounters || 24, Math.floor(elapsed / interval));
+    return Array.from({ length: count }, (_, i) => session.startedAt + (i + 1) * interval);
+  }
+
+  const [min, max] = range;
+  const random = randomSource(session.seed ^ 0x41d119ac);
+  // Bikes retain the same encounters as walking on a shorter timer.
+  const scale = (session.endsAt - session.startedAt) / IDLE_DURATION;
+  if (!(scale > 0) || !(min > 0) || !(max >= min)) return [];
+  const times = [];
+  let elapsedSeconds = 0;
+  for (;;) {
+    elapsedSeconds += min + random(max - min + 1);
+    const offset = Math.round(elapsedSeconds * 1000 * scale);
+    if (offset > elapsed) return times;
+    times.push(session.startedAt + offset);
+  }
 }
 
 export function checkpointIdleChain(p, now = Date.now()) {
   const session = p.idleExpedition;
   if (!session) return false;
-  const elapsed = elapsedEncounters(session, now);
+  const elapsed = idleEncounterTimes(session, now).length;
   const history = (session.chainHistory ??= []);
   const through = history.at(-1)?.through ?? 0;
   if (elapsed <= through) return false;
@@ -112,7 +127,7 @@ export function idleView(p, engine, now = Date.now()) {
   const session = p.idleExpedition;
   if (!session) return null;
   const { seed, chainHistory, ...view } = session;
-  const elapsed = elapsedEncounters(session, now);
+  const elapsed = idleEncounterTimes(session, now).length;
   const key = `${session.id}:${seed}:${elapsed}:${JSON.stringify(session.rules)}:${JSON.stringify(chainHistory)}`;
   const cached = previews.get(session.id);
   let progress = cached?.key === key ? cached.progress : null;
@@ -172,19 +187,18 @@ export function startIdle(
     throw Error("Review your completed expedition first.");
   if (p.encounter) throw Error("Finish your current encounter first.");
   if (!p.tickets) throw Error("No tickets left. Two more arrive day at midnight Central.");
-  const balls = body.balls ?? Math.min(10, p.balls, IDLE_ENCOUNTERS),
+  const balls = body.balls ?? Math.min(10, p.balls),
     great = body.great ?? 0,
     ultra = body.ultra ?? 0;
   if (
     ![balls, great, ultra].every(
-      (n) => Number.isSafeInteger(n) && n >= 0 && n <= IDLE_ENCOUNTERS,
+      (n) => Number.isSafeInteger(n) && n >= 0,
     ) ||
-    balls + great + ultra > IDLE_ENCOUNTERS ||
     balls > p.balls ||
     great > p.great ||
     ultra > (p.ultra || 0)
   )
-    throw Error(`Choose an available ball allowance, up to ${IDLE_ENCOUNTERS} total.`);
+    throw Error("Choose a ball allowance within your available inventory.");
   if (ultra > 0 && !p.simulated && !projectReady(p, "ultra"))
     throw Error("Unlock Ultra Balls at Oak’s lab first.");
   // Who goes: the Pokémon the player picked from the party (or everyone but the last one when none were picked).
@@ -201,7 +215,7 @@ export function startIdle(
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
   const team = chosen.map(copy);
-  // A ride: one Torkoal Coal, spent now, shortens the expedition (see bike.js). The same 32 encounters fit in less time.
+  // A ride: one Torkoal Coal, spent now, shortens the expedition (see bike.js) without reducing encounters.
   const bike = body.bike ? currentBike(p) : null;
   if (body.bike && !bike) throw Error("Finish Rydel’s Cycle Works at Oak’s lab to get a bike.");
   if (bike && !fuelCount(p)) throw Error("You need a Torkoal Coal to ride.");
@@ -242,7 +256,15 @@ export function startIdle(
   p.idleExpedition = {
     id,
     seed,
-    rules: { intervalMs: bike ? duration / IDLE_ENCOUNTERS : IDLE_INTERVAL, ...(bike ? { bike: bike.id } : {}), encounters: IDLE_ENCOUNTERS, xpMultiplier: IDLE_XP_MULTIPLIER, itemFindDenominator: 2, moneyMultiplier: IDLE_MONEY_MULTIPLIER, wages: true },
+    rules: {
+      gapSeconds: [IDLE_MIN_GAP_SECONDS, IDLE_MAX_GAP_SECONDS],
+      catchAttempts: IDLE_CATCH_ATTEMPTS,
+      ...(bike ? { bike: bike.id } : {}),
+      xpMultiplier: IDLE_XP_MULTIPLIER,
+      itemFindDenominator: 2,
+      moneyMultiplier: IDLE_MONEY_MULTIPLIER,
+      wages: true,
+    },
     region: body.region,
     method: body.method || area.defaultMethod,
     startedAt: now,
@@ -349,7 +371,9 @@ export function settleIdle(
   if (useRope) { draft.items.escaperope--; recordItemUse(draft, "escaperope"); }
   const lootRand = randomSource(s.seed ^ 0xa53f019d),
     initialHeld = Object.fromEntries(s.team.map((c) => [c.id, c.heldItem]));
-  const count = elapsedEncounters(s, now);
+  const encounterTimes = idleEncounterTimes(s, now);
+  const count = encounterTimes.length;
+  const catchAttempts = s.rules?.catchAttempts ?? 1;
   const bonus = s.bonus || NO_BONUS;
   const rand = randomSource(s.seed),
     team = s.team;
@@ -391,6 +415,7 @@ export function settleIdle(
     money: 0,
     moneyLost: 0,
     candies: 0,
+    familyCandies: {},
     xp: 0,
     ballsSpent: 0,
     greatSpent: 0,
@@ -411,7 +436,7 @@ export function settleIdle(
       break;
     }
     // Morning, day or night by the player's own clock at the moment of this encounter (Johto's tables only).
-    const at = s.startedAt + (index + 1) * intervalFor(s),
+    const at = encounterTimes[index],
       time = timeOfDayFor(draft, at);
     // The expedition's lead (first Pokémon) can use its field ability: Static, Synchronize, Keen Eye, Pressure...
     const field = fieldContext(p, team[0]);
@@ -456,7 +481,7 @@ export function settleIdle(
     });
     const participants = new Set([healthy[0].id]);
     let caught = false,
-      threw = false;
+      attempts = 0;
     try {
       b.setPlayer("p1", {
         name: "Idle trainer",
@@ -478,14 +503,15 @@ export function settleIdle(
       b.makeRequest("move");
       for (let turn = 0; turn < 80 && !b.ended; turn++) {
         const enemy = b.p2.active[0];
-        if (
-          !threw &&
+        // Try the packed balls before the auto-battler can knock out an eligible target.
+        while (
+          attempts < catchAttempts &&
           !b.p1.activeRequest?.forceSwitch &&
           enemy.hp > 0 &&
           enemy.hp / enemy.maxhp <= 0.35 &&
           balls + great + ultra > 0
         ) {
-          threw = true;
+          attempts++;
           const ball = balls > 0 ? "basic" : great > 0 ? "great" : "ultra";
           if (ball === "basic") {
             balls--;
@@ -502,6 +528,7 @@ export function settleIdle(
           caught = rand(100000) / 100000 < activeChance * 0.5 * bonus.catch;
           if (caught) break;
         }
+        if (caught) break;
         const oldTurn = b.turn;
         participants.add(memberIds[b.p1.active[0].name]);
         autoChoose(b, "p1", dex);
@@ -530,12 +557,8 @@ export function settleIdle(
           summary.itemsUsed[heldBefore[c.id]] =
             (summary.itemsUsed[heldBefore[c.id]] || 0) + 1;
       const defeated = !caught && b.p2.pokemon.every((c) => c.fainted);
-      // Another copy of an owned species pays 15 research and a rare candy; a
-      // first catch pays 30 research. Every catch is kept with its own stats.
-      const duplicate =
-        caught &&
-        (draft.party.some((c) => c.species === wild.species) ||
-          !!draft.pokedex?.caught?.includes(wild.species));
+      // Repeat catches pay reduced research and advance the shared candy cycle.
+      const duplicate = caught && isRepeatCatch(draft, wild.species);
       if (caught) {
         summary.money += addMoney(draft, catchPrize(wild.level, draft) * (s.rules?.moneyMultiplier || 1));
         recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
@@ -546,11 +569,11 @@ export function settleIdle(
           duplicate ? "catch" : "firstCatch",
           { capped: duplicate && huntResearchDone(chain, species) },
         );
+        const { candy, familyCandy } = awardCatchCandy(draft, wild.species, duplicate);
+        summary.candies += candy;
+        if (familyCandy)
+          summary.familyCandies[familyCandy] = (summary.familyCandies[familyCandy] || 0) + 1;
         registerDex(draft, wild.species, true);
-        if (duplicate) {
-          draft.items.rarecandy = (draft.items.rarecandy || 0) + 1;
-          summary.candies++;
-        }
         stampRegion(draft, wild, s.region);
         draft.party.push(wild);
         if (wild.shiny) logMoment(draft, "shiny", { species: wild.species, idle: true });
@@ -602,7 +625,7 @@ export function settleIdle(
             : healthy.every((c) => conditions[c.id].hp <= 0)
               ? "Party fainted"
               : "No catch",
-        at: s.startedAt + (index + 1) * intervalFor(s),
+        at: at,
       });
       if (defeated) {
         awardEVs({ party: team }, species, [...participants]);
@@ -634,7 +657,7 @@ export function settleIdle(
       }
       if (team.every((c) => conditions[c.id].hp <= 0)) {
         summary.reason = "Party fainted";
-        summary.stoppedAt = s.startedAt + (index + 1) * intervalFor(s);
+        summary.stoppedAt = at;
         break;
       }
     } finally {
@@ -844,7 +867,8 @@ export function settleIdle(
     if (egg) summary.egg = { tier: egg.tier };
   }
   recordAreaIdle(draft, s, { fullTime: !reason && now >= s.endsAt, encounters: summary.encounters.length, types: startingTypes });
-  // Back home: every Pokémon starts recovering from the end of the expedition.
+  // End the expedition's hold, but keep a concurrent Gym or League run's hold.
+  draft.idleExpedition = null;
   releaseConditionHold(draft, summary.endedAt);
   // Back home, the Pokémon that went on this expedition are fully healed. The rest of the party and the boxes are not
   // affected by the expedition at all (they recover on their own clock the whole time).
@@ -872,7 +896,6 @@ export function settleIdle(
   delete record.acknowledged;
   draft.idleHistory = [record, ...(draft.idleHistory || [])].slice(0, 20);
   draft.idleSummary = summary;
-  draft.idleExpedition = null;
   syncTrainer(draft);
   delete draft.momentClock;
   Object.assign(p, draft);

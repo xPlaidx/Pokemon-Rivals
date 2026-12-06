@@ -404,7 +404,7 @@ function EggFilterGlyph({ kind, label, active, onClick }) {
     </button>
   );
 }
-export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReorder, onSwap }) {
+export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSell, onReorder, onSwap }) {
   const now = useNow(15000);
   const seenKey = `rivals.eggsSeen.v1:${p?.guest ? "guest" : "account"}:${p?.trainerId || p?.name || "trainer"}`;
   const readSeenEggs = () => { try { const ids = JSON.parse(localStorage.getItem(seenKey) || "[]"); return Array.isArray(ids) ? ids : []; } catch { return []; } };
@@ -484,10 +484,14 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
       if (!st.frame && st.active) st.frame = requestAnimationFrame(edgeScroll);
     };
     // Scroll while the grip is near the edge, even if the finger stops moving.
-    // Recheck the drop target because the incubators move underneath the grip.
+    // Keep a waiting egg steady once it reaches an incubator.
     function edgeScroll(now) {
       st.frame = 0;
       if (!st.active) return;
+      if (st.kind === "w" && at(st.x, st.y)?.startsWith("slot:")) {
+        st.tick = null;
+        return;
+      }
       const viewport = window.visualViewport;
       const top = viewport?.offsetTop || 0;
       const height = viewport?.height || window.innerHeight;
@@ -574,6 +578,54 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
   });
   return (
     <section className="eggs-panel" aria-label="Eggs">
+      <div className="egg-incubator-dock">
+        {header}
+        <div className="egg-incubator-tray">
+          <div className="incubators-heading">
+            <h2>Incubators ({inside.length}/{slots})</h2>
+            <InfoButton onClick={incubatorTip.show} label="Incubator info" />
+          </div>
+          <div className="incubator-row">
+            {Array.from({ length: slots }, (_, i) => {
+              const egg = bySlot[i];
+              return (
+                <button
+                  type="button"
+                  className="incubator-slot"
+                  key={egg?.id || `free-${i}`}
+                  data-filled={!!egg}
+                  data-egg-id={egg?.id}
+                  aria-pressed={sel === i}
+                  aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
+                  data-drop={`slot:${i}`}
+                  data-over={drag?.over === `slot:${i}`}
+                  data-dragging={drag?.kind === "i" && drag.egg.id === egg?.id}
+                  onClick={() => {
+                    if (suppress.current) return;
+                    setSel(sel === i ? null : i);
+                    setSwapping(false);
+                  }}
+                >
+                  {egg && <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); startDrag(event, "i", egg); }}>⠿</span>}
+                  {egg && !seenEggs.includes(egg.id) && <span className="egg-new-tag">New</span>}
+                  <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
+                  <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <TipPopup
+        tip={incubatorTip}
+        title={`${INCUBATOR_GRADES[grade].name} Incubators`}
+        points={grade === 0
+          ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
+          : [
+              grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
+              `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
+            ]}
+      />
       {list.length === 0 && (
         <div className="panel egg-empty-card">
           <EggArt tier="common" size={64} />
@@ -602,49 +654,6 @@ export function EggsPanel({ player: p, busy, onIncubate, onRemove, onSell, onReo
           <p className="muted egg-rules-where">Read it again in Settings → Tips & guides.</p>
         </div>
       )}
-      <div className="incubators-heading">
-        <h2>Incubators ({inside.length}/{slots})</h2>
-        <InfoButton onClick={incubatorTip.show} label="Incubator info" />
-      </div>
-      <TipPopup
-        tip={incubatorTip}
-        title={`${INCUBATOR_GRADES[grade].name} Incubators`}
-        points={grade === 0
-          ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
-          : [
-              grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
-              `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
-            ]}
-      />
-      <div className="incubator-row">
-        {Array.from({ length: slots }, (_, i) => {
-          const egg = bySlot[i];
-          return (
-            <button
-              type="button"
-              className="incubator-slot"
-              key={egg?.id || `free-${i}`}
-              data-filled={!!egg}
-              data-egg-id={egg?.id}
-              aria-pressed={sel === i}
-              aria-label={`Incubator ${i + 1}: ${egg ? `${eggLabel(egg)} egg${!seenEggs.includes(egg.id) ? ", new" : ""}` : "empty"}`}
-              data-drop={`slot:${i}`}
-              data-over={drag?.over === `slot:${i}`}
-              data-dragging={drag?.kind === "i" && drag.egg.id === egg?.id}
-              onClick={() => {
-                if (suppress.current) return;
-                setSel(sel === i ? null : i);
-                setSwapping(false);
-              }}
-            >
-              {egg && <span className="egg-drag-handle" data-gesture-lock="true" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); startDrag(event, "i", egg); }}>⠿</span>}
-              {egg && !seenEggs.includes(egg.id) && <span className="egg-new-tag">New</span>}
-              <IncubatorArt key={egg?.id || 'none'} egg={egg} shiny={i === shinySlotIndex(p)} size={92} level={egg ? eggLevel(eggStatus(egg, now, eggSpeedFor(p, egg))) : 0} progress={egg ? eggStatus(egg, now, eggSpeedFor(p, egg)).progress : 0} grade={grade} />
-              <small>{egg ? eggLabel(egg) : i === shinySlotIndex(p) ? "Shiny" : "Empty"}</small>
-            </button>
-          );
-        })}
-      </div>
       {shinySlotIndex(p) >= 0 && (
         <p className="muted incubator-grade incubator-shiny-note">
           <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: any egg hatched in it is always shiny, but it takes twice as long.

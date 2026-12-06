@@ -6,7 +6,7 @@ import MoveCategory, { MoveStats } from "./MoveCategory";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import "./move-learner-preview.css";
 import { createPortal } from "react-dom";
-import { catalog, speciesData, speciesLabel } from "../shared/game-data.js";
+import { catalog, speciesData, speciesLabel, tutorMoveIds } from "../shared/game-data.js";
 import { AppSelect, BackButton, SwipePage } from "./ui";
 import { FitSprite, Icon } from "./art";
 import { eggMovesOf, baseSpeciesOf } from "../shared/eggs.js";
@@ -78,6 +78,7 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange, now 
         ? []
         : [
             ...(pokemon.learnedMoveIds || []),
+            ...tutorMoveIds(pokemon.species, pokemon.form),
             ...speciesData(pokemon.species, pokemon.form)
               .levelUp.filter((m) => m.level <= pokemon.level)
               .map((m) => m.move),
@@ -208,12 +209,13 @@ export default function MoveManager({ pokemon, busy, pendingOnly, onChange, now 
 
 const machineLabel = (item) => item.toUpperCase();
 // A dropdown for the moves a Pokémon can learn: a field showing the chosen move, and a short list that opens under it.
-// Level-up and relearn moves come first, then TMs, then HMs.
+// Level-up and relearn moves come first, then tutors, TMs and HMs.
 function MovePicker({ options, value, onPick, eggIds, onInfo }) {
   const [open, setOpen] = useState(false);
   const chosen = options.find((o) => o.id === value);
   const groups = [
-    ["Learned", options.filter((o) => !o.item)],
+    ["Learned", options.filter((o) => !o.item && !o.tutor)],
+    ["Tutor", options.filter((o) => o.tutor)],
     ["TMs", options.filter((o) => o.item && !o.hm)],
     ["HMs", options.filter((o) => o.hm)],
   ].filter(([, list]) => list.length);
@@ -231,6 +233,7 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
           {chosen ? (
             <span className="move-picker-chosen">
               <MoveCardContent move={catalog.moves[chosen.id]} badge={eggIds.has(chosen.id) ? <EggMoveMark /> : null} />
+              {chosen.tutor && <em className="move-source">Tutor</em>}
               {chosen.item && <em className="move-source">{machineLabel(chosen.item)}</em>}
             </span>
           ) : (
@@ -297,17 +300,20 @@ function moveChoices(pokemon, player, now, includeShop = false) {
         .map((m) => m.move),
     ]),
   ].filter((id) => !known.has(id) && catalog.moves[id]);
+  const learned = new Set(natural);
+  const tutors = new Set(tutorMoveIds(pokemon.species, pokemon.form).filter((id) => !known.has(id) && !learned.has(id)));
   const options = [
     ...natural.map((id) => ({ id })),
+    ...Array.from(tutors, (id) => ({ id, tutor: true })),
     ...(includeShop
-      ? moveLearnerMachines(player, pokemon, known, new Set(natural))
-      : machineMoves(player, pokemon, known).filter((o) => !natural.includes(o.id))),
+      ? moveLearnerMachines(player, pokemon, known, learned).filter((o) => !tutors.has(o.id))
+      : machineMoves(player, pokemon, known).filter((o) => !learned.has(o.id) && !tutors.has(o.id))),
   ];
   return { eggIds, current, known, options };
 }
 
-const SOURCE_NAMES = { all: "All", learned: "Learned", tm: "TMs", hm: "HMs" };
-const moveSource = (option) => !option.item ? "learned" : option.hm ? "hm" : "tm";
+const SOURCE_NAMES = { all: "All", learned: "Learned", tutor: "Tutor", tm: "TMs", hm: "HMs" };
+const moveSource = (option) => option.tutor ? "tutor" : !option.item ? "learned" : option.hm ? "hm" : "tm";
 
 function MovePreviewCard({ move, badge, selected, onClick, extraClass = "" }) {
   const Component = onClick ? "button" : "div";
@@ -457,7 +463,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                 <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible machines in your Bag or unlocked at the Pokémart appear here.`}</p>
               ) : (
                 <div className="learner-groups">
-                  {(source === "all" ? ["learned", "tm", "hm"] : [source]).map((key) => {
+                  {(source === "all" ? ["learned", "tutor", "tm", "hm"] : [source]).map((key) => {
                     const list = matches.filter((option) => moveSource(option) === key);
                     if (!list.length) return null;
                     const headingId = `learner-source-${key}`;
@@ -476,6 +482,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                                   {option.item && <span className="learner-machine-pill">
                                     {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
                                   </span>}
+                                  {option.tutor && <span className="learner-machine-pill">Tutor · No item needed</span>}
                                   <p>{describe(m.id)}</p>
                                   {option.relearn && <p>This move can be relearned without using an item.</p>}
                                 </div>
@@ -687,6 +694,7 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
                 ? `Remove ${catalog.moves[forgetMove]?.name} to learn ${catalog.moves[learnMove]?.name}?`
                 : `Learn ${catalog.moves[learnMove]?.name}?`}
             </h3>
+            {choice?.tutor && <p className="muted">Tutor move. No item is used.</p>}
             {choice?.item && (
               <p className="muted">{choice.hm ? `${machineLabel(choice.item)} can be used again.` : `This uses up one ${machineLabel(choice.item)}.`}</p>
             )}

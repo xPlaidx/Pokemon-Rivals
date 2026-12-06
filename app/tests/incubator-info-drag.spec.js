@@ -3,7 +3,7 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 import { addEgg } from "../shared/eggs.js";
 
-async function openEggs(page) {
+async function openEggs(page, viewport = { width: 393, height: 650 }) {
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const p = data.player;
@@ -13,7 +13,7 @@ async function openEggs(page) {
   });
   p.trainerBattles.rival.done = [];
   for (let i = 0; i < 18; i++) addEgg(p, { species: "Pidgey", tier: "common" });
-  await page.setViewportSize({ width: 393, height: 650 });
+  await page.setViewportSize(viewport);
   await page.route("**/api/**", r => r.abort());
   await page.addInitScript(({ data, key }) => {
     localStorage.setItem("rivals.mode", "guest");
@@ -50,26 +50,55 @@ test("Incubator header shows only capacity and an info button for its current up
   await expect(dialog).toHaveCount(0);
 });
 
-test("holding an egg near the top scrolls to an incubator and dropping puts it in the slot", async ({ page }) => {
+for (const viewport of [{ width: 320, height: 650 }, { width: 852, height: 393 }]) {
+  test(`the pinned incubator accepts a lower egg without scrolling back at ${viewport.width}px`, async ({ page }) => {
+    await openEggs(page, viewport);
+    const slot = page.getByRole("button", { name: "Incubator 1: empty" });
+    const dock = page.locator(".egg-incubator-dock");
+    const card = page.locator(".egg-square").nth(14);
+    const eggId = await card.getAttribute("data-egg-id");
+    const grip = card.locator(".egg-drag-handle");
+    await grip.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const { y, height } = await dock.boundingBox();
+    const gripCenter = await center(grip);
+    if (gripCenter.y < y + height + 12) {
+      await page.evaluate(delta => window.scrollBy({ top: delta, behavior: "instant" }), gripCenter.y - y - height - 24);
+    }
+    const before = await scrollY(page);
+    expect(before).toBeGreaterThan(180);
+    await expect(slot).toBeInViewport();
+    const from = await center(grip);
+    const to = await center(slot);
+    expect(from.y).toBeGreaterThan(y + height);
+    expect(await slot.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    })).toBe(true);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
+    await expect(page.locator(".egg-ghost")).toBeVisible();
+    await expect(slot).toHaveAttribute("data-over", "true");
+    expect(await scrollY(page)).toBe(before);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(page.locator('.incubator-slot[data-drop="slot:0"]')).toHaveAttribute("data-egg-id", eggId);
+    await expect(page.locator(".egg-ghost")).toHaveCount(0);
+    await cdp.detach();
+  });
+}
+
+test("holding an egg above the dock still scrolls upward", async ({ page }) => {
   await openEggs(page);
-  const card = page.locator(".egg-square").nth(14);
-  const eggId = await card.getAttribute("data-egg-id");
-  const grip = card.locator(".egg-drag-handle");
+  const grip = page.locator(".egg-square").nth(14).locator(".egg-drag-handle");
   await grip.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const before = await scrollY(page);
-  expect(before).toBeGreaterThan(180);
   const from = await center(grip);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
   await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from.x, y: 18 }] });
   await expect(page.locator(".egg-ghost")).toBeVisible();
   await expect.poll(() => scrollY(page)).toBeLessThan(before - 150);
-  const top = page.getByRole("button", { name: "Incubator 1: empty" });
-  await expect.poll(async () => (await center(top)).y).toBeGreaterThan(150);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [await center(top)] });
-  await expect(top).toHaveAttribute("data-over", "true");
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect(page.locator('.incubator-slot[data-drop="slot:0"]')).toHaveAttribute("data-egg-id", eggId);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
   await expect(page.locator(".egg-ghost")).toHaveCount(0);
   await cdp.detach();
 });

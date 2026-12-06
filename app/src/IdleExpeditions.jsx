@@ -1,12 +1,12 @@
 import { conditionLater } from "../shared/condition.js";
 import { PokemonValues } from "./pokemon-values";
-import { IDLE_ENCOUNTERS } from "../shared/idle.js";
 import { BIKES, MACH_RIDES, currentBike, fuelCount, bikeRides, rideHours } from "../shared/bike.js";
 import { SwipePage } from "./ui";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { fossilById } from "../shared/fossils.js";
 import { ItemIcon } from "./item-art";
+import FamilyCandy from "./FamilyCandy";
 import { EggArt } from "./Eggs";
 import { areaFor } from "../shared/expeditions.js";
 import { formatMoney } from "../shared/money.js";
@@ -37,6 +37,7 @@ function hpTone(hp, maxhp) {
 }
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
+import { familyCandyLabel } from "../shared/catch-candy.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { HoldButton, QuantityValue } from "./quantity";
 // Plain-language "what does sending these Pokémon do here".
@@ -121,7 +122,7 @@ export default function IdleExpeditions({
       setSent([]);
       setPicking(false);
       setSource("party");
-      setBalls(Math.min(10, p.balls, IDLE_ENCOUNTERS));
+      setBalls(Math.min(10, p.balls));
       setGreat(0);
       setUltra(0);
       setRide(false);
@@ -222,7 +223,7 @@ export default function IdleExpeditions({
           <dt>Encounters</dt>
           <dd>
             {encounters.length}
-            {session ? `/${session.rules?.encounters || 24}` : ""}
+            {session && !session.rules?.gapSeconds ? `/${session.rules?.encounters || 24}` : ""}
           </dd>
         </div>
         {Number.isInteger(data.ballsRemaining) && (
@@ -255,12 +256,15 @@ export default function IdleExpeditions({
             [summary.money, "Pokédollars", "money"],
             [summary.research, "Research points", "research"],
             [summary.xp, "Party EXP", "party"],
-            [summary.candies, "Candy", "candy"],
+            [summary.candies, "Rare Candy", "candy"],
+            ...Object.entries(summary.familyCandies || {}).map(([family, count]) => [count, familyCandyLabel(family), "familycandy", family]),
           ]
             .filter(([n]) => n > 0)
-            .map(([n, label, icon], i) => (
+            .map(([n, label, icon, family], i) => (
               <li key={label} style={{ "--i": i }}>
-                {icon === "candy" ? (
+                {icon === "familycandy" ? (
+                  <FamilyCandy species={family} size={20} />
+                ) : icon === "candy" ? (
                   <ItemIcon id="candy" size={20} />
                 ) : icon === "party" ? (
                   <Icon name="collection" size={18} />
@@ -480,7 +484,7 @@ export default function IdleExpeditions({
                     </span>
                   </header>
                   <p className="ix-what">
-                    Your Pokémon explore on their own, battling wild Pokémon and catching some with the balls you set aside.
+                    Your Pokémon battle wild Pokémon and try to catch them with the balls you pack. Encounters are 3–6 minutes apart on foot and faster by bike.
                     Come back to see what they found.
                   </p>
                   <button type="button" className="ix-party" onClick={() => setPicking(true)}>
@@ -499,13 +503,12 @@ export default function IdleExpeditions({
                   </button>
                   {goers.length > 0 && <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={goers.length} />}
                   <section className="ix-balls" aria-label="Poké Balls to bring">
-                    <h3>Balls to bring <small>{balls + great + ultra}/{IDLE_ENCOUNTERS}</small></h3>
+                    <h3>Balls to bring <small>{balls + great + ultra}</small></h3>
                     {[
                       ["basic", "Poké Ball", p.balls, balls, setBalls],
                       ["great", "Great Ball", p.great, great, setGreat],
                       ...(p.simulated || projectReady(p, "ultra") ? [["ultra", "Ultra Ball", p.ultra || 0, ultra, setUltra]] : []),
                     ].map(([id, label, have, value, set]) => {
-                      const room = IDLE_ENCOUNTERS - (balls + great + ultra) + value;
                       return (
                         <div className="ix-ball" key={id}>
                           <ItemIcon id={id} size={32} />
@@ -515,13 +518,13 @@ export default function IdleExpeditions({
                           </span>
                           <div className="ix-stepper">
                             <HoldButton aria-label={`Fewer ${label}s`} disabled={value <= 0} onStep={() => set(value - 1)}>−</HoldButton>
-                            <QuantityValue label={`${label}s to bring`} value={value} min={0} max={Math.min(have, room)} onChange={set} />
-                            <HoldButton aria-label={`More ${label}s`} disabled={value >= Math.min(have, room)} onStep={() => set(value + 1)}>+</HoldButton>
+                            <QuantityValue label={`${label}s to bring`} value={value} min={0} max={have} onChange={set} />
+                            <HoldButton aria-label={`More ${label}s`} disabled={value >= have} onStep={() => set(value + 1)}>+</HoldButton>
                           </div>
                         </div>
                       );
                     })}
-                    <small className="fine-print">Unused balls come back.</small>
+                    <small className="fine-print">Up to 3 throws per encounter. Unused balls come back.</small>
                   </section>
                   {bike && (
                     <section className="ix-balls ix-bike" aria-label="Ride a bike">
@@ -556,8 +559,7 @@ export default function IdleExpeditions({
                       !p.tickets ||
                       sent.length < 1 ||
                       (squad.length > 1 && squad.every((c) => sent.includes(c.id))) ||
-                      sent.length > IDLE_PARTY_MAX ||
-                      balls + great + ultra > IDLE_ENCOUNTERS
+                      sent.length > IDLE_PARTY_MAX
                     }
                     onClick={() => {
                       onStart({

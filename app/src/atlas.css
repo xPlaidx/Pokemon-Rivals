@@ -11279,6 +11279,9 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 .hunt-toggle small { color: var(--muted); line-height: 1.35; }
 .hunt-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--text); font-weight: 700; font-size: 0.85rem; }
 
+/* Keep the mode indicator readable while a battle action temporarily locks the toggle. */
+.battle-heading-actions .hunt-badge:disabled { opacity: 1; }
+
 /* Area sightings: a Hunt button beside each Pokémon you can find here. */
 .area-sighting-row { display: flex; gap: 8px; align-items: stretch; }
 .area-sighting-row > .area-sighting { flex: 1; min-width: 0; }
@@ -11383,7 +11386,6 @@ html body .update-prompt .rn-hero, html body .update-prompt .catch-summary-headi
 .transfer-row.has-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
 .transfer-row > .party-transfer, .collection-layout .pokemon-detail .transfer-row > .party-transfer { margin-top: 0; }
 .transfer-row.has-side > .btn { min-height: 50px; padding-inline: 8px; }
-.transfer-row.has-side > .btn:not(.party-transfer) { font-size: 13px; }
 .transfer-row > .smogon-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; text-decoration: none; }
 .detail-actions-release { grid-template-columns: 1fr; }
 .detail-actions-release .release-button { width: 100%; margin-top: 0; }
