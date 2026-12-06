@@ -12,7 +12,7 @@ import { registerDex, assertAreaUnlocked, approachBlock } from "./trainer-progre
 import { rodEarned, rodQuestFor } from "./area-quests.js";
 import { recordResearch } from "./research-quests.js";
 import { awardWildResearch, shinyChance, rollShiny, charmMultiplier, SHINY_CEILING } from "./trainer-actions.js";
-import { spendBudget } from "./active-budget.js";
+import { awardCatchCandy, familyCandyLabel, isRepeatCatch } from "./catch-candy.js";
 import { ensureItems, ITEMS } from "./items.js";
 import { grantRewards } from "./rewards.js";
 import { recordAreaEncounter } from "./area-encounters.js";
@@ -445,19 +445,17 @@ export function endSafari(p, reason = "left") {
 // Caught: the Pokémon joins the collection. Repeat catches pay like regular ones, and the party gets no EXP.
 function award(p, mon) {
   const location = p.safari?.location || SAFARI_AREA_ID;
-  const id = idOf(mon.species);
-  const first = !p.pokedex?.caught?.includes(id) && !p.party.some((c) => c.species === mon.species);
+  const first = !isRepeatCatch(p, mon.species);
   const research = first ? awardWildResearch(p, "firstCatch") : awardWildResearch(p, "catch", { active: true });
   ensureItems(p);
-  const candy = first || !spendBudget(p, "items") ? 0 : 1;
-  p.items.rarecandy = (p.items.rarecandy || 0) + candy;
+  const candy = awardCatchCandy(p, mon.species, !first);
   registerDex(p, mon.species, true);
   recordResearch(p, { kind: "catch", species: mon.species, level: mon.level, area: location, active: true, safari: true, shiny: !!mon.shiny, ball: SAFARI_BALL_ID });
   stampRegion(p, mon, location);
   mon.ball = SAFARI_BALL_ID;
   p.party.push(mon);
   if (p.teamIds && p.teamIds.length < 6) p.teamIds.push(mon.id);
-  return { first, research, candy };
+  return { first, research, ...candy };
 }
 export function safariAct(p, action, { randomInt }) {
   const run = must(p),
@@ -490,7 +488,8 @@ export function safariAct(p, action, { randomInt }) {
     while (shakes < 4 && chance(shake)) shakes++;
     if (shakes === 4) {
       const r = award(p, mon);
-      run.log = `${thrown} Gotcha! ${nameOf(species)} was caught!` + (r.first ? " New Pokédex entry." : "");
+      const bonus = r.candy ? " +1 Rare Candy." : r.familyCandy ? ` +1 ${familyCandyLabel(r.familyCandy)}.` : "";
+      run.log = `${thrown} Gotcha! ${nameOf(species)} was caught!` + (r.first ? " New Pokédex entry." : bonus);
       resolve(p, "caught", true);
       return run;
     }
