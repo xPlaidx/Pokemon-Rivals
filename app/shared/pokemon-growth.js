@@ -1,7 +1,7 @@
 import { bump } from "./research-extra.js";
 import { regionOpen } from "./region-content.js";
 import { GEN4_IDS } from "./gen4-species.js";
-import { speciesData, evolutionLive } from "./game-data.js";
+import { speciesData, evolutionLive, tutorMoveIds } from "./game-data.js";
 import experience from "./data/experience.json" with { type: "json" };
 import { isDaytime, localHour } from "./time-of-day.js";
 import { movesFor } from "./battle.js";
@@ -312,7 +312,8 @@ export function manageMoves(p, { id, move, replace, dismiss, order, dismissOffer
     return;
   }
   const pending = c.pendingMoves?.includes(move);
-  const available =
+  const tutor = tutorMoveIds(c.species, c.form).includes(move);
+  const available = tutor ||
     c.learnedMoveIds?.includes(move) ||
     speciesData(c.species, c.form).levelUp.some(
       (entry) => entry.move === move && entry.level <= c.level,
@@ -320,12 +321,14 @@ export function manageMoves(p, { id, move, replace, dismiss, order, dismissOffer
   if (!available || c.moveIds.includes(move) || (dismiss && !pending))
     throw Error("Choose an available move.");
   if (!dismiss) {
+    const learned = tutor && !c.learnedMoveIds?.includes(move) ? c.learnedMoveIds || [...c.moveIds] : null;
     if (c.moveIds.length < 4 && !replace) c.moveIds.push(move);
     else {
       const index = c.moveIds.indexOf(replace);
       if (index < 0) throw Error("Choose a move to forget.");
       c.moveIds[index] = move;
     }
+    if (learned) c.learnedMoveIds = [...new Set([...learned, move])];
   }
   c.pendingMoves = (c.pendingMoves || []).filter((id) => id !== move);
   // A level-up move can need a replacement choice after the level-up has finished.
