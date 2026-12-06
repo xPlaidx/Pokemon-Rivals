@@ -100,7 +100,7 @@ test("All groups matching moves and uses the shared page and action styles", asy
   const header = learner.locator(".subpage-heading");
   await expect(header.getByRole("heading", { level: 1 })).toHaveText("Learn a move");
   await expect(header.getByRole("button", { name: "Back to Pokémon details" })).toHaveClass(/back-arrow/);
-  await expect(learner.locator(".learner-group-title")).toHaveText(["Learned", "TMs", "HMs"]);
+  await expect(learner.locator(".learner-group-title")).toHaveText(["Learned", "Tutor", "TMs", "HMs"]);
   await expect(learner.getByRole("region", { name: "TMs", exact: true }).getByRole("button", { name: /Shadow Ball/ })).toBeVisible();
   await expect(learner.getByRole("region", { name: "HMs", exact: true }).getByRole("button", { name: /Strength/ })).toBeVisible();
   await expect(learner.locator(".learner-footer")).toHaveCount(0);
