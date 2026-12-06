@@ -3844,6 +3844,8 @@ function App() {
                       });
                       return okay;
                     }}
+                    buildPlayer={p}
+                    onSaveCurrentBuild={(build) => run(async () => setP(await api("builds/save", build)))}
                     onMoves={() => setDetailPanel("moves")}
                     onHeldItem={() => {
                       setBagPokemon(chosen.id);

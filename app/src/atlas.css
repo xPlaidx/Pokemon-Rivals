@@ -13942,6 +13942,10 @@ html body .friends-panel .friends-messages-button { position: relative; display:
 .build-grade.grade-okay { background: color-mix(in srgb, #e9b63d 26%, var(--well)); color: var(--text); }
 .build-grade.grade-poor { background: color-mix(in srgb, #f24444 24%, var(--well)); color: var(--text); }
 .build-list { display: grid; gap: 10px; padding: 4px 0 8px; }
+.build-save-current { display: grid; gap: 6px; margin: 4px 0 12px; }
+.build-save-current .btn { width: 100%; min-height: 44px; }
+.build-save-current p { margin: 0; overflow-wrap: anywhere; }
+
 .build-note, .build-empty { margin: 0; padding: 0 2px; text-align: left; }
 .build-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--well); text-align: left; }
 .build-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
