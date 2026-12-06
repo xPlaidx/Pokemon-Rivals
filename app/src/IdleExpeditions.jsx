@@ -7,6 +7,7 @@ import IdlePokemonPicker from "./IdlePokemonPicker";
 import { ITEMS, projectReady } from "../shared/items.js";
 import { fossilById } from "../shared/fossils.js";
 import { ItemIcon } from "./item-art";
+import FamilyCandy from "./FamilyCandy";
 import { EggArt } from "./Eggs";
 import { areaFor } from "../shared/expeditions.js";
 import { formatMoney } from "../shared/money.js";
@@ -37,6 +38,7 @@ function hpTone(hp, maxhp) {
 }
 import { idleBonus, MATCH, IDLE_PARTY_MAX } from "../shared/idle-bonus.js";
 import { speciesData, speciesLabel } from "../shared/game-data.js";
+import { familyCandyLabel } from "../shared/catch-candy.js";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { HoldButton, QuantityValue } from "./quantity";
 // Plain-language "what does sending these Pokémon do here".
@@ -255,12 +257,15 @@ export default function IdleExpeditions({
             [summary.money, "Pokédollars", "money"],
             [summary.research, "Research points", "research"],
             [summary.xp, "Party EXP", "party"],
-            [summary.candies, "Candy", "candy"],
+            [summary.candies, "Rare Candy", "candy"],
+            ...Object.entries(summary.familyCandies || {}).map(([family, count]) => [count, familyCandyLabel(family), "familycandy", family]),
           ]
             .filter(([n]) => n > 0)
-            .map(([n, label, icon], i) => (
+            .map(([n, label, icon, family], i) => (
               <li key={label} style={{ "--i": i }}>
-                {icon === "candy" ? (
+                {icon === "familycandy" ? (
+                  <FamilyCandy species={family} size={20} />
+                ) : icon === "candy" ? (
                   <ItemIcon id="candy" size={20} />
                 ) : icon === "party" ? (
                   <Icon name="collection" size={18} />
