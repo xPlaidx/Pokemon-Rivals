@@ -4,6 +4,7 @@ import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js"
 import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
+import BattleBag from "./BattleBag";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
@@ -143,7 +144,7 @@ import { storageSlots, applyParty, planBoxMove } from "../shared/storage.js";
 import { experienceProgress } from "../shared/pokemon-growth.js";
 import ItemInfoHost from "./ItemInfo";
 import { STATUS_NAMES, conditionLater } from "../shared/condition.js";
-import { breedSpecies } from "../shared/eggs.js";
+import { SmogonLink } from "./DexLinks";
 import { inDaycare } from "../shared/daycare.js";
 import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
@@ -314,7 +315,6 @@ function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
 function App() {
-  const menuPreview = useMenuPreview();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const refresh = () => { if (!document.hidden) setClock(Date.now()); };
@@ -467,7 +467,7 @@ function App() {
   const [bagPokemon, setBagPokemon] = useState(null),
     [pendingGift, setPendingGift] = useState(null),
     [bagCategory, setBagCategory] = useState("All");
-  const [appIcon, setAppIcon] = useAppIcon();
+  const appIcon = useAppIcon(palette, colors.bg, (error) => notify(error, true));
   const shinyTip = useTip("shiny-hunt", { ready: false });
   const huntHold = useHoldTip(() => shinyTip.show());
   // Shiny hunting: after a few catches in a row of the tracked Pokémon the player is asked whether to skip the full
@@ -905,6 +905,7 @@ function App() {
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   const appUpdate = useAppUpdate({ hold: changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
+  const menuPreview = useMenuPreview(appUpdate.channel);
   // Report only the signed-in account's selected branch; an older server can silently decline.
   const branchReportQueue = useRef(Promise.resolve());
   useEffect(() => {
@@ -1187,9 +1188,10 @@ function App() {
     const guard = new AbortController(),
       giveUp = setTimeout(() => guard.abort(), 25000);
     let r;
+    const localDex = ["me", "expedition", "move", "catch"].includes(path) ? "&dex=local-v1" : "";
     try {
       // The phone's UTC offset rides along as a query value (not a header, so an older server needs no change).
-      r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset(), {
+      r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset() + localDex, {
         method: body === undefined ? "GET" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1762,7 +1764,7 @@ function App() {
     ids.splice(to, 0, ids.splice(from, 1)[0]);
     transferStorage({ ids });
   }
-  // `side` (the Day Care button, when there is one) sits to the right of Move to box.
+  // The Smogon reference sits to the right of the party transfer button.
   const transferControls = (side) => chosen && (
     <div className="transfer-controls">
       <div className={side ? "transfer-row has-side" : "transfer-row"}>
@@ -3364,6 +3366,7 @@ function App() {
               )}
               {page === "items" && (
                 <ItemsBag
+                  menuPreview={menuPreview}
                   key={`${bagScope(p)}:${bagCategory}:${bagPokemon || ""}`}
                   recentRanks={recentBagRanks}
                   navigation={onRetap => itemsSwitch("bag", onRetap)}
@@ -3450,6 +3453,7 @@ function App() {
               )}
               {page === "mart" && (
                 <PokeMart
+                  menuPreview={menuPreview}
                   navigation={onRetap => itemsSwitch("mart", onRetap)}
                   online={!guest && !p.simulated}
                   key={martSection}
@@ -3875,43 +3879,17 @@ function App() {
                     busy={busy}
                     onRetrain={(body) => run(async () => setP(await api("pokemon/retrain", body)))}
                   />
-                  {transferControls(
-                    (p.daycare?.pairs?.length || 0) > 0 &&
-                      (inDaycare(p, chosen.id) ? (
-                        <Button
-                          variant="secondary"
-                          disabled={busy}
-                          onClick={() => run(async () => setP(await api("daycare/withdraw", { id: chosen.id })))}
-                        >
-                          Take back from Day Care
-                        </Button>
-                      ) : (
-                        (() => {
-                          const pairs = p.daycare.pairs,
-                            free = pairs.map((x, i) => ({ x, i })).filter(({ x }) => !x.a || !x.b),
-                            match = free.find(({ x }) => {
-                              const o = p.party.find((c) => c.id === (x.a || x.b));
-                              return o && breedSpecies(o, chosen);
-                            }),
-                            target = match || free.find(({ x }) => x.a || x.b) || free[0];
-                          return (
-                            <Button
-                              variant="secondary"
-                              disabled={busy || !target}
-                              onClick={() =>
-                                !!p.encounter || (!!activeBattle && !activeBattle.ended)
-                                  ? setEncounterBlock(true)
-                                  : run(async () => {
-                                      setP(await api("daycare/deposit", { id: chosen.id, pair: target.i }));
-                                      setPage("daycare");
-                                    })
-                              }
-                            >
-                              {target ? "Send to Day Care" : "Day Care is full"}
-                            </Button>
-                          );
-                        })()
-                      )),
+                  {transferControls(<SmogonLink species={chosen.species} form={chosen.form} />)}
+                  {inDaycare(p, chosen.id) && (
+                    <div className="detail-actions detail-actions-release">
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() => run(async () => setP(await api("daycare/withdraw", { id: chosen.id })))}
+                      >
+                        Take back from Day Care
+                      </Button>
+                    </div>
                   )}
                   <div className="detail-actions detail-actions-release">
                     <Button
@@ -4338,7 +4316,7 @@ function App() {
                                 waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
                                 onChoose={move}
                                 shortcuts={friendBattle ? renderBattleMessages() : null}
-                                items={p.items}
+                                player={p}
                                 onForfeit={() => setConfirm(friendBattle ? "Forfeit this battle? Your friend will win." : "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle.")}
                                 onDone={() => setPage(friendBattle ? "friends" : "explore")}
                               />
@@ -4430,84 +4408,13 @@ function App() {
                                       }}
                                     />
                                   ) : (
-                                    <div className="move-grid">
-                                      {!friendBattle &&
-                                        battle?.kind === "wild" && (
-                                          <>
-                                            <Button
-                                              variant="secondary"
-                                              disabled={
-                                                busy || presenting || !p.balls
-                                              }
-                                              onClick={() => doCatch("basic")}
-                                            >
-                                              <ItemIcon id="basic" /><span>Poké Ball<small>x{p.balls}</small></span>
-                                            </Button>
-                                            <Button
-                                              variant="secondary"
-                                              disabled={
-                                                busy || presenting || !p.great
-                                              }
-                                              onClick={() => doCatch("great")}
-                                            >
-                                              <ItemIcon id="great" /><span>Great Ball<small>x{p.great}</small></span>
-                                            </Button>
-                                            {(p.ultra > 0 ||
-                                              projectReady(p, "ultra")) && (
-                                              <Button
-                                                variant="secondary"
-                                                disabled={
-                                                  busy || presenting || !p.ultra
-                                                }
-                                                onClick={() => doCatch("ultra")}
-                                              >
-                                                <ItemIcon id="ultra" /><span>Ultra Ball<small>x{p.ultra}</small></span>
-                                              </Button>
-                                            )}
-                                            {p.master > 0 && (
-                                              <Button
-                                                variant="secondary"
-                                                disabled={busy || presenting}
-                                                onClick={() => doCatch("master")}
-                                              >
-                                                <ItemIcon id="master" /><span>Master Ball<small>x{p.master}</small></span>
-                                              </Button>
-                                            )}
-                                            {/* Gen 3 specialty balls (Net, Dive, Nest, Repeat, Timer, Luxury, Premier). */}
-                                            {Object.entries(ITEMS)
-                                              .filter(([id, item]) => item.kind === "ball" && (p.items?.[id] || 0) > 0)
-                                              .map(([id, item]) => (
-                                                <Button key={id} variant="secondary" disabled={busy || presenting} onClick={() => doCatch(id)}>
-                                                  <ItemIcon id={id} />
-                                                  <span>
-                                                    {item.name}
-                                                    <small>x{p.items[id]}</small>
-                                                  </span>
-                                                </Button>
-                                              ))}
-                                          </>
-                                        )}
-                                      {Object.entries(ITEMS)
-                                        .filter(
-                                          ([id, item]) =>
-                                            battleUsable(id) &&
-                                            (p.items?.[id] || 0) > 0,
-                                        )
-                                        .map(([id, item]) => (
-                                          <Button
-                                            variant="secondary"
-                                            key={id}
-                                            disabled={busy || presenting}
-                                            onClick={() => setBattleBagItem(id)}
-                                          >
-                                            <ItemIcon id={id} />
-                                            <span>
-                                              {item.name}
-                                              <small>x{p.items[id]}</small>
-                                            </span>
-                                          </Button>
-                                        ))}
-                                    </div>
+                                    <BattleBag
+                                      player={p}
+                                      allowCatch={!friendBattle && battle?.kind === "wild"}
+                                      disabled={busy || presenting}
+                                      onCatch={doCatch}
+                                      onItem={setBattleBagItem}
+                                    />
                                   )
                                 ) : (
                                   <div className="move-grid">
@@ -5189,9 +5096,12 @@ function App() {
                     />
                   </Section>
                   <AppIconOptions
-                    value={appIcon}
-                    onChange={(id) => run(() => setAppIcon(id))}
-                    busy={busy}
+                    value={appIcon.icon}
+                    onChange={(id) => run(() => appIcon.change(id))}
+                    busy={busy || appIcon.changing}
+                    matchTheme={appIcon.matchTheme}
+                    canMatch={appIcon.canMatch}
+                    onMatchChange={(match) => run(() => appIcon.changeMatch(match))}
                   />
                 </>
               )}

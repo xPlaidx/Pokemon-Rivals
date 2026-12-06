@@ -697,10 +697,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         feedback.impactOccurred(intensity: intensity)
         feedback.prepare()
     }
-    // The Pokémon reference pages open in Safari's in-app browser. Only these two sites are accepted.
+    // The Pokémon reference pages open in Safari's in-app browser. Keep the destination allowlisted.
     private func openReference(_ text: String?) {
-        guard let text, let url = URL(string: text), url.scheme == "https",
-              let host = url.host, ["pokemondb.net", "www.serebii.net"].contains(host) else { return }
+        guard let text, let url = URL(string: text), url.scheme == "https", let host = url.host else { return }
+        let smogonSpecies = host == "www.smogon.com" && url.user == nil && url.password == nil &&
+            url.port == nil && url.query == nil && url.fragment == nil &&
+            url.path.range(of: #"^/dex/dp/pokemon/[a-z0-9-]+/?$"#, options: .regularExpression) != nil
+        guard ["pokemondb.net", "www.serebii.net"].contains(host) || smogonSpecies else { return }
         DispatchQueue.main.async { [weak self] in
             var top: UIViewController? = self?.window?.rootViewController
             while let next = top?.presentedViewController { top = next }
@@ -781,7 +784,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
             "twilight-route": "AppIconTwilightRoute"
         ]
         guard message.name == "rivalsAppIcon", message.frameInfo.isMainFrame,
-              let id = message.body as? String, id == "classic" || names[id] != nil else {
+              let id = message.body as? String else {
+            replyHandler(nil, "Choose a supported app icon.")
+            return
+        }
+        let name: String?
+        if id.range(of: #"^classic:(palette|background)-[a-z]+$"#, options: .regularExpression) != nil {
+            let preset = id.split(separator: ":")[1]
+            let candidate = "AppIconClassic" + preset.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
+            let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any]
+            let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+            guard alternates?[candidate] != nil else {
+                replyHandler(nil, "That Classic icon color isn’t in this build.")
+                return
+            }
+            name = candidate
+        } else if id == "classic" || names[id] != nil {
+            name = names[id]
+        } else {
             replyHandler(nil, "Choose a supported app icon.")
             return
         }
@@ -790,7 +810,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
                 replyHandler(nil, "App icon changes are unavailable on this device.")
                 return
             }
-            let name = names[id]
             if UIApplication.shared.alternateIconName == name { replyHandler("ok", nil); return }
             UIApplication.shared.setAlternateIconName(name) { error in
                 if let error = error { replyHandler(nil, error.localizedDescription) }

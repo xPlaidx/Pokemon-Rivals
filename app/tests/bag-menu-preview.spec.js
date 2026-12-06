@@ -91,7 +91,7 @@ test("Bag and Pokémart share the compact rows and full-width tabs", async ({ pa
   await expect(page.locator(".compact-item-entry[data-expanded='true']")).toHaveCount(1);
 });
 
-test("Rare Candy confirmation aligns the recipient, quantity, and actions on a narrow phone", async ({ page }) => {
+test("Rare Candy puts the stepper in the Pokémon row and doesn’t repeat its description", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await open(page, true, p => {
@@ -112,15 +112,28 @@ test("Rare Candy confirmation aligns the recipient, quantity, and actions on a n
   await input.press("Enter");
   const panel = item.locator(".inventory-action");
   const recipient = panel.locator(".bag-selected-recipient");
-  const label = panel.getByText("Quantity", { exact: true });
-  const stepper = panel.getByRole("group", { name: "Rare Candy quantity", exact: true });
+  const label = recipient.getByText("Quantity", { exact: true });
+  const stepper = recipient.getByRole("group", { name: "Rare Candy quantity", exact: true });
+  const name = recipient.getByText("Staryu", { exact: true });
+  await expect(item.getByText("Raises an owned Pokémon by one level. Cannot exceed level 100.", { exact: true })).toHaveCount(1);
+  await expect(panel.locator(":scope > p")).toHaveText("Regional battle caps still apply.");
   const cancel = panel.getByRole("button", { name: "Cancel", exact: true });
   const use = panel.getByRole("button", { name: "Use 50 Rare Candies", exact: true });
-  const rects = await Promise.all([panel, recipient, label, stepper, cancel, use].map(el => el.boundingBox()));
-  const [frame, selected, quantity, controls, left, right] = rects;
+  const rects = await Promise.all([panel, recipient, label, stepper, cancel, use, name].map(el => el.boundingBox()));
+  const [frame, selected, quantity, controls, left, right, mon] = rects;
   expect(Math.abs(selected.x - frame.x)).toBeLessThan(1);
   expect(Math.abs(selected.width - frame.width)).toBeLessThan(1);
-  expect(Math.abs(quantity.y + quantity.height / 2 - controls.y - controls.height / 2)).toBeLessThan(2);
+  expect(quantity.y).toBeLessThan(controls.y);
+  expect(mon.height).toBeLessThan(25);
+  expect(mon.x + mon.width).toBeLessThanOrEqual(controls.x);
+  expect(controls.x + controls.width).toBeLessThanOrEqual(selected.x + selected.width);
+  expect(controls.y + controls.height).toBeLessThanOrEqual(selected.y + selected.height);
+  for (const control of await stepper.getByRole("button").all()) {
+    const box = await control.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await expect(recipient.getByRole("button", { name: "Change Pokémon" })).toBeVisible();
   expect(Math.abs(left.y - right.y)).toBeLessThan(1);
   expect(Math.abs(left.height - right.height)).toBeLessThan(1);
   expect(left.height).toBeGreaterThanOrEqual(44);
@@ -134,6 +147,30 @@ test("Rare Candy confirmation aligns the recipient, quantity, and actions on a n
   await item.getByRole("button", { name: "Increase Rare Candy quantity" }).click();
   await item.getByRole("button", { name: "Use 2 Rare Candies", exact: true }).click();
   await expect.poll(count).toBe(78);
+});
+
+test("Pokémon detail Bag keeps Berry quantity and Max in the selected Pokémon row", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await open(page, true, p => {
+    p.items.pomegberry = 10;
+    Object.assign(p.party[0], { species: "Dratini", nickname: "Long Named Dratini", level: 20, evs: { hp: 35 } });
+  });
+  await page.locator(".home-party-sprites button").first().click();
+  await page.locator(".held-item-link:not(.moves-link)").click();
+  const item = page.locator('.compact-item-entry[data-item-id="pomegberry"]');
+  await item.getByRole("button", { name: /^Pomeg Berry/ }).click();
+  await item.getByRole("button", { name: "Use Pomeg Berry", exact: true }).click();
+  const recipient = item.locator(".bag-selected-recipient");
+  await expect(recipient.getByText("Long Named Dratini")).toBeVisible();
+  await expect(recipient.getByRole("button", { name: "Change Pokémon" })).toHaveCount(0);
+  await recipient.getByRole("button", { name: "Max", exact: true }).click();
+  await expect(recipient.getByRole("group", { name: "Pomeg Berry quantity" })).toContainText("×4");
+  await expect(item.getByRole("button", { name: "Use 4 Pomeg Berries", exact: true })).toBeVisible();
+  await expect(item.getByText("HP: 35 → 0 EVs")).toBeVisible();
+  await expect(item.locator(".inventory-action > p")).toHaveCount(1);
+  const frame = await recipient.boundingBox();
+  const max = await recipient.getByRole("button", { name: "Max", exact: true }).boundingBox();
+  expect(max.x + max.width).toBeLessThanOrEqual(frame.x + frame.width);
 });
 
 test("Find Pokémon opens Party and Collection, and a boxed choice changes nothing until Give", async ({ page }) => {
@@ -573,4 +610,44 @@ test("retapping Bag or Pokémart toggles all visible sections without resetting 
   await checkAll("false");
   await martTab.click();
   await checkAll("true");
+});
+
+test("Beta always uses the new Bag, Pokémart, and Move Learner without changing Main's saved setting", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded-beta-menus")) return;
+    sessionStorage.setItem("seeded-beta-menus", "1");
+    localStorage.setItem("rivals.update-channel.v1", "beta");
+    localStorage.setItem("rivals.beta-access.v1", "fixture-beta-access");
+  });
+  // Old installs that had previews disabled should still get all three new menus.
+  await open(page, false);
+  const settings = async () => {
+    await nav(page).getByRole("button", { name: "Battles", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+  };
+  const branch = page.getByRole("combobox", { name: "Update branch" });
+  const toggle = page.getByRole("switch", { name: "New menus" });
+  await settings();
+  await expect(branch).toHaveValue("beta");
+  await expect(toggle).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Beta previews" })).toHaveCount(0);
+
+  await page.reload();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toBeVisible();
+  await page.getByRole("tab", { name: /Pokémart/ }).click();
+  await expect(page.locator(".mart-menu-preview")).toBeVisible();
+  await nav(page).getByRole("button", { name: /^Home/ }).click();
+  await page.locator(".home-party-sprites button").first().click();
+  await page.getByRole("button", { name: "Moves", exact: true }).click();
+  const learner = page.getByRole("dialog", { name: "Learn a move" });
+  await expect(learner.getByRole("searchbox", { name: "Search moves" })).toBeVisible();
+  await learner.getByRole("button", { name: /^Back/ }).click();
+
+  await settings();
+  await branch.selectOption("main");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await bag(page);
+  await expect(page.locator(".bag-menu-preview")).toHaveCount(0);
 });

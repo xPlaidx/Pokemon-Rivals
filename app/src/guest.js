@@ -29,7 +29,7 @@ import {
   healAtCenter,
   awayIds,
 } from "../shared/condition.js";
-import { catalog, speciesData } from "../shared/game-data.js";
+import { catalog } from "../shared/game-data.js";
 import {
   manageMoves,
   normalizeGrowth,
@@ -217,11 +217,10 @@ function details(p) {
       const s = dex.species.get(formSpecies(c.species, c.form));
       return {
         ...c,
-        ...valuesFor(c, dex),
+        ...valuesFor(c, dex, false),
         types: s.types,
         ability: abilityFor(c, dex),
         number: s.num,
-        referenceData: speciesData(c.species, c.form),
         nature: c.nature || "Serious",
         moves: ownedMoves(c).map((id) => catalog.moves[id]),
         condition: conditionNow(c, Date.now(), dex, p.simulated),
@@ -985,7 +984,7 @@ export function createGuestClient(
     if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
           caughtPokemon = {
             ...c,
-            ...valuesFor(c, dex),
+            ...valuesFor(c, dex, false),
             hp: wild.hp,
             maxhp: wild.maxhp,
           };

@@ -1,3 +1,12 @@
+## Version 2.5.0 (373) · Main · December 5, 2026
+
+- **Shiny Hunts:** Reusing battle art reduces memory pressure over long chains. Battles with large collections also stutter less between encounters.
+- **Battle Bag:** Expand collapsible pockets and item descriptions. Items can only target your battle party, and Poké Balls are shown only where you can catch Pokémon.
+- **Battle Sprites:** Shinx, Luxio, and other Gen IV Pokémon now keep the right size when entering battle.
+- **Bag:** Item-use confirmations show quantity beside the selected Pokémon without repeating the item description.
+- **Appearance:** The Classic icon preview follows your background. On iPhone, turn on Match app theme to change its Home Screen icon too.
+- **Pokémon Details:** Smogon opens the Pokémon’s Gen IV strategy guide. You can still send Pokémon to Day Care from Eggs.
+
 ## Version 2.4.44 (370) · Main · December 4, 2026
 
 - **Collection:** Select Pokémon across boxes to move or release them together. Gather previews the exact held items and quantities before you confirm.
@@ -7,6 +16,19 @@
 - **Shiny Hunts:** If a hunt is interrupted, Rivals shows your saved chain and lets you resume without resetting it.
 - **Messages:** Tap Message on a friend to open just their chat. The composer stays above the keyboard, and new messages don’t pull you away from older ones.
 - **Trainers:** Collapse trainer lists to reach Area Sightings sooner. Gyms keep the rules in Info and the Bag button on the right during a run.
+
+## Version 2.1.46 (372) · Beta · December 5, 2026
+
+- **Shiny hunts:** Battle images are reused instead of piling up in memory across encounters, reducing memory pressure during long hunts.
+- **Battle performance:** Large collections cause less stutter between encounters. An optional server update also makes online battle responses smaller.
+
+## Version 2.1.45 (371) · Beta · December 5, 2026
+
+- **Battle Bag:** Expand compact rows to read about an item before using it. Pockets remember what you close, items target only your battle party, and Poké Balls appear only in wild battles.
+- **Battle sprites:** Shinx, Luxio and other Gen IV Pokémon stay the right size when sent out in singles, doubles and multi battles.
+- **Bag & menus:** Beta now always uses the new Bag, Pokémart and Move Learner. When using an item, quantity sits beside the selected Pokémon and the description appears just once.
+- **Classic icon:** The in-app preview follows your background. Turn on Match app theme under App icon to match the Classic iPhone Home Screen icon too.
+- **Pokémon Details:** Tap Smogon beside Move to box for that Pokémon’s Gen IV guide. Sending Pokémon to Day Care is still available from Eggs.
 
 ## Version 2.1.44 (369) · Beta · December 4, 2026
 

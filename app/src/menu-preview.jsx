@@ -26,6 +26,9 @@ export function setMenuPreview(value) {
   try { localStorage.setItem(key, enabled ? "1" : "0"); } catch {}
   window.dispatchEvent(new Event(change));
 }
-export function useMenuPreview() {
-  return useSyncExternalStore(subscribe, () => enabled, () => false);
+// Beta no longer offers the legacy layouts. Keep Main's saved choice untouched.
+export const requiresNewMenus = (channel) => channel === "beta";
+export function useMenuPreview(channel) {
+  const saved = useSyncExternalStore(subscribe, () => enabled, () => false);
+  return requiresNewMenus(channel) || saved;
 }

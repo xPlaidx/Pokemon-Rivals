@@ -1,5 +1,5 @@
 /* Card edges stay on flat sibling rows so a live Bag hold can survive pinning. */
-html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-group-list {
+html body :is(.bag-menu-preview, .mart-menu-preview, .battle-bag) .compact-item-list.item-group-list {
   background: transparent;
   border: 0;
   overflow: visible;
@@ -33,7 +33,7 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-gro
 .item-group-toggle svg { color: var(--muted); }
 .item-group-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .item-group-toggle:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list.item-group-list > :is(.compact-item-entry, .item-group-heading) {
+html body :is(.bag-menu-preview, .mart-menu-preview, .battle-bag) .compact-item-list.item-group-list > :is(.compact-item-entry, .item-group-heading) {
   border-inline: 1px solid var(--line);
   background: var(--item-group-surface, var(--surface));
   overflow: hidden;
@@ -79,4 +79,5 @@ html body .item-group-list.legacy-item-groups > .item-group-heading:not([data-gr
 }
 html body .item-group-list.legacy-item-groups { row-gap: 0; }
 html body .item-group-list.legacy-item-groups > [data-item-group]:not([data-item-group="special"]) { margin-bottom: 6px; }
-html body .item-group-list > [hidden] { display: none; }
+html body .item-group-list > [hidden],
+html body .compact-item-list.item-group-list > [hidden] { display: none; }

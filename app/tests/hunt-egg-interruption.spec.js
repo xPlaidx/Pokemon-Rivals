@@ -51,7 +51,8 @@ for (const outcome of ["catch", "defeat"]) {
     expect(opening.encounter).toBeTruthy();
     if (outcome === "catch") {
       await controls.getByRole("button", { name: "Bag", exact: true }).click();
-      await page.locator(".battle-controls").getByRole("button", { name: /^Master Ball/ }).click();
+      await page.getByRole("region", { name: "Battle Bag" }).getByRole("button", { name: /^Master Ball/ }).click();
+      await page.getByRole("button", { name: "Throw Master Ball", exact: true }).click();
     } else {
       await page.locator(".move-grid").getByRole("button", { name: /Psychic/ }).click();
     }

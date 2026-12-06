@@ -1,3 +1,4 @@
+import { createBattleImageCache } from "./battle-image-cache.js";
 import { evYieldText } from "./hunt-session.js";
 import { applyImpact, applyPresentationEnd } from "./battle-hud.js";
 import React, {
@@ -45,7 +46,8 @@ const Arena = lazy(loadArena);
 // Warm the battlefield chunk, HUD art and every texture the arena asks for as
 // soon as the app is up, so the first encounter opens without a hang or a
 // half-drawn field. Images are decoded now so they are ready when Phaser loads.
-const warmed = [];
+const warmCommonImage = createBattleImageCache();
+const warmEncounterImage = createBattleImageCache({ limit: 32 });
 function warmBattleAssets() {
   const base = import.meta.env.BASE_URL + "emerald/";
   const files = [
@@ -60,13 +62,7 @@ function warmBattleAssets() {
     "battle/anims/atlas.png",
     ...Object.keys(effects).map((name) => `battle/effects/${name}.png`),
   ];
-  for (const file of files) {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = base + file;
-    image.decode?.().catch(() => {});
-    warmed.push(image);
-  }
+  for (const file of files) warmCommonImage(base + file);
 }
 // Fetches and decodes the pictures one particular battle will ask the arena for (both Pokémon, the opponent's
 // entrance sheet, the trainer picture, the field), so they are in memory by the time Phaser loads them. Resolves
@@ -84,19 +80,7 @@ export function warmForBattle(battle) {
   if (battle?.trainer?.pic) urls.push(`${base}emerald/trainers/${battle.trainer.pic}`.replace(/(\.png)?$/, ".png"));
   urls.push(`${base}emerald/battle/${battle?.environment?.backdrop || battle?.environment?.background || "tall-grass"}.png`);
   if (battle?.environment?.theme) loadArt(battle.environment.theme).catch(() => {});
-  return Promise.all(
-    urls.map(
-      (url) =>
-        new Promise((resolve) => {
-          const image = new Image();
-          image.decoding = "async";
-          image.onload = image.onerror = () => resolve();
-          image.src = url;
-          image.decode?.().then(resolve, resolve);
-          warmed.push(image);
-        }),
-    ),
-  );
+  return Promise.all(urls.map(warmEncounterImage));
 }
 export function preloadBattle() {
   const timer = setTimeout(() => {
