@@ -5,6 +5,7 @@ import {
   totalExperience,
 } from "../shared/pokemon-growth.js";
 import { speciesLabel } from "../shared/game-data.js";
+import { familyCandyLabel } from "../shared/catch-candy.js";
 import React, { useEffect, useRef } from "react";
 import { ITEMS } from "../shared/items.js";
 import { INCUBATOR_GRADES } from "../shared/eggs.js";
@@ -33,6 +34,10 @@ export function rewardDetails(
       continue;
     const n = (after[key] || 0) - (before[key] || 0);
     if (n > 0) rows.push(`+${n} ${name}`);
+  }
+  for (const [family, total] of Object.entries(after.pokemonCandies || {})) {
+    const n = total - (before.pokemonCandies?.[family] || 0);
+    if (n > 0) rows.push(`+${n} ${familyCandyLabel(family)}`);
   }
   // Eggs and Oak's egg perks.
   const had = new Set((before.eggs?.list || []).map((e) => e.id));
