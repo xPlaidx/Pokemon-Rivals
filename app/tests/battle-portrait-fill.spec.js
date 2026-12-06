@@ -18,6 +18,15 @@ for (const [w,h] of [[320,568],[393,852],[430,932],[393,600]]) test(`portrait ba
   await page.getByRole('button',{name:'Open Route 1',exact:true}).click();
   await page.getByRole('button',{name:/Explore Route 1/}).first().click();
   await expect(page.locator('.battle-canvas')).toHaveAttribute('data-entry-self','ready',{timeout:15000});
+  const move = page.locator('.battle-move').first();
+  const figures = move.locator('.battle-move-figures');
+  await expect(figures).toContainText('PWR');
+  await expect(figures).toContainText('ACC');
+  await expect(move).toHaveAccessibleName(/Power: .*Accuracy:/);
+  expect(await move.evaluate(el => {
+    const a = el.getBoundingClientRect(), b = el.querySelector('.battle-move-figures').getBoundingClientRect();
+    return b.left >= a.left && b.right <= a.right && b.bottom <= a.bottom;
+  })).toBe(true);
   await page.getByRole('button',{name:/Bag/}).first().click();
   const m=await page.evaluate(()=>{const s=document.querySelector('.battle-stage').getBoundingClientRect(),c=document.querySelector('.battle-controls'),cr=c.getBoundingClientRect();return {left:s.left,right:s.right,iw:innerWidth,pageScrolls:document.documentElement.scrollHeight>innerHeight+1,ctlScrolls:c.scrollHeight>c.clientHeight,ctlBottom:cr.bottom,ih:innerHeight};});
   expect(m.left).toBe(0); expect(m.right).toBe(m.iw);
