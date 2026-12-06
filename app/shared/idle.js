@@ -844,7 +844,8 @@ export function settleIdle(
     if (egg) summary.egg = { tier: egg.tier };
   }
   recordAreaIdle(draft, s, { fullTime: !reason && now >= s.endsAt, encounters: summary.encounters.length, types: startingTypes });
-  // Back home: every Pokémon starts recovering from the end of the expedition.
+  // End the expedition's hold, but keep a concurrent Gym or League run's hold.
+  draft.idleExpedition = null;
   releaseConditionHold(draft, summary.endedAt);
   // Back home, the Pokémon that went on this expedition are fully healed. The rest of the party and the boxes are not
   // affected by the expedition at all (they recover on their own clock the whole time).
@@ -872,7 +873,6 @@ export function settleIdle(
   delete record.acknowledged;
   draft.idleHistory = [record, ...(draft.idleHistory || [])].slice(0, 20);
   draft.idleSummary = summary;
-  draft.idleExpedition = null;
   syncTrainer(draft);
   delete draft.momentClock;
   Object.assign(p, draft);
