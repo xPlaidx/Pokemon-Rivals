@@ -1,3 +1,8 @@
+## Version 2.6.1 (375) · Beta · December 6, 2026
+
+- **Competitive Builds:** Save the Pokémon’s current moves and held item right from the Builds dropdown. A changed setup saves as a new build, leaving earlier builds alone.
+- **EV Berries:** Use several at once to raise friendship even at 0 EVs. Max stops when neither friendship nor EVs can change.
+
 ## Version 2.6.0 (374) · Main and Beta · December 6, 2026
 
 - **Idle Expeditions:** Pack as many Poké Balls as you own and try up to three throws per encounter. New trips roll encounters every 3–6 minutes on foot, with no fixed encounter cap.
