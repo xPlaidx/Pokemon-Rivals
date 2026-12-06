@@ -6,6 +6,7 @@ import gen4Moves from "./data/gen4-moves.json" with { type: "json" };
 import gen4Updates from "./data/gen4-updates.json" with { type: "json" };
 import gen4Species from "./data/gen4-species.json" with { type: "json" };
 import gen4Forms from "./data/gen4-forms.json" with { type: "json" };
+import gen4Tutors from "./data/gen4-tutors.json" with { type: "json" };
 import { formTypes } from "./forms.js";
 // Kanto's own Gen II evolutions and babies are part of the game for everyone (the Johto plan: enhancements to Kanto are fine before Johto).
 Object.assign(catalog.pokemon, enhancements.pokemon);
@@ -101,6 +102,26 @@ export function speciesData(name, form) {
   const base = lookup(name);
   return base && form > 0 ? formView(base, form) : base;
 }
+
+// Tutor moves are not level-up, egg, or machine permissions. Use the form's Platinum data plus the rest of Gen 4's
+// direct tutor sources (e.g. HGSS tutors, Draco Meteor, and the final starter evolutions' elemental moves).
+const EMPTY_TUTORS = Object.freeze([]);
+const TUTOR_FORMS = { wormadam: ["wormadam", "wormadamsandy", "wormadamtrash"] };
+const tutorViews = new WeakMap();
+export function tutorMoveIds(name, form) {
+  const species = typeof name === "string" && speciesData(name, form);
+  if (!species) return EMPTY_TUTORS;
+  if (!tutorViews.has(species)) {
+    const key = TUTOR_FORMS[species.id]?.[form] || species.id;
+    const platinum = (species.gen3Learnable || []).filter(entry => entry.methods.includes("tutor")).map(entry => entry.move);
+    const extra = gen4Tutors.species[key] || EMPTY_TUTORS;
+    const moves = [...new Set([...platinum, ...extra])].filter(id => Object.hasOwn(catalog.moves, id));
+    moves.sort((a, b) => catalog.moves[a].name.localeCompare(catalog.moves[b].name));
+    tutorViews.set(species, Object.freeze(moves));
+  }
+  return tutorViews.get(species);
+}
+
 // Standard evolutions are supported once their target is loaded. Special Hoenn methods are implemented separately.
 export const evolutionLive = (e) => !!speciesData(e.target);
 export function evolutionCondition(e) {
