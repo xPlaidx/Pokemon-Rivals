@@ -1,5 +1,5 @@
 // Rydel's bikes (Dec 2026). Oak's "Rydel's Cycle Works" project hands you an Acro Bike. Load one Torkoal Coal when an idle
-// expedition starts and the team rides: the same 32 encounters, balls and rewards, but home sooner (3 hours instead of
+// expedition starts and the team rides: the same encounter schedule and ball allowance, but home sooner (3 hours instead of
 // 4). After MACH_RIDES rides a second Oak project, Rydel’s Mach Tuning, opens; finish it and the bike becomes a Mach Bike, which gets the team home in 2 hours.
 // Project ids are unchanged from 1.6.8 (cycleworks = first bike at 3 hours, acrotuning = upgrade at 2 hours), so saves keep what they finished. The ride is
 // fixed at start and saved in the session's rules, so progress, results and the server all replay the same expedition.
