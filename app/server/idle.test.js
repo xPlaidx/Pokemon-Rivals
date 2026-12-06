@@ -17,8 +17,7 @@ import {
   acknowledgeIdle,
   idleGrowth,
   IDLE_DURATION,
-  IDLE_INTERVAL,
-  IDLE_ENCOUNTERS,
+  idleEncounterTimes,
 } from "../shared/idle.js";
 import { valuesFor } from "../shared/pokemon-details.js";
 import { awayIds, battleTeam, holding } from "../shared/condition.js";
@@ -57,7 +56,7 @@ function player(level = 15) {
   return p;
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-test("idle caps at 32, uses fixed seeds, and settles rewards once across both engines", () => {
+test("idle uses fixed seeds and settles rewards once across both engines", () => {
   const p = player();
   const T = 7 * 3600000; // 01:00 Central, so both settle times below are on the same quest day
   startIdle(
@@ -68,7 +67,7 @@ test("idle caps at 32, uses fixed seeds, and settles rewards once across both en
     1234,
   );
   const before = clone(p);
-  assert.equal(settleIdle(p, engine, T + IDLE_INTERVAL - 1), false);
+  assert.equal(settleIdle(p, engine, idleEncounterTimes(p.idleExpedition)[0] - 1), false);
   assert.deepEqual(p, before);
   const other = clone(p);
   settleIdle(p, engine, T + IDLE_DURATION);
@@ -80,7 +79,7 @@ test("idle caps at 32, uses fixed seeds, and settles rewards once across both en
   assert.deepEqual(other, p);
   assert.ok(
     p.idleSummary.encounters.length > 0 &&
-      p.idleSummary.encounters.length <= 32,
+      p.idleSummary.encounters.length <= idleEncounterTimes(before.idleExpedition).length,
   );
   assert.ok(
     new Set(p.idleSummary.encounters.map((e) => e.species)).size > 1,
@@ -116,18 +115,19 @@ test("a fainted idle party stays away until the four-hour deadline in both engin
     Object.assign(p.party[0], { species: "Magikarp", moves: ["splash"] });
     startIdle(p, { region: "forest", balls: 0, great: 0 }, 100, `wipe-${label}`, 1234, runtime.dex);
     p.idleExpedition.start[p.party[0].id].hp = 1;
+    const [first] = idleEncounterTimes(p.idleExpedition);
     const before = clone(p);
-    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL - 1), false);
+    assert.equal(settleIdle(p, runtime, first - 1), false);
     assert.deepEqual(p, before);
-    assert.equal(settleIdle(p, runtime, 100 + IDLE_INTERVAL), false);
-    assert.equal(idleView(p, runtime, 100 + IDLE_INTERVAL).party[0].hp, 0);
+    assert.equal(settleIdle(p, runtime, first), false);
+    assert.equal(idleView(p, runtime, first).party[0].hp, 0);
     assert.ok(p.idleExpedition);
     assert.equal(settleIdle(p, runtime, 100 + IDLE_DURATION - 1), false);
     assert.equal(settleIdle(p, runtime, 100 + IDLE_DURATION), true);
     assert.equal(p.idleExpedition, null);
     assert.equal(p.idleSummary.reason, "Party fainted");
     assert.equal(p.idleSummary.endedAt, 100 + IDLE_DURATION);
-    assert.equal(p.idleSummary.stoppedAt, 100 + IDLE_INTERVAL);
+    assert.equal(p.idleSummary.stoppedAt, first);
     assert.equal(p.idleSummary.encounters.length, 1);
     assert.equal(p.idleSummary.acknowledged, false);
     const settled = clone(p);
@@ -139,9 +139,9 @@ test("a standing team with no balls keeps its timer and unclaimed progress", () 
   const p = player(60);
   startIdle(p, { region: "forest", balls: 0, great: 0 }, 100, "healthy-no-balls", 1234, engine.dex);
   const before = clone(p);
-  assert.equal(settleIdle(p, engine, 100 + 3 * IDLE_INTERVAL), false);
+  assert.equal(settleIdle(p, engine, idleEncounterTimes(p.idleExpedition)[2]), false);
   assert.deepEqual(p, before);
-  const progress = idleView(p, engine, 100 + 3 * IDLE_INTERVAL);
+  const progress = idleView(p, engine, idleEncounterTimes(p.idleExpedition)[2]);
   assert.equal(progress.ballsRemaining, 0);
   assert.equal(progress.encounters.length, 3);
   assert.ok(progress.party.some((c) => c.hp > 0));
@@ -158,8 +158,8 @@ test("Guest refresh and reload keep a fainted expedition away until its deadline
   Object.assign(data.player.party[0], s.team[0]);
   s.start[s.team[0].id].hp = 1;
   s.seed = 1234;
-  s.startedAt -= IDLE_INTERVAL + 1;
-  s.endsAt -= IDLE_INTERVAL + 1;
+  s.startedAt -= 6 * 60 * 1000 + 1;
+  s.endsAt -= 6 * 60 * 1000 + 1;
   storage.setItem(GUEST_KEY, JSON.stringify(data));
   const refreshed = client.api("me");
   assert.ok(refreshed.idleExpedition);
@@ -180,7 +180,7 @@ test("elapsed idle results remain stable after a tracking change and do not gran
     "progress-test",
     1234,
   );
-  const elapsed = now + 3 * IDLE_INTERVAL;
+  const elapsed = idleEncounterTimes(p.idleExpedition)[2];
   assert.equal(checkpointIdleChain(p, elapsed), true);
   const before = clone(p);
   const progress = idleView(p, engine, elapsed);
@@ -219,7 +219,7 @@ test("idle validates atomically, reserves balls, returns unused balls with an Es
   p.party[0].xp = 20;
   p.party[0].level = 17; // Active play progressed after the snapshot.
   p.items ??= {}; p.items.escaperope = 1;
-  settleIdle(p, engine, 100 + IDLE_INTERVAL - 1, "Recalled");
+  settleIdle(p, engine, idleEncounterTimes(p.idleExpedition)[0] - 1, "Recalled");
   assert.equal(p.idleSummary.encounters.length, 0);
   assert.equal(p.balls, 20);
   assert.equal(p.great, 3);
@@ -357,14 +357,9 @@ test("tracked shiny encounters retain caught duplicates and are listed in the su
   assert.ok(p.idleSummary.encounters.some((e) => e.result === "Caught" && e.species === "Pikachu"));
   assert.equal(
     p.idleSummary.research,
-    p.idleSummary.encounters.reduce(
-      (n, e) =>
-        n +
-        (e.result === "Caught" && e.species !== "Pikachu"
-          ? RESEARCH_REWARDS.catch
-          : e.result === "Defeated" ? RESEARCH_REWARDS.defeat : 0),
-      0,
-    ),
+    p.idleSummary.catches.reduce((n, c) => n + (
+      c.species === "Pikachu" && c.duplicate ? 0 : c.duplicate ? RESEARCH_REWARDS.catch : RESEARCH_REWARDS.firstCatch
+    ), 0) + p.idleSummary.encounters.filter(e => e.result === "Defeated").length * RESEARCH_REWARDS.defeat,
   );
   assert.equal(p.idleSummary.encounters[0].shiny, true);
 });
@@ -566,10 +561,10 @@ test("recalling ends the expedition now, and the Pokémon are back in active pla
   const p = withParty("Charmander", "Pidgey");
   startIdle(p, { region: "forest", team: ["m0"] }, 0, "s", 1);
   const before = clone(p);
-  assert.throws(() => settleIdle(p, engine, 3 * IDLE_INTERVAL + 5, "Recalled"), /Escape Rope/);
+  assert.throws(() => settleIdle(p, engine, idleEncounterTimes(p.idleExpedition)[2] + 5, "Recalled"), /Escape Rope/);
   assert.deepEqual(p, before);
   p.items.escaperope = 2;
-  assert.ok(settleIdle(p, engine, 3 * IDLE_INTERVAL + 5, "Recalled"));
+  assert.ok(settleIdle(p, engine, idleEncounterTimes(p.idleExpedition)[2] + 5, "Recalled"));
   assert.equal(p.items.escaperope, 1);
   assert.equal(p.idleExpedition, null);
   assert.equal(p.idleSummary.reason, "Recalled");
@@ -604,27 +599,57 @@ test("idle bonuses are applied when the expedition is settled and the result is 
   assert.ok(a.idleExpedition === null && a.idleSummary.xp >= 0);
 });
 
-// Mixed ball types share the same encounter-derived allowance in both clients.
-test("idle ball allowance tracks the full expedition encounter capacity", () => {
-  assert.equal(IDLE_ENCOUNTERS, Math.floor(IDLE_DURATION / IDLE_INTERVAL));
+test("idle packs any owned quantity across ball types and refunds all unthrown balls", () => {
   const p = player();
-  p.balls = p.great = IDLE_ENCOUNTERS + 1;
-  startIdle(p, { region: "forest", balls: IDLE_ENCOUNTERS - 1, great: 1 }, 100, "cap", 1234);
-  assert.equal(p.idleExpedition.rules.encounters, IDLE_ENCOUNTERS);
-  assert.equal(p.idleExpedition.balls + p.idleExpedition.great, IDLE_ENCOUNTERS);
+  p.balls = 400;
+  p.great = 250;
+  const session = startIdle(p, { region: "forest", balls: 400, great: 249 }, 100, "allowance", 1234);
+  assert.equal(p.balls, 0);
+  assert.equal(p.great, 1);
+  assert.equal(session.balls + session.great, 649);
+  p.items.escaperope = 1;
+  settleIdle(p, engine, idleEncounterTimes(session)[0] - 1, "Recalled");
+  assert.equal(p.idleSummary.ballsRemaining, 649);
+  assert.equal(p.balls, 400);
+  assert.equal(p.great, 250);
+
   const q = player();
-  q.balls = q.great = IDLE_ENCOUNTERS + 1;
   const before = clone(q);
-  assert.throws(() => startIdle(q, { region: "forest", balls: IDLE_ENCOUNTERS, great: 1 }), /ball allowance/);
-  assert.deepEqual(q, before, "rejecting too many balls must not spend supplies or start an expedition");
+  assert.throws(() => startIdle(q, { region: "forest", balls: 20, great: 4 }), /ball allowance/);
+  assert.deepEqual(q, before, "rejecting more than is owned must not spend supplies");
 });
+
+test("idle's seeded 3–6 minute schedule has no fixed count and honors the deadline", () => {
+  const p = player();
+  const s = startIdle(p, { region: "forest" }, 100, "schedule", 1234);
+  const times = idleEncounterTimes(s);
+  assert.ok(times.length > 32);
+  assert.deepEqual(idleEncounterTimes(clone(s)), times);
+  assert.notEqual(idleEncounterTimes({ ...s, seed: 1235 }).length, times.length);
+  assert.equal(idleEncounterTimes(s, times[0] - 1).length, 0);
+  assert.deepEqual(idleEncounterTimes(s, times[4]), times.slice(0, 5));
+  assert.deepEqual(idleEncounterTimes(s, s.endsAt + IDLE_DURATION), times);
+  const gaps = times.map((at, i) => at - (i === 0 ? s.startedAt : times[i - 1]));
+  assert.ok(gaps.every(ms => ms >= 180000 && ms <= 360000));
+  assert.ok(new Set(gaps).size > 1);
+  assert.ok(s.endsAt - times.at(-1) < 360000);
+});
+
+test("an in-flight legacy expedition keeps its original encounter schedule", () => {
+  const p = player();
+  const s = startIdle(p, { region: "forest" }, 100, "legacy-schedule", 1234);
+  s.rules = { intervalMs: 450000, encounters: 32 };
+  assert.deepEqual(idleEncounterTimes(s, 900100), [450100, 900100]);
+  assert.equal(idleEncounterTimes(s, s.endsAt + IDLE_DURATION).length, 32);
+});
+
 
 test("idle catch previews expose exact identities and display values without granting rewards", () => {
   const p = player(50);
   p.party[0].species = "Mewtwo";
   p.party[0].moveIds = ["falseswipe"];
   startIdle(p, { region: "forest", balls: 20, great: 0 }, 100, "inspect-catches", 1234);
-  const before = clone(p), now = 100 + 8 * IDLE_INTERVAL;
+  const before = clone(p), now = idleEncounterTimes(p.idleExpedition)[7];
   const view = idleView(p, engine, now);
   assert.ok(view.catches.length > 0);
   assert.deepEqual(p, before);
@@ -640,4 +665,40 @@ test("idle catch previews expose exact identities and display values without gra
   p.items.escaperope = 1;
   settleIdle(p, engine, now, "Recalled");
   assert.deepEqual(p.idleSummary.catches.map(c => c.id), view.catches.map(c => c.id));
+});
+
+test("idle stops throwing at a catch, a third miss, or the end of the allowance", () => {
+  function firstEncounter(seed, packing, legacy = false) {
+    const p = player(50);
+    Object.assign(p.party[0], { species: "Mewtwo", moveIds: ["falseswipe"] });
+    p.items = { escaperope: 1 };
+    const s = startIdle(p, { region: "forest", ...packing }, 100, "throw-limit", seed, engine.dex);
+    if (legacy) s.rules = { intervalMs: 450000, encounters: 32 };
+    settleIdle(p, engine, idleEncounterTimes(s)[0], "Recalled");
+    assert.equal(p.idleSummary.encounters.length, 1);
+    return p.idleSummary;
+  }
+
+  const first = firstEncounter(1, { balls: 20 });
+  assert.equal(first.ballsSpent, 1);
+  assert.equal(first.encounters[0].result, "Caught");
+  assert.equal(first.ballsRemaining, 19);
+
+  const third = firstEncounter(3, { balls: 20 });
+  assert.equal(third.ballsSpent, 3);
+  assert.equal(third.encounters[0].result, "Caught");
+  assert.equal(third.catches.length, 1);
+
+  const miss = firstEncounter(9, { balls: 20 });
+  assert.equal(miss.ballsSpent, 3);
+  assert.equal(miss.catches.length, 0);
+  assert.equal(miss.ballsRemaining, 17);
+
+  const exhausted = firstEncounter(9, { balls: 1, great: 1 });
+  assert.equal(exhausted.ballsSpent, 1);
+  assert.equal(exhausted.greatSpent, 1);
+  assert.equal(exhausted.ballsRemaining, 0);
+
+  const legacy = firstEncounter(9, { balls: 20 }, true);
+  assert.equal(legacy.ballsSpent, 1);
 });
