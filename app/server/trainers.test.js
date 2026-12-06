@@ -217,6 +217,23 @@ test("an idle expedition does not block a Gym run or its trainers, which go in o
   if (second) assert.match(trainerStatus(p, second.id).reason, /Beat the trainers before/);
   assert.match(trainerStatus(p, "pewter-gym").reason, /trainer.* in the Gym first/);
 });
+test("wild encounters, route trainers, and Gym fights only use Pokémon at home during idle", () => {
+  for (const fight of ["wild", "bug-catcher-doug", gymTrainers["pewter-gym"][0].id]) {
+    const g = guest({ level: 13, xp: trainerThreshold(7) });
+    withTeam(g, 4);
+    g.edit(({ player: p }) => { p.party.find(c => c.id === "extra-3").species = "Squirtle"; });
+    g.c.api("idle/start", { region: "forest", team: ["extra-3"], balls: 0 });
+    const before = g.read();
+    const battle = fight === "wild"
+      ? (g.c.api("expedition", { region: "forest" }), g.c.api("battle"))
+      : g.c.api("trainer/battle", { id: fight }).battle;
+    const roster = battle.request.side.pokemon;
+    assert.equal(roster.length, 3, fight);
+    assert.ok(roster.every(c => !c.details.includes("Squirtle")));
+    assert.equal(g.read().idleExpedition.id, before.idleExpedition.id);
+    if (fight === gymTrainers["pewter-gym"][0].id) assert.ok(!g.read().gymRun.teamIds.includes("extra-3"));
+  }
+});
 test("a Gym leader needs Trainer level, Pokédex catches and 3 Pokémon; a win earns the badge and flags the new locations", () => {
   const brock = gymLeaders.find((x) => x.id === "pewter-gym");
   assert.equal(brock.name, "Brock");
@@ -413,6 +430,54 @@ test("a League run costs a ticket, heals once, carries HP, runs the five fights 
   assert.equal(leagueInfo(end).done, true);
 });
 
+test("an idle expedition and Elite Four run can coexist without sharing Pokémon or recovery", async () => {
+  const { leagueBlocked } = await import("../shared/trainers.js");
+  const g = guest({ level: 35, xp: trainerThreshold(40) });
+  withTeam(g, 4);
+  g.edit(({ player: p }) => {
+    p.badges = ALL;
+    p.tickets = 5;
+    p.items = { ...p.items, escaperope: 1 };
+    p.trainerBattles = { version: 1, trainers: roadWins(), rival: { done: ["rival-1", "rival-2", "rival-3", "rival-4", "rival-5"], last: 0 } };
+    Object.assign(p.party.find(c => c.id === "extra-3"), { species: "Squirtle", cond: { hp: 9, maxhp: 80, pp: {}, at: Date.now() } });
+  });
+  g.c.api("idle/start", { region: "forest", team: ["extra-3"], balls: 0 });
+  const before = g.read();
+  const awayCondition = before.party.find(c => c.id === "extra-3").cond;
+  assert.equal(awayCondition.hold, true);
+  assert.equal(leagueBlocked(before), null);
+  const short = { ...before, teamIds: before.teamIds.slice(1) };
+  assert.match(leagueBlocked(short), /at least 3.*aren't on an idle expedition/);
+
+  g.c.api("league/start", {});
+  const started = g.read();
+  assert.equal(started.tickets, before.tickets - 1);
+  assert.equal(started.idleExpedition.id, before.idleExpedition.id);
+  assert.deepEqual(started.party.find(c => c.id === "extra-3").cond, awayCondition);
+
+  // Ending the League first releases its home team but not the expedition's hold.
+  g.c.api("league/abandon", {});
+  assert.deepEqual(g.read().party.find(c => c.id === "extra-3").cond, awayCondition);
+  g.c.api("league/start", {});
+  const lorelei = g.c.api("trainer/battle", { id: "elite-lorelei" });
+  const roster = lorelei.battle.request.side.pokemon;
+  assert.equal(roster.length, 3);
+  assert.ok(roster.every(c => !c.details.includes("Squirtle")));
+
+  // If idle ends first, it cannot unlock recovery for a Pokémon in the League.
+  const { settleIdle } = await import("../shared/idle.js");
+  const { Battle, Dex } = await import("@pkmn/sim");
+  const concurrent = g.read();
+  const home = concurrent.party.find(c => c.id !== "extra-3");
+  home.cond = { hp: 8, maxhp: 100, pp: {}, at: Date.now(), hold: true };
+  const away = concurrent.party.find(c => c.id === "extra-3");
+  settleIdle(concurrent, { Battle, dex: Dex.mod("gen4") }, concurrent.idleExpedition.startedAt + 1, "Recalled");
+  assert.equal(concurrent.idleExpedition, null);
+  assert.equal(concurrent.leagueRun.active, true);
+  assert.equal(concurrent.party.find(c => c.id === home.id).cond.hold, true);
+  assert.equal(concurrent.party.find(c => c.id === away.id).cond, undefined);
+});
+
 test("losing or leaving a League battle ends the run and a new attempt costs another ticket", async () => {
   const { forfeitTrainer, startLeagueRun, leagueBlocked } = await import("../shared/trainers.js");
   const p = {
@@ -449,6 +514,7 @@ test("during a League run nothing recovers on its own, but items still heal", as
   healOutsideBattle(p, { item: "potion", id: c.id }, dex, 1000);
   assert.equal(c.cond.hp, 30);
   assert.equal(c.cond.hold, true);
+  p.leagueRun.active = false;
   releaseConditionHold(p, 5000);
   assert.equal(c.cond.hold, undefined);
   assert.equal(c.cond.at, 5000);

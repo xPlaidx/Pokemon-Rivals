@@ -21,7 +21,11 @@ import { areaFor } from "./expeditions.js";
 import { stampRegion, currentRegion } from "./caught-region.js";
 import { awayIds } from "./condition.js";
 // Active-team Pokémon that are home (not out on an idle expedition).
-const homeTeamSize = (p) => (p.teamIds || []).filter((id) => !awayIds(p).has(id)).length;
+const homeTeamIds = (p) => {
+  const away = awayIds(p);
+  return (p.teamIds || []).filter((id) => !away.has(id));
+};
+const homeTeamSize = (p) => homeTeamIds(p).length;
 import { unregisterDex } from "./trainer-progress.js";
 import { awardBattleXp, noExpIds, battleFriendship } from "./wild-result.js";
 import { adjustFriendship } from "./friendship.js";
@@ -197,7 +201,6 @@ export function leagueBlocked(p, region = leagueRegion(p)) {
   if (leagueDone(p, region)) return "You are already the Champion.";
   if (p.gymRun?.active) return "Finish or leave your Gym run first.";
   if (p.leagueRun?.active) return "Your League run is already under way.";
-  if (p.idleExpedition) return "Finish your idle expedition first.";
   const sim = !!p.simulated;
   if (!sim) {
     const need = LEAGUE_TRAINER_LEVEL;
@@ -211,9 +214,11 @@ export function leagueBlocked(p, region = leagueRegion(p)) {
   const waiting = before.find((r) => !tb.rival.done.includes(r.id));
   if (waiting)
     return `Win your earlier rival battles first. Next: ${displayName(waiting, p)} at ${areaFor(waiting.area)?.name || "the next location"}.`;
+  if ((!sim || p.idleExpedition?.away?.length) && homeTeamSize(p) < MIN_BOSS_TEAM)
+    return p.idleExpedition?.away?.length
+      ? `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team that aren't on an idle expedition.`
+      : `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   if (sim) return null;
-  if (homeTeamSize(p) < MIN_BOSS_TEAM)
-    return `Bring at least ${MIN_BOSS_TEAM} Pokémon in your active team.`;
   if (!(p.tickets > 0)) return "A League run costs 1 Expedition ticket.";
   return null;
 }
@@ -224,8 +229,8 @@ export function startLeagueRun(p, now = Date.now()) {
   if (!p.simulated) { p.tickets--; recordItemUse(p, "ticket"); }
   p.leagueRun = { active: true, step: 0, startedAt: now, region };
   p.leagueAttempts = (p.leagueAttempts || 0) + 1;
-  // One full heal to begin; after that HP and PP persist until the run ends.
-  if (!p.simulated) healWholeParty(p);
+  // One full heal for Pokémon at home; those on the expedition keep their own condition.
+  if (!p.simulated) healWholeParty(p, awayIds(p));
   return p.leagueRun;
 }
 export function endLeagueRun(p, outcome, now = Date.now()) {
@@ -556,12 +561,12 @@ export function beginTrainerBattle(p, id, now = Date.now(), dex) {
   if (["gym", "gymtrainer"].includes(def.kind) && !p.gymRun?.active) {
     const leader = def.kind === "gym" ? def : trainerDef(def.gym);
     p.gymRun = { active: true, gym: leader.id, area: leader.area, region: regionOf(leader), step: 0,
-      teamIds: [...p.teamIds], startedAt: now };
-    freezeCondition(p, now, dex, p.teamIds);
+      teamIds: homeTeamIds(p), startedAt: now };
+    freezeCondition(p, now, dex, p.gymRun.teamIds);
   }
   // FireRed: a Gym Leader, Elite Four or Champion battle raises the whole team's friendship as it starts.
   if (["gym", "elite", "champion"].includes(def.kind))
-    for (const id of p.teamIds || []) adjustFriendship(p.party.find((c) => c.id === id), "leagueBattle");
+    for (const id of homeTeamIds(p)) adjustFriendship(p.party.find((c) => c.id === id), "leagueBattle");
   return { def, party: partyFor(p, def, status.rematch), rematch: status.rematch };
 }
 

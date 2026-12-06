@@ -358,10 +358,10 @@ export function freezeCondition(p, now, dex, ids) {
     writeCond(c, st, now, true);
   }
 }
-// A League run or idle expedition ends: recovery starts again from this moment.
+// Resume recovery only if no remaining activity is holding this Pokémon.
 export function releaseConditionHold(p, now = Date.now()) {
   for (const c of p.party || []) {
-    if (!c.cond?.hold) continue;
+    if (!c.cond?.hold || holding(p, c)) continue;
     const { hold, ...rest } = c.cond;
     c.cond = {
       ...rest,
@@ -370,9 +370,9 @@ export function releaseConditionHold(p, now = Date.now()) {
     };
   }
 }
-// Everyone back to full strength (a League run starts this way).
-export function healWholeParty(p) {
-  for (const c of p.party || []) c.cond = undefined;
+// Restore the collection when a League run starts, except Pokémon that are away.
+export function healWholeParty(p, except = new Set()) {
+  for (const c of p.party || []) if (!except.has(c.id)) c.cond = undefined;
 }
 
 // The first Pokémon Center visit each day (midnight Central) is free. Later visits use a Pokémon Center Voucher if you
