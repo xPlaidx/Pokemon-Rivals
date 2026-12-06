@@ -1,5 +1,5 @@
 /* One grouped surface, not a separate padded card around every product. */
-html body :is(.bag-menu-preview, .mart-menu-preview) .compact-item-list {
+html body :is(.bag-menu-preview, .mart-menu-preview, .battle-bag) .compact-item-list {
   --compact-item-detail-surface: color-mix(in srgb, var(--accent) 7%, var(--surface));
   background: var(--surface);
   border: 1px solid var(--line);

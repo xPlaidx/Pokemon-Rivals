@@ -12,7 +12,7 @@ import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollKey, dollOriginY } from "./substitute-doll";
-import { loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
+import { growBattleSprite, loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
 
 // Where each Pokémon stands on the 720 x 336 field (feet), left to right as the player sees them, and how big it is drawn.
 const SPOTS = {
@@ -177,8 +177,8 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         playBattleEffect("se_ball_open");
         playCry(mon.species);
         if (!reduced()) {
-          image.setScale(0.15).setTint(0xf7b6d6);
-          this.tweens.add({ targets: image, scaleX: SCALE, scaleY: SCALE, duration: 240 });
+          image.setTint(0xf7b6d6);
+          growBattleSprite(this, image, SIZE, 240, 0.15);
           this.time.delayedCall(260, () => image.active && image.clearTint());
         }
         if (sheet) playEntryFrames(this, mon, image, sheet);

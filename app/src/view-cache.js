@@ -10,4 +10,9 @@ export function perPlayer(p, name, build, now = Date.now()) {
   if (!cache.values.has(name)) cache.values.set(name, build());
   return cache.values.get(name);
 }
-export const draftOf = (p, now = Date.now()) => perPlayer(p, "draft", () => JSON.parse(JSON.stringify(p)), now);
+export const draftOf = (p, now = Date.now()) => perPlayer(p, "draft", () => {
+  // Quests need ownership and progression, not a full copy of the static
+  // Pokédex entry (learnsets, descriptions, etc.) on every Pokémon.
+  const party = p.party?.map(({ referenceData, ...mon }) => mon);
+  return structuredClone({ ...p, ...(party ? { party } : {}) });
+}, now);

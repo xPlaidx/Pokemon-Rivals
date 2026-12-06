@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ColorSelect } from "./ui";
 import { Row } from "./settings-ui";
+import backgrounds from "./appearance-backgrounds.json";
 import "./dynamic-themes.css";
 export function useLiquidGlass() {
   const [enabled, setEnabled] = useState(() => {
@@ -155,24 +156,7 @@ export function TintOptions({ value, onChange }) {
 }
 
 // ── Colors: choose the app's background color (the Color theme still sets the buttons and highlights) ─────────
-export const COLOR_BACKGROUNDS = [
-  ["navy", "Navy", "#12264a"],
-  ["royal", "Royal blue", "#1a3a8f"],
-  ["sky", "Ocean", "#0f4c75"],
-  ["teal", "Teal", "#0c5252"],
-  ["forest", "Forest", "#14472b"],
-  ["olive", "Olive", "#454c12"],
-  ["gold", "Mustard", "#5c4708"],
-  ["rust", "Rust", "#6b3010"],
-  ["brown", "Brown", "#46301c"],
-  ["crimson", "Crimson", "#6b1522"],
-  ["magenta", "Magenta", "#6b1a50"],
-  ["purple", "Purple", "#3f1f7a"],
-  ["indigo", "Indigo", "#262384"],
-  ["slate", "Slate", "#2e3948"],
-  ["charcoal", "Charcoal", "#1e1e22"],
-  ["black", "Black", "#050506"],
-];
+export const COLOR_BACKGROUNDS = backgrounds;
 export const COLOR_DEFAULTS = { bg: "palette" };
 const COLOR_VARS = ["--bg", "--surface", "--sheet", "--well", "--text", "--muted", "--nav", "--accent", "--ink"];
 const toRgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

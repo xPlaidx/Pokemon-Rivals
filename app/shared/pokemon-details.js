@@ -2,7 +2,7 @@ import { speciesData } from "./game-data.js";
 import { formSpecies } from "./forms.js";
 const keys = ["hp", "atk", "def", "spa", "spd", "spe"];
 // These are the same defaults supplied to the Gen III simulator for legacy saves.
-export function valuesFor(c, dex) {
+export function valuesFor(c, dex, includeReferenceData = true) {
   const species = dex.species.get(formSpecies(c.species, c.form)),
     nature = dex.natures.get(c.nature || "Serious");
   const ivs = Object.fromEntries(keys.map((k) => [k, c.ivs?.[k] ?? 31]));
@@ -23,7 +23,7 @@ export function valuesFor(c, dex) {
           );
   }
   return {
-    referenceData: speciesData(c.species, c.form),
+    ...(includeReferenceData ? { referenceData: speciesData(c.species, c.form) } : {}),
     stats,
     baseStats: species.baseStats,
     ivs,

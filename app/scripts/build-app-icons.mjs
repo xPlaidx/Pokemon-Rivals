@@ -2,14 +2,45 @@
 import { PNG } from "pngjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { classicIconPresets } from "../src/classic-icon.js";
 const icons = [
   ["classic", "AppIcon", "public/emerald/items/poke_ball.png", [13, 15, 19]],
-  ["great-ball", "AppIconGreatBall", "public/emerald/items/great_ball.png", [23, 42, 67]],
-  ["ultra-ball", "AppIconUltraBall", "public/emerald/inventory/ultra_ball.png", [70, 39, 28]],
-  ["premier-ball", "AppIconPremierBall", "public/emerald/inventory/premier_ball.png", [64, 27, 49]],
-  ["master-ball", "AppIconMasterBall", "public/emerald/inventory/master_ball.png", [25, 55, 54]],
-  ["safari-ball", "AppIconSafariBall", "public/emerald/inventory/safari_ball.png", [42, 52, 31]],
-  ["thunder-stone", "AppIconThunderStone", "public/emerald/inventory/thunder_stone.png", [31, 31, 62]],
+  [
+    "great-ball",
+    "AppIconGreatBall",
+    "public/emerald/items/great_ball.png",
+    [23, 42, 67],
+  ],
+  [
+    "ultra-ball",
+    "AppIconUltraBall",
+    "public/emerald/inventory/ultra_ball.png",
+    [70, 39, 28],
+  ],
+  [
+    "premier-ball",
+    "AppIconPremierBall",
+    "public/emerald/inventory/premier_ball.png",
+    [64, 27, 49],
+  ],
+  [
+    "master-ball",
+    "AppIconMasterBall",
+    "public/emerald/inventory/master_ball.png",
+    [25, 55, 54],
+  ],
+  [
+    "safari-ball",
+    "AppIconSafariBall",
+    "public/emerald/inventory/safari_ball.png",
+    [42, 52, 31],
+  ],
+  [
+    "thunder-stone",
+    "AppIconThunderStone",
+    "public/emerald/inventory/thunder_stone.png",
+    [31, 31, 62],
+  ],
   // Retain the old native assets so iOS can migrate a previously selected icon.
   [
     "bulbasaur",
@@ -36,13 +67,13 @@ const icons = [
     [89, 70, 24],
   ],
 ];
-await mkdir("public/app-icons", { recursive: true });
-const provenance = [];
-for (const [id, asset, file, color] of icons) {
-  const source = await readFile(file),
-    sprite = PNG.sync.read(source),
+function iconPixels(source, color) {
+  const sprite = PNG.sync.read(source),
     canvas = new PNG({ width: 1024, height: 1024 });
-  for (let i = 0; i < 1024 * 1024; i++) canvas.data.set([...color, 255], i * 4);
+  if (color) {
+    const pixel = [...color, 255];
+    for (let i = 0; i < 1024 * 1024; i++) canvas.data.set(pixel, i * 4);
+  }
   let left = sprite.width,
     top = sprite.height,
     right = 0,
@@ -71,8 +102,10 @@ for (const [id, asset, file, color] of icons) {
       if (sprite.data[si + 3])
         canvas.data.set(sprite.data.subarray(si, si + 4), di);
     }
-  const png = PNG.sync.write(canvas);
-  await writeFile(`public/app-icons/${id}.png`, png);
+  return PNG.sync.write(canvas);
+}
+
+async function writeNativeIcon(asset, png) {
   const dir = `ios/App/App/Assets.xcassets/${asset}.appiconset`;
   await mkdir(dir, { recursive: true });
   const filename = asset === "AppIcon" ? "AppIcon-512@2x.png" : "icon.png";
@@ -90,6 +123,16 @@ for (const [id, asset, file, color] of icons) {
       2,
     ) + "\n",
   );
+}
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+await mkdir("public/app-icons", { recursive: true });
+const themeOnly = process.argv.includes("--classic-themes");
+const provenance = [];
+for (const [id, asset, file, color] of themeOnly ? [] : icons) {
+  const source = await readFile(file);
+  const png = iconPixels(source, color);
+  await writeFile(`public/app-icons/${id}.png`, png);
+  await writeNativeIcon(asset, png);
   provenance.push({
     id,
     source: file,
@@ -97,16 +140,68 @@ for (const [id, asset, file, color] of icons) {
     sha256: createHash("sha256").update(png).digest("hex"),
   });
 }
+if (!themeOnly) {
+  await writeFile(
+    "public/app-icons/sources.json",
+    JSON.stringify(
+      {
+        notice:
+          "Original Pokémon Emerald sprites/items from the bundled pinned catalog, enlarged over solid icon backgrounds. Third-party Pokémon artwork; preserve SPRITE-NOTICES.md.",
+        icons: provenance,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  await import("./build-custom-icons.mjs");
+}
+
+const sourcePath = icons[0][2];
+const classicSource = await readFile(sourcePath);
+const mark = iconPixels(classicSource, null);
+await writeFile("public/app-icons/classic-mark.png", mark);
+const variants = {};
+for (const [preset, color] of Object.entries(classicIconPresets)) {
+  const suffix = preset
+    .split("-")
+    .map((s) => s[0].toUpperCase() + s.slice(1))
+    .join("");
+  const asset = "AppIconClassic" + suffix;
+  const rgb = color
+    .slice(1)
+    .match(/../g)
+    .map((c) => parseInt(c, 16));
+  const png = iconPixels(classicSource, rgb);
+  await writeNativeIcon(asset, png);
+  await writeFile(`public/app-icons/classic-${preset}.png`, png);
+  variants[preset] = { asset, color, sha256: hash(png) };
+}
 await writeFile(
-  "public/app-icons/sources.json",
+  "public/app-icons/classic-sources.json",
   JSON.stringify(
     {
-      notice:
-        "Original Pokémon Emerald sprites/items from the bundled pinned catalog, enlarged over solid icon backgrounds. Third-party Pokémon artwork; preserve SPRITE-NOTICES.md.",
-      icons: provenance,
+      source: sourcePath,
+      sourceSha256: hash(classicSource),
+      markSha256: hash(mark),
+      variants,
     },
     null,
     2,
   ) + "\n",
 );
-await import('./build-custom-icons.mjs');
+
+const project = "ios/App/App.xcodeproj/project.pbxproj";
+const projectText = await readFile(project, "utf8");
+const updated = projectText.replace(
+  /(ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = ")([^"]+)"/g,
+  (_, start, names) =>
+    start +
+    [
+      ...names
+        .split(/\s+/)
+        .filter((name) => !name.startsWith("AppIconClassic")),
+      ...Object.values(variants).map((entry) => entry.asset),
+    ].join(" ") +
+    '"',
+);
+if (updated !== projectText) await writeFile(project, updated);

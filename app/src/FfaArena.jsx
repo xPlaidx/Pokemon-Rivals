@@ -14,7 +14,7 @@ import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
 import { buildBackdrop } from "./ffa-backdrop";
-import { loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
+import { growBattleSprite, loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
 
 // The field is 720 x 540. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
 // yours is larger because it is closer, and sits low with its platform half out of frame, as in a single battle. A Pokémon's feet stand a little in front of the middle of its platform.
@@ -159,8 +159,7 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         return image;
       }
       async sendOut(spot, mon) {
-        const size = SPOTS[spot].size,
-          scale = size / 64;
+        const size = SPOTS[spot].size;
         const key = await this.ensure(mon, spot === "mine");
         await this.introDone;
         // A foe's front picture has Emerald's entrance frames; load them before the ball lands.
@@ -191,8 +190,8 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         playBattleEffect("se_ball_open");
         playCry(mon.species);
         if (!reduced()) {
-          image.setScale(0.15).setTint(0xf7b6d6);
-          this.tweens.add({ targets: image, scaleX: scale, scaleY: scale, duration: 240 });
+          image.setTint(0xf7b6d6);
+          growBattleSprite(this, image, size, 240, 0.15);
           this.time.delayedCall(260, () => image.active && image.clearTint());
         }
         if (sheet) playEntryFrames(this, mon, image, sheet);

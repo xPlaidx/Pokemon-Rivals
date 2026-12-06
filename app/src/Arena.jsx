@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle, spriteName } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
-import { loadThrownBall } from "./battle-fx";
+import { entrySheet, growBattleSprite, loadThrownBall } from "./battle-fx";
 import { ballThrowText } from "../shared/ball-art.js";
 import {
   playCry,
@@ -106,9 +106,9 @@ export default function Arena({
         ]) {
           if (!mon) continue;
           if (!back && !this.load.isLoading()) {
-            const sheet = this.entrySheet(mon);
+            const sheet = entrySheet(mon);
             if (
-              entryFrames[spriteId(spriteName(mon))] &&
+              sheet && entryFrames[spriteId(spriteName(mon))] &&
               !this.textures.exists(sheet) &&
               !this.failed?.has(sheet)
             ) {
@@ -132,13 +132,10 @@ export default function Arena({
             this.load.image(key, spriteUrl(spriteName(mon, true), options));
         }
       }
-      entrySheet(mon) {
-        return "entry-" + spriteKey(spriteName(mon, true), { shiny: mon.shiny });
-      }
       playEntryFrames(mon, sprite) {
-        const key = this.entrySheet(mon);
+        const key = entrySheet(mon);
         const commands = entryFrames[spriteId(spriteName(mon))];
-        if (this.reduced || !commands || !this.textures.exists(key)) return;
+        if (this.reduced || !commands || !key || !this.textures.exists(key)) return;
         const texture = this.textures.get(key);
         if (commands.some(([frame]) => !texture.has(frame))) return;
         texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -292,9 +289,10 @@ export default function Arena({
         // Settle the Pokémon: a move animation or entry frame still running would carry it off its spot (or put its size
         // back) while the ball closes on it.
         this.tweens.killTweensOf(target);
-        const baseScale = target.scaleX > 0.5 ? target.scaleX : 3;
+        target.setDisplaySize(192, 192);
+        const baseScale = target.scaleX;
         if (target.homeY !== undefined) target.setY(target.homeY);
-        target.setScale(baseScale).setAlpha(1).clearTint();
+        target.setAlpha(1).clearTint();
         const endX = target.x,
           standY = target.y,
           // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
@@ -862,7 +860,7 @@ export default function Arena({
             a.setY(a.homeY);
             playBattleEffect("se_ball_open");
             playCry(mon.species);
-            if (!this.reduced && !wild) a.setScale(0.1);
+            if (this.reduced || wild) a.setDisplaySize(192, 192);
             a.setVisible(true).setAlpha(1);
             // The cartridge shows a pink-white silhouette that grows out of the ball, then fills in with color.
             if (!this.reduced && !wild) {
@@ -871,12 +869,7 @@ export default function Arena({
             }
             if (who === "opponent") this.playEntryFrames(mon, a);
             if (!this.reduced && !wild) {
-              this.tweens.add({
-                targets: a,
-                scaleX: 3,
-                scaleY: 3,
-                duration: 220,
-              });
+              growBattleSprite(this, a, 192, 220, 0.1);
             }
             if (mon.shiny) this.time.delayedCall(260, () => this.shinyStars(a));
           };

@@ -53,6 +53,8 @@ export function PokemonValues({
   const [move, setMove] = useState(null);
   const [abilityOpen, setAbilityOpen] = useState(false);
   const friendship = friendshipOf(c);
+  // Lean battle responses omit this static catalog, which is already bundled.
+  const reference = c.referenceData ?? speciesData(c.species, c.form);
   const inspect = (m) => setMove(m);
   const hearts = (
     <div
@@ -326,12 +328,12 @@ export function PokemonValues({
           </button>
         ))}
       </div>
-      {c.referenceData && (
+      {reference && (
         <>
           <h3>Evolution requirements</h3>
           <div className="learned-moves">
-            {c.referenceData.evolutions.length ? (
-              c.referenceData.evolutions.map((e) => (
+            {reference.evolutions.length ? (
+              reference.evolutions.map((e) => (
                 <div className="evolution-requirement" key={e.target}>
                   <div className="evolution-target">
                     {evolutionLive(e) && <Sprite species={e.target} shiny={!!c.shiny} size={40} />}
@@ -363,7 +365,7 @@ export function PokemonValues({
           <details className="species-learnset">
             <summary>Level-Up Learnset</summary>
             <div className="learned-moves">
-              {c.referenceData.levelUp.map((m, i) => (
+              {reference.levelUp.map((m, i) => (
                 <button
                   type="button"
                   className="detail-move-row"
