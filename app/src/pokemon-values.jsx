@@ -49,6 +49,8 @@ export function PokemonValues({
   onEditNickname,
   busy,
   caughtSpecies,
+  buildPlayer,
+  onSaveCurrentBuild,
 }) {
   const [move, setMove] = useState(null);
   const [abilityOpen, setAbilityOpen] = useState(false);
@@ -381,7 +383,7 @@ export function PokemonValues({
               ))}
             </div>
           </details>
-          <BuildAdvice pokemon={c} />
+          <BuildAdvice pokemon={c} buildPlayer={buildPlayer} busy={busy} onSaveCurrentBuild={onSaveCurrentBuild} />
           <DexLinks species={c.species} />
         </>
       )}

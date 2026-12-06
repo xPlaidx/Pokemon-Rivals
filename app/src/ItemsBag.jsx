@@ -315,7 +315,7 @@ export default function ItemsBag({
         {!recipient && <button type="button" className="btn secondary" onClick={openRecipientPicker}>Change Pokémon</button>}
       </div>}
       {preview && Number.isFinite(nextHP) && <p className="small">HP: {hp.hp} → {nextHP} / {hp.maxhp}</p>}
-      {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before} → {berryAfter} EVs</strong><br />Friendship increases if it is not already full.</p>}
+      {EV_BERRIES[action] && targetMon && <p className="ev-berry-preview"><strong>{EV_BERRIES[action].label}: {evBerryEffect(targetMon, action).before > 0 ? `${evBerryEffect(targetMon, action).before} → ${berryAfter} EVs` : "already at 0 EVs"}</strong><br />Friendship increases if it is not already full.</p>}
       {action === "naturemint" && <AppSelect label="New Nature" value={evStat} onChange={e => setEVStat(e.target.value)}>
         <option value="" disabled>Choose a Nature</option>
         {[...NATURE_NAMES].sort().map((n) => { const { plus, minus } = natureEffect(n); return <option key={n} value={n} disabled={(targetMon?.nature || "Serious") === n}>{n} · {plus ? `+${STAT_NAMES[plus]} −${STAT_NAMES[minus]}` : "neutral"}</option>; })}
