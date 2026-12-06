@@ -1,3 +1,33 @@
+## Version 2.6.0 (374) · Main and Beta · December 6, 2026
+
+- **Idle Expeditions:** Pack as many Poké Balls as you own and try up to three throws per encounter. New trips roll encounters every 3–6 minutes on foot, with no fixed encounter cap.
+- **Elite Four:** Start a League run while your expedition is out. Only Pokémon at home can join; your expedition keeps going.
+- **Catch Rewards:** Every fifth repeat catch grants a Rare Candy. The other four grant candy for that Pokémon’s evolution family.
+- **Move Learner:** Teach compatible Gen IV tutor moves, including Trick for Gardevoir. No TM is needed.
+- **Battles:** Move cards show power and accuracy. Hold a shortcut to change its item, and the Hunt button stays steady during catches.
+- **Eggs:** Incubators stay pinned while you scroll, so eggs farther down the list are easier to drag into a slot.
+- **Home Goals:** See objectives you’re making progress toward instead of completed milestones.
+- **Pokémon Details:** Smogon, PokémonDB, and Serebii links now use the same text size.
+
+## Version 2.5.0 (373) · Main · December 5, 2026
+
+- **Shiny Hunts:** Reusing battle art reduces memory pressure over long chains. Battles with large collections also stutter less between encounters.
+- **Battle Bag:** Expand collapsible pockets and item descriptions. Items can only target your battle party, and Poké Balls are shown only where you can catch Pokémon.
+- **Battle Sprites:** Shinx, Luxio, and other Gen IV Pokémon now keep the right size when entering battle.
+- **Bag:** Item-use confirmations show quantity beside the selected Pokémon without repeating the item description.
+- **Appearance:** The Classic icon preview follows your background. On iPhone, turn on Match app theme to change its Home Screen icon too.
+- **Pokémon Details:** Smogon opens the Pokémon’s Gen IV strategy guide. You can still send Pokémon to Day Care from Eggs.
+
+## Version 2.4.44 (370) · Main · December 4, 2026
+
+- **Collection:** Select Pokémon across boxes to move or release them together. Gather previews the exact held items and quantities before you confirm.
+- **Bag:** Buy / Sell opens a popup with separate Max limits for each tab. Use buttons are centered, and item confirmation lines up the recipient, quantity, and buttons.
+- **Level-up Moves:** Keep All skips the remaining offers for that Pokémon without changing its current moves. You can relearn skipped moves later.
+- **Battles:** Landscape puts Chain, Hunt, and Mute above bigger shortcuts with item counts. Friends Doubles shows one replacement prompt and only the opponent’s Poké Ball count.
+- **Shiny Hunts:** If a hunt is interrupted, Rivals shows your saved chain and lets you resume without resetting it.
+- **Messages:** Tap Message on a friend to open just their chat. The composer stays above the keyboard, and new messages don’t pull you away from older ones.
+- **Trainers:** Collapse trainer lists to reach Area Sightings sooner. Gyms keep the rules in Info and the Bag button on the right during a run.
+
 ## Version 2.1.46 (372) · Beta · December 5, 2026
 
 - **Shiny hunts:** Battle images are reused instead of piling up in memory across encounters, reducing memory pressure during long hunts.
@@ -25,6 +55,11 @@
 - **Battles:** In landscape, the chain, Hunt, and mute sit above larger shortcuts with item counts. Friends Doubles shows one replacement prompt and only the opponent’s Poké Ball count.
 - **Shiny Hunts:** An interrupted hunt shows your saved chain and lets you resume without resetting it.
 
+## Version 2.3.41 (366) · Main · December 4, 2026
+
+- **Friend Battles:** Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged.
+- **Gift Desk:** Gift popups can now show a picture alongside the reward and message.
+
 ## Version 2.1.41 (365) · Beta · December 4, 2026
 
 - **Friend Battles:** Battle animations and text play at normal speed in all Friend Battles. Your saved solo speeds are unchanged.
@@ -32,6 +67,12 @@
 ## Version 2.1.40 (364) · Beta · December 4, 2026
 
 - **Gift Desk:** Add a JPEG or PNG to a gift and preview it before sending. The image appears with the reward in the player’s gift popup.
+
+## Version 2.2.39 (363) · Main · December 4, 2026
+
+- **Gift Desk:** Receive gifts with custom messages. The owner can send items, shiny eggs, or Pokédollars to Beta, Main, or all existing accounts without shipping another update.
+- **Gift notifications:** Gifts appear without restarting Rivals, and the popup waits until battle ends. Turn on Gifts in Notifications for an optional iPhone alert.
+- **Bag & Pokémart:** Buy or sell from one Bag item screen with a shared quantity picker. Retap the active tab to open or close visible sections. The Type sort label now matches on both screens.
 
 ## Version 2.1.39 (362) · Beta · December 4, 2026
 

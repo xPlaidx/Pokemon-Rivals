@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
-import { changelog, releaseLabel } from "../src/changelog.js";
+import { changelog, releaseLabel, versionNumber } from "../src/changelog.js";
 
 test("grouped release notes use title-and-description cards in the update prompt and Settings", async ({ page }) => {
   page.setDefaultTimeout(8000);
@@ -10,12 +10,17 @@ test("grouped release notes use title-and-description cards in the update prompt
   Object.assign(data.player, { currentRegion: "kanto", regionChampions: [], regionsOpen: [] });
   data.player.trainerBattles.rival.done = [];
   await page.setViewportSize({ width: 320, height: 740 });
+  // Promotion keeps Beta history, which is shown chronologically but can have a
+  // lower version number than the previous Main. Start from the most recent
+  // actual upgrade version, not the adjacent history entry.
+  const previous = changelog.slice(1).filter(entry => versionNumber(entry.version) < versionNumber(changelog[0].version))
+    .sort((a, b) => versionNumber(b.version) - versionNumber(a.version))[0];
   await page.addInitScript(({ key, data, seen }) => {
     localStorage.setItem("rivals.mode", "guest");
     localStorage.setItem(key, JSON.stringify(data));
     localStorage.setItem("rivals.whats-changed.v1", seen);
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "research", "journal", "quests"]));
-  }, { key: GUEST_KEY, data, seen: changelog[1].version });
+  }, { key: GUEST_KEY, data, seen: previous.version });
   await page.route("**/api/**", route => route.abort());
   await page.goto("/");
   const latest = changelog[0];
