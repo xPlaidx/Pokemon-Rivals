@@ -1,3 +1,14 @@
+## Version 2.6.0 (374) · Main and Beta · December 6, 2026
+
+- **Idle Expeditions:** Pack as many Poké Balls as you own and try up to three throws per encounter. New trips roll encounters every 3–6 minutes on foot, with no fixed encounter cap.
+- **Elite Four:** Start a League run while your expedition is out. Only Pokémon at home can join; your expedition keeps going.
+- **Catch Rewards:** Every fifth repeat catch grants a Rare Candy. The other four grant candy for that Pokémon’s evolution family.
+- **Move Learner:** Teach compatible Gen IV tutor moves, including Trick for Gardevoir. No TM is needed.
+- **Battles:** Move cards show power and accuracy. Hold a shortcut to change its item, and the Hunt button stays steady during catches.
+- **Eggs:** Incubators stay pinned while you scroll, so eggs farther down the list are easier to drag into a slot.
+- **Home Goals:** See objectives you’re making progress toward instead of completed milestones.
+- **Pokémon Details:** Smogon, PokémonDB, and Serebii links now use the same text size.
+
 ## Version 2.5.0 (373) · Main · December 5, 2026
 
 - **Shiny Hunts:** Reusing battle art reduces memory pressure over long chains. Battles with large collections also stutter less between encounters.
