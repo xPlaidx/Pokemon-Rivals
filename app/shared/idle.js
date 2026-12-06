@@ -1,6 +1,7 @@
 import { bump } from "./research-extra.js";
 import { regionBadgeCount } from "./region-progress.js";
 import { grantRewards } from "./rewards.js";
+import { awardCatchCandy, isRepeatCatch } from "./catch-candy.js";
 import { areaFor } from "./expeditions.js";
 import { battleRegionFor, capInRegion, scaleSet, toBattleHp, realHp } from "./level-scale.js";
 import { recordItemUse } from "./item-usage.js";
@@ -391,6 +392,7 @@ export function settleIdle(
     money: 0,
     moneyLost: 0,
     candies: 0,
+    familyCandies: {},
     xp: 0,
     ballsSpent: 0,
     greatSpent: 0,
@@ -530,12 +532,8 @@ export function settleIdle(
           summary.itemsUsed[heldBefore[c.id]] =
             (summary.itemsUsed[heldBefore[c.id]] || 0) + 1;
       const defeated = !caught && b.p2.pokemon.every((c) => c.fainted);
-      // Another copy of an owned species pays 15 research and a rare candy; a
-      // first catch pays 30 research. Every catch is kept with its own stats.
-      const duplicate =
-        caught &&
-        (draft.party.some((c) => c.species === wild.species) ||
-          !!draft.pokedex?.caught?.includes(wild.species));
+      // Repeat catches pay reduced research and advance the shared candy cycle.
+      const duplicate = caught && isRepeatCatch(draft, wild.species);
       if (caught) {
         summary.money += addMoney(draft, catchPrize(wild.level, draft) * (s.rules?.moneyMultiplier || 1));
         recordAreaCatch(draft, { id: `${s.id}:${index}`, species: wild.species, area: s.region, method: s.method });
@@ -546,11 +544,11 @@ export function settleIdle(
           duplicate ? "catch" : "firstCatch",
           { capped: duplicate && huntResearchDone(chain, species) },
         );
+        const { candy, familyCandy } = awardCatchCandy(draft, wild.species, duplicate);
+        summary.candies += candy;
+        if (familyCandy)
+          summary.familyCandies[familyCandy] = (summary.familyCandies[familyCandy] || 0) + 1;
         registerDex(draft, wild.species, true);
-        if (duplicate) {
-          draft.items.rarecandy = (draft.items.rarecandy || 0) + 1;
-          summary.candies++;
-        }
         stampRegion(draft, wild, s.region);
         draft.party.push(wild);
         if (wild.shiny) logMoment(draft, "shiny", { species: wild.species, idle: true });
