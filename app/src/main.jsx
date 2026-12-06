@@ -5,6 +5,7 @@ import { gameDay, nextReset } from "../shared/reset-clock.js";
 import { syncWidgets } from "./widgets";
 import BattleItemTargets from "./BattleItemTargets";
 import BattleBag from "./BattleBag";
+import BattleShortcut from "./BattleShortcut";
 import { nextBattleSerial, FIRST_SERIAL } from "./battle-serial";
 import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
@@ -1943,15 +1944,12 @@ function App() {
     // (Revives and Ethers need a choice of Pokémon or move, so they are not one-tap shortcuts.)
     ([id]) => isBall(id) || (battleUsable(id) && !BATTLE_RESTORE[id]),
   );
+  const shortcutChoices = (key) => allowedShortcuts.filter(([id, , count]) => isBall(id) || count > 0 || id === prefs[key]);
   const shortcuts = [
     allowedShortcuts.find(([id]) => id === prefs.catchShortcut) ||
       allowedShortcuts[0],
     allowedShortcuts.find(([id]) => id === prefs.battleShortcut),
   ];
-  const openBattleSettings = () => {
-    if (!SETTINGS_PAGES.includes(page)) setSettingsBack(page);
-    setPage("battle-settings");
-  };
   // The friend on the other side of this battle (none when there are several, as in triples).
   const battleFriend = () => (currentRoom?.host && currentRoom?.guest ? (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) : "");
   // Unread messages: from that friend when the button opens their chat, otherwise all of them.
@@ -1977,19 +1975,18 @@ function App() {
     return (
       <div className={`battle-quick-actions${compact ? " landscape-quick-actions" : ""}`}>
         {shortcuts.map((item, index) => {
-          const [id, name, count] = item || [];
+          const [id, , count] = item || [];
+          const slot = index === 0 ? "catchShortcut" : "battleShortcut";
           const ball = isBall(id);
           return (
-            <button key={index} className="btn battle-shortcut"
-              aria-label={item ? `${name}, ${count || 0} remaining` : "Configure battle shortcut"} title={name || "Configure battle shortcut"}
-              disabled={busy || presenting || !!activeBattle.request?.forceSwitch ||
-                (item && (!count || (ball && (friendBattle || battle?.kind !== "wild"))))}
-              onClick={() => item
-                ? ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)
-                : openBattleSettings()}
-            >
-              {item ? <><ItemIcon id={id} size={compact ? 34 : 24} /><span className="shortcut-count" aria-hidden="true">x{(count || 0).toLocaleString()}</span></> : <span className="shortcut-add" aria-hidden="true">+</span>}
-            </button>
+            <BattleShortcut key={`${wildBattleSequence}:${battleSerial.current.serial}:${currentRoom?.id || ""}:${index}`}
+              item={item} choices={shortcutChoices(slot)} label={index === 0 ? "Catch shortcut" : "Battle shortcut"}
+              size={compact ? 34 : 24} canClear={index !== 0}
+              blocked={busy || presenting || !!activeBattle.request?.forceSwitch}
+              canUse={!!item && count > 0 && (!ball || (!friendBattle && battle?.kind === "wild"))}
+              onUse={() => ball ? doCatch(id) : useBattleItem(id, activeBattle.self?.id)}
+              onChange={(next) => setPrefs({ [slot]: next })}
+            />
           );
         })}
       </div>
@@ -4858,7 +4855,7 @@ function App() {
                         <BattleTextSettings value={prefs.textSpeed} onChange={(textSpeed) => setPrefs({ textSpeed })} />
                         <BattleSpeedSettings value={prefs.battleSpeed} onChange={(battleSpeed) => setPrefs({ battleSpeed })} />
                       </Section>
-                      <Section title="Controls">
+                      <Section title="Controls" hint="In battle, press and hold a shortcut to change it.">
                         <SelectRow
                           label="Haptic strength"
                           value={haptic}
@@ -4878,8 +4875,7 @@ function App() {
                         ].map(([key, label]) => (
                           <SelectRow key={key} label={label} value={prefs[key]} onChange={(event) => setPrefs({ [key]: event.target.value })}>
                             {key === "battleShortcut" && <option value="">No shortcut</option>}
-                            {allowedShortcuts
-                              .filter(([id, , count]) => isBall(id) || count > 0 || id === prefs[key])
+                            {shortcutChoices(key)
                               .map(([id, name]) => (
                                 <option key={id} value={id}>
                                   {name}
