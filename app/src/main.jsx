@@ -3294,13 +3294,15 @@ function App() {
               )}
               {page === "eggs" && (
                 <SwipePage back={pageBack} className="eggs-page">
-                  <header className="subpage-heading">
-                    <BackButton label={backLabel("Back to Home")} onClick={pageBack} />
-                    <h1 className="page-title">Eggs</h1>
-                    <StepsChip player={p} />
-                    <DayCareButton player={p} onOpen={() => setPage("daycare")} />
-                  </header>
                   <EggsPanel
+                    header={(
+                      <header className="subpage-heading">
+                        <BackButton label={backLabel("Back to Home")} onClick={pageBack} />
+                        <h1 className="page-title">Eggs</h1>
+                        <StepsChip player={p} />
+                        <DayCareButton player={p} onOpen={() => setPage("daycare")} />
+                      </header>
+                    )}
                     player={p}
                     busy={busy}
                     onIncubate={(id, slot) => run(async () => setP(await api("eggs/incubate", { id, slot })))}

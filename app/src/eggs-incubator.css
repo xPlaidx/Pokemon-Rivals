@@ -6,3 +6,59 @@
 .eggs-panel .incubators-heading h2 { margin: 0; }
 .incubators-heading .info-button { position: relative; flex: none; }
 .incubators-heading .info-button::after { content: ""; position: absolute; inset: -6px; }
+
+/* Keep the page controls and drop targets together so hits never land under a
+   separately sticky heading. Only this dock stays pinned, not the intro or list. */
+.eggs-panel .egg-incubator-dock {
+  position: sticky;
+  top: max(6px, var(--rivals-topbar-height, var(--safe-top, 0px)));
+  z-index: 7;
+  background: var(--bg);
+  box-shadow: 0 -14px 0 var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  --egg-dock-art-size: 92px;
+}
+html body .app .egg-incubator-dock > .subpage-heading {
+  position: static;
+  margin-bottom: 4px;
+  box-shadow: none;
+}
+.egg-incubator-dock .incubator-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+}
+.egg-incubator-dock .incubator-row .incubator-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  max-width: calc(var(--egg-dock-art-size) + 12px);
+  padding-inline: 3px;
+}
+.egg-incubator-dock .incubator-row .incubator-art {
+  width: min(100%, var(--egg-dock-art-size)) !important;
+  height: auto !important;
+  aspect-ratio: 96 / 100;
+}
+.egg-incubator-dock .incubator-row .incubator-art > svg {
+  width: 100%;
+  height: auto;
+}
+.egg-incubator-dock .incubator-row .incubator-egg .egg-art {
+  width: 46% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .eggs-panel .egg-incubator-dock { --egg-dock-art-size: 52px; }
+  html body .app .egg-incubator-dock > .subpage-heading { margin-bottom: 0; }
+  .egg-incubator-tray {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .egg-incubator-tray .incubator-row { flex: 1; }
+}
