@@ -154,7 +154,11 @@ test("idle expeditions can end with an auto-resolved trainer battle, about 5% to
     attempts = 0;
   for (let seed = 1; seed < 400 && !found; seed++) {
     const g = guest({ simulated: true, level: 100 });
-    g.edit((d) => (d.player.party[0].level = 100));
+    // Give the fixture enough PP to finish the denser, four-hour schedule.
+    withTeam(g, 3);
+    g.edit(({ player }) => {
+      for (const member of player.party) member.moveIds = ["tackle", "bodyslam", "gigadrain", "strength"];
+    });
     g.c.api("idle/start", { region: "route-3", method: "land" });
     g.edit((d) => (d.player.idleExpedition.seed = seed));
     const p = g.c.api("idle/finish", {});
