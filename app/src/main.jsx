@@ -385,6 +385,8 @@ function App() {
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
   const [messageWith, setMessageWith] = useState(null);
   const messageWithRef = useRef(null);
+  const messageOverlayNow = useRef(messageWith);
+  messageOverlayNow.current = messageWith;
   const openTradeNoticeRef = useRef(null);
   useEffect(() => { messageWithRef.current = messageWith; }, [messageWith]);
   const [alerts, setAlerts] = useState({ requests: [], challenges: [], trades: [] });
@@ -393,8 +395,7 @@ function App() {
   const [trades, setTrades] = useState([]);
   const [tradeTarget, setTradeTarget] = useState(null);
   const { name: tradeWith, id: requestedTradeId } = tradeTarget || {};
-  const [tradeLookup, setTradeLookup] = useState("ready");
-  const tradeOpenSequence = useRef(0);
+  const pendingTradeOpen = useRef(null);
   const tradeReads = useRef({ requested: 0, applied: 0 });
   const tradeAfter = useRef(null);
   const [tradeDemo, setTradeDemo] = useState(false);
@@ -828,6 +829,7 @@ function App() {
     // A queued scroll event can arrive after the next page has changed the
     // document height. Save the outgoing position before React swaps pages.
     if (target !== current) {
+      pendingTradeOpen.current = null;
       scrollMemory.current[current] = window.scrollY;
       // Leaving any page fades out whatever battle music or catch fanfare is still going (after a win or a catch the app
       // may already be on another page while it plays), and cancels a fanfare that has not started yet.
@@ -1525,18 +1527,9 @@ function App() {
   }
   // A native push or in-game banner identifies a trade, never who owns it.
   // Only navigate after the authenticated list confirms this trade belongs to this trainer.
-  openTradeNoticeRef.current = async (id) => {
-    if (!token || !p || guest || p.simulated || currentPage.current === "battle") return;
-    const trainer = p.name;
-    try {
-      const result = await api("trades");
-      if (playerNow.current?.name !== trainer || currentPage.current === "battle") return;
-      const target = tradeNoticeTarget(result.trades || [], id);
-      if (target) {
-        setMessageWith(null);
-        openTrade(target.with, target.id);
-      } else setPage("friends");
-    } catch {}
+  openTradeNoticeRef.current = (id) => {
+    if (!token || !p || guest || p.simulated || pageNow.current === "battle") return;
+    void openTrade(null, id);
   };
   async function loadTrades() {
     const request = ++tradeReads.current.requested;
@@ -1551,14 +1544,40 @@ function App() {
       return null;
     }
   }
-  function openTrade(name, id = null) {
-    const sequence = ++tradeOpenSequence.current;
+  async function openTrade(name, id = null) {
+    const page = pageNow.current;
+    const conversation = messageWith;
+    const trainer = p.trainerId || p.name;
+    const pending = pendingTradeOpen.current;
+    if (pending?.name === name && pending.id === id && pending.page === page &&
+        pending.conversation === conversation && pending.trainer === trainer) return;
+    const request = { name, id, page, conversation, trainer };
+    pendingTradeOpen.current = request;
+
+    // Keep the source screen (including a chat) intact until the server tells us
+    // whether to show an existing trade or the new-offer picker.
+    const list = p.simulated ? [] : await loadTrades();
+    if (pendingTradeOpen.current !== request) return;
+    pendingTradeOpen.current = null;
+    const latest = playerNow.current;
+    if ((latest?.trainerId || latest?.name) !== trainer || pageNow.current !== page ||
+        messageOverlayNow.current !== conversation) return;
+    if (!list) {
+      notify("Couldn’t check for an existing offer. Try tapping Trade again.", true);
+      return;
+    }
+    if (!name) {
+      const target = tradeNoticeTarget(list, id);
+      if (!target) {
+        setMessageWith(null);
+        setPage("friends");
+        return;
+      }
+      name = target.with;
+    }
     setTradeTarget({ name, id });
-    setTradeLookup(p.simulated ? "ready" : "loading");
+    setMessageWith(null);
     setPage("trade");
-    if (!p.simulated) loadTrades().then(list => {
-      if (sequence === tradeOpenSequence.current) setTradeLookup(list ? "ready" : "failed");
-    });
   }
   const currentTrade = requestedTradeId
     ? trades.find(t => t.id === requestedTradeId && t.with === tradeWith && (t.status === "open" || (t.status === "done" && !t.seen)))
@@ -1567,7 +1586,6 @@ function App() {
   // A poll started before a local write must not reintroduce an older version of that trade.
   const ignoreOldTradeReads = () => { tradeReads.current.applied = tradeReads.current.requested; };
   async function tradeChoose(mon) {
-    if (tradeLookup !== "ready") return;
     await run(async () => {
       if (p.simulated) {
         const c = p.party.find((item) => item.id === mon);
@@ -1624,10 +1642,10 @@ function App() {
   }, [page, guest, !!p]);
   // While the trade screen is open, follow the other trainer's choices every 3 seconds.
   useEffect(() => {
-    if (page !== "trade" || guest || !p || p.simulated || tradeLookup !== "ready") return;
+    if (page !== "trade" || guest || !p || p.simulated) return;
     const id = setInterval(loadTrades, 3000);
     return () => clearInterval(id);
-  }, [page, guest, !!p, tradeLookup]);
+  }, [page, guest, !!p]);
   // My Pokémon's three views: Party, Collection and the Pokédex (its own page, same tab).
   function pokemonSwitch(current) {
     const go = (mode) => {
@@ -4665,12 +4683,11 @@ function App() {
               {page === "timeline" && <Timeline player={p} back={() => goBack(timelineBack || "home")} />}
               {page === "trade" && tradeWith && (
                 <TradeScreen
-                  key={JSON.stringify([tradeWith, tradeLookup, currentTrade?.id])}
+                  key={JSON.stringify([tradeWith, requestedTradeId, currentTrade?.id])}
                   player={p}
                   partner={tradeWith}
                   trade={currentTrade}
-                  lookup={tradeLookup === "ready" && requestedTradeId && !currentTrade ? "missing" : tradeLookup}
-                  onRetry={() => openTrade(tradeWith, requestedTradeId)}
+                  missing={!!requestedTradeId && !currentTrade}
                   busy={busy}
                   onChoose={tradeChoose}
                   onConfirm={tradeConfirm}
@@ -6010,7 +6027,7 @@ function App() {
           </SwipePage>
         </div>
       )}
-      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith} directOnly={!!messageWith && !messageWith.startsWith("group:")} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onChallenge={name => { setMessageWith(null); setPage("battle"); challengeFriend(name); }} onTrade={name => { setMessageWith(null); openTrade(name); }} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
+      {messageWith !== null && !guest && !p.simulated && <FriendMessages key={`${p.trainerId || p.name}:${messageWith}`} api={api} me={p.name} friends={friendsData.friends} initialFriend={messageWith} directOnly={!!messageWith && !messageWith.startsWith("group:")} onClose={() => setMessageWith(null)} onConversation={value => { messageWithRef.current = value; }} onChallenge={name => { setMessageWith(null); setPage("battle"); challengeFriend(name); }} onTrade={openTrade} onRead={() => api("alerts").then(setAlerts).catch(() => {})} />}
       {idleRecall && (
         <div
           className="modal-backdrop"
