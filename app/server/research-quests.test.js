@@ -106,15 +106,23 @@ test("legendary investigations count idle results per encounter but visits once 
   assert.equal(p.research, research);
   assert.equal(p.tickets, 6);
 });
-test("failed legendary retries require a full 24 hours; each legendary can be caught only once", () => {
+test("uncaught legendary encounters can be retried immediately but still require research and a ticket", () => {
   const p = player();
   birdReady(p);
   retryReady(p, monday);
   consumePermit(p, "zapdos", monday);
-  retryReady(p, monday);
-  assert.match(permitStatus(p, "zapdos", monday + 86400000 - 1), /24 hours/);
-  assert.equal(permitStatus(p, "zapdos", monday + 86400000), null);
-  consumePermit(p, "zapdos", monday + 86400000);
+  assert.equal(p.quests.legends.zapdos.lastAttemptAt, monday);
+  assert.equal(p.quests.legends.zapdos.caughtCount, 0);
+  assert.equal(permitStatus(p, "zapdos", monday), null);
+  p.encounter = { species: "Zapdos" };
+  assert.throws(() => consumePermit(p, "zapdos", monday), /current encounter/);
+  p.encounter = null;
+  consumePermit(p, "zapdos", monday);
+  assert.equal(p.quests.legends.zapdos.attempts, 2);
+  assert.equal(p.tickets, 5);
+  p.tickets = 0;
+  assert.throws(() => consumePermit(p, "zapdos", monday), /one expedition ticket/);
+  p.tickets = 5;
   recordResearch(
     p,
     {
@@ -126,14 +134,13 @@ test("failed legendary retries require a full 24 hours; each legendary can be ca
       active: true,
       expeditionId: "legend",
     },
-    monday + 86400000,
+    monday,
   );
   assert.equal(p.quests.legends.zapdos.caughtCount, 1);
-  retryReady(p, monday + 86400000);
   // A caught legendary can be challenged again for one ticket, with no waiting.
-  assert.equal(permitStatus(p, "zapdos", monday + 86400000), null);
+  assert.equal(permitStatus(p, "zapdos", monday), null);
   const tickets = p.tickets;
-  consumePermit(p, "zapdos", monday + 86400000);
+  consumePermit(p, "zapdos", monday);
   assert.equal(p.tickets, tickets - 1);
 });
 const catchZapdos = (p, now, shiny = false) =>
@@ -248,7 +255,7 @@ test("Mewtwo and Mew keep permanent exploration, collection and legendary milest
   assert.equal(permitStatus(p, "mew", monday), null);
   ensureResearch(p, monday + 30 * 86400000);
 });
-test("guest legendary battles consume a permit/ticket, restore offline and never add a second legendary", () => {
+test("guest legendary battles retry after fleeing, restore offline and never add a second legendary", () => {
   let raw;
   const store = { getItem: () => raw || null, setItem: (k, v) => (raw = v) },
     client = createGuestClient(store);
@@ -277,6 +284,10 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   assert.equal(start.player.tickets, 6);
   const restored = createGuestClient(store);
   assert.equal(restored.api("battle").opponent.species, "Zapdos");
+  restored.api("flee");
+  const retry = restored.api("quests/encounter", { id: "zapdos" });
+  assert.equal(retry.battle.opponent.species, "Zapdos");
+  assert.equal(retry.player.tickets, 5);
   const original = crypto.getRandomValues;
   try {
     crypto.getRandomValues = (a) => a.fill(0);
@@ -297,7 +308,7 @@ test("guest legendary battles consume a permit/ticket, restore offline and never
   // The caught legendary can be challenged again for one ticket and its catch advances the chain.
   const rematch = restored.api("quests/encounter", { id: "zapdos" });
   assert.equal(rematch.battle.opponent.species, "Zapdos");
-  assert.equal(rematch.player.tickets, 5);
+  assert.equal(rematch.player.tickets, 4);
   assert.equal(rematch.player.quests.legends.zapdos.chain, 1);
 });
 
