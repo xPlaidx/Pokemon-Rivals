@@ -114,13 +114,23 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
   await compose.focus();
   await page.evaluate(() => {
     Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => 325 });
+    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => 246 });
     window.visualViewport.dispatchEvent(new Event("resize"));
+    window.visualViewport.dispatchEvent(new Event("scroll"));
+    // The generic keyboard overlay may still describe an earlier frame during iOS's focus-pan animation.
+    document.documentElement.dataset.keyboard = "up";
+    document.documentElement.style.setProperty("--kb-top", "0px");
+    document.documentElement.style.setProperty("--kb-vh", "325px");
   });
   const send = dialog.getByRole("button", { name: "Send", exact: true });
-  await expect(send).toBeVisible();
-  const box = await send.boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual(325);
+  const close = dialog.getByRole("button", { name: "Close messages", exact: true });
+  await expect.poll(async () => (await close.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(246);
+  await expect.poll(async () => {
+    const box = await send.boundingBox();
+    return box ? box.y + box.height : Infinity;
+  }).toBeLessThanOrEqual(571);
   expect((await stream.boundingBox()).height).toBeGreaterThan(130);
+  await expect(dialog).not.toHaveClass(/\\bpopup-panel\\b/);
   await send.click();
   await expect(compose).toBeFocused();
   await expect(compose).toHaveValue("");

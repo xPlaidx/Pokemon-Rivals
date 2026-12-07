@@ -364,30 +364,55 @@ export default function FriendMessages({
       setBusy(false);
     }
   };
-  // Size the sheet to what is actually visible: with the keyboard up the visual viewport is much shorter than the screen.
-  useEffect(() => {
+  const sheet = useRef(null);
+  // WKWebView can pan the visual viewport when it focuses a field without resizing the layout viewport.
+  // Keep this portal in the visible bounds, independent of the generic popup machinery.
+  useLayoutEffect(() => {
+    const el = sheet.current;
     const vv = window.visualViewport;
-    const root = document.documentElement;
+    let frame = 0;
+    let retries = [];
     const fit = () => {
-      root.style.setProperty("--vv-h", `${Math.round(vv ? vv.height : window.innerHeight)}px`);
-      root.style.setProperty("--vv-top", `${Math.round(vv ? vv.offsetTop : 0)}px`);
-      // With the keyboard up there is little room: the sheet tightens up so the conversation still has space.
-      root.dataset.messagesCompact = (vv ? vv.height : window.innerHeight) < 560 ? "1" : "0";
+      frame = 0;
+      if (!el) return;
+      const h = Math.round(vv?.height || window.innerHeight);
+      const top = Math.max(0, Math.round(vv?.offsetTop || 0));
+      el.style.setProperty("--chat-visible-height", `${h}px`);
+      el.style.setProperty("--chat-visible-top", `${top}px`);
+      el.dataset.chatCompact = h < 560 ? "true" : "false";
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    const settle = () => {
+      queue();
+      retries.forEach(clearTimeout);
+      // Some keyboard transitions change the viewport after focus, without dispatching all viewport events.
+      retries = [120, 300, 520].map(ms => setTimeout(queue, ms));
     };
     fit();
-    vv?.addEventListener("resize", fit);
-    vv?.addEventListener("scroll", fit);
+    vv?.addEventListener("resize", queue);
+    vv?.addEventListener("scroll", queue);
+    window.addEventListener("resize", queue);
+    window.addEventListener("scroll", queue);
+    el?.addEventListener("focusin", settle);
+    el?.addEventListener("focusout", settle);
     return () => {
-      vv?.removeEventListener("resize", fit);
-      vv?.removeEventListener("scroll", fit);
-      root.style.removeProperty("--vv-h");
-      root.style.removeProperty("--vv-top");
-      delete root.dataset.messagesCompact;
+      vv?.removeEventListener("resize", queue);
+      vv?.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      window.removeEventListener("scroll", queue);
+      el?.removeEventListener("focusin", settle);
+      el?.removeEventListener("focusout", settle);
+      retries.forEach(clearTimeout);
+      cancelAnimationFrame(frame);
     };
   }, []);
   return createPortal(
     <div
+      ref={sheet}
       className="modal-backdrop message-sheet"
+      data-popup-standard="off"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <SwipePage
