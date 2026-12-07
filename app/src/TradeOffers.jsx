@@ -46,7 +46,7 @@ export default function TradeOffers({ trades, onOpen }) {
                 </small>
               )}
             </span>
-            <button type="button" className={`btn ${waiting ? "secondary" : "primary"} trade-offer-open`} onClick={() => onOpen(t.with)}>
+            <button type="button" className={`btn ${waiting ? "secondary" : "primary"} trade-offer-open`} onClick={() => onOpen(t.with, t.id)}>
               {cta}
             </button>
           </li>
