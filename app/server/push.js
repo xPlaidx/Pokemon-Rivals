@@ -10,6 +10,7 @@
 import { createPrivateKey, sign } from "node:crypto";
 import { readFileSync, existsSync, appendFileSync } from "node:fs";
 import http2 from "node:http2";
+import { isTradeNoticeId } from "../shared/trade-notice.js";
 
 export const DEFAULT_TOPIC = "dev.rivals.prototype";
 const b64url = (input) => Buffer.from(input).toString("base64url");
@@ -124,11 +125,12 @@ export function createPush(db, config, { now = Date.now, log = console } = {}) {
     if (!cached.jwt || t - cached.at > 40 * 60_000) cached = { at: t, jwt: providerToken(config, t) };
     return cached.jwt;
   };
-  async function deliver(rows, { title, body, screen = "home", kind, build }, { collapseId } = {}) {
+  async function deliver(rows, { title, body, screen = "home", kind, build, tradeId }, { collapseId } = {}) {
     if (!config) return [];
     const payload = { aps: { alert: { title, body }, sound: "default", "thread-id": "rivals" }, screen };
     if (kind) payload.kind = kind;
     if (build) payload.build = build;
+    if (screen === "friends" && isTradeNoticeId(tradeId)) payload.tradeId = tradeId;
     return Promise.all(
       rows.map(async ({ token }) => {
         try {
