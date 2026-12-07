@@ -1,3 +1,5 @@
+import { isTradeNoticeId } from "../shared/trade-notice.js";
+
 // In-game notices come in two tiers:
 //  - a toast: a small one-line pill for quick confirmations ("Your name was copied.") and errors;
 //  - a card: a bigger notice for events that matter (level-ups, objectives, challenges), with a matching icon,
@@ -37,6 +39,7 @@ export function addNotice(list, notice) {
 export function noticeDestination(action) {
   if (action && typeof action === "object") {
     if (!NOTICE_PAGES.includes(action.page)) return null;
+    if (action.page === "friends" && isTradeNoticeId(action.trade)) return { page: "friends", trade: action.trade };
     if (action.page === "friends" && typeof action.group === "string" && /^[a-f0-9-]{36}$/.test(action.group)) return { page: "friends", group: action.group };
     if (action.page === "friends" && typeof action.friend === "string" && action.friend.length <= 29) return { page: "friends", friend: action.friend };
     if (action.page === "goals") return { page: "goals", goal: typeof action.goal === "string" ? action.goal : null };

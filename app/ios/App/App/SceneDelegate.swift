@@ -342,8 +342,14 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
         completionHandler([])
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        let screen = response.notification.request.content.userInfo["screen"] as? String ?? "home"
-        pendingScreen = screen
+        let info = response.notification.request.content.userInfo
+        let screen = info["screen"] as? String ?? "home"
+        if screen == "friends", let tradeId = info["tradeId"] as? String, tradeId.count == 8,
+           tradeId.range(of: #"^[0-9A-F]{8}$"#, options: .regularExpression) != nil {
+            pendingScreen = "trade-\(tradeId)"
+        } else {
+            pendingScreen = screen
+        }
         DispatchQueue.main.async { [weak self] in self?.deliverPending() }
         completionHandler()
     }
@@ -355,7 +361,9 @@ final class RivalsNotifier: NSObject, UNUserNotificationCenterDelegate {
     // and fires an event for when it is already open.
     func deliverPending() {
         guard let screen = pendingScreen, let web = bridge?.webView else { return }
-        let safe = screen.filter { $0.isLetter || $0 == "-" }
+        // Trade links carry an eight-character server ID; allow only the exact safe format.
+        let isTrade = screen.count == 14 && screen.range(of: #"^trade-[0-9A-F]{8}$"#, options: .regularExpression) != nil
+        let safe = isTrade ? screen : screen.filter { $0.isLetter || $0 == "-" }
         // Kept until the web app has taken it ("pending"), so a page that is still
         // loading can pick it up afterwards.
         web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:notification',{detail:{screen:'\(safe)'}}))", completionHandler: nil)

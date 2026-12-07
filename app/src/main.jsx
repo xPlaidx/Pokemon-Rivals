@@ -109,6 +109,7 @@ import ItemsNavigation from "./ItemsNavigation";
 import SimulatedFriends from "./SimulatedFriends";
 import { syncAppNotifications, takePendingScreen } from "./app-notifications";
 import { registerPush, unregisterPush, sendTestPush } from "./push";
+import { tradeNoticeId, tradeNoticeTarget } from "../shared/trade-notice.js";
 import { EggsPanel, DayCare, DayCareButton, StepsChip, EggBadge, HatchPopup, SpecialEggPopup, EggRules, SoldPopup } from "./Eggs";
 import {
   ITEMS,
@@ -384,6 +385,7 @@ function App() {
   // Friend requests and challenges waiting for this trainer (checked while the app is open).
   const [messageWith, setMessageWith] = useState(null);
   const messageWithRef = useRef(null);
+  const openTradeNoticeRef = useRef(null);
   useEffect(() => { messageWithRef.current = messageWith; }, [messageWith]);
   const [alerts, setAlerts] = useState({ requests: [], challenges: [], trades: [] });
   // Trading: open trades (from the server), the friend on the trade screen, and the save to show after a
@@ -939,6 +941,7 @@ function App() {
     // A tap on a notice that points at a page ("go:research" and so on).
     const go = (e) => {
       const target = e.detail?.page;
+      if (target === "friends" && e.detail?.trade) { void openTradeNoticeRef.current?.(e.detail.trade); return; }
       if (target === "friends" && typeof e.detail?.group === "string") { setMessageWith(`group:${e.detail.group}`); return; }
       if (target === "friends" && typeof e.detail?.friend === "string") { setMessageWith(e.detail.friend); return; }
       if (target === "goals") setGoalFocus(e.detail?.goal || null);
@@ -1352,7 +1355,7 @@ function App() {
               pushNotice(`${n} accepted your friend request.`, { title: "Friend request accepted", category: "social", action: "go:friends" });
           for (const t of a.trades || [])
             if (!alertsSeen.current.has(`t:${t.id}:${t.status}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
-              pushNotice(t.status === "done" ? `Your trade with ${t.with} is done!` : `${t.with} wants to trade.`, { title: "Trade", category: "social", action: "go:friends" });
+              pushNotice(t.status === "done" ? `Your trade with ${t.with} is done!` : `${t.with} wants to trade.`, { title: "Trade", category: "social", action: { page: "friends", trade: t.id } });
         }
         alertsSeen.current = new Set(keys);
       } catch {} finally { checking = false; }
@@ -1486,6 +1489,8 @@ function App() {
         return; // bring the popup in at the next safe moment, without navigating away from battle
       }
       if (!screen || currentPage.current === "battle") return;
+      const tradeId = tradeNoticeId(screen);
+      if (tradeId) { void openTradeNoticeRef.current?.(tradeId); return; }
       if (screen === "research") {
         setJournalTab("daily");
         setPage("research");
@@ -1513,6 +1518,21 @@ function App() {
     saveSeenExchanges(ids);
     setSeenExchanges(ids);
   }
+  // A native push or in-game banner identifies a trade, never who owns it.
+  // Only navigate after the authenticated list confirms this trade belongs to this trainer.
+  openTradeNoticeRef.current = async (id) => {
+    if (!token || !p || guest || p.simulated || currentPage.current === "battle") return;
+    const trainer = p.name;
+    try {
+      const result = await api("trades");
+      if (playerNow.current?.name !== trainer || currentPage.current === "battle") return;
+      const target = tradeNoticeTarget(result.trades || [], id);
+      if (target) {
+        setMessageWith(null);
+        openTrade(target.with, target.id);
+      } else setPage("friends");
+    } catch {}
+  };
   async function loadTrades() {
     const request = ++tradeReads.current.requested;
     try {
