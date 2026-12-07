@@ -1,3 +1,14 @@
+/* The chat sheet owns its viewport; global keyboard and popup anchoring must not recenter it. */
+html body .modal-backdrop.message-sheet[data-popup-standard="off"] {
+  top: var(--chat-visible-top, 0px);
+  bottom: auto;
+  height: var(--chat-visible-height, 100dvh);
+  align-items: center;
+}
+html body .modal-backdrop.message-sheet[data-popup-standard="off"][data-chat-compact="true"] {
+  align-items: flex-start;
+  padding-block: 4px;
+}
 /* Keep the conversation, not its controls, as the largest part of the sheet. */
 :root .modal-backdrop.message-sheet .panel.modal.friend-messages {
   display: flex;
@@ -6,10 +17,28 @@
   width: min(100%, 560px);
   height: min(680px, 100%);
   min-height: 0;
+  max-height: 100%;
   padding: 10px 12px;
+  overflow: hidden;
+  overflow: clip;
 }
-:root[data-messages-compact="1"] .modal-backdrop.message-sheet { padding-block: 4px; }
-:root[data-messages-compact="1"] .modal-backdrop.message-sheet .panel.modal.friend-messages { gap: 5px; padding: 6px 8px; }
+html body .message-sheet[data-chat-compact="true"] .panel.modal.friend-messages {
+  gap: 4px;
+  padding: 6px 8px;
+}
+.message-sheet[data-chat-compact="true"] .friend-messages .message-composer textarea {
+  max-height: clamp(44px, calc(var(--chat-visible-height) * .2), 72px);
+}
+.message-sheet[data-chat-compact="true"] .message-quick-replies {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.message-sheet[data-chat-compact="true"] :is(.message-chat-tools, .message-group-heading, .message-group-create) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
 
 .message-topbar {
   display: grid;
