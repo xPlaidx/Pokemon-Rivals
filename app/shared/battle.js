@@ -4,6 +4,7 @@ import "./move-split.js";
 import "./custom-sim-items.js";
 import { chooseWithItems } from "./doubles-items.js";
 import {
+  AI,
   planDoublesTurn,
   chooseDoublesSendOuts,
   chooseMove,
@@ -435,8 +436,9 @@ export function advanceAI(b) {
       // it may use an item from its bag; otherwise it attacks.
       const swap = b.rivalsAI ? shouldSwitch(b) : 0;
       const item = !swap && b.rivalsAI ? shouldUseItem(b) : -1;
+      const turn = b.turn;
       if (swap && b.choose("p2", `switch ${swap}`)) {
-        // done: the turn resolves
+        if (b.rivalsAI & AI.TOWER_MATCHUP) b.rivalsLastSwitchTurn = turn;
       } else if (item >= 0) useTrainerItem(b, item);
       else b.choose("p2", `move ${chooseMove(b, b.rivalsAI || 0)}`);
     } else return;

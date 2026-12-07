@@ -10,6 +10,7 @@ export const AI = {
   CHECK_VIABILITY: 1 << 2,
   SETUP_FIRST_TURN: 1 << 3,
   HP_AWARE: 1 << 8,
+  TOWER_MATCHUP: 1 << 9,
 };
 const BASIC = AI.CHECK_BAD_MOVE,
   SMART = AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY;
@@ -391,6 +392,57 @@ export function chooseSendOut(b, rand = (n) => b.random(n), from = null) {
   return pickBest(candidates, mostDamage).i + 1;
 }
 
+// Tower scouts the opposing Pokémon's typing and its most recently revealed attack, not its moveset.
+const SWITCH_IN_ABILITIES = {
+  flashfire: "Fire", waterabsorb: "Water", dryskin: "Water", voltabsorb: "Electric", motordrive: "Electric", levitate: "Ground",
+};
+function matchupPressure(b, foe, mon) {
+  const seen = b.dex.moves.get(foe.lastMove?.id || "");
+  const threats = isDamaging(seen) ? [...typesOf(foe), seen.type] : typesOf(foe);
+  return Math.max(...threats.map(type => {
+    if (foe.ability !== "moldbreaker" && SWITCH_IN_ABILITIES[mon.ability] === type) return 0;
+    return multiplier(effect(b, type, mon));
+  }));
+}
+
+function matchupAttack(b, mon, foe, slots) {
+  return Math.max(0, ...slots.map(slot => {
+    if (slot.disabled || slot.pp <= 0) return 0;
+    const move = b.dex.moves.get(slot.id);
+    if (!isDamaging(move) || move.ohko || badMovePenalty(b, mon, foe, move) >= 8) return 0;
+    return estimateDamage(b, mon, foe, move) * (move.accuracy === true ? 1 : move.accuracy / 100);
+  }));
+}
+
+function entryHealth(b, mon) {
+  const hazards = mon.side.sideConditions;
+  const rock = hazards?.stealthrock ? multiplier(effect(b, "Rock", mon)) / 8 : 0;
+  const spikes = hazards?.spikes && mon.isGrounded() ? [0, 1 / 8, 1 / 6, 1 / 4][hazards.spikes.layers || 1] : 0;
+  return mon.hp / mon.maxhp - (mon.ability === "magicguard" ? 0 : rock + spikes);
+}
+
+function towerMatchupSwitch(b, rand, me, foe, request, team) {
+  if (!request || me.volatiles?.lockedmove || me.volatiles?.twoturnmove || me.volatiles?.mustrecharge) return 0;
+  const raised = Object.values(me.boosts || {}).reduce((sum, n) => sum + Math.max(0, n), 0);
+  if (raised >= 2) return 0; // keep a setup that the trainer has invested turns into
+  const currentAttack = matchupAttack(b, me, foe, request.moves || []);
+  if (currentAttack >= foe.hp) return 0; // take the finishing blow instead
+  const currentPressure = matchupPressure(b, foe, me);
+  const walled = currentAttack <= foe.maxhp * 0.08;
+  if (!walled && (currentPressure < 2 || currentAttack >= foe.maxhp * 0.35)) return 0;
+  const options = team.flatMap(({ mon, i }) => {
+    const hp = entryHealth(b, mon);
+    if (hp < 0.18 || mon.status === "slp" || mon.status === "frz") return [];
+    const pressure = matchupPressure(b, foe, mon);
+    if (pressure > 1 || (walled ? pressure > currentPressure : pressure > currentPressure / 2)) return [];
+    const attack = matchupAttack(b, mon, foe, mon.moveSlots);
+    if (attack < Math.min(foe.hp, foe.maxhp * 0.20) || attack < currentAttack * 1.15) return [];
+    // Safety on entry comes first; prefer healthier options that actually threaten the opponent.
+    return [{ i, score: 1 - pressure + hp + Math.min(attack / foe.maxhp, 1) }];
+  }).sort((a, b) => b.score - a.score);
+  return options.length && rand(walled ? 2 : 4) === 0 ? options[0].i + 1 : 0;
+}
+
 // Emerald's ShouldSwitch: whether the trainer takes the Pokémon in front out instead of attacking, and for whom (a 1-based
 // party slot, or 0 to stay in). Every trainer does this (a wild Pokémon never does). In order: a Perish Song about to end,
 // Wonder Guard it cannot break, a teammate that absorbs the Fire, Water or Electric move that just hit, Natural Cure
@@ -418,6 +470,9 @@ export function shouldSwitch(b, rand = (n) => b.random(n), at = { slot: 0, targe
     const answer = team.filter(({ mon }) => hasSuperEffective(b, mon, foe));
     if (answer.length) return best(answer);
   }
+  const tower = !!(b.rivalsAI & AI.TOWER_MATCHUP) && b.gameType === "singles";
+  // Emergency and forced switches aren't subject to the tactical cooldown.
+  if (tower && b.rivalsLastSwitchTurn != null && b.turn - b.rivalsLastSwitchTurn < 3) return 0;
   // A teammate that absorbs the type that just hit.
   if (hit && !(hasSuperEffective(b, me, foe) && rand(3) !== 0)) {
     const absorber = { Fire: "flashfire", Water: "waterabsorb", Electric: "voltabsorb" }[hit.type];
@@ -443,6 +498,10 @@ export function shouldSwitch(b, rand = (n) => b.random(n), at = { slot: 0, targe
   if (me.status === "slp" && me.ability === "naturalcure" && pct(me) >= 50) {
     if ((!hit) && rand(2) === 1) return best();
     return answersTheHit(team, "immune", 1) || answersTheHit(team, "resisted", 1) || (rand(2) === 1 ? best() : 0);
+  }
+  if (tower) {
+    const tactical = towerMatchupSwitch(b, rand, me, foe, request, team);
+    if (tactical) return tactical;
   }
   if (hasSuperEffective(b, me, foe) && rand(10) !== 0) return 0;
   const raised = Object.values(me.boosts || {}).reduce((sum, n) => sum + Math.max(0, n), 0);
