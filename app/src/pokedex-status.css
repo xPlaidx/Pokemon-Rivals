@@ -1,0 +1,22 @@
+.dex-counter.dex-status-counter {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .32rem .45rem;
+}
+.dex-counter .dex-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: .3rem .66rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.dex-counter .dex-status-pill strong { color: inherit; }
+.dex-counter .dex-own-counter {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}

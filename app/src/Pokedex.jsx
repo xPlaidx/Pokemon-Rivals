@@ -17,6 +17,7 @@ import { regionalDex, visibleDexRegions, dexProgress } from "../shared/region-pr
 import { hasShinyCharm } from "../shared/trainer-actions.js";
 import { shinyDexIds } from "../shared/shiny-dex.js";
 import { SpeciesResearchPanel } from "./FieldResearch";
+import "./pokedex-status.css";
 const entries = Object.values(catalog.pokemon).sort(
   (a, b) => a.number - b.number,
 );
@@ -26,6 +27,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const [selected, setSelected] = useState(initialSelected),
     [tab, setTab] = useState("Info"),
     [region, setRegion] = useState("all"),
+    [statusFilter, setStatusFilter] = useState("all"),
     [shinyMode, setShinyMode] = useState(false),
     // Which Dex the open entry is shown in; opened from the list it follows the list's Dex.
     [detailShiny, setDetailShiny] = useState(false);
@@ -56,7 +58,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   if (s) {
     const owned = caught.has(s.id),
       hasShiny = shinies.has(s.id),
-      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && (viewShiny ? caught.has(e.id) || shinies.has(e.id) : seen.has(e.id))),
+      known = (region !== "all" && regionalDex(region).includes(s.id) ? regionalDex(region).map(id=>entries.find(e=>e.id===id)) : entries).filter((e) => e && (viewShiny ? caught.has(e.id) || shinies.has(e.id) : seen.has(e.id) && (statusFilter !== "seen" || onBack || e.id === s.id || !caught.has(e.id)))),
       index = known.findIndex((e) => e.id === s.id);
     // Where it is found: Kanto's places, plus Johto's once Johto is open.
     const habitats = openRegionsOf(player).flatMap((r) => areasOf(r)).filter((a) =>
@@ -295,7 +297,15 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
   const pool = regional
     ? regional.map((id) => entries.find((e) => e.id === id)).filter(Boolean)
     : entries.filter((e) => (speciesAvailable(player, e.name) || seen.has(e.id)) && (KANTO_DEX_IDS.has(e.id) || seen.has(e.id) || (johtoOpen && regionalDex("johto").includes(e.id)) || isHoennNative(e.name) || (regionOpen(player, "sinnoh") && (GEN4_IDS.has(e.id) || regionalDex("sinnoh").includes(e.id)))));
-  const list = pool;
+  const seenOnly = pool.filter(({ id }) => seen.has(id) && !caught.has(id));
+  const unknown = pool.filter(({ id }) => !seen.has(id) && !caught.has(id));
+  const effectiveFilter = showShiny ? "all" : statusFilter;
+  const list = effectiveFilter === "seen" ? seenOnly : effectiveFilter === "unknown" ? unknown : pool;
+  function toggleStatus(filter) {
+    listScroll.current = 0;
+    setStatusFilter(value => value === filter ? "all" : filter);
+    window.scrollTo(0, 0);
+  }
   const regionName = shownRegion === "all" ? (openRegions.length > 1 ? "National" : "") : shownRegion[0].toUpperCase() + shownRegion.slice(1),
     dexTitle = `${regionName ? regionName + " " : ""}${showShiny ? "Shiny Dex" : "Pokédex"}`;
   // Hoenn's two event-only entries are not required for its Shiny Dex.
@@ -311,7 +321,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
         </header>
       )}
       {switcher}
-      {/* Like the games: pick the dex (the title is the selector), with the Seen / Own counters beneath it. */}
+      {/* Like the games: pick the dex (the title is the selector), with status filters and progress beneath it. */}
       <div className="dex-titlebar">
         <label className={`dex-title-select${openRegions.length > 1 ? " has-menu" : ""}`}>
           <span className="sr-only">Pokédex region</span>
@@ -339,7 +349,7 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </button>
         )}
       </div>
-      <p className="dex-counter">
+      <div className={`dex-counter${showShiny ? "" : " dex-status-counter"}`} role="group" aria-label={showShiny ? "Shiny Pokédex progress" : "Pokédex status filters"}>
         {showShiny ? (
           <>
             <span>Shiny <strong>{shinyHave} / {shinyTotal}</strong></span>
@@ -347,11 +357,18 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </>
         ) : (
           <>
-            <span>Seen <strong>{progress ? progress.seen : seen.size}</strong></span>
-            <span>Own <strong>{progress ? progress.caught : johtoOpen ? caught.size : kantoCaught(player)} / {progress ? progress.total : johtoOpen ? pool.length : KANTO_DEX_IDS.size}</strong></span>
+            <button type="button" className={`btn dex-status-pill ${statusFilter === "seen" ? "primary" : "secondary"}`}
+              aria-pressed={statusFilter === "seen"} title="Seen but not caught" onClick={() => toggleStatus("seen")}>
+              Seen <strong>{seenOnly.length}</strong>
+            </button>
+            <button type="button" className={`btn dex-status-pill ${statusFilter === "unknown" ? "primary" : "secondary"}`}
+              aria-pressed={statusFilter === "unknown"} title="Never seen or caught" onClick={() => toggleStatus("unknown")}>
+              Unknown <strong>{unknown.length}</strong>
+            </button>
+            <span className="dex-own-counter">Own <strong>{progress ? progress.caught : johtoOpen ? caught.size : kantoCaught(player)} / {progress ? progress.total : johtoOpen ? pool.length : KANTO_DEX_IDS.size}</strong></span>
           </>
         )}
-      </p>
+      </div>
       </div>
       {/* Recreate moved SVG images when switching Dex order so WebKit/Chromium repaint every sprite. */}
       <div className="dex-list" key={shownRegion}>
@@ -403,7 +420,13 @@ export default function Pokedex({ player, initialSelected = null, onBack, onPosi
           </button>
         ))}
       </div>
-      {!list.length && <p>No matching entries.</p>}
+      {!list.length && (
+        <p role="status">
+          {effectiveFilter === "seen" ? "No seen-but-uncaught Pokémon in this Pokédex."
+            : effectiveFilter === "unknown" ? "No unknown Pokémon in this Pokédex."
+            : "No matching entries."}
+        </p>
+      )}
     </section>
   );
 }
