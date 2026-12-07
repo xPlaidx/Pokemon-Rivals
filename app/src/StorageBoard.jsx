@@ -19,11 +19,13 @@ import { storageSlots, planStorageDrop, BOX_SIZE } from "../shared/storage.js";
 import { sameParty } from "../shared/battle-safe.js";
 import { ivTotal, MAX_IV_TOTAL } from "../shared/collection-sort.js";
 import { AppSelect, SwipePage } from "./ui";
+import CollectionCompare from "./CollectionCompare";
 export default function StorageBoard({
   player: p,
   selected,
   onSelect,
   onOpen,
+  compareReturn,
   onTransfer,
   onRename,
   onError,
@@ -35,15 +37,22 @@ export default function StorageBoard({
   partyLocked = false,
   lockNote,
 }) {
+  const [resumeCompare] = useState(() =>
+    compareReturn?.current?.trainerId === p.trainerId ? compareReturn?.current : null,
+  );
+  useEffect(() => {
+    if (resumeCompare && compareReturn?.current === resumeCompare) compareReturn.current = null;
+  }, [compareReturn, resumeCompare]);
   const [box, setBox] = useCollectionBox(p),
     [dragged, setDragged] = useState(null),
     [over, setOver] = useState(null),
     [editing, setEditing] = useState(false),
     [name, setName] = useState(""),
-    [selecting, setSelecting] = useState(false),
+    [selecting, setSelecting] = useState(!!resumeCompare),
+    [comparing, setComparing] = useState(!!resumeCompare),
     [moveBox, setMoveBox] = useState(null),
     [moveError, setMoveError] = useState(""),
-    [picked, setPicked] = useState(() => new Set());
+    [picked, setPicked] = useState(() => new Set(resumeCompare?.ids));
   const filters = useCollectionFilters(true);
   const scrollFrame = useRef(0);
   const pointer = useRef(null),
@@ -82,7 +91,9 @@ export default function StorageBoard({
           .slice(currentBox * BOX_SIZE, (currentBox + 1) * BOX_SIZE)
           .map((id, i) => ({ id, index: currentBox * BOX_SIZE + i }));
   const matching = p.party.filter(filters.matches);
-  const pickedIds = [...picked].filter(id => p.party.some(c => c.id === id));
+  const pickedMons = [...picked].map(pokemon).filter(Boolean);
+  const pickedIds = pickedMons.map(c => c.id);
+  const pair = pickedMons.length === 2 && pickedMons[0].species === pickedMons[1].species ? pickedMons : null;
   const hasPartyPick = pickedIds.some(id => p.teamIds.includes(id));
   const hasHolder = p.party.some(c => picked.has(c.id) && c.heldItem);
   const visibleIds = visibleSlots.map(({ id }) => id).filter(Boolean);
@@ -217,6 +228,7 @@ export default function StorageBoard({
     });
   const endSelection = () => {
     setSelecting(false);
+    setComparing(false);
     setPicked(new Set());
   };
   const closeMove = () => {
@@ -267,7 +279,7 @@ export default function StorageBoard({
               <button
                 key={i}
                 {...handlers(c)}
-                disabled={busy || !filters.matches(c) || (selecting && !picked.has(c.id) && (!onGather || !c.heldItem))}
+                disabled={busy || !filters.matches(c)}
                 data-storage-zone="party"
                 data-storage-index={i}
                 className={`${c.heldItem ? "has-held-item " : ""}${!filters.matches(c) ? "collection-nonmatch " : ""}${away.has(c.id) ? "is-away " : ""}${!selecting && selected === c.id ? "selected" : ""}${selecting && picked.has(c.id) ? " batch-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("party", i)}`}
@@ -524,7 +536,10 @@ export default function StorageBoard({
           {selecting ? (
             <>
               <div className="storage-selection-status">
-                <span className="release-count" role="status"><strong>{pickedIds.length}</strong> selected</span>
+                {pair ? (
+                  <button type="button" className="release-count compare-count" disabled={busy} aria-haspopup="dialog"
+                    onClick={() => setComparing(true)}>Compare 2</button>
+                ) : <span className="release-count" role="status"><strong>{pickedIds.length}</strong> selected</span>}
                 <button type="button" className="btn ghost" disabled={busy} onClick={endSelection}>Done</button>
               </div>
               <div className="storage-selection-actions" role="group" aria-label="Selection actions">
@@ -543,16 +558,23 @@ export default function StorageBoard({
               </div>
               {onRelease && <button type="button" className="btn danger storage-selection-release" disabled={busy || !pickedIds.length || hasPartyPick}
                 onClick={() => onRelease(pickedIds, endSelection)}>Release</button>}
-              {hasPartyPick && <p className="release-hint">Party Pokémon can only be selected for gathering.</p>}
+              {hasPartyPick && <p className="release-hint">Party Pokémon can be compared or selected for gathering.</p>}
             </>
           ) : (
             <button type="button" className="btn secondary release-start"
-              disabled={busy || (!slots.some(Boolean) && (!onGather || !p.teamIds.some(id => pokemon(id)?.heldItem)))}
+              disabled={busy || (!slots.some(Boolean) && !p.teamIds.length)}
               onClick={() => { onSelect(null); setEditing(false); setSelecting(true); }}>
               Select
             </button>
           )}
         </div>
+      )}
+      {comparing && pair && (
+        <CollectionCompare pair={pair} onClose={() => setComparing(false)} onOpen={mon => {
+          if (compareReturn) compareReturn.current = { trainerId: p.trainerId, ids: pickedIds };
+          setComparing(false);
+          onOpen(mon);
+        }} />
       )}
       {moveBox !== null && createPortal(
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && closeMove()}>

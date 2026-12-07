@@ -347,6 +347,7 @@ function App() {
   const tabMemory = useRef({});
   const expeditionNavigation = useRef({});
   const [pokemonBack, setPokemonBack] = useState("collection");
+  const collectionCompareReturn = useRef(null);
   const [sound, setSound] = useState(battleAudioEnabled);
   const [haptic, setHaptic] = useState(hapticLevel);
   const [motionOn, setMotionOn] = useState(motionFull);
@@ -3600,6 +3601,7 @@ function App() {
                           selected={selected}
                           onSelect={setSelected}
                           onOpen={openPokemon}
+                          compareReturn={collectionCompareReturn}
                           onFavorite={(id, favorite) => run(async () => setP(await api("pokemon/favorite", { id, favorite })))}
                           onTransfer={transferStorage}
                           onRename={(index, name) =>
