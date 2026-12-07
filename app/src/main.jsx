@@ -388,7 +388,11 @@ function App() {
   // Trading: open trades (from the server), the friend on the trade screen, and the save to show after a
   // finished trade's animation (so a trade evolution plays after it, not on top of it).
   const [trades, setTrades] = useState([]);
-  const [tradeWith, setTradeWith] = useState(null);
+  const [tradeTarget, setTradeTarget] = useState(null);
+  const { name: tradeWith, id: requestedTradeId } = tradeTarget || {};
+  const [tradeLookup, setTradeLookup] = useState("ready");
+  const tradeOpenSequence = useRef(0);
+  const tradeReads = useRef({ requested: 0, applied: 0 });
   const tradeAfter = useRef(null);
   const [tradeDemo, setTradeDemo] = useState(false);
   // The Timeline page (from the Trainer ID card) goes back to the page it was opened from.
@@ -1509,21 +1513,35 @@ function App() {
     setSeenExchanges(ids);
   }
   async function loadTrades() {
+    const request = ++tradeReads.current.requested;
     try {
       const r = await api("trades");
-      setTrades(r.trades || []);
+      if (request > tradeReads.current.applied) {
+        tradeReads.current.applied = request;
+        setTrades(r.trades || []);
+      }
       return r.trades || [];
     } catch {
-      return [];
+      return null;
     }
   }
-  function openTrade(name) {
-    setTradeWith(name);
+  function openTrade(name, id = null) {
+    const sequence = ++tradeOpenSequence.current;
+    setTradeTarget({ name, id });
+    setTradeLookup(p.simulated ? "ready" : "loading");
     setPage("trade");
-    if (!p.simulated) loadTrades();
+    if (!p.simulated) loadTrades().then(list => {
+      if (sequence === tradeOpenSequence.current) setTradeLookup(list ? "ready" : "failed");
+    });
   }
-  const currentTrade = trades.find((t) => t.with === tradeWith && (t.status === "open" || (t.status === "done" && !t.seen)));
+  const currentTrade = requestedTradeId
+    ? trades.find(t => t.id === requestedTradeId && t.with === tradeWith && (t.status === "open" || (t.status === "done" && !t.seen)))
+    : trades.find(t => t.with === tradeWith && t.status === "open")
+      || trades.find(t => t.with === tradeWith && t.status === "done" && !t.seen);
+  // A poll started before a local write must not reintroduce an older version of that trade.
+  const ignoreOldTradeReads = () => { tradeReads.current.applied = tradeReads.current.requested; };
   async function tradeChoose(mon) {
+    if (tradeLookup !== "ready") return;
     await run(async () => {
       if (p.simulated) {
         const c = p.party.find((item) => item.id === mon);
@@ -1534,6 +1552,7 @@ function App() {
       const t = currentTrade
         ? await api("trades/choose", { id: currentTrade.id, mon })
         : await api("trades/offer", { name: tradeWith, id: mon });
+      ignoreOldTradeReads();
       setTrades((list) => [...list.filter((x) => x.id !== t.id), t]);
     });
   }
@@ -1548,6 +1567,7 @@ function App() {
         return;
       }
       const r = await api("trades/confirm", { id: currentTrade.id });
+      ignoreOldTradeReads();
       if (r.trade.status === "done") tradeAfter.current = r.player;
       else setP(r.player);
       setTrades((list) => [...list.filter((x) => x.id !== r.trade.id), r.trade]);
@@ -1556,6 +1576,7 @@ function App() {
   async function tradeCancel() {
     await run(async () => {
       if (!p.simulated) await api("trades/cancel", { id: currentTrade.id });
+      ignoreOldTradeReads();
       setTrades((list) => list.filter((x) => x.id !== currentTrade.id));
       setPage("friends");
     });
@@ -1564,6 +1585,7 @@ function App() {
     try {
       if (!p.simulated) await api("trades/seen", { id: t.id });
     } catch {}
+    ignoreOldTradeReads();
     setTrades((list) => list.map((x) => (x.id === t.id ? { ...x, seen: true } : x)));
     const next = tradeAfter.current || (await api("me"));
     tradeAfter.current = null;
@@ -1576,10 +1598,10 @@ function App() {
   }, [page, guest, !!p]);
   // While the trade screen is open, follow the other trainer's choices every 3 seconds.
   useEffect(() => {
-    if (page !== "trade" || guest || !p || p.simulated) return;
+    if (page !== "trade" || guest || !p || p.simulated || tradeLookup !== "ready") return;
     const id = setInterval(loadTrades, 3000);
     return () => clearInterval(id);
-  }, [page, guest, !!p]);
+  }, [page, guest, !!p, tradeLookup]);
   // My Pokémon's three views: Party, Collection and the Pokédex (its own page, same tab).
   function pokemonSwitch(current) {
     const go = (mode) => {
@@ -4568,9 +4590,12 @@ function App() {
               {page === "timeline" && <Timeline player={p} back={() => goBack(timelineBack || "home")} />}
               {page === "trade" && tradeWith && (
                 <TradeScreen
+                  key={JSON.stringify([tradeWith, tradeLookup, currentTrade?.id])}
                   player={p}
                   partner={tradeWith}
                   trade={currentTrade}
+                  lookup={tradeLookup === "ready" && requestedTradeId && !currentTrade ? "missing" : tradeLookup}
+                  onRetry={() => openTrade(tradeWith, requestedTradeId)}
                   busy={busy}
                   onChoose={tradeChoose}
                   onConfirm={tradeConfirm}
