@@ -1,3 +1,8 @@
+## Version 2.9.0 (378) · Main and Beta · December 7, 2026
+
+- **Battle Tower:** The same Pokémon can show up with different moves and held items. Expect more varied matchups and less reliance on Outrage.
+- **Item quantities:** Hold + or − to feel one haptic tick per count change. Feedback stops at the limit and follows your Haptics setting.
+
 ## Version 2.8.0 (377) · Main and Beta · December 7, 2026
 
 - **Hunt & Eggs:** Hatch between encounters, refill an open incubator, then tap Resume Hunt. Your chain stays intact, and the pause survives reopening the app.
