@@ -915,12 +915,13 @@ app.post("/api/trades/offer", (req, res) => {
     id = String(req.body?.id ?? "");
   if (p.simulated) return fail(res, 403, "Simulated saves can't trade.");
   if (!p.friends.includes(name)) return fail(res, 403, "You can only trade with your friends.");
+  sweepTrades();
+  const existing = [...trades.values()].find(t => t.status === "open" && t.names.includes(p.name) && t.names.includes(name));
+  // An impatient retry or crossed offer opens the same trade. Only Choose can change an existing pick.
+  if (existing) return res.json(tradeView(existing, p.name, p));
   if (busyBattling(p)) return fail(res, 409, "Finish your battle first.");
   const block = tradeBlock(p, id);
   if (block) return fail(res, 400, block);
-  sweepTrades();
-  if ([...trades.values()].some((t) => t.status === "open" && t.names.includes(p.name) && t.names.includes(name)))
-    return fail(res, 409, `You already have a trade open with ${name}.`);
   const t = { id: randomBytes(4).toString("hex").toUpperCase(), names: [p.name, name], picks: { [p.name]: id }, confirmed: [], status: "open", seen: [], updated: Date.now() };
   trades.set(t.id, t);
   const c = p.party.find((x) => x.id === id);
