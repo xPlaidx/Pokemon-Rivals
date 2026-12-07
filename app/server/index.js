@@ -165,6 +165,7 @@ import { day, refresh, creature, gain, catchChance } from "./game.js";
 import { cleanUpdate } from "../shared/app-update.js";
 import { configurePush, createPush } from "./push.js";
 import { createUpdateAnnouncer } from "./update-announcer.js";
+import { tradeWaitingOn } from "../shared/trade-notice.js";
 import { createOta } from "./ota.js";
 import { startSafari, safariSearch, safariAct, endSafari, closeSafari, hasRun } from "../shared/safari.js";
 import {
@@ -873,8 +874,6 @@ app.post("/api/groups/leave", (req,res) => {
 // confirmed: [names], status: "open" | "done" | "cancelled", result, seen: [names], updated }.
 const trades = new Map();
 const TRADE_TTL = 30 * 60 * 1000;
-const tradeWaitingOn = (t, name) =>
-  t.status === "done" ? !t.seen.includes(name) : t.status === "open" && (!t.picks[name] || !t.confirmed.includes(name));
 function tradeView(t, name, p) {
   const other = t.names.find((n) => n !== name);
   const theirs = t.picks[other] ? load(other)?.party.find((c) => c.id === t.picks[other]) : null;
@@ -924,7 +923,7 @@ app.post("/api/trades/offer", (req, res) => {
   const t = { id: randomBytes(4).toString("hex").toUpperCase(), names: [p.name, name], picks: { [p.name]: id }, confirmed: [], status: "open", seen: [], updated: Date.now() };
   trades.set(t.id, t);
   const c = p.party.find((x) => x.id === id);
-  push.notify(name, { title: "Trade offer", body: `${p.name} wants to trade their ${c.nickname || c.species}.`, screen: "friends" });
+  push.notify(name, { title: "Trade offer", body: `${p.name} wants to trade their ${c.nickname || c.species}.`, screen: "friends", tradeId: t.id });
   res.json(tradeView(t, p.name, p));
 });
 // Choose (or change) the Pokémon you put in. Changing either side clears both confirmations.
