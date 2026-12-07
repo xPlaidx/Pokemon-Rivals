@@ -10001,6 +10001,10 @@ html body .stat-growth div { grid-template-columns: minmax(0, 1fr) 5ch 4ch; alig
 .incubator-sheet h3 { margin: 0; text-align: center; }
 .incubator-sheet .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .incubator-sheet .modal-actions .btn { flex: 1 1 90px; }
+.hunt-incubator-break { max-height: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px); overflow-y: auto; }
+.hunt-incubator-break .egg-pick-list { max-height: min(32dvh, 240px); overscroll-behavior: contain; }
+.hunt-incubator-slot { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.hunt-incubator-slot select { min-height: 44px; max-width: 72%; color: var(--text); font: inherit; background: var(--well); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
 .egg-pick-list { display: grid; gap: 6px; max-height: 50vh; overflow-y: auto; }
 .egg-pick { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .egg-pick:active { transform: scale(0.98); }
