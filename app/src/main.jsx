@@ -668,12 +668,6 @@ function App() {
         if (pending && Date.now() - huntNextPendingAt.current > 30000) huntNextPending.current = false;
       }
       if (!el.dataset.huntSwitch || pending) delete el.dataset.huntSwitchSince;
-      // A Hunt paused for an egg hatch resumes once the hatch is gone, even if the hatch ended before the pause was
-      // noticed (otherwise the finished battle stays up with an empty control box).
-      if (huntHatchHold.current && !eggHatchingRef.current && !pending) {
-        huntHatchHold.current = false;
-        huntNextRef.current?.();
-      }
     }, 500);
     return () => clearInterval(t);
   }, []);
@@ -717,23 +711,17 @@ function App() {
     setMoveLearned(battleLearnedQueue[0]);
     setBattleLearnedQueue((q) => q.slice(1));
   }, [busy, presenting, moveLearned, battleLearnedQueue]);
-  // An egg that hatches during a Hunt pauses it: the hatch popup shows first, then the hunt picks up where it left off.
+  // Hatch events are saved until seen. Never make Hunt progression depend on dismissing an egg popup:
+  // the caught Pokémon's last battle frame can still look live while Hunt moves to the next encounter.
   const eggHatching = !!p?.eggs?.hatched?.length;
-  const eggHatchingRef = useRef(false);
-  eggHatchingRef.current = eggHatching;
-  const huntHatchHold = useRef(false);
-  const huntNextRef = useRef(null);
-  useEffect(() => {
-    if (eggHatching || !huntHatchHold.current) return;
-    huntHatchHold.current = false;
-    if (huntMode && huntSession.current && !huntSession.current.finished && !huntSession.current.stopping) huntNext();
-  }, [eggHatching]);
+  const huntInBattle = page === "battle" && (!!growth?.hunt || !!huntRetry || (huntMode && battle?.kind === "wild"));
+  const hatchInterruptsResult = eggHatching && !huntInBattle;
   const pendingBattleMoves = !!p?.party.some((mon) => mon.pendingMoves?.length);
   useEffect(() => {
-    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
+    if (!growth?.hunt || busy || presenting || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || hatchInterruptsResult || huntSummary || huntRetry) return;
     if (huntMode && !huntSession.current?.stopping) huntAdvanceCatch();
     else endHuntSession();
-  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length, eggHatching]);
+  }, [growth, busy, presenting, pendingBattleMoves, moveLearned, battleLearnedQueue.length, huntMode, huntSummary, huntRetry, p?.evolutionEvents?.length, hatchInterruptsResult]);
 
   function claimReadyQuests() {
     return run(async () => {
@@ -2046,7 +2034,7 @@ function App() {
       if (!growth?.capture) setBattleResult(null);
       return;
     }
-    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || eggHatching || huntSummary || huntRetry) return;
+    if (page !== "battle" || busy || presenting || resultShown.current || pendingBattleMoves || moveLearned || battleLearnedQueue.length || p?.evolutionEvents?.length || hatchInterruptsResult || huntSummary || huntRetry) return;
     const timer = setTimeout(
       () => {
         if (huntSession.current && !huntSession.current.finished && battle?.kind === "wild" && !friendBattle && !growth?.capture) {
@@ -2109,7 +2097,7 @@ function App() {
     moveLearned,
     battleLearnedQueue.length,
     p?.evolutionEvents?.length,
-    eggHatching,
+    hatchInterruptsResult,
     huntSummary,
     huntRetry,
   ]);
@@ -2217,16 +2205,10 @@ function App() {
   // The battle controls are hidden (data-hunt-switch) while Hunt mode swaps battles. Every exit from that swap
   // has to bring them back, or the player is left on a frozen battle with no controls.
   const clearHuntSwitch = () => { delete document.documentElement.dataset.huntSwitch; };
-  huntNextRef.current = huntNext;
   async function huntNext() {
     // Multiple presentation/receipt updates must never start overlapping encounters. A start that has hung for
     // 30 seconds (lost connection) no longer blocks a new one.
     if (huntNextPending.current && Date.now() - huntNextPendingAt.current < 30000) return;
-    if (eggHatchingRef.current && huntMode && !huntSession.current?.stopping && !huntSession.current?.finished) {
-      huntHatchHold.current = true;
-      clearHuntSwitch();
-      return;
-    }
     if (huntSession.current?.stopping || huntSession.current?.finished) { clearHuntSwitch(); endHuntSession(); return; }
     const l = lastExplore.current;
     if (!l) { clearHuntSwitch(); setHuntRetry("Choose a location before continuing your Hunt."); return; }
@@ -2602,11 +2584,27 @@ function App() {
   useEffect(() => {
     if (!stepTrainer) return undefined;
     let stopped = false;
+    let syncing = false;
+    const canSync = () => !stopped && currentPage.current !== "battle" &&
+      !huntNextPending.current && !lock.current && playerNow.current?.trainerId === stepTrainer;
     const sync = async () => {
+      if (syncing || !canSync()) return;
+      syncing = true;
       try {
-        const next = await syncSteps({ trainerId: stepTrainer, api });
-        if (next && !stopped) setP(next);
-      } catch {}
+        await syncSteps({ trainerId: stepTrainer, api: async (path, body) => {
+          // The native Health query can finish after a battle starts. Defer without consuming the step
+          // window, and serialize the actual save with gameplay so an older response can't overwrite a catch.
+          if (!canSync()) throw new Error("Step sync deferred");
+          let next;
+          await quietly(async () => {
+            next = await api(path, body);
+            if (!stopped && playerNow.current?.trainerId === stepTrainer) setP(next);
+          });
+          return next;
+        } });
+      } catch {} finally {
+        syncing = false;
+      }
     };
     sync();
     const timer = setInterval(sync, 5 * 60000);
@@ -5345,6 +5343,8 @@ function App() {
           />
         )}
       {p?.eggs?.hatched?.[0] &&
+        !huntInBattle &&
+        !huntSummary &&
         !p.evolutionEvents?.length &&
         !changedOpen &&
         !busy &&
@@ -5355,9 +5355,7 @@ function App() {
         !catchSummary &&
         !idleRegion &&
         !idleRecall &&
-        // Hunt keeps the caught opponent's last frame on screen until the
-        // next encounter. A confirmed catch is a break, not a live battle.
-        (!activeBattle || activeBattle.ended || (growth?.hunt && growth.capture)) &&
+        (!activeBattle || activeBattle.ended) &&
         (!p.idleSummary || p.idleSummary.acknowledged) && (
           <HatchPopup
             key={p.eggs.hatched[0].eventId}
