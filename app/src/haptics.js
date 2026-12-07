@@ -33,7 +33,8 @@ export function installHaptics() {
     if (e.type === "keydown" && (!["Enter", " "].includes(e.key) || e.repeat))
       return;
     const b = e.target.closest?.(PRESSABLE);
-    if (!b || b.disabled || b.getAttribute("aria-disabled") === "true") return;
+    // Quantity buttons pulse on each actual step, not when a hold first starts.
+    if (!b || b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("hold-button")) return;
     haptic();
   };
   document.addEventListener("pointerdown", pulse, { passive: true });

@@ -71,9 +71,9 @@ export default function RetrainPanel({ player, pokemon, busy, onRetrain }) {
                   </span>
                   <input type="range" min="0" max={EV_STAT_MAX} step="1" value={value} aria-label={`${LABELS[k]} EVs`} onChange={(e) => set(Number(e.target.value))} style={{ "--fill": `${(value / EV_STAT_MAX) * 100}%` }} />
                   <span className="retrain-stepper">
-                    <HoldButton aria-label={`Lower ${LABELS[k]}`} disabled={busy || value <= 0} onStep={() => set(value - 4)}>−</HoldButton>
+                    <HoldButton value={value} aria-label={`Lower ${LABELS[k]}`} disabled={busy || value <= 0} onStep={() => set(value - 4)}>−</HoldButton>
                     <QuantityValue label={`${LABELS[k]} EV amount`} value={value} min={0} max={room} disabled={busy} onChange={set} />
-                    <HoldButton aria-label={`Raise ${LABELS[k]}`} disabled={busy || value >= room} onStep={() => set(value + 4)}>+</HoldButton>
+                    <HoldButton value={value} aria-label={`Raise ${LABELS[k]}`} disabled={busy || value >= room} onStep={() => set(value + 4)}>+</HoldButton>
                   </span>
                 </li>
               );

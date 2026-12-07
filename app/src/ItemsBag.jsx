@@ -268,11 +268,11 @@ export default function ItemsBag({
   const showQuantity = action === "rarecandy" ? candyMax > 0 : berryMax > 1;
   const quantityControl = showQuantity && (
     <div className="quantity-stepper" role="group" aria-label={`${stepName} quantity`}>
-      <HoldButton className="icon-button" aria-label={`Decrease ${stepName} quantity`}
+      <HoldButton value={quantity} className="icon-button" aria-label={`Decrease ${stepName} quantity`}
         disabled={busy || quantity <= 1} onStep={() => setQuantity(quantity - 1)}>−</HoldButton>
       <QuantityValue label={`${stepName} quantity`} prefix="×" value={quantity} max={stepMax}
         disabled={busy} onChange={setQuantity} />
-      <HoldButton className="icon-button" aria-label={`Increase ${stepName} quantity`}
+      <HoldButton value={quantity} className="icon-button" aria-label={`Increase ${stepName} quantity`}
         disabled={busy || quantity >= stepMax} onStep={() => setQuantity(quantity + 1)}>+</HoldButton>
     </div>
   );
