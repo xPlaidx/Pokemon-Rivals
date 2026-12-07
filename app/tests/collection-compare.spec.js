@@ -67,7 +67,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 852, height: 393 }
 
     await dialog.getByRole("button", { name: /View Comet/ }).click();
     await expect(page.getByRole("region", { name: "Pokémon details page" })).toBeVisible();
-    await page.getByRole("button", { name: /Back to Pokémon/ }).click();
+    await page.getByRole("button", { name: "Back to My Pokémon", exact: true }).click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Done" }).click();
     await expect(compare).toBeVisible();
