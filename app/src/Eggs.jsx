@@ -958,7 +958,7 @@ const SHARDS = Array.from({ length: 24 }, (_, i) => ({ x: ((i % 12) - 5.5) * 24 
 const SHINY_STARS = Array.from({ length: 20 }, (_, i) => ({ a: i * 18 + (i % 2) * 7, r: 70 + ((i * 37) % 70), s: 12 + (i % 4) * 5, d: (i % 5) * 0.06, fx: ((i * 23) % 31) - 15, fy: ((i * 41) % 29) - 14, dur: 5 + ((i * 7) % 5) }));
 const SPARKLES = Array.from({ length: 12 }, (_, i) => ({ x: ((i * 47) % 200) - 100, y: ((i * 29) % 90) - 20, d: (i % 6) * 0.22, s: 7 + (i % 3) * 4 }));
 const moveByName = (name) => Object.values(catalog.moves).find((m) => m.name === name);
-export function HatchPopup({ event, onClose }) {
+export function HatchPopup({ event, onClose, busy = false, error = "" }) {
   const tier = event.special ? "special" : event.tier || "common";
   const tb = HATCH_TIMING[event.tier] || HATCH_TIMING.common;
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1007,8 +1007,8 @@ export function HatchPopup({ event, onClose }) {
   const fancy = event.special || tier === "rare" || tier === "legendary" || event.shiny;
   const gather = GATHER.slice(0, GATHER_COUNT[tier] || 0);
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && done && onClose()}>
-      <SwipePage back={done ? onClose : skip} className="panel modal hatch-popup hx" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && done && !busy && onClose()}>
+      <SwipePage back={busy ? undefined : done ? onClose : skip} className="panel modal hatch-popup hx" role="dialog" aria-modal="true" aria-labelledby="hatch-title">
         {burst && fancy && !reduce && <Celebrate kind="shiny" />}
         <div
           className="hx-stage"
@@ -1084,8 +1084,9 @@ export function HatchPopup({ event, onClose }) {
               </ul>
             </div>
           )}
+          {error && <p role="alert">{error}</p>}
           {done ? (
-            <button type="button" className="btn primary hx-continue" onClick={onClose} autoFocus>
+            <button type="button" className="btn primary hx-continue" disabled={busy} onClick={onClose} autoFocus>
               Continue
             </button>
           ) : (
@@ -1112,6 +1113,48 @@ export function SoldPopup({ sold, onClose }) {
           Done
         </button>
       </div>
+    </div>
+  );
+}
+
+export function HuntIncubatorBreak({ player, busy, error, onIncubate, onResume }) {
+  const list = player.eggs?.list || [];
+  const waiting = list.filter((egg) => egg.since == null);
+  const occupied = new Set(list.filter((egg) => egg.since != null).map((egg) => egg.slot));
+  const empty = Array.from({ length: incubatorSlots(player) }, (_, slot) => slot).filter((slot) => !occupied.has(slot));
+  const [selected, setSelected] = useState(null);
+  const slot = empty.includes(selected) ? selected : empty[0];
+  const shiny = shinySlotIndex(player);
+  const now = Date.now();
+
+  return (
+    <div className="modal-backdrop">
+      <section className="panel modal incubator-sheet hunt-incubator-break" role="dialog" aria-modal="true" aria-labelledby="hunt-incubator-title">
+        <h3 id="hunt-incubator-title">Hunt paused</h3>
+        <p className="muted" role="status">{empty.length === 1 ? "1 incubator free." : empty.length ? `${empty.length} incubators free.` : "All incubators are full."}{empty.length > 0 && !waiting.length ? " No eggs waiting." : ""}</p>
+        {!!empty.length && !!waiting.length && (
+          <>
+            <label className="hunt-incubator-slot">
+              Incubator
+              <select value={slot} disabled={busy} onChange={(e) => setSelected(Number(e.target.value))}>
+                {empty.map((index) => <option key={index} value={index}>{index === shiny ? "Shiny Incubator" : `Incubator ${index + 1}`}</option>)}
+              </select>
+            </label>
+            <div className="egg-pick-list" aria-label="Eggs waiting">
+              {waiting.map((egg) => (
+                <button type="button" key={egg.id} className="egg-pick" disabled={busy} onClick={() => onIncubate(egg.id, slot)}>
+                  <EggArt tier={visualTier(egg)} size={38} />
+                  <span><strong>Incubate {eggLabel(egg)}</strong><small>{hatchedText(egg, now)}</small></span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <div className="modal-actions">
+          <button type="button" className="btn primary" disabled={busy} onClick={onResume} autoFocus>Resume Hunt</button>
+        </div>
+      </section>
     </div>
   );
 }
