@@ -1146,8 +1146,6 @@ export function permitStatus(p, id, now = Date.now()) {
     s.repeatWeek === periodKeys(now).week
   )
     return "Your next repeat permit becomes available next week.";
-  if (s.firstClaimed && !s.caughtCount && now < s.lastAttemptAt + 86400000)
-    return "Retry research opens 24 hours after your last attempt.";
   const def = legendaryQuestsFor(p).find(l=>l.id===id);
   if (!def) return "Open this investigation’s region first.";
   const need = def.minBadges || 0;
@@ -1199,10 +1197,7 @@ export function simulateResearch(p, body, now = Date.now()) {
     state.discovered = true;
     state.simulatedReady = true;
     state.repeatWeek = null;
-    if (state.firstClaimed) {
-      state.attempts = Math.max(1, state.attempts);
-      state.lastAttemptAt = now - 86400000;
-    }
+    if (state.firstClaimed) state.attempts = Math.max(1, state.attempts);
     advanceInvestigations(p, q);
   } else if (["daily", "weekly"].includes(body.period)) {
     const s = q[body.period].stats;
