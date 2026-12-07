@@ -203,7 +203,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         else this.tweens.add({ targets: image, y: image.y + 96, alpha: 0, duration: 420, onComplete: () => image.setVisible(false) });
         return this.pause(reduced() ? 60 : 480);
       }
-      // A quick flicker for damage that does not come from a move animation (poison, weather and so on).
+      // A quick flicker for extra spread targets and damage without a move animation (poison, weather).
       hit(side, slot) {
         const image = this.fighters[keyOf(side, slot)];
         if (!image?.active || reduced()) return Promise.resolve();
@@ -213,7 +213,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
       pause(ms) {
         return new Promise((resolve) => this.time.delayedCall(ms, resolve));
       }
-      move({ side, slot, tSide, tSlot, move, damage, miss, dollDrop }) {
+      move({ side, slot, tSide, tSlot, move, damage, miss, dollDrop, otherHits = [] }) {
         const k = keyOf(side, slot),
           a = this.fighters[k],
           target = this.fighters[keyOf(tSide, tSlot)] || a;
@@ -250,7 +250,9 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
           });
         }
         this.time.delayedCall(plan.impact, () => {
-          if (miss || !damage || reduced() || plan.shakes || !target.active) return;
+          if (miss || !damage || reduced()) return;
+          for (const hit of otherHits) this.hit(hit.tSide, hit.tSlot);
+          if (plan.shakes || !target.active) return;
           this.tweens.add({ targets: target, x: target.x + 6, duration: 50, yoyo: true, repeat: 2 });
         });
         return new Promise((resolve) =>
