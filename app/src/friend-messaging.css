@@ -4,10 +4,15 @@ html body .modal-backdrop.message-sheet[data-popup-standard="off"] {
   bottom: auto;
   height: var(--chat-visible-height, 100dvh);
   align-items: center;
+  padding-block-start: max(8px, var(--safe-top, 0px));
+  padding-block-end: max(8px, var(--safe-bottom, 0px));
+  padding-inline: max(8px, var(--sai-l, 0px)) max(8px, var(--sai-r, 0px));
 }
 html body .modal-backdrop.message-sheet[data-popup-standard="off"][data-chat-compact="true"] {
   align-items: flex-start;
-  padding-block: 4px;
+  /* Visual viewport panning moves the web content, not the iOS status bar.
+     Reserve its space in the visible viewport even while the keyboard is up. */
+  padding-block: calc(4px + var(--safe-top, 0px)) 4px;
 }
 /* Keep the conversation, not its controls, as the largest part of the sheet. */
 :root .modal-backdrop.message-sheet .panel.modal.friend-messages {

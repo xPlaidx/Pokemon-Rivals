@@ -114,22 +114,35 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
   await compose.focus();
   await page.evaluate(() => {
     Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => 325 });
-    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => 246 });
+    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => window.chatViewportOffset });
+    window.chatViewportOffset = 0;
     window.visualViewport.dispatchEvent(new Event("resize"));
     window.visualViewport.dispatchEvent(new Event("scroll"));
     // The generic keyboard overlay may still describe an earlier frame during iOS's focus-pan animation.
     document.documentElement.dataset.keyboard = "up";
+    // Chromium has no native status bar. Give it the iPhone safe area independently of the keyboard pan.
+    document.documentElement.style.setProperty("--safe-top", "59px");
     document.documentElement.style.setProperty("--kb-top", "0px");
     document.documentElement.style.setProperty("--kb-vh", "325px");
   });
   const send = dialog.getByRole("button", { name: "Send", exact: true });
   const close = dialog.getByRole("button", { name: "Close messages", exact: true });
-  await expect.poll(async () => (await close.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(246);
-  await expect.poll(async () => {
-    const box = await send.boundingBox();
-    return box ? box.y + box.height : Infinity;
-  }).toBeLessThanOrEqual(571);
-  expect((await stream.boundingBox()).height).toBeGreaterThan(130);
+  for (const visibleTop of [0, 246, 0]) {
+    await page.evaluate(top => {
+      window.chatViewportOffset = top;
+      window.visualViewport.dispatchEvent(new Event("scroll"));
+    }, visibleTop);
+    await expect.poll(async () => (await dialog.boundingBox())?.y ?? -1)
+      .toBeGreaterThanOrEqual(visibleTop + 59);
+    await expect.poll(async () => (await close.boundingBox())?.y ?? -1)
+      .toBeGreaterThanOrEqual(visibleTop + 59);
+    await expect.poll(async () => {
+      const box = await send.boundingBox();
+      return box ? box.y + box.height : Infinity;
+    }).toBeLessThanOrEqual(visibleTop + 325);
+  }
+  // The tall status bar and two-line draft still leave room to read messages.
+  expect((await stream.boundingBox()).height).toBeGreaterThan(120);
   await expect(dialog).not.toHaveClass(/\\bpopup-panel\\b/);
   await send.click();
   await expect(compose).toBeFocused();
