@@ -332,9 +332,6 @@ export default function ResearchJournal({
                     {goals.map((g, i) => (
                       <Progress key={i} {...g} />
                     ))}
-                    {s.firstClaimed && s.attempts > 0 && !s.caughtCount && (
-                      <p className="small muted">Retries open 24h after a failed attempt.</p>
-                    )}
                   </>
                 ) : null}
                 {status && (caught || s.firstClaimed) && <p className="small muted">{status}</p>}
