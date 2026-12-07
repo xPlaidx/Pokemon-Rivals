@@ -5,7 +5,7 @@ import { bump } from "./research-extra.js";
 // stored), a full heal between battles, Battle Points and the BP shop.
 import { addMoney } from "./money.js";
 import { gameDay } from "./reset-clock.js";
-import { catalog, speciesData } from "./game-data.js";
+import { catalog } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
 import { friendBattleSet, FRIEND_BATTLE_LEVEL } from "./friend-battle.js";
@@ -13,6 +13,7 @@ import { trainerAiFlags } from "./trainer-ai.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
 import { movesFor } from "./battle.js";
+import { towerBuild } from "./tower-builds.js";
 import { applyBuild, effectiveItem, pickBuilds } from "./builds.js";
 
 export const TOWER_TEAM_SIZE = 3;
@@ -105,39 +106,6 @@ function speciesPool() {
 const tierOf = (battle) => Math.min(10, Math.ceil(battle / BATTLES_PER_ROUND));
 const IV_BY_TIER = [8, 11, 14, 17, 20, 23, 26, 28, 30, 31];
 const MIN_BST_BY_TIER = [400, 420, 440, 460, 480, 490, 500, 510, 520, 530];
-const ITEM_POOL = ["Leftovers", "Sitrus Berry", "Lum Berry", "Choice Band", "Focus Band", "Quick Claw", "Scope Lens", "Shell Bell"];
-const SKIP_MOVES = new Set(["explosion", "selfdestruct", "perishsong", "memento", "destinybond", "counter", "mirrorcoat", "spitup", "snore", "dreameater", "focuspunch", "endeavor"]);
-
-// Four good moves from what it learns by Lv. 50: the strongest attacks (own type first, not all one type), then fill up.
-function bestMoves(species, rand) {
-  const data = speciesData(species);
-  // What it learns by Lv. 50 plus the TMs, HMs and tutor moves it can use.
-  const taught = (data.gen3Learnable || []).filter((m) => (m.methods || []).some((x) => x === "machine" || x === "tutor")).map((m) => m.move);
-  const ids = [...new Set([...(data.levelUp || []).filter((m) => m.level <= FRIEND_BATTLE_LEVEL).map((m) => m.move), ...taught])].filter((id) => catalog.moves[id] && !SKIP_MOVES.has(id));
-  const score = (id) => {
-    const m = catalog.moves[id];
-    if (m.category === "Status" || !m.power || m.power < 2) return 0;
-    const stab = data.types.includes(m.type);
-    // A plain Normal move is a poor pick for anything that is not Normal itself, and recoil and charging moves cost something.
-    const worth = (m.type === "Normal" && !stab ? 0.6 : 1) * (/RECOIL|TWO_TURNS|RECHARGE|SELF_DESTRUCT/.test(m.effect || "") ? 0.8 : 1);
-    return m.power * (m.accuracy || 100) / 100 * (stab ? 1.5 : 1) * worth + rand(8) / 8;
-  };
-  const picked = [];
-  const types = new Set();
-  for (const id of [...ids].sort((a, b) => score(b) - score(a))) {
-    if (picked.length >= 3 || score(id) === 0) break;
-    if (types.has(catalog.moves[id].type) && picked.length < 2) continue;
-    picked.push(id);
-    types.add(catalog.moves[id].type);
-  }
-  const rest = ids.filter((id) => !picked.includes(id));
-  // A fourth move: a status or setup move it learns if it has one, otherwise the next best attack.
-  const utility = rest.filter((id) => catalog.moves[id].category === "Status");
-  const fill = utility.length ? utility[rand(utility.length)] : [...rest].sort((a, b) => score(b) - score(a))[0];
-  if (fill) picked.push(fill);
-  return picked.length ? picked : movesFor(species, FRIEND_BATTLE_LEVEL);
-}
-
 const TRAINERS = [
   ["cooltrainer_m", "Ace Trainer"], ["cooltrainer_f", "Ace Trainer"], ["gentleman", "Gentleman"], ["black_belt", "Black Belt"],
   ["psychic_m", "Psychic"], ["bird_keeper", "Bird Keeper"], ["hiker", "Hiker"], ["sailor", "Sailor"], ["medium", "Medium"],
@@ -183,15 +151,15 @@ export function towerOpponent(run, battle) {
         ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, iv])), evs: Object.fromEntries(BRAIN_EV_ORDER.map((k, n) => [k, brainEvs[n]])), happiness: 255,
       };
     }
-    const itemPool = ITEM_POOL;
+    const build = towerBuild(species, rand);
     return {
       name: species,
       species,
       level: FRIEND_BATTLE_LEVEL,
       gender: traits.gender,
       ability: traits.ability,
-      moves: bestMoves(species, rand),
-      item: itemPool[(rand(itemPool.length) + i) % itemPool.length],
+      moves: build.moves.length ? build.moves : movesFor(species, FRIEND_BATTLE_LEVEL),
+      item: build.item,
       nature: traits.nature,
       ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, IV_BY_TIER[tier - 1]])),
       evs,
