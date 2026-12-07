@@ -293,14 +293,16 @@ test("guest legendary battles retry after fleeing, restore offline and never add
     crypto.getRandomValues = (a) => a.fill(0);
     const caught = restored.api("catch", { ball: "basic" });
     // Only one of each legendary can be owned; a repeat pays the duplicate
-    // rewards (10 research, 1 rare candy) instead of adding a second Zapdos.
+    // rewards (research and one family candy on this catch) instead of adding a second Zapdos.
     assert.equal(
       caught.player.party.filter((c) => c.species === "Zapdos").length,
       1,
     );
     assert.equal(caught.player.quests.legends.zapdos.caughtCount, 1);
     assert.equal(caught.player.research, 15); // a repeat catch
-    assert.equal(caught.player.items.rarecandy, 1);
+    assert.equal(caught.player.items.rarecandy || 0, 0);
+    assert.equal(caught.player.pokemonCandies.Zapdos, 1);
+    assert.equal(caught.player.repeatCatchCandyProgress, 1);
     assert.throws(() => restored.api("catch", { ball: "basic" }), /no wild/);
   } finally {
     crypto.getRandomValues = original;
