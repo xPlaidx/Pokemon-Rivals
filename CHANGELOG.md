@@ -1,3 +1,11 @@
+## Version 2.8.0 (377) · Main and Beta · December 7, 2026
+
+- **Hunt & Eggs:** Hatch between encounters, refill an open incubator, then tap Resume Hunt. Your chain stays intact, and the pause survives reopening the app.
+- **Trading:** A friend's Trade button reopens your existing offer. The recipient gets a notification that opens the exact offer.
+- **Friends Chat:** The header and Send stay visible when the keyboard opens. If iPhone notification setup fails temporarily, Rivals retries when you return or reconnect.
+- **Collection & Pokédex:** Compare two Pokémon of the same species side by side, even across boxes. Tap Seen for seen-but-uncaught Pokémon or Unknown for undiscovered entries.
+- **Legendary Encounters:** Retry right away before your first catch. Each attempt still costs one ticket.
+
 ## Version 2.7.0 (376) · Main and Beta · December 6, 2026
 
 - **Competitive Builds:** Save the Pokémon’s current moves and held item right from the Builds dropdown. A changed setup saves as a new build, leaving earlier builds alone.
