@@ -517,9 +517,9 @@ export default function IdleExpeditions({
                             <small className="ix-left" data-low={have - value <= 0}>{have - value} left in bag</small>
                           </span>
                           <div className="ix-stepper">
-                            <HoldButton aria-label={`Fewer ${label}s`} disabled={value <= 0} onStep={() => set(value - 1)}>−</HoldButton>
+                            <HoldButton value={value} aria-label={`Fewer ${label}s`} disabled={value <= 0} onStep={() => set(value - 1)}>−</HoldButton>
                             <QuantityValue label={`${label}s to bring`} value={value} min={0} max={have} onChange={set} />
-                            <HoldButton aria-label={`More ${label}s`} disabled={value >= have} onStep={() => set(value + 1)}>+</HoldButton>
+                            <HoldButton value={value} aria-label={`More ${label}s`} disabled={value >= have} onStep={() => set(value + 1)}>+</HoldButton>
                           </div>
                         </div>
                       );

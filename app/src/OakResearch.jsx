@@ -186,6 +186,7 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
           aria-label="Candy quantity"
         >
           <HoldButton
+            value={amount}
             className="icon-button"
             aria-label="Decrease candy quantity"
             disabled={busy || amount <= 1}
@@ -195,6 +196,7 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
           </HoldButton>
           <QuantityValue label="Candy quantity" prefix="×" value={amount} max={max} disabled={busy} onChange={setQuantity} />
           <HoldButton
+            value={amount}
             className="icon-button"
             aria-label="Increase candy quantity"
             disabled={busy || amount >= max}

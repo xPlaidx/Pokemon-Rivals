@@ -37,6 +37,7 @@ export function Stepper({ name, value, max, onChange, busy }) {
       aria-label={`${name} quantity`}
     >
       <HoldButton
+        value={value}
         className="icon-button"
         aria-label={`Decrease ${name} quantity`}
         disabled={busy || value <= 1}
@@ -48,6 +49,7 @@ export function Stepper({ name, value, max, onChange, busy }) {
       </HoldButton>
       <QuantityValue label={`${name} quantity`} prefix="×" value={value} max={max} disabled={busy} onChange={onChange} />
       <HoldButton
+        value={value}
         className="icon-button"
         aria-label={`Increase ${name} quantity`}
         disabled={busy || value >= max}
