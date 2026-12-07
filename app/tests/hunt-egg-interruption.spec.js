@@ -44,7 +44,7 @@ async function enterHunt(page) {
 }
 
 for (const outcome of ["catch", "defeat"]) {
-  test(`Hunt pauses to hatch after a ${outcome}, then restores the next battle controls`, async ({ page }) => {
+  test(`Hunt keeps its controls after a ${outcome} hatches an egg, then shows the saved hatch after leaving`, async ({ page }) => {
     await enterHunt(page);
     const controls = page.locator(".battle-command-row").first();
     const opening = await readSave(page);
@@ -58,22 +58,36 @@ for (const outcome of ["catch", "defeat"]) {
     }
     const hatch = eggDialog(page);
     await expect.poll(async () => (await readSave(page)).eggs.hatched.length, { timeout: 12000 }).toBe(1);
-    await expect(hatch).toBeVisible({ timeout: 10000 });
-    await expect(hatch.getByRole("heading", { name: /Caterpie/ })).toBeVisible();
-    expect((await readSave(page)).hunt.encounters).toBe(opening.hunt.encounters);
-    expect((await readSave(page)).encounter).toBeNull();
-
-    await hatch.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect.poll(async () => {
+      const save = await readSave(page);
+      return !!save.encounter?.id && save.encounter.id !== opening.encounter.id;
+    }, { timeout: 15000 }).toBe(true);
     await expect(hatch).toHaveCount(0);
-    await expect.poll(async () => (await readSave(page)).encounter?.id).toBeTruthy();
     const next = await readSave(page);
     expect(next.encounter.id).not.toBe(opening.encounter.id);
     expect(next.hunt.encounters).toBe(opening.hunt.encounters + 1);
-    expect(next.eggs.hatched).toHaveLength(0);
+    expect(next.eggs.hatched).toHaveLength(1);
     expect(next.master).toBe(opening.master - (outcome === "catch" ? 1 : 0));
     await expect(page.locator("html")).not.toHaveAttribute("data-hunt-switch", /./);
     await expect(controls.getByRole("button", { name: "Fight", exact: true })).toBeEnabled();
     await controls.getByRole("button", { name: "Bag", exact: true }).click();
-    await expect(page.locator(".battle-controls").getByRole("button", { name: /^Master Ball/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Battle Bag" }).getByRole("button", { name: /^Master Ball/ })).toBeVisible();
+    await expect(hatch).toHaveCount(0);
+
+    await controls.getByRole("button", { name: "Run", exact: true }).click();
+    // Fixtures normally have no tracked species; handle the standard Run confirmation if present.
+    const leave = page.getByRole("button", { name: "Leave battle", exact: true });
+    const summary = page.getByRole("dialog", { name: "Hunt summary" });
+    await expect(leave.or(summary)).toBeVisible();
+    if (await leave.isVisible()) await leave.click();
+    await expect(summary).toBeVisible();
+    await expect(hatch).toHaveCount(0);
+    await summary.getByRole("button", { name: "Continue", exact: true }).click();
+
+    await expect(hatch.getByRole("heading", { name: /Caterpie/ })).toBeVisible();
+    await hatch.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect.poll(async () => (await readSave(page)).eggs.hatched.length).toBe(0);
+    await expect(hatch).toHaveCount(0);
+    expect((await readSave(page)).hunt.encounters).toBe(next.hunt.encounters);
   });
 }
