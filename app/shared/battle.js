@@ -429,7 +429,7 @@ export function advanceAI(b) {
     const r = b.p2.activeRequest;
     if (r.forceSwitch) {
       const i = chooseSendOut(b);
-      if (i < 0 || !b.choose("p2", `switch ${i}`)) return;
+      if ((i < 0 || !b.choose("p2", `switch ${i}`)) && !b.choose("p2", "default")) return;
     } else if (r.active) {
       // A trainer (never a wild Pokémon) may take its Pokémon out instead of attacking: Emerald's ShouldSwitch; failing that
       // it may use an item from its bag; otherwise it attacks.
@@ -438,7 +438,10 @@ export function advanceAI(b) {
       if (swap && b.choose("p2", `switch ${swap}`)) {
         // done: the turn resolves
       } else if (item >= 0) useTrainerItem(b, item);
-      else b.choose("p2", `move ${chooseMove(b, b.rivalsAI || 0)}`);
+      else if (!b.choose("p2", `move ${chooseMove(b, b.rivalsAI || 0)}`)) {
+        // A rejected AI choice must not strand the player’s already-submitted turn.
+        if (!b.choose("p2", "default")) return;
+      }
     } else return;
     if (!b.p2.activeRequest?.forceSwitch) return;
   }

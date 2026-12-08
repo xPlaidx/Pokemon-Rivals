@@ -4398,12 +4398,12 @@ function App() {
                             {activeBattle.waiting ? (
                               <div className="waiting-state">
                                 <span className="live-dot" />
-                                Waiting for{" "}
-                                {(currentRoom &&
-                                  (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)) ||
-                                  "your friend"}
-                                …
-                                {friendBattle && renderBattleMessages()}
+                                {friendBattle ? (
+                                  <>
+                                    Waiting for {(currentRoom.host === p.name ? currentRoom.guest : currentRoom.host) || "your friend"}…
+                                    {renderBattleMessages()}
+                                  </>
+                                ) : "Resolving the opponent’s turn…"}
                               </div>
                             ) : activeBattle.format === "doubles" ? (
                               <DoublesControls
