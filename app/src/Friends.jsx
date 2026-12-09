@@ -5,6 +5,7 @@ import { TipPopup, useTip } from "./Tips";
 import { BADGES } from "../shared/trainer-progress.js";
 import PinBadge from "./PinBadge";
 import { pinDef } from "../shared/trainer-pins.js";
+import { TradeWishlistDialog, TradeWishlistPicks } from "./TradeWishlist";
 import "./friends-panel.css";
 
 const ago = (t, now = Date.now()) => {
@@ -206,11 +207,12 @@ function SpectatorView({ id, api, onClose }) {
     </div>, document.body);
 }
 
-export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
+export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const [adding, setAdding] = useState(null);
   const [watching, setWatching] = useState(null);
+  const [editingWishlist, setEditingWishlist] = useState(false);
   const bodyId = useId();
   const collapseKey = `rivals.friendsCollapsed.v1:${myName || ""}`;
   const [collapsed, setCollapsed] = useState(() => {
@@ -262,6 +264,14 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
       </div>
 
       <div id={bodyId} className="friends-body" hidden={collapsed}>
+      {onSaveWishlist && (
+        <div className="trade-wishlist-own">
+          <button type="button" className="btn secondary" onClick={() => setEditingWishlist(true)}>
+            <Icon name="handshake" size={18} /> My trade wishlist
+          </button>
+          <TradeWishlistPicks ids={data.tradeWishlist} />
+        </div>
+      )}
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
@@ -306,6 +316,12 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
                     </button>
                   )}
                 </span>
+                {!!f.tradeWishlist?.length && (
+                  <div className="friend-trade-wants" role="group" aria-label={`Pokémon ${f.name} wants`}>
+                    <small>Looking for</small>
+                    <TradeWishlistPicks ids={f.tradeWishlist} />
+                  </div>
+                )}
               </div>
             ))}
         </div>
@@ -365,6 +381,9 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
       )}
 
       </div>
+      {editingWishlist && onSaveWishlist && (
+        <TradeWishlistDialog initial={data.tradeWishlist} onSave={onSaveWishlist} onClose={() => setEditingWishlist(false)} />
+      )}
       {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
 
       {showAdd && (

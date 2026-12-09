@@ -4718,6 +4718,10 @@ function App() {
                     onRemove={removeFriend}
                     onChallenge={challengeFriend}
                     onTrade={p.simulated ? null : openTrade}
+                    onSaveWishlist={p.simulated || !Array.isArray(friendsData.tradeWishlist) ? null : async (species) => {
+                      const { tradeWishlist } = await api("friends/trade-wishlist", { species });
+                      setFriendsData((prev) => ({ ...prev, tradeWishlist }));
+                    }}
                     onMessage={p.simulated ? null : setMessageWith}
                     onMessages={p.simulated ? null : () => setMessageWith("")}
                     groupUnread={(alerts.groupMessages || []).reduce((n,r) => n+r.count,0)}

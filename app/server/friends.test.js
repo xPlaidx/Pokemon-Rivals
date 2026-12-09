@@ -75,6 +75,21 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.equal(aliceList.friends[0].online, true, "someone who just used the app shows as online");
   assert.deepEqual([aliceList.incoming, aliceList.outgoing], [[], []]);
   assert.deepEqual((await list(bob)).friends.map((f) => f.name), ["Alice"]);
+  // The owner can save and clear exactly three distinct species; only accepted friends can see it.
+  const wishlist = ["pikachu", "eevee", "ralts"];
+  assert.equal((await call("friends/trade-wishlist", { species: wishlist })).status, 401);
+  assert.deepEqual((await list(bob)).tradeWishlist, []);
+  assert.deepEqual((await call("friends/trade-wishlist", { species: wishlist }, bob)).data, { tradeWishlist: wishlist });
+  assert.deepEqual((await list(bob)).tradeWishlist, wishlist);
+  assert.deepEqual((await list(alice)).friends[0].tradeWishlist, wishlist);
+  assert.deepEqual((await list(cara)).friends, [], "strangers cannot read the wishlist");
+  for (const species of [[...wishlist, "abra"], ["eevee", "eevee"], ["__proto__"], null]) {
+    assert.equal((await call("friends/trade-wishlist", { species }, bob)).status, 400);
+  }
+  assert.deepEqual((await list(bob)).tradeWishlist, wishlist, "invalid edits leave the saved list intact");
+  assert.equal((await call("friends/trade-wishlist", { species: [] }, bob)).status, 200);
+  assert.deepEqual((await list(alice)).friends[0].tradeWishlist, []);
+  await call("friends/trade-wishlist", { species: wishlist }, bob);
   // Public cards use the friend's unique, permanent Dex and unlocked regions,
   // independently of the viewing trainer and the number of duplicate Pokémon.
   {
@@ -192,4 +207,5 @@ test("friend requests, the friends list, challenging a friend, and removing a fr
   assert.equal((await call("friends/remove", { name: "Bob" }, alice)).status, 204);
   assert.deepEqual((await list(alice)).friends.map((f) => f.name), ["Cara"]);
   assert.deepEqual((await list(bob)).friends.map((f) => f.name), []);
+  assert.deepEqual((await list(bob)).tradeWishlist, wishlist, "removal hides the list without deleting the owner’s picks");
 });
