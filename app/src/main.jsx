@@ -2552,7 +2552,8 @@ function App() {
         if (await recoverWildBattle(error)) return;
         throw error;
       }
-      const caught = !d.player.encounter;
+      // A failed throw can also clear the encounter if the wild Pokémon faints that turn.
+      const caught = Boolean(d.caught);
       resolveOutcome({ caught });
       await visual;
       clearTimeout(fallback);
