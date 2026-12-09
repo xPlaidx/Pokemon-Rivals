@@ -255,7 +255,7 @@ test("Mewtwo and Mew keep permanent exploration, collection and legendary milest
   assert.equal(permitStatus(p, "mew", monday), null);
   ensureResearch(p, monday + 30 * 86400000);
 });
-test("guest legendary battles retry after fleeing, restore offline and never add a second legendary", () => {
+test("guest legendary battles retry after fleeing, restore offline and keep repeat catches", () => {
   let raw;
   const store = { getItem: () => raw || null, setItem: (k, v) => (raw = v) },
     client = createGuestClient(store);
@@ -285,18 +285,20 @@ test("guest legendary battles retry after fleeing, restore offline and never add
   const restored = createGuestClient(store);
   assert.equal(restored.api("battle").opponent.species, "Zapdos");
   restored.api("flee");
-  const retry = restored.api("quests/encounter", { id: "zapdos" });
-  assert.equal(retry.battle.opponent.species, "Zapdos");
-  assert.equal(retry.player.tickets, 5);
   const original = crypto.getRandomValues;
   try {
+    crypto.getRandomValues = (a) => a.fill(100); // The first repeat encounter is non-shiny.
+    const retry = restored.api("quests/encounter", { id: "zapdos" });
+    assert.equal(retry.battle.opponent.species, "Zapdos");
+    assert.equal(retry.player.tickets, 5);
+    assert.equal(retry.player.encounter.shiny, false);
     crypto.getRandomValues = (a) => a.fill(0);
     const caught = restored.api("catch", { ball: "basic" });
-    // Only one of each legendary can be owned; a repeat pays the duplicate
-    // rewards (research and one family candy on this catch) instead of adding a second Zapdos.
+    // A repeat catch keeps the new Pokémon and still pays the repeat-catch rewards.
+    assert.match(caught.message, /Added to your collection/);
     assert.equal(
       caught.player.party.filter((c) => c.species === "Zapdos").length,
-      1,
+      2,
     );
     assert.equal(caught.player.quests.legends.zapdos.caughtCount, 1);
     assert.equal(caught.player.research, 15); // a repeat catch
@@ -312,6 +314,23 @@ test("guest legendary battles retry after fleeing, restore offline and never add
   assert.equal(rematch.battle.opponent.species, "Zapdos");
   assert.equal(rematch.player.tickets, 4);
   assert.equal(rematch.player.quests.legends.zapdos.chain, 1);
+  // Simulate a shiny rematch with a shiny already owned, then reload the save.
+  const active = JSON.parse(raw);
+  active.player.encounter.shiny = true;
+  active.player.party.find((c) => c.id === "old-zapdos").shiny = true;
+  store.setItem(GUEST_KEY, JSON.stringify(active));
+  const shinyClient = createGuestClient(store);
+  try {
+    crypto.getRandomValues = (a) => a.fill(0);
+    const caught = shinyClient.api("catch", { ball: "basic" });
+    assert.equal(caught.player.quests.legends.zapdos.chain, 0);
+    const zapdos = createGuestClient(store).api("me").party.filter((c) => c.species === "Zapdos");
+    assert.equal(zapdos.length, 3);
+    assert.equal(zapdos.filter((c) => c.shiny).length, 2);
+    assert.equal(new Set(zapdos.map((c) => c.id)).size, 3);
+  } finally {
+    crypto.getRandomValues = original;
+  }
 });
 
 test("permit research needs Gym badges: an extra objective and a clear message until they are earned", () => {
@@ -352,15 +371,4 @@ test("research rewards are always multiples of 5: goals at every Trainer level, 
   for (const c of CHAINS) for (const s of c.steps) assert.equal((s.rewards.research || 0) % 5, 0, `${c.id}:${s.target}`);
   for (const n of Object.values(RESEARCH_REWARDS)) assert.equal(n % 5, 0);
   for (const base of [30, 35, 40, 45, 50, 55, 60, 65]) assert.equal(requestResearch(base) % 5, 0);
-});
-
-test("a rematch's shiny is kept even though plain duplicate legendaries are not", async () => {
-  const { applyCatchRewards } = await import("../shared/catch-rewards.js");
-  const p = player();
-  p.party = [{ id: "a", species: "Zapdos", level: 50, shiny: false }];
-  const mk = (shiny) => ({ species: "Zapdos", level: 50, shiny });
-  assert.equal(applyCatchRewards(p, mk(false)).keep, false);
-  assert.equal(applyCatchRewards(p, mk(true)).keep, true);
-  p.party.push({ id: "b", species: "Zapdos", level: 50, shiny: true });
-  assert.equal(applyCatchRewards(p, mk(true)).keep, false);
 });

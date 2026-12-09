@@ -222,7 +222,7 @@ test("Home Hoenn guidance follows rivals, Gym trainers, League, Steven and stand
   );
 });
 
-test("Hoenn legendary investigations use source levels and regional badges, reject locked/duplicate captures, and consume one ticket", () => {
+test("Hoenn legendary investigations use source levels and regional badges, require research and consume one ticket per attempt", () => {
   assert.deepEqual(
     legends.quests.map((l) => l.level),
     [40, 40, 40, 40, 40, 70, 70, 70],
@@ -250,7 +250,7 @@ test("Hoenn legendary investigations use source levels and regional badges, reje
   assert.equal(validateLegendary(p, "regirock", now).level, 40);
   consumePermit(p, "regirock", now);
   assert.equal(p.tickets, 4);
-  assert.match(permitStatus(p, "regirock", now), /24 hours/);
+  assert.equal(permitStatus(p, "regirock", now), null); // First-catch retries have no cooldown.
   p.quests.legends.regirock.caughtCount = 1;
   // A caught legendary can be rematched for another ticket.
   assert.equal(validateLegendary(p, "regirock", now).level, 40);
