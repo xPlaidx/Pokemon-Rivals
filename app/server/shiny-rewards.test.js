@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addEgg, hatchEgg, incubateEgg, ensureEggs, eggSpeedFor, eggSpeed, incubatorSlots, shinySlotIndex } from "../shared/eggs.js";
+import { addEgg, hatchEgg, incubateEgg, ensureEggs, eggSpeedFor, eggSpeed, incubatorSlots, shinySlotIndex, TIERS } from "../shared/eggs.js";
+import { shinyChanceFor } from "../shared/trainer-actions.js";
 import { grantRewards } from "../shared/rewards.js";
 import { chainViews, claimResearch, CHAINS } from "../shared/research-quests.js";
 import { shinyHunterTitle, earnedShinyFrames, topShinyFrame, shinyDexIds, shinyDexUnlocked } from "../shared/shiny-dex.js";
@@ -44,19 +45,27 @@ test("the Shiny Incubator is one extra, last incubator: twice as slow, never cho
   assert.equal(p.party.filter((c) => c.hatched).length, 2, "the Shiny Incubator egg hatched");
 });
 
-test("the Shiny Incubator hatches exactly 10 out of 40 rolls shiny, regardless of rarity", () => {
-  for (const tier of ["common", "uncommon", "rare", "legendary"]) {
-    for (let roll = 0; roll < 40; roll++) {
-      const p = player({ grandChampionAt: 1, items: { shinycharm: 4 },
-        huntTarget: "Pidgey", huntChain: { species: "Pidgey", count: 40 } });
+test("the Shiny Incubator keeps the normal shiny roll and adds a separate 25% roll on a miss", () => {
+  for (const [tier, perks] of [["common", {}], ["legendary", {
+    items: { shinycharm: 4 }, huntTarget: "Pidgey", huntChain: { species: "Pidgey", count: 40 },
+  }]]) {
+    function hatch(normal, bonus) {
+      const p = player({ grandChampionAt: 1, ...perks });
       const egg = addEgg(p, { tier, species: "Pidgey", exactSpecies: true, now: t0 });
       incubateEgg(p, egg.id, t0, shinySlotIndex(p));
+      const bounds = [];
+      const expectedNormalBound = Math.round(10 / (shinyChanceFor(p, egg.species) * TIERS[tier].shiny));
       const mon = hatchEgg(p, egg, t0 + egg.needMs * 2, (max) => {
-        assert.equal(max, 40, "the slot replaces normal boosted odds");
-        return roll;
+        bounds.push(max);
+        return bounds.length === 1 ? normal : bonus;
       });
-      assert.equal(mon.shiny, roll < 10, `${tier}: roll ${roll}`);
+      assert.deepEqual(bounds, normal < 10 ? [expectedNormalBound] : [expectedNormalBound, 40]);
       assert.equal(p.eggs.hatched.at(-1).shiny, mon.shiny);
+      return mon.shiny;
+    }
+    assert.equal(hatch(9, undefined), true, "a normal shiny needs no bonus");
+    for (let bonus = 0; bonus < 40; bonus++) {
+      assert.equal(hatch(10, bonus), bonus < 10, `${tier}: bonus roll ${bonus}`);
     }
   }
 });

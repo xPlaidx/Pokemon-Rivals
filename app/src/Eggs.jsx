@@ -656,7 +656,7 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
       )}
       {shinySlotIndex(p) >= 0 && (
         <p className="muted incubator-grade incubator-shiny-note">
-          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: eggs have a {SHINY_INCUBATOR_CHANCE * 100}% shiny chance and take twice as long to hatch.
+          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: if the normal shiny roll misses, eggs get a separate {SHINY_INCUBATOR_CHANCE * 100}% chance. They take twice as long to hatch.
         </p>
       )}
       {sel !== null && sel < slots && (() => {

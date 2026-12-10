@@ -402,7 +402,7 @@ export function ensureEggState(p) {
     }
   return p.eggs;
 }
-// The Shiny Incubator is the Grand Champion's extra, final slot: a flat shiny chance at half speed.
+// The Shiny Incubator is the Grand Champion's extra, final slot: a bonus shiny roll at half speed.
 export const shinyIncubatorOwned = (p) => !!(p?.eggs?.shinyIncubator || p?.grandChampionAt);
 export const normalIncubatorSlots = (p) =>
   p.simulated
@@ -652,16 +652,15 @@ export function hatchEgg(p, egg, now = Date.now(), rollInt = randomInt) {
   bump(p, "hatched", 1, now);
   const shinySlot = shinySlotIndex(p);
   const inShinyIncubator = shinySlot >= 0 && egg.since != null && egg.slot === shinySlot;
-  const chance = inShinyIncubator
-    ? SHINY_INCUBATOR_CHANCE
-    : Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
+  const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
   const mon = {
     ...traits,
     id: crypto.randomUUID(),
     species,
     level: 5,
     xp: 0,
-    shiny: egg.testShiny || egg.guaranteedShiny || rollShiny(chance, rollInt),
+    shiny: egg.testShiny || egg.guaranteedShiny || rollShiny(chance, rollInt) ||
+      (inShinyIncubator && rollShiny(SHINY_INCUBATOR_CHANCE, rollInt)),
     hatched: true,
     hatchedAt: now,
     eggTier: egg.tier,

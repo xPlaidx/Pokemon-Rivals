@@ -235,7 +235,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 ...(charms
                   ? [{ id: "shinycharm", name: charms > 1 ? `Shiny Charms ×${charms}` : "Shiny Charm", text: charms > 1 ? `Your shiny chances are ${charmMultiplier(p)} times higher.` : "Doubles your shiny chances." }]
                   : []),
-                ...(shinyIncubatorOwned(p) ? [{ id: "shinyincubator", name: "Shiny Incubator", text: `An extra incubator with a ${SHINY_INCUBATOR_CHANCE * 100}% shiny chance. Eggs take twice as long to hatch.` }] : []),
+                ...(shinyIncubatorOwned(p) ? [{ id: "shinyincubator", name: "Shiny Incubator", text: `If the normal shiny roll misses, eggs get a separate ${SHINY_INCUBATOR_CHANCE * 100}% chance. They take twice as long to hatch.` }] : []),
                 ...(grade > 0 ? [{ id: "incubatorgrade", name: `${INCUBATOR_GRADES[grade].name} incubators`, text: `Every incubator hatches eggs ${grade >= 2 ? "twice as fast" : `${Math.round((INCUBATOR_GRADES[grade].speed - 1) * 100)}% faster`}.` }] : []),
                 ...(luck > 0 ? [{ id: "eggluck", name: `Better egg odds ${luck > 1 ? `(level ${luck})` : ""}`.trim(), text: "Eggs are slightly more likely to be rare." }] : []),
                 ...PROJECTS.filter((g) => projectReady(p, g.id)),
