@@ -28,6 +28,14 @@ const initial = {
 };
 const noop = () => {};
 let field;
+const moveSprites = [];
+const factorySprite = Phaser.GameObjects.GameObjectFactory.prototype.sprite;
+Phaser.GameObjects.GameObjectFactory.prototype.sprite = function (x, y, key, frame) {
+  const sprite = factorySprite.call(this, x, y, key, frame);
+  if (key === "mv") moveSprites.push(frame);
+  return sprite;
+};
+window.moveSprites = moveSprites;
 // Read the rendered Phaser images without adding a test hook to the game.
 const setTexture = Phaser.GameObjects.Image.prototype.setTexture;
 Phaser.GameObjects.Image.prototype.setTexture = function (key, ...args) {
@@ -52,6 +60,15 @@ function Audit() {
   const [busy, setBusy] = useState(false);
   const api = useRef();
   useEffect(() => {
+    window.playMove = (move, outcome) => setBattle(old => {
+      const id = (old.events.at(-1)?.id ?? 0) + 1;
+      return { ...old, events: [...old.events,
+        { id, kind: "move", actor: "p1", target: "p2", move },
+        outcome === "hit"
+          ? { id: id + 1, kind: "-damage", target: "p2", hpAfter: 30, maxhpAfter: 50 }
+          : { id: id + 1, kind: outcome, actor: "p1", target: "p2" },
+      ] };
+    });
     window.sendOut = async (side, species, shiny = false) => {
       const next = fighter(species, side === "opponent" ? "F" : "M", shiny);
       if (format === "doubles") return api.current.sendOut(side, 0, next);

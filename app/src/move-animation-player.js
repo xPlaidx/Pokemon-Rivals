@@ -138,18 +138,20 @@ export function playMoveAnimation(
   let steps = charge ? entry.prepare.steps : version.steps;
   let duration = charge ? entry.prepare.duration : version.duration;
   let impact = charge ? duration : version.impact;
-  // A move that missed or failed keeps the user's own motion up to the hit and
-  // shows nothing on the target.
+  // Keep the wind-up and any outgoing projectiles on a miss, but stop
+  // projectiles before they reach the target and never show an impact.
   if (miss) {
-    const cut = Math.max(18, Math.round(entry.impact / FRAME));
-    steps = steps.filter(
-      (s) =>
-        s.m &&
-        s.w === 0 &&
-        s.t <= cut &&
-        ["lunge", "hop", "windup", "jab", "bow"].includes(s.m),
-    );
     duration = Math.min(duration, 800);
+    const cutoff = Math.max(18, Math.round(entry.impact / FRAME));
+    steps = steps.flatMap((s) => {
+      if (s.t > cutoff) return [];
+      if (s.m && s.w === 0 && ["lunge", "hop", "windup", "jab", "bow"].includes(s.m)) return [s];
+      if (s.s && s.p?.[0] === 0 && s.q?.[0] === 1 && s.d > 0 && !s.hide && !s.show) {
+        const life = Math.floor(Math.min(s.l, (s.h || 0) + s.d * 0.8, (duration - 20) / FRAME - s.t));
+        return life > 0 ? [{ ...s, l: life }] : [];
+      }
+      return [];
+    });
     impact = Math.min(impact, 300);
   }
   const d = self ? 1 : -1;
