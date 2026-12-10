@@ -6,7 +6,7 @@ import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck } from "../shared/eggs.js";
+import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
@@ -656,7 +656,7 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
       )}
       {shinySlotIndex(p) >= 0 && (
         <p className="muted incubator-grade incubator-shiny-note">
-          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: any egg hatched in it is always shiny, but it takes twice as long.
+          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: eggs have a {SHINY_INCUBATOR_CHANCE * 100}% shiny chance and take twice as long to hatch.
         </p>
       )}
       {sel !== null && sel < slots && (() => {

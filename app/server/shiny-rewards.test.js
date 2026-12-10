@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addEgg, incubateEgg, ensureEggs, eggSpeedFor, eggSpeed, incubatorSlots, shinySlotIndex, DAY_MS } from "../shared/eggs.js";
+import { addEgg, hatchEgg, incubateEgg, ensureEggs, eggSpeedFor, eggSpeed, incubatorSlots, shinySlotIndex } from "../shared/eggs.js";
 import { grantRewards } from "../shared/rewards.js";
 import { chainViews, claimResearch, CHAINS } from "../shared/research-quests.js";
 import { shinyHunterTitle, earnedShinyFrames, topShinyFrame, shinyDexIds, shinyDexUnlocked } from "../shared/shiny-dex.js";
@@ -20,7 +20,7 @@ const player = (extra = {}) => ({
   ...extra,
 });
 
-test("the Shiny Incubator is one extra, last incubator: always shiny, twice as slow, never chosen automatically", () => {
+test("the Shiny Incubator is one extra, last incubator: twice as slow, never chosen automatically", () => {
   const p = player();
   assert.equal(incubatorSlots(p), 1);
   assert.equal(shinySlotIndex(p), -1);
@@ -37,11 +37,47 @@ test("the Shiny Incubator is one extra, last incubator: always shiny, twice as s
   // Same egg length, so b (in the Shiny Incubator) is not ready when a is.
   a.needMs = b.needMs = 1000;
   ensureEggs(p, t0 + 1500);
-  assert.ok(p.party.some((c) => c.hatched && !c.shiny), "the ordinary one hatched, not shiny (certainly at these odds)");
+  assert.equal(p.party.filter((c) => c.hatched).length, 1, "the ordinary egg hatched");
   assert.ok(p.eggs.list.some((e) => e.id === b.id), "the Shiny Incubator egg is still warming");
   ensureEggs(p, t0 + 2100);
   assert.ok(!p.eggs.list.some((e) => e.id === b.id));
-  assert.equal(p.party.filter((c) => c.hatched && c.shiny).length, 1, "it hatched shiny");
+  assert.equal(p.party.filter((c) => c.hatched).length, 2, "the Shiny Incubator egg hatched");
+});
+
+test("the Shiny Incubator hatches exactly 10 out of 40 rolls shiny, regardless of rarity", () => {
+  for (const tier of ["common", "uncommon", "rare", "legendary"]) {
+    for (let roll = 0; roll < 40; roll++) {
+      const p = player({ grandChampionAt: 1, items: { shinycharm: 4 },
+        huntTarget: "Pidgey", huntChain: { species: "Pidgey", count: 40 } });
+      const egg = addEgg(p, { tier, species: "Pidgey", exactSpecies: true, now: t0 });
+      incubateEgg(p, egg.id, t0, shinySlotIndex(p));
+      const mon = hatchEgg(p, egg, t0 + egg.needMs * 2, (max) => {
+        assert.equal(max, 40, "the slot replaces normal boosted odds");
+        return roll;
+      });
+      assert.equal(mon.shiny, roll < 10, `${tier}: roll ${roll}`);
+      assert.equal(p.eggs.hatched.at(-1).shiny, mon.shiny);
+    }
+  }
+});
+
+test("ordinary incubators retain rarity odds; guaranteed-shiny eggs never roll", () => {
+  for (const [tier, denominator] of [["common", 32768], ["legendary", 10240]]) {
+    const p = player({ grandChampionAt: 1 });
+    const egg = addEgg(p, { tier, species: "Pidgey", exactSpecies: true, now: t0 });
+    incubateEgg(p, egg.id, t0, 0);
+    assert.equal(hatchEgg(p, egg, t0 + egg.needMs, (max) => {
+      assert.equal(max, denominator);
+      return 10;
+    }).shiny, false);
+  }
+  for (const slot of [0, 1]) {
+    const p = player({ grandChampionAt: 1 });
+    const egg = addEgg(p, { tier: "legendary", now: t0 });
+    egg.guaranteedShiny = true;
+    incubateEgg(p, egg.id, t0, slot);
+    assert.equal(hatchEgg(p, egg, t0 + egg.needMs * 2, () => assert.fail("guaranteed eggs do not roll")).shiny, true);
+  }
 });
 
 test("Grand Champions already have the Shiny Incubator, even from before it existed", () => {
