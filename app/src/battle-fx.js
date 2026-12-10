@@ -3,6 +3,7 @@
 // change, and the battle music. They take the Phaser scene they draw in, so every field shares one copy.
 import { useEffect } from "react";
 import entryFrames from "./emerald-entry-frames.json";
+import platinumEntry from "./platinum-entry.json";
 import { spriteId, spriteKey, spriteName, preferredSpriteStyle } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
 import { ballArt, ballTextureKey } from "../shared/ball-art.js";
@@ -75,19 +76,32 @@ export function growBattleSprite(scene, sprite, size, duration, initialScale) {
 }
 
 // ---- entrance frames ------------------------------------------------------------------------------------------------
-// Emerald animates a foe's front picture as it comes out of its ball (the frames and holds are the cartridge's own).
-export const entrySheet = (mon) => {
-  const key = spriteKey(spriteName(mon, true), { shiny: mon.shiny });
-  // These 64 px entrance frames are Emerald art, not frames of the 80 px Gen IV picture.
-  return key.startsWith("gen3") ? "entry-" + key : null;
-};
-// Loads the entrance sheet of one Pokémon (once); resolves with its key, or null when it has none or it did not load. Uses the
-// scene's `loading` chain so the loader is never asked twice at once.
-export function ensureEntrySheet(scene, mon) {
-  const id = spriteId(spriteName(mon));
-  if (!entryFrames[id]) return Promise.resolve(null);
-  const key = entrySheet(mon);
-  if (!key) return Promise.resolve(null);
+// Resolve from the exact rendered key (generation, side, gender, form and palette).
+// Never borrow an Emerald entry frame to animate a Platinum sprite.
+function entryArt(mon, back) {
+  const original = spriteKey(spriteName(mon, true), { back, shiny: mon.shiny });
+  if (original.startsWith("gen4")) {
+    const ref = platinumEntry.frames[original];
+    if (!ref) return null;
+    const [page, frame, script] = ref;
+    return { original, key: "platinum-entry-" + page, frame, script: platinumEntry.scripts[script],
+      url: `${import.meta.env.BASE_URL}platinum/entry/${page}.png` };
+  }
+  const id = spriteId(spriteName(mon)), script = !back && entryFrames[id];
+  return script ? { original, key: "entry-" + original, script,
+    url: `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${id}.png` } : null;
+}
+export const entrySheet = (mon, back = false) => entryArt(mon, back)?.key;
+export const entryArtUrl = (mon, back = false) => !reduced() && entryArt(mon, back)?.url;
+export function queueEntrySheet(scene, mon, back = false) {
+  const art = entryArt(mon, back);
+  if (!art || reduced() || scene.textures.exists(art.key)) return;
+  if (art.frame != null) scene.load.image(art.key, art.url);
+  else scene.load.spritesheet(art.key, art.url, { frameWidth: 64, frameHeight: 64 });
+}
+export function ensureEntrySheet(scene, mon, back = false) {
+  const key = entrySheet(mon, back);
+  if (!key || reduced()) return Promise.resolve(null);
   if (scene.textures.exists(key)) return Promise.resolve(key);
   scene.loading = (scene.loading || Promise.resolve()).then(
     () =>
@@ -96,29 +110,56 @@ export function ensureEntrySheet(scene, mon) {
         const finish = () => resolve();
         scene.load.once("complete", finish);
         scene.load.once("loaderror", finish);
-        scene.load.spritesheet(key, `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${id}.png`, { frameWidth: 64, frameHeight: 64 });
+        queueEntrySheet(scene, mon, back);
         scene.load.start();
         setTimeout(finish, 2500);
       }),
   );
   return scene.loading.then(() => (scene.textures.exists(key) ? key : null));
 }
-export function playEntryFrames(scene, mon, sprite, key) {
-  const commands = entryFrames[spriteId(spriteName(mon))];
-  if (reduced() || !commands || !key || !scene.textures.exists(key)) return;
+export function entryLength(scene, mon, back = false) {
+  const art = entryArt(mon, back);
+  if (art?.frame == null || !scene.textures.exists(art.key)) return 0;
+  const [lead, frames] = art.script;
+  // Keep the next move behind the pose reset, even when both timers fall on the same render frame.
+  return (lead + frames.reduce((sum, [, hold]) => sum + hold, 0) + 1) * (1000 / 59.826);
+}
+
+const entryRuns = new WeakMap();
+export function playEntryFrames(scene, mon, sprite, key, back = false) {
+  const art = entryArt(mon, back);
+  if (reduced() || !art || key !== art.key || !scene.textures.exists(key) || sprite.texture.key !== art.original) return;
   const texture = scene.textures.get(key);
-  if (commands.some(([frame]) => !texture.has(frame))) return;
   texture.setFilter(NEAREST);
-  const original = sprite.texture.key;
-  let elapsed = 0;
-  for (const [frame, ticks] of commands) {
-    const show = () => sprite.active && sprite.setTexture(key, frame);
+  const originalFrame = sprite.frame.name;
+  const gen4 = art.frame != null;
+  const [lead, commands] = gen4 ? art.script : [0, art.script];
+  if (!gen4 && commands.some(([frame]) => !texture.has(frame))) return;
+  if (gen4 && !texture.has(art.frame))
+    texture.add(art.frame, 0, (art.frame % 8) * 80, Math.floor(art.frame / 8) * 80, 80, 80);
+  const originX = sprite.originX;
+  const run = {};
+  entryRuns.set(sprite, run);
+  const current = () => sprite.active && entryRuns.get(sprite) === run &&
+    (sprite.texture.key === art.original || sprite.texture.key === key);
+  const tick = 1000 / (gen4 ? 59.826 : 59.7275);
+  let elapsed = lead * tick;
+  for (const [frame, ticks, shift = 0] of commands) {
+    const show = () => {
+      if (!current()) return;
+      if (gen4) {
+        sprite.setTexture(frame === 1 ? key : art.original, frame === 1 ? art.frame : originalFrame);
+        sprite.setOrigin(originX - shift / 80, sprite.originY);
+      } else sprite.setTexture(key, frame);
+    };
     if (elapsed === 0) show();
     else scene.time.delayedCall(elapsed, show);
-    elapsed += ticks * (1000 / 59.7275);
+    elapsed += ticks * tick;
   }
   scene.time.delayedCall(elapsed, () => {
-    if (sprite.active) sprite.setTexture(original, "gen3-frame");
+    if (!current()) return;
+    sprite.setTexture(art.original, originalFrame).setOrigin(originX, sprite.originY);
+    entryRuns.delete(sprite);
   });
 }
 

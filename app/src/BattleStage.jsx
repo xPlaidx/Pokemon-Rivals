@@ -17,8 +17,8 @@ import { trace } from "./battle-trace";
 import { expFillSound } from "./polish";
 import { speciesData } from "../shared/game-data.js";
 import { EFFECT_SIZES as effects } from "./move-animation";
-import { spriteId, spriteUrl, spriteName } from "./sprites";
-import entryFrames from "./emerald-entry-frames.json";
+import { spriteUrl, spriteName } from "./sprites";
+import { entryArtUrl } from "./battle-fx";
 import {
   CartridgeCanvas,
   drawDialogue,
@@ -73,14 +73,20 @@ export function warmForBattle(battle) {
   const { self, opponent } = battle || {};
   if (opponent) {
     urls.push(spriteUrl(spriteName(opponent, true), { back: false, shiny: opponent.shiny }));
-    if (entryFrames[spriteId(spriteName(opponent))])
-      urls.push(`${base}sprites/pet${opponent.shiny ? "-shiny" : ""}/${spriteId(spriteName(opponent))}.png`);
+    const entry = entryArtUrl(opponent);
+    if (entry) urls.push(entry);
   }
-  if (self) urls.push(spriteUrl(spriteName(self, true), { back: true, shiny: self.shiny }));
+  if (self) {
+    urls.push(spriteUrl(spriteName(self, true), { back: true, shiny: self.shiny }));
+    const entry = entryArtUrl(self, true);
+    if (entry) urls.push(entry);
+  }
   if (battle?.trainer?.pic) urls.push(`${base}emerald/trainers/${battle.trainer.pic}`.replace(/(\.png)?$/, ".png"));
   urls.push(`${base}emerald/battle/${battle?.environment?.backdrop || battle?.environment?.background || "tall-grass"}.png`);
-  if (battle?.environment?.theme) loadArt(battle.environment.theme).catch(() => {});
-  return Promise.all(urls.map(warmEncounterImage));
+  return Promise.all([
+    ...urls.map(warmEncounterImage),
+    loadArt(battle?.environment?.theme || null).catch(() => {}),
+  ]);
 }
 export function preloadBattle() {
   const timer = setTimeout(() => {
@@ -276,7 +282,7 @@ export function Health({
       <CartridgeCanvas
         width={128}
         // Your card is always the full height, with the EXP strip row (empty at the level cap), so it never moves or gets clipped.
-        height={doubles ? 28 : opponent ? 40 : 48}
+        height={doubles ? (hudTheme === "sinnoh" ? 40 : 28) : opponent ? 40 : 48}
         draw={(ctx, assets) =>
           drawHealth(ctx, assets, {
             mon,
@@ -321,6 +327,7 @@ export function Health({
   );
 }
 export function BattleText({ text }) {
+  const theme = useContext(BattleThemeContext);
   const [prefs] = useGamePreferences();
   const [visible, setVisible] = useState(text);
   useEffect(() => {
@@ -347,9 +354,9 @@ export function BattleText({ text }) {
     return () => clearInterval(timer);
   }, [text, prefs.textSpeed, prefs.battleSpeed]);
   return (
-    <div className="battle-message">
+    <div className="battle-message" data-hud-theme={theme || "emerald"}>
       <CartridgeCanvas
-        width={240}
+        width={theme === "sinnoh" ? 256 : 240}
         height={48}
         draw={(ctx, assets) => drawDialogue(ctx, assets, visible)}
       />
