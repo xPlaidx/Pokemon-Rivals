@@ -736,7 +736,6 @@ export default function Arena({
                 }
               : state[who];
           this.onField[who] = { species: mon.species, name: mon.name || mon.species };
-          this.presented[who] = { key: spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
           this.fracNow[who] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
           const back = who === "self";
@@ -749,16 +748,14 @@ export default function Arena({
             this.pending.unshift(e);
             if (needSprite) this.load.image(wanted, spriteUrl(spriteName(mon, true), { back, shiny: mon.shiny }));
             if (needSheet) queueEntrySheet(this, mon, back);
-            this.load.once("complete", () => {
+            const resume = () => {
+              // A late loader completion must not end a move after the timeout already resumed play.
+              if (!this.playing || this.pending[0] !== e) return;
               this.playing = false;
               this.playNext();
-            });
-            this.time.delayedCall(2500, () => {
-              if (this.playing && this.pending[0] === e) {
-                this.playing = false;
-                this.playNext();
-              }
-            });
+            };
+            this.load.once("complete", resume);
+            this.time.delayedCall(2500, resume);
             if (!this.load.isLoading()) this.load.start();
             return;
           }
@@ -786,6 +783,9 @@ export default function Arena({
             });
             if (this.textures.exists(next) && a.texture.key !== next)
               a.setTexture(next, "gen3-frame");
+            if (a.texture.key === next) {
+              this.presented[who] = { key: next, id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
+            }
           }
           // The HUD follows the Pokémon: switch it to the one being sent out.
           trace("entry", { who, species: mon.species });
