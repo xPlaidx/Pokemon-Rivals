@@ -4365,7 +4365,6 @@ button:focus-visible {
   background: #0b1c28;
   color: #edf6f2;
   pointer-events: none;
-  animation: rivals-opening 0.85s ease both;
 }
 .opening-animation img {
   width: 72px;
@@ -4376,15 +4375,6 @@ button:focus-visible {
 .opening-animation strong {
   font-size: 2rem;
   letter-spacing: 0.16em;
-}
-@keyframes rivals-opening {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
 }
 @keyframes rivals-ball-open {
   0% {
@@ -5878,7 +5868,7 @@ button:active:not(:disabled) {
 }
 .opening-animation {
   background: radial-gradient(ellipse at 50% 42%, #21485a, #0b1c28 65%);
-  animation: rivals-opening-refined 2.1s ease both;
+  transition: opacity 450ms ease;
 }
 .opening-animation img {
   animation: rivals-ball-refined 1.65s cubic-bezier(0.2, 0.75, 0.25, 1) both;
@@ -5891,14 +5881,8 @@ button:active:not(:disabled) {
   letter-spacing: 0.22em;
   animation: rivals-title 0.7s 0.48s both;
 }
-@keyframes rivals-opening-refined {
-  0%,
-  76% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.opening-animation[data-phase="exit"] {
+  opacity: 0;
 }
 @keyframes rivals-ball-refined {
   0% {
