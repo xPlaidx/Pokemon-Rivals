@@ -251,17 +251,20 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
             <span className="status-chip friends-online" title="Friends online now" aria-hidden="true"><i />{onlineCount}</span>
           </button>
         </h3>
-        {onMessages && (
-          <button type="button" className="btn secondary friends-add-button friends-messages-button" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
-            <Icon name="mail" size={18} />
-            {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
-          </button>
-        )}
-        {onSaveWishlist && <button type="button" className="btn secondary friends-add-button friends-wishlist-button" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
-        <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} onClick={() => setAdding(!showAdd)}>
+        <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} onClick={() => { if (collapsed) toggleFriends(); setAdding(!showAdd); }}>
           {showAdd ? "Close" : "+ Add"}
         </button>
       </div>
+
+      {(onMessages || onSaveWishlist) && <div className="friends-toolbar">
+        {onMessages && (
+          <button type="button" className="btn secondary friends-messages-button" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
+            <Icon name="mail" size={18} /> <span>Messages</span>
+            {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
+          </button>
+        )}
+        {onSaveWishlist && <button type="button" className="btn secondary friends-wishlist-button" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
+      </div>}
 
       <div id={bodyId} className="friends-body" hidden={collapsed}>
       {onSaveWishlist && (

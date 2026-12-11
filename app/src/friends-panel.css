@@ -1,5 +1,5 @@
 html body .friends-panel .friends-heading {
-  justify-content: initial;
+  justify-content: space-between;
   gap: 6px;
 }
 .friends-heading .friends-collapse {
@@ -23,6 +23,8 @@ html body .friends-panel .friends-heading > .friends-add-button {
   min-height: 44px;
   padding-inline: 10px;
 }
+.friends-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+html body .friends-panel .friends-toolbar > .btn { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; width: 0; min-width: 0; gap: 6px; min-height: 44px; padding-inline: 6px; white-space: nowrap; }
 .friends-body:not([hidden]) { display: grid; gap: 12px; }
 html body .friends-panel .friends-body .friend-list > .friend-row {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -54,8 +56,6 @@ html body .friends-panel .friend-list .friend-quick-actions > .btn {
   padding: 0;
 }
 @media (max-width: 360px) {
-  html body .friends-panel .friends-heading > .friends-messages-button { width: 44px; padding: 0; justify-content: center; }
-  .friends-heading .friends-messages-button > span:not(.friends-mail-dot) { display: none; }
   .friends-body .friend-open .friend-avatar { max-width: 32px; max-height: 32px; }
   html body .friends-body .friend-open .friend-name :is(.record-line, .presence) { font-size: .68rem; }
 }

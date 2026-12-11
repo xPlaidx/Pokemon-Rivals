@@ -62,6 +62,27 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await dialog.getByRole("button", { name: "Save wishlist" }).click();
   await expect(dialog).toHaveCount(0);
   expect(writes).toEqual([["pikachu", "eevee", "abra"]]);
+  const panel = page.locator(".friends-panel");
+  const collapse = panel.getByRole("button", { name: "Friends, 1 friend online" });
+  const add = panel.getByRole("button", { name: "+ Add" });
+  const messages = panel.getByRole("button", { name: "Messages and groups" });
+  for (const viewport of [{ width: 320, height: 700 }, { width: 393, height: 852 }, { width: 852, height: 393 }]) {
+    await page.setViewportSize(viewport);
+    const [h, a, m, w, picks] = await Promise.all([collapse, add, messages, edit, panel.locator(".trade-wishlist-own")].map(el => el.boundingBox()));
+    expect(Math.abs(h.y - a.y)).toBeLessThan(4);
+    expect(m.y).toBeGreaterThanOrEqual(h.y + h.height);
+    expect(Math.abs(m.y - w.y)).toBeLessThan(4);
+    expect(picks.y).toBeGreaterThanOrEqual(m.y + m.height);
+    for (const box of [a, m, w]) expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await collapse.click();
+  await expect(collapse).toHaveAttribute("aria-expanded", "false");
+  await expect(messages).toBeVisible();
+  await expect(edit).toBeVisible();
+  await expect(panel.locator(".trade-wishlist-own")).toBeHidden();
+  await add.click();
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await expect(panel.getByRole("button", { name: "Close", exact: true })).toBeVisible();
   await page.reload();
   await battles.click();
   await edit.click();
