@@ -3,6 +3,10 @@ import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { speciesLabel } from "../shared/game-data.js";
 import { EV_NAMES } from "./hunt-session.js";
+import { ITEMS } from "../shared/items.js";
+import { familyCandyLabel } from "../shared/catch-candy.js";
+import { fossilById } from "../shared/fossils.js";
+const BALL_LABELS = { balls: ["basic", "Poké Ball"], great: ["great", "Great Ball"], ultra: ["ultra", "Ultra Ball"], master: ["master", "Master Ball"] };
 const CATCH_PAGE_SIZE = 40;
 const number = (n) => (n || 0).toLocaleString();
 function Pill({ children, tone, icon }) {
@@ -13,17 +17,25 @@ function Pill({ children, tone, icon }) {
     </span>
   );
 }
-export default function HuntSummary({ session, onContinue }) {
+export default function HuntSummary({ session, bank, busy, error, onContinue }) {
   const [shown, setShown] = useState(CATCH_PAGE_SIZE);
   const count = (outcome) =>
     session.records.filter((r) => r.outcome === outcome).length;
   const caught = session.records.flatMap((r) => (r.caught ? [r.caught] : []));
   const xp = Object.values(session.xp),
     items = Object.values(session.items);
+  const bankItems = [
+    ...Object.entries(bank?.items || {}).map(([id, amount]) => ({ id, label: ITEMS[id]?.name || id, icon: id, amount })),
+    ...Object.entries(BALL_LABELS).flatMap(([key, [icon, label]]) => bank?.amounts?.[key] ? [{ id: key, label, icon, amount: bank.amounts[key] }] : []),
+    ...Object.entries(bank?.pokemonCandies || {}).map(([family, amount]) => ({ id: `candy:${family}`, label: familyCandyLabel(family), amount })),
+    ...(bank?.fossils || []).map((id) => ({ id: `fossil:${id}`, label: fossilById(id)?.name || id, amount: 1 })),
+    ...(bank?.amounts?.tickets ? [{ id: "tickets", label: "Expedition Tickets", amount: bank.amounts.tickets }] : []),
+  ];
+  const bankTrainerXP = Object.values(bank?.trainerXP || {}).reduce((sum, amount) => sum + amount, 0);
   const evs = Object.entries(EV_NAMES).filter(([id]) => session.evs?.[id] > 0);
   const featured = caught.find((c) => c.shiny) || caught[0] || xp[0]?.mon;
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onContinue()}>
+    <div className="modal-backdrop" onClick={(e) => !busy && !bank && e.target === e.currentTarget && onContinue()}>
       <section
         className="panel modal hunt-summary"
         role="dialog"
@@ -63,24 +75,25 @@ export default function HuntSummary({ session, onContinue }) {
             ))}
           </dl>
           <section className="hunt-summary-group" aria-label="Hunt rewards">
-            <h3>Rewards</h3>
+            <h3>{bank ? "Hunt rewards" : "Rewards"}</h3>
+            {bank && <p className="muted">Banked rewards are added when you collect them. Your Pokémon already earned their EXP.</p>}
             <div className="hunt-pill-group">
               <Pill
-                tone={session.research ? "reward" : "quiet"}
+                tone={session.research || bank?.amounts?.research ? "reward" : "quiet"}
                 icon={<Icon name="research" size={18} />}
               >
                 <span>Research</span>
-                <b>+{number(session.research)}</b>
+                <b>+{number(session.research + (bank?.amounts?.research || 0))}</b>
               </Pill>
               <Pill
-                tone={session.trainerXP ? "reward" : "quiet"}
+                tone={session.trainerXP || bankTrainerXP ? "reward" : "quiet"}
                 icon={<TrainerPortrait size={22} />}
               >
                 <span>Trainer EXP</span>
-                <b>+{number(session.trainerXP)}</b>
+                <b>+{number(session.trainerXP + bankTrainerXP)}</b>
               </Pill>
               <Pill
-                tone={session.money ? "reward" : "quiet"}
+                tone={session.money || bank?.amounts?.money ? "reward" : "quiet"}
                 icon={
                   <span className="money-glyph" aria-hidden="true">
                     ₽
@@ -89,8 +102,8 @@ export default function HuntSummary({ session, onContinue }) {
               >
                 <span>Pokédollars</span>
                 <b>
-                  {session.money < 0 ? "−" : "+"}₽
-                  {number(Math.abs(session.money))}
+                  {session.money + (bank?.amounts?.money || 0) < 0 ? "−" : "+"}₽
+                  {number(Math.abs(session.money + (bank?.amounts?.money || 0)))}
                 </b>
               </Pill>
             </div>
@@ -161,12 +174,19 @@ export default function HuntSummary({ session, onContinue }) {
           </section>
           <section className="hunt-summary-group" aria-label="Items received">
             <h3>Items received</h3>
-            {items.length ? (
+            {items.length || bankItems.length ? (
               <ul className="hunt-summary-list">
                 {items.map(({ id, name, amount }) => (
                   <li key={id}>
                     <ItemIcon id={id} size={36} />
                     <span className="hunt-mon-name">{name}</span>
+                    <Pill tone="reward">×{number(amount)}</Pill>
+                  </li>
+                ))}
+                {bankItems.map(({ id, label, icon, amount }) => (
+                  <li key={`bank:${id}`}>
+                    {icon && <ItemIcon id={icon} size={36} />}
+                    <span className="hunt-mon-name">{label}</span>
                     <Pill tone="reward">×{number(amount)}</Pill>
                   </li>
                 ))}
@@ -179,13 +199,15 @@ export default function HuntSummary({ session, onContinue }) {
             )}
           </section>
         </div>
+        {error && <p role="alert">{error} Your hunt rewards are still saved. Try again when you’re ready.</p>}
         <button
           type="button"
           className="btn primary"
           autoFocus
+          disabled={busy}
           onClick={onContinue}
         >
-          Continue
+          {busy ? "Saving…" : bank ? "Collect & continue" : "Continue"}
         </button>
       </section>
     </div>
