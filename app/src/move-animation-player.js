@@ -138,18 +138,31 @@ export function playMoveAnimation(
   let steps = charge ? entry.prepare.steps : version.steps;
   let duration = charge ? entry.prepare.duration : version.duration;
   let impact = charge ? duration : version.impact;
-  // A move that missed or failed keeps the user's own motion up to the hit and
-  // shows nothing on the target.
+  // Keep the wind-up and any outgoing projectiles on a miss, but stop
+  // projectiles before they reach the target and never show an impact.
   if (miss) {
-    const cut = Math.max(18, Math.round(entry.impact / FRAME));
-    steps = steps.filter(
-      (s) =>
-        s.m &&
-        s.w === 0 &&
-        s.t <= cut &&
-        ["lunge", "hop", "windup", "jab", "bow"].includes(s.m),
-    );
     duration = Math.min(duration, 800);
+    const cutoff = Math.max(18, Math.round(entry.impact / FRAME));
+    const outgoing = steps.filter(
+      (s) => s.s && s.p?.[0] === 0 && s.q?.[0] === 1 && s.d > 0 && !s.hide && !s.show,
+    );
+    const fitFlight = (s, t) => {
+      const life = Math.floor(Math.min(s.l, (s.h || 0) + s.d * 0.8, (duration - 20) / FRAME - t));
+      return life > 0 ? [{ ...s, t, l: life }] : [];
+    };
+    let flights = outgoing.filter((s) => s.t <= cutoff).flatMap((s) => fitFlight(s, s.t));
+    if (!flights.length && outgoing.length) {
+      // Some long scripts don't launch until after the miss playback ends.
+      // Move only the first burst forward, keeping its relative timing and sprite art.
+      const launch = Math.min(...outgoing.map((s) => s.t));
+      flights = outgoing
+        .filter((s) => s.t <= launch + 10)
+        .flatMap((s) => fitFlight(s, 4 + s.t - launch));
+    }
+    steps = [
+      ...steps.filter((s) => s.t <= cutoff && s.m && s.w === 0 && ["lunge", "hop", "windup", "jab", "bow"].includes(s.m)),
+      ...flights,
+    ];
     impact = Math.min(impact, 300);
   }
   const d = self ? 1 : -1;
