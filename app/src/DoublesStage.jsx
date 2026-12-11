@@ -8,6 +8,7 @@ import { Health, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
+import { doublesMoveImpacts, repeatsDoublesHit } from "./doubles-move-impacts.js";
 import { gamePreferences } from "./game-preferences";
 import { useBattleMusic, endMusic } from "./battle-fx";
 
@@ -111,28 +112,14 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
     } else if (event.kind === "move") {
       const line = `${side === "opponent" ? "Foe " : ""}${upper(mon)} used ${event.move}!`;
       setText(line);
-      // What follows this move (up to the next move, switch or faint) says whether it hit or missed.
-      const after = [];
-      for (const v of upcoming) {
-        if (["move", "switch", "faint"].includes(v.kind)) break;
-        after.push(v);
-      }
-      const landed = after.some((v) => v.kind === "-damage" && v.target === event.target && v.targetSlot === event.targetSlot);
-      // A substitute takes the hit (or breaks) instead of the Pokémon: the move still lands, but no HP bar moves.
-      const absorbed = !landed && after.some((v) => v.kind === "sub" && v.phase !== "start" && v.target === event.target && v.targetSlot === event.targetSlot);
-      const damage = landed || absorbed;
-      // The move that makes the doll: the doll drops in as its animation.
-      const dollDrop = after.some((v) => v.kind === "sub" && v.phase === "start" && v.actor === event.actor && v.actorSlot === event.actorSlot);
-      const miss = after.some((v) => ["-miss", "-immune", "-fail"].includes(v.kind));
-      // A move that hit the same Pokémon several times plays once for each hit, each followed by that hit's HP drop.
-      const hitsOn = (target, slot) => after.filter((v) => v.kind === "-damage" && v.target === target && v.targetSlot === slot && !v.residual).length;
-      const hits = hitsOn(event.target, event.targetSlot);
-      const info = { side, slot: i, tSide, tSlot: t, move: event.move, damage, miss, dollDrop };
-      // Every Pokémon the move struck (Earthquake and Surf hit up to three in Quads): the animation plays on each in turn as its HP drops.
-      const counts = {};
-      for (const v of after) if (v.kind === "-damage" && !v.residual) counts[`${v.target}${v.targetSlot}`] = hitsOn(v.target, v.targetSlot);
-      const key = `${event.target}${event.targetSlot}`;
-      multi.current = Object.keys(counts).length > 1 || hits > 1 ? { info, counts, done: new Set(landed ? [key] : []), seen: {} } : null;
+      const { primary, others, miss, dollDrop, repeatKey } = doublesMoveImpacts(event, upcoming);
+      const impactSlot = (hit) => ({ tSide: hit.target === b.side ? "self" : "opponent", tSlot: slotIndex(hit.targetSlot) });
+      const info = {
+        side, slot: i, tSide, tSlot: t, ...(primary ? impactSlot(primary) : {}),
+        move: event.move, damage: !!primary, miss, dollDrop, otherHits: others.map(impactSlot),
+      };
+      // Spread moves animate once; only a move hitting one Pokémon several times replays for later hits.
+      multi.current = repeatKey ? { info, key: repeatKey, seen: 0 } : null;
       await Promise.all([field("move", info), dwell(line, 450)]);
     } else if (event.kind === "-damage") {
       const now = stateMon(tSide, t);
@@ -143,16 +130,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
         await dwell(event.residualText, 600);
       }
       const m = multi.current;
-      const hitKey = `${event.target}${event.targetSlot}`;
-      if (m && !event.residual) {
-        // The second and third victims of a spread move get the animation too; several hits on one Pokémon play once per hit.
-        const again = { ...m.info, tSide, tSlot: t, damage: true, miss: false };
-        if (!m.done.has(hitKey)) {
-          m.done.add(hitKey);
-          await field("move", again);
-        } else if ((m.seen[hitKey] || 0) > 0 && (m.counts[hitKey] || 0) > 1) await field("move", again);
-        m.seen[hitKey] = (m.seen[hitKey] || 0) + 1;
-      }
+      if (repeatsDoublesHit(m, event)) await field("move", m.info);
       // This hit's own HP when the event carries it (two hits on one Pokémon in a turn each move the bar); otherwise
       // whatever the battle state says now (events from an older server).
       const to = hit && event.hpAfter != null ? event.hpAfter : hit && now && now.species === hit.species ? now.hp : null;
