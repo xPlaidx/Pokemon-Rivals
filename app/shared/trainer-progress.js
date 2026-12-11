@@ -1,3 +1,4 @@
+import { holdHuntTrainerXp } from "./hunt-reward-bank.js";
 import { bump } from "./research-extra.js";
 import { ensureAreaQuests, rodEarned, rodQuestFor, ROD_LEVELS } from "./area-quests.js";
 import { speciesData } from "./game-data.js";
@@ -198,6 +199,7 @@ export function trainerLevel(p) {
 export function addTrainerXP(p, amount, source) {
   ensureTrainer(p);
   if (!Number.isSafeInteger(amount) || amount <= 0) return;
+  if (holdHuntTrainerXp(p, amount, source)) return;
   const before = trainerLevel(p);
   // Trainer EXP stops at the current region's cap (Lv. 50 in Kanto) until the next region opens.
   p.trainer.xp = Math.min(trainerThreshold(trainerLevelCap(p)), p.trainer.xp + amount);
