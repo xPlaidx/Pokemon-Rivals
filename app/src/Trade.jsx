@@ -140,8 +140,7 @@ export default function TradeScreen({
   player: p,
   trade,
   partner,
-  lookup = "ready",
-  onRetry,
+  missing,
   busy,
   onChoose,
   onConfirm,
@@ -154,20 +153,14 @@ export default function TradeScreen({
   useEffect(() => {
     if (trade?.mine) setPicking(false);
   }, [trade?.mine?.id]);
-  if (lookup !== "ready") return (
+  if (missing) return (
     <SwipePage back={back} className="trade-screen">
       <header className="subpage-heading">
         <BackButton label="Back to Battles" onClick={back} />
         <h1 className="page-title"><Icon name="friends" size={26} /> Trade with {partner}</h1>
       </header>
       <section className="panel">
-        {lookup === "failed" ? (
-          <>
-            <p role="alert">Couldn’t check for an existing offer.</p>
-            <button type="button" className="btn secondary" onClick={onRetry}>Try again</button>
-          </>
-        ) : lookup === "missing" ? <p role="status">That trade is no longer open.</p>
-          : <p role="status">Checking for an existing offer…</p>}
+        <p role="status">That trade is no longer open.</p>
       </section>
     </SwipePage>
   );

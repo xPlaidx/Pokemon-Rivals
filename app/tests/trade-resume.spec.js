@@ -29,17 +29,23 @@ test("crossed offers reuse the first trade and the friend action reopens it", as
 
   await page.setViewportSize({width:393,height:852});
   await enter(page,b);
-  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
+  await Promise.all([page.waitForResponse(r => /\/api\/trades(?:\?.*)?$/.test(r.url())),
+    page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click()]);
   const trade = page.getByRole("button",{name:`Trade with ${alice}`,exact:true});
-  let unblock;
+  let unblock, started;
+  const requested = new Promise(resolve => { started = resolve; });
   const delayed = new Promise(resolve => { unblock = resolve; });
   await page.route(/\/api\/trades(?:\?.*)?$/, async route => {
+    started();
     await delayed;
     await route.fallback();
   }, {times:1});
   try {
     await trade.click();
-    await expect(page.getByText("Checking for an existing offer…")).toBeVisible();
+    await requested;
+    await expect(trade).toBeVisible();
+    await expect(page.getByText("Checking for an existing offer…")).toHaveCount(0);
+    await expect(page.locator(".trade-screen")).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"Choose Pokémon"})).toHaveCount(0);
   } finally { unblock(); }
   await expect(page.getByText(`${alice} offered a Pokémon. Choose one to trade back.`)).toBeVisible();
@@ -47,4 +53,49 @@ test("crossed offers reuse the first trade and the friend action reopens it", as
   await trade.click();
   await expect(page.getByText(`${alice} offered a Pokémon. Choose one to trade back.`)).toBeVisible();
   expect((await call("trades",undefined,b)).trades.map(t=>t.id)).toEqual([original.id]);
+});
+
+test("a failed trade lookup keeps Battles open; retry opens a new offer only after a fresh lookup", async ({page}) => {
+  const suffix = Date.now().toString().slice(-7);
+  const alice = `RetryA${suffix}`, bob = `RetryB${suffix}`;
+  const a = await account(alice), b = await account(bob);
+  await call("friends/request", {name:bob}, a);
+  await call("friends/respond", {name:alice,accept:true}, b);
+  await enter(page,b);
+  const nav = page.getByRole("navigation",{name:"Main navigation"});
+  await Promise.all([page.waitForResponse(r => /\/api\/trades(?:\?.*)?$/.test(r.url())),
+    nav.getByRole("button",{name:/^Battles/}).click()]);
+  const trade = page.getByRole("button",{name:`Trade with ${alice}`,exact:true});
+  await page.route(/\/api\/trades(?:\?.*)?$/, route => route.fulfill({
+    status: 503,
+    json: {error: "Unavailable"},
+  }), {times:1});
+  await trade.click();
+  await expect(page.getByText(/Couldn’t check for an existing offer/)).toBeVisible();
+  await expect(trade).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Choose Pokémon"})).toHaveCount(0);
+
+  let unblock, started;
+  const requested = new Promise(resolve => { started = resolve; });
+  const delayed = new Promise(resolve => { unblock = resolve; });
+  await page.route(/\/api\/trades(?:\?.*)?$/, async route => {
+    started();
+    await delayed;
+    await route.fallback();
+  }, {times:1});
+  try {
+    await trade.click();
+    await requested;
+    await nav.getByRole("button",{name:/^Home/}).click();
+    const response = page.waitForResponse(r => /\/api\/trades(?:\?.*)?$/.test(r.url()) && r.ok());
+    unblock();
+    await response;
+  } finally { unblock(); }
+  await expect(nav.getByRole("button",{name:/^Home/})).toHaveAttribute("aria-current","page");
+  await expect(page.getByRole("heading",{name:"Choose Pokémon"})).toHaveCount(0);
+
+  await nav.getByRole("button",{name:/^Battles/}).click();
+  await trade.click();
+  await expect(page.getByRole("heading",{name:"Choose Pokémon"})).toBeVisible();
+  expect((await call("trades",undefined,b)).trades).toHaveLength(0);
 });
