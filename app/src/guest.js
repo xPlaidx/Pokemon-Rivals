@@ -1,3 +1,7 @@
+import { creditHuntBank, markHuntRewardEncounter, withHuntRewards } from "../shared/hunt-reward-bank.js";
+import { MONEY_CAP as HUNT_MONEY_CAP } from "../shared/money.js";
+import { STACK_MAX as HUNT_STACK_MAX } from "../shared/stack.js";
+import { addTrainerXP as addHuntTrainerXP } from "../shared/trainer-progress.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
@@ -599,6 +603,7 @@ export function createGuestClient(
         if (entry?.kind === "tower") throw Error("No items in the Battle Tower.");
         rememberParticipant(entry);
         useBattleItem(p, entry, body);
+        markHuntRewardEncounter(p, entry?.kind, body.huntRewards);
         rememberParticipant(entry);
         syncConditionFromBattle(p, entry);
         settleWildResult(p, entry, randomInt);
@@ -930,6 +935,7 @@ export function createGuestClient(
         if (!chooseWithItems(entry.battle, "p1", engine, items))
           throw Error(battleChoiceError(entry.battle, "p1", body.choice));
         commitItems();
+        markHuntRewardEncounter(p, entry.kind, body.huntRewards);
         rememberParticipant(entry);
         advanceAI(entry.battle);
         rememberParticipant(entry);
@@ -953,6 +959,7 @@ export function createGuestClient(
           throw Error("Unlock Ultra Balls at Oak’s lab first.");
         const ballId = isBallId(body.ball) ? body.ball : "basic";
         spendBall(p, ballId);
+        markHuntRewardEncounter(p, entry.kind, body.huntRewards);
         const wild = entry.battle.p2.active[0];
         const chance = catchChance(
           p.encounter.species,
@@ -988,29 +995,35 @@ export function createGuestClient(
             hp: wild.hp,
             maxhp: wild.maxhp,
           };
-          awardExpeditionBonus(p, randomInt);
           rememberParticipant(entry);
-          const reward = applyCatchRewards(p, c, entry.participants || [], entry.battle);
-          recordCatch(p, c);
-          recordResearch(p, {
-            kind: "catch",
-            species: c.species,
-            level: c.level,
-            area: c.area || p.expeditionLocation,
-            expeditionId: c.id,
-            active: true,
-            legendary: c.legendaryQuest,
-            shiny: !!c.shiny,
-            ball: ballId,
-            held: !!c.heldItem,
+          const banked = !!c.bankHuntRewards;
+          const reward = withHuntRewards(p, () => {
+            awardExpeditionBonus(p, randomInt);
+            const reward = applyCatchRewards(p, c, entry.participants || [], entry.battle);
+            recordCatch(p, c);
+            recordResearch(p, {
+              kind: "catch",
+              species: c.species,
+              level: c.level,
+              area: c.area || p.expeditionLocation,
+              expeditionId: c.id,
+              active: true,
+              legendary: c.legendaryQuest,
+              shiny: !!c.shiny,
+              ball: ballId,
+              held: !!c.heldItem,
+            });
+            discoverItem(p, randomInt, false);
+            rollFossil(p, c.area || p.expeditionLocation, randomInt);
+            return reward;
           });
-          discoverItem(p, randomInt, false);
-          rollFossil(p, c.area || p.expeditionLocation, randomInt);
+          if (c.shiny && p.huntRewardBank && c.bankHuntRewards) p.huntRewardBank.ready = true;
+          delete c.bankHuntRewards;
           if (reward.keep) {
             p.party.push(c);
             if (p.teamIds.length < 6) p.teamIds.push(c.id);
           }
-          message = catchMessage(c.species, reward);
+          message = banked ? `Caught ${c.species}! Rewards are saved for the end of your hunt.` : catchMessage(c.species, reward);
           p.encounter = null;
           entry.battle.destroy();
           entry = null;
@@ -1028,12 +1041,17 @@ export function createGuestClient(
           message,
           caught: caughtPokemon,
         };
+      } else if (path === "hunt/finish") {
+        if (p.encounter) throw Error("Finish your current encounter first.");
+        creditHuntBank(p, body?.id, { moneyCap: HUNT_MONEY_CAP, stackMax: HUNT_STACK_MAX, addTrainerXP: addHuntTrainerXP });
+        result = details(p);
       } else if (path === "flee") {
         forfeitTrainer(p, entry);
         if (entry?.kind === "tower") leaveFrontier(p, entry.facility); // leaving a Frontier battle ends the streak
         if (entry?.kind === "simulated-friend" && !entry.battle.ended)
           recordFriendActivity(p, { kind: "battle", friend: entry.battle.p2.name, won: false });
         if (p.encounter) breakChain(p);
+        if (p.huntRewardBank) p.huntRewardBank.ready = true;
         p.encounter = null;
         entry?.battle.destroy();
         entry = null;
