@@ -1,3 +1,14 @@
+## Version 2.10.0 (379) · Main and Beta · December 11, 2026
+
+- **Hunts:** Claim banked rewards when the hunt ends. Pokémon EXP and catches still count immediately. Long hunt summaries load in batches, and a failed throw no longer looks like a catch.
+- **Legendary Catches:** Every successful catch now adds that Pokémon to your Collection, even if you already own one.
+- **Friends & Trades:** Show friends up to three Pokémon you’re looking for. The message header stays below the status bar, and opening an existing trade no longer flashes.
+- **Trainer Battles:** Solo fights won’t get stuck waiting on a friend. Tower trainers sometimes switch for a better matchup.
+- **Sinnoh Battles:** Platinum-style HP boxes, dialogue, battlefields, and Pokémon entrances are closer to the original.
+- **Battle Animations:** Poké Balls stay visibly sized during throws and catches. Spread moves animate once, and Ember and other projectiles still play on misses.
+- **Shiny Incubator:** If the egg’s normal shiny roll fails, the special incubator adds a separate 25% chance.
+- **Startup:** Rivals goes from the animated intro straight into the game, with no second loading animation.
+
 ## Version 2.9.0 (378) · Main and Beta · December 7, 2026
 
 - **Battle Tower:** The same Pokémon can show up with different moves and held items. Expect more varied matchups and less reliance on Outrage.
