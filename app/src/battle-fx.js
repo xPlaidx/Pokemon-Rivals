@@ -6,6 +6,7 @@ import entryFrames from "./emerald-entry-frames.json";
 import platinumEntry from "./platinum-entry.json";
 import { spriteId, spriteKey, spriteName, preferredSpriteStyle } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
+import { addBattleBall } from "./battle-ball";
 import { ballArt, ballTextureKey } from "../shared/ball-art.js";
 import { avatarSendout, avatarPortrait, ALL_AVATARS, DEFAULT_AVATAR } from "./avatar";
 import { battleWon } from "../shared/battle-won.js";
@@ -45,7 +46,7 @@ export function loadThrownBall(scene, id) {
 export const FLIGHT_MS = 380;
 export function throwBall(scene, { fromX, fromY, toX, toY, ratio = 1 }) {
   playBattleEffect("se_ball_throw");
-  const ball = scene.add.image(fromX, fromY, "poke-ball").setDisplaySize(36 * ratio, 36 * ratio).setDepth(1000).setAlpha(0);
+  const ball = addBattleBall(scene, fromX, fromY, "poke-ball", ratio).setDepth(1000).setAlpha(0);
   const kick = -(toY - fromY) * 1.1;
   return new Promise((resolve) => {
     scene.tweens.addCounter({

@@ -22,6 +22,7 @@ import { avatarSendout, avatarPortrait, ALL_AVATARS } from "./avatar";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollKey, dollOriginY } from "./substitute-doll";
+import { addBattleBall } from "./battle-ball";
 export default function Arena({
   battle,
   playIntro,
@@ -261,13 +262,11 @@ export default function Arena({
           standY = target.y,
           // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
           midY = standY - target.displayHeight * 0.5,
-          ground = Math.min(standY, 216) - 16;
+          ground = Math.min(standY, 216) - 16,
+          // Position the cropped ball by its center, keeping its bottom on the field.
+          landedBallY = ground - 14;
         this.announce(ballThrowText(trainer, kind));
-        const ball = this.add
-          .image(20, 315, texture)
-          .setDisplaySize(36, 36)
-          .setDepth(8)
-          .setOrigin(0.5, 0.8);
+        const ball = addBattleBall(this, 20, 315, texture).setDepth(8);
         this.captureComplete = complete;
         ref.current.dataset.ballThrow = "true";
         ref.current.dataset.captureBall = kind;
@@ -313,12 +312,12 @@ export default function Arena({
             target.setVisible(false);
             await tween({
               targets: ball,
-              y: ground,
+              y: landedBallY,
               duration: 320,
               ease: "Bounce.easeOut",
             });
           } else {
-            ball.setPosition(endX, ground);
+            ball.setPosition(endX, landedBallY);
             target.setVisible(false);
           }
           const result = await outcome;
@@ -909,11 +908,7 @@ export default function Arena({
               endY = a.y - 26;
             const handDx = startX - (trainer ? trainer.x : 0),
               handDy = startY - (trainer ? trainer.y : 0);
-            const ball = this.add
-              .image(startX, startY, "poke-ball")
-              .setDisplaySize(36, 36)
-              .setDepth(6)
-              .setAlpha(0);
+            const ball = addBattleBall(this, startX, startY, "poke-ball").setDepth(6).setAlpha(0);
             // The cartridge ball goes only a little up (the hand is already high), then falls like a dropped ball onto the
             // spot where the Pokémon will stand, turning slowly as it drops.
             const flight = 380;
