@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { Sprite, Icon, TrainerPortrait, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { speciesLabel } from "../shared/game-data.js";
 import { EV_NAMES } from "./hunt-session.js";
+const CATCH_PAGE_SIZE = 40;
 const number = (n) => (n || 0).toLocaleString();
 function Pill({ children, tone, icon }) {
   return (
@@ -13,6 +14,7 @@ function Pill({ children, tone, icon }) {
   );
 }
 export default function HuntSummary({ session, onContinue }) {
+  const [shown, setShown] = useState(CATCH_PAGE_SIZE);
   const count = (outcome) =>
     session.records.filter((r) => r.outcome === outcome).length;
   const caught = session.records.flatMap((r) => (r.caught ? [r.caught] : []));
@@ -97,7 +99,7 @@ export default function HuntSummary({ session, onContinue }) {
             <section className="hunt-summary-group" aria-label="Pokémon caught">
               <h3>Pokémon caught</h3>
               <ul className="hunt-summary-list">
-                {caught.map((mon, i) => (
+                {caught.slice(0, shown).map((mon, i) => (
                   <li key={mon.id || i}>
                     <Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={48} />
                     <span className="hunt-mon-name">
@@ -112,6 +114,11 @@ export default function HuntSummary({ session, onContinue }) {
                   </li>
                 ))}
               </ul>
+              {shown < caught.length && (
+                <button className="btn secondary" type="button" onClick={() => setShown((n) => n + CATCH_PAGE_SIZE)}>
+                  Show more catches ({caught.length - shown} remaining)
+                </button>
+              )}
             </section>
           )}
           <section
