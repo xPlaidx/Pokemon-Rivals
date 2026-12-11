@@ -1006,10 +1006,8 @@ export function createGuestClient(
           });
           discoverItem(p, randomInt, false);
           rollFossil(p, c.area || p.expeditionLocation, randomInt);
-          if (reward.keep) {
-            p.party.push(c);
-            if (p.teamIds.length < 6) p.teamIds.push(c.id);
-          }
+          p.party.push(c);
+          if (p.teamIds.length < 6) p.teamIds.push(c.id);
           message = catchMessage(c.species, reward);
           p.encounter = null;
           entry.battle.destroy();

@@ -9,7 +9,7 @@ import { once } from "node:events";
 
 import { ensureResearch } from "../shared/research-quests.js";
 import { regionBadges } from "../shared/region-progress.js";
-test("account Hoenn investigations require their region and authoritative research, spend one ticket and preserve species region", async (t) => {
+test("account Hoenn investigations preserve region, spend tickets, and retain repeat legendary catches", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-hoenn-content-"));
   const child = spawn(process.execPath, ["server/index.js"], {
     env: {
@@ -86,10 +86,14 @@ test("account Hoenn investigations require their region and authoritative resear
     .slice(0, 7)
     .map((b) => b.id);
   p.tickets = 5;
+  p.master = 2;
+  p.party.push({ id: "old-regirock", species: "Regirock", level: 40, xp: 0, shiny: false },
+    { id: "old-shiny-regirock", species: "Regirock", level: 40, xp: 0, shiny: true });
   ensureResearch(p);
   const s = p.quests.legends.regirock;
   s.discovered = true;
   s.firstClaimed = true;
+  s.caughtCount = 2;
   s.progress = { visits: 2, typedDefeats: 5, activeClears: 1 };
   db.prepare("UPDATE users SET data=? WHERE name=?").run(
     JSON.stringify(p),
@@ -115,4 +119,18 @@ test("account Hoenn investigations require their region and authoritative resear
   const saved = (await call("me")).data;
   assert.equal(saved.encounter.legendaryQuest, "regirock");
   assert.equal(saved.quests.legends.regirock.attempts, 1);
+
+  const first = await call("catch", { ball: "master" });
+  assert.equal(first.status, 200);
+  assert.match(first.data.message, /Added to your collection/);
+  assert.equal(first.data.player.quests.legends.regirock.caughtCount, 3);
+  assert.equal(first.data.player.quests.legends.regirock.chain, saved.encounter.shiny ? 0 : 1);
+  assert.equal((await call("quests/encounter", { id: "regirock" })).status, 200);
+  assert.equal((await call("catch", { ball: "master" })).status, 200);
+  const reloaded = (await call("me")).data;
+  const copies = reloaded.party.filter((c) => c.species === "Regirock");
+  assert.equal(copies.length, 4);
+  assert.equal(new Set(copies.map((c) => c.id)).size, 4);
+  assert.equal(reloaded.quests.legends.regirock.caughtCount, 4);
+  assert.equal(reloaded.pokemonCandies.Regirock, 2);
 });
