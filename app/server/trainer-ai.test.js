@@ -384,3 +384,64 @@ test("a rejected forced send-out falls back without stranding the player", () =>
   assert.ok(b.p1.activeRequest.active);
   b.destroy();
 });
+
+test("Tower sometimes pivots from a bad matchup before a hit, but only to a useful healthy counter", () => {
+  const fire = mon("Magcargo", 50, ["flamethrower", "earthpower"]);
+  const counter = mon("Starmie", 50, ["thunderbolt", "surf"]);
+  const foe = mon("Gyarados", 50, ["waterfall"]);
+  const flags = trainerAiFlags({ kind: "elite" });
+  const other = fight(flags, foe, fire, counter);
+  const tower = fight(flags | AI.TOWER_MATCHUP, foe, fire, counter);
+  assert.equal(shouldSwitch(other, () => 0), 0, "regular AI still waits for a hit");
+  assert.equal(shouldSwitch(tower, () => 0), 2, "the Tower recognizes both type matchups");
+  assert.equal(shouldSwitch(tower, n => n - 1), 0, "the switch is not automatic");
+  const active = tower.p2.active[0];
+  active.boosts.spa = 2;
+  assert.equal(shouldSwitch(tower, () => 0), 0, "does not throw away a setup");
+  active.boosts.spa = 0;
+  tower.p1.active[0].hp = 1;
+  assert.equal(shouldSwitch(tower, () => 0), 0, "takes a finishing attack instead of switching");
+  tower.p1.active[0].hp = tower.p1.active[0].maxhp;
+  tower.p2.pokemon[1].hp = 1;
+  assert.equal(shouldSwitch(tower, () => 0), 0, "does not bring in a nearly fainted counter");
+  tower.p2.pokemon[1].hp = Math.floor(tower.p2.pokemon[1].maxhp * 0.25);
+  tower.p2.sideConditions.stealthrock = {};
+  assert.equal(shouldSwitch(tower, () => 0), 0, "accounts for hazard damage on entry");
+  delete tower.p2.sideConditions.stealthrock;
+  tower.p2.pokemon[1].hp = tower.p2.pokemon[1].maxhp;
+  for (const slot of tower.p2.pokemon[1].moveSlots) if (slot.id === "thunderbolt") slot.pp = 0;
+  assert.equal(shouldSwitch(tower, () => 0), 0, "an exhausted counter move doesn't count");
+});
+
+test("Tower can leave a matchup where its only attacks are absorbed", () => {
+  const tower = fight(AI.TOWER_MATCHUP, mon("Vaporeon", 50, ["surf"], { ability: "waterabsorb" }),
+    mon("Seaking", 50, ["waterpulse", "surf", "rest"]),
+    mon("Lanturn", 50, ["thunderbolt", "icebeam"]));
+  assert.equal(shouldSwitch(tower, () => 0), 2);
+  tower.p2.activeRequest.active[0].trapped = true;
+  assert.equal(shouldSwitch(tower, () => 0), 0);
+});
+
+test("an accepted Tower switch starts a three-turn cooldown but does not block emergencies", () => {
+  const lead = mon("Magcargo", 50, ["flamethrower"]);
+  const counter = mon("Starmie", 50, ["thunderbolt"]);
+  const foe = mon("Gyarados", 50, ["splash"]);
+  const tower = fight(AI.TOWER_MATCHUP, foe, lead, counter);
+  tower.random = () => 0;
+  const turn = tower.turn;
+  tower.choose("p1", "move 1");
+  advanceAI(tower);
+  assert.equal(tower.p2.active[0].species.name, "Starmie");
+  assert.equal(tower.rivalsLastSwitchTurn, turn);
+
+  const back = fight(AI.TOWER_MATCHUP, foe, lead, counter);
+  back.rivalsLastSwitchTurn = back.turn;
+  assert.equal(shouldSwitch(back, () => 0), 0);
+  back.turn += 2;
+  assert.equal(shouldSwitch(back, () => 0), 0);
+  back.turn++;
+  assert.equal(shouldSwitch(back, () => 0), 2);
+  back.rivalsLastSwitchTurn = back.turn;
+  back.p2.active[0].volatiles.perishsong = { duration: 1 };
+  assert.equal(shouldSwitch(back, () => 0), 2, "don't stay in and faint because of the cooldown");
+});

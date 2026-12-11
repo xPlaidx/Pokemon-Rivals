@@ -9,7 +9,7 @@ import { catalog } from "./game-data.js";
 import { randomTraits, STAT_KEYS } from "./individuals.js";
 import { regionChampion } from "./region-content.js";
 import { friendBattleSet, FRIEND_BATTLE_LEVEL } from "./friend-battle.js";
-import { trainerAiFlags } from "./trainer-ai.js";
+import { AI, trainerAiFlags } from "./trainer-ai.js";
 import { recordItemUse } from "./item-usage.js";
 import { STACK_MAX } from "./stack.js";
 import { movesFor } from "./battle.js";
@@ -233,7 +233,7 @@ export function towerBattleSetup(p, run, toSet) {
     next,
     playerTeam: towerPlayerTeam(p, run, toSet),
     opponentName: next.trainer.name,
-    ai: trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }),
+    ai: trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
   };
 }
 // `live` says whether this engine still has the streak's battle open (a restarted server has none, so the battle restarts).
