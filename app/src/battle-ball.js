@@ -27,7 +27,10 @@ function visibleBallFrame(texture) {
     }
   }
   if (right < 0) return null;
-  return texture.add(BALL_FRAME, 0, left, top, right - left + 1, bottom - top + 1);
+  const originalFrame = texture.firstFrame;
+  const frame = texture.add(BALL_FRAME, 0, left, top, right - left + 1, bottom - top + 1);
+  texture.firstFrame = originalFrame;
+  return frame;
 }
 
 export function addBattleBall(scene, x, y, key, ratio = 1) {
