@@ -39,9 +39,9 @@ import { candyCount, candyFamily } from "../shared/oak-research.js";
 import EggMark from "./EggMark";
 import { healingNotice } from "../shared/party-healing.js";
 import FriendMessages from "./FriendMessages";
-import { spendBall } from "../shared/balls.js";
+import { BALL_FIELDS } from "../shared/balls.js";
 import HuntSummary from "./HuntSummary";
-import { newHuntSession, recordHuntBattle } from "./hunt-session.js";
+import { newHuntSession, recordHuntBattle, huntRewardBaseline } from "./hunt-session.js";
 import { eggReceivedNotice } from "./egg-notice.js";
 import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
@@ -700,11 +700,9 @@ function App() {
   function settleHuntBattle(outcome, before, after, caught = null, spentBall = null) {
     const session = huntSession.current;
     if (!session?.current || session.current.settled || session.owner !== p.trainerId) return;
-    const rewardBefore = { ...before, items: { ...before.items } };
-    if (spentBall && !before.simulated) spendBall(rewardBefore, spentBall);
+    const rewardBefore = huntRewardBaseline(before, spentBall, BALL_FIELDS[spentBall]);
     const next = recordHuntBattle(session, session.current.key, outcome, before, after, battleRewardGroups(rewardBefore, after), caught);
-    next.current.settled = true;
-    saveHuntSession(next);
+    saveHuntSession({ ...next, current: { ...next.current, settled: true } });
   }
   function endHuntSession() {
     closeHuntHatchBreak();
@@ -719,8 +717,9 @@ function App() {
     setGrowth(null);
   }
   function queueBattleLearned(before, after) {
+    const beforeById = new Map((before.party || []).map((mon) => [mon.id, mon]));
     const learned = (after.party || []).flatMap((mon) => {
-      const old = before.party?.find((c) => c.id === mon.id);
+      const old = beforeById.get(mon.id);
       return old ? (mon.moves || []).filter((m) => !(old.moves || []).some((o) => o.id === m.id)).map((m) => ({
         name: mon.nickname || speciesLabel(mon.species), species: mon.species, shiny: mon.shiny, moveId: m.id, move: m.name,
       })) : [];
