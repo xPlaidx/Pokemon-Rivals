@@ -1,3 +1,4 @@
+import { withHuntRewards } from "./hunt-reward-bank.js";
 import { battleRegionFor, capInRegion, isScaled } from "./level-scale.js";
 import { STACK_MAX } from "./stack.js";
 import { gainExperience } from "./pokemon-growth.js";
@@ -98,26 +99,30 @@ export function settleWildResult(p, e, rand) {
   settleCloaks(p, e.participants, e.environment?.terrain, "wild"); // Burmy takes the cloak of the place
   if (e.battle.p2.pokemon.every((c) => c.fainted)) {
     awardBattleXp(p, c, e.participants || [], 1, noExpIds(e.battle));
-    awardExpeditionBonus(p, rand);
-    awardWildResearch(p, "defeat", { active: true });
-    addMoney(p, wildPrize(c.level, p));
-    awardEVs(p, c.species, e.participants || []);
-    recordResearch(p, {
-      kind: "defeat",
-      species: c.species,
-      level: c.level,
-      area: c.area || p.expeditionLocation,
-      expeditionId: c.id,
-      active: true,
-      legendary: c.legendaryQuest,
+    withHuntRewards(p, () => {
+      awardExpeditionBonus(p, rand);
+      awardWildResearch(p, "defeat", { active: true });
+      addMoney(p, wildPrize(c.level, p));
+      awardEVs(p, c.species, e.participants || []);
+      recordResearch(p, {
+        kind: "defeat",
+        species: c.species,
+        level: c.level,
+        area: c.area || p.expeditionLocation,
+        expeditionId: c.id,
+        active: true,
+        legendary: c.legendaryQuest,
+      });
+      discoverItem(p, rand, false, () => spendBudget(p, "items"));
+      rollFossil(p, c.area || p.expeditionLocation, rand);
+      findFieldItem(p, rand); // Pickup and Honey Gather on the lead
+      findTM(p, rand); // a small chance of a TM the player can already buy
+      // A small trickle of Poké Balls from active wins.
+      if (rand(3) === 0 && spendBudget(p, "balls"))
+        p.balls = Math.min(STACK_MAX, (p.balls || 0) + 1);
     });
-    discoverItem(p, rand, false, () => spendBudget(p, "items"));
-    rollFossil(p, c.area || p.expeditionLocation, rand);
-    findFieldItem(p, rand); // Pickup and Honey Gather on the lead
-    findTM(p, rand); // a small chance of a TM the player can already buy
-    // A small trickle of Poké Balls from active wins.
-    if (rand(3) === 0 && spendBudget(p, "balls"))
-      p.balls = Math.min(STACK_MAX, (p.balls || 0) + 1);
+  } else if (c.bankHuntRewards && p.huntRewardBank) {
+    p.huntRewardBank.ready = true;
   }
   breakChain(p);
   p.encounter = null;
