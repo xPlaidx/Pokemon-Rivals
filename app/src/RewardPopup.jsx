@@ -56,8 +56,8 @@ export function rewardDetails(
   if (cash > 0) rows.push(`+₽${cash.toLocaleString("en-US")}`);
   const tx = (after.trainer?.xp || 0) - (before.trainer?.xp || 0);
   if (tx > 0) rows.push(`+${tx} Trainer EXP`);
-  const groups = battleRewardGroups(before, after);
   if (!omitBattleGroups) {
+    const groups = battleRewardGroups(before, after);
     rows.push(
       ...groups.xp.map(
         ({ mon, amount }) =>
@@ -77,10 +77,11 @@ export function rewardDetails(
 }
 export function battleRewardGroups(before, after, finisherId = null) {
   const xp = [];
+  const beforeById = new Map((before.party || []).map((mon) => [mon.id, mon]));
   // Pokémon at the Day Care earn EXP over time, not from battles, so they never belong in a battle or hunt summary.
   const boarded = new Set([...daycareIds(before), ...daycareIds(after)]);
   for (const mon of after.party || []) {
-    const old = before.party?.find((c) => c.id === mon.id);
+    const old = beforeById.get(mon.id);
     if (!old || boarded.has(mon.id)) continue;
     const progress =
       mon.species === old.species
@@ -116,10 +117,9 @@ export function battleRewardGroups(before, after, finisherId = null) {
   // Team Pokémon stuck at the badge level cap (they earn no EXP until the next badge).
   // One that just levelled up to the cap shows its level-up, not this note; it only names the ones that were already capped.
   const cap = capInRegion(before, battleRegionFor(before));
-  const capped = (after.party || []).filter((mon) => {
+  const capped = cap >= 100 ? [] : (after.party || []).filter((mon) => {
     const old = before.party?.find((c) => c.id === mon.id);
     return (
-      cap < 100 &&
       mon.level >= cap &&
       (!old || old.level >= cap) &&
       (!after.teamIds || after.teamIds.includes(mon.id))
@@ -146,8 +146,9 @@ export function CappedNote({ capped }) {
   );
 }
 export function battleGrowth(before, after) {
+  const beforeById = new Map(before.party.map((mon) => [mon.id, mon]));
   const stats = after.party.flatMap((mon) => {
-    const old = before.party.find((c) => c.id === mon.id);
+    const old = beforeById.get(mon.id);
     return old &&
       (mon.level > old.level ||
         Object.keys(mon.stats || {}).some(
