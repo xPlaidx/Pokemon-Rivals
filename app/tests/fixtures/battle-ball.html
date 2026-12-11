@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Battle ball sprite fixture</title>
+<body>
+<script type="module">
+  import Phaser from "phaser";
+  import { addBattleBall } from "../../src/battle-ball.js";
+
+  const files = {
+    emerald: "emerald/items/poke_ball.png",
+    level: "emerald/inventory/level_ball.png",
+    heavy: "emerald/inventory/heavy_ball.png",
+    platinum: "platinum/items/poke_ball.png",
+    quick: "platinum/items/quick_ball.png",
+    timer: "platinum/items/timer_ball.png",
+  };
+  new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: 120,
+    height: 120,
+    pixelArt: true,
+    backgroundColor: "#182020",
+    scene: {
+      preload() {
+        for (const [key, file] of Object.entries(files)) this.load.image(key, "/" + file);
+      },
+      create() {
+        window.showBall = (key, ratio = 1) => {
+          this.children.removeAll(true);
+          const sprite = addBattleBall(this, 60, 60, key, ratio).setAngle(90);
+          const texture = this.textures.get(key);
+          return {
+            width: sprite.displayWidth,
+            height: sprite.displayHeight,
+            origin: [sprite.originX, sprite.originY],
+            originalSize: [texture.get().width, texture.get().height],
+          };
+        };
+      },
+    },
+  });
+</script>
+</body>
+</html>
