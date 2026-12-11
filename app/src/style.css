@@ -1596,30 +1596,6 @@ legend {
   background: #7cbcd8;
   border-radius: 4px;
 }
-.loading-screen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 24px;
-  min-height: 100dvh;
-  background: var(--bg, #111c2b);
-  color: var(--muted, #9eb2a6);
-  font-size: 13px;
-}
-.loading-mark {
-  width: 36px;
-  height: 36px;
-  border: 2px solid var(--line, #ffffff19);
-  border-top-color: var(--accent, #a3d9ff);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @media (max-width: 375px) {
   .page-home .topbar,
   .page-welcome .topbar {

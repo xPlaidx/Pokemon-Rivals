@@ -3029,15 +3029,10 @@ function App() {
     ["explore", "Expeditions"],
     ["friends", "Battles"],
   ];
-  if (!ready)
-    return (
-      <div className="loading-screen">
-        <div className="loading-mark" />
-        <p>Opening Rivals…</p>
-      </div>
-    );
   return (
-    <div
+    <>
+    <OpeningAnimation ready={ready} />
+    {ready && <div
       className={`app page-${p ? page : "welcome"}${page === "battle" && activeBattle ? " has-battle" : ""}`}
     >
       <aside className="desktop-sidebar" inert={huntHatchBreak ? true : undefined}>
@@ -6475,14 +6470,12 @@ function App() {
           </SwipePage>
         </div>
       )}
-    </div>
+    </div>}
+    </>
   );
 }
 createRoot(document.getElementById("root")).render(
-  <>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-    <OpeningAnimation />
-  </>,
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>,
 );
