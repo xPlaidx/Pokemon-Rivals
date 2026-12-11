@@ -1,3 +1,7 @@
+import { creditHuntBank, markHuntRewardEncounter, withHuntRewards } from "../shared/hunt-reward-bank.js";
+import { MONEY_CAP as HUNT_MONEY_CAP } from "../shared/money.js";
+import { STACK_MAX as HUNT_STACK_MAX } from "../shared/stack.js";
+import { addTrainerXP as addHuntTrainerXP } from "../shared/trainer-progress.js";
 import { bump as bumpResearch } from "../shared/research-extra.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
@@ -1263,6 +1267,7 @@ app.post("/api/items/use", (req, res) => {
   try {
     rememberParticipant(e);
     useBattleItem(p, e, req.body);
+    markHuntRewardEncounter(p, e?.kind, req.body?.huntRewards);
     rememberParticipant(e);
     syncConditionFromBattle(p, e);
     settleWildResult(p, e, randomInt);
@@ -1921,6 +1926,7 @@ app.post("/api/move", (req, res) => {
   }
   if (!chooseWithItems(e.battle, "p1", engine, items)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
   commitItems();
+  markHuntRewardEncounter(p, e.kind, req.body?.huntRewards);
   rememberParticipant(e);
   advanceAI(e.battle);
   rememberParticipant(e);
@@ -1943,6 +1949,7 @@ app.post("/api/catch", (req, res) => {
   const ballId = isBallId(req.body.ball) ? req.body.ball : "basic";
   if (ballCount(p, ballId) < 1) return fail(res, 400, "You have no balls of that type.");
   spendBall(p, ballId);
+  markHuntRewardEncounter(p, e.kind, req.body?.huntRewards);
   const wild = e.battle.p2.active[0];
   const mult = ballMultiplier(ballId, {
     species: p.encounter.species,
@@ -1967,29 +1974,35 @@ app.post("/api/catch", (req, res) => {
     if (ballId === "friendball") c.friendship = 200;
     if (ballId === "healball") delete c.cond; // a Heal Ball catch is fully restored
     caughtPokemon = { ...details(c), hp: wild.hp, maxhp: wild.maxhp };
-    awardExpeditionBonus(p, randomInt);
     rememberParticipant(e);
-    const reward = applyCatchRewards(p, c, e.participants || [], e.battle);
-    recordCatch(p, c);
-    recordResearch(p, {
-      kind: "catch",
-      species: c.species,
-      level: c.level,
-      area: c.area || p.expeditionLocation,
-      expeditionId: c.id,
-      active: true,
-      legendary: c.legendaryQuest,
-      shiny: !!c.shiny,
-      ball: ballId,
-      held: !!c.heldItem,
+    const banked = !!c.bankHuntRewards;
+    const reward = withHuntRewards(p, () => {
+      awardExpeditionBonus(p, randomInt);
+      const reward = applyCatchRewards(p, c, e.participants || [], e.battle);
+      recordCatch(p, c);
+      recordResearch(p, {
+        kind: "catch",
+        species: c.species,
+        level: c.level,
+        area: c.area || p.expeditionLocation,
+        expeditionId: c.id,
+        active: true,
+        legendary: c.legendaryQuest,
+        shiny: !!c.shiny,
+        ball: ballId,
+        held: !!c.heldItem,
+      });
+      discoverItem(p, randomInt, false);
+      rollFossil(p, c.area || p.expeditionLocation, randomInt);
+      return reward;
     });
-    discoverItem(p, randomInt, false);
-    rollFossil(p, c.area || p.expeditionLocation, randomInt);
+    if (c.shiny && p.huntRewardBank && c.bankHuntRewards) p.huntRewardBank.ready = true;
+    delete c.bankHuntRewards;
     if (reward.keep) {
       p.party.push(c);
       if (p.teamIds.length < 6) p.teamIds.push(c.id);
     }
-    message = catchMessage(c.species, reward);
+    message = banked ? `Caught ${c.species}! Rewards are saved for the end of your hunt.` : catchMessage(c.species, reward);
     p.encounter = null;
     e.battle.destroy();
     battles.delete(p.name);
@@ -2009,11 +2022,18 @@ app.post("/api/catch", (req, res) => {
     message,
   });
 });
+app.post("/api/hunt/finish", (req, res) => {
+  const p = req.p;
+  if (p.encounter) return fail(res, 409, "Finish your current encounter first.");
+  if (creditHuntBank(p, req.body?.id, { moneyCap: HUNT_MONEY_CAP, stackMax: HUNT_STACK_MAX, addTrainerXP: addHuntTrainerXP })) save(p);
+  res.json(player(p, sendDexReference(req)));
+});
 app.post("/api/flee", (req, res) => {
   const p = req.p;
   forfeitTrainer(p, battles.get(p.name));
   if (battles.get(p.name)?.kind === "tower") leaveFrontier(p, battles.get(p.name).facility); // leaving a Frontier battle ends the streak
   if (p.encounter) breakChain(p);
+  if (p.huntRewardBank) p.huntRewardBank.ready = true;
   p.encounter = null;
   battles.get(p.name)?.battle.destroy();
   battles.delete(p.name);
