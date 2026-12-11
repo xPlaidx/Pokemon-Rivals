@@ -37,8 +37,16 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await expect(friendWants).toContainText("Togepi");
   await expect(friendWants).toContainText("Staryu");
   await expect(page.getByRole("button", { name: "Trade with Misty" })).toBeEnabled();
+  const header = page.locator(".friends-heading");
+  const headerButtons = await header.locator("button").all();
+  const positions = await Promise.all(headerButtons.map(button => button.boundingBox()));
+  expect(Math.max(...positions.map(box => box.y)) - Math.min(...positions.map(box => box.y))).toBeLessThan(4);
+  await friendWants.getByRole("button", { name: "Trade Togepi" }).click();
+  await expect(page.getByRole("heading", { name: "Choose Pokémon" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: /search/i })).toHaveValue("Togepi");
+  await page.getByRole("button", { name: "Back to Battles" }).click();
 
-  const edit = page.getByRole("button", { name: "My trade wishlist" });
+  const edit = page.getByRole("button", { name: "Wishlist" });
   await edit.click();
   const dialog = page.getByRole("dialog", { name: "Trade wishlist" });
   const search = dialog.getByRole("searchbox");

@@ -96,9 +96,11 @@ export function pruneBuilds(p) {
 
 // A copy of the Pokémon wearing the build. Unknown, deleted or mismatched builds give the Pokémon back as it is.
 export function applyBuild(p, c, buildId) {
-  const b = buildId ? p?.builds?.find((x) => x.id === buildId && x.pokemonId === c?.id) : null;
-  if (!b) return c;
-  return { ...c, heldItem: b.item && ITEMS[b.item] ? b.item : null, moveIds: [...b.moves] };
+  const choice = buildId && typeof buildId === "object" ? buildId : null;
+  const id = choice ? choice.buildId : buildId;
+  const b = id ? p?.builds?.find((x) => x.id === id && x.pokemonId === c?.id) : null;
+  if (!b && !choice) return c;
+  return { ...c, ...(b ? { heldItem: b.item && ITEMS[b.item] ? b.item : null, moveIds: [...b.moves] } : {}), ...(choice && Object.hasOwn(choice, "item") ? { heldItem: choice.item || null } : {}) };
 }
 // The held item a Pokémon brings to a Frontier or friend battle, with or without a build.
 export const effectiveItem = (p, c, buildId) => applyBuild(p, c, buildId).heldItem || null;
@@ -106,11 +108,16 @@ export const effectiveItem = (p, c, buildId) => applyBuild(p, c, buildId).heldIt
 export function pickBuilds(p, ids, builds) {
   const out = {};
   if (!builds || typeof builds !== "object") return out;
-  for (const [pokemonId, buildId] of Object.entries(builds)) {
-    if (!buildId) continue;
+  for (const [pokemonId, value] of Object.entries(builds)) {
+    if (!value) continue;
     if (!ids.includes(pokemonId)) throw Error("A build was chosen for a Pokémon that is not on the team.");
-    if (!p.builds?.some((b) => b.id === buildId && b.pokemonId === pokemonId)) throw Error("A chosen build no longer exists.");
-    out[pokemonId] = String(buildId);
+    const choice = typeof value === "object" && !Array.isArray(value) ? value : null;
+    const buildId = choice ? choice.buildId : value;
+    if (buildId && !p.builds?.some((b) => b.id === buildId && b.pokemonId === pokemonId)) throw Error("A chosen build no longer exists.");
+    if (choice) {
+      if (!Object.hasOwn(choice, "item") || (choice.item !== null && (typeof choice.item !== "string" || !buildItemOk(p, choice.item)))) throw Error("Choose a held item you own.");
+      out[pokemonId] = { buildId: buildId || null, item: choice.item };
+    } else if (buildId) out[pokemonId] = String(buildId);
   }
   return out;
 }

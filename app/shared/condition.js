@@ -1,3 +1,4 @@
+import { syncSketchedMoves } from "./sketch.js";
 import { toBattleHp, realHp } from "./level-scale.js";
 import { gameDay } from "./reset-clock.js";
 import { recordItemUse } from "./item-usage.js";
@@ -187,6 +188,7 @@ export function applyConditionToBattle(b, p, now, dex) {
 
 // After every action, copy what the battle did to the team into the save.
 export function syncConditionFromBattle(p, entry, now = Date.now()) {
+  if (["wild", "trainer", "tower"].includes(entry?.kind)) syncSketchedMoves(p, entry.battle?.p1);
   if ((p.simulated && !p.gymRun?.active) || !entry?.battle?.p1) return;
   if (!["wild", "trainer"].includes(entry.kind)) return;
   for (const mon of entry.battle.p1.pokemon) {

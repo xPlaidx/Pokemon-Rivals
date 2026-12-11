@@ -1,3 +1,4 @@
+import "./truant-recharge.js";
 // Shared battle rules and presentation; online authority remains on the server.
 import { speciesData } from "./game-data.js";
 import "./move-split.js";
@@ -116,6 +117,8 @@ export function statusNarration(parts, viewerSide = null) {
   // A hit the substitute took instead of the Pokémon.
   if (kind === "-activate" && /^(move: )?Substitute$/.test(parts[3] || "") && parts.includes("[damage]"))
     return `The SUBSTITUTE took damage for ${name}!`;
+  if (kind === "-singleturn" && parts[3] === "move: Focus Punch") return `${name} is tightening its focus!`;
+  if (kind === "cant" && parts[3] === "Focus Punch") return `${name} lost its focus and couldn’t move!`;
   if (kind === "cant")
     return (
       {
@@ -251,6 +254,7 @@ export function battleEvents(b, side) {
               text: statusNarration(parts, side) || (subPhase === "start" ? `${parts[2]?.split(": ")[1]} made a SUBSTITUTE!` : null),
             },
           ];
+        if (kind === "move" && parts.includes("[still]")) return [];
         const narration =
           {
             "-crit": "A critical hit!",

@@ -1,3 +1,4 @@
+import { syncSketchedMoves } from "./sketch.js";
 import { bump } from "./research-extra.js";
 import { regionBadgeCount } from "./region-progress.js";
 import { grantRewards } from "./rewards.js";
@@ -542,6 +543,9 @@ export function settleIdle(
         )
           break;
       }
+      syncSketchedMoves({ party: team }, b.p1);
+      for (const mon of b.p1.pokemon) delete mon.rivalsSketchSynced;
+      syncSketchedMoves(draft, b.p1);
       for (const mon of b.p1.pokemon)
         conditions[memberIds[mon.name]] = {
           ...realHp(mon),
@@ -737,6 +741,9 @@ export function settleIdle(
           )
             break;
         }
+        syncSketchedMoves({ party: team }, b.p1);
+        for (const mon of b.p1.pokemon) delete mon.rivalsSketchSynced;
+        syncSketchedMoves(draft, b.p1);
         for (const mon of b.p1.pokemon)
           conditions[ids[mon.name]] = {
             ...realHp(mon),

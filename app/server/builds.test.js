@@ -99,3 +99,19 @@ test("the Hall wears a build too", () => {
   startHallRun(p, ["a"], 1, Date.now(), { a: b.id });
   assert.equal(hallOf(p).run.team[0].build, b.id);
 });
+
+test("battle-only held items resolve Tower conflicts without changing builds or Pokémon", () => {
+  const p = player();
+  const build = saveBuild(p, { pokemonId: "b", item: "leftovers", moves: moves(p, "b") });
+  const choices = { b: { buildId: build.id, item: "liechiberry" } };
+  assert.equal(towerEntryProblem(p, ["a", "b", "c"], Date.now(), choices), null);
+  startTowerRun(p, ["a", "b", "c"], 1, Date.now(), choices);
+  const team = towerPlayerTeam(p, towerOf(p).run, toSet);
+  assert.equal(team[1].item, "liechiberry");
+  assert.deepEqual(team[1].moves, build.moves);
+  assert.equal(build.item, "leftovers");
+  assert.equal(p.party[1].heldItem, undefined);
+  assert.equal(applyBuild(p, p.party[0], pickBuilds(p, ["a"], { a: { buildId: null, item: null } }).a).heldItem, null);
+  assert.throws(() => pickBuilds(p, ["a"], { a: { buildId: null, item: "masterball" } }), /held item you own/);
+  assert.throws(() => pickBuilds(p, ["a"], { a: { buildId: build.id, item: null } }), /no longer exists/);
+});

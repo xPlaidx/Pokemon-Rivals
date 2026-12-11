@@ -6,7 +6,7 @@ import { Icon, Sprite } from "./art";
 
 const species = Object.values(catalog.pokemon).sort((a, b) => a.name.localeCompare(b.name));
 
-export function TradeWishlistPicks({ ids, onRemove }) {
+export function TradeWishlistPicks({ ids, onRemove, onSelect }) {
   const show = (ids || []).filter(isWishlistSpecies).slice(0, TRADE_WISHLIST_LIMIT);
   if (!show.length) return null;
   return <ul className="trade-wishlist-picks">
@@ -17,7 +17,7 @@ export function TradeWishlistPicks({ ids, onRemove }) {
         <button type="button" className="btn secondary" aria-label={`Remove ${speciesLabel(name)}`} onClick={() => onRemove(id)}>
           {content}<Icon name="close" size={12} />
         </button>
-      ) : <span className="trade-wishlist-chip">{content}</span>}</li>;
+      ) : onSelect ? <button type="button" className="btn secondary" onClick={() => onSelect(name)} aria-label={`Trade ${speciesLabel(name)}`}>{content}</button> : <span className="trade-wishlist-chip">{content}</span>}</li>;
     })}
   </ul>;
 }

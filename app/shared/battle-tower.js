@@ -187,9 +187,9 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null) {
   return null;
 }
 export function startTowerRun(p, ids, seed, now = Date.now(), builds = null) {
-  const problem = towerEntryProblem(p, ids, now, builds);
-  if (problem) throw Error(problem);
-  const chosen = pickBuilds(p, ids, builds); // the builds worn for this streak (a Pokémon without one goes as it is)
+  const chosen = pickBuilds(p, ids, builds);
+  const problem = towerEntryProblem(p, ids, now, chosen);
+  if (problem) throw Error(problem); // the builds worn for this streak (a Pokémon without one goes as it is)
   const t = towerOf(p);
   if (!p.simulated) {
     if (towerFreeToday(p, now)) t.free = { day: day(now) };

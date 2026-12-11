@@ -4,7 +4,7 @@ import IdlePokemonPicker from "./IdlePokemonPicker";
 // scripts/import-trade-art.py): your Pokémon goes into its Poké Ball, the ball leaves, the glowing orb runs
 // up the link cable from your GBA, passes the other one in the cable, comes back down, and the new Pokémon
 // comes out of its ball.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
@@ -138,6 +138,7 @@ export function TradeAnimation({ sent, received, partner, onDone }) {
 // The trade screen with one friend.
 export default function TradeScreen({
   player: p,
+  initialSpecies,
   trade,
   partner,
   missing,
@@ -148,10 +149,11 @@ export default function TradeScreen({
   onAnimationDone,
   back,
 }) {
-  const [picking, setPicking] = useState(!trade);
-  const [source, setSource] = useState("party");
+  const [picking, setPicking] = useState(!trade || !!initialSpecies);
+  const [source, setSource] = useState(initialSpecies ? "collection" : "party");
+  const initialOffer = useRef(trade?.mine?.id);
   useEffect(() => {
-    if (trade?.mine) setPicking(false);
+    if (trade?.mine && (!initialSpecies || trade.mine.id !== initialOffer.current)) setPicking(false);
   }, [trade?.mine?.id]);
   if (missing) return (
     <SwipePage back={back} className="trade-screen">
@@ -191,7 +193,7 @@ export default function TradeScreen({
           ))}
         </div>
         <IdlePokemonPicker
-          player={p} source={source} selected={[]} max={1} busy={busy} fitArt
+          player={p} source={source} selected={[]} max={1} busy={busy} fitArt initialQuery={initialSpecies || ""}
           canPick={(c) => !tradeBlock(p, c.id)}
           note={(c) => tradeBlock(p, c.id)}
           onToggle={(id) => id === trade?.mine?.id ? setPicking(false) : onChoose(id)}

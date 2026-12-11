@@ -1566,7 +1566,7 @@ function App() {
       return null;
     }
   }
-  async function openTrade(name, id = null) {
+  async function openTrade(name, id = null, species = null) {
     const page = pageNow.current;
     const conversation = messageWith;
     const trainer = p.trainerId || p.name;
@@ -1597,7 +1597,7 @@ function App() {
       }
       name = target.with;
     }
-    setTradeTarget({ name, id });
+    setTradeTarget({ name, id, species });
     setMessageWith(null);
     setPage("trade");
   }
@@ -4703,6 +4703,7 @@ function App() {
                 <TradeScreen
                   key={JSON.stringify([tradeWith, requestedTradeId, currentTrade?.id])}
                   player={p}
+                  initialSpecies={tradeTarget?.species}
                   partner={tradeWith}
                   trade={currentTrade}
                   missing={!!requestedTradeId && !currentTrade}

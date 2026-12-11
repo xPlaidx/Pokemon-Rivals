@@ -254,10 +254,10 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
         {onMessages && (
           <button type="button" className="btn secondary friends-add-button friends-messages-button" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
             <Icon name="mail" size={18} />
-            <span>Messages</span>
             {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
           </button>
         )}
+        {onSaveWishlist && <button type="button" className="btn secondary friends-add-button friends-wishlist-button" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
         <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} onClick={() => setAdding(!showAdd)}>
           {showAdd ? "Close" : "+ Add"}
         </button>
@@ -266,9 +266,6 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
       <div id={bodyId} className="friends-body" hidden={collapsed}>
       {onSaveWishlist && (
         <div className="trade-wishlist-own">
-          <button type="button" className="btn secondary" onClick={() => setEditingWishlist(true)}>
-            <Icon name="handshake" size={18} /> My trade wishlist
-          </button>
           <TradeWishlistPicks ids={data.tradeWishlist} />
         </div>
       )}
@@ -318,8 +315,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
                 </span>
                 {!!f.tradeWishlist?.length && (
                   <div className="friend-trade-wants" role="group" aria-label={`Pokémon ${f.name} wants`}>
-                    <small>Looking for</small>
-                    <TradeWishlistPicks ids={f.tradeWishlist} />
+                    <TradeWishlistPicks ids={f.tradeWishlist} onSelect={onTrade && !busy ? id => onTrade(f.name, null, id) : null} />
                   </div>
                 )}
               </div>

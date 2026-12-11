@@ -1,3 +1,4 @@
+import BattleItems, { battleChoices } from "./BattleItems";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
@@ -177,13 +178,15 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
 
 function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
+  const [items, setItems] = useState({});
   const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: only worn in the Tower, never saved on the Pokémon
   const [tab, setTab] = useState("collection");
   const toggle = (id) => {
+    setItems((now) => { const { [id]: _, ...rest } = now; return rest; });
     setBuilds((now) => { const { [id]: _, ...rest } = now; return rest; });
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= TOWER_TEAM_SIZE ? now : [...now, id]));
   };
-  const worn = Object.fromEntries(Object.entries(builds).filter(([id, b]) => b && picked.includes(id)));
+  const worn = battleChoices(picked, builds, items);
   const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked, Date.now(), worn) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
@@ -207,10 +210,11 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
         </div>
         <SourceTabs value={tab} onChange={setTab} />
         <div className="tower-setup-scroll">
+          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} />
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={TOWER_TEAM_SIZE} busy={busy} onToggle={toggle} />
           ) : (
-            <CompetitivePicker player={p} max={TOWER_TEAM_SIZE} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+            <CompetitivePicker player={p} max={TOWER_TEAM_SIZE} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id)))); }} />
           )}
         </div>
         <div className="tower-setup-footer">

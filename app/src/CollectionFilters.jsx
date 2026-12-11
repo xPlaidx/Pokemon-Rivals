@@ -44,8 +44,8 @@ export const sharedCollectionMatches = (c) => matchesCollection(c, shared.query,
 // Paging through details follows the Collection sort too: with Species or IVs chosen, the boxed Pokémon page in that order.
 export const sharedCollectionOrder = (boxed) => (shared.sort === "species" || shared.sort === "ivs" ? sortedList(boxed, shared.sort) : boxed);
 export const sharedCollectionActive = () => !!shared.query.trim() || shared.favorites || shared.shiny || shared.sort === "shiny" || shared.sort === "eggs";
-export function useCollectionFilters(keep = false, favored = []) {
-  const [query, setQuery] = useState("");
+export function useCollectionFilters(keep = false, favored = [], initialQuery = "") {
+  const [query, setQuery] = useState(initialQuery);
   const [favorites, setFavorites] = useState(false);
   const [shiny, setShiny] = useState(false);
   const [sort, setSort] = useState("default");

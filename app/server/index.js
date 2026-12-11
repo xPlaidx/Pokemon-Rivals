@@ -1,3 +1,5 @@
+import { applyTruantRechargeFix } from "../shared/truant-recharge.js";
+import { syncSketchedMoves } from "../shared/sketch.js";
 import { creditHuntBank, markHuntRewardEncounter, withHuntRewards } from "../shared/hunt-reward-bank.js";
 import { MONEY_CAP as HUNT_MONEY_CAP } from "../shared/money.js";
 import { STACK_MAX as HUNT_STACK_MAX } from "../shared/stack.js";
@@ -185,6 +187,7 @@ import { formSpecies, setPlaceForm } from "../shared/forms.js";
 import { changeForm, settleForms } from "../shared/form-change.js";
 
 const { Battle, Dex } = createRequire(import.meta.url)("pokemon-showdown");
+applyTruantRechargeFix(Dex);
 applyMoveSplitTo(Dex);
 applyCustomSimItemsTo(Dex);
 const dex = Dex.mod("gen4");
@@ -2063,6 +2066,12 @@ const FFA_ENGINE = { seats: FFA_SEATS, snapshot: ffaSnapshot, forfeit: forfeitFf
 const QUADS_ENGINE = { seats: QUADS_SEATS, snapshot: quadsSnapshot, forfeit: forfeitQuads, play: playQuadsTurn, ai: advanceQuadsAI, expire: expireQuadsTurn, placements: quadsPlacements, state: (b) => b.rivalsQuads };
 const ffaEngine = (r) => (r.quads ? QUADS_ENGINE : FFA_ENGINE);
 const ffaSide = (r, name) => ffaEngine(r).seats[(r.seats || []).indexOf(name)];
+function syncFfaSketches(r) {
+  for (const name of r.names.filter(n => !r.aiNames?.includes(n))) {
+    const owner = load(name);
+    if (syncSketchedMoves(owner, r.battle?.[ffaSide(r, name)])) save(owner);
+  }
+}
 function ffaRoomData(r, name) {
   const side = ffaSide(r, name);
   return {
@@ -2103,6 +2112,7 @@ function ffaTimerTick(now = Date.now()) {
     if (now < r.deadline) continue;
     for (const out of eng.expire(r.battle)) if (out.forfeited) (r.left ??= []).push(r.seats[eng.seats.indexOf(out.side)]);
     eng.play(r.battle);
+    syncFfaSketches(r);
     settle(r);
     r.deadlineRound = null;
   }
@@ -2235,6 +2245,7 @@ function moveFfa(req, res, r) {
   if (b[side].choice?.actions?.length) return fail(res, 409, "Your choice is locked. Waiting for the other trainers.");
   if (!validBattleChoice(req.body.choice, false) || !b[side].choose(req.body.choice)) return fail(res, 400, battleChoiceError(b, side, req.body.choice));
   eng.play(b);
+  syncFfaSketches(r);
   settle(r);
   res.json(roomData(r, name));
 }
@@ -2247,6 +2258,7 @@ function leaveFfa(r, name) {
   const eng = ffaEngine(r);
   eng.forfeit(r.battle, side);
   eng.play(r.battle);
+  syncFfaSketches(r);
   settle(r);
 }
 function settleFfa(r) {
@@ -2512,6 +2524,10 @@ function commitRoomChoices(room) {
   }
   room.pendingItems = {};
   room.battle.commitChoices();
+  for (const [index, name] of room.names.entries()) {
+    const owner = load(name);
+    if (syncSketchedMoves(owner, room.battle[index === 0 ? "p1" : "p2"])) save(owner);
+  }
   settle(room);
 }
 app.post("/api/rooms/:id/item", (req, res) => {

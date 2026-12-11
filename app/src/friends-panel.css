@@ -82,3 +82,7 @@ html body .trade-wishlist-results > .btn {
   align-items: center; text-align: left; margin: 0;
 }
 .trade-wishlist-results > .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+.battle-items { display: grid; gap: 6px; margin: 8px 0; }
+.battle-items p { margin: 0; }
+.battle-items select { max-width: 60%; min-width: 0; }

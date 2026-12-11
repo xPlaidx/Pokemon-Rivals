@@ -25,10 +25,11 @@ export default function IdlePokemonPicker({
   max = IDLE_PARTY_MAX,
   canPick = () => true,
   note,
+  initialQuery = "",
   fitArt = false, // centre each Pokémon's visible art in its box tile
 }) {
   const [box, setBox] = useCollectionBox(p);
-  const filters = useCollectionFilters(false, favored);
+  const filters = useCollectionFilters(false, favored, initialQuery);
   const mon0 = (id) => p.party.find((c) => c.id === id);
   const bySpecies = isListSort(filters.sort);
   const baseSlots = storageSlots(p);
