@@ -1,0 +1,62 @@
+import { test, expect } from "@playwright/test";
+import { setup } from "../server/test-support/hoenn-journey.js";
+import { GUEST_KEY } from "../src/guest.js";
+
+test("friends-only wishlist displays, limits edits to three, and reopens saved picks", async ({ page }) => {
+  const { store } = setup();
+  const { player } = JSON.parse(store.getItem(GUEST_KEY));
+  Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
+  player.trainerBattles.rival.done = [];
+  let saved = [];
+  page.setDefaultTimeout(8000);
+  const writes = [];
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("rivals.token", "test-token");
+    localStorage.setItem("rivals.token.server", "");
+    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["friends", "battles"]));
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+  });
+  await page.route("**/api/**", async route => {
+    const path = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (path === "trade-wishlist") {
+      saved = route.request().postDataJSON().species;
+      writes.push(saved);
+      return route.fulfill({ json: { tradeWishlist: saved } });
+    }
+    const view = { me: player, battle: null, rooms: [], friends: {
+      tradeWishlist: saved, incoming: [], outgoing: [], friends: [{ name: "Misty", online: true, tradeWishlist: ["togepi", "staryu"] }],
+    }, alerts: { requests: [], outgoing: [], challenges: [], friends: [] } };
+    return route.fulfill({ json: view[path] ?? (path === "battle" ? null : []) });
+  });
+  await page.goto("/");
+  const battles = page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: /^Battles/ });
+  await battles.click();
+  const friendWants = page.getByLabel("Pokémon Misty wants");
+  await expect(friendWants).toContainText("Togepi");
+  await expect(friendWants).toContainText("Staryu");
+  await expect(page.getByRole("button", { name: "Trade with Misty" })).toBeEnabled();
+
+  const edit = page.getByRole("button", { name: "My trade wishlist" });
+  await edit.click();
+  const dialog = page.getByRole("dialog", { name: "Trade wishlist" });
+  const search = dialog.getByRole("searchbox");
+  for (const name of ["Pikachu", "Eevee", "Ralts"]) {
+    await search.fill(name);
+    await dialog.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(dialog.getByText("3 / 3 selected")).toBeVisible();
+  await search.fill("Abra");
+  await expect(dialog.getByRole("button", { name: "Abra", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Remove Ralts" }).click();
+  await dialog.getByRole("button", { name: "Abra", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save wishlist" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual([["pikachu", "eevee", "abra"]]);
+  await page.reload();
+  await battles.click();
+  await edit.click();
+  await expect(dialog.getByRole("button", { name: "Remove Abra" })).toBeVisible();
+  await expect(dialog.getByText("3 / 3 selected")).toBeVisible();
+});

@@ -46,6 +46,7 @@ import {
   awayIds,
 } from "../shared/condition.js";
 import { catalog } from "../shared/game-data.js";
+import { setTradeWishlist, tradeWishlistOf } from "../shared/trade-wishlist.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
 import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
 import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
@@ -678,6 +679,7 @@ const friendView = (name, p) => {
   } catch {}
   return {
     name,
+    tradeWishlist: theirs.friends?.includes(p.name) ? tradeWishlistOf(theirs) : [],
     avatar: AVATAR_IDS.includes(theirs.avatar) ? theirs.avatar : "red",
     card: {
       level: trainerLevel(theirs),
@@ -737,12 +739,20 @@ function makeFriends(p, other) {
 app.get("/api/friends", (req, res) => {
   const fr = requestsOf(req.p);
   res.json({
+    tradeWishlist: tradeWishlistOf(req.p),
     friends: [...new Set(req.p.friends)].map((n) => friendView(n, req.p)),
     incoming: [...new Set(fr.incoming)],
     outgoing: [...new Set(fr.outgoing)],
     liveBattles: [...rooms.values()].filter((r) => canSpectate(req.p, r) && !r.battle.ended)
       .map((r) => ({ id: r.id, trainers: r.names, style: r.styles?.[r.names[0]] || "singles" })),
   });
+});
+app.post("/api/friends/trade-wishlist", (req, res) => {
+  let tradeWishlist;
+  try { tradeWishlist = setTradeWishlist(req.p, req.body?.species); }
+  catch (error) { return fail(res, 400, error.message); }
+  save(req.p);
+  res.json({ tradeWishlist });
 });
 // Spectators must be mutual friends of both participants; never send either
 // player's private party, move requests, held items, or pending choices.
