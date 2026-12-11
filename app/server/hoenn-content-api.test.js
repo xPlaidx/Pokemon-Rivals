@@ -126,7 +126,21 @@ test("account Hoenn investigations preserve region, spend tickets, and retain re
   assert.equal(first.data.player.quests.legends.regirock.caughtCount, 3);
   assert.equal(first.data.player.quests.legends.regirock.chain, saved.encounter.shiny ? 0 : 1);
   assert.equal((await call("quests/encounter", { id: "regirock" })).status, 200);
-  assert.equal((await call("catch", { ball: "master" })).status, 200);
+
+  const replay = await call("catch", { ball: "master", huntRewards: true });
+  assert.equal(replay.status, 200);
+  assert.ok(replay.data.caught.id, "authoritative catch receipt");
+  assert.match(replay.data.message, /saved for the end of your hunt/);
+  const bank = replay.data.player.huntRewardBank;
+  assert.ok(bank?.id);
+  assert.ok(bank.amounts.money > 0);
+  assert.equal(replay.data.player.pokemonCandies.Regirock, 1);
+  assert.equal((await call("me")).data.huntRewardBank.id, bank.id);
+  const settled = await call("hunt/finish", { id: bank.id });
+  assert.equal(settled.status, 200);
+  assert.equal(settled.data.huntRewardBank ?? null, null);
+  assert.equal(settled.data.money, replay.data.player.money + bank.amounts.money);
+  assert.equal((await call("hunt/finish", { id: bank.id })).data.money, settled.data.money);
   const reloaded = (await call("me")).data;
   const copies = reloaded.party.filter((c) => c.species === "Regirock");
   assert.equal(copies.length, 4);

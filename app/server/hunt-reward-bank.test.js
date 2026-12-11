@@ -47,3 +47,36 @@ test("non-hunt encounters, trainer battles and simulated saves do not bank rewar
     assert.equal(p.huntRewardBank,undefined);
   }
 });
+
+test("an offline Hunt saves a repeat legendary before paying its bank, even across relaunch", async () => {
+  const { createGuestClient, GUEST_KEY } = await import("../src/guest.js");
+  const { setup } = await import("./test-support/hoenn-journey.js");
+  const { ensureResearch } = await import("../shared/research-quests.js");
+  const { regionBadges } = await import("../shared/region-progress.js");
+  const { store } = setup();
+  const data = JSON.parse(store.getItem(GUEST_KEY));
+  const p = data.player;
+  p.regionsOpen = ["johto", "hoenn"];
+  p.badges.push(...regionBadges("hoenn").slice(0, 7).map(b => b.id));
+  p.master = 1;
+  p.money = 100;
+  p.party.push({ id: "qa-regirock", species: "Regirock", level: 40, xp: 0 });
+  ensureResearch(p);
+  const legend = p.quests.legends.regirock;
+  Object.assign(legend, { discovered: true, firstClaimed: true, caughtCount: 1 });
+  store.setItem(GUEST_KEY, JSON.stringify(data));
+  const guest = createGuestClient(store);
+  await guest.api("quests/encounter", { id: "regirock" });
+  const result = await guest.api("catch", { ball: "master", huntRewards: true });
+  const bank = result.player.huntRewardBank;
+  assert.ok(bank?.amounts.money > 0);
+  assert.ok(result.caught.id);
+  assert.equal(result.player.party.filter(m => m.species === "Regirock").length, 2);
+  assert.equal(result.player.money, 100);
+  const relaunched = createGuestClient(store);
+  const before = await relaunched.api("me");
+  assert.equal(before.huntRewardBank.id, bank.id);
+  const payout = await relaunched.api("hunt/finish", { id: bank.id });
+  assert.equal(payout.money, 100 + bank.amounts.money);
+  assert.equal((await relaunched.api("hunt/finish", { id: bank.id })).money, payout.money);
+});
