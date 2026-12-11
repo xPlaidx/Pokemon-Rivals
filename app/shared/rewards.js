@@ -88,7 +88,7 @@ export function grantRewards(p, rewards = {}) {
     }
     if (made) given.shinyEggs = { tier: rewards.shinyEggs.tier, n: made };
   }
-  // The Shiny Incubator: one extra incubator that always hatches a shiny, but takes twice as long.
+  // The Shiny Incubator: one extra incubator with a boosted shiny chance and twice the hatch time.
   if (rewards.shinyIncubator) {
     ensureEggState(p).shinyIncubator = true;
     given.shinyIncubator = true;

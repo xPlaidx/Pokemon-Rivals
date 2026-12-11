@@ -402,8 +402,7 @@ export function ensureEggState(p) {
     }
   return p.eggs;
 }
-// The Shiny Incubator (the Grand Champion's reward) is one extra incubator, always the last: an egg hatched in it is
-// always shiny, but it takes twice as long as in any other incubator.
+// The Shiny Incubator is the Grand Champion's extra, final slot: a bonus shiny roll at half speed.
 export const shinyIncubatorOwned = (p) => !!(p?.eggs?.shinyIncubator || p?.grandChampionAt);
 export const normalIncubatorSlots = (p) =>
   p.simulated
@@ -414,6 +413,7 @@ export const normalIncubatorSlots = (p) =>
 export const incubatorSlots = (p) => normalIncubatorSlots(p) + (shinyIncubatorOwned(p) ? 1 : 0);
 export const shinySlotIndex = (p) => (shinyIncubatorOwned(p) ? normalIncubatorSlots(p) : -1);
 export const SHINY_INCUBATOR_SLOWDOWN = 0.5;
+export const SHINY_INCUBATOR_CHANCE = 0.25;
 // How fast this egg hatches by the clock: the incubator grade, halved in the Shiny Incubator.
 export const eggSpeedFor = (p, egg) => eggSpeed(p) * (egg?.since != null && egg.slot === shinySlotIndex(p) ? SHINY_INCUBATOR_SLOWDOWN : 1);
 export const eggCount = (p) => p.eggs?.list?.length || 0;
@@ -628,7 +628,7 @@ export function inheritedEggMoves(x, y, species) {
   const pool = new Set(eggMovesOf(species));
   return [...new Set([x, y].flatMap((c) => c?.moveIds || []))].filter((m) => pool.has(m));
 }
-export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
+export function hatchEgg(p, egg, now = Date.now(), rollInt = randomInt) {
   const state = ensureEggState(p);
   if (!state.list.some(e => e.id === egg.id)) throw Error("Egg not found.");
   // If another reward supplied this family while the egg waited, prefer a
@@ -650,6 +650,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
   noteSpecies(p, speciesData(species)?.name || species, "hatched");
   noteBabyHatched(p, species); // Johto's Baby Pokémon Study counts it
   bump(p, "hatched", 1, now);
+  const shinySlot = shinySlotIndex(p);
+  const inShinyIncubator = shinySlot >= 0 && egg.since != null && egg.slot === shinySlot;
   const chance = Math.min(1, shinyChanceFor(p, species) * t.shiny * (projectReady(p, "shinyresearch") ? 1.25 : 1));
   const mon = {
     ...traits,
@@ -657,7 +659,8 @@ export function hatchEgg(p, egg, now = Date.now(), rand = Math.random) {
     species,
     level: 5,
     xp: 0,
-    shiny: egg.testShiny || egg.guaranteedShiny || (egg.since != null && egg.slot === shinySlotIndex(p)) || rollShiny(chance, randomInt),
+    shiny: egg.testShiny || egg.guaranteedShiny || rollShiny(chance, rollInt) ||
+      (inShinyIncubator && rollShiny(SHINY_INCUBATOR_CHANCE, rollInt)),
     hatched: true,
     hatchedAt: now,
     eggTier: egg.tier,

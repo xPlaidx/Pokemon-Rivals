@@ -9,7 +9,7 @@ import { SwipePage } from "./ui";
 import { usePagerSwipe } from "./use-pager-swipe";
 import { PROJECTS, projectReady } from "../shared/items.js";
 import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
-import { eggLuck, incubatorGrade, INCUBATOR_GRADES, shinyIncubatorOwned } from "../shared/eggs.js";
+import { eggLuck, incubatorGrade, INCUBATOR_GRADES, shinyIncubatorOwned, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { regionOpen } from "../shared/region-content.js";
 import { charmMultiplier } from "../shared/trainer-actions.js";
 import { grandChampion } from "../shared/trainers.js";
@@ -235,7 +235,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 ...(charms
                   ? [{ id: "shinycharm", name: charms > 1 ? `Shiny Charms ×${charms}` : "Shiny Charm", text: charms > 1 ? `Your shiny chances are ${charmMultiplier(p)} times higher.` : "Doubles your shiny chances." }]
                   : []),
-                ...(shinyIncubatorOwned(p) ? [{ id: "shinyincubator", name: "Shiny Incubator", text: "A fourth incubator: any egg hatched in it is always shiny, but it takes twice as long." }] : []),
+                ...(shinyIncubatorOwned(p) ? [{ id: "shinyincubator", name: "Shiny Incubator", text: `If the normal shiny roll misses, eggs get a separate ${SHINY_INCUBATOR_CHANCE * 100}% chance. They take twice as long to hatch.` }] : []),
                 ...(grade > 0 ? [{ id: "incubatorgrade", name: `${INCUBATOR_GRADES[grade].name} incubators`, text: `Every incubator hatches eggs ${grade >= 2 ? "twice as fast" : `${Math.round((INCUBATOR_GRADES[grade].speed - 1) * 100)}% faster`}.` }] : []),
                 ...(luck > 0 ? [{ id: "eggluck", name: `Better egg odds ${luck > 1 ? `(level ${luck})` : ""}`.trim(), text: "Eggs are slightly more likely to be rare." }] : []),
                 ...PROJECTS.filter((g) => projectReady(p, g.id)),
