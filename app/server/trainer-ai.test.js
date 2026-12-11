@@ -336,3 +336,51 @@ test("self-lowering moves (Close Combat, Draco Meteor) cost something unless the
   assert.equal(scoreOf(b, "dracometeor", f), 100, "a finishing blow costs nothing");
   assert.equal(scoreOf(b, "tackle", f), 100);
 });
+
+test("Wallace gets a legal fallback when the simulator rejects his planned move", () => {
+  const b = fight(trainerAiFlags({ kind: "champion" }),
+    mon("Starmie", 58, ["recover", "surf"]),
+    mon("Milotic", 58, ["recover", "surf", "icebeam", "toxic"]));
+  const choose = b.choose.bind(b);
+  const choices = [];
+  b.choose = (side, command) => {
+    if (side === "p2") {
+      choices.push(command);
+      // Model a planned move rejected at submission using the real simulator's error path.
+      if (choices.length === 1) return choose(side, "move 99");
+    }
+    return choose(side, command);
+  };
+  const turn = b.turn;
+  assert.ok(b.choose("p1", "move 2"));
+  advanceAI(b);
+  assert.match(choices[0], /^move [1-4]$/);
+  assert.equal(choices[1], "default");
+  assert.equal(b.turn, turn + 1);
+  assert.equal(b.p1.choice.actions.length, 0);
+  b.destroy();
+});
+
+test("a rejected forced send-out falls back without stranding the player", () => {
+  const b = fight(trainerAiFlags({ kind: "champion" }),
+    mon("Starmie", 58, ["thunderbolt"]),
+    mon("Wailord", 58, ["splash"]), mon("Milotic", 58, ["surf"]));
+  assert.equal(b.choose("p1", "move 1"), true);
+  b.p2.active[0].hp = 1;
+  assert.equal(b.choose("p2", "move 1"), true);
+  assert.ok(b.p2.activeRequest.forceSwitch);
+  const choose = b.choose.bind(b);
+  const choices = [];
+  b.choose = (side, command) => {
+    if (side === "p2") {
+      choices.push(command);
+      if (choices.length === 1) return choose(side, "switch 99");
+    }
+    return choose(side, command);
+  };
+  advanceAI(b);
+  assert.deepEqual(choices, ["switch 2", "default"]);
+  assert.equal(b.p2.active[0].species.name, "Milotic");
+  assert.ok(b.p1.activeRequest.active);
+  b.destroy();
+});
