@@ -3,7 +3,7 @@
 Platinum's battle text box and message font for battles in Sinnoh places (public/emerald/battle/hud/sinnoh/dialogue.png,
 dialogue-font.png and src/platinum-battle-font.json), from the pokeplatinum decomp.
 Box: window frame 0 (the default option frame) laid out as battle_main.c does (2 tiles left, 3 right, window 4 tiles tall,
-black outside the frame), 240x48 to match the cartridge viewport. Font: res/fonts/font_message.png (glyph id = charmap code - 1).
+black outside the frame), 256x48 for the DS viewport. Font: res/fonts/font_message.png (glyph id = charmap code - 1).
 Usage: POKEPLATINUM=/path/to/pokeplatinum python3 scripts/import-platinum-dialogue.py
 """
 import json, os
@@ -23,7 +23,7 @@ for y in range(24):
         i = sheet.getpixel((x, y))
         frame.putpixel((x, y), rgb(10 if i == 0 else i))
 tile = lambda n: frame.crop(((n % 6) * 8, (n // 6) * 8, (n % 6) * 8 + 8, (n // 6) * 8 + 8))
-W, H = 30, 6
+W, H = 32, 6
 box = Image.new("RGBA", (W * 8, H * 8), rgb(15))  # interior: white
 def put(n, cx, cy): box.paste(tile(n), (cx * 8, cy * 8))
 inner = W - 5
@@ -65,5 +65,7 @@ for ch in emerald["charmap"]:
     if src in codes: charmap[ch] = codes[src]
     elif ch.isascii() and ch.isprintable(): print("missing", repr(ch))
 charmap["?"] = codes["?"]
-json.dump({"charmap": charmap, "widths": {"normal": widths}}, open(os.path.join(here, "../src/platinum-battle-font.json"), "w"), ensure_ascii=False)
+system_widths = json.load(open(SRC + "/res/fonts/font_system.json"))["glyphWidths"]
+system_widths += [0] * (512 - len(system_widths))
+json.dump({"charmap": charmap, "widths": {"normal": widths, "system": system_widths}}, open(os.path.join(here, "../src/platinum-battle-font.json"), "w"), ensure_ascii=False)
 print("ok", len(charmap), widths[charmap["A"]], widths[charmap[" "]])

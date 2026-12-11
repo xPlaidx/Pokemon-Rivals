@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle, spriteName } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
-import { entrySheet, growBattleSprite, loadThrownBall } from "./battle-fx";
+import { entrySheet, queueEntrySheet, playEntryFrames, entryLength, growBattleSprite, loadThrownBall } from "./battle-fx";
 import { ballThrowText } from "../shared/ball-art.js";
 import {
   playCry,
@@ -19,7 +19,6 @@ import { textHoldMs } from "./battle-text-timing";
 import { haptic } from "./haptics";
 import { hapticPattern } from "./polish";
 import { avatarSendout, avatarPortrait, ALL_AVATARS } from "./avatar";
-import entryFrames from "./emerald-entry-frames.json";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollKey, dollOriginY } from "./substitute-doll";
@@ -105,23 +104,7 @@ export default function Arena({
           [state?.self, true],
         ]) {
           if (!mon) continue;
-          if (!back && !this.load.isLoading()) {
-            const sheet = entrySheet(mon);
-            if (
-              sheet && entryFrames[spriteId(spriteName(mon))] &&
-              !this.textures.exists(sheet) &&
-              !this.failed?.has(sheet)
-            ) {
-              this.load.spritesheet(
-                sheet,
-                `${import.meta.env.BASE_URL}sprites/pet${mon.shiny ? "-shiny" : ""}/${spriteId(spriteName(mon))}.png`,
-                {
-                  frameWidth: 64,
-                  frameHeight: 64,
-                },
-              );
-            }
-          }
+          if (!this.load.isLoading() && !this.failed?.has(entrySheet(mon, back))) queueEntrySheet(this, mon, back);
           const options = { back, shiny: mon.shiny },
             key = spriteKey(spriteName(mon, true), options);
           if (
@@ -131,25 +114,6 @@ export default function Arena({
           )
             this.load.image(key, spriteUrl(spriteName(mon, true), options));
         }
-      }
-      playEntryFrames(mon, sprite) {
-        const key = entrySheet(mon);
-        const commands = entryFrames[spriteId(spriteName(mon))];
-        if (this.reduced || !commands || !key || !this.textures.exists(key)) return;
-        const texture = this.textures.get(key);
-        if (commands.some(([frame]) => !texture.has(frame))) return;
-        texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-        const original = sprite.texture.key;
-        let elapsed = 0;
-        for (const [frame, ticks] of commands) {
-          const show = () => sprite.active && sprite.setTexture(key, frame);
-          if (elapsed === 0) show();
-          else this.time.delayedCall(elapsed, show);
-          elapsed += ticks * (1000 / 59.7275);
-        }
-        this.time.delayedCall(elapsed, () => {
-          if (sprite.active) sprite.setTexture(original, "gen3-frame");
-        });
       }
       create() {
         const stars = this.textures.get("fx-gold_stars");
@@ -772,24 +736,26 @@ export default function Arena({
                 }
               : state[who];
           this.onField[who] = { species: mon.species, name: mon.name || mon.species };
-          this.presented[who] = { key: spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }), id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
           this.fracNow[who] = mon.maxhp ? Math.max(0, Math.min(1, mon.hp / mon.maxhp)) : 1;
           // The new Pokémon's picture may still be loading: wait for it instead of showing the previous one.
-          const wanted = spriteKey(spriteName(mon, true), { back: who === "self", shiny: mon.shiny });
-          if (!this.textures.exists(wanted) && !this.failed?.has(wanted) && !e.waitedForSprite) {
+          const back = who === "self";
+          const wanted = spriteKey(spriteName(mon, true), { back, shiny: mon.shiny });
+          const sheet = this.reduced ? null : entrySheet(mon, back);
+          const needSprite = !this.textures.exists(wanted) && !this.failed?.has(wanted);
+          const needSheet = sheet && !this.textures.exists(sheet) && !this.failed?.has(sheet);
+          if ((needSprite || needSheet) && !e.waitedForSprite) {
             e.waitedForSprite = true;
             this.pending.unshift(e);
-            this.load.image(wanted, spriteUrl(spriteName(mon, true), { back: who === "self", shiny: mon.shiny }));
-            this.load.once("complete", () => {
+            if (needSprite) this.load.image(wanted, spriteUrl(spriteName(mon, true), { back, shiny: mon.shiny }));
+            if (needSheet) queueEntrySheet(this, mon, back);
+            const resume = () => {
+              // A late loader completion must not end a move after the timeout already resumed play.
+              if (!this.playing || this.pending[0] !== e) return;
               this.playing = false;
               this.playNext();
-            });
-            this.time.delayedCall(2500, () => {
-              if (this.playing && this.pending[0] === e) {
-                this.playing = false;
-                this.playNext();
-              }
-            });
+            };
+            this.load.once("complete", resume);
+            this.time.delayedCall(2500, resume);
             if (!this.load.isLoading()) this.load.start();
             return;
           }
@@ -817,6 +783,9 @@ export default function Arena({
             });
             if (this.textures.exists(next) && a.texture.key !== next)
               a.setTexture(next, "gen3-frame");
+            if (a.texture.key === next) {
+              this.presented[who] = { key: next, id: state[who]?.id ?? mon.id, name: mon.name || mon.species };
+            }
           }
           // The HUD follows the Pokémon: switch it to the one being sent out.
           trace("entry", { who, species: mon.species });
@@ -867,7 +836,7 @@ export default function Arena({
               a.setTint(0xf7b6d6);
               this.time.delayedCall(260, () => a.active && a.clearTint());
             }
-            if (who === "opponent") this.playEntryFrames(mon, a);
+            if (sheet) playEntryFrames(this, mon, a, sheet, back);
             if (!this.reduced && !wild) {
               growBattleSprite(this, a, 192, 220, 0.1);
             }
@@ -898,6 +867,7 @@ export default function Arena({
           const trainerLead =
             trainer && !this.reduced && !wild ? (mine ? 550 : 360) : 0;
           // When the next event may start: after the ball lands, the Pokémon pops out and its cry plays.
+          const frameTime = this.reduced ? 0 : entryLength(this, mon, back);
           let settle = null;
           if (this.reduced || wild) reveal();
           else {
@@ -975,14 +945,14 @@ export default function Arena({
                 reveal();
               },
             });
-            settle = launch + flight + (mon.shiny ? 1100 : 560);
+            settle = launch + flight + Math.max(mon.shiny ? 1100 : 560, frameTime);
           }
           this.time.delayedCall(this.reduced ? 120 : 60, () => a.active && a.homeY !== undefined && a.setY(a.homeY));
           this.complete(
             this.reduced
               ? 250
               : (settle ??
-                  (mon.shiny ? 1750 : 1100) + recallDelay + slide + trainerLead),
+                  Math.max(mon.shiny ? 1750 : 1100, frameTime) + recallDelay + slide + trainerLead),
           );
           return;
         }

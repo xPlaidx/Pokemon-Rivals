@@ -10,21 +10,13 @@ export const BattleThemeContext = createContext(null);
 const sets = {};
 export function loadArt(theme = null) {
   const folder = theme ? `${art}${theme}/` : art;
-  return (sets[theme || "emerald"] ??= Promise.all(
-    [
-      "player",
-      "opponent",
-      "hp",
-      "hp-colors",
-      "exp",
-      "status",
-      "dialogue",
-      "normal",
-      "small",
-      // Platinum and Heart & Soul have their own boxes for double battles; Emerald cuts its pair from the foe's.
-      // Platinum's message font is a separate sheet, used only for the dialogue.
-      ...(theme === "sinnoh" ? ["player-doubles", "dialogue-font"] : theme === "johto" ? ["player-doubles", "opponent-doubles"] : []),
-    ].map(async (name) => {
+  const key = theme || "emerald";
+  const names = theme === "sinnoh"
+    ? ["player", "opponent", "player-doubles", "dialogue", "dialogue-font", "name-font", "parts", "digits"]
+    : ["player", "opponent", "hp", "hp-colors", "exp", "status", "dialogue", "normal", "small",
+        ...(theme === "johto" ? ["player-doubles", "opponent-doubles"] : [])];
+  return (sets[key] ??= Promise.all(
+    names.map(async (name) => {
       const image = new Image();
       image.src = folder + name + ".png";
       await image.decode();
@@ -41,7 +33,10 @@ export function loadArt(theme = null) {
       }
       return [name, image];
     }),
-  ).then((entries) => ({ ...Object.fromEntries(entries), theme })));
+  ).then((entries) => ({ ...Object.fromEntries(entries), theme })).catch((error) => {
+    delete sets[key];
+    throw error;
+  }));
 }
 // The team-balls tray (Emerald's own status summary bar and ball tiles), the same in every theme.
 let trayArt;
@@ -70,17 +65,16 @@ export function CartridgeCanvas({ width, height, draw }) {
     };
   }, [theme]);
   useLayoutEffect(() => {
-    if (!assets) return;
     const ctx = ref.current.getContext("2d");
     ctx.clearRect(0, 0, width, height);
-    draw(ctx, assets);
-  }, [assets, draw, width, height]);
+    if (assets?.theme === theme) draw(ctx, assets);
+  }, [assets, draw, width, height, theme]);
   return <canvas ref={ref} width={width} height={height} aria-hidden="true" />;
 }
 
 // `face` "platinum" is Platinum's message font (Sinnoh dialogue); the others are Emerald's.
-const fontOf = (face) => (face === "platinum" ? platinumFont : font);
-const sheetOf = (assets, face) => (face === "platinum" ? assets["dialogue-font"] : assets[face]);
+const fontOf = (face) => (face === "platinum" || face === "system" ? platinumFont : font);
+const sheetOf = (assets, face) => face === "platinum" ? assets["dialogue-font"] : face === "system" ? assets["name-font"] : assets[face];
 const glyphFor = (char, face) => fontOf(face).charmap[char] ?? fontOf(face).charmap["?"];
 const advance = (char, face) => fontOf(face).widths[face === "platinum" ? "normal" : face][glyphFor(char, face)];
 const measure = (text, face) =>
@@ -89,8 +83,8 @@ const measure = (text, face) =>
 // battle and not only while its entrance sparkles. Left off when the name leaves no room before the level.
 const GLYPH = 10;
 const sparkle = typeof Path2D === "function" ? new Path2D(SPARKLE) : null;
-function shinyStar(ctx, name, x, y, limit) {
-  const at = x + measure(name, "small") + 2;
+function shinyStar(ctx, name, x, y, limit, face = "small") {
+  const at = x + measure(name, face) + 2;
   if (!sparkle || at + GLYPH > limit) return;
   ctx.save();
   ctx.translate(at, y);
@@ -127,10 +121,10 @@ function print(ctx, assets, text, x, y, face, limit = Infinity) {
 
 export function drawDialogue(ctx, assets, text) {
   ctx.drawImage(assets.dialogue, 0, 0);
-  // Platinum's text window is 25 tiles (200 px) wide inside its frame, starting 2 tiles in and 1 down.
+  // Platinum's text window is 27 tiles (216 px) wide inside its frame, starting 2 tiles in and 1 down.
   const platinum = assets.theme === "sinnoh";
   const face = platinum ? "platinum" : "normal";
-  const [left, top, wrap] = platinum ? [16, 8, 200] : [16, 9, 208];
+  const [left, top, wrap] = platinum ? [16, 8, 216] : [16, 9, 208];
   const lines = [];
   for (const paragraph of text.split("\n")) {
     let line = "";
@@ -153,58 +147,61 @@ export function drawDialogue(ctx, assets, text) {
 function tile(ctx, source, sx, sy, x, y, width = 8) {
   ctx.drawImage(source, sx, sy, width, 8, x, y, width, 8);
 }
-// Where Platinum's boxes keep each thing (hud/sinnoh/, 128 px wide).
+// Tile destinations follow Platinum healthbox.c's VRAM transfer tables.
+// Each half is one 64×64 object; the imported image removes 12 top rows.
 const SINNOH = {
-  opponent: { name: [10, 4], level: 110, bar: 56 },
-  player: { name: [24, 4], level: 122, bar: 72 },
-  doubles: { name: [17, 4], level: 118, bar: 64 },
+  opponent: { name: 8, level: 72, hp: 56, status: 16 },
+  player: { name: 24, level: 88, hp: 72, status: 32 },
+  doubles: { name: 16, level: 80, hp: 64, status: 24 },
 };
-const SINNOH_BAR_Y = 19;
+const SINNOH_STATUS = { par: 41, frz: 44, slp: 47, psn: 50, tox: 50, brn: 53 };
+
+function platinumNumber(ctx, assets, number, x, y, rightAlign = false) {
+  const chars = String(Math.max(0, number));
+  let dest = x + (rightAlign ? (3 - chars.length) * 8 : 0);
+  for (const digit of chars) {
+    tile(ctx, assets.digits, Number(digit) * 8, 0, dest, y);
+    dest += 8;
+  }
+}
+
 function drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, owned, compact, doubles }) {
   const at = opponent ? SINNOH.opponent : doubles ? SINNOH.doubles : SINNOH.player;
   const box = opponent ? assets.opponent : doubles ? assets["player-doubles"] : assets.player;
-  // A double battle's canvas is 28 px tall: take five plain rows out from under the name so the whole box fits.
-  const lift = doubles ? 5 : 0;
-  if (doubles) {
-    ctx.drawImage(box, 0, 0, 128, 8, 0, 0, 128, 8);
-    ctx.drawImage(box, 0, 13, 128, 20, 0, 8, 128, 20);
-  } else ctx.drawImage(box, 0, 0);
-  const nameY = at.name[1] - (doubles ? 3 : 0);
-  const barY = SINNOH_BAR_Y - lift;
-  const levelText = "㏒" + level;
-  const levelX = at.level - measure(levelText, "small");
-  const name = (mon.name || mon.species).toUpperCase();
-  const gender = /[♀♂]$/.test(name) ? "" : { M: "♂", F: "♀" }[mon.gender] || "";
-  print(ctx, assets, name + gender, at.name[0], nameY, "small", levelX);
-  if (mon.shiny) shinyStar(ctx, name + gender, at.name[0], nameY + 1, levelX);
-  print(ctx, assets, levelText, levelX, nameY, "small");
-  const filled = hp > 0 ? Math.max(1, Math.floor((48 * hp) / mon.maxhp)) : 0;
+  ctx.drawImage(box, 0, 0);
+
+  const rawName = mon.name || mon.species;
+  const gender = mon.gender === "F" ? 60 : mon.gender === "M" ? 62 : 64;
+  const end = at.level - 1;
+  const nameBudget = end - at.name - (mon.shiny ? GLYPH + 2 : 0);
+  let name = rawName;
+  if (measure(name, "system") > nameBudget) {
+    while (name.length && measure(name + "…", "system") > nameBudget) name = name.slice(0, -1);
+    name += "…";
+  }
+  print(ctx, assets, name, at.name, 4, "system", end);
+  if (mon.shiny) shinyStar(ctx, name, at.name, 5, end, "system");
+  tile(ctx, assets.parts, gender * 8, 0, at.level, 4, 16);
+  tile(ctx, assets.parts, (gender + 12) * 8, 0, at.level, 12, 16);
+  platinumNumber(ctx, assets, level, at.level + 16, 8);
+
+  const filled = hp > 0 && mon.maxhp > 0 ? Math.min(48, Math.max(1, Math.floor((48 * hp) / mon.maxhp))) : 0;
+  const colour = filled > 24 ? 2 : filled > 9 ? 11 : 20;
   for (let i = 0; i < 6; i++) {
     const pixels = Math.max(0, Math.min(8, filled - i * 8));
-    const green = filled > 24 || pixels === 0;
-    const offset = green ? 3 : filled > 9 ? 0 : 9;
-    tile(ctx, green ? assets.hp : assets["hp-colors"], (offset + pixels) * 8, 0, at.bar + i * 8, barY);
+    tile(ctx, assets.parts, (colour + pixels) * 8, 0, at.hp + i * 8, 20);
   }
-  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(mon.status === "tox" ? "psn" : mon.status);
-  if (status !== -1) ctx.drawImage(assets.status, 1, status * 8, 18, 8, at.name[0], barY, 18, 8);
-  else if (opponent && owned) {
-    ctx.fillStyle = "#e03838";
-    ctx.fillRect(at.name[0] + 2, barY + 1, 4, 3);
-    ctx.fillStyle = "#f8f8f8";
-    ctx.fillRect(at.name[0] + 2, barY + 4, 4, 3);
-  }
-  if (opponent) return;
-  if (!doubles) {
-    const hpText = `${hp}/${mon.maxhp}`;
-    print(ctx, assets, hpText, 120 - measure(hpText, "small"), 27, "small");
-  }
-  if (!doubles) {
-    // The EXP line fills the trough along the bottom of Platinum's box.
-    const exp = compact || level >= 100 ? 0 : Math.floor((progress * 96) / 100);
-    ctx.fillStyle = "#383838";
-    ctx.fillRect(24, 38, 96, 2);
-    ctx.fillStyle = "#48a8f8";
-    ctx.fillRect(24, 38, exp, 2);
+  tile(ctx, assets.parts, (SINNOH_STATUS[mon.status] ?? 38) * 8, 0, at.status, 20, 24);
+  if (opponent && owned) tile(ctx, assets.parts, 59 * 8, 0, 8, 20);
+  if (opponent || doubles) return;
+
+  platinumNumber(ctx, assets, hp, 64, 28, true);
+  tile(ctx, assets.parts, 69 * 8, 0, 88, 28);
+  platinumNumber(ctx, assets, mon.maxhp, 96, 28);
+  const exp = compact || level >= 100 ? 0 : Math.floor((progress * 96) / 100);
+  for (let i = 0; i < 12; i++) {
+    const pixels = Math.max(0, Math.min(8, exp - i * 8));
+    tile(ctx, assets.parts, (29 + pixels) * 8, 0, 24 + i * 8, 36);
   }
 }
 

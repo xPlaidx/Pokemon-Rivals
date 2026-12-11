@@ -1,7 +1,8 @@
 # Platinum's battle backgrounds and platforms for Sinnoh battles (no licence file; keep private).
 # Writes public/emerald/battle/sinnoh/<name>-<day|twilight|night>.png in the app's 256 x 512 backdrop layout, and
-# records each Sinnoh place's background in shared/data/sinnoh-areas.json.
-# Usage: python3 scripts/import-platinum-backgrounds.py
+# records each Sinnoh place's background in shared/data/sinnoh-areas.json. A second viewport (y=112) has the raised
+# opponent platform for the mobile doubles layout.
+# Usage: python3 scripts/import-platinum-backgrounds.py [--backgrounds-only]
 import json, os, sys
 from PIL import Image
 
@@ -46,9 +47,17 @@ for name, number, folder in BACKGROUNDS.values():
         sheet = Image.new("RGBA", (256, 512), sky.getpixel((128, 111)))
         sheet.paste(sky, (0, 0))
         foe, near = platform(folder, "enemy", pal_name), platform(folder, "player", pal_name)
+        doubles = sky.copy()
+        doubles.alpha_composite(foe, (185 - foe.width // 2, 54 - foe.height // 2))
+        doubles.alpha_composite(near, (max(0, 60 - near.width // 2), 112 - near.height))
         sheet.alpha_composite(foe, (176 - foe.width // 2, 68 - foe.height // 2))
         sheet.alpha_composite(near, (max(0, 60 - near.width // 2), 112 - near.height))
+        sheet.paste(doubles, (0, 112))
         sheet.convert("RGB").save(os.path.join(out_dir, f"{name}-{phase}.png"), optimize=True)
+
+if "--backgrounds-only" in sys.argv:
+    print(len(BACKGROUNDS) * len(PHASES), "backgrounds")
+    sys.exit(0)
 
 # Which background each place's battles use: the one its map header names.
 areas_path = os.path.join(root, "shared", "data", "sinnoh-areas.json")

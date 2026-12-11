@@ -12609,6 +12609,7 @@ html body .move-pick > .move-static[data-new="true"] { border: 2px solid color-m
 
 /* The foe trainer's team as a tray of balls under their HP box */
 .battle-field .cartridge-health .party-balls { width: calc(104 / 128 * 100%); margin: calc(-2 / 128 * 100%) 0 0 calc(-12 / 128 * 100%); }
+.battle-field .cartridge-health[data-hud-theme="sinnoh"] .party-balls { margin-left: 0; }
 .battle-field .cartridge-health .party-balls canvas { width: 100%; height: auto; image-rendering: pixelated; }
 
 /* The tray fades in between the foe's Pokémon and out again */
@@ -14149,13 +14150,24 @@ html body :is(.oak-lab, .goals-page) .lab-fold-head > button { display: flex; al
 :is(.oak-lab, .goals-page) .lab-fold-head small { flex: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
 html body :is(.oak-lab, .goals-page) .panel.lab-fold { padding-block: 8px; }
 
-/* Platinum's health boxes are the full 128 px and sit against the screen edges, as on the DS. */
+/* Adapt Platinum's 256px message frame and edge-aligned cards to the shared viewport. */
+.cartridge-viewport .battle-message[data-hud-theme="sinnoh"] { aspect-ratio: 256 / 48; }
+.battle-field .cartridge-health.hp-panel[data-hud-theme="sinnoh"] { transition: transform 120ms linear, opacity 150ms ease; }
+.battle-field:has([data-entry-self="pending"]) .ally[data-hud-theme="sinnoh"] { transform: translateX(115%); }
+.battle-field:has([data-entry-opponent="pending"]) .enemy[data-hud-theme="sinnoh"] { transform: translateX(-115%); }
+@media (prefers-reduced-motion: reduce) {
+  .battle-field .cartridge-health.hp-panel[data-hud-theme="sinnoh"] { transition: none; }
+}
+.battle-field .cartridge-health.hp-panel[data-hud-theme="sinnoh"] { width: 50%; }
 .battle-field .cartridge-health.hp-panel.enemy[data-hud-theme="sinnoh"] { left: 0; }
-.battle-field .cartridge-health.hp-panel.ally[data-hud-theme="sinnoh"] { left: calc(112 / 240 * 100%); }
-/* Platinum's double boxes are the full 128 px, so they sit flush with the sides instead of past them. */
-.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot1 { left: 0; }
-.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot0 { left: 0; }
-.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.ally { right: 0; }
+.battle-field .cartridge-health.hp-panel.ally[data-hud-theme="sinnoh"] { left: auto; right: 0; }
+.doubles-stage[data-theme-doubles="sinnoh"] .battle-field { background-position: left 28%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud { width: 40%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud .hp-panel { width: 100%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot1 { left: 2%; top: 1%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.foe.slot0 { left: 0; top: 27%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.ally.slot0 { right: 2%; bottom: 25%; }
+.doubles-stage[data-theme-doubles="sinnoh"] .doubles-hud.ally.slot1 { right: 0; bottom: 2%; }
 /* The Champion screen with two professors and, after Sinnoh, four crowns. */
 .grand-champion .region-professors { display: flex; justify-content: center; gap: 12px; }
 .grand-champion .grand-crowns[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }

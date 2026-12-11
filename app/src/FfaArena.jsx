@@ -14,7 +14,7 @@ import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
 import { buildBackdrop } from "./ffa-backdrop";
-import { growBattleSprite, loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
+import { growBattleSprite, loadBallArt, throwBall, ensureEntrySheet, playEntryFrames, entryLength, prepareStars, shinyStars, formFlash, loadTrainerArt, Trainers } from "./battle-fx";
 
 // The field is 720 x 540. Each spot has the centre of its platform and how big its Pokémon is drawn: the two opponents match, and
 // yours is larger because it is closer, and sits low with its platform half out of frame, as in a single battle. A Pokémon's feet stand a little in front of the middle of its platform.
@@ -163,7 +163,8 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         const key = await this.ensure(mon, spot === "mine");
         await this.introDone;
         // A foe's front picture has Emerald's entrance frames; load them before the ball lands.
-        const sheet = spot !== "mine" ? await ensureEntrySheet(this, mon) : null;
+        const back = spot === "mine";
+        const sheet = await ensureEntrySheet(this, mon, back);
         const previous = this.fighters[spot];
         let recall = 0;
         if (previous?.visible && previous.alpha > 0 && !reduced()) {
@@ -194,10 +195,10 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
           growBattleSprite(this, image, size, 240, 0.15);
           this.time.delayedCall(260, () => image.active && image.clearTint());
         }
-        if (sheet) playEntryFrames(this, mon, image, sheet);
+        if (sheet) playEntryFrames(this, mon, image, sheet, back);
         // Shiny Pokémon sparkle as they appear.
         if (mon.shiny) this.time.delayedCall(reduced() ? 0 : 260, () => shinyStars(this, ref.current, image, size));
-        await this.pause(reduced() ? 80 : mon.shiny ? 1100 : 560);
+        await this.pause(reduced() ? 80 : Math.max(mon.shiny ? 1100 : 560, entryLength(this, mon, back)));
       }
       // Castform: the Pokémon flashes white while "transformed!" is said.
       transform(spot) {

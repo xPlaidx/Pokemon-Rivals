@@ -97,7 +97,11 @@ Audited all 354 catalog moves against both pinned Gen III engines, with no eleme
 
 At the user's explicit direction, `src/FamilyCandy.jsx` supplies original code-native SVG artwork: a round cream candy with horizontal bands colored for the selected Pokémon's current one or two types. This is an authorized custom-art exception, not extracted cartridge artwork. Existing type-chip colors supply the bands. Family EV candy uses this artwork in the Pokémon detail button and EV training popup; the original Emerald Rare Candy sprite remains distinct and unchanged.
 
-Sinnoh battle dialogue: `scripts/import-platinum-dialogue.py` builds Platinum's battle text box (message window frame 0, laid out as pokeplatinum's battle_main.c does) and message font (`res/fonts/font_message.png` + widths + charmap) into `public/emerald/battle/hud/sinnoh/` and `src/platinum-battle-font.json`. Only the dialogue uses it; health-box text is unchanged.
+Sinnoh battle dialogue: `scripts/import-platinum-dialogue.py` builds Platinum's battle text box (message window frame 0, laid out as pokeplatinum's battle_main.c does) and message font (`res/fonts/font_message.png` + widths + charmap) into `public/emerald/battle/hud/sinnoh/` and `src/platinum-battle-font.json`. The Sinnoh message frame uses the original 27-tile, 216 px text width; Rivals adapts the full 256 px frame to the mobile field.
+
+Sinnoh health boxes use the source short/tall sprites, cartridge gauge/status/caught/level tiles, system font and HP digits from pret/pokeplatinum commit `485c400f9d7bad10d906d556ba23e5e46d5b3e5e`. Rebuild with `POKEPLATINUM=/path/to/pokeplatinum node scripts/import-platinum-healthbox-parts.mjs` from app/. Coordinates come from the VRAM transfer tables in `src/battle/healthbox.c`. The four-card layout is adapted to the single mobile display.
+
+Platinum entrances use the source front/back alternate image frames, delay, frame commands and palette variants; rebuild with `scripts/import-platinum-entry.py`. DS affine entrance routines, SPA battle/ball effects, and native DS touch-screen menus are not emulated.
 
 ## Gen 1 and Gen 2 Technical Machines
 
