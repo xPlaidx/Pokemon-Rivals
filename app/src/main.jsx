@@ -580,6 +580,7 @@ function App() {
     }),
     huntSession = useRef(null),
     [huntSummary, setHuntSummary] = useState(null),
+    [huntPayoutError, setHuntPayoutError] = useState(""),
     [huntRetry, setHuntRetry] = useState(null),
     [huntHatchBreak, setHuntHatchBreak] = useState(false),
     [huntHatchError, setHuntHatchError] = useState(""),
@@ -642,6 +643,21 @@ function App() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(huntStorageKey)); } catch {}
     huntSession.current = saved && saved.owner === p?.trainerId && Array.isArray(saved.records) ? saved : null;
+    const bank = p?.huntRewardBank;
+    if (!huntSession.current && bank && !p?.encounter) {
+      const areaId = bank.location?.areaId || p.expeditionLocation;
+      const resumable = !!(huntMode && areaId && !bank.ready);
+      saveHuntSession({
+        ...newHuntSession(p.trainerId, areaFor(areaId)?.name || areaId),
+        location: bank.location || { areaId },
+        current: { key: bank.id, settled: true },
+        finished: !resumable,
+      });
+    }
+    if (bank?.ready && !p?.encounter) {
+      if (huntSession.current && !huntSession.current.finished) saveHuntSession({ ...huntSession.current, finished: true });
+      if (huntMode) setHuntMode(false);
+    }
     if (!huntSession.current && huntMode && p?.encounter) {
       lastExplore.current = { areaId: p.expeditionLocation, method: p.encounter.method };
       beginHuntBattle(p.expeditionLocation, p);
@@ -665,11 +681,12 @@ function App() {
         setHuntRetry(count ? `Your ${speciesLabel(p.huntTarget)} chain is saved at ${count.toLocaleString()}. Continue when you’re ready.` :
           "Your previous battle is no longer active. Continue when you’re ready.");
         setPage("battle");
-      } else if (huntSession.current.current.settled) {
+      } else if (huntSession.current.current.settled || bank) {
         saveHuntSession({ ...huntSession.current, finished: true });
         setHuntMode(false);
       }
     }
+    setHuntPayoutError("");
     setHuntSummary(huntSession.current?.finished ? huntSession.current : null);
   }, [huntStorageKey]);
   // Safety net: controls hidden for a Hunt swap always come back, even if a path above missed clearing them.
@@ -710,9 +727,11 @@ function App() {
     const session = huntSession.current;
     setHuntRetry(null);
     setHuntMode(false);
-    if (!session?.records.length) return;
-    const finished = { ...huntSession.current, finished: true };
+    const player = playerNow.current;
+    if (!session?.records.length && !player?.huntRewardBank) return;
+    const finished = { ...(huntSession.current || newHuntSession(player.trainerId, areaFor(player.expeditionLocation)?.name)), finished: true };
     saveHuntSession(finished);
+    setHuntPayoutError("");
     setHuntSummary(finished);
     setBattleResult(null);
     setGrowth(null);
@@ -1183,6 +1202,10 @@ function App() {
     seenReady.current = keys;
   }, [p]);
   async function api(path, body, session = token) {
+    if (["catch", "move", "items/use"].includes(path) && battle?.kind === "wild" &&
+        (huntMode || (huntSession.current && !huntSession.current.finished))) {
+      body = { ...body, huntRewards: true };
+    }
     if (guest) {
       if (!guestClient.current) {
         const module = await import("./guest");
@@ -1202,7 +1225,7 @@ function App() {
     const guard = new AbortController(),
       giveUp = setTimeout(() => guard.abort(), 25000);
     let r;
-    const localDex = ["me", "expedition", "move", "catch"].includes(path) ? "&dex=local-v1" : "";
+    const localDex = ["me", "expedition", "move", "catch", "hunt/finish"].includes(path) ? "&dex=local-v1" : "";
     try {
       // The phone's UTC offset rides along as a query value (not a header, so an older server needs no change).
       r = await fetch(API + "/api/" + path + (path.includes("?") ? "&" : "?") + "tz=" + new Date().getTimezoneOffset() + localDex, {
@@ -2559,15 +2582,9 @@ function App() {
       if (caught) {
         queueBattleLearned(p, d.player);
         const result = battleGrowth(p, d.player);
-        const receipt = d.caught && {
-          pokemon: d.caught,
-          message: d.message,
-          rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
-          groups: battleRewardGroups(p, d.player),
-        };
-        // Hunt mode: the battle rewards still show, then "Next Encounter" starts the next battle (no catch
-        // screen). A shiny ends the hunt instead, with the full catch screen.
-        if (!friendBattle && receipt && (huntMode || (huntSession.current && !huntSession.current.finished))) {
+        // A hunt records one catch and moves on without building a second, per-catch reward card.
+        if (!friendBattle && d.caught && (huntMode || (huntSession.current && !huntSession.current.finished))) {
+          const receipt = { pokemon: d.caught, message: d.message };
           if (!huntSession.current) beginHuntBattle(p.expeditionLocation, p);
           settleHuntBattle("catch", p, d.player, receipt.pokemon, ball);
           scheduleCatchFanfare(departure);
@@ -2581,6 +2598,12 @@ function App() {
           }
           return;
         }
+        const receipt = d.caught && {
+          pokemon: d.caught,
+          message: d.message,
+          rewards: rewardDetails(p, d.player, { omitBattleGroups: true }),
+          groups: battleRewardGroups(p, d.player),
+        };
         if (
           receipt &&
           result.stats.length &&
@@ -5503,14 +5526,26 @@ function App() {
             setP(await api("eggs/special-seen", { eggId: p.eggs.specialDiscoveries[0].eggId })),
           )} />
         )}
-      {huntSummary && !pendingBattleMoves && !moveLearned && !battleLearnedQueue.length && <HuntSummary session={huntSummary} onContinue={() => {
-        saveHuntSession(null);
-        setHuntSummary(null);
-        setBattle(null);
-        setGrowth(null);
-        setBattleResult(null);
-        setPage("explore");
-      }} />}
+      {huntSummary && (!pendingBattleMoves || (p?.idleSummary && !p.idleSummary.acknowledged)) && !moveLearned && !battleLearnedQueue.length && <HuntSummary
+        session={huntSummary}
+        bank={p?.huntRewardBank}
+        busy={busy}
+        error={huntPayoutError}
+        onContinue={async () => {
+          setHuntPayoutError("");
+          const result = await run(async () => {
+            const bank = playerNow.current?.huntRewardBank;
+            if (bank) setP(await api("hunt/finish", { id: bank.id }));
+            saveHuntSession(null);
+            setHuntSummary(null);
+            setBattle(null);
+            setGrowth(null);
+            setBattleResult(null);
+            setPage("explore");
+          }, { reportError: false });
+          if (!result.ok) setHuntPayoutError(result.error);
+        }}
+      />}
       {soldEgg && <SoldPopup sold={soldEgg} onClose={() => setSoldEgg(null)} />}
       {!huntHatchBreak && !p?.evolutionEvents?.length &&
         !busy &&
