@@ -1,11 +1,10 @@
 import React, { useLayoutEffect, useMemo, useRef } from "react";
-import { allSpeciesResearch, allAreaMastery, MASTERY_TIERS, SPECIES_RANK_POINTS } from "../shared/field-research.js";
-import { speciesLabel } from "../shared/game-data.js";
+import { allSpeciesResearch, allAreaMastery, MASTERY_TIERS } from "../shared/field-research.js";
 import { chainViews } from "../shared/research-quests.js";
 import { areaQuestList } from "./AreaQuests";
 import { Icon } from "./art";
 import QuestArt from "./QuestArt";
-import { advanceHomeGoals } from "./home-goal-selection.js";
+import { advanceHomeGoals, speciesGoalRow } from "./home-goal-selection.js";
 import { draftOf } from "./view-cache.js";
 
 // Remember just the last Home visit for this trainer, across navigating to battles or other tabs.
@@ -17,12 +16,7 @@ export default function HomeGoals({ player, onOpen }) {
     return [
       ...chainViews(p),
       ...areaQuestList(p, undefined, { skipTickets: true }).quests,
-      ...allSpeciesResearch(p).filter(v => v.ready > 0 || v.rank < v.ranks).map(v => ({
-        id: "species-research", rowKey: `species:${v.family}`,
-        title: `${speciesLabel(v.family)} research`,
-        text: v.ready ? "Claim your research rewards" : `Reach ${v.next} research points`,
-        value: v.points, target: v.ready ? SPECIES_RANK_POINTS[v.claimed] : v.next, ready: v.ready > 0,
-      })),
+      ...allSpeciesResearch(p).filter(v => v.ready > 0 || v.rank < v.ranks).map(speciesGoalRow),
       ...allAreaMastery(p).filter(v => v.ready > 0 || v.tier < MASTERY_TIERS.length).map(v => ({
         id: "area-mastery", rowKey: `mastery:${v.id}`, title: `${v.name} mastery`,
         text: v.ready ? "Claim your mastery rewards" : "Explore and catch Pokémon",
@@ -72,7 +66,7 @@ export default function HomeGoals({ player, onOpen }) {
             </b>
           </button>
         ))}
-        {!rows.length && <span className="home-goals-empty">You’re caught up</span>}
+        {!rows.length && <span className="home-goals-empty">{readyCount ? "Rewards are ready in Goals" : "You’re caught up"}</span>}
       </span>
     </section>
   );
