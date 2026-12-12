@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { readAIProvider, saveAIProvider } from "./ai-build.js";
 import { Icon, Sprite, TrainerPortrait } from "./art";
 import { Section, SelectRow, ActionRow, ToggleRow } from "./settings-ui";
 import { BADGES } from "../shared/trainer-progress.js";
@@ -65,6 +66,7 @@ export default function SettingsHome({
   onCheckUpdates,
 }) {
   const menuPreview = useMenuPreview(updateChannel);
+  const [provider, setProvider] = useState(readAIProvider);
   const [wantBeta, setWantBeta] = useState(false);
   const [code, setCode] = useState("");
   const [accessError, setAccessError] = useState("");
@@ -114,6 +116,16 @@ export default function SettingsHome({
         </section>
       ))}
 
+      {updateChannel === "beta" && (
+        <Section title="Build assistant" hint="Ask AI opens your own assistant account with a prompt you can paste. No API key needed.">
+          <SelectRow label="AI provider" value={provider} onChange={(event) => {
+            setProvider(event.target.value); saveAIProvider(event.target.value);
+          }}>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+          </SelectRow>
+        </Section>
+      )}
       <Section title="App updates" hint={updateChannel === "beta" ? "Tester access on. Beta builds may be unfinished." : "Beta is for invited testers with an access code."}>
         <SelectRow disabled={authorizing} label="Update branch" value={wantBeta ? "beta" : updateChannel} onChange={(e) => {
           setAccessError("");

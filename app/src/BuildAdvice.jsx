@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import AskBuildAI from "./AskBuildAI";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
 import { BUILD_MOVES, MAX_BUILDS, buildItemOk } from "../shared/builds.js";
@@ -51,7 +52,8 @@ function SaveCurrentBuild({ pokemon, player, busy, onSave }) {
 }
 
 // "Builds" on the Pokémon details page: up to three ways to build it (for its final form), and how well this Pokémon fits each.
-export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentBuild }) {
+export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentBuild, aiBuildEnabled }) {
+  const [aiPokemon, setAIPokemon] = useState(null);
   let advice = { builds: [] };
   try {
     advice = buildAdvice(pokemon, { sinnoh: sinnohOpen });
@@ -67,6 +69,15 @@ export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentB
       </summary>
       {buildPlayer && onSaveCurrentBuild && (
         <SaveCurrentBuild pokemon={pokemon} player={buildPlayer} busy={busy} onSave={onSaveCurrentBuild} />
+      )}
+      {aiBuildEnabled && buildPlayer && onSaveCurrentBuild && (
+        <div className="build-save-current">
+          <button type="button" className="btn secondary" disabled={busy} onClick={() => setAIPokemon(pokemon.id)}>
+            <Icon name="spark" size={16} /> Ask AI
+          </button>
+          {aiPokemon === pokemon.id && <AskBuildAI key={pokemon.id} pokemon={pokemon} player={buildPlayer}
+            busy={busy} onClose={() => setAIPokemon(null)} onSave={onSaveCurrentBuild} />}
+        </div>
       )}
       {!advice.builds.length ? (
         <p className="muted small build-empty">There is no standard build for {speciesLabel(pokemon.species)}: its moves do not add up to an attacker or a wall.</p>

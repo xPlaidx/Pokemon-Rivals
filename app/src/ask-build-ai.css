@@ -1,0 +1,10 @@
+.ask-build-ai.modal { width: min(560px, calc(100% - 24px)); max-height: min(85dvh, calc(100% - 24px)); padding: 0; }
+.ask-build-ai::backdrop { background: rgb(0 0 0 / .55); }
+.ask-build-ai > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--surface, var(--panel, #252d3e)); }
+.ask-build-ai h2, .ask-build-ai p { margin: 0; }
+.ask-build-body { display: grid; gap: 12px; padding: 12px 16px 16px; }
+.ask-build-body label, .ask-build-body .build-card { display: grid; gap: 8px; }
+.ask-build-body textarea, .ask-build-body select { width: 100%; min-width: 0; padding: 9px; border: 1px solid currentColor; border-radius: 10px; color: inherit; background: transparent; font: inherit; }
+.ask-build-body textarea { resize: vertical; }
+.ask-build-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ask-build-actions p { flex-basis: 100%; }

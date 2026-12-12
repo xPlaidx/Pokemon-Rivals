@@ -3974,7 +3974,15 @@ function App() {
                       return okay;
                     }}
                     buildPlayer={p}
-                    onSaveCurrentBuild={(build) => run(async () => setP(await api("builds/save", build)))}
+                    aiBuildEnabled={appUpdate.channel === "beta"}
+                    onSaveCurrentBuild={async (build) => {
+                      let saved = false;
+                      await run(async () => {
+                        setP(await api("builds/save", build));
+                        saved = true;
+                      });
+                      return saved;
+                    }}
                     onMoves={() => setDetailPanel("moves")}
                     onHeldItem={() => {
                       setBagPokemon(chosen.id);
