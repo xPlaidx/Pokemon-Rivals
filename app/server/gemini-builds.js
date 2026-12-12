@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GEMINI_GOALS, makeBuildPrompt, parseBuildReply } from "../shared/ai-build.js";
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.1-flash-lite";
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -54,11 +54,7 @@ export function createGeminiBuilds({ apiKey, fetcher = fetch, now = Date.now } =
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: makeBuildPrompt(player, pokemon, GEMINI_GOALS[goal], build) }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            maxOutputTokens: 1200,
-            thinkingConfig: { thinkingLevel: "LOW" },
-          },
+          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 256 },
         }),
         signal: AbortSignal.timeout(21_000),
       });
