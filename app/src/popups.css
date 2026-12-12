@@ -113,5 +113,19 @@ html body .catch-summary-backdrop > .frontier-team-picker .tower-setup-scroll {
   overflow-x: hidden;
 }
 html body .frontier-team-picker .tower-setup-scroll::-webkit-scrollbar-track { margin-block: 5px; }
-.frontier-team-picker .battle-item-search { display: grid; gap: 4px; text-align: left; }
+.battle-item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.frontier-team-picker .battle-item-row.searchable .battle-item-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) 44px;
+  gap: 6px;
+  text-align: left;
+}
+.frontier-team-picker .battle-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frontier-team-picker .battle-item-controls select { width: 100%; max-width: 100%; min-height: 44px; }
+.frontier-team-picker .battle-item-search-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+.frontier-team-picker .battle-item-search-button[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.frontier-team-picker .battle-item-search { display: grid; gap: 4px; margin-top: 4px; text-align: left; }
 .frontier-team-picker .battle-item-search input { width: 100%; min-height: 44px; min-width: 0; font-size: 16px; }
