@@ -46,25 +46,44 @@ html body .message-sheet[data-chat-compact="true"] .panel.modal.friend-messages 
 }
 
 .message-topbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   flex: none;
+  padding-inline: 3px 0;
 }
-.message-sheet .message-topbar select { min-height: 44px; padding-inline: 10px; font-size: 1rem; font-weight: 700; }
-.message-sheet .message-direct-recipient {
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  min-height: 44px;
-  padding-inline: 6px;
-}
-.message-sheet .message-direct-recipient strong {
+.message-title { display: grid; gap: 2px; min-width: 0; }
+.message-sheet .message-title h2 { font-size: 1rem; line-height: 1.2; }
+.message-title strong {
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 1rem;
+  line-height: 1.2;
 }
+.message-header-actions { display: flex; flex: none; gap: 4px; }
+.message-conversation-select { flex: none; }
+.message-conversation-select select { padding-inline: 10px; font-size: 1rem; font-weight: 650; }
+.message-inbox-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.message-inbox-empty > p { margin: 0; max-width: 26ch; }
+.message-inbox-empty svg { color: var(--accent); }
+.message-sheet .message-group-create { padding-block: 5px; }
+.message-sheet .message-chat-tools { padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.message-sheet .message-chat-tools > button { min-height: 44px; }
+.message-sheet .friend-message { border-end-start-radius: 5px; }
+.message-sheet .friend-message.mine { border-end-start-radius: 14px; border-end-end-radius: 5px; }
 .message-sheet .friend-messages :is(.message-topbar, .message-composer) .icon-button {
   min-width: 44px;
   width: 44px;
@@ -107,3 +126,6 @@ html body .message-sheet[data-chat-compact="true"] .panel.modal.friend-messages 
 .message-sheet .message-chat-tools { flex: none; overflow: auto; max-height: 30vh; }
 .message-sheet .message-group-heading { flex: none; padding: 4px 0; }
 .message-sheet .message-error { margin: 0; color: var(--danger, var(--text)); font-size: .82rem; }
+
+/* The conversation title still identifies the recipient while typing. */
+.message-sheet[data-chat-compact="true"] .friend-messages:has(.message-composer textarea:focus) .message-conversation-select { display: none; }

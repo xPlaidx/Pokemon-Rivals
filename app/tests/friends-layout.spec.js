@@ -80,31 +80,26 @@ test('Friends collapse keeps the online pill and independent header actions afte
   await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
 });
 
-test('Messages and Wishlist are compact labeled touch targets on a narrow phone', async ({ page }) => {
+test('Messages is in the Battles header and Wishlist sits left of Add', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 });
   await page.goto('/tests/fixtures/friends-layout.html');
-  const toolbar = page.locator('.friends-toolbar');
-  const messages = toolbar.getByRole('button', { name: /Messages and groups/ });
-  const wishlist = toolbar.getByRole('button', { name: 'Wishlist', exact: true });
-  await expect(messages).toContainText('Messages');
-  await expect(wishlist).toContainText('Wishlist');
-  for (const control of [messages, wishlist]) {
-    await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(control).toHaveCSS('box-shadow', 'none');
-  }
-  const [m, w, row] = await Promise.all([messages, wishlist, toolbar].map(el => el.boundingBox()));
-  expect(m.y).toBe(w.y);
-  for (const box of [m, w]) {
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeLessThanOrEqual(46);
-  }
-  expect(Math.abs(m.width - w.width)).toBeLessThanOrEqual(2);
-  expect(Math.abs(w.x + w.width - (row.x + row.width))).toBeLessThanOrEqual(1);
-  await expect(messages.locator('.friends-inbox-count')).toHaveText('2');
-  const picks = page.locator('.friends-utilities .trade-wishlist-own');
+  const panel = page.locator('.friends-panel');
+  const messages = page.locator('.battles-heading').getByRole('button', { name: 'Messages and groups, 2 unread' });
+  const wishlist = panel.getByRole('button', { name: 'Wishlist', exact: true });
+  const add = panel.getByRole('button', { name: '+ Add', exact: true });
+  await expect(panel.getByRole('button', { name: /Messages and groups/ })).toHaveCount(0);
+  await expect(messages.locator('svg')).toBeVisible();
+  await expect(messages.locator('.message-count-badge')).toHaveText('2');
+  await expect(panel.getByRole('button', { name: 'Message Boss' })).toBeVisible();
+  const picks = panel.getByRole('group', { name: 'Pokémon on your wishlist' });
+  const [w, a, p] = await Promise.all([wishlist, add, picks].map(el => el.boundingBox()));
+  expect(Math.abs(w.y - a.y)).toBeLessThan(3);
+  expect(w.x + w.width).toBeLessThan(a.x);
+  expect(a.x + a.width).toBeLessThanOrEqual(320);
+  expect(p.y).toBeGreaterThanOrEqual(w.y + w.height);
+  expect(w.height).toBeGreaterThanOrEqual(44);
   await expect(picks).toContainText('Sudowoodo');
   await expect(picks).toContainText('Eevee');
-  await page.locator('.friends-panel').screenshot({path:'/tmp/rivals-friends-utility-preview.png'});
   await wishlist.click();
   await expect(page.getByRole('dialog', { name: 'Trade wishlist' })).toBeVisible();
 });
