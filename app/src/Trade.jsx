@@ -10,7 +10,9 @@ import { Sprite, Icon, ShinyMark } from "./art";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import { tradeBlock } from "../shared/trades.js";
-import { speciesLabel } from "../shared/game-data.js";
+import { speciesData, speciesLabel } from "../shared/game-data.js";
+import { storageSlots } from "../shared/storage.js";
+import { tradeWishlistOf } from "../shared/trade-wishlist.js";
 
 const art = (f) => `${import.meta.env.BASE_URL}emerald/trade/${f}`;
 const nameOf = (c) => (c ? c.nickname || speciesLabel(c.species) : "");
@@ -141,6 +143,7 @@ export default function TradeScreen({
   initialSpecies,
   trade,
   partner,
+  partnerWishlist,
   missing,
   busy,
   onChoose,
@@ -151,6 +154,10 @@ export default function TradeScreen({
 }) {
   const [picking, setPicking] = useState(!trade || !!initialSpecies);
   const [source, setSource] = useState(initialSpecies ? "collection" : "party");
+  const [wanted, setWanted] = useState(null);
+  const [pickerQuery, setPickerQuery] = useState(initialSpecies || "");
+  const wishlist = tradeWishlistOf({ tradeWishlist: partnerWishlist });
+  const activeWanted = wishlist.includes(wanted) ? wanted : null;
   const initialOffer = useRef(trade?.mine?.id);
   useEffect(() => {
     if (trade?.mine && (!initialSpecies || trade.mine.id !== initialOffer.current)) setPicking(false);
@@ -176,6 +183,24 @@ export default function TradeScreen({
       />
     );
   if (picking) {
+    const wantedSources = new Map(wishlist.map((id) => [id, new Set()]));
+    if (wishlist.length) {
+      const party = new Set(p.teamIds);
+      const boxed = new Set(storageSlots(p).filter(Boolean));
+      for (const mon of p.party) {
+        const available = wantedSources.get(speciesData(mon.species)?.id);
+        if (!available || tradeBlock(p, mon.id)) continue;
+        if (party.has(mon.id)) available.add("party");
+        if (boxed.has(mon.id)) available.add("collection");
+      }
+    }
+    const toggleWanted = (id) => {
+      setPickerQuery("");
+      if (activeWanted === id) return setWanted(null);
+      setWanted(id);
+      const available = wantedSources.get(id);
+      if (!available.has(source)) setSource(available.has("collection") ? "collection" : "party");
+    };
     const closePicker = () => trade ? setPicking(false) : back();
     return (
       <SwipePage back={closePicker} className="trade-collection-picker">
@@ -187,13 +212,35 @@ export default function TradeScreen({
           <Icon name="friends" size={26} />
           <div><strong>Trade with {partner}</strong><p className="small muted">Choose a Pokémon to {trade?.theirs || trade?.mine ? "send" : "offer"}.</p></div>
         </section>
+        {!!wishlist.length && (
+          <section className="trade-picker-wishlist" aria-label={`${partner}’s wishlist`}>
+            <strong><Icon name="handshake" size={16} /> {partner}’s wishlist</strong>
+            <ul>
+              {wishlist.map((id) => {
+                const species = speciesData(id).name;
+                const name = speciesLabel(species);
+                const available = wantedSources.get(id).size > 0;
+                return <li key={id}>
+                  <button type="button" className="trade-picker-want" aria-pressed={activeWanted === id}
+                    aria-label={available ? `Filter for ${name}` : `${name}, no tradable match`}
+                    disabled={!available} onClick={() => toggleWanted(id)}>
+                    <Sprite species={species} size={26} />
+                    <span>{name}</span>
+                  </button>
+                </li>;
+              })}
+            </ul>
+            {activeWanted && <p className="small muted">Showing {speciesLabel(speciesData(activeWanted).name)}. Tap it again to clear.</p>}
+          </section>
+        )}
         <div className="ix-tabs" role="tablist" aria-label="Choose Pokémon from">
           {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
           ))}
         </div>
         <IdlePokemonPicker
-          player={p} source={source} selected={[]} max={1} busy={busy} fitArt initialQuery={initialSpecies || ""}
+          key={activeWanted || "all"}
+          player={p} source={source} selected={[]} max={1} busy={busy} fitArt initialQuery={pickerQuery} speciesFilter={activeWanted}
           canPick={(c) => !tradeBlock(p, c.id)}
           note={(c) => tradeBlock(p, c.id)}
           onToggle={(id) => id === trade?.mine?.id ? setPicking(false) : onChoose(id)}

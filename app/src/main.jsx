@@ -4713,6 +4713,7 @@ function App() {
                   player={p}
                   initialSpecies={tradeTarget?.species}
                   partner={tradeWith}
+                  partnerWishlist={friendsData.friends.find((f) => f.name === tradeWith)?.tradeWishlist}
                   trade={currentTrade}
                   missing={!!requestedTradeId && !currentTrade}
                   busy={busy}
