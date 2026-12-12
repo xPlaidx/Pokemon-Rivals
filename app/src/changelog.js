@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.11.6", items: ["Friends: Wishlist now sits next to Add, with your wanted Pokémon below. Use the button on a friend’s row to message them directly.", "Messaging: Open the inbox from the Battles header. Start groups with New Group or choose a conversation without opening one automatically."] },
   { version: "2.11.5", items: ["Battle Tower: The held-item search stays visible above the keyboard.", "Friends: Messages, Wishlist, and wanted Pok\u00e9mon share one compact panel, with an unread message count.", "Search: Search boxes no longer show a heavy glow when focused."] },
   { version: "2.11.4", items: ["Friends: Messages and Wishlist now sit in a compact action row without oversized pills.", "Battle Tower: Open a held-item picker to search and select a result in the same place."] },
   { version: "2.11.3", items: ["Friends: Your trade wishlist has three sprite slots. Browse missing Pokémon by region, search by name, or switch to All to request one you already own. Messages and Wishlist buttons are more compact.", "Battle Tower: Tap the magnifying glass beside a held item to filter just that Pokémon’s dropdown without clearing its selection."] },
