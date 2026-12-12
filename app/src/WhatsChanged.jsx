@@ -38,12 +38,16 @@ export default function WhatsChanged({ ready, established, onOpenChange }) {
       return;
     }
     const since = seen === null ? -1 : versionNumber(seen);
-    const fresh = changelog
+    const eligible = changelog
       .filter(
         (e) =>
           versionNumber(e.version) > since &&
           versionNumber(e.version) <= versionNumber(current),
-      )
+      );
+    const covered = eligible.find(e => e.consolidatesSince);
+    const fresh = (covered ? eligible.filter(e => e === covered ||
+      versionNumber(e.version) > versionNumber(covered.version) ||
+      versionNumber(e.version) <= versionNumber(covered.consolidatesSince)) : eligible)
       .slice(0, seen === null ? 1 : MAX_ENTRIES);
     if (!fresh.length) write(current);
     else setEntries(fresh);
