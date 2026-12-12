@@ -114,18 +114,15 @@ html body .catch-summary-backdrop > .frontier-team-picker .tower-setup-scroll {
 }
 html body .frontier-team-picker .tower-setup-scroll::-webkit-scrollbar-track { margin-block: 5px; }
 .battle-item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.frontier-team-picker .battle-item-row.searchable .battle-item-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) 44px;
-  gap: 6px;
-  text-align: left;
-}
-.frontier-team-picker .battle-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.frontier-team-picker .battle-item-controls select { width: 100%; max-width: 100%; min-height: 44px; }
-.frontier-team-picker .battle-item-search-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
-.frontier-team-picker .battle-item-search-button[aria-expanded="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.frontier-team-picker .battle-item-search { display: grid; gap: 4px; margin-top: 4px; text-align: left; }
-.frontier-team-picker .battle-item-search input { width: 100%; min-height: 44px; min-width: 0; font-size: 16px; }
+.frontier-team-picker .battle-item-row.searchable .battle-item-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.75fr); gap:8px; text-align:left; }
+.frontier-team-picker .battle-item-name,.frontier-team-picker .battle-item-trigger > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.frontier-team-picker .battle-item-controls select { width:100%; max-width:100%; min-height:44px; }
+.frontier-team-picker :is(.battle-item-trigger,.battle-item-results > button) { background:var(--well); border:1px solid var(--line); color:var(--text); font:inherit; font-size:.88rem; min-height:44px; border-radius:10px; cursor:pointer; padding:6px 10px; text-align:left; }
+.frontier-team-picker .battle-item-trigger { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+.frontier-team-picker .battle-item-trigger > svg { flex:none; color:var(--muted); }
+.frontier-team-picker :is(.battle-item-trigger[aria-expanded="true"],.battle-item-results > button[aria-pressed="true"]) { border-color:var(--accent); }
+.frontier-team-picker .battle-item-picker { display:grid; gap:5px; margin-top:5px; padding:6px; border:1px solid var(--line); border-radius:12px; text-align:left; }
+.frontier-team-picker .battle-item-picker input { width:100%; min-height:44px; min-width:0; font-size:16px; }
+.frontier-team-picker .battle-item-results { display:grid; gap:3px; max-height:min(180px,33dvh); overflow-y:auto; padding-inline-end:5px; }
+.frontier-team-picker .battle-item-results > button { width:100%; }
+.frontier-team-picker :is(.battle-item-trigger,.battle-item-results > button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }

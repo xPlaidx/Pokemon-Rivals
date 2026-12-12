@@ -1,5 +1,4 @@
 import React, { useId, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { Icon } from "./art";
 import { ITEMS } from "../shared/items.js";
 import { effectiveItem, buildItemOk } from "../shared/builds.js";
@@ -12,58 +11,59 @@ export function battleChoices(picked, builds, items) {
   }));
 }
 
-function BattleItemRow({ name, original, value, choices, onSelect, searchable }) {
-  const [isSearching, setIsSearching] = useState(false);
+function BattleItemRow({ name, original, value, choices, onSelect, searchable, open, onOpen }) {
   const [search, setSearch] = useState("");
-  const input = useRef(null);
-  const searchButton = useRef(null);
-  const searchID = useId();
-  const query = isSearching ? search.trim().toLowerCase() : "";
-  const matching = query ? choices.filter(id => ITEMS[id].name.toLowerCase().includes(query)) : choices;
-  // Filtering does not replace the selection or hide the ways to remove/reset an override.
-  const options = choices.filter(item => item === value || matching.includes(item));
-
-  function closeSearch(restoreFocus = false) {
-    setIsSearching(false);
+  const trigger = useRef(null);
+  const menuID = useId();
+  const label = item => item ? ITEMS[item]?.name || item : "No item";
+  const originalLabel = label(original);
+  const selection = value === "default" ? originalLabel : label(value === "none" ? null : value);
+  const query = search.trim().toLowerCase();
+  const matching = query ? choices.filter(id => label(id).toLowerCase().includes(query)) : choices;
+  function close(restoreFocus = false) {
+    onOpen(false);
     setSearch("");
-    if (restoreFocus) searchButton.current?.focus();
+    if (restoreFocus) trigger.current?.focus();
   }
-
+  function choose(item) {
+    onSelect(item);
+    close(true);
+  }
   return <div className={searchable ? "battle-item-row searchable" : "battle-item-row"}>
     <div className="battle-item-controls">
       <span className="battle-item-name">{name}</span>
-      <select aria-label={`Held item for ${name}`} value={value} onChange={e => onSelect(e.target.value)}>
-        <option value="default">{original ? ITEMS[original]?.name || original : "No item"} (original)</option>
-        <option value="none">No item</option>
-        {options.map(item => <option key={item} value={item}>{ITEMS[item].name}</option>)}
-      </select>
-      {searchable && <button ref={searchButton} type="button" className="icon-button battle-item-search-button"
-        aria-label={`Search held items for ${name}`} aria-expanded={isSearching}
-        aria-controls={isSearching ? searchID : undefined}
+      {searchable ? <button ref={trigger} type="button" className="battle-item-trigger"
+        aria-label={`Held item for ${name}: ${selection}`} aria-expanded={open} aria-controls={open ? menuID : undefined}
         onClick={() => {
-          if (isSearching) { closeSearch(); return; }
-          // Focus during the user's tap so WKWebView can open the keyboard.
-          flushSync(() => setIsSearching(true));
-          input.current?.focus();
+          if (open) close();
+          else { setSearch(""); onOpen(true); }
         }}>
-        <Icon name="search" size={16} />
-      </button>}
+        <span>{selection}</span><Icon name="search" size={16} />
+      </button> : <select aria-label={`Held item for ${name}`} value={value} onChange={e => onSelect(e.target.value)}>
+        <option value="default">{originalLabel} (original)</option>
+        <option value="none">No item</option>
+        {choices.map(item => <option key={item} value={item}>{label(item)}</option>)}
+      </select>}
     </div>
-    {isSearching && <div className="battle-item-search">
-      <input id={searchID} ref={input} type="search" value={search}
-        aria-label={`Filter held items for ${name}`} placeholder="Search by item name"
-        enterKeyHint="done" autoComplete="off" autoCorrect="off"
-        onChange={e => setSearch(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); }
-          if (e.key === "Escape") { e.preventDefault(); closeSearch(true); }
-        }} />
-      {query && !matching.length && <p className="muted small" role="status">No held items match your search.</p>}
+    {searchable && open && <div id={menuID} className="battle-item-picker" role="group" aria-label={`Choose held item for ${name}`}
+      onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); } }}>
+      <input type="search" value={search} aria-label={`Search held items for ${name}`} placeholder="Search items"
+        enterKeyHint="search" autoComplete="off" autoCorrect="off" onChange={e => setSearch(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (query && matching.length === 1) choose(matching[0]); else e.currentTarget.blur(); } }} />
+      <div className="battle-item-results">
+        {!query && <>
+          <button type="button" aria-pressed={value === "default"} onClick={() => choose("default")}>{originalLabel} (original)</button>
+          <button type="button" aria-pressed={value === "none"} onClick={() => choose("none")}>No item</button>
+        </>}
+        {matching.map(item => <button key={item} type="button" aria-pressed={value === item} onClick={() => choose(item)}>{label(item)}</button>)}
+        {query && !matching.length && <p className="muted small" role="status">No held items match your search.</p>}
+      </div>
     </div>}
   </div>;
 }
 
 export default function BattleItems({ player, picked, builds, items, onChange, searchable = false }) {
+  const [openItem, setOpenItem] = useState(null);
   const choices = Object.keys(ITEMS).filter(id => buildItemOk(player, id)).sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
   const held = picked.map(id => {
     const mon = player.party.find(c => c.id === id);
@@ -80,7 +80,8 @@ export default function BattleItems({ player, picked, builds, items, onChange, s
       return <BattleItemRow key={id} name={mon.nickname || speciesLabel(mon.species)}
         original={effectiveItem(player, mon, builds[id])}
         value={Object.hasOwn(items, id) ? (items[id] || "none") : "default"}
-        choices={choices} searchable={searchable} onSelect={value => {
+        choices={choices} searchable={searchable} open={openItem === id}
+        onOpen={open => setOpenItem(open ? id : null)} onSelect={value => {
           onChange(current => {
             const next = { ...current };
             if (value === "default") delete next[id];
