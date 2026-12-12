@@ -23,8 +23,22 @@ html body .friends-panel .friends-heading > .friends-add-button {
   min-height: 44px;
   padding-inline: 10px;
 }
-.friends-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
-html body .friends-panel .friends-toolbar > .btn { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; width: 0; min-width: 0; gap: 6px; min-height: 44px; padding-inline: 6px; white-space: nowrap; }
+.friends-toolbar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 6px; }
+html body .friends-panel .friends-toolbar > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 6px;
+  padding: 2px 12px;
+  font-size: .9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.friends-toolbar > .btn > svg { flex: none; width: 16px; height: 16px; }
 .friends-body:not([hidden]) { display: grid; gap: 12px; }
 html body .friends-panel .friends-body .friend-list > .friend-row {
   grid-template-columns: minmax(0, 1fr) auto;
