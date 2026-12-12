@@ -65,8 +65,9 @@ test('Friends collapse keeps the online pill and independent header actions afte
   await expect(page.getByRole('status')).toHaveText('Messages');
   await add.click();
   await expect(page.getByRole('textbox', { name: 'Add a friend by their name' })).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await toggle.click();
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   for (const control of [toggle, messages, add]) {
@@ -77,4 +78,23 @@ test('Friends collapse keeps the online pill and independent header actions afte
   await toggle.click();
   await expect(page.getByRole('button', { name: 'Message Boss' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
+});
+
+test('Messages and Wishlist are compact labeled touch targets on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.goto('/tests/fixtures/friends-layout.html');
+  const toolbar = page.locator('.friends-toolbar');
+  const messages = toolbar.getByRole('button', { name: /Messages and groups/ });
+  const wishlist = toolbar.getByRole('button', { name: 'Wishlist', exact: true });
+  await expect(messages).toContainText('Messages');
+  await expect(wishlist).toContainText('Wishlist');
+  const [m, w, row] = await Promise.all([messages, wishlist, toolbar].map(el => el.boundingBox()));
+  expect(m.y).toBe(w.y);
+  for (const box of [m, w]) {
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeLessThanOrEqual(46);
+  }
+  expect(w.x + w.width).toBeLessThan(row.x + row.width - 12);
+  await wishlist.click();
+  await expect(page.getByRole('dialog', { name: 'Trade wishlist' })).toBeVisible();
 });
