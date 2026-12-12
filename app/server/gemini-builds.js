@@ -50,15 +50,23 @@ export function createGeminiBuilds({ apiKey, fetcher = fetch, now = Date.now } =
     try {
       const response = await fetcher(ENDPOINT, {
         method: "POST",
+        redirect: "error",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: makeBuildPrompt(player, pokemon, GEMINI_GOALS[goal], build) }] }],
-          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1200 },
+          generationConfig: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 1200,
+            thinkingConfig: { thinkingLevel: "LOW" },
+          },
         }),
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(21_000),
       });
       if (response.status === 429) return error(429, "Gemini’s free quota was reached. Try again later.");
-      if (!response.ok) return error(503, "Gemini is unavailable right now. Try again later.");
+      if (!response.ok) {
+        console.warn(`Rivals Gemini: upstream HTTP ${response.status}.`);
+        return error(503, "Gemini is unavailable right now. Try again later.");
+      }
       const json = await response.json();
       const parts = json.candidates?.[0]?.content?.parts;
       const answer = Array.isArray(parts) ? parts.filter(part => !part.thought).map(part => part.text || "").join("") : "";
@@ -68,7 +76,12 @@ export function createGeminiBuilds({ apiKey, fetcher = fetch, now = Date.now } =
       } catch {
         return error(422, "Gemini didn’t return an available build. Try a different goal later.");
       }
-    } catch {
+    } catch (cause) {
+      if (cause?.name === "TimeoutError" || cause?.name === "AbortError") {
+        console.warn("Rivals Gemini: upstream generation timed out.");
+        return error(504, "Gemini took too long to answer. Try again in a minute.");
+      }
+      console.warn("Rivals Gemini: upstream connection or response failed.");
       return error(503, "Gemini is unavailable right now. Try again later.");
     }
   };

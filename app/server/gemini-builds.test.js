@@ -26,6 +26,8 @@ test("sends a bounded build prompt, validates response, and leaves the player's 
     assert.match(body.contents[0].parts[0].text, /Level 50 doubles/);
     assert.doesNotMatch(request.body, /private-/);
     assert.equal(body.tools, undefined);
+    assert.equal(body.generationConfig.thinkingConfig.thinkingLevel, "LOW");
+    assert.equal(request.redirect, "error");
     return answer(valid);
   } });
   assert.deepEqual(JSON.parse((await ask(player, payload)).reply), { ...valid, reason: "" });
@@ -43,4 +45,14 @@ test("quota errors never retry or fall back and unavailable moves are rejected",
   assert.equal(calls, 1);
   assert.equal((await ask({ ...player, name: "another" }, payload)).status, 422);
   assert.equal(calls, 2);
+});
+
+test("generation timeout is reported as a timeout without an automatic retry", async () => {
+  let calls = 0;
+  const ask = createGeminiBuilds({ apiKey: "mock", fetcher: async () => {
+    calls++;
+    throw new DOMException("synthetic timeout", "TimeoutError");
+  } });
+  assert.equal((await ask(player, payload)).status, 504);
+  assert.equal(calls, 1);
 });
