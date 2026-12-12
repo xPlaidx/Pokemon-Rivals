@@ -172,6 +172,7 @@ import "./style.css";
 import "./modern.css";
 import "./atlas.css";
 import "./popups.css";
+import "./search-fields.css";
 import "./objectives.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import StorageBoard from "./StorageBoard";

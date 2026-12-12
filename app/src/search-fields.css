@@ -1,0 +1,11 @@
+/* Rivals search fields use an inset focus indicator, not the shared input halo. */
+html body input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: none;
+}
+html body input[type="search"]:focus {
+  box-shadow: none;
+  outline: 1px solid var(--accent, currentColor);
+  outline-offset: -1px;
+}

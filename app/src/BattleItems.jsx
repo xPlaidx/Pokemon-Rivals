@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./art";
 import { ITEMS } from "../shared/items.js";
 import { effectiveItem, buildItemOk } from "../shared/builds.js";
@@ -14,12 +14,45 @@ export function battleChoices(picked, builds, items) {
 function BattleItemRow({ name, original, value, choices, onSelect, searchable, open, onOpen }) {
   const [search, setSearch] = useState("");
   const trigger = useRef(null);
+  const field = useRef(null);
   const menuID = useId();
   const label = item => item ? ITEMS[item]?.name || item : "No item";
   const originalLabel = label(original);
   const selection = value === "default" ? originalLabel : label(value === "none" ? null : value);
   const query = search.trim().toLowerCase();
   const matching = query ? choices.filter(id => label(id).toLowerCase().includes(query)) : choices;
+  useEffect(() => {
+    if (!searchable || !open || !field.current) return;
+    const input = field.current;
+    const viewport = window.visualViewport;
+    const scroller = input.closest(".tower-setup-scroll");
+    let frame = 0;
+    let settled = 0;
+    const reveal = () => {
+      frame = 0;
+      if (document.activeElement !== input || !scroller || document.documentElement.dataset.keyboard !== "up") return;
+      const bounds = scroller.getBoundingClientRect();
+      const rect = input.getBoundingClientRect();
+      const visibleBottom = Math.min(bounds.bottom, (viewport?.offsetTop || 0) + (viewport?.height || innerHeight));
+      const room = Math.min(92, Math.max(0, visibleBottom - bounds.top - 8));
+      if (rect.top < bounds.top + 4 || rect.top + room > visibleBottom - 4) {
+        // Scroll only the sheet, never its page or the results list.
+        scroller.scrollTop += rect.top - bounds.top - 6;
+      }
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(reveal); };
+    const onFocus = () => { queue(); clearTimeout(settled); settled = setTimeout(queue, 420); };
+    input.addEventListener("focus", onFocus);
+    viewport?.addEventListener("resize", queue);
+    viewport?.addEventListener("scroll", queue);
+    return () => {
+      input.removeEventListener("focus", onFocus);
+      viewport?.removeEventListener("resize", queue);
+      viewport?.removeEventListener("scroll", queue);
+      cancelAnimationFrame(frame);
+      clearTimeout(settled);
+    };
+  }, [open, searchable]);
   function close(restoreFocus = false) {
     onOpen(false);
     setSearch("");
@@ -47,7 +80,7 @@ function BattleItemRow({ name, original, value, choices, onSelect, searchable, o
     </div>
     {searchable && open && <div id={menuID} className="battle-item-picker" role="group" aria-label={`Choose held item for ${name}`}
       onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); } }}>
-      <input type="search" value={search} aria-label={`Search held items for ${name}`} placeholder="Search items"
+      <input ref={field} type="search" value={search} aria-label={`Search held items for ${name}`} placeholder="Search items"
         enterKeyHint="search" autoComplete="off" autoCorrect="off" onChange={e => setSearch(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (query && matching.length === 1) choose(matching[0]); else e.currentTarget.blur(); } }} />
       <div className="battle-item-results">
