@@ -4728,6 +4728,7 @@ function App() {
                     avatarOf={(n) => friendsData.friends.find((f) => f.name === n)?.avatar}
                   />
                   <FriendsPanel
+                    player={p}
                     myName={p.name}
                     onCopyName={(n) =>
                       run(async () => {

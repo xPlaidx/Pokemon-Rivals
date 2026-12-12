@@ -7,6 +7,7 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   const { player } = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
   player.trainerBattles.rival.done = [];
+  player.pokedex = { ...player.pokedex, seen: ["pikachu", "eevee"], caught: ["eevee"] };
   let saved = [];
   page.setDefaultTimeout(8000);
   const writes = [];
@@ -50,15 +51,50 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await edit.click();
   const dialog = page.getByRole("dialog", { name: "Trade wishlist" });
   const search = dialog.getByRole("searchbox");
-  for (const name of ["Pikachu", "Eevee", "Ralts"]) {
+  const speciesGrid = dialog.getByRole("group", { name: "Pokémon matches" });
+  const browse = async (name) => {
+    await dialog.getByRole("button", { name: "Search wishlist Pokémon" }).click();
+    await expect(search).toBeFocused();
     await search.fill(name);
-    await dialog.getByRole("button", { name, exact: true }).click();
-  }
+  };
+  await expect(dialog.getByRole("button", { name: /Add Pokémon to slot/ })).toHaveCount(3);
+  await expect(search).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Add Pokémon to slot 1" }).click();
+  await expect(dialog.getByRole("combobox", { name: "Wishlist Pokédex filter" })).toHaveValue("missing");
+  await expect(search).toHaveCount(0);
+  await expect(speciesGrid.getByRole("button", { name: "Show more Pokémon" })).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Wishlist region" }).selectOption("hoenn");
+  await browse("Pikachu");
+  await expect(speciesGrid.getByRole("button", { name: "Pikachu", exact: true })).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Wishlist region" }).selectOption("sinnoh");
+  await search.fill("Treecko");
+  await expect(speciesGrid.getByText("No Pokémon match these filters.")).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Wishlist region" }).selectOption("hoenn");
+  await expect(speciesGrid.getByRole("button", { name: "Treecko", exact: true })).toBeVisible();
+  await search.fill("Pikachu");
+  await speciesGrid.getByRole("button", { name: "Pikachu", exact: true }).click();
+
+  await dialog.getByRole("button", { name: "Add Pokémon to slot 2" }).click();
+  await browse("Pikachu");
+  await expect(speciesGrid.getByRole("button", { name: "Pikachu (already on wishlist)" })).toBeDisabled();
+  await search.fill("Mewtwo");
+  await expect(speciesGrid.getByText("No Pokémon match these filters.")).toBeVisible();
+  await search.fill("Eevee");
+  await expect(speciesGrid.getByText("No Pokémon match these filters.")).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Wishlist Pokédex filter" }).selectOption("all");
+  await speciesGrid.getByRole("button", { name: "Eevee", exact: true }).click();
+
+  await dialog.getByRole("button", { name: "Add Pokémon to slot 3" }).click();
+  await browse("Ralts");
+  await speciesGrid.getByRole("button", { name: "Ralts", exact: true }).click();
   await expect(dialog.getByText("3 / 3 selected")).toBeVisible();
-  await search.fill("Abra");
-  await expect(dialog.getByRole("button", { name: "Abra", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Replace Ralts in slot 3" }).click();
   await dialog.getByRole("button", { name: "Remove Ralts" }).click();
-  await dialog.getByRole("button", { name: "Abra", exact: true }).click();
+  await expect(dialog.getByText("2 / 3 selected")).toBeVisible();
+  await dialog.getByRole("button", { name: "Add Pokémon to slot 3" }).click();
+  await browse("Abra");
+  await speciesGrid.getByRole("button", { name: "Abra", exact: true }).click();
   await dialog.getByRole("button", { name: "Save wishlist" }).click();
   await expect(dialog).toHaveCount(0);
   expect(writes).toEqual([["pikachu", "eevee", "abra"]]);
@@ -86,6 +122,14 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await page.reload();
   await battles.click();
   await edit.click();
-  await expect(dialog.getByRole("button", { name: "Remove Abra" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Replace Abra in slot 3" })).toBeVisible();
   await expect(dialog.getByText("3 / 3 selected")).toBeVisible();
+  await dialog.getByRole("button", { name: "Replace Abra in slot 3" }).click();
+  await browse("Charmander");
+  await speciesGrid.getByRole("button", { name: "Charmander", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Replace Charmander in slot 3" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close trade wishlist" }).click();
+  expect(writes).toEqual([["pikachu", "eevee", "abra"]]);
+  await edit.click();
+  await expect(dialog.getByRole("button", { name: "Replace Abra in slot 3" })).toBeVisible();
 });

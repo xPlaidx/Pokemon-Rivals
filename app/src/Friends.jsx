@@ -207,7 +207,7 @@ function SpectatorView({ id, api, onClose }) {
     </div>, document.body);
 }
 
-export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
+export function FriendsPanel({ player, myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const [adding, setAdding] = useState(null);
@@ -381,7 +381,7 @@ export function FriendsPanel({ myName, onCopyName, data, busy, canChallenge, ope
 
       </div>
       {editingWishlist && onSaveWishlist && (
-        <TradeWishlistDialog initial={data.tradeWishlist} onSave={onSaveWishlist} onClose={() => setEditingWishlist(false)} />
+        <TradeWishlistDialog player={player} initial={data.tradeWishlist} onSave={onSaveWishlist} onClose={() => setEditingWishlist(false)} />
       )}
       {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
 
