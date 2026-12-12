@@ -258,12 +258,12 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
 
       {(onMessages || onSaveWishlist) && <div className="friends-toolbar">
         {onMessages && (
-          <button type="button" className="btn secondary friends-messages-button" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
+          <button type="button" className="friends-toolbar-action" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
             <Icon name="mail" size={18} /> <span>Messages</span>
             {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
           </button>
         )}
-        {onSaveWishlist && <button type="button" className="btn secondary friends-wishlist-button" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
+        {onSaveWishlist && <button type="button" className="friends-toolbar-action" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
       </div>}
 
       <div id={bodyId} className="friends-body" hidden={collapsed}>

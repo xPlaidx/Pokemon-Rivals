@@ -88,6 +88,10 @@ test('Messages and Wishlist are compact labeled touch targets on a narrow phone'
   const wishlist = toolbar.getByRole('button', { name: 'Wishlist', exact: true });
   await expect(messages).toContainText('Messages');
   await expect(wishlist).toContainText('Wishlist');
+  for (const control of [messages, wishlist]) {
+    await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(control).toHaveCSS('box-shadow', 'none');
+  }
   const [m, w, row] = await Promise.all([messages, wishlist, toolbar].map(el => el.boundingBox()));
   expect(m.y).toBe(w.y);
   for (const box of [m, w]) {
