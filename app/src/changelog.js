@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "2.11.3", items: ["Friends: Your trade wishlist has three sprite slots. Browse missing Pokémon by region, search by name, or switch to All to request one you already own. Messages and Wishlist buttons are more compact.", "Battle Tower: Tap the magnifying glass beside a held item to filter just that Pokémon’s dropdown without clearing its selection."] },
   { version: "2.11.2", items: ["Battle Frontier: Search for held items in the Tower without losing your selections. Tower and Hall pickers have a top-right close button and a scrollbar that stays clear of the controls."] },
   { version: "2.11.1", items: ["Friends: The online count and Add button sit beside Friends. Messages and Wishlist have labeled buttons below, followed by your wishlist Pokémon."] },
   { version: "2.11.0", items: ["Friends & Trades: Tap a friend’s wishlist Pokémon to open a trade and search your collection. The Friends controls are more compact.", "Battle Teams: Change held items for a Tower or friend battle while keeping your saved builds intact.", "Battle Moves: Smeargle keeps moves learned with Sketch. Slaking recharges and loafs on the same turn, and interrupted Focus Punch shows the correct message."] },
