@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advanceHomeGoals } from "../src/home-goal-selection.js";
+import { advanceHomeGoals, speciesGoalRow } from "../src/home-goal-selection.js";
 
 const row = (id, value, target = 100, extra = {}) => ({ id, value, target, ...extra });
 const names = (state) => state.rows.map(r => r.rowKey || r.id);
@@ -10,14 +10,25 @@ test("Home ignores completed and claimed goals, and has a real empty state", () 
   assert.deepEqual(names(advanceHomeGoals(null, rows, { visit: true })), []);
 });
 
-test("A ready reward does not crowd out the player's active goal", () => {
+test("Completed thresholds stay out of preview even with a reward waiting or a missing flag", () => {
   const rows = [row("reward1", 100, 100, { ready: true }), row("reward2", 60, 60, { ready: true }),
+    row("points-met", 350, 350), row("points-exceeded", 500, 350),
     row("fishing", 12, 30), row("unstarted", 0)];
   const first = advanceHomeGoals(null, rows, { visit: true });
-  assert.deepEqual(names(first), ["reward1", "fishing"]);
+  assert.deepEqual(names(first), ["fishing"]);
   assert.equal(first.readyCount, 2);
-  const next = advanceHomeGoals(first, rows, { visit: true });
-  assert.deepEqual(names(next), ["reward2", "fishing"]);
+  assert.deepEqual(names(advanceHomeGoals(first, rows, { visit: true })), ["fishing"]);
+});
+
+test("Max species points show the remaining level progress rather than 350/350", () => {
+  const torkoal = speciesGoalRow({ family: "Torkoal", rank: 4, ranks: 5, claimed: 4, ready: 0,
+    raised: false, points: 350, level: 38, next: 350 });
+  assert.deepEqual([torkoal.text, torkoal.value, torkoal.target], ["Raise one to Lv. 50", 38, 50]);
+  assert.deepEqual(names(advanceHomeGoals(null, [torkoal])), ["species:Torkoal"]);
+  const ready = speciesGoalRow({ family: "Torkoal", rank: 5, ranks: 5, claimed: 4, ready: 1,
+    raised: true, points: 350, level: 50, next: 350 });
+  assert.deepEqual(names(advanceHomeGoals(null, [ready])), []);
+  assert.equal(advanceHomeGoals(null, [ready]).readyCount, 1);
 });
 
 test("Normal refreshes stay steady, but recent progress gets a slot", () => {
