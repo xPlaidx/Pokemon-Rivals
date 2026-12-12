@@ -126,3 +126,17 @@ html body .frontier-team-picker .tower-setup-scroll::-webkit-scrollbar-track { m
 .frontier-team-picker .battle-item-results { display:grid; gap:3px; max-height:min(180px,33dvh); overflow-y:auto; padding-inline-end:5px; }
 .frontier-team-picker .battle-item-results > button { width:100%; }
 .frontier-team-picker :is(.battle-item-trigger,.battle-item-results > button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+
+/* The keyboard can leave very little room in short landscape. The header and
+   search remain usable; Start returns as soon as the keyboard closes. */
+html[data-keyboard="up"] body .frontier-team-picker:has(.battle-item-picker input:focus) {
+  padding-block: 6px;
+  gap: 3px;
+}
+html[data-keyboard="up"] .frontier-team-picker:has(.battle-item-picker input:focus) > .tower-setup-footer {
+  display: none;
+}
+html[data-keyboard="up"] .frontier-team-picker .battle-item-results {
+  max-height: clamp(44px, calc(var(--kb-vh, 100dvh) - 128px), 180px);
+}

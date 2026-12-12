@@ -102,7 +102,30 @@ for (const [width, height] of [[320, 740], [852, 393]]) {
     const picker = tower.getByRole('group', { name: 'Choose held item for Dragonite' });
     const search = picker.getByRole('searchbox');
     await expect(picker.getByRole('button', { name: 'No item', exact: true })).toBeVisible();
+    await search.focus();
+    // Exercise iOS's visual viewport resize without requiring a real software keyboard in Chromium.
+    const keyboardHeight = height > 500 ? 360 : 178;
+    await page.evaluate(h => {
+      Object.defineProperties(window.visualViewport, {
+        height: { configurable: true, value: h },
+        offsetTop: { configurable: true, value: 12 }
+      });
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    }, keyboardHeight);
+    await expect(page.locator('html')).toHaveAttribute('data-keyboard', 'up');
+    await expect(search).toHaveCSS('box-shadow', 'none');
+    await expect(search).toHaveCSS('outline-offset', '-1px');
+    await expect.poll(() => search.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const pane = el.closest('.tower-setup-scroll').getBoundingClientRect();
+      return rect.top >= pane.top && rect.bottom <= Math.min(pane.bottom, visualViewport.height + visualViewport.offsetTop);
+    })).toBe(true);
     await search.fill('QuiCk ClA');
+    await page.evaluate(() => {
+      delete window.visualViewport.height;
+      delete window.visualViewport.offsetTop;
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    });
     await expect(picker.getByRole('button', { name: 'Focus Band' })).toHaveCount(0);
     await picker.getByRole('button', { name: 'Quick Claw' }).click();
     await expect(dragonite).toHaveText('Quick Claw');

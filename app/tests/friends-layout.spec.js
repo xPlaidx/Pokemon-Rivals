@@ -98,7 +98,13 @@ test('Messages and Wishlist are compact labeled touch targets on a narrow phone'
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeLessThanOrEqual(46);
   }
-  expect(w.x + w.width).toBeLessThan(row.x + row.width - 12);
+  expect(Math.abs(m.width - w.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(w.x + w.width - (row.x + row.width))).toBeLessThanOrEqual(1);
+  await expect(messages.locator('.friends-inbox-count')).toHaveText('2');
+  const picks = page.locator('.friends-utilities .trade-wishlist-own');
+  await expect(picks).toContainText('Sudowoodo');
+  await expect(picks).toContainText('Eevee');
+  await page.locator('.friends-panel').screenshot({path:'/tmp/rivals-friends-utility-preview.png'});
   await wishlist.click();
   await expect(page.getByRole('dialog', { name: 'Trade wishlist' })).toBeVisible();
 });

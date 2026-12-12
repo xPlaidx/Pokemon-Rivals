@@ -256,22 +256,24 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
         </button>
       </div>
 
-      {(onMessages || onSaveWishlist) && <div className="friends-toolbar">
+      {(onMessages || onSaveWishlist) && <div className="friends-utilities">
+      <div className="friends-toolbar">
         {onMessages && (
           <button type="button" className="friends-toolbar-action" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
             <Icon name="mail" size={18} /> <span>Messages</span>
-            {messageCount > 0 && <span className="friends-mail-dot" aria-hidden="true" />}
+            {messageCount > 0 && <span className="friends-inbox-count" aria-hidden="true">{messageCount > 99 ? "99+" : messageCount}</span>}
           </button>
         )}
         {onSaveWishlist && <button type="button" className="friends-toolbar-action" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
-      </div>}
-
-      <div id={bodyId} className="friends-body" hidden={collapsed}>
-      {onSaveWishlist && (
-        <div className="trade-wishlist-own">
+      </div>
+      {onSaveWishlist && !collapsed && !!data.tradeWishlist?.length && (
+        <div className="trade-wishlist-own" aria-label="Pokémon on your wishlist">
           <TradeWishlistPicks ids={data.tradeWishlist} />
         </div>
       )}
+      </div>}
+
+      <div id={bodyId} className="friends-body" hidden={collapsed}>
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
