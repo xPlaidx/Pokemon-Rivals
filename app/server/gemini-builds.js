@@ -1,9 +1,31 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { GEMINI_GOALS, makeBuildPrompt, parseBuildReply } from "../shared/ai-build.js";
 
 const MODEL = "gemini-3.8-flash";
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
+
+export function configureGeminiBuilds(dataDir, env = process.env) {
+  let apiKey = env.RIVALS_GEMINI_FREE_TIER_API_KEY?.trim();
+  let trainerIds = (env.RIVALS_GEMINI_PILOT_TRAINER_IDS || "").split(",");
+  if (!apiKey && !env.RIVALS_GEMINI_PILOT_TRAINER_IDS) {
+    try {
+      const pilot = JSON.parse(readFileSync(join(dataDir, ".gemini-pilot.json"), "utf8"));
+      if (/^AQ[.][A-Za-z0-9_-]{20,}$/.test(pilot.apiKey) && /^[a-f0-9]{24}$/.test(pilot.trainerId)) {
+        apiKey = pilot.apiKey;
+        trainerIds = [pilot.trainerId];
+      }
+    } catch {
+      // Missing or malformed secrets keep the feature disabled.
+    }
+  }
+  return {
+    ask: createGeminiBuilds({ apiKey }),
+    pilot: new Set(apiKey ? trainerIds.map(id => id.trim()).filter(Boolean) : []),
+  };
+}
 
 export function createGeminiBuilds({ apiKey, fetcher = fetch, now = Date.now } = {}) {
   const used = new Map();

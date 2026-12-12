@@ -1,4 +1,4 @@
-import { createGeminiBuilds } from "./gemini-builds.js";
+import { configureGeminiBuilds } from "./gemini-builds.js";
 import { applyTruantRechargeFix } from "../shared/truant-recharge.js";
 import { syncSketchedMoves } from "../shared/sketch.js";
 import { creditHuntBank, markHuntRewardEncounter, withHuntRewards } from "../shared/hunt-reward-bank.js";
@@ -1892,9 +1892,7 @@ for (const facility of ["factory", "hall"]) {
     res.json(player(p));
   });
 }
-const askGemini = createGeminiBuilds({ apiKey: process.env.RIVALS_GEMINI_FREE_TIER_API_KEY?.trim() });
-const geminiPilot = new Set((process.env.RIVALS_GEMINI_PILOT_TRAINER_IDS || "")
-  .split(",").map(id => id.trim()).filter(Boolean));
+const { ask: askGemini, pilot: geminiPilot } = configureGeminiBuilds(dataDir);
 app.post("/api/builds/gemini", async (req, res) => {
   if (!geminiPilot.has(req.p.trainerId) || typeof req.body?.betaToken !== "string" || !ota.betaAccess(req.body.betaToken))
     return fail(res, 403, "Gemini isn’t enabled for this Beta account.");
