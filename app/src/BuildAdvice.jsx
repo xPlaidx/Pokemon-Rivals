@@ -52,7 +52,7 @@ function SaveCurrentBuild({ pokemon, player, busy, onSave }) {
 }
 
 // "Builds" on the Pokémon details page: up to three ways to build it (for its final form), and how well this Pokémon fits each.
-export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentBuild, aiBuildEnabled }) {
+export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentBuild, aiBuildEnabled, onAskGemini }) {
   const [aiPokemon, setAIPokemon] = useState(null);
   let advice = { builds: [] };
   try {
@@ -76,7 +76,7 @@ export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentB
             <Icon name="spark" size={16} /> Ask AI
           </button>
           {aiPokemon === pokemon.id && <AskBuildAI key={pokemon.id} pokemon={pokemon} player={buildPlayer}
-            busy={busy} onClose={() => setAIPokemon(null)} onSave={onSaveCurrentBuild} />}
+            busy={busy} onClose={() => setAIPokemon(null)} onSave={onSaveCurrentBuild} onAskGemini={onAskGemini} />}
         </div>
       )}
       {!advice.builds.length ? (

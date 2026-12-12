@@ -117,12 +117,13 @@ export default function SettingsHome({
       ))}
 
       {updateChannel === "beta" && (
-        <Section title="Build assistant" hint="Ask AI opens your own assistant account with a prompt you can paste. No API key needed.">
+        <Section title="Build assistant" hint="Gemini works in Rivals when enabled on the server. ChatGPT and Claude use copy and paste.">
           <SelectRow label="AI provider" value={provider} onChange={(event) => {
             setProvider(event.target.value); saveAIProvider(event.target.value);
           }}>
             <option value="chatgpt">ChatGPT</option>
             <option value="claude">Claude</option>
+            <option value="gemini">Gemini (in Rivals)</option>
           </SelectRow>
         </Section>
       )}

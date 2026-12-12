@@ -3,14 +3,17 @@ import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
 import { MAX_BUILDS } from "../shared/builds.js";
 import { ownedMoves } from "../shared/pokemon-growth.js";
-import { AI_PROVIDERS, buildMoveName, makeBuildPrompt, parseBuildReply, readAIProvider } from "./ai-build.js";
+import { AI_PROVIDERS, GEMINI_GOALS, buildMoveName, makeBuildPrompt, parseBuildReply, readAIProvider } from "./ai-build.js";
 import { openInstallPage } from "./app-update.js";
 import "./ask-build-ai.css";
 
-export default function AskBuildAI({ pokemon, player, busy, onClose, onSave }) {
+export default function AskBuildAI({ pokemon, player, busy, onClose, onSave, onAskGemini }) {
   const id = useId(), dialog = useRef(null), lock = useRef(false);
   const provider = AI_PROVIDERS[readAIProvider()];
-  const [goal, setGoal] = useState("");
+  const gemini = provider === AI_PROVIDERS.gemini;
+  const [asking, setAsking] = useState(false);
+  const [consented, setConsented] = useState(false);
+  const [goal, setGoal] = useState(gemini ? "balanced" : "");
   const [contextId, setContextId] = useState("");
   const [reply, setReply] = useState("");
   const [result, setResult] = useState(null);
@@ -35,6 +38,22 @@ export default function AskBuildAI({ pokemon, player, busy, onClose, onSave }) {
     catch { setManual(true); setStatus("Copy the prompt below, then open your assistant."); return; }
     setStatus(`Copied. Paste into ${provider.name}, then bring its reply back here.`);
     await openInstallPage(provider.url);
+  }
+  async function askGemini() {
+    if (lock.current || !onAskGemini || !consented || !goal.trim()) return;
+    lock.current = true;
+    reset();
+    setReply("");
+    setAsking(true);
+    try {
+      const { reply: suggestion } = await onAskGemini({
+        pokemonId: pokemon.id, ...(active ? { buildId: active.id } : {}), goal: goal.trim(), consent: true,
+      });
+      const validated = parseBuildReply(suggestion, player, pokemon);
+      setReply(suggestion);
+      setResult(validated);
+    } catch (error) { setError(error.message); }
+    finally { lock.current = false; setAsking(false); }
   }
   function preview() {
     reset();
@@ -61,19 +80,29 @@ export default function AskBuildAI({ pokemon, player, busy, onClose, onSave }) {
   return createPortal(
     <dialog ref={dialog} className="panel modal ask-build-ai" aria-labelledby={`${id}-title`}
       onCancel={e => { e.preventDefault(); if (!lock.current && !busy) onClose(); }}>
-      <header><h2 id={`${id}-title`}>Ask AI</h2><button autoFocus type="button" className="btn secondary" aria-label="Close Ask AI" disabled={busy} onClick={onClose}>✕</button></header>
+      <header><h2 id={`${id}-title`}>Ask AI</h2><button autoFocus type="button" className="btn secondary" aria-label="Close Ask AI" disabled={busy || asking} onClick={onClose}>✕</button></header>
       <div className="ask-build-body">
-        <p className="muted small">Use your own {provider.name} account. Rivals copies your prompt, then you bring the reply back to preview it. Nothing is sent automatically.</p>
-        {!!builds.length && <label>Starting build<select value={contextId} onChange={e => { setContextId(e.target.value); setReply(""); reset(); }}>
+        {gemini ? <p className="muted small">Gemini works inside Rivals. Only your Pokémon species/form, move and item options, starting setup, and build goal are sent to Google. Google may use free-tier prompts to improve its products.</p> : <p className="muted small">Use your own {provider.name} account. Rivals copies your prompt, then you bring the reply back to preview it. Nothing is sent automatically.</p>}
+        {!!builds.length && <label>Starting build<select disabled={asking} value={contextId} onChange={e => { setContextId(e.target.value); setReply(""); reset(); }}>
           <option value="">Current Pokémon setup</option>
           {builds.map(build => <option key={build.id} value={build.id}>{build.name}</option>)}
         </select></label>}
-        <label>What should this build do?<textarea rows={3} maxLength={700} value={goal} onChange={e => { setGoal(e.target.value); setReply(""); reset(); }} placeholder="Example: Lv. 50 doubles support. Keep my held item." /></label>
+        {gemini ? <label>Build goal<select disabled={asking} value={goal} onChange={e => { setGoal(e.target.value); setReply(""); reset(); }}>
+          {Object.entries(GEMINI_GOALS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label> : <label>What should this build do?<textarea disabled={asking} rows={3} maxLength={700} value={goal} onChange={e => { setGoal(e.target.value); setReply(""); reset(); }} placeholder="Example: Lv. 50 doubles support. Keep my held item." /></label>}
+        {gemini ? <>
+          {onAskGemini ? <label><span><input type="checkbox" checked={consented} disabled={asking}
+            onChange={e => setConsented(e.target.checked)} /> Allow sending this build context to Gemini</span></label>
+            : <p className="muted small">Sign in to a Rivals account to use Gemini.</p>}
+          <button type="button" className="btn primary" onClick={askGemini}
+            disabled={!onAskGemini || !consented || !goal.trim() || asking || busy}>{asking ? "Asking Gemini…" : "Ask Gemini"}</button>
+        </> : <>
         <button type="button" className="btn primary" onClick={copyAndOpen} disabled={!goal.trim() || busy}>Copy prompt &amp; open {provider.name}</button>
         {manual && <><label>Prompt to copy<textarea readOnly rows={4} value={prompt} onFocus={e => e.target.select()} /></label>
           <button type="button" className="btn secondary" onClick={() => openInstallPage(provider.url)}>Open {provider.name}</button></>}
         <label>Paste the AI reply<textarea rows={4} value={reply} maxLength={6001} spellCheck={false} autoCapitalize="none" autoCorrect="off" onChange={e => { setReply(e.target.value); reset(); }} placeholder='{"name": "...", "moves": [...], "item": null}' /></label>
         <button type="button" className="btn secondary" onClick={preview} disabled={!reply.trim() || busy}>Preview build</button>
+        </>}
         {error && <p role="alert">{error}</p>}
         {status && <p role="status">{status}</p>}
         {result && <section className="build-card" aria-label="Build preview">

@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-async function openBuild(page, { beta = true } = {}) {
-  const { store } = setup();
+async function openBuild(page, { beta = true, gemini } = {}) {
+  const { store, client } = setup();
   const fixture = JSON.parse(store.getItem(GUEST_KEY));
   const player = fixture.player;
   Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
@@ -11,9 +11,25 @@ async function openBuild(page, { beta = true } = {}) {
   const p = player.party.find(c => c.id === player.teamIds[0]);
   Object.assign(p, { species: "Mewtwo", moveIds: ["psychic", "recover"], learnedMoveIds: ["icebeam"], heldItem: null });
   player.builds = [{ id: "old-build", pokemonId: p.id, name: "Tower setup", item: null, moves: ["psychic"] }];
-  await page.route("**/api/**", route => route.abort());
-  await page.addInitScript(({ key, beta, fixture }) => {
-    localStorage.setItem("rivals.mode", "guest");
+  if (gemini) {
+    store.setItem(GUEST_KEY, JSON.stringify(fixture));
+    await page.route("**/api/**", async route => {
+      const path = new URL(route.request().url()).pathname.replace("/api/", "");
+      const body = route.request().method() === "POST" ? route.request().postDataJSON() : undefined;
+      if (path === "builds/gemini") return gemini(route, body);
+      try { await route.fulfill({ json: (await client.api(path, body)) ?? null }); }
+      catch (error) { await route.fulfill({ status: 400, json: { error: error.message } }); }
+    });
+  } else {
+    await page.route("**/api/**", route => route.abort());
+  }
+  await page.addInitScript(({ key, beta, fixture, online }) => {
+    if (online) {
+      localStorage.removeItem("rivals.mode");
+      localStorage.setItem("rivals.token", "fixture-rivals-session");
+      localStorage.setItem("rivals.token.server", "");
+      localStorage.setItem("rivals.ai-build-provider.v1", "gemini");
+    } else localStorage.setItem("rivals.mode", "guest");
     localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "journal", "quests", "research"]));
     if (beta) {
@@ -23,7 +39,7 @@ async function openBuild(page, { beta = true } = {}) {
     localStorage.setItem(key, JSON.stringify(fixture));
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.lastCopy = text; } } });
     window.webkit = { messageHandlers: { rivalsAppInfo: { postMessage: async ({ url }) => { window.lastExternal = url; return true; } } } };
-  }, { key: GUEST_KEY, beta, fixture });
+  }, { key: GUEST_KEY, beta, fixture, online: !!gemini });
   await page.goto("/");
   return p.id;
 }
@@ -88,4 +104,25 @@ test("ChatGPT is default and overwriting a saved build requires separate confirm
 test("Main does not show Ask AI", async ({page}) => {
   await openBuild(page,{beta:false});
   await expect((await buildDropdown(page)).getByRole("button",{name:"Ask AI"})).toHaveCount(0);
+});
+
+test("phone: Gemini stays in Rivals, asks consent first, and never auto-saves", async ({ page }) => {
+  const requests = [];
+  const id = await openBuild(page, { gemini: (route, payload) => {
+    requests.push(payload);
+    return route.fulfill({ json: { reply: sample } });
+  } });
+  await (await buildDropdown(page)).getByRole("button", { name: "Ask AI" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ask AI" });
+  await expect(dialog.getByRole("button", { name: "Ask Gemini" })).toBeDisabled();
+  await expect(dialog.getByLabel("Paste the AI reply")).toHaveCount(0);
+  await dialog.getByLabel("Build goal").selectOption("doubles");
+  await dialog.getByRole("checkbox").check();
+  expect(requests).toHaveLength(0);
+  await dialog.getByRole("button", { name: "Ask Gemini" }).click();
+  await expect(dialog.getByRole("region", { name: "Build preview" })).toContainText("Ice Beam");
+  expect(requests).toEqual([{ pokemonId: id, goal: "doubles", consent: true, betaToken: "fixture-beta-access" }]);
+  expect(await page.evaluate(() => window.lastExternal)).toBeUndefined();
+  await dialog.getByRole("button", { name: "Save as new build" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Saved");
 });

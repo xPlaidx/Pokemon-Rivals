@@ -52,6 +52,7 @@ export function PokemonValues({
   buildPlayer,
   onSaveCurrentBuild,
   aiBuildEnabled,
+  onAskGemini,
 }) {
   const [move, setMove] = useState(null);
   const [abilityOpen, setAbilityOpen] = useState(false);
@@ -384,7 +385,7 @@ export function PokemonValues({
               ))}
             </div>
           </details>
-          <BuildAdvice pokemon={c} buildPlayer={buildPlayer} busy={busy} onSaveCurrentBuild={onSaveCurrentBuild} aiBuildEnabled={aiBuildEnabled} />
+          <BuildAdvice pokemon={c} buildPlayer={buildPlayer} busy={busy} onSaveCurrentBuild={onSaveCurrentBuild} aiBuildEnabled={aiBuildEnabled} onAskGemini={onAskGemini} />
           <DexLinks species={c.species} />
         </>
       )}

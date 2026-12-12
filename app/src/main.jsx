@@ -3975,6 +3975,7 @@ function App() {
                     }}
                     buildPlayer={p}
                     aiBuildEnabled={appUpdate.channel === "beta"}
+                    onAskGemini={!guest && token ? (context) => api("builds/gemini", { ...context, betaToken: giftDeskBranchReport("beta")?.betaToken }) : undefined}
                     onSaveCurrentBuild={async (build) => {
                       let saved = false;
                       await run(async () => {

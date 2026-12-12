@@ -104,3 +104,9 @@ The app, the game server and the shared rules are in the [`app/`](app) folder. S
 ## Disclaimer
 
 Pokémon Rivals is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of their respective owners. The bundled artwork and audio are third-party material and are **not** covered by any open-source license. See [Credits & legal](docs/CREDITS.md). Because of this, this repository is private and release files are for invited testers only.
+
+### Gemini build assistant (Beta pilot)
+
+The Gemini endpoint is disabled unless `RIVALS_GEMINI_FREE_TIER_API_KEY` is present on the Rivals server and the authenticated player’s trainer ID is in the comma-separated `RIVALS_GEMINI_PILOT_TRAINER_IDS` allowlist. An active Beta access code is also required. Do not enable it without first confirming that the pilot is eligible under the [Gemini API terms](https://ai.google.dev/gemini-api/terms), including the developer-use, age and location restrictions. If eligible, use an API key from a dedicated, unbilled Google AI Studio project. Keep it in the server environment, never in the iOS app or repository. The app cannot verify the billing tier of a key. There is no paid fallback or automatic retry.
+
+A signed-in player must explicitly consent before each new Ask AI dialog can submit a request. The server sends only game-defined species/form, starting moves and held item, eligible move/item names and IDs, and a preset build goal. Google may use free-tier prompts to improve its products. No freeform prompts, player identifiers, nicknames, or saves are sent. Gemini suggests only; legal validation and explicit save remain separate. The server allows one request per account per minute and 50 total per rolling day per running instance.
