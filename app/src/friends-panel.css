@@ -75,13 +75,25 @@ html body .trade-wishlist-dialog { color: var(--text); margin: auto; width: min(
 .trade-wishlist-dialog h2, .trade-wishlist-dialog p { margin: 0; }
 .trade-wishlist-dialog input { width: 100%; min-height: 44px; box-sizing: border-box; font-size: 16px; }
 .trade-wishlist-selection { display: grid; gap: 4px; }
-html body .trade-wishlist-dialog .trade-wishlist-picks .btn { min-height: 44px; }
-.trade-wishlist-results { display: grid; gap: 4px; max-height: min(36dvh, 275px); overflow: auto; }
-html body .trade-wishlist-results > .btn {
-  min-height: 44px; padding: 4px 10px; display: grid; grid-template-columns: 30px 1fr auto; gap: 6px;
-  align-items: center; text-align: left; margin: 0;
+.trade-wishlist-slots, .trade-wishlist-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+html body .trade-wishlist-dialog .trade-wishlist-tile {
+  min-height: 61px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-width: 0; padding: 3px 4px; text-align: center; margin: 0; font-size: .76rem;
+  overflow-wrap: anywhere;
 }
-.trade-wishlist-results > .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.trade-wishlist-slots .trade-wishlist-tile > span:first-child { min-height: 38px; display: grid; place-items: center; }
+.trade-wishlist-slots .trade-wishlist-tile[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.trade-wishlist-browser { display: grid; gap: 6px; min-width: 0; }
+.trade-wishlist-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, auto) 44px; gap: 4px; }
+.trade-wishlist-filters select { min-width: 0; width: 100%; min-height: 44px; font-size: .78rem; padding-inline: 6px; }
+.trade-wishlist-filters .icon-button { width: 44px; height: 44px; }
+.trade-wishlist-results { max-height: min(36dvh, 275px); overflow: auto; padding: 1px 7px 1px 1px; }
+.trade-wishlist-more { grid-column: 1 / -1; }
+.trade-wishlist-remove { justify-self: center; min-height: 44px; }
+@media (max-width: 350px) {
+  .trade-wishlist-filters { grid-template-columns: minmax(0, 1fr) 44px; }
+  .trade-wishlist-filters select:first-child { grid-column: 1 / -1; }
+}
 
 .battle-items { display: grid; gap: 6px; margin: 8px 0; }
 .battle-items p { margin: 0; }
