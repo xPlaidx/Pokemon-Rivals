@@ -6,6 +6,7 @@ async function openFrontier(page) {
   const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY)), p = d.player;
   Object.assign(p, { simulated: true, simRegionLock: true, currentRegion: 'kanto', regionsOpen: [], regionChampions: [], teamIds: p.party.slice(0, 3).map(c => c.id) });
   p.trainerBattles.rival.done = [];
+  p.items = { ...p.items, quickclaw: 2, focusband: 2 };
   p.tower = { bp: 22, best: 14, symbols: {}, run: null };
   await page.addInitScript(({ d, key }) => {
     localStorage.setItem('rivals.mode', 'simulated');
@@ -67,3 +68,63 @@ test('Battle Hall: pick one Pokémon, then a type', async ({ page }) => {
   await expect(page.locator('.battle-tower-progress')).toContainText('Battle 1');
   await expect(page.getByRole('heading', { name: 'Battle Hall' })).toBeVisible();
 });
+
+
+for (const [width, height] of [[320, 740], [852, 393]]) {
+  test(`Tower held-item search and Frontier close controls at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openFrontier(page);
+    await page.getByRole('button', { name: /Battle Tower/ }).click();
+    const tower = page.getByRole('dialog', { name: 'Enter the Battle Tower' });
+    const close = tower.getByRole('button', { name: 'Close', exact: true });
+    await expect(close).toBeVisible();
+    await expect.poll(() => tower.evaluate(el => {
+      const x = el.querySelector('.catch-summary-heading .icon-button').getBoundingClientRect();
+      const pane = el.getBoundingClientRect();
+      const area = el.querySelector('.tower-setup-scroll');
+      return {
+        tapTarget: Math.round(x.width) >= 44 && Math.round(x.height) >= 44,
+        upperRight: x.top >= pane.top && x.right <= pane.right && pane.right - x.right < 37,
+        gutter: parseFloat(getComputedStyle(area).paddingRight),
+        contained: getComputedStyle(el).overflowY === 'hidden' && area.clientHeight > 0,
+        fits: area.scrollWidth <= area.clientWidth,
+      };
+    })).toEqual({tapTarget: true, upperRight: true, gutter: 12, contained: true, fits: true});
+    const party = tower.locator('.party-slots > button');
+    for (const n of [0, 1, 2]) await party.nth(n).click();
+    const start = tower.getByRole('button', { name: /^Start/ });
+    await expect(tower.getByText('Leftovers is selected more than once.')).toBeVisible();
+    await expect(start).toBeDisabled();
+    const search = tower.getByRole('searchbox', { name: 'Search held items' });
+    const dragonite = tower.getByRole('combobox', { name: 'Held item for Dragonite' });
+    const tyranitar = tower.getByRole('combobox', { name: 'Held item for Tyranitar' });
+    await search.fill('QuiCk ClA');
+    await expect(dragonite.locator('option[value="quickclaw"]')).toHaveCount(1);
+    await expect(dragonite.locator('option[value="focusband"]')).toHaveCount(0);
+    await dragonite.selectOption('quickclaw');
+    await search.fill('focus');
+    await expect(dragonite).toHaveValue('quickclaw');
+    await tyranitar.selectOption('focusband');
+    await expect(start).toBeEnabled();
+    await search.fill('unmatched item');
+    await expect(tower.getByText('No held items match your search.')).toBeVisible();
+    await expect(dragonite).toHaveValue('quickclaw');
+    await expect(close).toBeInViewport();
+    await close.click();
+    await expect(tower).toHaveCount(0);
+    await page.getByRole('button', { name: /Battle Tower/ }).click();
+    await expect(tower.getByRole('searchbox', { name: 'Search held items' })).toHaveCount(0);
+    await close.click();
+
+    await page.getByRole('button', { name: /Battle Hall/ }).click();
+    const hall = page.getByRole('dialog', { name: 'Enter the Battle Hall' });
+    await expect(hall.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+    await hall.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(hall).toHaveCount(0);
+    await page.getByRole('button', { name: /Battle Factory/ }).click();
+    const factory = page.getByRole('dialog', { name: 'Choose your rentals' });
+    await expect(factory.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+    await factory.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(factory).toHaveCount(0);
+  });
+}

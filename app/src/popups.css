@@ -95,3 +95,23 @@ html body .whats-changed-hero > .rn-close {
 }
 .whats-changed-list { display: grid; gap: 14px; }
 .whats-changed-done { width: 100%; min-height: 48px; margin: 0; }
+
+/* Tower and Hall: one inset scroller below the close row; an overlay thumb never covers the controls. */
+html body .catch-summary-backdrop > .battle-setup.frontier-team-picker { overflow: hidden; }
+html body .frontier-team-picker > .catch-summary-heading[data-popup-pin] {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+html body .frontier-team-picker .catch-summary-heading .icon-button { min-width: 44px; min-height: 44px; }
+html body .catch-summary-backdrop > .frontier-team-picker .tower-setup-scroll {
+  max-height: none;
+  margin-inline-end: -10px;
+  padding: 0 12px 4px 0;
+  overflow-x: hidden;
+}
+html body .frontier-team-picker .tower-setup-scroll::-webkit-scrollbar-track { margin-block: 5px; }
+.frontier-team-picker .battle-item-search { display: grid; gap: 4px; text-align: left; }
+.frontier-team-picker .battle-item-search input { width: 100%; min-height: 44px; min-width: 0; font-size: 16px; }

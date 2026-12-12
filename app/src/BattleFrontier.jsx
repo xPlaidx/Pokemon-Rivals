@@ -190,27 +190,28 @@ function TowerSetup({ player: p, busy, onClose, onConfirm }) {
   const problem = picked.length === TOWER_TEAM_SIZE ? towerEntryProblem(p, picked, Date.now(), worn) : `Choose ${TOWER_TEAM_SIZE} Pokémon (${picked.length} chosen).`;
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
+      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" role="dialog" aria-modal="true" aria-label="Enter the Battle Tower" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE TOWER</span>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
-        <h2>Pick your team</h2>
-        <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; your team is fully restored between battles.</p>
-        <div className="ix-strip tower-strip" aria-label="Your Tower team">
-          {Array.from({ length: TOWER_TEAM_SIZE }, (_, i) => {
-            const c = p.party.find((x) => x.id === picked[i]);
-            return c ? (
-              <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => toggle(c.id)}>
-                <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40} />
-              </button>
-            ) : (
-              <span key={i} className="ix-slot" aria-hidden="true">+</span>
-            );
-          })}
-        </div>
-        <SourceTabs value={tab} onChange={setTab} />
         <div className="tower-setup-scroll">
-          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} />
+          <h2>Pick your team</h2>
+          <p className="muted small">Three Pokémon, all at Lv. 50, no two of the same species or holding the same item. No Bag items; your team is fully restored between battles.</p>
+          <div className="ix-strip tower-strip" aria-label="Your Tower team">
+            {Array.from({ length: TOWER_TEAM_SIZE }, (_, i) => {
+              const c = p.party.find((x) => x.id === picked[i]);
+              return c ? (
+                <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => toggle(c.id)}>
+                  <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40} />
+                </button>
+              ) : (
+                <span key={i} className="ix-slot" aria-hidden="true">+</span>
+              );
+            })}
+          </div>
+          <SourceTabs value={tab} onChange={setTab} />
+          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable />
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={TOWER_TEAM_SIZE} busy={busy} onToggle={toggle} />
           ) : (

@@ -250,14 +250,15 @@ function HallSetup({ player: p, busy, onClose, onConfirm }) {
   const problem = picked.length === 1 ? facilityEntryProblem(p, "hall", picked) : "Choose 1 Pokémon.";
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup tower-setup" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
+      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE HALL</span>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
-        <h2>Pick your Pokémon</h2>
-        <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
-        <SourceTabs value={tab} onChange={setTab} />
         <div className="tower-setup-scroll">
+          <h2>Pick your Pokémon</h2>
+          <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
+          <SourceTabs value={tab} onChange={setTab} />
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} />
           ) : (
