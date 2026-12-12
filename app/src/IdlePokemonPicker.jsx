@@ -26,6 +26,7 @@ export default function IdlePokemonPicker({
   canPick = () => true,
   note,
   initialQuery = "",
+  speciesFilter = null,
   fitArt = false, // centre each Pokémon's visible art in its box tile
 }) {
   const [box, setBox] = useCollectionBox(p);
@@ -55,10 +56,12 @@ export default function IdlePokemonPicker({
       )}
     </>
   );
+  const matchingSpecies = (c) => !speciesFilter || speciesData(c.species)?.id === speciesFilter;
+  const showMatches = filters.active || !!speciesFilter;
   const visible =
     source === "party"
-      ? p.teamIds.map(mon).filter(Boolean).filter(filters.matchesSearch)
-      : slots.map(mon).filter(Boolean).filter(filters.matches);
+      ? p.teamIds.map(mon).filter(Boolean).filter(filters.matchesSearch).filter(matchingSpecies)
+      : slots.map(mon).filter(Boolean).filter(filters.matches).filter(matchingSpecies);
   const controls = (
     <>
       <CollectionFilters filters={filters} sortable={source !== "party"} bestFit />
@@ -147,7 +150,7 @@ export default function IdlePokemonPicker({
     <div className="storage-board idle-storage-picker">
       {controls}
       <div className="storage-box">
-        {!filters.active && (
+        {!showMatches && (
           <div className="box-toolbar">
             <button
               type="button"
@@ -180,12 +183,12 @@ export default function IdlePokemonPicker({
         <div
           className="box-grid"
           aria-label={
-            filters.active
+            showMatches
               ? "Matching boxed Pokémon"
               : p.boxNames?.[current] || `Box ${current + 1}`
           }
         >
-          {(filters.active
+          {(showMatches
             ? visible.map((c) => c.id)
             : slots.slice(current * BOX_SIZE, (current + 1) * BOX_SIZE)
           ).map((id, i) => {

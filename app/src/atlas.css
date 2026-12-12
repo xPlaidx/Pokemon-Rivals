@@ -14253,6 +14253,26 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 
 .trade-picker-heading { display:flex; align-items:center; gap:12px; margin:12px 0; }
 .trade-picker-heading p { margin:4px 0 0; }
+.trade-picker-wishlist {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--well);
+}
+.trade-picker-wishlist > strong { display: flex; align-items: center; gap: 6px; font-size: .86rem; }
+.trade-picker-wishlist > strong > svg { flex: none; color: var(--muted); }
+.trade-picker-wishlist > ul { display: flex; flex-wrap: wrap; list-style: none; gap: 4px; padding: 0; margin: 0; }
+.trade-picker-wishlist > p { margin: 0; }
+.trade-picker-want {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 9px; color: var(--text);
+  background: var(--surface); font: inherit; font-size: .8rem; font-weight: 600;
+}
+.trade-picker-want[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.trade-picker-want:disabled { opacity: .6; }
 .trade-collection-picker .ix-tabs { margin:12px 0; }
 .daycare-heading .info-button { flex:none; }
 
