@@ -4586,6 +4586,13 @@ function App() {
                       Battles
                     </h1>
                     <div className="battles-heading-actions">
+                    {!guest && !p.simulated && <MessageButton
+                      count={unreadMessages()}
+                      label="Messages and groups"
+                      icon="mail"
+                      className="btn icon-button battles-messages-button"
+                      onClick={() => setMessageWith("")}
+                    />}
                     <WalletPills player={p} showMoney={false} onTickets={() => openMart("all")} />
                     <button
                       className="btn icon-button"
@@ -4761,8 +4768,6 @@ function App() {
                       setFriendsData((prev) => ({ ...prev, tradeWishlist }));
                     }}
                     onMessage={p.simulated ? null : setMessageWith}
-                    onMessages={p.simulated ? null : () => setMessageWith("")}
-                    groupUnread={(alerts.groupMessages || []).reduce((n,r) => n+r.count,0)}
                     unread={alerts.messages || []}
                   />
                   <details className="panel battle-code-card">

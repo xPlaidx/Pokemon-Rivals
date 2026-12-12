@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SwipePage } from "./ui";
+import { Icon } from "./art";
 import "./friend-messaging.css";
 
 // Fixed quick replies: one tap sends the phrase as a normal message.
@@ -18,7 +19,7 @@ export default function FriendMessages({
   onChallenge,
   onTrade,
 }) {
-  const [friend, setFriend] = useState(initialFriend || friends[0]?.name || "");
+  const [friend, setFriend] = useState(initialFriend);
   const [groups, setGroups] = useState([]),
     [groupsReady, setGroupsReady] = useState(null),
     [creating, setCreating] = useState(false),
@@ -104,14 +105,6 @@ export default function FriendMessages({
   useEffect(() => {
     onConversation?.(creating ? null : friend);
   }, [friend, creating]);
-  useEffect(() => {
-    if (!friend && friends.length)
-      setFriend(
-        initialFriend && friends.some((f) => f.name === initialFriend)
-          ? initialFriend
-          : friends[0].name,
-      );
-  }, [friends, friend]);
   useEffect(() => {
     const key = ++generation.current;
     read.current = 0;
@@ -423,35 +416,39 @@ export default function FriendMessages({
         aria-labelledby="friend-messages-title"
       >
         <header className="message-topbar">
-          <h2 id="friend-messages-title" className="sr-only">Messages</h2>
-          {directOnly ? (
-            <div className="message-direct-recipient">
-              <small className="muted">Direct message</small>
-              <strong title={friend}>{friend}</strong>
-            </div>
-          ) : <select
-            aria-label="Message conversation"
-            value={friend}
-            disabled={busy || creating}
-            onChange={(e) => { setLeaving(false); setFriend(e.target.value); }}
-          >
-            {!friend && <option value="">Choose a conversation</option>}
-            <optgroup label="Friends">
+          <div className="message-title">
+            <h2 id="friend-messages-title" className={friend || creating ? "sr-only" : undefined}>Messages</h2>
+            {creating ? <strong>New group</strong> : friend ? (
+              <strong className="message-direct-recipient" title={group?.name || friend}>
+                {groupId ? group?.name || "Group conversation" : friend}
+              </strong>
+            ) : null}
+          </div>
+          <div className="message-header-actions">
+            {!directOnly && !creating && <button type="button" className="icon-button" aria-label="New group" title="New group"
+              disabled={busy || !groupsReady || !friends.length}
+              onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>
+              <Icon name="friends" size={18} />
+            </button>}
+            {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"
+              aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}>•••</button>}
+            <button type="button" className="icon-button" onClick={onClose} aria-label="Close messages"><Icon name="close" size={19} /></button>
+          </div>
+        </header>
+        {!directOnly && !creating && <div className="message-conversation-select">
+          <select aria-label="Message conversation" value={friend} disabled={busy}
+            onChange={(e) => { setLeaving(false); setFriend(e.target.value); }}>
+            <option value="">Choose a conversation</option>
+            {!!friends.length && <optgroup label="Friends">
               {friends.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
-            </optgroup>
+            </optgroup>}
             {!!groups.length && <optgroup label="Groups">
               {groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name}{g.unread > 0 ? ` (${g.unread} unread)` : ""}</option>)}
             </optgroup>}
-          </select>}
-          <button type="button" className="icon-button message-options" aria-label="Conversation options"
-            aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}
-            disabled={creating}>•••</button>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close messages">×</button>
-        </header>
+          </select>
+        </div>}
         {!creating && toolsOpen && (
           <div className="message-chat-tools" aria-label="Conversation options">
-            {!directOnly && <button type="button" className="btn secondary" disabled={busy || !groupsReady || !friends.length}
-              onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>New group</button>}
             {friend && <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
               {muted ? "Unmute" : "Mute"}
             </button>}
@@ -461,7 +458,7 @@ export default function FriendMessages({
               onClick={() => { setToolsOpen(false); send(null, "Want to trade?", "trade"); }}>Invite to trade</button>}
           </div>
         )}
-        {toolsOpen && groupsReady === false && (
+        {!directOnly && !creating && !friend && groupsReady === false && (
           <small className="muted">
             Group messaging is unavailable right now.
           </small>
@@ -526,6 +523,14 @@ export default function FriendMessages({
               </button>
             </div>
           </form>
+        ) : !friend ? (
+          <div className="message-inbox-empty">
+            <Icon name="chat" size={25} />
+            <strong>{friends.length || groups.length ? "Start a conversation" : "No friends to message yet"}</strong>
+            <p className="muted">{friends.length || groups.length
+              ? "Choose a friend or group above, or tap the group icon to make a new one."
+              : "Add a friend to send your first message."}</p>
+          </div>
         ) : (
           <>
             {group && toolsOpen && (
@@ -666,7 +671,7 @@ export default function FriendMessages({
             {actionError && <p role="alert" className="message-error">{actionError}</p>}
             <form className="message-composer" onSubmit={send}>
               <button type="button" className="icon-button message-replies-toggle" aria-label="Quick replies"
-                aria-expanded={repliesOpen} disabled={!friend || busy} onClick={() => setRepliesOpen(!repliesOpen)}>＋</button>
+                aria-expanded={repliesOpen} disabled={!friend || busy} onClick={() => setRepliesOpen(!repliesOpen)}><Icon name="plus" size={18} /></button>
               <textarea
                 ref={composer}
                 value={draft}

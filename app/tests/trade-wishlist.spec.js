@@ -101,14 +101,18 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   const panel = page.locator(".friends-panel");
   const collapse = panel.getByRole("button", { name: "Friends, 1 friend online" });
   const add = panel.getByRole("button", { name: "+ Add" });
-  const messages = panel.getByRole("button", { name: "Messages and groups" });
+  const messages = page.locator(".battles-heading").getByRole("button", { name: "Messages and groups" });
+  await expect(panel.getByRole("button", { name: "Messages and groups" })).toHaveCount(0);
   for (const viewport of [{ width: 320, height: 700 }, { width: 393, height: 852 }, { width: 852, height: 393 }]) {
     await page.setViewportSize(viewport);
     const [h, a, m, w, picks] = await Promise.all([collapse, add, messages, edit, panel.locator(".trade-wishlist-own")].map(el => el.boundingBox()));
     expect(Math.abs(h.y - a.y)).toBeLessThan(4);
-    expect(m.y).toBeGreaterThanOrEqual(h.y + h.height);
-    expect(Math.abs(m.y - w.y)).toBeLessThan(4);
-    expect(picks.y).toBeGreaterThanOrEqual(m.y + m.height);
+    expect(m.y).toBeLessThan(h.y);
+    expect(Math.abs(a.y - w.y)).toBeLessThan(4);
+    expect(w.x + w.width).toBeLessThan(a.x);
+    expect(picks.y).toBeGreaterThanOrEqual(w.y + w.height);
+    expect(a.x + a.width).toBeLessThanOrEqual(viewport.width);
+    expect(m.x + m.width).toBeLessThanOrEqual(viewport.width);
     for (const box of [a, m, w]) expect(box.height).toBeGreaterThanOrEqual(44);
   }
   await collapse.click();

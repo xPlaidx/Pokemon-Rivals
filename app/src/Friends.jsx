@@ -31,10 +31,10 @@ export function FriendAvatar({ name, avatar, size = 40 }) {
 }
 
 // A Messages button with a green badge for the number of unread messages.
-export function MessageButton({ count = 0, onClick, label = "Messages", disabled = false, className = "btn secondary" }) {
+export function MessageButton({ count = 0, onClick, label = "Messages", icon, disabled = false, className = "btn secondary" }) {
   return (
     <button type="button" className={`${className} message-button`} disabled={disabled} onClick={onClick} aria-label={count ? `${label}, ${count} unread` : label}>
-      <span>{label}</span>
+      {icon ? <Icon name={icon} size={19} /> : <span>{label}</span>}
       {count > 0 && <span className="message-count-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
     </button>
   );
@@ -207,7 +207,7 @@ function SpectatorView({ id, api, onClose }) {
     </div>, document.body);
 }
 
-export function FriendsPanel({ player, myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onMessages, spectatorApi, groupUnread = 0, unread = [] }) {
+export function FriendsPanel({ player, myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, spectatorApi, unread = [] }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const [adding, setAdding] = useState(null);
@@ -227,7 +227,6 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
   const selected = friends.find((f) => f.name === open);
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
-  const messageCount = groupUnread + unread.reduce((n, r) => n + (r.count || 0), 0);
   const onlineCount = friends.filter((f) => f.online).length;
   const showAdd = adding ?? (!collapsed && loaded && friends.length === 0);
   return (
@@ -251,29 +250,24 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
             <span className="status-chip friends-online" title="Friends online now" aria-hidden="true"><i />{onlineCount}</span>
           </button>
         </h3>
-        <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} onClick={() => { if (collapsed) toggleFriends(); setAdding(!showAdd); }}>
-          {showAdd ? "Close" : "+ Add"}
-        </button>
+        <div className="friends-heading-actions">
+          {onSaveWishlist && <button type="button" className="btn secondary friends-wishlist-button"
+            onClick={() => setEditingWishlist(true)}>
+            <Icon name="handshake" size={15} /> <span>Wishlist</span>
+          </button>}
+          <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd}
+            onClick={() => { if (collapsed) toggleFriends(); setAdding(!showAdd); }}>
+            {showAdd ? "Close" : "+ Add"}
+          </button>
+        </div>
       </div>
 
-      {(onMessages || onSaveWishlist) && <div className="friends-utilities">
-      <div className="friends-toolbar">
-        {onMessages && (
-          <button type="button" className="friends-toolbar-action" onClick={onMessages} aria-label={messageCount > 0 ? `Messages and groups, ${messageCount} unread` : "Messages and groups"}>
-            <Icon name="mail" size={18} /> <span>Messages</span>
-            {messageCount > 0 && <span className="friends-inbox-count" aria-hidden="true">{messageCount > 99 ? "99+" : messageCount}</span>}
-          </button>
-        )}
-        {onSaveWishlist && <button type="button" className="friends-toolbar-action" onClick={() => setEditingWishlist(true)}><Icon name="handshake" size={18} /> Wishlist</button>}
-      </div>
-      {onSaveWishlist && !collapsed && !!data.tradeWishlist?.length && (
-        <div className="trade-wishlist-own" aria-label="Pokémon on your wishlist">
+      <div id={bodyId} className="friends-body" hidden={collapsed}>
+      {onSaveWishlist && !!data.tradeWishlist?.length && (
+        <div className="trade-wishlist-own" role="group" aria-label="Pokémon on your wishlist">
           <TradeWishlistPicks ids={data.tradeWishlist} />
         </div>
       )}
-      </div>}
-
-      <div id={bodyId} className="friends-body" hidden={collapsed}>
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
