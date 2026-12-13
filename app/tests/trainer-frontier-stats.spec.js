@@ -8,7 +8,7 @@ test("Trainer ID shows Frontier progress and keeps daily BP separate from the wa
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const p = data.player;
-  Object.assign(p, { currentRegion:"kanto", regionsOpen:[], regionChampions:[] });
+  Object.assign(p, { currentRegion:"kanto", regionsOpen:["johto"], regionChampions:[] });
   p.trainerBattles.rival.done = ["champion"];
   p.tower = {bp:917,best:35,totalWins:146,symbols:{silver:true},
     daily:{day:gameDay(Date.now()),bp:BP_DAILY_CAP},
