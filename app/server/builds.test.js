@@ -23,7 +23,7 @@ test("a build stores an item and moves and checks both", () => {
   assert.deepEqual(b.moves, moves(p, "a"));
   assert.throws(() => saveBuild(p, { pokemonId: "a", item: "masterball", moves: moves(p, "a") }), /held item you own/);
   assert.throws(() => saveBuild(p, { pokemonId: "a", item: "cheriberry", moves: moves(p, "a") }), /held item you own/);
-  assert.throws(() => saveBuild(p, { pokemonId: "a", moves: ["hyperbeam"] }), /knows or has learned/);
+  assert.throws(() => saveBuild(p, { pokemonId: "a", moves: ["hyperbeam"] }), /currently available/);
   assert.throws(() => saveBuild(p, { pokemonId: "a", moves: [] }), /at least one move/);
   assert.throws(() => saveBuild(p, { pokemonId: "zzz", moves: ["tackle"] }), /collection/);
   // The item can be one a Pokémon already holds: owning it once is enough.

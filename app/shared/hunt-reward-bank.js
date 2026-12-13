@@ -1,5 +1,7 @@
 // Resource payouts for an active hunt live with the authoritative save, independently of
 // the on-screen Hunt summary. Wrap only the synchronous award site, after spending items.
+import { isTM } from "./mart-data.js";
+
 const fields = ["money", "research", "balls", "great", "ultra", "master", "tickets"];
 const bags = ["items", "pokemonCandies"];
 const activeBanks = new WeakMap();
@@ -64,7 +66,7 @@ export function bankHuntResources(player, id, award) {
       const before = numeric(inventory[key][item]);
       const delta = numeric(count) - before;
       if (delta <= 0) continue;
-      bank[key][item] = numeric(bank[key][item]) + delta;
+      bank[key][item] = key === "items" && isTM(item) ? 1 : numeric(bank[key][item]) + delta;
       if (Object.hasOwn(inventory[key], item)) player[key][item] = before;
       else delete player[key][item];
     }
@@ -92,11 +94,13 @@ export function creditHuntBank(player, id, { moneyCap, stackMax, addTrainerXP })
       player[key] = Math.max(have, Math.min(limit, have + award));
     }
     for (const key of bags) {
-      const limit = key === "items" ? stackMax : Infinity;
       for (const [item, award] of Object.entries(bank[key])) {
+        const limit = key !== "items" ? Infinity : isTM(item) ? 1 : stackMax;
         player[key] ??= {};
         const have = numeric(player[key][item]);
-        player[key][item] = Math.max(have, Math.min(limit, have + award));
+        player[key][item] = key === "items" && isTM(item)
+          ? Number(have > 0 || award > 0)
+          : Math.max(have, Math.min(limit, have + award));
       }
     }
     for (const fossil of bank.fossils) {

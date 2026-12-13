@@ -13,7 +13,7 @@ export const GEMINI_GOALS = Object.freeze({
 const itemName = id => ITEMS[id]?.name || "None";
 export const buildMoveName = id => catalog.moves[id]?.name || id;
 export function makeBuildPrompt(player, pokemon, goal, saved) {
-  const moves = buildMovePool(pokemon);
+  const moves = buildMovePool(pokemon, player);
   const items = Object.keys(ITEMS).filter(id => buildItemOk(player, id));
   const current = saved?.moves ?? ownedMoves(pokemon);
   const item = saved ? saved.item : pokemon.heldItem;
@@ -44,7 +44,7 @@ export function parseBuildReply(raw, player, pokemon) {
   }
   const name = data.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20);
   if (!name) throw Error("Give the build a name in the reply.");
-  const pool = new Set(buildMovePool(pokemon));
+  const pool = new Set(buildMovePool(pokemon, player));
   const unavailable = data.moves.filter(id => !pool.has(id));
   if (unavailable.length) throw Error(`These moves aren’t available for this Pokémon: ${unavailable.map(buildMoveName).join(", ")}.`);
   if (data.item !== null && !buildItemOk(player, data.item)) throw Error("That held item isn’t available for your builds.");

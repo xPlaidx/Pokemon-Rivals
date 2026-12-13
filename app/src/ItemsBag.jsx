@@ -27,8 +27,8 @@ import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 import { holdTip } from "./Tips";
 import { haptic, hapticLevel } from "./haptics";
-// TMs and HMs are taught the same way and share the "TMs" filter.
-const teaches = (id) => ["tm", "hm"].includes(ITEMS[id]?.kind);
+// Only HMs use the Bag teaching shortcut. TM unlocks are available in the move picker.
+const teaches = (id) => ITEMS[id]?.kind === "hm";
 const kindMatches = (kind, filter) =>
   kind === FILTER_KIND[filter] || (filter === "TMs" && kind === "hm");
 // Filter labels and the item kind each one shows.
@@ -214,7 +214,7 @@ export default function ItemsBag({
   const canAct = (id) => {
     const i = ITEMS[id];
     return (
-      !!i && i.kind !== "charm" && !heldByNurse(id) && (i.kind !== "battle" || !!HEAL_ITEMS[id])
+      !!i && i.kind !== "charm" && i.kind !== "tm" && !heldByNurse(id) && (i.kind !== "battle" || !!HEAL_ITEMS[id])
     );
   };
   const startAction = (id) => {
@@ -589,7 +589,7 @@ export default function ItemsBag({
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
-            const shopAvailable = opened && onShopItem && (
+            const shopAvailable = opened && row.kind !== "tm" && onShopItem && (
               (sellable(id) && ownedCount(p, id) > 0) ||
               (!martLock(p, id) && p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband"))
             );
@@ -632,7 +632,7 @@ export default function ItemsBag({
                       </strong>
                     </span>
                     <span className="compact-item-meta">
-                      <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                      <span>{row.kind === "charm" ? "Active" : row.kind === "tm" ? "Unlocked" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
                       <Icon className="bag-preview-chevron" name={opened ? "down" : "chevron"} size={14} />
                     </span>
                   </span>
@@ -690,6 +690,8 @@ export default function ItemsBag({
                 </div>
                 {i.kind === "charm" ? (
                   <small className="inventory-count">Active</small>
+                ) : i.kind === "tm" ? (
+                  <small className="inventory-count">Unlocked</small>
                 ) : (
                   <small className="inventory-count">
                     ×{p.items?.[id] || 0}

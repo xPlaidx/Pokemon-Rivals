@@ -117,12 +117,12 @@ test("selling pays half price; tickets, Master Balls and charms can't be sold", 
 
 test("Emerald's 50 TMs and Platinum's 42, each sold and teachable to compatible Pokémon", () => {
   assert.equal(TMS.length, 92);
-  for (const [n, move] of TMS) {
+  for (const [n, move, price] of TMS) {
     assert.ok(ITEMS[tmId(n)], `TM${n} is an item`);
     assert.equal(ITEMS[tmId(n)].move, move);
-    assert.ok(MART[tmId(n)].price >= 1000);
+    assert.equal(MART[tmId(n)].price, price * 3);
   }
-  assert.equal(MART.tm15.price, 7500, "Hyper Beam");
+  assert.equal(MART.tm15.price, 22500, "Hyper Beam");
   assert.ok(canLearnTM("Pikachu", "tm24"), "Pikachu learns Thunderbolt");
   assert.ok(!canLearnTM("Pikachu", "tm35"), "but not Flamethrower");
   const p = player();
@@ -132,7 +132,7 @@ test("Emerald's 50 TMs and Platinum's 42, each sold and teachable to compatible 
   assert.throws(() => teachTM(p, "a", "tm24"), /Choose a move to forget/);
   teachTM(p, "a", "tm24", "growl");
   assert.deepEqual(p.party[0].moveIds, ["thundershock", "thunderbolt", "tailwhip", "quickattack"]);
-  assert.equal(p.items.tm24, 0, "a TM is used up");
+  assert.equal(p.items.tm24, 1, "an unlocked TM is never used up");
   assert.ok(p.party[0].learnedMoveIds.includes("thunderbolt"));
   p.items.tm24 = 1;
   assert.throws(() => teachTM(p, "a", "tm24", "tailwhip"), /already knows/);

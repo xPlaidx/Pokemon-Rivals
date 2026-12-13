@@ -135,6 +135,7 @@ export function WalletPills({
 export function buyAvailability(p, it, unlimited, preview = true) {
   const money = p.money || 0;
   if (preview && p.simulated && it.id === "ticket") return { max: 0, reason: "Unlimited tickets" };
+  if (it.oneTime && it.owned > 0) return { max: 0, reason: "Already unlocked" };
   const cap = it.id === "ticket" ? ticketCapacity(p) : STACK_MAX;
   const room = martPurchaseRoom(p, it.id);
   const max = Math.max(
@@ -334,12 +335,12 @@ export default function PokeMart({
           )}
           {listedRows.map(({ row: it, header, rowProps }) => {
             const { max, reason } = buyable(it);
-            const poor = !unlimited && money < it.price;
+            const poor = !(it.oneTime && it.owned) && !unlimited && money < it.price;
             const expanded = preview && inline?.id === it.id;
             const quantity = Math.min(inline?.quantity || 1, Math.max(1, max));
             const tmMove = TM_MOVES[it.id] ? catalog.moves[TM_MOVES[it.id]] : null;
             const owned = it.id === "ticket" ? (p.simulated ? "∞" : p.tickets || 0) : ownedCount(p, it.id);
-            const price = formatMoney(it.price);
+            const price = it.oneTime && owned ? "Reusable" : formatMoney(it.price);
             const total = formatMoney(unlimited ? 0 : it.price * quantity);
             const inlineId = `${listId}-inline-${it.id}`;
             const ownedId = `${listId}-owned-${it.id}`, priceId = `${listId}-price-${it.id}`;
@@ -381,7 +382,7 @@ export default function PokeMart({
                     <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
                       <small id={ownedId} className="compact-item-caption">
-                        ×{owned} owned{organize && it.limit ? ` · ${it.remaining} left` : ""}
+                        {it.oneTime ? (owned ? "Unlocked" : "One-time unlock") : `×${owned} owned`}{organize && it.limit ? ` · ${it.remaining} left` : ""}
                       </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
@@ -398,7 +399,7 @@ export default function PokeMart({
                         {it.name} {isNewItem(it.id) && <NewItemBadge />}
                         {it.limit && <span className="mart-limit"> {it.limit}</span>}
                       </strong>
-                      <small className="mart-owned">Owned: {it.id === "ticket" ? (p.tickets || 0) : ownedCount(p, it.id)}</small>
+                      <small className="mart-owned">{it.oneTime ? (owned ? "Unlocked" : "One-time unlock") : `Owned: ${owned}`}</small>
                       <span className={`mart-price${poor ? " is-short" : ""}`}>{price}</span>
                       {reason && <small>{reason}</small>}
                     </div>
@@ -406,15 +407,15 @@ export default function PokeMart({
                       className="btn primary mart-buy"
                       type="button"
                       disabled={busy || max < 1}
-                      aria-label={`Buy ${it.name}, ${price} each`}
+                      aria-label={it.oneTime ? (owned ? `${it.name} already unlocked` : `Unlock ${it.name}, ${price}`) : `Buy ${it.name}, ${price} each`}
                       onClick={() => act(() => {
                         markItemSeen(p, it.id);
                         setSheet({
                           kind: "buy", id: it.id, name: it.name, text: it.text,
-                          owned: it.owned, unit: it.price, max, quantity: 1,
+                          oneTime: it.oneTime, owned: it.owned, unit: it.price, max, quantity: 1,
                         });
                       })}
-                    >Buy</button>
+                    >{it.oneTime ? (owned ? "Unlocked" : "Unlock") : "Buy"}</button>
                   </>
                 )}
                 {expanded && (
@@ -426,15 +427,15 @@ export default function PokeMart({
                     {focused && blocked && <p className="muted">Finish the battle to shop.</p>}
                     {reason ? <p className="muted">{reason}</p> : poor && <p className="muted">You need {formatMoney(it.price - money)} more to buy {tmListing ? "this TM" : "this item"}.</p>}
                     <div className="mart-preview-purchase">
-                      <div className="mart-preview-quantity">
+                      {!it.oneTime && <div className="mart-preview-quantity">
                         <Stepper name={it.name} value={quantity} max={max} busy={busy || max < 1}
                           onChange={value => setInline({ id: it.id, quantity: value })} />
                         {max > 1 && <button type="button" className="btn secondary" disabled={busy || quantity >= max}
                           onClick={() => setInline({ id: it.id, quantity: max })}>Max</button>}
-                      </div>
+                      </div>}
                       <button type="button" className="btn primary" disabled={busy || max < 1 || (focused && blocked)}
-                        aria-label={`Buy ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity)}>
-                        Buy <span>{total}</span>
+                        aria-label={it.oneTime ? (owned ? `${it.name} already unlocked` : `Unlock ${it.name} now, ${total}`) : `Buy ${quantity} now, ${total}`} onClick={() => tradeNow(it.id, quantity)}>
+                        {it.oneTime ? (owned ? "Unlocked" : "Unlock") : "Buy"}{!it.oneTime || !owned ? <span>{total}</span> : null}
                       </button>
                     </div>
                     {purchaseError && <p className="mart-preview-error" role="alert">{purchaseError}</p>}
@@ -511,7 +512,7 @@ export default function PokeMart({
                 <div>
                   <h2 id="mart-sheet-title">
                     {sheet.name}
-                    {sheet.kind === "buy" &&
+                    {sheet.kind === "buy" && !sheet.oneTime &&
                       ` x${unlimited && sheet.id === "ticket" ? "∞" : sheet.owned}`}
                   </h2>
                   {sheet.kind === "buy" && TM_MOVES[sheet.id] && catalog.moves[TM_MOVES[sheet.id]] && <p className="mart-tm-move"><strong>{catalog.moves[TM_MOVES[sheet.id]].name}</strong> · {catalog.moves[TM_MOVES[sheet.id]].type} type</p>}
@@ -520,13 +521,13 @@ export default function PokeMart({
                 </div>
               </div>
               <div className="mart-sheet-qty">
-                <Stepper
+                {!sheet.oneTime && <Stepper
                   name={sheet.name}
                   value={sheet.quantity}
                   max={sheet.max}
                   busy={busy}
                   onChange={(quantity) => setSheet({ ...sheet, quantity })}
-                />
+                />}
                 <strong>{formatMoney(sheet.unit * sheet.quantity)}</strong>
               </div>
               {!unlimited && (

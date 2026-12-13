@@ -5,6 +5,7 @@
 import { ITEMS } from "./items.js";
 import { itemUsable } from "./region-content.js";
 import { ownedMoves } from "./pokemon-growth.js";
+import { unlockedTMMoves } from "./mart.js";
 import { catalog } from "./game-data.js";
 
 export const BUILD_MOVES = 4;
@@ -21,9 +22,10 @@ export function ensureBuilds(p) {
 const clean = (s, fallback) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, NAME_MAX) || fallback;
 const newId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-// Moves a build may use: the Pokémon's current moves plus everything it has learned (the Move Learner adds to these).
-export function buildMovePool(c) {
-  return [...new Set([...ownedMoves(c), ...(c.learnedMoveIds || [])])].filter((id) => catalog.moves[id]);
+// Builds can use equipped moves, previously learned moves, and compatible account TM unlocks.
+export function buildMovePool(c, player) {
+  const unlocked = player ? unlockedTMMoves(player, c).map(({ id }) => id) : [];
+  return [...new Set([...ownedMoves(c), ...(c.learnedMoveIds || []), ...unlocked])].filter((id) => catalog.moves[id]);
 }
 // How many of an item you own in total: in the bag and on Pokémon. A build only needs you to own it once.
 export function itemsOwned(p, item) {
@@ -35,11 +37,11 @@ export const buildItemOk = (p, item) => !!item && ITEMS[item]?.kind === "held" &
 function checked(p, data, c) {
   const item = data.item || null;
   if (item && !buildItemOk(p, item)) throw Error("Choose a held item you own.");
-  const pool = new Set(buildMovePool(c));
+  const pool = new Set(buildMovePool(c, p));
   const moves = [...new Set((Array.isArray(data.moves) ? data.moves : []).map(String))];
   if (!moves.length) throw Error("Choose at least one move.");
   if (moves.length > BUILD_MOVES) throw Error(`A build has at most ${BUILD_MOVES} moves.`);
-  if (!moves.every((m) => pool.has(m))) throw Error("Choose moves this Pokémon knows or has learned.");
+  if (!moves.every((m) => pool.has(m))) throw Error("Choose moves currently available to this Pokémon.");
   return { item, moves };
 }
 export function saveBuild(p, data) {

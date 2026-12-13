@@ -363,11 +363,11 @@ export const MART = {
   ...Object.fromEntries(
     TMS.map(([n, , price, project]) => [
       tmId(n),
-      { section: "tms", price, project, level: TM_LEVELS[tmId(n)] },
+      { section: "tms", price: price * 3, project, level: TM_LEVELS[tmId(n)] },
     ]),
   ),
   ...Object.fromEntries(
-    GEN12_TMS.map(({ id, price, project }) => [id, { section: "tms", price, project, level: TM_LEVELS[id] }]),
+    GEN12_TMS.map(({ id, price, project }) => [id, { section: "tms", price: price * 3, project, level: TM_LEVELS[id] }]),
   ),
   // Held items (our prices).
   ...Object.fromEntries(
@@ -471,7 +471,9 @@ export const UNSOLD_PRICES = {
   shinycharm: 0,
   premierball: 200,
 };
+export const isTM = (id) => MART[id]?.section === "tms";
+export const tmUnlocked = (p, id) => isTM(id) && (p.items?.[id] > 0 || p.itemUsage?.[id] > 0);
 export const priceOf = (id) => MART[id]?.price ?? UNSOLD_PRICES[id] ?? 0;
 // Selling pays half, as in the cartridges. Items worth nothing (the Master Ball, the Shiny Charm) can't be sold.
 // Items the Mart now stocks at a higher price (Max Revive, berries) still sell for their old worth.
-export const sellPrice = (id) => Math.floor((UNSOLD_PRICES[id] ?? priceOf(id)) / 2);
+export const sellPrice = (id) => isTM(id) ? 0 : Math.floor((UNSOLD_PRICES[id] ?? priceOf(id)) / 2);

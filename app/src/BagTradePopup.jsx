@@ -22,6 +22,7 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
   const stocked = listing && isMartStocked(player, listing, online);
   const unlimited = player.simulated && !player.finiteSupplies;
   const buy = stocked ? buyAvailability(player, listing, unlimited) : { max: 0, reason: "Not stocked in Pokémart." };
+  const oneTime = listing?.oneTime;
   const canSell = sellable(item);
   const sellMax = canSell ? Math.min(owned, STACK_MAX) : 0;
   const [mode, setMode] = useState(() => buy.max || !sellMax ? "buy" : "sell");
@@ -77,7 +78,7 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
       }}>
       <header className="bag-trade-header">
         <ItemIcon id={item} size={38} />
-        <div><h2 id={`${id}-title`}>{name}</h2><small className="muted">×{owned} owned · {formatMoney(player.money || 0)}</small></div>
+        <div><h2 id={`${id}-title`}>{name}</h2><small className="muted">{oneTime ? (owned ? "Unlocked" : "One-time unlock") : `×${owned} owned`} · {formatMoney(player.money || 0)}</small></div>
         <button type="button" className="icon-button" aria-label="Close Buy / Sell" onClick={close} disabled={busy} autoFocus>×</button>
       </header>
       <div className="bag-trade-tabs" role="tablist" aria-label="Buy or sell"
@@ -100,11 +101,11 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
         {reason && <p className="muted">{reason}</p>}
         {blocked && <p className="muted">Finish the battle to shop.</p>}
         <div className="mart-preview-purchase">
-          <div className="mart-preview-quantity">
+          {!oneTime && <div className="mart-preview-quantity">
             <Stepper name={name} value={quantity} max={max} busy={busy || blocked || max < 1} onChange={setCount} />
             <button type="button" className="btn secondary" disabled={busy || blocked || quantity >= max}
               onClick={() => setCount(max)}>Max</button>
-          </div>
+          </div>}
           <button type="button" className="btn primary" disabled={busy || blocked || max < 1}
             aria-label={`${action} ${quantity} now${max ? `, ${total}` : ""}`} onClick={submit}>
             {action} {max > 0 && <span>{total}</span>}

@@ -12,7 +12,7 @@ import { STACK_MAX } from "./stack.js";
 import { MAX_SHINY_CHARMS } from "./charms.js";
 import { projectReady } from "./items.js";
 import { rewardEgg, ensureEggState } from "./eggs.js";
-import { sellPrice } from "./mart-data.js";
+import { isTM, sellPrice, tmUnlocked } from "./mart-data.js";
 import { addMoney } from "./money.js";
 import { itemAvailable } from "./region-content.js";
 
@@ -63,6 +63,13 @@ export function grantRewards(p, rewards = {}) {
     // A region's items are never given before that region is open.
     if (!itemAvailable(p, id)) continue;
     p.items ??= {};
+    if (isTM(id)) {
+      if (n > 0 && !tmUnlocked(p, id)) {
+        p.items[id] = 1;
+        given.items = { ...(given.items || {}), [id]: 1 };
+      }
+      continue;
+    }
     if (id === "shinycharm") {
       // Four charms exist (one per Pokédex and one for the Grand Champion); each reward is claimed once.
       const before = p.items[id] || 0;
