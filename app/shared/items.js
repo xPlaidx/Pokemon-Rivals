@@ -17,7 +17,7 @@ import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog, speciesData } from "./game-data.js";
-import { TMS, tmId, HMS, hmId, VITAMINS, GEN12_TMS } from "./mart-data.js";
+import { TMS, tmId, HMS, hmId, VITAMINS, GEN12_TMS, isTM, tmUnlocked } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
@@ -781,12 +781,12 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once and teach repeatedly.`,
         },
       ];
     }),
   ),
-  // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each teaches its move once and is used up.
+  // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each is a permanent teaching unlock.
   ...Object.fromEntries(
     TMS.map(([n, move]) => {
       const m = catalog.moves[move];
@@ -798,7 +798,7 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once and teach repeatedly.`,
         },
       ];
     }),
@@ -1292,6 +1292,13 @@ function reclaimLockedHeld(p) {
 }
 export function ensureItems(p) {
   p.items ??= {};
+  // Restore previously taught machines, and fold old stacks into one unlock.
+  for (const id of Object.keys(p.itemUsage || {})) {
+    if (tmUnlocked(p, id)) p.items[id] = 1;
+  }
+  for (const id of Object.keys(p.items)) {
+    if (p.items[id] > 1 && isTM(id)) p.items[id] = 1;
+  }
   reclaimLockedHeld(p);
   // Candy from catches used to sit in a separate counter that could not be
   // spent; it is the same Rare Candy as the one in the bag.

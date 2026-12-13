@@ -32,6 +32,12 @@ async function enterMoves(page, enabled, customize = () => {}) {
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   await page.locator(".home-party-sprites button").first().click();
   const detailBack = await page.locator(".pokemon-detail-page .detail-heading .back-arrow").boundingBox();
+  if (data.player.items.tm30 > 0) {
+    const learnset = page.locator("details.species-learnset").filter({ hasText: "Unlocked TM Learnset" });
+    await learnset.locator("summary").click();
+    await expect(learnset.getByRole("button", { name: /Shadow Ball.*TM30/ })).toBeVisible();
+    await learnset.locator("summary").click();
+  }
   await page.getByRole("button", { name: "Moves", exact: true }).click();
   return detailBack;
 }
@@ -78,20 +84,20 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
     window.visualViewport.fixedHeight = null;
     window.visualViewport.dispatchEvent(new Event("resize"));
   });
-  await expect(learner.locator(".learner-description > :first-child")).toHaveText("TM30 · 3 available");
+  await expect(learner.locator(".learner-description > :first-child")).toHaveText("TM30 · Reusable");
   await learner.getByRole("button", { name: "Choose replacement" }).click();
   const replace = page.getByRole("dialog", { name: "Replace a move" });
-  await expect(replace.getByText("Uses one TM30.")).toBeVisible();
+  await expect(replace.getByText("TM30 can be used again.")).toBeVisible();
   const confirm = replace.getByRole("button", { name: "Replace move", exact: true });
   await expect(confirm).toBeDisabled();
   await replace.getByRole("button", { name: /Thunderbolt/ }).click();
   await expect(replace.getByText("Thunderbolt → Shadow Ball")).toBeVisible();
-  expect((await save(page)).items.tm30).toBe(3);
+  expect((await save(page)).items.tm30).toBe(1);
   await confirm.click();
   await expect(replace).toHaveCount(0);
   await expect(page.getByText("Learned Shadow Ball!", { exact: true })).toBeVisible();
   await expect.poll(async () => (await save(page)).party[0].moveIds).toEqual(["psychic", "shadowball", "icebeam", "flamethrower"]);
-  expect((await save(page)).items.tm30 ?? 0).toBe(2);
+  expect((await save(page)).items.tm30 ?? 0).toBe(1);
 });
 
 test("All groups matching moves and uses the shared page and action styles", async ({ page }) => {
@@ -166,11 +172,11 @@ test("move pages share the back arrow and swipe back one screen at a time", asyn
   await swipe(45, 260, 190);
   await expect(browse).toBeVisible();
   await expect(search).toHaveValue("tm30");
-  await expect(browse.getByText("TM30 · 3 available")).toBeVisible();
+  await expect(browse.getByText("TM30 · Reusable")).toBeVisible();
   await swipe(10, 292, 230);
   await expect(browse).toHaveCount(0);
   await expect(page.locator(".pokemon-detail-page")).toBeVisible();
-  expect((await save(page)).items.tm30).toBe(3);
+  expect((await save(page)).items.tm30).toBe(1);
   await cdp.detach();
 });
 
@@ -243,7 +249,7 @@ function withUnlockedTMs(player, money) {
 
 test("buy an unowned compatible TM in its exact listing and return to the same move", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await enterMoves(page, true, (player) => withUnlockedTMs(player, 10_000));
+  await enterMoves(page, true, (player) => withUnlockedTMs(player, 100_000));
   const before = await save(page);
   const browse = page.getByRole("dialog", { name: "Learn a move" });
   const tms = browse.getByRole("button", { name: "TMs", exact: true });
@@ -251,14 +257,14 @@ test("buy an unowned compatible TM in its exact listing and return to the same m
   const search = browse.getByRole("searchbox", { name: "Search moves" });
   await search.fill("tm30");
   await browse.getByRole("button", { name: /Shadow Ball/ }).click();
-  await expect(browse.locator(".learner-machine-pill")).toHaveText("TM30 · Not in Bag");
+  await expect(browse.locator(".learner-machine-pill")).toHaveText("TM30 · Not unlocked");
   await expect(browse.getByRole("button", { name: "Choose replacement" })).toHaveCount(0);
   const shop = page.getByRole("dialog", { name: "Pokémart", exact: true });
   const link = browse.getByRole("button", { name: "View in Pokémart" });
   await link.click();
   await expect(shop.locator(".mart-card[data-item-id]")).toHaveCount(1);
   await expect(shop.locator('.mart-card[data-item-id="tm30"]')).toBeVisible();
-  await expect(shop.getByRole("button", { name: "Buy 1 now" })).toBeEnabled();
+  await expect(shop.getByRole("button", { name: /Unlock TM30 Shadow Ball now/ })).toBeEnabled();
   await shop.getByRole("button", { name: "Back to available moves" }).click();
   await expect(search).toHaveValue("tm30");
   await expect(tms).toHaveAttribute("aria-pressed", "true");
@@ -266,8 +272,8 @@ test("buy an unowned compatible TM in its exact listing and return to the same m
   expect((await save(page)).items.tm30 || 0).toBe(0);
 
   await link.click();
-  await shop.getByRole("button", { name: "Buy 1 now" }).click();
-  await expect(browse.locator(".learner-machine-pill")).toHaveText("TM30 · 1 available");
+  await shop.getByRole("button", { name: /Unlock TM30 Shadow Ball now/ }).click();
+  await expect(browse.locator(".learner-machine-pill")).toHaveText("TM30 · Reusable");
   await expect(search).toHaveValue("tm30");
   const bought = await save(page);
   expect(bought.money).toBe(before.money - MART.tm30.price);
@@ -278,7 +284,7 @@ test("buy an unowned compatible TM in its exact listing and return to the same m
   await replace.getByRole("button", { name: /Thunderbolt/ }).click();
   await replace.getByRole("button", { name: "Replace move", exact: true }).click();
   await expect.poll(async () => (await save(page)).party[0].moveIds).toContain("shadowball");
-  expect((await save(page)).items.tm30 || 0).toBe(0);
+  expect((await save(page)).items.tm30 || 0).toBe(1);
 });
 
 test("an unaffordable unlocked TM still opens its listing, but cannot be bought", async ({ page }) => {
@@ -287,7 +293,7 @@ test("an unaffordable unlocked TM still opens its listing, but cannot be bought"
   await browse.getByRole("searchbox", { name: "Search moves" }).fill("tm30");
   await browse.getByRole("button", { name: /Shadow Ball/ }).click();
   await browse.getByRole("button", { name: "View in Pokémart" }).click();
-  await expect(page.getByRole("button", { name: "Buy 1 now" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Unlock TM30 Shadow Ball now/ })).toBeDisabled();
   await expect(page.getByText(/more to buy this TM/)).toBeVisible();
   expect((await save(page)).money).toBe(1);
 });

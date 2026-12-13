@@ -589,7 +589,7 @@ export default function ItemsBag({
             };
             const hold = holdTip(pin, 650);
             const working = opened && action === id;
-            const shopAvailable = opened && onShopItem && (
+            const shopAvailable = opened && row.kind !== "tm" && onShopItem && (
               (sellable(id) && ownedCount(p, id) > 0) ||
               (!martLock(p, id) && p.itemUnlocks?.[id] !== false && !(online && !p.itemUnlocks && id === "evresetband"))
             );
@@ -632,7 +632,7 @@ export default function ItemsBag({
                       </strong>
                     </span>
                     <span className="compact-item-meta">
-                      <span>{row.kind === "charm" ? "Active" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
+                      <span>{row.kind === "charm" ? "Active" : row.kind === "tm" ? "Unlocked" : `×${row.ball ? row.n : p.items?.[id] || 0}`}</span>
                       <Icon className="bag-preview-chevron" name={opened ? "down" : "chevron"} size={14} />
                     </span>
                   </span>
@@ -690,6 +690,8 @@ export default function ItemsBag({
                 </div>
                 {i.kind === "charm" ? (
                   <small className="inventory-count">Active</small>
+                ) : i.kind === "tm" ? (
+                  <small className="inventory-count">Unlocked</small>
                 ) : (
                   <small className="inventory-count">
                     ×{p.items?.[id] || 0}

@@ -270,7 +270,7 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
                       }}
                     >
                       <MoveCardContent move={m} badge={eggIds.has(m.id) ? <EggMoveMark /> : null} />
-                      {o.item && <em className="move-source">{machineLabel(o.item)}{o.hm ? "" : ` ×${o.count}`}</em>}
+                      {o.item && <em className="move-source">{machineLabel(o.item)} · Reusable</em>}
                     </button>
                     <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => onInfo(m)}>
                       <Icon name="info" size={24} />
@@ -358,9 +358,9 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
   const needsPurchase = !teachable && !!choice?.shop;
   const teachingItem = choice?.relearn ? undefined : choice?.item;
   const consumption = needsPurchase
-    ? shopBlocked ? "Finish the battle to shop." : `Not in Bag · ${formatMoney(choice.price)} at Pokémart`
+    ? shopBlocked ? "Finish the battle to shop." : `Not unlocked · ${formatMoney(choice.price)} at Pokémart`
     : teachingItem
-      ? choice.hm ? `${machineLabel(teachingItem)} can be used again.` : `Uses one ${machineLabel(teachingItem)}.`
+      ? `${machineLabel(teachingItem)} can be used again.`
       : "No item is used.";
   const badgeFor = (m) => eggIds.has(m.id) ? <EggMoveMark /> : null;
   const showScreen = (next) => {
@@ -480,7 +480,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                               {picked && (
                                 <div className="learner-description">
                                   {option.item && <span className="learner-machine-pill">
-                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
+                                    {machineLabel(option.item)} · {option.hm || option.count > 0 ? "Reusable" : "Not unlocked"}
                                   </span>}
                                   {option.tutor && <span className="learner-machine-pill">Tutor · No item needed</span>}
                                   <p>{describe(m.id)}</p>
@@ -696,7 +696,7 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
             </h3>
             {choice?.tutor && <p className="muted">Tutor move. No item is used.</p>}
             {choice?.item && (
-              <p className="muted">{choice.hm ? `${machineLabel(choice.item)} can be used again.` : `This uses up one ${machineLabel(choice.item)}.`}</p>
+              <p className="muted">{machineLabel(choice.item)} can be used again.</p>
             )}
             <div className="move-actions">
               <button type="button" className="btn secondary" onClick={() => setConfirm(false)}>

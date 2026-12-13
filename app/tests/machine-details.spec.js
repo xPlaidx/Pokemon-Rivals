@@ -16,8 +16,8 @@ test('TM and HM details show accurate move information and use rules', async ({ 
   const close=page.getByRole('button',{name:"Close what's changed"});if(await close.isVisible())await close.click();
   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Items/}).click();
   for(const [id,move,type,category,power,use] of [
-    ['tm02','Dragon Claw','Dragon','Physical','80','This TM is used up when taught.'],
-    ['tm06','Toxic','Poison','Status','—','This TM is used up when taught.'],
+    ['tm02','Dragon Claw','Dragon','Physical','80','Unlock this TM once and use it as often as you like.'],
+    ['tm06','Toxic','Poison','Status','—','Unlock this TM once and use it as often as you like.'],
     ['hm01','Cut','Normal','Physical','50','This HM can be used again.'],
   ]) {
     await page.locator(`.inventory-item[data-item-id="${id}"] strong`).click();

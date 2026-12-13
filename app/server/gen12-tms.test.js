@@ -53,7 +53,7 @@ test("numbers, prices and species come from the pret Gen 1 and Gen 2 games", () 
   assert.equal(gen12.gen2.length, 50);
   assert.match(gen12.provenance.pokered.revision, /^[0-9a-f]{40}$/);
   assert.match(gen12.provenance.pokecrystal.revision, /^[0-9a-f]{40}$/);
-  for (const t of GEN12_TMS) assert.equal(MART[t.id].price, t.price);
+  for (const t of GEN12_TMS) assert.equal(MART[t.id].price, t.price * 3);
 });
 
 test("compatibility follows each game's own TM learnsets", () => {
@@ -94,7 +94,7 @@ test("Gen 1 machines are sold in Kanto; Gen 2 machines only once Johto is open",
   assert.equal(martLock(kanto, "tmk08"), null);
   const before = kanto.money;
   buyItem(kanto, "tmk08", 1);
-  assert.equal(kanto.money, before - 4000);
+  assert.equal(kanto.money, before - 12000);
   assert.equal(kanto.items.tmk08, 1);
   const johto = player({ regionsOpen: ["johto"], oak: { projects: { supplies: 600, tm1: 1500, tm2: 2400, tm3: 4000 } }, pokedex: { caught: Array(300).fill("x"), seen: [] }, badges: ["a", "b", "c", "d", "e"] });
   assert.equal(martLock(johto, "tmj48"), null);
@@ -116,7 +116,7 @@ test("a new TM is gated by research and Trainer level like the others", () => {
   assert.match(martLock(p, "tmk05"), /Oak: TM research III/, "Mega Kick needs research III");
 });
 
-test("teaching: a compatible Pokémon learns it and the TM is used up; others are refused", () => {
+test("teaching: a compatible Pokémon learns it and the TM stays unlocked; others are refused", () => {
   const p = player({ regionsOpen: ["johto"] });
   p.items.tmk08 = 1;
   p.items.tmj48 = 1;
@@ -125,26 +125,30 @@ test("teaching: a compatible Pokémon learns it and the TM is used up; others ar
   assert.deepEqual(machineMoves(p, p.party[0], new Set(["tackle"])).map((m) => m.id).sort(), ["bodyslam", "firepunch"], "Snorlax learns Gen 2's Fire Punch too");
   assert.equal(teachTM(p, "snorlax", "tmk08"), "bodyslam");
   assert.ok(p.party[0].moveIds.includes("bodyslam"));
-  assert.equal(p.items.tmk08, 0);
+  assert.equal(p.items.tmk08, 1);
   assert.equal(teachTM(p, "typhlosion", "tmj48"), "firepunch");
-  assert.throws(() => teachTM(p, "snorlax", "tmj48"), /don't have|can't learn/);
+  assert.equal(teachTM(p, "snorlax", "tmj48"), "firepunch");
   // Johto's machines stay unusable until Johto is open.
   const q = player();
   q.items.tmj48 = 1;
   assert.throws(() => teachTM(q, "typhlosion", "tmj48"), /region/);
 });
 
-test("they can be sold back at half price and turn up as wild finds", () => {
+test("permanent TM unlocks cannot be sold and only drop until found", () => {
   const p = player();
   p.items.tmk08 = 1;
   const before = p.money;
-  sellItem(p, "tmk08", 1);
-  assert.equal(p.money, before + 2000);
+  assert.throws(() => sellItem(p, "tmk08", 1), /can.t be sold/);
+  assert.equal(p.money, before);
+  assert.equal(p.items.tmk08, 1);
   const q = player({ simulated: true });
   const seen = new Set();
   for (let i = 0; i < 600; i++) {
     const id = findTM(q, (n) => (n === 60 ? 0 : Math.floor(Math.random() * n)), false);
-    if (id) seen.add(id);
+    if (id) {
+      assert.ok(!seen.has(id), "the same TM never drops twice");
+      seen.add(id);
+    }
   }
   assert.ok([...seen].some((id) => id.startsWith("tmk") || id.startsWith("tmj")), "new machines are among the finds");
 });

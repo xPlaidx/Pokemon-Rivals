@@ -18,7 +18,7 @@ export default function MachineDetails({ move, reusable = false }) {
         <div><dt>PP</dt><dd>{move.pp ?? "—"}</dd></div>
       </dl>
       {descriptions[move.id] && <p className="machine-detail-description">{descriptions[move.id]}</p>}
-      <p className="machine-detail-use">{reusable ? "This HM can be used again." : "This TM is used up when taught."}</p>
+      <p className="machine-detail-use">{reusable ? "This HM can be used again." : "Unlock this TM once and use it as often as you like."}</p>
     </section>
   );
 }

@@ -51,7 +51,7 @@ for (const [id, move] of [['tm24','Thunderbolt'],['hm01','Cut']]) test(`${id} sh
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('rivals.guest.v1')).player.party.find(m => m.id === 'qa-1').moveIds)).toContain(id === 'tm24' ? 'thunderbolt' : 'cut');
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('rivals.guest.v1')).player);
   expect(p.party.find(m => m.id === 'qa-1').moveIds).not.toContain('rockslide');
-  expect(p.items[id]).toBe(id === 'tm24' ? 0 : 1);
+  expect(p.items[id]).toBe(1);
 });
 
 test('changing recipients clears the selected move, and cancellation spends nothing', async ({page}) => {
