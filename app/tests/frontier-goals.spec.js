@@ -4,7 +4,7 @@ import { GUEST_KEY, SIMULATED_KEY } from "../src/guest.js";
 import { gameDay } from "../shared/reset-clock.js";
 import { BP_DAILY_CAP } from "../shared/battle-tower.js";
 
-test("mobile: claim milestone BP inside the Frontier card while capped", async ({page}) => {
+test("mobile: claim milestone BP from its own card above Tower while capped", async ({page}) => {
   const {store} = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const player = data.player;
@@ -22,10 +22,14 @@ test("mobile: claim milestone BP inside the Frontier card while capped", async (
   },{data,key:SIMULATED_KEY});
   await page.goto("/");
   const go = () => page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
+  const explore = () => page.getByRole("button",{name:/Explore the Frontier/}).click();
   await go();
-  const card = page.getByRole("region",{name:"Battle Frontier",exact:true});
+  await expect(page.getByRole("region",{name:"Frontier goals"})).toHaveCount(0);
+  await explore();
+  const card = page.locator(".frontier-facilities");
   const goals = card.getByRole("region",{name:"Frontier goals"});
-  const toggle = goals.getByRole("button",{name:/Goals & achievements/});
+  await expect(card.locator(".subpage-heading + .frontier-goals + .frontier-facility")).toContainText("Battle Tower");
+  const toggle = goals.getByRole("button",{name:/Goals & achievements/i});
   await expect(toggle).toHaveAttribute("aria-expanded","false");
   await expect(toggle).toContainText("15 BP ready");
   await toggle.click();
@@ -35,9 +39,9 @@ test("mobile: claim milestone BP inside the Frontier card while capped", async (
   const factory = goals.getByRole("region",{name:"Battle Factory",exact:true});
   await expect(factory.getByRole("progressbar",{name:"Battle Factory: First round progress"})).toHaveAttribute("value","4");
   await expect(goals.getByText(/don’t count toward your daily/)).toBeVisible();
-  await expect(card.locator(".frontier-bp")).toContainText("30");
+  await expect(card.locator(".frontier-facility-bp")).toContainText("30");
   await goals.getByRole("button",{name:"Claim 15 BP"}).click();
-  await expect(card.locator(".frontier-bp")).toContainText("45");
+  await expect(card.locator(".frontier-facility-bp")).toContainText("45");
   await expect(goals.getByRole("status")).toHaveText("Claimed 15 BP.");
   await expect(goals.getByRole("button",{name:/^Claim .*BP$/})).toHaveCount(0);
   await goals.getByText("Claimed · 5").click();
@@ -48,6 +52,7 @@ test("mobile: claim milestone BP inside the Frontier card while capped", async (
   expect(Object.keys((await getTower()).goalClaims).sort()).toEqual(["factory-first","factory-three","tower-first","tower-round","tower-three"]);
   await page.reload();
   await go();
-  await expect(card.locator(".frontier-bp")).toContainText("45");
+  await explore();
+  await expect(card.locator(".frontier-facility-bp")).toContainText("45");
   await expect(toggle).toContainText("5/62");
 });
