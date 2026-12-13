@@ -9,6 +9,7 @@ import FrontierResultCard from "./FrontierResultCard";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import TeamPicker from "./TeamPicker";
 import { FactoryFacility, HallFacility } from "./FactoryHall";
+import { FACTORY_BRAIN_BP } from "../shared/frontier-facilities.js";
 import { speciesLabel } from "../shared/game-data.js";
 import {
   towerOf, towerOpen, towerFreeToday, towerFloorProgress, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
@@ -253,7 +254,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
-        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round (20 for their Brains). You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
+        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round ({FACTORY_BRAIN_BP} for Thorton, 20 for Argenta). You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => {
           const open = !collapsed.includes(group);
           return (
