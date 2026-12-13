@@ -221,17 +221,57 @@ function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
   );
 }
 
-// Choose one Pokémon from the whole collection, laid out like the Collection screen.
-function PokemonPick({ player: p, busy, onClose, onPick, taken = [], title = "Choose a Pokémon" }) {
-  const [source, setSource] = useState("party");
+
+function LineupBuildPick({ player: p, taken, busy, onPick }) {
+  const [query, setQuery] = useState("");
+  const roster = new Map(p.party.map((c) => [c.id, c]));
+  const builds = liveBuilds(p).sort((a, b) => a.name.localeCompare(b.name));
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = builds.filter((b) => {
+    const c = roster.get(b.pokemonId);
+    const text = [b.name, nameOf(c), speciesLabel(c.species), itemLabel(b.item), ...b.moves.map(moveName)].join(" ").toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  if (!builds.length) return <p className="muted small ct-empty">No saved builds yet. Make one in Movesets Builds, or add a Pokémon from Party or Collection.</p>;
+  return (
+    <section aria-label="Moveset Builds">
+      <label className="build-name ct-sheet-search">
+        <span className="small muted">Search builds</span>
+        <input type="search" value={query} placeholder="Build, Pokémon, move, or item" onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {matches.length ? <div className="ct-build-grid">
+        {matches.map((b) => {
+          const c = roster.get(b.pokemonId);
+          const used = taken.includes(c.id);
+          return (
+            <button key={b.id} type="button" className="ct-build-pick" disabled={busy || used} style={{ "--tint": tintOf(c) }}
+              aria-label={`${b.name}, ${nameOf(c)}${used ? ", already in this lineup" : ""}`} onClick={() => onPick(c.id, b.id)}>
+              <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+              <strong>{b.name}</strong>
+              <small>{nameOf(c)}</small>
+              <ItemLine item={b.item} />
+              <small>{used ? "Already in lineup" : b.moves.map(moveName).join(" · ")}</small>
+            </button>
+          );
+        })}
+      </div> : <p className="muted small ct-empty" role="status">No builds match your search.</p>}
+    </section>
+  );
+}
+
+// Choose from the whole collection; lineup editors can also pick a saved build directly.
+function PokemonPick({ player: p, busy, onClose, onPick, onPickBuild, taken = [], initialSource = "party", title = "Choose a Pokémon" }) {
+  const [source, setSource] = useState(initialSource);
   return (
     <Modal title={title} eyebrow="COMPETITIVE TEAMS" onClose={onClose}>
       <div className="ix-tabs" role="tablist">
-        {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
+        {(onPickBuild ? [["party", "Party"], ["collection", "Collection"], ["builds", "Moveset Builds"]] : [["party", "Party"], ["collection", "Collection"]]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
         ))}
       </div>
-      <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />
+      {source === "builds" && onPickBuild
+        ? <LineupBuildPick player={p} taken={taken} busy={busy} onPick={onPickBuild} />
+        : <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />}
     </Modal>
   );
 }
@@ -396,9 +436,15 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
   const [name, setName] = useState(team?.name || "");
   const [slots, setSlots] = useState(() => (team?.slots || []).filter((s) => p.party.some((c) => c.id === s.pokemonId)));
   const [adding, setAdding] = useState(false);
+  const [pickFromBuilds, setPickFromBuilds] = useState(false);
   const initial = useRef(JSON.stringify([team?.name || "", slots]));
   const guard = useDiscardGuard(JSON.stringify([name, slots]) !== initial.current, onClose);
   const problem = !slots.length ? "Add at least one Pokémon." : null;
+  const addSlot = (pokemonId, buildId = null) => {
+    setPickFromBuilds(Boolean(buildId));
+    setAdding(false);
+    setSlots((now) => (now.some((x) => x.pokemonId === pokemonId) || now.length >= BUILD_TEAM_SLOTS ? now : [...now, { pokemonId, buildId }]));
+  };
   const shift = (i, by) => setSlots((now) => { const next = [...now]; const [s] = next.splice(i, 1); next.splice(i + by, 0, s); return next; });
   return (
     <Modal title={team ? "Edit team" : "New team"} eyebrow="COMPETITIVE TEAMS" onClose={onClose} cancel={guard.requestClose}
@@ -441,7 +487,7 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
           );
         })}
       </ol>
-      {adding && <PokemonPick player={p} busy={busy} taken={slots.map((s) => s.pokemonId)} onClose={() => setAdding(false)} onPick={(id) => { setAdding(false); setSlots((now) => (now.some((x) => x.pokemonId === id) || now.length >= BUILD_TEAM_SLOTS ? now : [...now, { pokemonId: id, buildId: null }])); }} />}
+      {adding && <PokemonPick player={p} busy={busy} taken={slots.map((s) => s.pokemonId)} initialSource={pickFromBuilds ? "builds" : "party"} onClose={() => setAdding(false)} onPick={(id) => addSlot(id)} onPickBuild={addSlot} />}
     </Modal>
   );
 }
