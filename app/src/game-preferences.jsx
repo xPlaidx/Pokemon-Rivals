@@ -37,7 +37,7 @@ export const masterVolume = () => {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : 1;
 };
 export const BATTLE_SPEEDS = [0.5, 1, 1.5, 2, 3];
-// Friend battles use normal text and 1× battle speed. main.jsx applies the override while the battle is on screen;
+// Friend battles use normal text and 1.5× battle speed. main.jsx applies the override while the battle is on screen;
 // saved settings stay untouched and apply again outside friend battles.
 let pacingForced = false;
 export function setForcedPacing(on) {
@@ -45,15 +45,15 @@ export function setForcedPacing(on) {
   pacingForced = on;
 }
 export const isPacingForced = () => pacingForced;
-// True when the saved text or battle speed differs from the default, so a forced default is worth mentioning.
+// Show the match pace only when it differs from a player's saved settings.
 export const pacingOverridden = () => {
   const p = savedPreferences();
-  return pacingForced && (p.textSpeed !== DEFAULTS.textSpeed || p.battleSpeed !== DEFAULTS.battleSpeed);
+  return pacingForced && (p.textSpeed !== FRIEND_BATTLE_PACING.textSpeed || p.battleSpeed !== FRIEND_BATTLE_PACING.battleSpeed);
 };
-export const DEFAULT_PACING = { textSpeed: DEFAULTS.textSpeed, battleSpeed: DEFAULTS.battleSpeed };
+export const FRIEND_BATTLE_PACING = Object.freeze({ textSpeed: DEFAULTS.textSpeed, battleSpeed: 1.5 });
 export function gamePreferences() {
   const p = savedPreferences();
-  return pacingForced ? { ...p, ...DEFAULT_PACING } : p;
+  return pacingForced ? { ...p, ...FRIEND_BATTLE_PACING } : p;
 }
 // The saved settings as the player left them (no battle override). Saving a setting always starts from these.
 function savedPreferences() {

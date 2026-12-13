@@ -62,7 +62,7 @@ export function ReadyBubbles({ battle, avatarOf, deadline }) {
           );
         })}
       </ul>
-      {pacingOverridden() && <p className="ffa-ready-timer muted small">Text and battle speed are set to the default for this battle.</p>}
+      {pacingOverridden() && <p className="ffa-ready-timer muted small">Friend battles use normal text and 1.5× battle speed.</p>}
       {left && <p className="ffa-ready-timer muted small">Turn timer {left}: a trainer who has not chosen then is played by an AI.</p>}
     </div>
   );
