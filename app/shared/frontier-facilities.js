@@ -38,6 +38,8 @@ export const HALL_BRAIN_BATTLES = { 50: "silver", 170: "gold" }; // Argenta
 export const HALL_MAX_RANK = 10;
 export const HALL_BP = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 6, 6, 8, 8, 10, 10, 12];
 export const BRAIN_BP = 20;
+const factoryBoost = (bp) => Math.round(bp * 110 / 100);
+export const FACTORY_BRAIN_BP = factoryBoost(BRAIN_BP);
 export const HALL_TYPES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel"];
 
 const day = gameDay;
@@ -282,7 +284,8 @@ function settleFactory(p, e, now) {
   }
   if (run.wins % FACTORY_BATTLES_PER_ROUND === 0) {
     result.roundDone = true;
-    Object.assign(result, payRound(p, brain ? BRAIN_BP : pick(FACTORY_BP, run.wins / FACTORY_BATTLES_PER_ROUND), now));
+    const bp = brain ? FACTORY_BRAIN_BP : factoryBoost(pick(FACTORY_BP, run.wins / FACTORY_BATTLES_PER_ROUND));
+    Object.assign(result, payRound(p, bp, now));
   }
   f.best = Math.max(f.best || 0, run.wins);
   result.best = f.best;
