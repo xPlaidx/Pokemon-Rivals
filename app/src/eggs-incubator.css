@@ -81,10 +81,15 @@ html body .app .egg-incubator-dock > .subpage-heading {
 .daycare-training-move select { width: 100%; min-height: 44px; font: inherit; font-size: max(16px, .95rem); padding: 0 10px; color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 12px; }
 .daycare-training-review footer .btn { width: 100%; }
 
-/* Equipped moves are visible before committing a pick and for each occupied slot. */
+/* Only the picker shows equipped moves. The pair shows actionable training offers. */
 .daycare-equipped-moves { width: 100%; min-width: 0; margin-block: 4px; text-align: start; }
 .daycare-equipped-moves > small { display: block; color: var(--muted); font-size: .74rem; }
 .daycare-equipped-moves ul { display: grid; gap: 3px 6px; margin: 3px 0 0; padding: 0; list-style: none; }
-.daycare-pick-details .daycare-equipped-moves ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.daycare-equipped-moves li { padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .76rem; line-height: 1.3; overflow-wrap: anywhere; }
+.daycare-equipped-moves ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.daycare-equipped-moves li { padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .76rem; line-height: 1.3; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.daycare-equipped-moves li small { font-size: .67rem; color: var(--muted); }
+.daycare-picker-fit { display: grid; gap: 2px; }
+.daycare-egg-offers { min-width: 0; display: grid; gap: 5px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--well); font-size: .82rem; overflow-wrap: anywhere; }
+.daycare-egg-offers ul { display: grid; gap: 3px; list-style: none; padding: 0; margin: 0; color: var(--muted); }
+.daycare-egg-offers li strong { color: var(--text); }
 .daycare-slot[data-filled="true"] { align-content: start; }

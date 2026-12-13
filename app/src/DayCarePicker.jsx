@@ -51,14 +51,14 @@ export default function DayCarePicker({
           : null;
   const eligibility = (c) => {
     const egg = other && offspringSpecies(other, c);
-    return { breeds: !!egg && speciesAvailable(p, egg), a: daycareTransferMoves(c, other), b: daycareTransferMoves(other, c) };
+    return { breeds: !!egg && speciesAvailable(p, egg), learns: daycareTransferMoves(c, other), teaches: daycareTransferMoves(other, c) };
   };
   const chosen = mon(selected);
   const visible = slots.filter((id) => filters.matches(mon(id)));
   const shownParty = p.teamIds.map(mon).filter(Boolean).filter(filters.matches);
   const tile = (c, key, className) => {
-    const { breeds, a, b } = eligibility(c);
-    const trains = a.length + b.length > 0;
+    const { breeds, learns, teaches } = eligibility(c);
+    const trains = learns.length + teaches.length > 0;
     return (
     <button
       key={key}
@@ -184,10 +184,12 @@ export default function DayCarePicker({
             {chosen.level}
           </strong>
           <DayCareMoves mon={chosen} />
-          {chosenFit && <small className="muted">
-            {chosenFit.breeds ? "Can make eggs." : "Can't make eggs together."}
-            {" "}{chosenFit.a.length + chosenFit.b.length > 0 ? `Can share ${[...new Set([...chosenFit.a, ...chosenFit.b])].map(id => catalog.moves[id].name).join(", ")}.` : "No egg moves to share."}
-          </small>}
+          {chosenFit && <div className="daycare-picker-fit muted">
+            <small>{chosenFit.breeds ? "Can make eggs." : "Can't make eggs together."}</small>
+            {chosenFit.learns.length > 0 && <small><strong>Can learn:</strong> {chosenFit.learns.map(id => catalog.moves[id].name).join(", ")}</small>}
+            {chosenFit.teaches.length > 0 && <small><strong>Can teach:</strong> {chosenFit.teaches.map(id => catalog.moves[id].name).join(", ")}</small>}
+            {!chosenFit.learns.length && !chosenFit.teaches.length && <small>No egg moves to share.</small>}
+          </div>}
           <button type="button" className="daycare-item" disabled={busy} aria-label={`Held item: ${chosen.heldItem ? ITEMS[chosen.heldItem]?.name || chosen.heldItem : "none"}. Change`} onClick={() => setItemSheet(true)}>
             <HeldItemLine item={chosen.heldItem} />
             <span className="daycare-item-change">Change</span>
