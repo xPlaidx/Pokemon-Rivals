@@ -7,6 +7,8 @@ async function openMachine(page, id, moves = ['earthquake','rockslide','strength
   Object.assign(p, {currentRegion:'kanto', regionsOpen:[], regionChampions:[], teamIds:['qa-0','qa-1']});
   p.trainerBattles.rival.done = [];
   p.party[1].moveIds = moves;
+  p.party[0].species = "Charizard";
+
   p.party[0].moveIds = ['psychic','recover','icebeam','flamethrower'];
   p.items = {...p.items, tm24:1, hm01:1};
   await page.addInitScript(d => {
@@ -58,7 +60,7 @@ test('changing recipients clears the selected move, and cancellation spends noth
   const modal = await openMachine(page,'hm01');
   await modal.getByRole('radio',{name:/Rock Slide/}).click();
   await modal.getByRole('button',{name:'Change Pokémon'}).click();
-  await page.locator('.idle-picker-party-row').filter({hasText:'Mewtwo'}).click();
+  await page.locator('.idle-picker-party-row').filter({hasText:'Charizard'}).click();
   const next = page.getByRole('dialog',{name:/HM01 Cut/});
   await expect(next.getByRole('radio')).toHaveCount(4);
   await expect(next.getByRole('button',{name:'Teach Cut'})).toBeDisabled();
