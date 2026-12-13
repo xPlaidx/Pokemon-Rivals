@@ -15,3 +15,6 @@
 .frontier-goals-claim { width: 100%; min-height: 44px; }
 .frontier-goals-body .frontier-goals-notice { margin-top: 8px; color: #b8f0c7; }
 .frontier-goals-completed summary { padding: 9px 1px; cursor: pointer; font-size: .85rem; }
+
+.frontier-goals-filter { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.8rem; padding:6px 0 0; }
+.frontier-goals-filter select { min-height:44px; padding:0 8px; border-radius:12px; font:inherit; font-size:16px; color:#f5f5ff; background:#202a45; border:1px solid #a7b3eb66; }

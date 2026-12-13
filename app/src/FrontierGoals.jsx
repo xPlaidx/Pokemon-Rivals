@@ -6,12 +6,22 @@ import "./frontier-goals.css";
 export default function FrontierGoals({ player, busy, onClaim }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState("next");
   const [notice, setNotice] = useState("");
   const goals = frontierGoals(player);
   const ready = goals.filter(goal => goal.ready);
   const completed = goals.filter(goal => goal.claimed);
   const pending = goals.filter(goal => !goal.claimed);
-  const sections = [...new Set(pending.map(goal => goal.section))];
+  const visible = stage === "next" ? pending : stage === "all" ? pending : pending.filter(goal => goal.stage === stage);
+  const sections = [...new Set(visible.map(goal => goal.section))];
+  const rows = section => {
+    const list = visible.filter(goal => goal.section === section);
+    if (stage !== "next") return list;
+    return list.sort((a,b) => Number(b.ready) - Number(a.ready) ||
+      (a.ready && b.ready ? a.target - b.target :
+        Number(a.progress === 0) - Number(b.progress === 0) ||
+        b.progress / b.target - a.progress / a.target || a.target - b.target)).slice(0,2);
+  };
   const bp = ready.reduce((total, goal) => total + goal.bp, 0);
   const claim = async () => {
     if (!ready.length || busy || !onClaim) return;
@@ -31,10 +41,21 @@ export default function FrontierGoals({ player, busy, onClaim }) {
         <p>One-time BP rewards. They don’t count toward your daily battle BP limit.</p>
         {bp > 0 && <button type="button" className="btn primary frontier-goals-claim" disabled={busy} onClick={claim}>Claim {bp} BP</button>}
         {notice && <p className="frontier-goals-notice" role="status">{notice}</p>}
+        <label className="frontier-goals-filter">
+          <span>Show</span>
+          <select aria-label="Goal time horizon" value={stage} onChange={event => setStage(event.target.value)}>
+            <option value="next">Next up</option>
+            <option value="quick">Quick wins</option>
+            <option value="progress">Mid-term</option>
+            <option value="long">Long haul</option>
+            <option value="all">All goals</option>
+          </select>
+        </label>
+        {!sections.length && <p>No unclaimed goals in this view.</p>}
         {sections.map(section => (
           <section aria-label={section} key={section}>
             <h4>{section}</h4>
-            <ul>{pending.filter(goal => goal.section === section).map(goal => (
+            <ul>{rows(section).map(goal => (
               <li key={goal.id} className="frontier-goal-row" data-ready={goal.ready}>
                 <div><strong>{goal.title}</strong><small>{goal.detail}</small></div>
                 <div className="frontier-goal-reward"><strong>+{goal.bp} BP</strong><small>{goal.ready ? "Ready" : `${goal.progress}/${goal.target}`}</small></div>
