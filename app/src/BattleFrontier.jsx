@@ -59,7 +59,7 @@ function Medal({ kind }) {
 }
 
 // The Battle Frontier card on the Battle tab: the Tower streak, Battle Points and the BP shop.
-export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, onClaimGoals, overview = false, onOpen }) {
+export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
   if (!p || !towerOpen(p)) return null;
@@ -95,7 +95,6 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
               <button type="button" className="btn primary" onClick={onOpen}>Explore the Frontier</button>
               <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
             </div>
-            <FrontierGoals player={p} busy={busy} onClaim={onClaimGoals} />
           </>
         ) : run ? (
           <div className="frontier-run">
@@ -143,7 +142,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onClaimGoals, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
   const [picking, setPicking] = useState(false);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t);
@@ -154,6 +153,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         <h1 className="page-title"><Icon name="battle" size={26} /> Battle Frontier</h1>
         <span className="status-chip frontier-facility-bp" aria-label={`${t.bp || 0} Battle Points`}>{t.bp || 0} BP</span>
       </header>
+      <FrontierGoals player={p} busy={busy} onClaim={onClaimGoals} />
       <button type="button" className="panel expedition-region frontier-facility" disabled={busy} onClick={() => t.run ? onNext() : setPicking(true)}>
         <TowerArt />
         <span className="region-card-shade" />

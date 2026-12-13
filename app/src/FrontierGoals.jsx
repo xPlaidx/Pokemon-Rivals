@@ -29,11 +29,11 @@ export default function FrontierGoals({ player, busy, onClaim }) {
     if (result?.ok) setNotice(result.bp ? `Claimed ${result.bp} BP.` : "Already claimed.");
   };
   return (
-    <section className="frontier-goals" aria-label="Frontier goals">
-      <button type="button" className="btn secondary frontier-goals-toggle" aria-expanded={open}
+    <section className="panel frontier-goals" aria-label="Frontier goals">
+      <button type="button" className="btn ghost frontier-goals-toggle" aria-expanded={open}
         aria-controls={id} onClick={() => setOpen(value => !value)}>
         <Icon name="star" size={17} />
-        <strong>Goals &amp; achievements</strong>
+        <strong>Goals &amp; Achievements</strong>
         <span className={bp ? "frontier-goals-ready" : ""}>{bp ? `${bp} BP ready` : `${completed.length}/${goals.length}`}</span>
         <Icon name={open ? "down" : "chevron"} size={14} />
       </button>

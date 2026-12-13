@@ -4643,16 +4643,7 @@ function App() {
                 </>
               )}
               {page === "friends" && (
-                <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy}
-                  onClaimGoals={async ids => {
-                    let bp = 0;
-                    const result = await run(async () => {
-                      const receipt = await api("frontier/goals/claim", { ids });
-                      bp = receipt.bp;
-                      setP(receipt.player);
-                    });
-                    return { ...result, bp };
-                  }} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
+                <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
               {page === "friends" && p && <BuildsCard player={p} onOpen={() => setPage("builds")} />}
               {page === "builds" && p && (
@@ -4667,7 +4658,16 @@ function App() {
                   onDeleteTeam={(id) => run(async () => setP(await api("buildteams/delete", { id })))}
                 />
               )}
-              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} {...frontierActions} />}
+              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
+                  onClaimGoals={async ids => {
+                    let bp = 0;
+                    const result = await run(async () => {
+                      const receipt = await api("frontier/goals/claim", { ids });
+                      bp = receipt.bp;
+                      setP(receipt.player);
+                    });
+                    return { ...result, bp };
+                  }} {...frontierActions} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
                   onTrade={() => openTrade(TEST_TRAINER)}
