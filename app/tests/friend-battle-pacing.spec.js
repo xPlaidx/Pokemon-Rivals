@@ -8,7 +8,12 @@ const friendPacing = { battleSpeed: 1.5, textSpeed: "normal" };
 
 async function effectivePacing(page) {
   return page.evaluate(async () => {
-    const { gamePreferences } = await import("/src/game-preferences.jsx");
+    // Reuse Vite's loaded module URL (which may have a ?t= cache key after edits).
+    // Importing the bare path can instantiate a second, unforced copy.
+    const moduleURL = performance.getEntriesByType("resource")
+      .map(entry => entry.name).find(url => new URL(url).pathname === "/src/game-preferences.jsx");
+    if (!moduleURL) throw Error("Vite did not load game-preferences.jsx.");
+    const { gamePreferences } = await import(moduleURL);
     const { battleSpeed, textSpeed } = gamePreferences();
     return { battleSpeed, textSpeed };
   });
