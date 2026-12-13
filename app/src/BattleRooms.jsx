@@ -27,7 +27,7 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
         {format && <div className="battle-room-list" aria-label={`${BATTLE_ROOM_FORMATS[format].label} rooms`}>
           {!mine && <div className="battle-room-start">
             <p className="muted small">{BATTLE_ROOM_FORMATS[format].detail} · Lv. 50</p>
-            <button type="button" className="btn primary" disabled={!canEnter} onClick={() => onOpen(format)}>Open {BATTLE_ROOM_FORMATS[format].label} room</button>
+            <button type="button" className="btn primary battle-room-open" disabled={!canEnter} onClick={() => onOpen(format)}>Open {BATTLE_ROOM_FORMATS[format].label} room</button>
           </div>}
           {(mine ? [mine] : options).map(room => {
             const mineSeat = room.seats.find(seat => seat.name === player.name);
