@@ -6,7 +6,7 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   const { store } = setup();
   const save = JSON.parse(store.getItem(GUEST_KEY));
   const p = save.player;
-  Object.assign(p, { currentRegion:"kanto", regionsOpen:[], regionChampions:[], simulated:true, teamIds:["qa-0", "qa-1", "qa-2"], daycare:{pairs:[]} });
+  Object.assign(p, { currentRegion:"kanto", regionsOpen:[], regionChampions:[], simulated:false, teamIds:["qa-0", "qa-1", "qa-2"], daycare:{pairs:[{a:null,b:null,eggs:[]}]} });
   p.trainerBattles.rival.done = [];
   Object.assign(p.party[0], { species:"Bulbasaur", gender:"F", level:100, moveIds:["vinewhip","charm","tackle","growl"], learnedMoveIds:[] });
   Object.assign(p.party[1], { species:"Eevee", gender:"F", level:100, moveIds:["curse","tackle","growl","quickattack"], learnedMoveIds:[] });
@@ -47,8 +47,8 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   expect((await read()).party[1].moveIds).not.toContain("charm");
   expect((await read()).party[1].learnedMoveIds).toContain("charm");
   await pair.locator(".daycare-slot").filter({hasText:"Eevee"}).getByRole("button",{name:"Take back"}).click();
-  await nav.getByRole("button",{name:"Home",exact:true}).click();
-  await page.locator(".home-party-sprites button").last().click();
+  await nav.getByRole("button",{name:/^Home/}).click();
+  await page.locator(".home-party-sprites").getByRole("button",{name:/^Eevee/}).click();
   await page.getByRole("button",{name:"Moves",exact:true}).click();
   await page.getByRole("button",{name:"Tutor",exact:true}).click();
   const learner = page.getByRole("dialog",{name:"Learn a move"});
