@@ -12356,7 +12356,6 @@ html body .rewards-badge svg { stroke: var(--ink) !important; opacity: 1 !import
 @keyframes inc-shiny-twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes inc-shiny-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .incubator-slot:has([data-shiny="true"]) small { color: #ffd45e; font-weight: 700; }
-.incubator-shiny-note { display: flex; align-items: flex-start; gap: 6px; color: #ffd45e; }
 .shiny-egg-chip { position: relative; display: inline-flex; }
 .shiny-egg-chip > svg { position: absolute; right: -6px; top: -5px; color: #ffd45e; filter: drop-shadow(0 0 3px #ffd45e); }
 @media (prefers-reduced-motion: reduce) { .inc-shiny-glow, .inc-shiny-star { animation: none; opacity: 0.8; } }

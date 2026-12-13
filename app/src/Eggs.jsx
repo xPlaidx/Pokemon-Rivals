@@ -619,12 +619,17 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
       <TipPopup
         tip={incubatorTip}
         title={`${INCUBATOR_GRADES[grade].name} Incubators`}
-        points={grade === 0
-          ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
-          : [
-              grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
-              `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
-            ]}
+        points={[
+          ...(grade === 0
+            ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
+            : [
+                grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
+                `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
+              ]),
+          ...(shinySlotIndex(p) >= 0
+            ? [`Shiny Incubator: If the normal shiny roll misses, the egg gets a separate ${SHINY_INCUBATOR_CHANCE * 100}% chance to be shiny. Eggs in this slot take twice as long to hatch.`]
+            : []),
+        ]}
       />
       {list.length === 0 && (
         <div className="panel egg-empty-card">
@@ -653,11 +658,6 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
           </button>
           <p className="muted egg-rules-where">Read it again in Settings → Tips & guides.</p>
         </div>
-      )}
-      {shinySlotIndex(p) >= 0 && (
-        <p className="muted incubator-grade incubator-shiny-note">
-          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: if the normal shiny roll misses, eggs get a separate {SHINY_INCUBATOR_CHANCE * 100}% chance. They take twice as long to hatch.
-        </p>
       )}
       {sel !== null && sel < slots && (() => {
         const egg = bySlot[sel] || null;
