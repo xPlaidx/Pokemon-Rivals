@@ -46,7 +46,7 @@ test("Day Care selector can give and remove held items", async ({ page }) => {
   await nav(page).getByRole("button", { name: /^Pokémon/ }).click();
   await page.locator(".egg-badge").last().click();
   await page.getByRole("button", { name: /Day Care/ }).click();
-  await page.getByRole("button", { name: /Add a male/ }).first().click();
+  await page.getByRole("button", { name: /Add Pokémon/ }).first().click();
   await page.locator(".daycare-pick-page .box-grid button:not([disabled])").first().click();
   const selection = page.locator(".daycare-pick-bar");
   await selection.getByRole("button", { name: "Change item" }).click();
@@ -277,7 +277,7 @@ test("Day Care collection searches across boxes with favorites and cancel preser
   await page.screenshot({ path: "work/daycare-before.png" });
   // Deposit entry names are supplied by the current Day Care UI.
   await page
-    .getByRole("button", { name: /Add a male/ })
+    .getByRole("button", { name: /Add Pokémon/ })
     .first()
     .click();
   await page.getByRole("searchbox", { name: "Search Pokémon" }).fill("Sprout");

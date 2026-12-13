@@ -18,7 +18,7 @@ import { canTeachChoice, moveLearnerMachines, moveOptionKey } from "./move-learn
 import PokeMart from "./PokeMart";
 
 export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
-export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
+export const eggMoveIds = (c) => new Set([...(c.daycareMoveIds || []), ...(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []))]);
 const describe = (id) => {
   const t = descriptions[id];
   return !t || t === "No additional effect." ? "A straightforward attack with no extra effect." : t;
@@ -55,7 +55,7 @@ function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
         <MoveCategoryNote move={info} />
         {eggIds.has(info.id) && species && (
           <p className="muted move-info-note">
-            {species} can only learn this by hatching from an egg, so it can always relearn it here.
+            {species} can relearn this egg move here.
           </p>
         )}
       </SwipePage>
@@ -301,10 +301,11 @@ function moveChoices(pokemon, player, now, includeShop = false) {
     ]),
   ].filter((id) => !known.has(id) && catalog.moves[id]);
   const learned = new Set(natural);
-  const tutors = new Set(tutorMoveIds(pokemon.species, pokemon.form).filter((id) => !known.has(id) && !learned.has(id)));
+  const training = new Set((pokemon.daycareMoveIds || []).filter(id => learned.has(id)));
+  const tutors = new Set([...training, ...tutorMoveIds(pokemon.species, pokemon.form).filter((id) => !known.has(id) && !learned.has(id))]);
   const options = [
-    ...natural.map((id) => ({ id })),
-    ...Array.from(tutors, (id) => ({ id, tutor: true })),
+    ...natural.filter(id => !training.has(id)).map((id) => ({ id })),
+    ...Array.from(tutors, (id) => ({ id, tutor: true, daycare: training.has(id) })),
     ...(includeShop
       ? moveLearnerMachines(player, pokemon, known, learned).filter((o) => !tutors.has(o.id))
       : machineMoves(player, pokemon, known).filter((o) => !learned.has(o.id) && !tutors.has(o.id))),
@@ -482,7 +483,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                                   {option.item && <span className="learner-machine-pill">
                                     {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
                                   </span>}
-                                  {option.tutor && <span className="learner-machine-pill">Tutor · No item needed</span>}
+                                  {option.tutor && <span className="learner-machine-pill">{option.daycare ? "Day Care egg move" : "Tutor · No item needed"}</span>}
                                   <p>{describe(m.id)}</p>
                                   {option.relearn && <p>This move can be relearned without using an item.</p>}
                                 </div>
