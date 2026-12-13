@@ -231,7 +231,11 @@ export function machineMoves(player, pokemon, knownIds, { tmsOnly = false } = {}
   return [...out.values()].sort((a, b) => a.item.localeCompare(b.item));
 }
 
-// Teaches an unlocked, reusable TM or HM. With four moves, `replace` names the move to forget.
+// Account unlocks are immediately selectable; they do not edit any Pokémon's moves.
+export const unlockedTMMoves = (player, pokemon) =>
+  machineMoves(player, pokemon, new Set(), { tmsOnly: true });
+
+// Legacy teaching endpoint and HM use. TMs are reusable. With four moves, `replace` names the move to forget.
 export function teachTM(p, monId, tm, replace = null) {
   ensureItems(p);
   const move = TM_MOVES[tm];

@@ -7,7 +7,7 @@ import MoveCardContent from "./MoveCardContent";
 import { currentMoves } from "./current-moves";
 import { EggMoveMark, eggMoveIds } from "./MoveManager";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
-import { machineMoves } from "../shared/mart.js";
+import { unlockedTMMoves } from "../shared/mart.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
 import { caughtRegion } from "../shared/caught-region.js";
@@ -60,7 +60,7 @@ export function PokemonValues({
   const friendship = friendshipOf(c);
   // Lean battle responses omit this static catalog, which is already bundled.
   const reference = c.referenceData ?? speciesData(c.species, c.form);
-  const unlockedTMs = buildPlayer ? machineMoves(buildPlayer, c, new Set(), { tmsOnly: true }) : [];
+  const unlockedTMs = buildPlayer ? unlockedTMMoves(buildPlayer, c) : [];
   const inspect = (m) => setMove(m);
   const hearts = (
     <div

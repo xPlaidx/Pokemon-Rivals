@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buyItem, sellItem, martRemaining, MART, machineMoves, teachTM } from "../shared/mart.js";
+import { buildMovePool, saveBuild } from "../shared/builds.js";
+import { manageMoves } from "../shared/pokemon-growth.js";
+import { parseBuildReply } from "../shared/ai-build.js";
 import { ensureItems } from "../shared/items.js";
 import { grantRewards } from "../shared/rewards.js";
 import { bankHuntResources, creditHuntBank, openHuntBank } from "../shared/hunt-reward-bank.js";
@@ -52,4 +55,28 @@ test("gift and banked hunt rewards never award extra copies", () => {
   buyItem(p, "tm06");
   creditHuntBank(p, "hunt", { moneyCap: 999999, stackMax: 99, addTrainerXP() {} });
   assert.equal(p.items.tm06, 1);
+});
+
+test("a TM purchase immediately enables compatible moves in builds and the normal move picker", () => {
+  const p = trainer();
+  const [pikachu, boxed, magikarp] = p.party;
+  const setup = { name: "Zap", moves: ["thunderbolt"], item: null };
+  assert.throws(() => manageMoves(p, { id: pikachu.id, move:"thunderbolt" }), /available move/);
+  assert.throws(() => saveBuild(p, { ...setup, pokemonId: pikachu.id }), /currently available/);
+  buyItem(p, "tm24");
+  // Buying, recommending and saving a build never changes any active moves.
+  const before = structuredClone(p.party);
+  for (const pokemon of [pikachu, boxed]) {
+    assert.ok(buildMovePool(pokemon, p).includes("thunderbolt"));
+    const draft = parseBuildReply(JSON.stringify(setup), p, pokemon);
+    assert.deepEqual(saveBuild(p, draft).moves, ["thunderbolt"]);
+  }
+  assert.deepEqual(p.party, before);
+  assert.ok(!buildMovePool(magikarp, p).includes("thunderbolt"));
+  assert.throws(() => manageMoves(p, { id: magikarp.id, move:"thunderbolt" }), /available move/);
+  for (const pokemon of [pikachu, boxed]) {
+    manageMoves(p, { id: pokemon.id, move:"thunderbolt" });
+    assert.ok(pokemon.moveIds.includes("thunderbolt"));
+    assert.equal(p.items.tm24, 1);
+  }
 });

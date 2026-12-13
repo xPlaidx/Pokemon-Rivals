@@ -486,7 +486,7 @@ function App() {
     huntDeclined = useRef(new Set()),
     huntAsk = useRef(null);
   // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
-  async function learnMove(id, body) {
+  async function learnMove(id, { equipUnlocked, ...body }) {
     const mon = p?.party.find((c) => c.id === id);
     // A TM or HM teaches through the item route; a reorder only changes the move order.
     const next = body.item
@@ -501,6 +501,7 @@ function App() {
         name: mon.nickname || speciesLabel(mon.species),
         species: mon.species,
         shiny: mon.shiny,
+        equipped: equipUnlocked,
         moveId: body.move,
         move: catalog.moves[body.move]?.name || "a new move",
         forgot: body.replace ? catalog.moves[body.replace]?.name : "",
@@ -5764,7 +5765,7 @@ function App() {
               <div>
                 <span className="move-learned-eyebrow">Move learned</span>
                 <h2 id="move-learned-title">{moveLearned.name}</h2>
-                <p>Learned {moveLearned.move}!</p>
+                <p>{moveLearned.equipped ? "Equipped" : "Learned"} {moveLearned.move}!</p>
               </div>
             </div>
             {catalog.moves[moveLearned.moveId] && (

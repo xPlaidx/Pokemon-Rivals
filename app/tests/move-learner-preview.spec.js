@@ -87,7 +87,7 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
   await expect(learner.locator(".learner-description > :first-child")).toHaveText("TM30 · Reusable");
   await learner.getByRole("button", { name: "Choose replacement" }).click();
   const replace = page.getByRole("dialog", { name: "Replace a move" });
-  await expect(replace.getByText("TM30 can be used again.")).toBeVisible();
+  await expect(replace.getByText("Unlocked for compatible Pokémon.")).toBeVisible();
   const confirm = replace.getByRole("button", { name: "Replace move", exact: true });
   await expect(confirm).toBeDisabled();
   await replace.getByRole("button", { name: /Thunderbolt/ }).click();
@@ -95,7 +95,7 @@ test("move preview follows source filters, fits keyboard and confirms one TM rep
   expect((await save(page)).items.tm30).toBe(1);
   await confirm.click();
   await expect(replace).toHaveCount(0);
-  await expect(page.getByText("Learned Shadow Ball!", { exact: true })).toBeVisible();
+  await expect(page.getByText("Equipped Shadow Ball!", { exact: true })).toBeVisible();
   await expect.poll(async () => (await save(page)).party[0].moveIds).toEqual(["psychic", "shadowball", "icebeam", "flamethrower"]);
   expect((await save(page)).items.tm30 ?? 0).toBe(1);
 });

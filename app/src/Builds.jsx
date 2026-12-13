@@ -277,11 +277,12 @@ function ItemSheet({ player: p, current, onPick, onClose }) {
 }
 
 // Replacing a move picks one and closes. Adding keeps the sheet open so all the empty slots can be filled in one go.
-function MoveSheet({ pokemon: c, chosen, replacing, adding, onPick, onClose }) {
+function MoveSheet({ player, pokemon: c, chosen, replacing, adding, onPick, onClose }) {
   const [query, setQuery] = useState("");
   const known = new Set(ownedMoves(c));
-  const pool = buildMovePool(c).filter((id) => matches(moveName(id), query) || matches(catalog.moves[id]?.type, query));
-  const groups = [["Known now", pool.filter((id) => known.has(id))], ["Learned before", pool.filter((id) => !known.has(id))]].filter(([, list]) => list.length);
+  const learned = new Set(c.learnedMoveIds || []);
+  const pool = buildMovePool(c, player).filter((id) => matches(moveName(id), query) || matches(catalog.moves[id]?.type, query));
+  const groups = [["Known now", pool.filter((id) => known.has(id))], ["Learned before", pool.filter((id) => !known.has(id) && learned.has(id))], ["Unlocked TMs", pool.filter((id) => !known.has(id) && !learned.has(id))]].filter(([, list]) => list.length);
   return (
     <ListSheet title={replacing ? "Change move" : "Add a move"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} query={query} setQuery={setQuery} placeholder="Name or type"
       footer={adding ? <button type="button" className="btn primary" onClick={onClose}>Done · {chosen.length} of {BUILD_MOVES}</button> : null}>
@@ -387,7 +388,7 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
         })}
       </ol>
       {sheet?.kind === "item" && <ItemSheet player={p} current={item} onClose={() => setSheet(null)} onPick={(id) => { setItem(id); setSheet(null); }} />}
-      {sheet?.kind === "move" && <MoveSheet pokemon={c} chosen={moves} replacing={adding ? undefined : moves[sheet.index]} adding={adding} onClose={() => setSheet(null)} onPick={pickMove} />}
+      {sheet?.kind === "move" && <MoveSheet player={p} pokemon={c} chosen={moves} replacing={adding ? undefined : moves[sheet.index]} adding={adding} onClose={() => setSheet(null)} onPick={pickMove} />}
     </Modal>
   );
 }

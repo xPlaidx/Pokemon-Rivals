@@ -1,3 +1,6 @@
+import { unlockedTMMoves } from "./mart.js";
+import { idleReserved } from "./items.js";
+import { recordItemUse } from "./item-usage.js";
 import { bump } from "./research-extra.js";
 import { regionOpen } from "./region-content.js";
 import { GEN4_IDS } from "./gen4-species.js";
@@ -318,9 +321,12 @@ export function manageMoves(p, { id, move, replace, dismiss, order, dismissOffer
     speciesData(c.species, c.form).levelUp.some(
       (entry) => entry.move === move && entry.level <= c.level,
     );
-  if (!available || c.moveIds.includes(move) || (dismiss && !pending))
+  const machine = !available && !dismiss && unlockedTMMoves(p, c).find(({ id }) => id === move);
+  if (machine && idleReserved(p, id)) throw Error("Choose an owned Pokémon that is available.");
+  if (!(available || machine) || c.moveIds.includes(move) || (dismiss && !pending))
     throw Error("Choose an available move.");
   if (!dismiss) {
+    if (machine) c.learnedMoveIds ??= [...c.moveIds];
     const learned = tutor && !c.learnedMoveIds?.includes(move) ? c.learnedMoveIds || [...c.moveIds] : null;
     if (c.moveIds.length < 4 && !replace) c.moveIds.push(move);
     else {
@@ -329,6 +335,11 @@ export function manageMoves(p, { id, move, replace, dismiss, order, dismissOffer
       c.moveIds[index] = move;
     }
     if (learned) c.learnedMoveIds = [...new Set([...learned, move])];
+    if (machine) {
+      recordItemUse(p, machine.item);
+      bump(p, "tmsTaught");
+      adjustFriendship(c, "learnTMHM");
+    }
   }
   c.pendingMoves = (c.pendingMoves || []).filter((id) => id !== move);
   // A level-up move can need a replacement choice after the level-up has finished.

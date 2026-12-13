@@ -27,8 +27,8 @@ import { ItemIcon } from "./item-art";
 import { sound } from "./polish";
 import { holdTip } from "./Tips";
 import { haptic, hapticLevel } from "./haptics";
-// TMs and HMs are taught the same way and share the "TMs" filter.
-const teaches = (id) => ["tm", "hm"].includes(ITEMS[id]?.kind);
+// Only HMs use the Bag teaching shortcut. TM unlocks are available in the move picker.
+const teaches = (id) => ITEMS[id]?.kind === "hm";
 const kindMatches = (kind, filter) =>
   kind === FILTER_KIND[filter] || (filter === "TMs" && kind === "hm");
 // Filter labels and the item kind each one shows.
@@ -214,7 +214,7 @@ export default function ItemsBag({
   const canAct = (id) => {
     const i = ITEMS[id];
     return (
-      !!i && i.kind !== "charm" && !heldByNurse(id) && (i.kind !== "battle" || !!HEAL_ITEMS[id])
+      !!i && i.kind !== "charm" && i.kind !== "tm" && !heldByNurse(id) && (i.kind !== "battle" || !!HEAL_ITEMS[id])
     );
   };
   const startAction = (id) => {

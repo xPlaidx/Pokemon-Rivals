@@ -781,7 +781,7 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once and teach repeatedly.`,
+          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once to make this move available for all compatible Pokémon.`,
         },
       ];
     }),
@@ -798,7 +798,7 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once and teach repeatedly.`,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once to make this move available for all compatible Pokémon.`,
         },
       ];
     }),
