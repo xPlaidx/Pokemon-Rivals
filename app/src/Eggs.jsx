@@ -11,7 +11,6 @@ import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, daycareTrainingOffers, isDaycareTraining, pairInfo, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
-import DayCareMoves from "./DayCareMoves";
 import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
@@ -376,7 +375,6 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
         <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
         <strong>{daycareName(c)}</strong>
         <small>Lv. {c.level}</small>
-        <DayCareMoves mon={c} />
         <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
           <HeldItemLine item={c.heldItem} />
         </button>
@@ -402,21 +400,33 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
         const { x, y, species } = pairInfo(p, pair);
         const complete = x && y;
         const training = complete && isDaycareTraining(p, pair);
-        const moves = complete ? daycareTrainingOffers(p, pair).length : 0;
+        const offers = complete ? daycareTrainingOffers(p, pair) : [];
         return (
           <article className="panel daycare-pair" key={i}>
             <div className="daycare-slots">{slot(i, pair.a, "a")}{slot(i, pair.b, "b")}</div>
             {complete && <>
               <div className="daycare-compatibility">
                 <small><strong>Eggs:</strong> {species ? `Compatible${training ? " · paused" : ""}` : "Not compatible"}</small>
-                <small><strong>Move training:</strong> {moves ? `${moves} move${moves === 1 ? "" : "s"} to share` : "No new egg moves to share"}</small>
+                {!offers.length && <small><strong>Move training:</strong> No new egg moves to share</small>}
               </div>
+              {offers.length > 0 && <section className="daycare-egg-offers" aria-label="Eligible egg moves">
+                <strong>Eligible egg moves</strong>
+                <ul>
+                  {[x, y].map(recipient => {
+                    const incoming = offers.filter(offer => offer.id === recipient.id);
+                    if (!incoming.length) return null;
+                    return <li key={recipient.id}><strong>{daycareName(recipient)} can learn:</strong>{" "}
+                      {incoming.map(offer => catalog.moves[offer.move].name).join(", ")}
+                    </li>;
+                  })}
+                </ul>
+              </section>}
               {species && <div className="daycare-modes" role="group" aria-label="Day Care activity">
                 <button type="button" className={`btn ${training ? "secondary" : "primary"}`} aria-pressed={!training} disabled={busy} onClick={() => onMode(i, "breed")}>Breed eggs</button>
                 <button type="button" className={`btn ${training ? "primary" : "secondary"}`} aria-pressed={!!training} disabled={busy} onClick={() => onMode(i, "training")}>Train moves</button>
               </div>}
             </>}
-            {training && moves > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
+            {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
             {waiting.length > 0 && (
               <button type="button" className={`btn ${training ? "secondary" : "primary"} daycare-egg`} disabled={busy} onClick={() => onCollect(i)}>
                 <EggArt tier={waiting[0].tier} size={26} />
