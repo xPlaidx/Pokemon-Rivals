@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "./art";
 
 // Choose the team for a friend battle (exactly 3 today) from the party and boxes, laid out like the Collection screen.
-export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [] }) {
+export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {} }) {
   const first = ["doubles", "ffa", "quads"].includes(initialStyle) ? initialStyle : "singles";
   const [style, setStyle] = useState(first);
   // A three-way battle needs a third trainer: another friend, or a trainer AI.
@@ -18,9 +18,11 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
   // Everyone not away on an expedition can be picked from the party or the boxes. The server checks the same pool.
   const pool = friendPool(player, "collection");
   const away = new Set(player?.idleExpedition?.away || []);
-  const [items, setItems] = useState({});
-  const [builds, setBuilds] = useState({}); // { pokemonId: buildId }: worn in this battle only, never saved on the Pokémon
-  const [picked, setPicked] = useState(() => fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
+  const [items, setItems] = useState(() => Object.fromEntries(Object.entries(initialChoices).filter(([, v]) => v && typeof v === "object" && Object.hasOwn(v, "item")).map(([id, v]) => [id, v.item])));
+  const [builds, setBuilds] = useState(() => Object.fromEntries(Object.entries(initialChoices).map(([id, v]) => [id, typeof v === "string" ? v : v?.buildId]).filter(([, id]) => id))); // { pokemonId: buildId }: worn in this battle only, never saved on the Pokémon
+  const [picked, setPicked] = useState(() => initialTeam.length
+    ? fillFriendTeam(pool, initialTeam, FRIEND_TEAM_SIZE[first].max)
+    : fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
   const [tab, setTab] = useState("collection"); // where the team is picked from: the Collection or the Competitive teams and builds
   const toggle = (id) => {
     setItems((now) => { const { [id]: _, ...rest } = now; return rest; });
@@ -71,7 +73,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
             </div>
           )}
           <p className="muted small">
-            {style === "quads" ? "Quads: two teams of two trainers, one Pokémon each at a time; your partner fights beside you. If a trainer runs out, their partner fights on alone." : style === "ffa" ? "Triples: three trainers, everyone picks in secret. Last one standing wins." : style === "doubles" ? "Doubles: two fight at a time, the third waits. Your friend picks Doubles too." : "Singles: one Pokémon at a time."}{" "}
+            {style === "quads" ? "Quads: two teams of two trainers, one Pokémon each at a time; your partner fights beside you. If a trainer runs out, their partner fights on alone." : style === "ffa" ? "Triples: three trainers, everyone picks in secret. Last one standing wins." : style === "doubles" ? "Doubles: two fight at a time and two are in reserve." : "Singles: one Pokémon at a time."}{" "}
             Tap {size.max} Pokémon; they lead in tap order. All battle at Lv. {FRIEND_BATTLE_LEVEL}, saved levels unchanged.
           </p>
           {short && <p className="small battle-setup-short" role="status">You need at least {size.min} Pokémon available for a friend battle.</p>}
@@ -95,7 +97,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         <div className="battle-setup-actions">
           <button type="button" className="btn secondary team-setup-close" onClick={onClose}>Close</button>
           <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, builds: battleChoices(picked, builds, items), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
-            {picked.length === size.min ? `Battle · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
+            {picked.length === size.min ? `${readyRoom ? "Ready" : "Battle"} · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
           </button>
         </div>
       </div>
