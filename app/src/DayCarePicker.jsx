@@ -14,6 +14,7 @@ import { daycareIds } from "../shared/daycare.js";
 import { ITEMS } from "../shared/items.js";
 import HeldItemMark from "./HeldItemMark";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
+import DayCareMoves from "./DayCareMoves";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
 // Collection, but a tap picks a Pokémon instead of moving it.
@@ -182,6 +183,7 @@ export default function DayCarePicker({
             {chosen.nickname || speciesLabel(chosen.species)} · Lv.{" "}
             {chosen.level}
           </strong>
+          <DayCareMoves mon={chosen} />
           {chosenFit && <small className="muted">
             {chosenFit.breeds ? "Can make eggs." : "Can't make eggs together."}
             {" "}{chosenFit.a.length + chosenFit.b.length > 0 ? `Can share ${[...new Set([...chosenFit.a, ...chosenFit.b])].map(id => catalog.moves[id].name).join(", ")}.` : "No egg moves to share."}

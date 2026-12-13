@@ -11,6 +11,7 @@ import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, daycareTrainingOffers, isDaycareTraining, pairInfo, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
+import DayCareMoves from "./DayCareMoves";
 import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
@@ -375,6 +376,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
         <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
         <strong>{daycareName(c)}</strong>
         <small>Lv. {c.level}</small>
+        <DayCareMoves mon={c} />
         <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
           <HeldItemLine item={c.heldItem} />
         </button>

@@ -27,11 +27,17 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   const pair = page.locator(".daycare-pair").first();
   await pair.getByRole("button",{name:/Slot 1.*Add Pokémon/}).click();
   await page.getByRole("button",{name:/^Bulbasaur, female/}).click();
+  const preview = page.getByRole("region",{name:"Selected Pokémon"}).getByRole("list",{name:"Current moves"});
+  await expect(preview.getByRole("listitem")).toHaveText(["Vine Whip", "Charm", "Tackle", "Growl"]);
   await page.getByRole("button",{name:"Leave at Day Care"}).click();
   await pair.getByRole("button",{name:/Slot 2.*Add Pokémon/}).click();
   await page.getByRole("button",{name:/^Eevee, female.*can share egg moves/}).click();
   await expect(page.getByText(/Can't make eggs together.*Can share/)).toBeVisible();
   await page.getByRole("button",{name:"Leave at Day Care"}).click();
+  const currentMoves = pair.getByRole("list",{name:"Current moves"});
+  await expect(currentMoves).toHaveCount(2);
+  await expect(currentMoves.nth(0).getByRole("listitem")).toHaveText(["Vine Whip", "Charm", "Tackle", "Growl"]);
+  await expect(currentMoves.nth(1).getByRole("listitem")).toHaveText(["Curse", "Tackle", "Growl", "Quick Attack"]);
   await expect(pair.getByText("Not compatible")).toBeVisible();
   await expect(pair.getByRole("button",{name:/Collect egg/})).toHaveCount(0);
   await pair.getByRole("button",{name:"Review training"}).click();
@@ -41,6 +47,8 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await expect(review.getByRole("combobox",{name:"Eevee: Charm"})).toHaveValue("");
   await review.getByRole("button",{name:"Save training"}).click();
   await expect(review).toHaveCount(0);
+  await expect(currentMoves.nth(0).getByRole("listitem")).toHaveText(["Vine Whip", "Curse", "Tackle", "Growl"]);
+  await expect(currentMoves.nth(1).getByRole("listitem")).toHaveText(["Curse", "Tackle", "Growl", "Quick Attack"]);
   await expect(pair.getByRole("button",{name:"Review training"})).toHaveCount(0);
   const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).player,GUEST_KEY);
   expect((await read()).party[0].moveIds).toContain("curse");
