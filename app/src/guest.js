@@ -157,6 +157,7 @@ function pickBuiltTeam(p, ids, builds, size) {
     return applyBuild(p, c, worn[id]);
   });
 }
+import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { formSpecies, setPlaceForm } from "../shared/forms.js";
@@ -817,6 +818,9 @@ export function createGuestClient(
       } else if (path === "buildteams/delete") {
         deleteBuildTeam(p, body?.id);
         result = details(p);
+      } else if (path === "frontier/goals/claim") {
+        const bp = claimFrontierGoals(p, body?.ids);
+        result = { player: details(p), bp };
       } else if (path === "tower/buy") {
         buyTowerItem(p, body?.id, Number(body?.quantity) || 1);
         result = details(p);

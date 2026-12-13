@@ -1,0 +1,17 @@
+.frontier-goals { min-width: 0; margin-top: 2px; }
+.frontier-goals .frontier-goals-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 4px 9px; text-align: left; font-size: .8rem; }
+.frontier-goals-toggle > span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.frontier-goals-ready,.frontier-goal-reward { color: #ffe4a1; }
+.frontier-goals-body { margin-top: 6px; padding: 10px; color: #f5f5ff; border: 1px solid #a7b3eb44; border-radius: 16px; background: #12182c; }
+.frontier-goals-body p { margin: 0 0 8px; color: #c5cde8; font-size: .8rem; }
+.frontier-goals-body h4 { margin: 12px 0 4px; font-size: .85rem; }
+.frontier-goals-body ul { list-style: none; margin: 0; padding: 0; }
+.frontier-goal-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 4px 8px; border-bottom: 1px solid #a7b3eb29; padding: 7px 0; font-size: .82rem; }
+.frontier-goal-row:last-child { border-bottom: 0; }
+.frontier-goal-row small { display: block; color: #c5cde8; margin-top: 2px; }
+.frontier-goal-row progress { grid-column: 1 / -1; width: 100%; height: 6px; accent-color: #ffe4a1; }
+.frontier-goal-reward { text-align: right; white-space: nowrap; }
+.frontier-goal-row[data-ready="true"] .frontier-goal-reward small { color: #b8f0c7; }
+.frontier-goals-claim { width: 100%; min-height: 44px; }
+.frontier-goals-body .frontier-goals-notice { margin-top: 8px; color: #b8f0c7; }
+.frontier-goals-completed summary { padding: 9px 1px; cursor: pointer; font-size: .85rem; }
