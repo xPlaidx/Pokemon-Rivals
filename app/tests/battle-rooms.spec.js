@@ -37,7 +37,15 @@ test("two phones find a friends-only room, choose teams, and enter the same batt
     await expect(host.getByText(/Battle with a code/)).toHaveCount(0);
     await expect(host.getByRole("textbox",{name:"Battle code"})).toHaveCount(0);
     await hostCard.getByRole("button",{name:"Singles",exact:true}).click();
-    await hostCard.getByRole("button",{name:"Open Singles room"}).click();
+    const openRoom = hostCard.getByRole("button",{name:"Open Singles room"});
+    for (const width of [320, 393, 700]) {
+      await host.setViewportSize({width,height:760});
+      const card = await hostCard.boundingBox();
+      const button = await openRoom.boundingBox();
+      expect(Math.abs((card.x + card.width / 2) - (button.x + button.width / 2))).toBeLessThan(2);
+    }
+    await host.setViewportSize({width:320,height:650});
+    await openRoom.click();
     const hostPicker = host.getByRole("dialog",{name:"Singles room"});
     await expect(hostPicker.getByRole("group",{name:"Battle style"})).toHaveCount(0);
     await hostPicker.getByRole("button",{name:"Ready · 3 of 3"}).click();
