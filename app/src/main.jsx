@@ -1,3 +1,5 @@
+import BattleRooms from "./BattleRooms";
+import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import "./notch-side.js";
 import { candyRewards } from "./candy-rewards.js";
 import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
@@ -562,7 +564,8 @@ function App() {
     [battleBagItem, setBattleBagItem] = useState(null),
     [rooms, setRooms] = useState([]),
     [roomId, setRoomId] = useState(null),
-    [code, setCode] = useState(""),
+    [battleLobbies, setBattleLobbies] = useState([]),
+    [lobbiesAvailable, setLobbiesAvailable] = useState(null),
     [confirm, setConfirm] = useState(null),
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
@@ -920,6 +923,7 @@ function App() {
   const [bagTradeItem, setBagTradeItem] = useState(null);
   useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
   const currentRoom = rooms.find((r) => r.id === roomId);
+  const lobbyActive = battleLobbies.some(r => r.joined);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
@@ -1319,7 +1323,7 @@ function App() {
   // elsewhere or while the app is in the background (saves data and battery).
   useEffect(() => {
     if (!token || !p || guest) return;
-    const every = roomId ? 2000 : page === "friends" ? 6000 : 0;
+    const every = roomId || (page === "friends" && lobbyActive) ? 2000 : page === "friends" ? 6000 : 0;
     let cancelled = false;
     const poll = async () => {
       if (document.hidden) return;
@@ -1344,7 +1348,7 @@ function App() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [token, p?.name, roomId, guest, page === "friends"]);
+  }, [token, p?.name, roomId, guest, page === "friends", lobbyActive]);
   // Friend alerts: every 20 seconds while the app is open and visible, and again when it returns to the front.
   // A new request or challenge shows a banner (tap it to open Battles) and a dot on the Battles tab.
   useEffect(() => {
@@ -2774,15 +2778,79 @@ function App() {
   setBattleSpriteStyle(battleArt);
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
-  const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team, style, source, builds }) {
-    await run(async () => {
-      const r = await api("rooms", { mode, team, style, source, builds });
-      setRooms((prev) => [...prev, r]);
-      setRoomId(r.id);
-      notify("Battle created. Share the code with your friend.");
-    });
+  const lobbyEpoch = useRef(0);
+  async function refreshBattleLobbies(stillCurrent = () => true) {
+    const epoch = lobbyEpoch.current;
+    try {
+      const list = await api("battle-rooms");
+      if (stillCurrent() && epoch === lobbyEpoch.current) {
+        setLobbiesAvailable(Array.isArray(list));
+        setBattleLobbies(Array.isArray(list) ? list : []);
+      }
+    } catch {
+      if (stillCurrent() && epoch === lobbyEpoch.current) setLobbiesAvailable(previous => previous ?? false);
+    }
   }
+  useEffect(() => {
+    lobbyEpoch.current++;
+    setBattleLobbies([]);
+    setLobbiesAvailable(null);
+  }, [p?.name]);
+  useEffect(() => {
+    if (!token || !p?.name || guest || p.simulated || page !== "friends") return;
+    let mounted = true;
+    const poll = () => { if (!document.hidden) refreshBattleLobbies(() => mounted); };
+    poll();
+    const timer = setInterval(poll, lobbyActive ? 2000 : 5000);
+    const visible = () => { if (!document.hidden) poll(); };
+    document.addEventListener("visibilitychange", visible);
+    return () => { mounted = false; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
+  }, [token, p?.name, p?.simulated, guest, page === "friends", lobbyActive]);
+
+  const chooseLobbyTeam = room => setSetup({ kind: "lobby", room, title: `${BATTLE_ROOM_FORMATS[room.format].label} room` });
+  const openLobby = (format) => run(async () => {
+    const room = await api("battle-rooms", { format });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
+    chooseLobbyTeam(room);
+  });
+  const joinLobby = (room, seat) => run(async () => {
+    const joined = await api(`battle-rooms/${room.id}/join`, { seat });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [joined, ...prev.filter(r => r.id !== joined.id)]);
+    chooseLobbyTeam(joined);
+  });
+  const readyLobby = (room, { team, source, builds }) => run(async () => {
+    try {
+      const out = await api(`battle-rooms/${room.id}/ready`, { team, source, builds });
+      lobbyEpoch.current++;
+      if (out.room?.battle) {
+        setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+        setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
+        enterRoom(out.room);
+      } else if (out.lobby) {
+        setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+      }
+    } catch (error) {
+      await refreshBattleLobbies();
+      throw error;
+    }
+  });
+  const notReadyLobby = room => run(async () => {
+    const out = await api(`battle-rooms/${room.id}/ready`, { ready: false });
+    lobbyEpoch.current++;
+    if (out.room?.battle) {
+      setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+      setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
+      enterRoom(out.room);
+    } else if (out.lobby) setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+  });
+  const leaveLobby = room => run(async () => {
+    await api(`battle-rooms/${room.id}/leave`, {});
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+    await refreshBattleLobbies();
+  });
   const refreshFriends = async () => {
     setFriendsData({ ...(await api("friends")), loaded: true });
     setRooms(await api("rooms"));
@@ -2861,7 +2929,7 @@ function App() {
     if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
     else if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
-    else if (s.kind === "create") await createRoomWith(choice);
+    else if (s.kind === "lobby") await readyLobby(s.room, choice);
     else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source, choice.builds);
   };
   const declineInvite = (r) =>
@@ -2874,14 +2942,18 @@ function App() {
   const cancelFriendBattle = (r) =>
     run(async () => {
       setCancelRoomAsk(null);
-      await api(`rooms/${r.id}/cancel`, {});
+      await api(r.format ? `battle-rooms/${r.id}/close` : `rooms/${r.id}/cancel`, {});
+      if (r.format) {
+        lobbyEpoch.current++;
+        setBattleLobbies(prev => prev.filter(room => room.id !== r.id));
+      }
       setRooms(await api("rooms"));
       setP(await api("me"));
       if (roomId === r.id) {
         setRoomId(null);
         setPage("friends");
       }
-      notify("Battle cancelled. The other trainers were told.");
+      notify(r.format ? "Battle room closed." : "Battle cancelled. The other trainers were told.");
     });
   // A host cancelled a battle this trainer was in or invited to: say so once, clear the note, and leave the battle screen.
   const seenCancelled = useRef(new Set());
@@ -2901,19 +2973,10 @@ function App() {
         .catch(() => {});
     }
   }, [rooms]);
-  async function joinRoom(e) {
-    e.preventDefault();
-    await run(async () => {
-      const r = await api("rooms/join", { code: code.trim() });
-      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
-      setRoomId(r.id);
-      setCode("");
-    });
-  }
   const location = areaFor(p?.expeditionLocation);
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
   const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
-  const myRooms = rooms.filter((r) => !r.cancelled && !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
+  const myRooms = rooms.filter((r) => !r.cancelled && (!r.lobbyFormat || r.started) && !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
   const [buildsDeep, setBuildsDeep] = useState(0); // 0 Competitive Teams, 1 a list, 2 a sheet or editor
   const pageBackRaw = {
     account: () => setPage(settingsBack),
@@ -4761,7 +4824,7 @@ function App() {
                     spectatorApi={api}
                     busy={busy}
                     canChallenge={
-                      !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
+                      !lobbyActive && !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
                       !p.encounter &&
                       !(activeBattle && !activeBattle.ended)
                     }
@@ -4779,57 +4842,10 @@ function App() {
                     onMessage={p.simulated ? null : setMessageWith}
                     unread={alerts.messages || []}
                   />
-                  <details className="panel battle-code-card">
-                    <summary>Battle with a code</summary>
-                  <div className="friends-layout">
-                    <section className="challenge-panel">
-                      <h2>Create a battle</h2>
-                      <p className="muted">
-                        Share a private code. Both trainers must accept before the battle starts.
-                      </p>
-                      <p className="small muted mode-note">
-                        Choose 3 Pokémon for Singles or 4 for Doubles, from your party or collection, when you tap Create battle.
-                      </p>
-                      <Button
-                        variant="primary"
-                        icon="arrow"
-                        disabled={busy}
-                        onClick={createRoom}
-                      >
-                        Create battle
-                      </Button>
-                    </section>
-                    <div>
-                      <section className="join-panel">
-                        <h2>Join a friend</h2>
-                        <form onSubmit={joinRoom}>
-                          <label>
-                            Battle code
-                            <input
-                              name="code"
-                              value={code}
-                              onChange={(e) =>
-                                setCode(e.target.value.toUpperCase())
-                              }
-                              maxLength={8}
-                              minLength={8}
-                              required
-                              placeholder="8-character code"
-                              autoComplete="off"
-                            />
-                          </label>
-                          <Button
-                            variant="secondary"
-                            icon="arrow"
-                            disabled={busy}
-                          >
-                            Join battle
-                          </Button>
-                        </form>
-                      </section>
-                    </div>
-                  </div>
-                  </details>
+                  {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
+                    blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
+                    onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam}
+                    onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} />}
                   {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your battles</h3>
                     {!myRooms.length ? null : (
@@ -4862,7 +4878,6 @@ function App() {
                                 </>
                               )}
                             </h3>
-                            {!r.invited && <code>{r.id}</code>}
                             <p className="small muted">
                               {r.battle?.ended
                                 ? (r.battle.winner ? `${r.battle.winner} won.` : "The battle ended.")
@@ -4878,17 +4893,6 @@ function App() {
                                   const friend = r.host === p.name ? r.guest || r.invited : r.host;
                                   return friend ? <MessageButton count={unreadMessages(friend)} onClick={() => setMessageWith(friend)} /> : null;
                                 })()}
-                                {!r.invited && <Button
-                                  variant="secondary"
-                                  onClick={() =>
-                                    run(async () => {
-                                      await navigator.clipboard.writeText(r.id);
-                                      notify("Battle code copied.");
-                                    })
-                                  }
-                                >
-                                  Copy code
-                                </Button>}
                                 <Button
                                   variant="primary"
                                   disabled={busy || r.mode === "rental" || r.consent.includes(p.name)}
@@ -5665,8 +5669,11 @@ function App() {
         <BattleSetup
           title={setup.title}
           fixedMode={setup.fixedMode}
-          initialStyle={setup.room?.style}
-          lockStyle={setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style)}
+          initialStyle={setup.kind === "lobby" ? setup.room.format : setup.room?.style}
+          lockStyle={setup.kind === "lobby" || (setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style))}
+          readyRoom={setup.kind === "lobby"}
+          initialTeam={setup.kind === "lobby" ? setup.room.myTeam : undefined}
+          initialChoices={setup.kind === "lobby" ? setup.room.myChoices : undefined}
           friends={setup.friends}
           player={p}
           busy={busy}
@@ -6504,18 +6511,18 @@ function App() {
             aria-labelledby="cancel-room-title"
           >
             <span className="eyebrow">JUST CHECKING</span>
-            <h2 id="cancel-room-title">Cancel this battle?</h2>
+            <h2 id="cancel-room-title">{cancelRoomAsk.format ? "Close this battle room?" : "Cancel this battle?"}</h2>
             <p className="muted">
-              {cancelRoomAsk.started
+              {cancelRoomAsk.format ? "The room closes for everyone. No battle will start." : cancelRoomAsk.started
                 ? "The battle ends for everyone with no winner. No record, EXP or items are awarded, and the other trainers are told you cancelled it."
                 : "The request is withdrawn for everyone you invited, and they are told you cancelled it."}
             </p>
             <div className="button-row">
               <Button autoFocus variant="secondary" onClick={() => setCancelRoomAsk(null)}>
-                Keep battle
+                {cancelRoomAsk.format ? "Keep room" : "Keep battle"}
               </Button>
               <Button variant="danger" onClick={() => cancelFriendBattle(cancelRoomAsk)} disabled={busy}>
-                Cancel for everyone
+                {cancelRoomAsk.format ? "Close for everyone" : "Cancel for everyone"}
               </Button>
             </div>
           </SwipePage>
