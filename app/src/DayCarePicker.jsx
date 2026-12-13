@@ -8,8 +8,7 @@ import { catalog, speciesLabel } from "../shared/game-data.js";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
-import { offspringSpecies, daycareTransferMoves } from "../shared/eggs.js";
-import { speciesAvailable } from "../shared/species-availability.js";
+import { daycareTransferMoves } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { ITEMS } from "../shared/items.js";
 import HeldItemMark from "./HeldItemMark";
@@ -53,23 +52,20 @@ export default function DayCarePicker({
         : there.includes(c.id)
           ? "Already at the Day Care"
           : null;
-  const eligibility = (c) => {
-    const egg = other && offspringSpecies(other, c);
-    return { breeds: !!egg && speciesAvailable(p, egg), learns: daycareTransferMoves(c, other), teaches: daycareTransferMoves(other, c) };
-  };
+  const eligibility = c => ({ learns:daycareTransferMoves(c, other), teaches:daycareTransferMoves(other, c) });
   const chosen = mon(selected);
   const visible = slots.filter((id) => filters.matches(mon(id)));
   const shownParty = p.teamIds.map(mon).filter(Boolean).filter(filters.matches);
   const tile = (c, key, className) => {
-    const { breeds, learns, teaches } = eligibility(c);
+    const { learns, teaches } = eligibility(c);
     const trains = learns.length + teaches.length > 0;
     return (
     <button
       key={key}
       type="button"
       disabled={busy || stale || !!blocked(c) || !filters.matches(c)}
-      className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${breeds ? " daycare-match" : ""}${trains ? " daycare-move-match" : ""}`}
-      aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${breeds ? ", can make an egg" : ""}${trains ? ", can share egg moves" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
+      className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${trains ? " daycare-move-match" : ""}`}
+      aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${trains ? ", can share egg moves" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
       aria-pressed={selected === c.id}
       onClick={() => { setSelected(selected === c.id ? null : c.id); setItemSheet(false); }}
     >
@@ -96,8 +92,8 @@ export default function DayCarePicker({
       </header>
       <p className="muted daycare-pick-hint">
         {other
-          ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. An egg badge means they can breed. An outlined tile means they can share egg moves.`
-          : "Either slot accepts any Pokémon. The partner determines whether they can make eggs or share moves."}
+          ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. An outlined tile means they can share egg moves.`
+          : "Either slot accepts any Pokémon. Select one to see its current moves."}
       </p>
       {replacing && <div className="daycare-replace-summary">
         <span>{stale ? "This slot changed. Go back and open it again." : `Replacing ${replacing.nickname || speciesLabel(replacing.species)}`}</span>
@@ -193,7 +189,6 @@ export default function DayCarePicker({
           </strong>
           <DayCareMoves mon={chosen} />
           {chosenFit && <div className="daycare-picker-fit muted">
-            <small>{chosenFit.breeds ? "Can make eggs." : "Can't make eggs together."}</small>
             {chosenFit.learns.length > 0 && <small><strong>Can learn:</strong> {chosenFit.learns.map(id => catalog.moves[id].name).join(", ")}</small>}
             {chosenFit.teaches.length > 0 && <small><strong>Can teach:</strong> {chosenFit.teaches.map(id => catalog.moves[id].name).join(", ")}</small>}
             {!chosenFit.learns.length && !chosenFit.teaches.length && <small>No egg moves to share.</small>}

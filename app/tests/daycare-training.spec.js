@@ -37,7 +37,8 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await pair.getByRole("button",{name:/Slot 2.*Add Pokémon/}).click();
   await page.getByRole("button",{name:/^Eevee, female.*can share egg moves/}).click();
   const pick = page.getByRole("region",{name:"Selected Pokémon"});
-  await expect(pick.getByText("Can't make eggs together.")).toBeVisible();
+  await expect(pick.getByText(/make eggs|breed/i)).toHaveCount(0);
+  await expect(page.locator(".daycare-match")).toHaveCount(0);
   await expect(pick.getByText("Can learn: Charm")).toBeVisible();
   await expect(pick.getByText("Can teach: Curse")).toBeVisible();
   await expect(preview.getByRole("listitem").filter({hasText:"Curse"}).getByRole("img",{name:"Egg move"})).toBeVisible();
