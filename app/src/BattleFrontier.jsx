@@ -5,6 +5,7 @@ import { Icon, Sprite, TrainerPic } from "./art";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
+import FrontierGoals from "./FrontierGoals";
 import FrontierResultCard from "./FrontierResultCard";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import TeamPicker from "./TeamPicker";
@@ -58,7 +59,7 @@ function Medal({ kind }) {
 }
 
 // The Battle Frontier card on the Battle tab: the Tower streak, Battle Points and the BP shop.
-export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
+export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, onClaimGoals, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
   if (!p || !towerOpen(p)) return null;
@@ -67,7 +68,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
   const next = run ? towerNext(run) : null;
   const free = towerFreeToday(p);
   return (
-    <section className={`panel frontier-card${overview ? " frontier-overview" : ""}`} aria-label={overview ? "Battle Frontier" : "Battle Tower"} onClick={overview ? (event) => { if (event.currentTarget.contains(event.target) && !event.target.closest("button")) onOpen?.(); } : undefined}>
+    <section className={`panel frontier-card${overview ? " frontier-overview" : ""}`} aria-label={overview ? "Battle Frontier" : "Battle Tower"} onClick={overview ? (event) => { if (event.currentTarget.contains(event.target) && !event.target.closest("button, .frontier-goals")) onOpen?.(); } : undefined}>
       <TowerArt />
       <header className="frontier-head">
         {!overview && <span className="eyebrow">BATTLE FRONTIER</span>}
@@ -94,6 +95,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
               <button type="button" className="btn primary" onClick={onOpen}>Explore the Frontier</button>
               <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
             </div>
+            <FrontierGoals player={p} busy={busy} onClaim={onClaimGoals} />
           </>
         ) : run ? (
           <div className="frontier-run">

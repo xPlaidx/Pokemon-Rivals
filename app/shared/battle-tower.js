@@ -1,3 +1,4 @@
+import { recordFrontierWin } from "./frontier-records.js";
 import { bump } from "./research-extra.js";
 // The Battle Tower: a streak of back-to-back battles, 7 to a round, Lv. 50 with three of your own Pokémon.
 // Everything here is shared by the server and the Local engine. The engines only create the battle (they own the
@@ -276,6 +277,7 @@ export function settleTowerResult(p, e, now = Date.now()) {
   }
   // The whole team is fully restored (HP, PP, status, fainted Pokémon) before every battle (balance test, Nov 24, 2026).
   for (const m of run.team) delete m.state;
+  recordFrontierWin(p, "tower");
   run.wins = battleNo;
   let bp = BP_PER_WIN;
   const result = { won: true, wins: run.wins, battle: battleNo };

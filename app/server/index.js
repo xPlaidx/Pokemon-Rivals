@@ -9,6 +9,7 @@ import { bump as bumpResearch } from "../shared/research-extra.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { applyCustomSimItemsTo } from "../shared/custom-sim-items.js";
+import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
@@ -1919,6 +1920,16 @@ for (const [path, handler] of [
     }
   });
 }
+app.post("/api/frontier/goals/claim", (req, res) => {
+  const p = req.p;
+  try {
+    const bp = claimFrontierGoals(p, req.body?.ids);
+    save(p);
+    res.json({ player: player(p), bp });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 app.post("/api/tower/buy", (req, res) => {
   const p = req.p;
   try {

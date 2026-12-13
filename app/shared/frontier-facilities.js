@@ -9,6 +9,7 @@
 // Battle Hall: bring one Pokémon at its own level. Before each battle pick a type; a Pokémon of that type challenges you,
 // at a level that grows each time you beat that type. A round is 10 battles; Hall Matron Argenta is the 50th and 170th.
 import data from "./data/frontier-sets.json" with { type: "json" };
+import { recordFrontierWin } from "./frontier-records.js";
 import { bump } from "./research-extra.js";
 import { addMoney } from "./money.js";
 import { gameDay } from "./reset-clock.js";
@@ -273,6 +274,7 @@ function settleFactory(p, e, now) {
   run.trainers = [...(run.trainers || []), run.opp.trainer].slice(-FACTORY_BATTLES_PER_ROUND);
   run.prev = run.opp.mons;
   run.opp = null;
+  recordFrontierWin(p, "factory");
   run.wins = battle;
   run.phase = "swap";
   const result = { facility: "factory", won: true, wins: run.wins, battle, trades: run.trades || 0, bp: 0 };
@@ -381,6 +383,14 @@ export function hallBattleSetup(p, run, toSet) {
     ai: trainerAiFlags({ ai: hallAi(run) }),
   };
 }
+function saveHallRanks(h, run) {
+  if (!run?.ranks) return;
+  h.bestTypeRanks ??= {};
+  for (const type of HALL_TYPES) {
+    const rank = hallRankOf(run, type);
+    if (rank > (h.bestTypeRanks[type] || 0)) h.bestTypeRanks[type] = rank;
+  }
+}
 function settleHall(p, e, now) {
   const h = hallOf(p), run = h.run;
   if (!run) return;
@@ -388,6 +398,7 @@ function settleHall(p, e, now) {
   if (!won) {
     h.best = Math.max(h.best || 0, run.wins);
     h.lastRun = { wins: run.wins, at: now };
+    saveHallRanks(h, run);
     e.result = { tower: { facility: "hall", lost: true, wins: run.wins, best: h.best, bp: 0 } };
     h.run = null;
     return;
@@ -400,6 +411,8 @@ function settleHall(p, e, now) {
     result.rank = run.ranks[cur.type];
   }
   run.faced = [...(run.faced || []), cur.mon.set];
+  recordFrontierWin(p, "hall");
+  saveHallRanks(h, run);
   run.wins = battle;
   run.cur = null;
   run.phase = "ready";
@@ -454,6 +467,7 @@ export function leaveFrontier(p, facility = "tower", now = Date.now()) {
   if (!s.run) return;
   s.best = Math.max(s.best || 0, s.run.wins);
   s.lastRun = { wins: s.run.wins, at: now };
+  if (facility === "hall") saveHallRanks(s, s.run);
   s.run = null;
 }
 export const frontierBattleView = (e) => {
