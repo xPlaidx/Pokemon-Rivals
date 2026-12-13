@@ -853,10 +853,7 @@ export function reviewDaycareTraining(p, index, choices) {
     mon.daycareMoveIds = [...training];
   }
 }
-export function depositDaycare(p, id, index, now = Date.now(), side = null) {
-  const state = ensureDaycare(p);
-  if (!state.pairs.length)
-    throw Error("Oak's Day Care research is not finished yet.");
+function checkDaycareIncoming(p, id) {
   const c = ownedIn(p, id);
   if (!c) throw Error("Choose an owned Pokémon.");
   if (daycareIds(p).includes(id))
@@ -866,6 +863,12 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   if (partyLocked() && p.teamIds.includes(id)) throw Error("Pokémon in your party can't be changed during a battle.");
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
+  return c;
+}
+export function depositDaycare(p, id, index, now = Date.now(), side = null) {
+  const state = ensureDaycare(p);
+  if (!state.pairs.length) throw Error("Oak's Day Care research is not finished yet.");
+  const c = checkDaycareIncoming(p, id);
   if (p.teamIds.includes(id) && p.teamIds.length <= 1)
     throw Error("Keep at least one Pokémon in your party.");
   const pair = Number.isInteger(index)
@@ -883,6 +886,30 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   p.teamIds = p.teamIds.filter((x) => x !== id);
   pair.last = now;
   pair.expAt = now;
+  return pair;
+}
+// Swap in one action so a failed pick cannot leave the original Pokémon withdrawn.
+export function swapDaycare(p, id, index, side, expected, now = Date.now()) {
+  if (!Number.isInteger(index) || !["a", "b"].includes(side) || typeof expected !== "string" || !expected)
+    throw Error("Choose an occupied Day Care slot.");
+  const pair = p.daycare?.pairs?.[index];
+  const outgoing = pair?.[side] === expected && ownedIn(p, expected);
+  if (!outgoing) throw Error("That Day Care slot changed. Open it again to choose a replacement.");
+  const incoming = checkDaycareIncoming(p, id);
+  const partyIndex = p.teamIds.indexOf(id);
+  settleTraining(p, now);
+  pair[side] = id;
+  delete pair.mode;
+  delete pair.key;
+  pair.last = now;
+  pair.expAt = now;
+  delete outgoing.daycareFrom;
+  delete outgoing.daycareXpFraction;
+  incoming.daycareFrom = incoming.level;
+  incoming.daycareXpFraction = 0;
+  // Preserve party size and order when swapping a party member, including the last one.
+  if (partyIndex >= 0) p.teamIds[partyIndex] = expected;
+  else if (!partyLocked() && p.teamIds.length < 6) p.teamIds.push(expected);
   return pair;
 }
 export function withdrawDaycare(p, id, now = Date.now()) {

@@ -102,4 +102,20 @@ test("Day Care online collection supports stacked eggs and older single-egg clie
   const reload = await call("me");
   assert.ok(reload.data.party.find(mon => mon.id === "partner").learnedMoveIds.includes("charm"));
   assert.equal(reload.data.eggs.list.length, 3);
+
+  // Replacing a slot validates the still-occupying Pokémon before touching party state.
+  const incoming = reload.data.teamIds[0];
+  const stale = await call("daycare/swap", {pair:0, slot:"b", id:incoming, expected:"old-slot"});
+  assert.equal(stale.status,400);
+  const unchanged = await call("me");
+  assert.equal(unchanged.data.daycare.pairs[0].b,"partner");
+  assert.deepEqual(unchanged.data.teamIds,reload.data.teamIds);
+  const swapped = await call("daycare/swap", {pair:0, slot:"b", id:incoming, expected:"partner"});
+  assert.equal(swapped.status,200,JSON.stringify(swapped.data.error));
+  const after = await call("me");
+  assert.equal(after.data.daycare.pairs[0].a,"leaf");
+  assert.equal(after.data.daycare.pairs[0].b,incoming);
+  assert.deepEqual(after.data.teamIds,reload.data.teamIds.map(id => id === incoming ? "partner" : id));
+  assert.equal(after.data.eggs.list.length,3);
+
 });

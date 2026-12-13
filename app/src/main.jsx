@@ -912,6 +912,7 @@ function App() {
   const [nicknameEditing, setNicknameEditing] = useState(false);
   const [daycarePair, setDaycarePair] = useState(0);
   const [daycareSide, setDaycareSide] = useState(null);
+  const [daycareReplacing, setDaycareReplacing] = useState(null);
   const [crashTest, setCrashTest] = useState(false);
   const [goalFocus, setGoalFocus] = useState(null);
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
@@ -3451,13 +3452,13 @@ function App() {
                     renderHeader={(info) => <header className="subpage-heading daycare-heading"><BackButton label={backLabel("Back to Eggs")} onClick={pageBack} /><h1 className="page-title">Day Care</h1>{info}</header>}
                     player={p}
                     busy={busy}
-                    onPick={(pair, side) => {
+                    onPick={(pair, side, current = null) => {
+                      setDaycareReplacing(current);
                       setDaycarePair(pair);
                       setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
                     onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
-                    onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
                     onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
                     onMode={(pair, mode) => run(async () => setP(await api("daycare/mode", { pair, mode })))}
                     onReview={(pair, choices) => run(async () => setP(await api("daycare/review-training", { pair, choices })), { reportError: false })}
@@ -3469,12 +3470,19 @@ function App() {
                   player={p}
                   pair={daycarePair}
                   side={daycareSide}
+                  replacingId={daycareReplacing}
+                  onEmpty={(id) => run(async () => {
+                    setP(await api("daycare/withdraw", { id }));
+                    setPage("daycare");
+                  })}
                   busy={busy}
                   back={pageBack}
                   onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
                   onChoose={(id) =>
                     run(async () => {
-                      setP(await api("daycare/deposit", { id, pair: daycarePair, slot: daycareSide }));
+                      setP(await api(daycareReplacing ? "daycare/swap" : "daycare/deposit", {
+                        id, pair: daycarePair, slot: daycareSide, ...(daycareReplacing ? { expected:daycareReplacing } : {}),
+                      }));
                       setPage("daycare");
                     })
                   }
