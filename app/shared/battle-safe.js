@@ -3,7 +3,7 @@
 // change the party, or put items into or take items out of the Bag, stays locked until the battle is over.
 const ALWAYS = new Set([
   "eggs/steps", "eggs/incubate", "eggs/remove", "eggs/reorder", "eggs/swap", "eggs/sell", "eggs/seen", "eggs/special-seen",
-  "daycare/withdraw", "daycare/collect", "pokemon/evolution-seen", "thanks/seen", "split/seen", "gen4/seen",
+  "daycare/withdraw", "daycare/collect", "daycare/mode", "daycare/review-training", "pokemon/evolution-seen", "thanks/seen", "split/seen", "gen4/seen",
 ]);
 const COLLECTION_ONLY = new Set(["daycare/deposit", "pokemon/moves", "pokemon/release"]);
 

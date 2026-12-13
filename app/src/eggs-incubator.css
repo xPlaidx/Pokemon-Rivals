@@ -62,3 +62,21 @@ html body .app .egg-incubator-dock > .subpage-heading {
   }
   .egg-incubator-tray .incubator-row { flex: 1; }
 }
+
+/* Day Care compatibility and an independently scrolling training review. */
+.daycare-compatibility { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); padding: 2px 4px; }
+.daycare-compatibility strong { color: var(--text); }
+.daycare-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.daycare-modes .btn { min-height: 44px; }
+.daycare-move-match:not(.selected) { box-shadow: inset 0 0 0 1px var(--accent); }
+.daycare-training-review[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 24px)); max-height: min(640px, calc(100dvh - 36px)); padding: 14px; overflow: hidden; color: var(--text); background: var(--surface); }
+.daycare-training-review::backdrop { background: rgb(0 0 0 / .6); }
+.daycare-training-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daycare-training-heading h2, .daycare-training-scroll h3 { margin: 0; }
+.daycare-training-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.daycare-training-scroll h3 { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.daycare-training-move { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.daycare-training-move > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.daycare-training-move small { color: var(--muted); }
+.daycare-training-move select { width: 100%; min-height: 44px; font: inherit; font-size: max(16px, .95rem); padding: 0 10px; color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 12px; }
+.daycare-training-review footer .btn { width: 100%; }
