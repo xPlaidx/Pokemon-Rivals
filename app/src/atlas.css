@@ -14756,10 +14756,15 @@ html body .team-picker .collection-search { padding: 0 8px; }
 html:has(> body > .ct-build-action-panel[open]) { overflow: hidden; overscroll-behavior: none; }
 .ct-build-action-panel[open] {
   --edge: max(8px, env(safe-area-inset-top), env(safe-area-inset-bottom));
-  position: fixed; inset: var(--edge) 8px; margin: auto;
+  position: fixed; inset: var(--ct-build-anchor, var(--edge) 8px); margin: auto;
   min-width: 156px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 2 * var(--edge));
   display: grid; gap: 2px; padding: 5px; overflow: auto; overscroll-behavior: contain;
   color: var(--text); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 22px #0006;
+}
+/* On rotation the old portrait anchor can outlive the viewport it was
+   measured in. Center immediately, without waiting for a JS resize event. */
+@media (max-height: 500px) {
+  .ct-build-action-panel[open] { inset: var(--edge) 8px; }
 }
 .ct-build-action-panel::backdrop { background: #05060752; touch-action: none; }
 .ct-build-action-panel > strong { padding: 7px 8px 3px; font-size: .82rem; }

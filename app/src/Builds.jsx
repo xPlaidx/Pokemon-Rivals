@@ -721,9 +721,9 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
       const above = rect.top - 5 - height;
       const visible = rect.top >= top && rect.bottom <= bottom;
       const y = below + height <= bottom - 8 ? below : above >= top + 8 ? above : null;
-      dialog.style.inset = visible && y !== null
+      dialog.style.setProperty("--ct-build-anchor", visible && y !== null
         ? `${y}px ${innerWidth - rect.right}px auto auto`
-        : "";
+        : "");
     };
     place();
     window.addEventListener("resize", place);

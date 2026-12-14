@@ -76,10 +76,21 @@ test("portrait anchors to the trigger, rotation repositions, and tapping outside
   const menu = await panel(page).boundingBox();
   expect(menu.x + menu.width).toBeCloseTo(rect.x + rect.width, 0);
   expect(menu.y).toBeCloseTo(rect.y + rect.height + 5, 0);
-  await page.setViewportSize({ width: 568, height: 320 });
-  await checkActions(page);
-  await page.setViewportSize({ width: 393, height: 852 });
-  await checkActions(page);
+  for (const [width, height] of [[568, 320], [852, 393]]) {
+    await page.setViewportSize({ width, height });
+    // Read immediately: the previous portrait inset may still be present
+    // before the browser delivers its resize event.
+    const center = await page.evaluate(() => {
+      const box = document.querySelector(".ct-build-action-panel").getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    });
+    expect(center).toEqual([width / 2, height / 2]);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+    await checkActions(page);
+    await page.setViewportSize({ width: 393, height: 852 });
+    await checkActions(page);
+    await expect(button(panel(page), "Rotom AI")).toBeFocused();
+  }
   await page.touchscreen.tap(32, 28);
   await expect(panel(page)).toHaveCount(0);
   await expect(trigger).toBeFocused();
