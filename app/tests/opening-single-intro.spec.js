@@ -96,8 +96,7 @@ test("turning on Reduce Motion during a held intro swaps it for the static statu
   }
 });
 
-test("a slow local save gets a static status and never contacts the game API", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+async function initLocalPlayer(page) {
   const save = JSON.parse(setup().store.getItem(GUEST_KEY));
   Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
   save.player.trainerBattles.rival.done = [];
@@ -106,6 +105,11 @@ test("a slow local save gets a static status and never contacts the game API", a
     localStorage.setItem(key, JSON.stringify(save));
     localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
   }, { key: GUEST_KEY, save });
+}
+
+test("a slow local save gets a static status and never contacts the game API", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await initLocalPlayer(page);
   let resume, calls = 0;
   const gate = new Promise(resolve => { resume = resolve; });
   await page.route("**/api/**", route => { calls++; return route.abort(); });
@@ -183,4 +187,70 @@ test("sign-in after a failed account restore is independent of the old session",
   await page.getByRole("button", { name: "Continue adventure" }).tap();
   await expect(page.locator(".screen-home")).toBeVisible();
   expect(authorization).toBeUndefined();
+});
+
+test("Battles tap during the opaque intro cannot navigate away from Home", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await initLocalPlayer(page);
+  await page.route("**/api/**", route => route.abort());
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const battles = page.locator('.bottom-nav [data-tab="friends"]');
+  await expect(battles).toBeVisible();
+  const tab = await battles.boundingBox();
+  const point = [tab.x + tab.width / 2, tab.y + tab.height / 2];
+  const intro = page.locator(".opening-animation");
+  await expect(intro).toHaveAttribute("data-phase", "intro");
+  await intro.evaluate(el => {
+    window.launchHits = [];
+    el.addEventListener("pointerdown", e => {
+      window.launchHits.push([e.pointerType, el.dataset.phase, Number(getComputedStyle(el).opacity)]);
+    });
+  });
+  await page.touchscreen.tap(...point);
+  await expect(intro).toHaveCSS("opacity", "1");
+  await page.screenshot({ path: info.outputPath("opaque.png"), scale: "css" });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement.closest(".app"))).toBe(false);
+  await battles.evaluate(el => el.focus());
+  await expect(battles).not.toBeFocused();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.opening-animation[data-phase="exit"]');
+    return el && Number(getComputedStyle(el).opacity) < 1;
+  }, null, { timeout: 4000 });
+  await page.touchscreen.tap(...point);
+  await page.mouse.click(...point);
+  await page.screenshot({ path: info.outputPath("fade.png"), scale: "css" });
+  await expect(intro).toHaveCount(0);
+  const hits = await page.evaluate(() => window.launchHits);
+  expect(hits).toEqual([
+    ["touch", "intro", 1],
+    ["touch", "exit", expect.any(Number)],
+    ["mouse", "exit", expect.any(Number)],
+  ]);
+  expect(hits[2][2]).toBeGreaterThan(0);
+  await expect(page.locator(".screen-home")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("handoff.png"), scale: "css" });
+  await page.touchscreen.tap(...point);
+  await expect(battles).toHaveAttribute("aria-current", "page");
+});
+
+test("sign-in fields stay out of focus until the intro hands off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 852, height: 393 });
+  await page.route("**/api/**", route => route.abort());
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const email = page.locator('.auth-panel input[name="email"]');
+  await expect(email).toBeAttached();
+  const intro = page.locator(".opening-animation");
+  await expect(intro).toBeVisible();
+  await email.evaluate(el => el.focus());
+  await page.keyboard.type("blocked");
+  await expect(email).not.toBeFocused();
+  await expect(email).toHaveValue("");
+  await expect(intro).toHaveCount(0);
+  await email.tap();
+  await expect(email).toBeFocused();
+  await page.keyboard.type("after");
+  await expect(email).toHaveValue("after");
 });
