@@ -235,7 +235,7 @@ export const MART = {
   deepseascale: {
     project: "hsea", section: "held", price: 5000 },
   souldew: {
-    project: "hsoul", section: "held", price: 10000, limit: 1, period: "week" },
+    project: "hsoul", section: "held", price: 10000 },
   whiteherb: {
     project: "hherbs", section: "held", price: 3000 },
   mentalherb: {

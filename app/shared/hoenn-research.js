@@ -58,7 +58,7 @@ export const HOENN_PROJECTS = [
     badges: 8,
     requires: "hherbs",
     icon: "souldew",
-    text: "Soul Dew in the Poké Mart, one each week.",
+    text: "Unlocks Soul Dew in the Poké Mart.",
   },
 ];
 export const HOENN_PROJECT_BONUS = {
