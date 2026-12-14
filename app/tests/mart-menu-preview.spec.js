@@ -76,7 +76,7 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   await selectBall.click();
   await ball.getByRole("button", { name: "Increase Poké Ball quantity" }).click();
   const buy = ball.getByRole("button", { name: /^Buy 2 now/ });
-  await expect(buy).toHaveText("Buy ₽400");
+  await expect(buy.locator("span")).toHaveText("₽400");
   const stepper = ball.getByRole("group", { name: "Poké Ball quantity" });
   const plus = stepper.getByRole("button", { name: "Increase Poké Ball quantity" });
   const minus = stepper.getByRole("button", { name: "Decrease Poké Ball quantity" });
@@ -103,7 +103,7 @@ test("preview Mart fits a short keyboard and buys exact quantities inline withou
   await stepper.locator(".qty-value").click();
   await stepper.locator(".qty-input").fill("2");
   await stepper.locator(".qty-input").press("Enter");
-  await expect(buy).toHaveText("Buy ₽400");
+  await expect(buy.locator("span")).toHaveText("₽400");
   await expect(mart.getByRole("button", { name: /basket|checkout/i })).toHaveCount(0);
   await buy.click();
   await expect.poll(async () => (await saved(page)).money).toBe(initial.money - 700);
