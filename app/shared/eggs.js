@@ -783,12 +783,49 @@ export function pairInfo(p, pair) {
     species = candidate && speciesAvailable(p, candidate) ? candidate : null;
   return { x, y, species };
 }
+// Training uses the actual pre-evolution graph. Breeding/hatching intentionally
+// handle later regional babies differently; never reuse that graph here.
+const trainingParents = new Map();
+for (const parent of all) {
+  for (const evolution of parent.evolutions || []) {
+    if (!evolutionLive(evolution)) continue;
+    const child = speciesData(evolution.target).name;
+    if (!trainingParents.has(child)) trainingParents.set(child, new Set());
+    trainingParents.get(child).add(parent.name);
+  }
+}
+
+const trainingPools = new WeakMap();
+export function daycareEggMovesOf(species, form) {
+  const own = speciesData(species, form);
+  if (!own) return [];
+  if (!trainingPools.has(own)) {
+    const pending = [own.name];
+    const seen = new Set();
+    const pool = new Set();
+    while (pending.length) {
+      const stage = pending.pop();
+      if (seen.has(stage)) continue;
+      seen.add(stage);
+      const data = stage === own.name ? own : speciesData(stage);
+      // Level-up eligibility does not disqualify a listed egg move.
+      for (const entry of data?.gen3Learnable || []) {
+        if (entry.methods.includes("egg") && Object.hasOwn(catalog.moves, entry.move)) pool.add(entry.move);
+      }
+      pending.push(...(trainingParents.get(stage) || []));
+    }
+    trainingPools.set(own, Object.freeze([...pool]));
+  }
+  return trainingPools.get(own);
+}
 // Training checks the recipient's egg learnset, not the parents' breeding
 // rules. The partner must have the move equipped, not just unlocked.
 export function daycareTransferMoves(recipient, partner) {
   if (!recipient || !partner || recipient.id === partner.id) return [];
-  const legal = new Set([...eggMovesOf(recipient.species), ...eggMovesOf(baseSpeciesOf(recipient.species))]);
-  const known = new Set([...ownedMoves(recipient), ...(recipient.learnedMoveIds || []), ...(recipient.daycareMoveIds || [])]);
+  const legal = new Set(daycareEggMovesOf(recipient.species, recipient.form));
+  const byLevel = speciesData(recipient.species, recipient.form)?.levelUp
+    ?.filter(entry => entry.level <= recipient.level).map(entry => entry.move) || [];
+  const known = new Set([...ownedMoves(recipient), ...byLevel, ...(recipient.learnedMoveIds || []), ...(recipient.daycareMoveIds || [])]);
   return [...new Set(ownedMoves(partner))].filter(move => Object.hasOwn(catalog.moves, move) && legal.has(move) && !known.has(move));
 }
 export function daycareTrainingOffers(p, pair) {

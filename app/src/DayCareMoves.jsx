@@ -1,6 +1,6 @@
 import React from "react";
 import { catalog } from "../shared/game-data.js";
-import { baseSpeciesOf, eggMovesOf } from "../shared/eggs.js";
+import { baseSpeciesOf, daycareEggMovesOf, eggMovesOf } from "../shared/eggs.js";
 import { ownedMoves } from "../shared/pokemon-growth.js";
 
 export function DayCareEggSprite({ size = 15 }) {
@@ -13,7 +13,7 @@ const recordedEggMoves = mon => [
   ...(mon.daycareMoveIds || []),
 ];
 const eggMovePool = mon => new Set([
-  ...eggMovesOf(mon.species), ...eggMovesOf(baseSpeciesOf(mon.species)), ...recordedEggMoves(mon),
+  ...daycareEggMovesOf(mon.species, mon.form), ...recordedEggMoves(mon),
 ]);
 
 export default function DayCareMoves({ mon }) {
