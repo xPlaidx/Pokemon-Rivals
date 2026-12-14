@@ -53,6 +53,7 @@ export async function battleRoomFixture(cleanup) {
     p.party = ["Bulbasaur","Squirtle","Pikachu","Pidgey","Caterpie","Eevee","Oddish"].map((species,j) => ({
       ...p.party[0], species, id:`${name}-${j}`, moveIds:["tackle"], level:50, growthVersion:1,
     }));
+    p.items = { ...p.items, liechiberry: 1 };
     p.teamIds = p.party.slice(0,6).map(mon => mon.id);
     db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p),name);
   }

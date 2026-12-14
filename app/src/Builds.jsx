@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sprite, FitSprite, Icon } from "./art";
 import { BackButton } from "./ui";
@@ -76,19 +76,82 @@ export function SourceTabs({ value, onChange }) {
     </div>
   );
 }
+function LineupReview({ plan, max, replacing, busy, onApply, onCancel }) {
+  const dialog = useRef(null);
+  const title = useId();
+  const { team, slots, names, outside, unavailable, left } = plan;
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    const opener = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="panel ct-lineup-review" aria-labelledby={title} aria-describedby={title + "-details"}
+      onCancel={e => { e.preventDefault(); onCancel(); }}
+      onClick={e => {
+        if (e.target !== e.currentTarget) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) onCancel();
+      }}>
+      <h2 id={title}>Review saved team</h2>
+      <div id={title + "-details"}>
+        <strong>{team.name}</strong>
+        {outside.length > 0 && <p>Not on your revealed roster: {outside.join(", ")}.</p>}
+        {unavailable.length > 0 && <p>Unavailable: {unavailable.join(", ")}.</p>}
+        {left.length > 0 && <p>Over the {max}-Pokémon limit: {left.join(", ")}.</p>}
+        {slots.length ? <p className="ct-notice">New lineup ({slots.length}/{max}): {names.join(", ")}.</p>
+          : <p className="muted">No eligible Pokémon. Your lineup hasn’t changed.</p>}
+      </div>
+      <div className="ct-review-actions">
+        <button className="btn secondary" type="button" onClick={onCancel}>{slots.length ? "Cancel" : "Got it"}</button>
+        {slots.length > 0 && <button className="btn primary" type="button" disabled={busy} onClick={onApply}>{replacing ? "Replace lineup" : "Use lineup"}</button>}
+      </div>
+    </dialog>
+  );
+}
+
 // Competitive source: saved teams (one tap fills the lineup) and saved builds (tap to bring that Pokémon wearing it).
 // `picked` is the lineup (Pokémon ids, in order) and `builds` the { pokemonId: buildId } worn in this battle only.
 // When the battle brings fewer Pokémon than a team has, the first ones are used and the player is told.
-export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, busy = false, onChange }) {
+export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, busy = false, privateLineup = false, onChange }) {
+  const [reviewId, setReviewId] = useState(null);
   const [used, setUsed] = useState(null);
   const teams = liveTeams(p);
   const list = [...liveBuilds(p)].sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const mon = (id) => p.party.find((c) => c.id === id);
-  const applyTeam = (t) => {
-    const usable = t.slots.filter((s) => mon(s.pokemonId) && canPick(mon(s.pokemonId)));
+  // Review only private friend lineups. Keep the selected lineup, builds and item
+  // overrides untouched until the trainer accepts the eligible subset.
+  const planTeam = (team) => {
+    const usable = [], outside = [], unavailable = [];
+    for (const slot of team.slots) {
+      const c = mon(slot.pokemonId);
+      if (c && canPick(c)) usable.push(slot);
+      else if (!c || p.idleExpedition?.away?.includes(c.id)) unavailable.push(c ? nameOf(c) : "Missing Pokémon");
+      else outside.push(nameOf(c));
+    }
+    const names = slots => slots.map(s => nameOf(mon(s.pokemonId)));
     const slots = usable.slice(0, max);
-    setUsed({ id: t.id, name: t.name, max, left: usable.slice(max).map((s) => nameOf(mon(s.pokemonId))) });
+    return { team, slots, names: names(slots), outside, unavailable, left: names(usable.slice(max)) };
+  };
+  const reviewing = teams.find(t => t.id === reviewId);
+  const review = reviewing && planTeam(reviewing);
+  const applyTeam = ({ team, slots, left }) => {
+    if (busy || (privateLineup && !slots.length)) return;
+    setReviewId(null);
+    setUsed({ id: team.id, name: team.name, max, left });
     onChange(slots.map((s) => s.pokemonId), Object.fromEntries(slots.filter((s) => s.buildId && p.builds?.some((b) => b.id === s.buildId)).map((s) => [s.pokemonId, s.buildId])));
+  };
+  const chooseTeam = (team, opener) => {
+    const plan = planTeam(team);
+    if (privateLineup && plan.slots.length !== team.slots.length) {
+      // Touch activation doesn't always focus a button in WebKit.
+      opener.focus({ preventScroll: true });
+      setReviewId(team.id);
+    } else applyTeam(plan);
   };
   const tapBuild = (b) => {
     const c = mon(b.pokemonId);
@@ -101,18 +164,20 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
   };
   if (!teams.length && !list.length) return <p className="muted small ct-empty">No teams or builds yet. Make them under Competitive Teams on the Battles tab.</p>;
   return (
-    <div className="ct-competitive">
+    <div className={privateLineup ? "ct-competitive ct-private-lineup" : "ct-competitive"}>
       {teams.length > 0 && (
         <section aria-label="Saved teams">
           <h3 className="ct-label">Teams</h3>
           <div className="ct-team-row">
             {teams.map((t) => (
-              <button key={t.id} type="button" className="ct-team-pick" aria-pressed={used?.id === t.id} disabled={busy} aria-label={`Team ${t.name}`} onClick={() => applyTeam(t)}>
+              <button key={t.id} type="button" className="ct-team-pick" aria-pressed={used?.id === t.id} disabled={busy} aria-label={`Team ${t.name}`} onClick={e => chooseTeam(t, e.currentTarget)}>
                 <strong>{t.name}</strong>
                 <span className="ct-chip-sprites">{t.slots.slice(0, BUILD_TEAM_SLOTS).map((s) => { const c = mon(s.pokemonId); return c ? <Sprite key={s.pokemonId} species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={36} /> : null; })}</span>
               </button>
             ))}
           </div>
+          {review && <LineupReview plan={review} max={max} replacing={picked.length > 0} busy={busy}
+            onApply={() => applyTeam(review)} onCancel={() => setReviewId(null)} />}
           {used && used.left.length > 0 && (
             <p className="ct-notice" role="status">This battle brings {used.max} Pokémon, so the first {used.max} of {used.name} will be used. Not brought: {used.left.join(", ")}.</p>
           )}
