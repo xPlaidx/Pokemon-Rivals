@@ -564,7 +564,8 @@ function App() {
     [battleMenu, setBattleMenu] = useState("fight"),
     [battleActionError, setBattleActionError] = useState(""),
     [battleBagItem, setBattleBagItem] = useState(null),
-    [rooms, setRooms] = useState([]),
+    [rooms, setRoomList] = useState([]),
+    [roomSync, setRoomSync] = useState("loading"),
     [roomId, setRoomId] = useState(null),
     [battleLobbies, setBattleLobbies] = useState([]),
     [lobbiesAvailable, setLobbiesAvailable] = useState(null),
@@ -926,6 +927,17 @@ function App() {
   const [martSection, setMartSection] = useState("all");
   const [bagTradeItem, setBagTradeItem] = useState(null);
   useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
+  // A newer room action (move, join, leave) always wins over an older background read.
+  const roomRead = useRef(null);
+  const friendRead = useRef(null);
+  const restoreRoom = useRef(false);
+  const retryRooms = useRef(null);
+  function setRooms(next) {
+    roomRead.current = null;
+    restoreRoom.current = false;
+    if (Array.isArray(next)) setRoomSync("ready");
+    setRoomList(next);
+  }
   const currentRoom = rooms.find((r) => r.id === roomId);
   const lobbyActive = battleLobbies.some(r => r.joined);
   useEffect(() => {
@@ -1232,8 +1244,9 @@ function App() {
       );
     // A request that never answers (a dropped connection, a stalled server) must not hold the whole screen: give up
     // after a while so the action lock is released and the player can try again.
+    const roomListRead = body === undefined && (path === "rooms" || path === "battle-rooms?teamPreview=1");
     const guard = new AbortController(),
-      giveUp = setTimeout(() => guard.abort(), 25000);
+      giveUp = setTimeout(() => guard.abort(), roomListRead ? 6000 : 25000);
     let r;
     const localDex = ["me", "expedition", "move", "catch", "hunt/finish"].includes(path) ? "&dex=local-v1" : "";
     try {
@@ -1258,13 +1271,17 @@ function App() {
     if (d === null && r.status === 404)
       throw Object.assign(Error("The game server doesn't have this feature yet. It needs to be updated."), { status: 404 });
     if (!r.ok) {
-      if (r.status === 401) {
+      // A room listing is optional, not an authentication check. A late response
+      // from the previous account must never sign a replacement account out.
+      if (r.status === 401 && !roomListRead && session && session === getToken()) {
         clearToken();
         setToken("");
         setP(null);
       }
       throw Object.assign(Error(d?.error || "Unable to connect. Please try again."), { status: r.status });
     }
+    if (path === "rooms" && roomListRead && (!Array.isArray(d) || d.some(room => !room?.id)))
+      throw Error("Couldn’t refresh your battles.");
     return d;
   }
   async function run(fn, { wait = false, reportError = true } = {}) {
@@ -1294,21 +1311,22 @@ function App() {
   }
   useEffect(() => {
     let cancelled = false;
+    // Only the account and solo battle are required to open Home. The first
+    // successful background room read restores a friend battle independently.
+    friendRead.current = null;
+    setRooms([]);
+    setRoomId(null);
+    setRoomSync("loading");
+    setFriendsData({ friends: [], incoming: [], outgoing: [], loaded: false });
     async function init() {
       try {
         if (token || guest) {
-          const [me, b, r] = await Promise.all([
-            api("me"),
-            api("battle"),
-            api("rooms"),
-          ]);
+          const [me, b] = await Promise.all([api("me"), api("battle")]);
           if (!cancelled) {
             setP(me);
             setBattle(b);
             if (b?.notice) notify(b.notice);
-            setRooms(r);
-            const active = r.find((x) => x.started && !x.battle?.ended);
-            if (active) setRoomId(active.id);
+            restoreRoom.current = !guest && !me?.encounter && (!b || b.ended);
           }
         }
       } catch (e) {
@@ -1329,28 +1347,60 @@ function App() {
     if (!token || !p || guest) return;
     const every = roomId || (page === "friends" && lobbyActive) ? 2000 : page === "friends" ? 6000 : 0;
     let cancelled = false;
-    const poll = async () => {
-      if (document.hidden) return;
+    // Share in-flight reads across tab changes, ignoring results after cleanup.
+    // An unavailable room list must not block the friends list or messaging.
+    let checkingRooms = false, checkingFriends = false;
+    const pollRooms = async () => {
+      if (checkingRooms || cancelled || document.hidden) return;
+      checkingRooms = true;
+      const read = (roomRead.current ??= api("rooms"));
       try {
-        const r = await api("rooms");
-        if (!cancelled) {
-          setRooms(r);
-          const ended = r.find((x) => x.id === roomId && x.battle?.ended);
-          if (ended) setP(await api("me"));
+        const list = await read;
+        if (cancelled || roomRead.current !== read) return;
+        setRoomList(list);
+        setRoomSync("ready");
+        if (restoreRoom.current) {
+          restoreRoom.current = false;
+          const active = list.find(r => !r.cancelled && r.started && r.battle && !r.battle.ended);
+          if (active && !roomId && !liveBattleRef.current && !playerNow.current?.encounter)
+            setRoomId(active.id);
         }
-        // Fetched once at launch too, so the Battles tab already has its friends the first time it opens.
-        const f = await api("friends");
-        if (!cancelled) setFriendsData({ ...f, loaded: true });
-      } catch {}
+        if (roomId && list.some(r => r.id === roomId && r.battle?.ended)) {
+          const before = playerNow.current;
+          const me = await api("me").catch(() => null);
+          if (!cancelled && roomRead.current === read && me && playerNow.current === before) setP(me);
+        }
+      } catch {
+        if (!cancelled && roomRead.current === read) setRoomSync("error");
+      } finally {
+        if (!cancelled && roomRead.current === read) roomRead.current = null;
+        checkingRooms = false;
+      }
     };
+    const pollFriends = async () => {
+      if (checkingFriends || cancelled || document.hidden) return;
+      checkingFriends = true;
+      const read = (friendRead.current ??= api("friends"));
+      try {
+        const f = await read;
+        if (!cancelled && friendRead.current === read) setFriendsData({ ...f, loaded: true });
+      } catch {
+        // Keep the last good list until the next poll.
+      } finally {
+        if (!cancelled && friendRead.current === read) friendRead.current = null;
+        checkingFriends = false;
+      }
+    };
+    const poll = () => { void pollRooms(); void pollFriends(); };
+    retryRooms.current = () => { setRoomSync("loading"); void pollRooms(); };
     poll();
-    if (!every) return () => {
-      cancelled = true;
-    };
-    const timer = setInterval(poll, every);
+    const timer = every ? setInterval(poll, every) : null;
+    document.addEventListener("visibilitychange", poll);
     return () => {
       cancelled = true;
+      retryRooms.current = null;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
     };
   }, [token, p?.name, roomId, guest, page === "friends", lobbyActive]);
   // Friend alerts: every 20 seconds while the app is open and visible, and again when it returns to the front.
@@ -2865,8 +2915,9 @@ function App() {
     await refreshBattleLobbies();
   });
   const refreshFriends = async () => {
+    friendRead.current = null;
     setFriendsData({ ...(await api("friends")), loaded: true });
-    setRooms(await api("rooms"));
+    retryRooms.current?.();
   };
   // Sends a friend request (or becomes friends at once if they already asked). Returns true when it went through.
   async function requestFriend(name) {
@@ -4908,6 +4959,15 @@ function App() {
                     onMessage={p.simulated ? null : setMessageWith}
                     unread={alerts.messages || []}
                   />
+                  {!p.simulated && roomSync !== "ready" && (
+                    <section className="panel battle-rooms" aria-label="Active battles">
+                      <p role="status">{roomSync === "error"
+                        ? "Couldn’t refresh your active battles and invites."
+                        : "Checking active battles and invites…"}</p>
+                      {roomSync === "error" && <button type="button" className="btn secondary"
+                        onClick={() => retryRooms.current?.()}>Retry battles</button>}
+                    </section>
+                  )}
                   {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
                     blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
                     onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam}
