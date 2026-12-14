@@ -14712,7 +14712,6 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-icon-btn:disabled { opacity: .35; }
 /* Competitive build cards: reserve only a single action target in the title row. */
 .ct-build-card { padding: 11px 12px 12px; gap: 6px; overflow: visible; }
-.ct-build-card[data-menu-open="true"] { z-index: 3; }
 .ct-build-head { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
 .ct-build-identity { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: start; font: inherit; cursor: pointer; }
 .ct-build-identity:active:not(:disabled) .ct-build-name { color: var(--accent); }
@@ -14723,8 +14722,15 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-build-meta .ct-item { margin-inline-start: auto; }
 .ct-build-overflow { position: relative; }
 .ct-build-more { font-size: .9rem; font-weight: 750; letter-spacing: 1px; }
-.ct-build-action-panel { position: absolute; z-index: 1; top: calc(100% + 5px); inset-inline-end: 0; min-width: 156px; display: grid; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 22px #0006; }
-.ct-build-action-panel[data-above="true"] { top: auto; bottom: calc(100% + 5px); }
+html:has(> body > .ct-build-action-panel[open]) { overflow: hidden; overscroll-behavior: none; }
+.ct-build-action-panel[open] {
+  --edge: max(8px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  position: fixed; inset: var(--edge) 8px; margin: auto;
+  min-width: 156px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 2 * var(--edge));
+  display: grid; gap: 2px; padding: 5px; overflow: auto; overscroll-behavior: contain;
+  color: var(--text); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 22px #0006;
+}
+.ct-build-action-panel::backdrop { background: #05060752; touch-action: none; }
 .ct-build-action-panel > strong { padding: 7px 8px 3px; font-size: .82rem; }
 .ct-build-action-panel > button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; color: inherit; background: transparent; border: 0; border-radius: 8px; font: inherit; font-size: .86rem; font-weight: 650; white-space: nowrap; cursor: pointer; text-align: start; }
 .ct-build-action-panel > button:active:not(:disabled), .ct-build-action-panel > button:focus-visible { background: var(--well); }
