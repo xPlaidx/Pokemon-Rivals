@@ -1,5 +1,6 @@
 import { randomGender } from "./pokemon-identity.js";
 import { refillItems } from "./items.js";
+import { EV_STAT_MAX, EV_TOTAL_MAX } from "./ev-limits.js";
 import { speciesData } from "./game-data.js";
 import { hasForms, formOf, randomForm, formSpecies, syncHeldForm, BATTLE_ONLY } from "./forms.js";
 export const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
@@ -64,7 +65,7 @@ export function awardEVs(p, species, ids) {
     c.evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0]));
     let remaining = Math.max(
       0,
-      510 - Object.values(c.evs).reduce((a, b) => a + b, 0),
+      EV_TOTAL_MAX - Object.values(c.evs).reduce((a, b) => a + b, 0),
     );
     // Pokérus (now or ever) doubles the EVs gained, as in Emerald.
     const mult = (c.pokerus ? 2 : 1) * (c.heldItem === "machobrace" ? 2 : 1);
@@ -72,7 +73,7 @@ export function awardEVs(p, species, ids) {
       const bonus = POWER_ITEM_STATS[c.heldItem] === k ? 4 : 0;
       const amount = Math.max(
         0,
-        Math.min(((yieldEV[k] ?? 0) + bonus) * mult, 252 - c.evs[k], remaining),
+        Math.min(((yieldEV[k] ?? 0) + bonus) * mult, EV_STAT_MAX - c.evs[k], remaining),
       );
       c.evs[k] += amount;
       remaining -= amount;

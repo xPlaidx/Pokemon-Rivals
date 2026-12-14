@@ -3,13 +3,13 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 import { addEgg } from "../shared/eggs.js";
 
-async function openEggs(page, viewport = { width: 393, height: 650 }) {
+async function openEggs(page, viewport = { width: 393, height: 650 }, shinyIncubator = false) {
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const p = data.player;
   Object.assign(p, {
     currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [],
-    eggs: { list: [], counter: 0, breed: {}, hatched: [], incubator: 1 },
+    eggs: { list: [], counter: 0, breed: {}, hatched: [], incubator: 1, shinyIncubator },
   });
   p.trainerBattles.rival.done = [];
   for (let i = 0; i < 18; i++) addEgg(p, { species: "Pidgey", tier: "common" });
@@ -46,8 +46,20 @@ test("Incubator header shows only capacity and an info button for its current up
   const dialog = page.getByRole("dialog", { name: "Magma Armor Incubators" });
   await expect(dialog).toContainText("Lava-armoured shells keep every egg snug.");
   await expect(dialog).toContainText("25% faster");
+  await expect(dialog).not.toContainText("Shiny Incubator:");
   await dialog.getByRole("button", { name: "Got it", exact: true }).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test("Shiny Incubator keeps its odds and hatch time in Incubator info only", async ({ page }) => {
+  await openEggs(page, { width: 320, height: 568 }, true);
+  await expect(page.locator(".incubator-slot").getByText("Shiny", { exact: true })).toBeVisible();
+  await expect(page.getByText(/the normal shiny roll misses/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Incubator info" }).click();
+  const dialog = page.getByRole("dialog", { name: "Magma Armor Incubators" });
+  await expect(dialog.getByText(/Shiny Incubator: If the normal shiny roll misses.*separate 25% chance.*twice as long/i)).toBeVisible();
+  await dialog.getByRole("button", { name: "Got it", exact: true }).click();
+  await expect(page.getByText(/the normal shiny roll misses/i)).toHaveCount(0);
 });
 
 for (const viewport of [{ width: 320, height: 650 }, { width: 852, height: 393 }]) {

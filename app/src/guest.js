@@ -138,14 +138,14 @@ import { Battle, Dex } from "@pkmn/sim";
 import "../shared/custom-sim-items.js";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, swapDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
 import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
 import { battleSafeBlock, setPartyLock, sameParty } from "../shared/battle-safe.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
 import { snapshot, advanceAI, banWildMoves, useBasePP } from "../shared/battle.js";
 import { createQuadsBattle, armQuads, isQuads, quadsSnapshot, playQuadsTurn, advanceQuadsAI, placements as quadsPlacements } from "../shared/quads.js";
 import { createFfaBattle, armFfa, isFfa, ffaSnapshot, commitFfa, forfeitFfa, playFfaTurn, advanceFfaAI, placements } from "../shared/ffa.js";
-import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam } from "../shared/builds.js";
+import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, saveBuildPlan } from "../shared/builds.js";
 // The Pokémon chosen for a simulated friend battle, each wearing its chosen build (the Pokémon themselves are not changed).
 function pickBuiltTeam(p, ids, builds, size) {
   const chosen = [...new Set(ids.map(String))];
@@ -157,6 +157,7 @@ function pickBuiltTeam(p, ids, builds, size) {
     return applyBuild(p, c, worn[id]);
   });
 }
+import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { formSpecies, setPlaceForm } from "../shared/forms.js";
@@ -210,8 +211,9 @@ function details(p) {
   ensureEggs(p);
   syncTrainer(p);
   ensureResearch(p);
+  const { buildPlanRequests: _receipts, ...view } = refillSimulated(p);
   return {
-    ...refillSimulated(p),
+    ...view,
     idleExpedition: idleView(p, { Battle, dex }),
     guest: true,
     researchCandyRate: CANDIES_PER_RELEASE,
@@ -527,8 +529,11 @@ export function createGuestClient(
           "eggs/reorder",
           "eggs/swap",
           "daycare/deposit",
+          "daycare/swap",
           "daycare/withdraw",
           "daycare/collect",
+          "daycare/mode",
+          "daycare/review-training",
           "eggs/seen",
           "eggs/special-seen",
           "eggs/sell",
@@ -572,7 +577,10 @@ export function createGuestClient(
         else if (path === "eggs/reorder") reorderEggs(p, body.ids || []);
         else if (path === "eggs/swap") swapEgg(p, body.inId, body.outId);
         else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair, Date.now(), body.slot || null);
+        else if (path === "daycare/swap") swapDaycare(p, body.id, body.pair, body.slot, body.expected);
         else if (path === "daycare/withdraw") withdrawDaycare(p, body.id);
+        else if (path === "daycare/mode") setDaycareMode(p, body.pair, body.mode);
+        else if (path === "daycare/review-training") reviewDaycareTraining(p, body.pair, body.choices);
         else if (path === "daycare/collect") (body.all === true ? collectDaycareEggs : collectDaycareEgg)(p, body.pair);
         else if (path === "eggs/seen") dismissHatch(p, body.eventId);
         else if (path === "eggs/special-seen") dismissSpecialEgg(p, body.eggId);
@@ -808,6 +816,10 @@ export function createGuestClient(
       } else if (path === "builds/save") {
         saveBuild(p, body);
         result = details(p);
+      } else if (path === "builds/plan" || path === "builds/plan-update") {
+        if (path === "builds/plan-update" && !body?.target) throw Error("Choose which saved preset to update.");
+        saveBuildPlan(p, path === "builds/plan" ? { ...body, target: null } : body);
+        result = details(p);
       } else if (path === "builds/delete") {
         deleteBuild(p, body?.id);
         result = details(p);
@@ -817,6 +829,9 @@ export function createGuestClient(
       } else if (path === "buildteams/delete") {
         deleteBuildTeam(p, body?.id);
         result = details(p);
+      } else if (path === "frontier/goals/claim") {
+        const bp = claimFrontierGoals(p, body?.ids);
+        result = { player: details(p), bp };
       } else if (path === "tower/buy") {
         buyTowerItem(p, body?.id, Number(body?.quantity) || 1);
         result = details(p);

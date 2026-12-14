@@ -1,3 +1,4 @@
+import { rotomNative } from "./personal-chatgpt.js";
 import React, { useState } from "react";
 import { readAIProvider, saveAIProvider } from "./ai-build.js";
 import { Icon, Sprite, TrainerPortrait } from "./art";
@@ -117,7 +118,7 @@ export default function SettingsHome({
       ))}
 
       {updateChannel === "beta" && (
-        <Section title="Build assistant" hint="Gemini works in Rivals when enabled on the server. ChatGPT and Claude use copy and paste.">
+        <Section title="Rotom AI" hint={rotomNative() ? "Choose ChatGPT or Apple Intelligence from Rotom setup or Chat options." : "Gemini works in Rivals when enabled on the server. ChatGPT and Claude use copy and paste."}>
           <SelectRow label="AI provider" value={provider} onChange={(event) => {
             setProvider(event.target.value); saveAIProvider(event.target.value);
           }}>

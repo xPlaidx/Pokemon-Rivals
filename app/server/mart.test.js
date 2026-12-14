@@ -117,12 +117,12 @@ test("selling pays half price; tickets, Master Balls and charms can't be sold", 
 
 test("Emerald's 50 TMs and Platinum's 42, each sold and teachable to compatible Pokémon", () => {
   assert.equal(TMS.length, 92);
-  for (const [n, move] of TMS) {
+  for (const [n, move, price] of TMS) {
     assert.ok(ITEMS[tmId(n)], `TM${n} is an item`);
     assert.equal(ITEMS[tmId(n)].move, move);
-    assert.ok(MART[tmId(n)].price >= 1000);
+    assert.equal(MART[tmId(n)].price, price * 3);
   }
-  assert.equal(MART.tm15.price, 7500, "Hyper Beam");
+  assert.equal(MART.tm15.price, 22500, "Hyper Beam");
   assert.ok(canLearnTM("Pikachu", "tm24"), "Pikachu learns Thunderbolt");
   assert.ok(!canLearnTM("Pikachu", "tm35"), "but not Flamethrower");
   const p = player();
@@ -132,26 +132,39 @@ test("Emerald's 50 TMs and Platinum's 42, each sold and teachable to compatible 
   assert.throws(() => teachTM(p, "a", "tm24"), /Choose a move to forget/);
   teachTM(p, "a", "tm24", "growl");
   assert.deepEqual(p.party[0].moveIds, ["thundershock", "thunderbolt", "tailwhip", "quickattack"]);
-  assert.equal(p.items.tm24, 0, "a TM is used up");
+  assert.equal(p.items.tm24, 1, "an unlocked TM is never used up");
   assert.ok(p.party[0].learnedMoveIds.includes("thunderbolt"));
   p.items.tm24 = 1;
   assert.throws(() => teachTM(p, "a", "tm24", "tailwhip"), /already knows/);
   assert.equal(TM_MOVES.tm26, "earthquake");
 });
 
-test("vitamins add 10 EVs, up to 100 per stat and 510 in total", () => {
+test("each vitamin adds up to 10 EVs and can reach 252 per stat without wasting items", () => {
+  for (const [item, stat] of Object.entries({ hpup: "hp", protein: "atk", iron: "def", calcium: "spa", zinc: "spd", carbos: "spe" })) {
+    const p = player();
+    const c = p.party[0];
+    c.evs = { [stat]: 95 };
+    p.items[item] = 17;
+    for (let n = 0; n < 15; n++) useGrowthItem(p, "a", item);
+    assert.equal(c.evs[stat], 245);
+    assert.equal(vitaminRoom(c, item), 7);
+    useGrowthItem(p, "a", item);
+    assert.equal(c.evs[stat], 252);
+    assert.throws(() => useGrowthItem(p, "a", item), /won't have any effect/);
+    assert.equal(p.items[item], 1, "a vitamin with no effect is not used up");
+  }
+});
+
+test("vitamins stop at 510 total EVs and only award the remaining room", () => {
   const p = player();
   const c = p.party[0];
-  c.evs = { hp: 95, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-  p.items.hpup = 3;
-  p.items.protein = 1;
-  assert.equal(vitaminRoom(c, "hpup"), 5);
-  useGrowthItem(p, "a", "hpup");
-  assert.equal(c.evs.hp, 100);
-  assert.throws(() => useGrowthItem(p, "a", "hpup"), /won't have any effect/);
-  assert.equal(p.items.hpup, 2, "a vitamin with no effect is not used up");
-  c.evs = { hp: 100, atk: 0, def: 255, spa: 155, spd: 0, spe: 0 }; // 510
+  c.evs = { hp: 252, def: 252, atk: 1 };
+  p.items.protein = 2;
+  assert.equal(vitaminRoom(c, "protein"), 5);
+  useGrowthItem(p, "a", "protein");
+  assert.equal(c.evs.atk, 6);
   assert.throws(() => useGrowthItem(p, "a", "protein"), /won't have any effect/);
+  assert.equal(p.items.protein, 1);
 });
 
 test("battle goals and Gym Road / Trainer Circuit pay ₽; big milestones pay both", () => {

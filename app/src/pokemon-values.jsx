@@ -7,6 +7,7 @@ import MoveCardContent from "./MoveCardContent";
 import { currentMoves } from "./current-moves";
 import { EggMoveMark, eggMoveIds } from "./MoveManager";
 import { experienceNeeded } from "../shared/pokemon-growth.js";
+import { unlockedTMMoves } from "../shared/mart.js";
 import { ITEMS } from "../shared/items.js";
 import { friendshipOf, friendshipMood } from "../shared/friendship.js";
 import { caughtRegion } from "../shared/caught-region.js";
@@ -59,6 +60,7 @@ export function PokemonValues({
   const friendship = friendshipOf(c);
   // Lean battle responses omit this static catalog, which is already bundled.
   const reference = c.referenceData ?? speciesData(c.species, c.form);
+  const unlockedTMs = buildPlayer ? unlockedTMMoves(buildPlayer, c) : [];
   const inspect = (m) => setMove(m);
   const hearts = (
     <div
@@ -385,6 +387,19 @@ export function PokemonValues({
               ))}
             </div>
           </details>
+          {unlockedTMs.length > 0 && (
+            <details className="species-learnset">
+              <summary>Unlocked TM Learnset</summary>
+              <div className="learned-moves">
+                {unlockedTMs.map(({ id, item }) => (
+                  <button type="button" className="detail-move-row" key={id} onClick={() => inspect(catalog.moves[id])}>
+                    <strong>{catalog.moves[id].name}</strong>
+                    <span>{item.toUpperCase()} · Reusable</span>
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           <BuildAdvice pokemon={c} buildPlayer={buildPlayer} busy={busy} onSaveCurrentBuild={onSaveCurrentBuild} aiBuildEnabled={aiBuildEnabled} onAskGemini={onAskGemini} />
           <DexLinks species={c.species} />
         </>

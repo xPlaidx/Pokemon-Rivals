@@ -5,6 +5,7 @@
 import { ITEMS } from "./items.js";
 import { itemUsable } from "./region-content.js";
 import { ownedMoves } from "./pokemon-growth.js";
+import { unlockedTMMoves } from "./mart.js";
 import { catalog } from "./game-data.js";
 
 export const BUILD_MOVES = 4;
@@ -21,9 +22,10 @@ export function ensureBuilds(p) {
 const clean = (s, fallback) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, NAME_MAX) || fallback;
 const newId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-// Moves a build may use: the Pokémon's current moves plus everything it has learned (the Move Learner adds to these).
-export function buildMovePool(c) {
-  return [...new Set([...ownedMoves(c), ...(c.learnedMoveIds || [])])].filter((id) => catalog.moves[id]);
+// Builds can use equipped moves, previously learned moves, and compatible account TM unlocks.
+export function buildMovePool(c, player) {
+  const unlocked = player ? unlockedTMMoves(player, c).map(({ id }) => id) : [];
+  return [...new Set([...ownedMoves(c), ...(c.learnedMoveIds || []), ...unlocked])].filter((id) => catalog.moves[id]);
 }
 // How many of an item you own in total: in the bag and on Pokémon. A build only needs you to own it once.
 export function itemsOwned(p, item) {
@@ -35,11 +37,11 @@ export const buildItemOk = (p, item) => !!item && ITEMS[item]?.kind === "held" &
 function checked(p, data, c) {
   const item = data.item || null;
   if (item && !buildItemOk(p, item)) throw Error("Choose a held item you own.");
-  const pool = new Set(buildMovePool(c));
+  const pool = new Set(buildMovePool(c, p));
   const moves = [...new Set((Array.isArray(data.moves) ? data.moves : []).map(String))];
   if (!moves.length) throw Error("Choose at least one move.");
   if (moves.length > BUILD_MOVES) throw Error(`A build has at most ${BUILD_MOVES} moves.`);
-  if (!moves.every((m) => pool.has(m))) throw Error("Choose moves this Pokémon knows or has learned.");
+  if (!moves.every((m) => pool.has(m))) throw Error("Choose moves currently available to this Pokémon.");
   return { item, moves };
 }
 export function saveBuild(p, data) {
@@ -120,4 +122,73 @@ export function pickBuilds(p, ids, builds) {
     } else if (buildId) out[pokemonId] = String(buildId);
   }
   return out;
+}
+
+// Local-only snapshot. This is never included in the prompt; the server checks
+// it so a reviewed replacement cannot overwrite a preset changed on another phone.
+export function planTargetVersion(kind, record) {
+  if (!record) return null;
+  return JSON.stringify(kind === "build"
+    ? [record.name, record.pokemonId, record.item || null, record.moves]
+    : [record.name, record.slots.map(slot => [slot.pokemonId, slot.buildId || null])]);
+}
+
+// Exact move order is part of the preset. Prefer a team's current link when
+// equivalent builds exist, and never match a build for a different Pokémon.
+export function matchingPlanBuild(player, slot, linkedBuildId = null) {
+  const matches = build => build.pokemonId === slot.pokemonId &&
+    (build.item || null) === (slot.item || null) &&
+    Array.isArray(build.moves) && build.moves.length === slot.moves.length &&
+    build.moves.every((move, index) => move === slot.moves[index]);
+  const builds = player.builds || [];
+  return builds.find(build => build.id === linkedBuildId && matches(build)) ||
+    builds.find(matches) || null;
+}
+
+// One action creates every preset and its team, or none. Reusing a request ID after a
+// lost reply must not create another team. The draft arrays are not assigned until valid.
+export function saveBuildPlan(p, data) {
+  const { kind, name, slots, requestId, target } = data || {};
+  if (typeof requestId !== "string" || !/^[a-f0-9]{32}$/.test(requestId)) throw Error("This build plan has no valid save request.");
+  const known = Array.isArray(p.buildPlanRequests) ? p.buildPlanRequests : [];
+  if (known.includes(requestId)) return;
+  const low = kind === "team" ? 2 : 1;
+  const high = kind === "team" ? BUILD_TEAM_SLOTS : 1;
+  if (!["team", "build"].includes(kind) || typeof name !== "string" || !clean(name, "") ||
+      !Array.isArray(slots) || slots.length < low || slots.length > high) throw Error("Choose a complete build or team.");
+  if (slots.some(slot => !slot || typeof slot.pokemonId !== "string" ||
+    typeof slot.name !== "string" || !clean(slot.name, "") || !Array.isArray(slot.moves) ||
+    slot.moves.some(move => typeof move !== "string") || new Set(slot.moves).size !== slot.moves.length ||
+    !(slot.item === null || typeof slot.item === "string"))) throw Error("A recommended build is incomplete.");
+  if (new Set(slots.map(slot => slot.pokemonId)).size !== slots.length) throw Error("Each Pokémon can be in a team once.");
+  const items = slots.map(slot => slot.item).filter(Boolean);
+  if (new Set(items).size !== items.length) throw Error("Choose a different held item for each teammate.");
+  let old = null;
+  if (target != null) {
+    if (typeof target.id !== "string" || typeof target.version !== "string" || target.version.length > 2048)
+      throw Error("Choose which saved preset to update.");
+    old = (kind === "build" ? p.builds : p.buildTeams)?.find(record => record.id === target.id);
+    if (!old || planTargetVersion(kind, old) !== target.version) throw Error("That saved preset changed. Reopen the recommendation before updating it.");
+    if (kind === "build" && old.pokemonId !== slots[0].pokemonId) throw Error("A build stays with its Pokémon.");
+  }
+  const draft = { ...p, builds: (p.builds || []).map(record => ({ ...record })), buildTeams: (p.buildTeams || []).map(record => ({ ...record })) };
+  const builds = slots.map(({ pokemonId, name, moves, item }) => {
+    // Teams reuse exact builds from the collection without editing them.
+    // Validate against current ownership, moves and items even when reusing.
+    if (kind === "team") {
+      const owned = draft.party.find(c => c.id === pokemonId);
+      if (!owned) throw Error("Choose a Pokémon from your collection.");
+      checked(draft, { moves, item }, owned);
+      const linked = old?.slots.find(slot => slot.pokemonId === pokemonId)?.buildId;
+      const matching = matchingPlanBuild(draft, { pokemonId, moves, item }, linked);
+      if (matching) return matching;
+    }
+    return saveBuild(draft, kind === "build" && old
+      ? { id: old.id, pokemonId, name: old.name, moves, item }
+      : { pokemonId, name: kind === "build" ? data.name : name, moves, item });
+  });
+  if (kind === "team") saveBuildTeam(draft, { id: old?.id, name: old?.name || name, slots: builds.map(({ pokemonId, id }) => ({ pokemonId, buildId: id })) });
+  p.builds = draft.builds;
+  p.buildTeams = draft.buildTeams;
+  p.buildPlanRequests = [...known.slice(-31), requestId];
 }

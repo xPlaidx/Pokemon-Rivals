@@ -2,12 +2,18 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-const savedPacing = { battleSpeed: 3, textSpeed: "instant" };
-const standardPacing = { battleSpeed: 1, textSpeed: "normal" };
+const fastPacing = { battleSpeed: 3, textSpeed: "instant" };
+const slowPacing = { battleSpeed: 0.5, textSpeed: "slow" };
+const friendPacing = { battleSpeed: 1.5, textSpeed: "normal" };
 
 async function effectivePacing(page) {
   return page.evaluate(async () => {
-    const { gamePreferences } = await import("/src/game-preferences.jsx");
+    // Reuse Vite's loaded module URL (which may have a ?t= cache key after edits).
+    // Importing the bare path can instantiate a second, unforced copy.
+    const moduleURL = performance.getEntriesByType("resource")
+      .map(entry => entry.name).find(url => new URL(url).pathname === "/src/game-preferences.jsx");
+    if (!moduleURL) throw Error("Vite did not load game-preferences.jsx.");
+    const { gamePreferences } = await import(moduleURL);
     const { battleSpeed, textSpeed } = gamePreferences();
     return { battleSpeed, textSpeed };
   });
@@ -19,7 +25,8 @@ for (const [format, start] of [
   ["Triples", /Start triples battle/],
   ["Quads", /Start Quads battle/],
 ]) {
-  test(`${format} uses normal text and 1× battle speed without saving the override`, async ({ page }) => {
+  test(`${format} uses normal text and 1.5× battle speed without saving the override`, async ({ page }) => {
+    const savedPacing = format === "Doubles" || format === "Quads" ? slowPacing : fastPacing;
     const { store } = setup();
     const save = JSON.parse(store.getItem(GUEST_KEY));
     Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
@@ -41,7 +48,7 @@ for (const [format, start] of [
     await page.getByRole("button", { name: format, exact: true }).click();
     await page.getByRole("button", { name: start }).click();
     await expect(page.locator(".battle-layout")).toBeVisible();
-    await expect.poll(() => effectivePacing(page)).toEqual(standardPacing);
+    await expect.poll(() => effectivePacing(page)).toEqual(friendPacing);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("rivals.game-preferences.v1")))).toEqual(savedPacing);
 
     if (format === "Singles") {

@@ -80,7 +80,7 @@ export default function AskBuildAI({ pokemon, player, busy, onClose, onSave, onA
   return createPortal(
     <dialog ref={dialog} className="panel modal ask-build-ai" aria-labelledby={`${id}-title`}
       onCancel={e => { e.preventDefault(); if (!lock.current && !busy) onClose(); }}>
-      <header><h2 id={`${id}-title`}>Ask AI</h2><button autoFocus type="button" className="btn secondary" aria-label="Close Ask AI" disabled={busy || asking} onClick={onClose}>✕</button></header>
+      <header><h2 id={`${id}-title`}>Rotom AI</h2><button autoFocus type="button" className="btn secondary" aria-label="Close Rotom AI" disabled={busy || asking} onClick={onClose}>✕</button></header>
       <div className="ask-build-body">
         {gemini ? <p className="muted small">Gemini works inside Rivals. Only your Pokémon species/form, move and item options, starting setup, and build goal are sent to Google. Google may use free-tier prompts to improve its products.</p> : <p className="muted small">Use your own {provider.name} account. Rivals copies your prompt, then you bring the reply back to preview it. Nothing is sent automatically.</p>}
         {!!builds.length && <label>Starting build<select disabled={asking} value={contextId} onChange={e => { setContextId(e.target.value); setReply(""); reset(); }}>

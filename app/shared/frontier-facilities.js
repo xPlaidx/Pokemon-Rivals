@@ -9,6 +9,7 @@
 // Battle Hall: bring one Pokémon at its own level. Before each battle pick a type; a Pokémon of that type challenges you,
 // at a level that grows each time you beat that type. A round is 10 battles; Hall Matron Argenta is the 50th and 170th.
 import data from "./data/frontier-sets.json" with { type: "json" };
+import { recordFrontierWin } from "./frontier-records.js";
 import { bump } from "./research-extra.js";
 import { addMoney } from "./money.js";
 import { gameDay } from "./reset-clock.js";
@@ -38,6 +39,10 @@ export const HALL_BRAIN_BATTLES = { 50: "silver", 170: "gold" }; // Argenta
 export const HALL_MAX_RANK = 10;
 export const HALL_BP = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 6, 6, 8, 8, 10, 10, 12];
 export const BRAIN_BP = 20;
+const factoryBoost = bp => Math.round(bp * 110 / 100);
+export const FACTORY_BRAIN_BP = factoryBoost(BRAIN_BP);
+export const HALL_BP_BONUS_PERCENT = 10;
+export const HALL_BRAIN_BP = Math.round(BRAIN_BP * (100 + HALL_BP_BONUS_PERCENT) / 100);
 export const HALL_TYPES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel"];
 
 const day = gameDay;
@@ -273,6 +278,7 @@ function settleFactory(p, e, now) {
   run.trainers = [...(run.trainers || []), run.opp.trainer].slice(-FACTORY_BATTLES_PER_ROUND);
   run.prev = run.opp.mons;
   run.opp = null;
+  recordFrontierWin(p, "factory");
   run.wins = battle;
   run.phase = "swap";
   const result = { facility: "factory", won: true, wins: run.wins, battle, trades: run.trades || 0, bp: 0 };
@@ -282,7 +288,8 @@ function settleFactory(p, e, now) {
   }
   if (run.wins % FACTORY_BATTLES_PER_ROUND === 0) {
     result.roundDone = true;
-    Object.assign(result, payRound(p, brain ? BRAIN_BP : pick(FACTORY_BP, run.wins / FACTORY_BATTLES_PER_ROUND), now));
+    const bp = brain ? FACTORY_BRAIN_BP : factoryBoost(pick(FACTORY_BP, run.wins / FACTORY_BATTLES_PER_ROUND));
+    Object.assign(result, payRound(p, bp, now));
   }
   f.best = Math.max(f.best || 0, run.wins);
   result.best = f.best;
@@ -381,6 +388,14 @@ export function hallBattleSetup(p, run, toSet) {
     ai: trainerAiFlags({ ai: hallAi(run) }),
   };
 }
+function saveHallRanks(h, run) {
+  if (!run?.ranks) return;
+  h.bestTypeRanks ??= {};
+  for (const type of HALL_TYPES) {
+    const rank = hallRankOf(run, type);
+    if (rank > (h.bestTypeRanks[type] || 0)) h.bestTypeRanks[type] = rank;
+  }
+}
 function settleHall(p, e, now) {
   const h = hallOf(p), run = h.run;
   if (!run) return;
@@ -388,6 +403,7 @@ function settleHall(p, e, now) {
   if (!won) {
     h.best = Math.max(h.best || 0, run.wins);
     h.lastRun = { wins: run.wins, at: now };
+    saveHallRanks(h, run);
     e.result = { tower: { facility: "hall", lost: true, wins: run.wins, best: h.best, bp: 0 } };
     h.run = null;
     return;
@@ -400,6 +416,8 @@ function settleHall(p, e, now) {
     result.rank = run.ranks[cur.type];
   }
   run.faced = [...(run.faced || []), cur.mon.set];
+  recordFrontierWin(p, "hall");
+  saveHallRanks(h, run);
   run.wins = battle;
   run.cur = null;
   run.phase = "ready";
@@ -412,7 +430,9 @@ function settleHall(p, e, now) {
     run.faced = [];
     // When every type is at the top rank, they all drop back one so there is something left to climb.
     if (HALL_TYPES.every((t) => hallRankOf(run, t) >= HALL_MAX_RANK)) for (const t of HALL_TYPES) run.ranks[t] = HALL_MAX_RANK - 1;
-    Object.assign(result, payRound(p, brain ? BRAIN_BP : pick(HALL_BP, run.wins / HALL_BATTLES_PER_ROUND), now));
+    const baseBP = pick(HALL_BP, run.wins / HALL_BATTLES_PER_ROUND);
+    const hallBP = Math.round(baseBP * (100 + HALL_BP_BONUS_PERCENT) / 100);
+    Object.assign(result, payRound(p, brain ? HALL_BRAIN_BP : hallBP, now));
   }
   h.best = Math.max(h.best || 0, run.wins);
   result.best = h.best;
@@ -454,6 +474,7 @@ export function leaveFrontier(p, facility = "tower", now = Date.now()) {
   if (!s.run) return;
   s.best = Math.max(s.best || 0, s.run.wins);
   s.lastRun = { wins: s.run.wins, at: now };
+  if (facility === "hall") saveHallRanks(s, s.run);
   s.run = null;
 }
 export const frontierBattleView = (e) => {

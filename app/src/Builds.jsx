@@ -5,6 +5,9 @@ import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import MoveCategory, { MoveStats } from "./MoveCategory";
 import IdlePokemonPicker from "./IdlePokemonPicker";
+import AIPlanner from "./AIPlanner";
+import FrontierBanner from "./FrontierBanner";
+import { rotomNative } from "./personal-chatgpt";
 import { ITEMS } from "../shared/items.js";
 import { itemUsable } from "../shared/region-content.js";
 import { catalog, speciesLabel, speciesData } from "../shared/game-data.js";
@@ -152,11 +155,16 @@ function useBackLayer(close, active = true) {
   }, [active]);
 }
 // How the page's back swipe should behave for the depth BuildsPage reports (0 Competitive Teams, 1 a list, 2 a sheet or editor):
-// a list previews and returns to Competitive Teams (never the Battle tab under it); a sheet closes in place, so there is
-// nothing to reveal and the page stays put. Used by the app and by the test fixture so they cannot drift.
-export function buildsGesture(deep, fallbackBackKey = "friends") {
+// List entries from the Battles card's pills return directly to Battles; a list
+// opened from the Teams hub returns to the hub. Any open sheet closes in place.
+export function buildsGesture(deep, fallbackBackKey = "friends", directList = false) {
   if (!deep) return { gestureKey: "builds", backKey: fallbackBackKey, confirmBack: false };
-  return { gestureKey: "builds:list", backKey: deep === 1 ? "builds" : "builds:stay", confirmBack: deep === 2 };
+  if (deep === 3) return { gestureKey: "builds:ask-ai", backKey: "builds:stay", confirmBack: true };
+  return {
+    gestureKey: directList ? "builds:direct-list" : "builds:list",
+    backKey: deep === 2 ? "builds:stay" : directList ? fallbackBackKey : "builds",
+    confirmBack: deep === 2,
+  };
 }
 // Returns true when a layer took the Back; false means the page itself should go back to Battles.
 export function handleBuildsBack() {
@@ -221,17 +229,57 @@ function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
   );
 }
 
-// Choose one Pokémon from the whole collection, laid out like the Collection screen.
-function PokemonPick({ player: p, busy, onClose, onPick, taken = [], title = "Choose a Pokémon" }) {
-  const [source, setSource] = useState("party");
+
+function LineupBuildPick({ player: p, taken, busy, onPick }) {
+  const [query, setQuery] = useState("");
+  const roster = new Map(p.party.map((c) => [c.id, c]));
+  const builds = liveBuilds(p).sort((a, b) => a.name.localeCompare(b.name));
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = builds.filter((b) => {
+    const c = roster.get(b.pokemonId);
+    const text = [b.name, nameOf(c), speciesLabel(c.species), itemLabel(b.item), ...b.moves.map(moveName)].join(" ").toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  if (!builds.length) return <p className="muted small ct-empty">No saved builds yet. Make one in Movesets Builds, or add a Pokémon from Party or Collection.</p>;
+  return (
+    <section aria-label="Moveset Builds">
+      <label className="build-name ct-sheet-search">
+        <span className="small muted">Search builds</span>
+        <input type="search" value={query} placeholder="Build, Pokémon, move, or item" onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {matches.length ? <div className="ct-build-grid">
+        {matches.map((b) => {
+          const c = roster.get(b.pokemonId);
+          const used = taken.includes(c.id);
+          return (
+            <button key={b.id} type="button" className="ct-build-pick" disabled={busy || used} style={{ "--tint": tintOf(c) }}
+              aria-label={`${b.name}, ${nameOf(c)}${used ? ", already in this lineup" : ""}`} onClick={() => onPick(c.id, b.id)}>
+              <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+              <strong>{b.name}</strong>
+              <small>{nameOf(c)}</small>
+              <ItemLine item={b.item} />
+              <small>{used ? "Already in lineup" : b.moves.map(moveName).join(" · ")}</small>
+            </button>
+          );
+        })}
+      </div> : <p className="muted small ct-empty" role="status">No builds match your search.</p>}
+    </section>
+  );
+}
+
+// Choose from the whole collection; lineup editors can also pick a saved build directly.
+function PokemonPick({ player: p, busy, onClose, onPick, onPickBuild, taken = [], initialSource = "party", title = "Choose a Pokémon" }) {
+  const [source, setSource] = useState(initialSource);
   return (
     <Modal title={title} eyebrow="COMPETITIVE TEAMS" onClose={onClose}>
       <div className="ix-tabs" role="tablist">
-        {[["party", "Party"], ["collection", "Collection"]].map(([id, label]) => (
+        {(onPickBuild ? [["party", "Party"], ["collection", "Collection"], ["builds", "Moveset Builds"]] : [["party", "Party"], ["collection", "Collection"]]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={source === id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{label}</button>
         ))}
       </div>
-      <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />
+      {source === "builds" && onPickBuild
+        ? <LineupBuildPick player={p} taken={taken} busy={busy} onPick={onPickBuild} />
+        : <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />}
     </Modal>
   );
 }
@@ -277,11 +325,12 @@ function ItemSheet({ player: p, current, onPick, onClose }) {
 }
 
 // Replacing a move picks one and closes. Adding keeps the sheet open so all the empty slots can be filled in one go.
-function MoveSheet({ pokemon: c, chosen, replacing, adding, onPick, onClose }) {
+function MoveSheet({ player, pokemon: c, chosen, replacing, adding, onPick, onClose }) {
   const [query, setQuery] = useState("");
   const known = new Set(ownedMoves(c));
-  const pool = buildMovePool(c).filter((id) => matches(moveName(id), query) || matches(catalog.moves[id]?.type, query));
-  const groups = [["Known now", pool.filter((id) => known.has(id))], ["Learned before", pool.filter((id) => !known.has(id))]].filter(([, list]) => list.length);
+  const learned = new Set(c.learnedMoveIds || []);
+  const pool = buildMovePool(c, player).filter((id) => matches(moveName(id), query) || matches(catalog.moves[id]?.type, query));
+  const groups = [["Known now", pool.filter((id) => known.has(id))], ["Learned before", pool.filter((id) => !known.has(id) && learned.has(id))], ["Unlocked TMs", pool.filter((id) => !known.has(id) && !learned.has(id))]].filter(([, list]) => list.length);
   return (
     <ListSheet title={replacing ? "Change move" : "Add a move"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} query={query} setQuery={setQuery} placeholder="Name or type"
       footer={adding ? <button type="button" className="btn primary" onClick={onClose}>Done · {chosen.length} of {BUILD_MOVES}</button> : null}>
@@ -387,7 +436,7 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
         })}
       </ol>
       {sheet?.kind === "item" && <ItemSheet player={p} current={item} onClose={() => setSheet(null)} onPick={(id) => { setItem(id); setSheet(null); }} />}
-      {sheet?.kind === "move" && <MoveSheet pokemon={c} chosen={moves} replacing={adding ? undefined : moves[sheet.index]} adding={adding} onClose={() => setSheet(null)} onPick={pickMove} />}
+      {sheet?.kind === "move" && <MoveSheet player={p} pokemon={c} chosen={moves} replacing={adding ? undefined : moves[sheet.index]} adding={adding} onClose={() => setSheet(null)} onPick={pickMove} />}
     </Modal>
   );
 }
@@ -396,9 +445,15 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
   const [name, setName] = useState(team?.name || "");
   const [slots, setSlots] = useState(() => (team?.slots || []).filter((s) => p.party.some((c) => c.id === s.pokemonId)));
   const [adding, setAdding] = useState(false);
+  const [pickFromBuilds, setPickFromBuilds] = useState(false);
   const initial = useRef(JSON.stringify([team?.name || "", slots]));
   const guard = useDiscardGuard(JSON.stringify([name, slots]) !== initial.current, onClose);
   const problem = !slots.length ? "Add at least one Pokémon." : null;
+  const addSlot = (pokemonId, buildId = null) => {
+    setPickFromBuilds(Boolean(buildId));
+    setAdding(false);
+    setSlots((now) => (now.some((x) => x.pokemonId === pokemonId) || now.length >= BUILD_TEAM_SLOTS ? now : [...now, { pokemonId, buildId }]));
+  };
   const shift = (i, by) => setSlots((now) => { const next = [...now]; const [s] = next.splice(i, 1); next.splice(i + by, 0, s); return next; });
   return (
     <Modal title={team ? "Edit team" : "New team"} eyebrow="COMPETITIVE TEAMS" onClose={onClose} cancel={guard.requestClose}
@@ -441,7 +496,7 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
           );
         })}
       </ol>
-      {adding && <PokemonPick player={p} busy={busy} taken={slots.map((s) => s.pokemonId)} onClose={() => setAdding(false)} onPick={(id) => { setAdding(false); setSlots((now) => (now.some((x) => x.pokemonId === id) || now.length >= BUILD_TEAM_SLOTS ? now : [...now, { pokemonId: id, buildId: null }])); }} />}
+      {adding && <PokemonPick player={p} busy={busy} taken={slots.map((s) => s.pokemonId)} initialSource={pickFromBuilds ? "builds" : "party"} onClose={() => setAdding(false)} onPick={(id) => addSlot(id)} onPickBuild={addSlot} />}
     </Modal>
   );
 }
@@ -469,21 +524,39 @@ function HeroArt({ tone }) {
     </svg>
   );
 }
-function HeroCard({ tone, eyebrow, title, chips, previews, onClick, label }) {
+function HeroCard({ tone, eyebrow, title, chips, previews, onClick, label, shortcuts }) {
+  const heading = <>
+    <span className="ct-hero-copy">
+      <span className="eyebrow">{eyebrow}</span>
+      <span className="ct-hero-title">{title}</span>
+    </span>
+    <Icon name="chevron" size={22} className="ct-hero-chevron" />
+  </>;
+  const artwork = previews.length > 0 && <span className="ct-hero-sprites" aria-hidden="true">{previews}</span>;
+  const classes = `panel ct-hero ct-${tone}`;
+  if (shortcuts) return (
+    <section className={classes + " ct-hero-with-shortcuts"} aria-label={`${title} card`}>
+      <HeroArt tone={tone} />
+      <div className="ct-hero-body">
+        <button type="button" className="ct-hero-top ct-hero-route" aria-label={label || title} onClick={onClick}>{heading}</button>
+        <div className="ct-hero-foot">
+          <div className="ct-hero-chips">
+            {shortcuts.map(({ name, count, go }) => <button key={name} type="button" className="ct-hero-chip"
+              onClick={go} aria-label={`${name}, ${count}`}>{name} <span>{count}</span></button>)}
+          </div>
+          {artwork}
+        </div>
+      </div>
+    </section>
+  );
   return (
-    <button type="button" className={`panel ct-hero ct-${tone}`} aria-label={label || title} onClick={onClick}>
+    <button type="button" className={classes} aria-label={label || title} onClick={onClick}>
       <HeroArt tone={tone} />
       <span className="ct-hero-body">
-        <span className="ct-hero-top">
-          <span className="ct-hero-copy">
-            <span className="eyebrow">{eyebrow}</span>
-            <span className="ct-hero-title">{title}</span>
-          </span>
-          <Icon name="chevron" size={22} className="ct-hero-chevron" />
-        </span>
+        <span className="ct-hero-top">{heading}</span>
         <span className="ct-hero-foot">
-          <span className="ct-hero-chips">{chips.map((t) => <span key={t} className="ct-hero-chip">{t}</span>)}</span>
-          {previews.length > 0 && <span className="ct-hero-sprites" aria-hidden="true">{previews}</span>}
+          <span className="ct-hero-chips">{chips.map(t => <span key={t} className="ct-hero-chip">{t}</span>)}</span>
+          {artwork}
         </span>
       </span>
     </button>
@@ -495,8 +568,12 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // The Competitive Teams card on the Battles tab: tap it to open the full screen.
 export function BuildsCard({ player: p, onOpen }) {
   const teams = liveTeams(p), builds = liveBuilds(p);
-  const lead = (teams[0]?.slots || []).map((s) => p.party.find((c) => c.id === s.pokemonId)).filter(Boolean).slice(0, BUILD_TEAM_SLOTS);
-  return <HeroCard tone="teams" eyebrow="YOUR LINEUPS" title="Competitive Teams" label="Competitive Teams" chips={[plural(teams.length, "team"), plural(builds.length, "build")]} previews={lead.map((c) => sprite(c, 44))} onClick={onOpen} />;
+  const lead = (teams[0]?.slots || []).map(s => p.party.find(c => c.id === s.pokemonId)).filter(Boolean).slice(0, BUILD_TEAM_SLOTS);
+  return <HeroCard tone="teams" eyebrow="YOUR LINEUPS" title="Competitive Teams"
+    shortcuts={[
+      { name: "Teams", count: teams.length, go: () => onOpen("teams") },
+      { name: "Builds", count: builds.length, go: () => onOpen("builds") },
+    ]} previews={lead.map(c => sprite(c, 44))} onClick={() => onOpen(null)} />;
 }
 
 function Confirm({ label, name, onYes, disabled }) {
@@ -510,9 +587,10 @@ function Confirm({ label, name, onYes, disabled }) {
     <button type="button" className="ct-icon-btn" disabled={disabled} aria-label={label} onClick={() => setAsk(true)}><Icon name="trash" size={18} /></button>
   );
 }
-function CardActions({ name, busy, onEdit, onCopy, onDelete }) {
+function CardActions({ name, busy, onEdit, onCopy, onDelete, onAsk }) {
   return (
     <div className="ct-actions">
+      {onAsk && <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Ask Rotom AI about ${name}`} onClick={onAsk}><Icon name="chat" size={17} /></button>}
       <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Edit ${name}`} onClick={onEdit}><Icon name="pencil" size={18} /></button>
       <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Duplicate ${name}`} onClick={onCopy}><Icon name="copy" size={18} /></button>
       <Confirm label={`Delete ${name}`} name={name} disabled={busy} onYes={onDelete} />
@@ -520,11 +598,11 @@ function CardActions({ name, busy, onEdit, onCopy, onDelete }) {
   );
 }
 
-function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete }) {
+function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk }) {
   const mons = t.slots.map((s) => ({ s, c: p.party.find((x) => x.id === s.pokemonId) })).filter((x) => x.c);
   return (
     <article className="ct-card ct-team-card" style={{ "--tint": tintOf(mons[0].c) }} aria-label={`Team ${t.name}`}>
-      <header className="ct-card-head"><span className="ct-card-title"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></span><CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} /></header>
+      <header className="ct-card-head"><span className="ct-card-title"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></span><CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} onAsk={onAsk} /></header>
       <ol className="ct-slots">
         {mons.map(({ s, c }, i) => {
           const b = s.buildId ? p.builds?.find((x) => x.id === s.buildId) : null;
@@ -544,7 +622,7 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete }) {
     </article>
   );
 }
-function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
+function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk }) {
   return (
     <article className="ct-card ct-build-card" style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
       <header className="ct-build-head">
@@ -555,7 +633,7 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
           <Types c={c} />
         </span>
         <span className="ct-build-side">
-          <CardActions name={b.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} />
+          <CardActions name={b.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} onAsk={onAsk} />
           <ItemLine item={b.item} />
         </span>
       </header>
@@ -574,26 +652,38 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete }) {
   );
 }
 
+function AskAICard({ kind, disabled, onClick }) {
+  const team = kind === "team";
+  return <FrontierBanner className="ct-ask-card" title="Rotom AI" action={team ? "Ask Rotom AI about a team" : "Ask Rotom AI about a build"}
+    disabled={disabled} onAction={onClick}
+    utilities={<p className="muted small">{team ? "Plan a lineup from your collection" : "Find a moveset and held item"}</p>} />;
+}
+
 // The full Competitive Teams screen: two cards (Teams, Builds) that open their own lists.
-export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam }) {
-  const [view, setView] = useState(null); // null | "teams" | "builds"
+export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam, initialView, onSavePlan, canUpdatePlan, canReusePlan, onBuyMart, onBuyBP, onTeachTM, shopBlocked }) {
+  const directList = initialView === "teams" || initialView === "builds";
+  const [view, setView] = useState(() => directList ? initialView : null);
+  const [planner, setPlanner] = useState(null);
+  const plannerClose = useRef(null);
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState(null); // { build?, pokemonId? }
   const [team, setTeam] = useState(null); // { team? }
-  // Back from the Teams or Builds list returns to the Competitive Teams screen (sheets and editors close first, on their own).
-  useBackLayer(() => setView(null), !!view);
-  // 0 = the Competitive Teams screen, 1 = the Teams or Builds list, 2 = a sheet or editor open over it. The page uses this to
-  // preview the right screen under a back swipe (the list's Back reveals Competitive Teams, never the Battle tab).
-  const deep = choosing || editing || team ? 2 : view ? 1 : 0;
+  // Nested lists take Back; direct lists fall through to the Battles page handler.
+  const backToHub = !!view && !directList;
+  useBackLayer(() => setView(null), backToHub);
+  useBackLayer(() => plannerClose.current?.(), !!planner);
+  const deep = planner ? 3 : choosing || editing || team ? 2 : view ? 1 : 0;
   useEffect(() => { onDeep?.(deep); return () => onDeep?.(0); }, [deep]);
   const builds = liveBuilds(p).sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const teams = liveTeams(p);
   const mon = (id) => p.party.find((c) => c.id === id);
   const title = view === "teams" ? "Teams" : view === "builds" ? "Builds" : "Competitive Teams";
+  if (planner) return <AIPlanner key={p.trainerId} kind={planner.kind} preset={planner.preset} player={p} busy={busy}
+    closeRef={plannerClose} onClose={() => setPlanner(null)} onSave={onSavePlan} canUpdate={canUpdatePlan} canReuse={canReusePlan} onBuyMart={onBuyMart} onBuyBP={onBuyBP} onTeachTM={onTeachTM} shopBlocked={shopBlocked} />;
   return (
     <section className="builds-page">
       <header className="subpage-heading">
-        <BackButton label={view ? "Back to Competitive Teams" : "Back to Battles"} onClick={() => (view ? setView(null) : onBack())} />
+        <BackButton label={backToHub ? "Back to Competitive Teams" : "Back to Battles"} onClick={() => (backToHub ? setView(null) : onBack())} />
         <h1 className="page-title"><Icon name="battle" size={26} /> {title}</h1>
       </header>
       {!view && (
@@ -604,18 +694,22 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
       )}
       {view === "teams" && (
         <>
+          {onSavePlan && rotomNative() && <AskAICard kind="team" disabled={busy} onClick={() => setPlanner({kind:"team"})} />}
           <button type="button" className="ct-add ct-add-wide" disabled={busy || !p.party.length} onClick={() => setTeam({})}><Icon name="plus" size={20} /> New team</button>
           {teams.length ? teams.map((t) => (
             <TeamCard key={t.id} player={p} team={t} busy={busy} onEdit={() => setTeam({ team: t })} onDelete={() => onDeleteTeam(t.id)}
+              onAsk={onSavePlan && canUpdatePlan && rotomNative() ? () => setPlanner({kind:"team",preset:t}) : undefined}
               onCopy={() => onSaveTeam({ name: `${t.name.slice(0, 14)} copy`, slots: t.slots.filter((s) => mon(s.pokemonId)) })} />
           )) : <p className="muted small ct-empty">No teams yet. A team fills your lineup in one tap in the Tower, the Hall and friend battles.</p>}
         </>
       )}
       {view === "builds" && (
         <>
+          {onSavePlan && rotomNative() && <AskAICard kind="build" disabled={busy} onClick={() => setPlanner({kind:"build"})} />}
           <button type="button" className="ct-add ct-add-wide" disabled={busy || !p.party.length} onClick={() => setChoosing(true)}><Icon name="plus" size={20} /> New build</button>
           {builds.length ? builds.map((b) => (
             <BuildCard key={b.id} build={b} pokemon={mon(b.pokemonId)} busy={busy} onEdit={() => setEditing({ build: b })} onDelete={() => onDeleteBuild(b.id)}
+              onAsk={onSavePlan && canUpdatePlan && rotomNative() ? () => setPlanner({kind:"build",preset:b}) : undefined}
               onCopy={() => onSaveBuild({ pokemonId: b.pokemonId, name: `${b.name.slice(0, 14)} copy`, item: b.item, moves: [...b.moves] })} />
           )) : <p className="muted small ct-empty">No builds yet. Pick a Pokémon, choose its held item and up to four moves.</p>}
         </>

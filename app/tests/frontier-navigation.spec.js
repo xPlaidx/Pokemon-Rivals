@@ -22,17 +22,35 @@ async function openBattles(page, inProgress = false) {
 test('Frontier overview, BP shop and Tower facility navigation', async ({ page }) => {
   await openBattles(page);
   const overview = page.getByRole('region', { name: 'Battle Frontier' });
-  await expect(overview.getByRole('heading', { name: 'Battle Frontier' })).toBeVisible();
+  const title = overview.getByRole('heading', { name: 'Battle Frontier' });
+  const explore = overview.getByRole('button', { name: 'Explore the Frontier' });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveText('Battle Frontier');
+  await expect(explore).toBeVisible();
+  await expect(explore).toContainText('Explore the Frontier');
   await expect(overview).not.toContainText('CHALLENGES & REWARDS');
   await expect(overview).not.toContainText('Take on Frontier challenges');
   for (const [width, height] of [[320,740],[393,852],[852,393]]) {
     await page.setViewportSize({width,height});
     const layout = await overview.evaluate(el => {
-      const title=el.querySelector('.frontier-head h3'), t=title.getBoundingClientRect(), h=el.querySelector('.frontier-head-right').getBoundingClientRect();
-      const button=el.querySelector('.frontier-actions .btn').getBoundingClientRect();
-      const range=document.createRange();range.selectNodeContents(title);return { singleLine: range.getClientRects().length === 1 && title.scrollWidth <= title.clientWidth, fits: el.scrollWidth <= el.clientWidth, separate: t.bottom <= h.top, centered: Math.abs((h.left + h.right) / 2 - (el.getBoundingClientRect().left + el.getBoundingClientRect().right) / 2) < 2, titleCentered:getComputedStyle(title).textAlign === 'center', balanced:Math.abs((h.top-t.bottom)-(button.top-h.bottom)) < 2 };
+      const heading = el.querySelector('h3'), box = el.querySelector('.frontier-head-right');
+      const shop = el.querySelector('.frontier-overview-shop'), explore = el.querySelector('.frontier-overview-open');
+      const t = heading.getBoundingClientRect(), b = box.getBoundingClientRect(), s = shop.getBoundingClientRect();
+      const card = el.getBoundingClientRect(), e = explore.getBoundingClientRect();
+      const rect = document.createRange(); rect.selectNodeContents(heading);
+      const style = getComputedStyle(heading);
+      return {
+        singleLine: [...rect.getClientRects()].filter(r => r.width > 1 && r.height > 1).length === 1,
+        textVisible: style.visibility === "visible" && Number(style.opacity) > .9 && rect.getBoundingClientRect().height > 16,
+        fits: el.scrollWidth <= el.clientWidth && t.left >= card.left && t.right <= card.right && e.right <= card.right,
+        separate: shop.parentElement === box.parentElement && !box.contains(shop) && b.right + 4 <= s.left,
+        utilityRow: Math.abs((s.top + s.bottom) / 2 - (b.top + b.bottom) / 2) < 2 && t.bottom < s.top,
+        exploreBelow: e.top >= s.bottom + 4 && e.top >= b.bottom + 4,
+        accessible: s.height >= 44 && e.height >= 44,
+        overviewHeight: card.height < 235,
+      };
     });
-    expect(layout).toEqual({singleLine:true,fits:true,separate:true,centered:true,titleCentered:true,balanced:true});
+    expect(layout).toEqual({singleLine:true,textVisible:true,fits:true,separate:true,utilityRow:true,exploreBelow:true,accessible:true,overviewHeight:true});
   }
 
   await expect(overview).toContainText('22');

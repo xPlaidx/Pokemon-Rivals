@@ -17,6 +17,8 @@ import {
   GEN12_TMS,
   GEN12_SPECIES,
   priceOf,
+  isTM,
+  tmUnlocked,
   sellPrice,
 } from "./mart-data.js";
 import {
@@ -48,10 +50,12 @@ const FIELD = {
   ticket: "tickets",
 };
 export function ownedCount(p, id) {
+  if (isTM(id)) return Number(tmUnlocked(p, id));
   return FIELD[id] ? p[FIELD[id]] || 0 : p.items?.[id] || 0;
 }
 const capOf = (p, id) => (id === "ticket" ? ticketCapacity(p) : STACK_MAX);
 export function martPurchaseRoom(p, id) {
+  if (isTM(id)) return 1 - ownedCount(p, id);
   const reserved = id === "ultra" ? p.idleExpedition?.ultra || 0 : 0;
   return Math.max(0, capOf(p, id) - ownedCount(p, id) - reserved);
 }
@@ -84,6 +88,7 @@ export function martLimit(p, id) {
 export function martRemaining(p, id, now = Date.now()) {
   const e = MART[id];
   if (!e) return 0;
+  if (isTM(id)) return 1 - ownedCount(p, id);
   if (!e.limit) return STACK_MAX;
   return Math.max(
     0,
@@ -116,6 +121,7 @@ export function martView(p, now = Date.now()) {
             ? "One idle expedition, rematch or Safari Zone run. You can hold 10."
             : ITEMS[id]?.text || "Used to catch wild Pokémon.",
         price: e.price,
+        oneTime: isTM(id),
         lock: martLock(p, id),
         owned: ownedCount(p, id),
         remaining: martRemaining(p, id, now),
@@ -130,6 +136,10 @@ export function buyItem(p, id, quantity = 1, now = Date.now()) {
   const e = MART[id];
   if (!e || !itemAvailable(p, id) || movedToTower(id))
     throw Error("The Poké Mart doesn't sell that.");
+  if (isTM(id)) {
+    if (tmUnlocked(p, id)) throw Error("That TM is already unlocked.");
+    if (quantity !== 1) throw Error("TMs are one-time unlocks. Choose one.");
+  }
   const lock = martLock(p, id);
   if (lock) throw Error(`Not on sale yet (${lock}).`);
   if (quantity > martRemaining(p, id, now))
@@ -205,13 +215,14 @@ export function canLearnTM(species, tm, form) {
     )
   );
 }
-// TMs and HMs in the bag that this Pokémon can be taught right now (and does not already know).
-// A TM is used up when taught; an HM is kept. The same move can be offered by several machines, so the first wins.
-export function machineMoves(player, pokemon, knownIds) {
+// Unlocked machines this Pokémon can be taught right now. The first compatible machine for a move wins.
+export function machineMoves(player, pokemon, knownIds, { tmsOnly = false } = {}) {
   const out = new Map();
-  for (const [item, count] of Object.entries(player?.items || {})) {
+  for (const item of new Set([...Object.keys(player?.items || {}), ...Object.keys(player?.itemUsage || {})])) {
+    const count = ownedCount(player, item);
     const kind = ITEMS[item]?.kind;
     const move = TM_MOVES[item];
+    if (tmsOnly && kind !== "tm") continue;
     if (!move || (kind !== "tm" && kind !== "hm") || !(count > 0)) continue;
     if (knownIds.has(move) || out.has(move) || !catalog.moves?.[move]) continue;
     if (!itemAvailable(player, item) || !canLearnTM(pokemon.species, item, pokemon.form)) continue;
@@ -220,11 +231,15 @@ export function machineMoves(player, pokemon, knownIds) {
   return [...out.values()].sort((a, b) => a.item.localeCompare(b.item));
 }
 
-// Teaches a TM (used up, as in Gen 3) or an HM (kept). With four moves, `replace` names the move to forget.
+// Account unlocks are immediately selectable; they do not edit any Pokémon's moves.
+export const unlockedTMMoves = (player, pokemon) =>
+  machineMoves(player, pokemon, new Set(), { tmsOnly: true });
+
+// Legacy teaching endpoint and HM use. TMs are reusable. With four moves, `replace` names the move to forget.
 export function teachTM(p, monId, tm, replace = null) {
   ensureItems(p);
   const move = TM_MOVES[tm];
-  if (!move || !(p.items[tm] > 0))
+  if (!move || !(ownedCount(p, tm) > 0))
     throw Error(`You don't have that ${tm.startsWith("hm") ? "HM" : "TM"}.`);
   if (!itemAvailable(p, tm)) throw Error("Open that item’s region first.");
   const c = p.party.find((x) => x.id === monId);
@@ -242,7 +257,6 @@ export function teachTM(p, monId, tm, replace = null) {
     c.moveIds[i] = move;
   } else c.moveIds.push(move);
   if (!c.learnedMoveIds.includes(move)) c.learnedMoveIds.push(move);
-  if (!tm.startsWith("hm")) p.items[tm]--;
   recordItemUse(p, tm);
   bump(p, "tmsTaught");
   adjustFriendship(c, "learnTMHM");
@@ -253,12 +267,12 @@ export const TM_FIND_ODDS = { active: 60, idle: 90 };
 export function findTM(p, rand, idle = false) {
   if (rand(idle ? TM_FIND_ODDS.idle : TM_FIND_ODDS.active) !== 0) return null;
   const open = [...TMS.map(([n]) => tmId(n)), ...GEN12_TMS.map((t) => t.id)].filter(
-    (id) => !martLock(p, id) && (p.items?.[id] || 0) < STACK_MAX,
+    (id) => !martLock(p, id) && !tmUnlocked(p, id) && !p.huntRewardBank?.items?.[id],
   );
   if (!open.length) return null;
   const id = open[rand(open.length)];
   p.items ??= {};
-  p.items[id] = (p.items[id] || 0) + 1;
+  p.items[id] = 1;
   return id;
 }
 export { priceOf, sellPrice };

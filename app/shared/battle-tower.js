@@ -1,3 +1,4 @@
+import { recordFrontierWin } from "./frontier-records.js";
 import { bump } from "./research-extra.js";
 // The Battle Tower: a streak of back-to-back battles, 7 to a round, Lv. 50 with three of your own Pokémon.
 // Everything here is shared by the server and the Local engine. The engines only create the battle (they own the
@@ -20,9 +21,10 @@ export const TOWER_TEAM_SIZE = 3;
 export const BATTLES_PER_ROUND = 7;
 export const TOWER_TICKETS = 1; // a run after the free one of the day
 export const BP_PER_WIN = 1;
-export const BP_PER_ROUND = 4; // bonus for finishing a round of 7
+export const BP_PER_ROUND = 5; // bonus for finishing a round of 7
 export const BP_PER_BRAIN = 10; // bonus for beating the Frontier Brain
-export const BP_DAILY_CAP = 60;
+// One daily earning cap shared by Tower, Factory, and Hall.
+export const BP_DAILY_CAP = 120;
 // Once the daily limit stops Battle Points, wins pay Pokédollars instead: from the first win the limit cuts short,
 // even mid-streak, with a bonus on every 7th win.
 export const CAPPED_MONEY_PER_WIN = 375;
@@ -276,6 +278,7 @@ export function settleTowerResult(p, e, now = Date.now()) {
   }
   // The whole team is fully restored (HP, PP, status, fainted Pokémon) before every battle (balance test, Nov 24, 2026).
   for (const m of run.team) delete m.state;
+  recordFrontierWin(p, "tower");
   run.wins = battleNo;
   let bp = BP_PER_WIN;
   const result = { won: true, wins: run.wins, battle: battleNo };

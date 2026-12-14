@@ -137,3 +137,66 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await edit.click();
   await expect(dialog.getByRole("button", { name: "Replace Abra in slot 3" })).toBeVisible();
 });
+
+test("an incoming trade shows the sender’s wishlist and filters to the trader’s exact matches", async ({ page }) => {
+  const { store } = setup();
+  const { player } = JSON.parse(store.getItem(GUEST_KEY));
+  Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
+  player.trainerBattles.rival.done = [];
+  const [onlyParty, requested, other] = player.party;
+  onlyParty.species = "Charmander";
+  requested.species = "Staryu";
+  other.species = "Rattata";
+  other.nickname = "Staryu";
+  player.teamIds = [onlyParty.id];
+  player.boxSlots = Array(48).fill(null);
+  player.boxSlots[25] = requested.id;
+  player.boxSlots[26] = other.id;
+  let trade = { id: "wish-trade", with: "Misty", status: "open", mine: null, theirs: { species: "Horsea", level: 15 } };
+  const writes = [];
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("rivals.token", "test-token");
+    localStorage.setItem("rivals.token.server", "");
+    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["friends", "battles"]));
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+  });
+  await page.route("**/api/**", async route => {
+    const path = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (path === "choose") {
+      const body = route.request().postDataJSON();
+      writes.push(body);
+      trade = { ...trade, mine: requested };
+      return route.fulfill({ json: trade });
+    }
+    const view = { me: player, battle: null, rooms: [], trades: { trades: [trade] },
+      friends: { tradeWishlist: ["eevee"], incoming: [], outgoing: [],
+        friends: [{ name: "Misty", online: true, tradeWishlist: ["staryu", "charmander", "togepi"] }] },
+      alerts: { requests: [], outgoing: [], challenges: [], friends: [] }
+    };
+    return route.fulfill({ json: view[path] ?? (path === "battle" ? null : []) });
+  });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: /^Battles/ }).click();
+  await page.getByRole("region", { name: "Trades" }).getByRole("button", { name: "Choose", exact: true }).click();
+  await page.getByRole("button", { name: "Choose Pokémon", exact: true }).click();
+  const wishlist = page.getByRole("region", { name: "Misty’s wishlist" });
+  const filter = wishlist.getByRole("button", { name: "Filter for Staryu" });
+  await expect(wishlist.getByRole("button", { name: "Charmander, no tradable match" })).toBeDisabled();
+  await expect(wishlist.getByRole("button", { name: "Togepi, no tradable match" })).toBeDisabled();
+  await expect(wishlist).not.toContainText("Eevee");
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("tab", { name: "Collection" })).toHaveAttribute("aria-selected", "true");
+  const matches = page.getByLabel("Matching boxed Pokémon");
+  await expect(matches.getByRole("button", { name: /Staryu, level/ })).toHaveCount(1);
+  expect(writes).toEqual([]);
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Next box" })).toBeVisible();
+  await filter.click();
+  await matches.getByRole("button", { name: /Staryu, level/ }).click();
+  await expect(page.locator(".trade-pair")).toContainText("Staryu");
+  expect(writes).toEqual([{ id: "wish-trade", mon: requested.id }]);
+});

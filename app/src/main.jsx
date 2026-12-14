@@ -1,3 +1,5 @@
+import BattleRooms from "./BattleRooms";
+import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import "./notch-side.js";
 import { candyRewards } from "./candy-rewards.js";
 import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
@@ -11,6 +13,7 @@ import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
+import { FrontierRewardsPage } from "./FrontierGoals";
 import { FrontierResult, facilityOf, facilityName } from "./FactoryHall";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
@@ -486,7 +489,7 @@ function App() {
     huntDeclined = useRef(new Set()),
     huntAsk = useRef(null);
   // Teach a move (replacing one if the Pokémon knows four) and say so: "[Pokémon] learned [move]!"
-  async function learnMove(id, body) {
+  async function learnMove(id, { equipUnlocked, ...body }) {
     const mon = p?.party.find((c) => c.id === id);
     // A TM or HM teaches through the item route; a reorder only changes the move order.
     const next = body.item
@@ -501,6 +504,7 @@ function App() {
         name: mon.nickname || speciesLabel(mon.species),
         species: mon.species,
         shiny: mon.shiny,
+        equipped: equipUnlocked,
         moveId: body.move,
         move: catalog.moves[body.move]?.name || "a new move",
         forgot: body.replace ? catalog.moves[body.replace]?.name : "",
@@ -562,7 +566,8 @@ function App() {
     [battleBagItem, setBattleBagItem] = useState(null),
     [rooms, setRooms] = useState([]),
     [roomId, setRoomId] = useState(null),
-    [code, setCode] = useState(""),
+    [battleLobbies, setBattleLobbies] = useState([]),
+    [lobbiesAvailable, setLobbiesAvailable] = useState(null),
     [confirm, setConfirm] = useState(null),
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
@@ -864,7 +869,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", "frontier-rewards": "Frontier Rewards", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -912,6 +917,7 @@ function App() {
   const [nicknameEditing, setNicknameEditing] = useState(false);
   const [daycarePair, setDaycarePair] = useState(0);
   const [daycareSide, setDaycareSide] = useState(null);
+  const [daycareReplacing, setDaycareReplacing] = useState(null);
   const [crashTest, setCrashTest] = useState(false);
   const [goalFocus, setGoalFocus] = useState(null);
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
@@ -920,6 +926,7 @@ function App() {
   const [bagTradeItem, setBagTradeItem] = useState(null);
   useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
   const currentRoom = rooms.find((r) => r.id === roomId);
+  const lobbyActive = battleLobbies.some(r => r.joined);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
@@ -1319,7 +1326,7 @@ function App() {
   // elsewhere or while the app is in the background (saves data and battery).
   useEffect(() => {
     if (!token || !p || guest) return;
-    const every = roomId ? 2000 : page === "friends" ? 6000 : 0;
+    const every = roomId || (page === "friends" && lobbyActive) ? 2000 : page === "friends" ? 6000 : 0;
     let cancelled = false;
     const poll = async () => {
       if (document.hidden) return;
@@ -1344,7 +1351,7 @@ function App() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [token, p?.name, roomId, guest, page === "friends"]);
+  }, [token, p?.name, roomId, guest, page === "friends", lobbyActive]);
   // Friend alerts: every 20 seconds while the app is open and visible, and again when it returns to the front.
   // A new request or challenge shows a banner (tap it to open Battles) and a dot on the Battles tab.
   useEffect(() => {
@@ -2774,15 +2781,79 @@ function App() {
   setBattleSpriteStyle(battleArt);
   setBuildSinnoh((p?.regionsOpen || []).includes("sinnoh"));
   useEffect(() => setOfferLater(null), [p?.trainerId]);
-  const createRoom = () => setSetup({ kind: "create", title: "Create a battle" });
-  async function createRoomWith({ mode, team, style, source, builds }) {
-    await run(async () => {
-      const r = await api("rooms", { mode, team, style, source, builds });
-      setRooms((prev) => [...prev, r]);
-      setRoomId(r.id);
-      notify("Battle created. Share the code with your friend.");
-    });
+  const lobbyEpoch = useRef(0);
+  async function refreshBattleLobbies(stillCurrent = () => true) {
+    const epoch = lobbyEpoch.current;
+    try {
+      const list = await api("battle-rooms");
+      if (stillCurrent() && epoch === lobbyEpoch.current) {
+        setLobbiesAvailable(Array.isArray(list));
+        setBattleLobbies(Array.isArray(list) ? list : []);
+      }
+    } catch {
+      if (stillCurrent() && epoch === lobbyEpoch.current) setLobbiesAvailable(previous => previous ?? false);
+    }
   }
+  useEffect(() => {
+    lobbyEpoch.current++;
+    setBattleLobbies([]);
+    setLobbiesAvailable(null);
+  }, [p?.name]);
+  useEffect(() => {
+    if (!token || !p?.name || guest || p.simulated || page !== "friends") return;
+    let mounted = true;
+    const poll = () => { if (!document.hidden) refreshBattleLobbies(() => mounted); };
+    poll();
+    const timer = setInterval(poll, lobbyActive ? 2000 : 5000);
+    const visible = () => { if (!document.hidden) poll(); };
+    document.addEventListener("visibilitychange", visible);
+    return () => { mounted = false; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
+  }, [token, p?.name, p?.simulated, guest, page === "friends", lobbyActive]);
+
+  const chooseLobbyTeam = room => setSetup({ kind: "lobby", room, title: `${BATTLE_ROOM_FORMATS[room.format].label} room` });
+  const openLobby = (format) => run(async () => {
+    const room = await api("battle-rooms", { format });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
+    chooseLobbyTeam(room);
+  });
+  const joinLobby = (room, seat) => run(async () => {
+    const joined = await api(`battle-rooms/${room.id}/join`, { seat });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [joined, ...prev.filter(r => r.id !== joined.id)]);
+    chooseLobbyTeam(joined);
+  });
+  const readyLobby = (room, { team, source, builds }) => run(async () => {
+    try {
+      const out = await api(`battle-rooms/${room.id}/ready`, { team, source, builds });
+      lobbyEpoch.current++;
+      if (out.room?.battle) {
+        setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+        setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
+        enterRoom(out.room);
+      } else if (out.lobby) {
+        setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+      }
+    } catch (error) {
+      await refreshBattleLobbies();
+      throw error;
+    }
+  });
+  const notReadyLobby = room => run(async () => {
+    const out = await api(`battle-rooms/${room.id}/ready`, { ready: false });
+    lobbyEpoch.current++;
+    if (out.room?.battle) {
+      setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+      setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
+      enterRoom(out.room);
+    } else if (out.lobby) setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+  });
+  const leaveLobby = room => run(async () => {
+    await api(`battle-rooms/${room.id}/leave`, {});
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
+    await refreshBattleLobbies();
+  });
   const refreshFriends = async () => {
     setFriendsData({ ...(await api("friends")), loaded: true });
     setRooms(await api("rooms"));
@@ -2861,7 +2932,7 @@ function App() {
     if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
     else if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
-    else if (s.kind === "create") await createRoomWith(choice);
+    else if (s.kind === "lobby") await readyLobby(s.room, choice);
     else if (s.kind === "accept") await acceptRoom(s.room, choice.team, choice.style, choice.source, choice.builds);
   };
   const declineInvite = (r) =>
@@ -2874,14 +2945,18 @@ function App() {
   const cancelFriendBattle = (r) =>
     run(async () => {
       setCancelRoomAsk(null);
-      await api(`rooms/${r.id}/cancel`, {});
+      await api(r.format ? `battle-rooms/${r.id}/close` : `rooms/${r.id}/cancel`, {});
+      if (r.format) {
+        lobbyEpoch.current++;
+        setBattleLobbies(prev => prev.filter(room => room.id !== r.id));
+      }
       setRooms(await api("rooms"));
       setP(await api("me"));
       if (roomId === r.id) {
         setRoomId(null);
         setPage("friends");
       }
-      notify("Battle cancelled. The other trainers were told.");
+      notify(r.format ? "Battle room closed." : "Battle cancelled. The other trainers were told.");
     });
   // A host cancelled a battle this trainer was in or invited to: say so once, clear the note, and leave the battle screen.
   const seenCancelled = useRef(new Set());
@@ -2901,19 +2976,11 @@ function App() {
         .catch(() => {});
     }
   }, [rooms]);
-  async function joinRoom(e) {
-    e.preventDefault();
-    await run(async () => {
-      const r = await api("rooms/join", { code: code.trim() });
-      setRooms((prev) => [...prev.filter((x) => x.id !== r.id), r]);
-      setRoomId(r.id);
-      setCode("");
-    });
-  }
   const location = areaFor(p?.expeditionLocation);
   // Challenges this trainer is part of (a friend's invitation to them is shown separately).
   const ffaInvite = (r) => !!r.ffa && !r.started && r.invites?.includes(p?.name) && !r.names?.includes(p?.name);
-  const myRooms = rooms.filter((r) => !r.cancelled && !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
+  const myRooms = rooms.filter((r) => !r.cancelled && (!r.lobbyFormat || r.started) && !(r.invited === p?.name && r.host !== p?.name && r.guest !== p?.name) && !ffaInvite(r));
+  const [buildsStartView, setBuildsStartView] = useState(null);
   const [buildsDeep, setBuildsDeep] = useState(0); // 0 Competitive Teams, 1 a list, 2 a sheet or editor
   const pageBackRaw = {
     account: () => setPage(settingsBack),
@@ -2937,6 +3004,7 @@ function App() {
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     frontier: () => setPage("friends"),
+    "frontier-rewards": () => setPage("frontier"),
     builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
@@ -3192,12 +3260,12 @@ function App() {
         </header>
         <SwipePage
           as="main"
-          gestureKey={page === "builds" ? buildsGesture(buildsDeep).gestureKey : page}
+          gestureKey={page === "builds" ? buildsGesture(buildsDeep, "friends", !!buildsStartView).gestureKey : page}
           backKey={
-            page === "builds" ? buildsGesture(buildsDeep).backKey
-            : page === "frontier" ? "friends" : navStack.current.at(-1) || settingsBackKey
+            page === "builds" ? buildsGesture(buildsDeep, "friends", !!buildsStartView).backKey
+            : page === "frontier" ? "friends" : page === "frontier-rewards" ? "frontier" : navStack.current.at(-1) || settingsBackKey
           }
-          confirmBack={page === "battle" || (page === "builds" && buildsGesture(buildsDeep).confirmBack)}
+          confirmBack={page === "battle" || (page === "builds" && buildsGesture(buildsDeep, "friends", !!buildsStartView).confirmBack)}
           back={p ? pageBack : null}
           id="main"
           onClick={(e) => {
@@ -3451,14 +3519,16 @@ function App() {
                     renderHeader={(info) => <header className="subpage-heading daycare-heading"><BackButton label={backLabel("Back to Eggs")} onClick={pageBack} /><h1 className="page-title">Day Care</h1>{info}</header>}
                     player={p}
                     busy={busy}
-                    onPick={(pair, side) => {
+                    onPick={(pair, side, current = null) => {
+                      setDaycareReplacing(current);
                       setDaycarePair(pair);
                       setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
                     onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
-                    onWithdraw={(id) => run(async () => setP(await api("daycare/withdraw", { id })))}
                     onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
+                    onMode={(pair, mode) => run(async () => setP(await api("daycare/mode", { pair, mode })))}
+                    onReview={(pair, choices) => run(async () => setP(await api("daycare/review-training", { pair, choices })), { reportError: false })}
                   />
                 </SwipePage>
               )}
@@ -3467,12 +3537,19 @@ function App() {
                   player={p}
                   pair={daycarePair}
                   side={daycareSide}
+                  replacingId={daycareReplacing}
+                  onEmpty={(id) => run(async () => {
+                    setP(await api("daycare/withdraw", { id }));
+                    setPage("daycare");
+                  })}
                   busy={busy}
                   back={pageBack}
                   onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
                   onChoose={(id) =>
                     run(async () => {
-                      setP(await api("daycare/deposit", { id, pair: daycarePair, slot: daycareSide }));
+                      setP(await api(daycareReplacing ? "daycare/swap" : "daycare/deposit", {
+                        id, pair: daycarePair, slot: daycareSide, ...(daycareReplacing ? { expected:daycareReplacing } : {}),
+                      }));
                       setPage("daycare");
                     })
                   }
@@ -4645,20 +4722,53 @@ function App() {
               {page === "friends" && (
                 <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
-              {page === "friends" && p && <BuildsCard player={p} onOpen={() => setPage("builds")} />}
+              {page === "friends" && p && <BuildsCard player={p} onOpen={(view) => {
+                setBuildsStartView(view);
+                setBuildsDeep(view ? 1 : 0);
+                setPage("builds");
+              }} />}
               {page === "builds" && p && (
                 <BuildsPage
                   player={p}
                   busy={busy}
                   onBack={() => goBack("friends")}
                   onDeep={setBuildsDeep}
+                  initialView={buildsStartView}
+                  onSavePlan={appUpdate.channel === "beta" ? async (plan) => {
+                    let updatedPreset;
+                    const result = await run(async () => {
+                      const next = await api(plan.target ? "builds/plan-update" : "builds/plan", plan);
+                      setP(next);
+                      if (plan.target) updatedPreset = (plan.kind === "team" ? next.buildTeams : next.builds)?.find(record => record.id === plan.target.id);
+                    }, { reportError: false });
+                    return { ...result, updatedPreset };
+                  } : undefined}
+                  canUpdatePlan={guest || p.simulated || online.buildPlans >= 2}
+                  canReusePlan={guest || p.simulated || online.buildPlans >= 3}
+                  shopBlocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
+                  onBuyMart={buyMartItem}
+                  onTeachTM={(id, item, replace) => run(async () =>
+                    setP(await api("items/teach", { id, item, replace })),
+                  { reportError: false })}
+                  onBuyBP={(id) => run(async () => setP(await api("tower/buy", { id, quantity: 1 })), { reportError: false })}
                   onSaveBuild={(b) => run(async () => setP(await api("builds/save", b)))}
                   onDeleteBuild={(id) => run(async () => setP(await api("builds/delete", { id })))}
                   onSaveTeam={(t) => run(async () => setP(await api("buildteams/save", t)))}
                   onDeleteTeam={(id) => run(async () => setP(await api("buildteams/delete", { id })))}
                 />
               )}
-              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} {...frontierActions} />}
+              {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
+                  onOpenRewards={() => setPage("frontier-rewards")} {...frontierActions} />}
+              {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
+                  onClaim={async ids => {
+                    let bp = 0;
+                    const result = await run(async () => {
+                      const receipt = await api("frontier/goals/claim", { ids });
+                      bp = receipt.bp;
+                      setP(receipt.player);
+                    });
+                    return { ...result, bp };
+                  }} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
                   onTrade={() => openTrade(TEST_TRAINER)}
@@ -4722,6 +4832,7 @@ function App() {
                   player={p}
                   initialSpecies={tradeTarget?.species}
                   partner={tradeWith}
+                  partnerWishlist={friendsData.friends.find((f) => f.name === tradeWith)?.tradeWishlist}
                   trade={currentTrade}
                   missing={!!requestedTradeId && !currentTrade}
                   busy={busy}
@@ -4761,7 +4872,7 @@ function App() {
                     spectatorApi={api}
                     busy={busy}
                     canChallenge={
-                      !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
+                      !lobbyActive && !rooms.some((r) => (r.host === p.name || r.guest === p.name) && !r.started) &&
                       !p.encounter &&
                       !(activeBattle && !activeBattle.ended)
                     }
@@ -4779,57 +4890,10 @@ function App() {
                     onMessage={p.simulated ? null : setMessageWith}
                     unread={alerts.messages || []}
                   />
-                  <details className="panel battle-code-card">
-                    <summary>Battle with a code</summary>
-                  <div className="friends-layout">
-                    <section className="challenge-panel">
-                      <h2>Create a battle</h2>
-                      <p className="muted">
-                        Share a private code. Both trainers must accept before the battle starts.
-                      </p>
-                      <p className="small muted mode-note">
-                        Choose 3 Pokémon for Singles or 4 for Doubles, from your party or collection, when you tap Create battle.
-                      </p>
-                      <Button
-                        variant="primary"
-                        icon="arrow"
-                        disabled={busy}
-                        onClick={createRoom}
-                      >
-                        Create battle
-                      </Button>
-                    </section>
-                    <div>
-                      <section className="join-panel">
-                        <h2>Join a friend</h2>
-                        <form onSubmit={joinRoom}>
-                          <label>
-                            Battle code
-                            <input
-                              name="code"
-                              value={code}
-                              onChange={(e) =>
-                                setCode(e.target.value.toUpperCase())
-                              }
-                              maxLength={8}
-                              minLength={8}
-                              required
-                              placeholder="8-character code"
-                              autoComplete="off"
-                            />
-                          </label>
-                          <Button
-                            variant="secondary"
-                            icon="arrow"
-                            disabled={busy}
-                          >
-                            Join battle
-                          </Button>
-                        </form>
-                      </section>
-                    </div>
-                  </div>
-                  </details>
+                  {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
+                    blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
+                    onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam}
+                    onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} />}
                   {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your battles</h3>
                     {!myRooms.length ? null : (
@@ -4862,7 +4926,6 @@ function App() {
                                 </>
                               )}
                             </h3>
-                            {!r.invited && <code>{r.id}</code>}
                             <p className="small muted">
                               {r.battle?.ended
                                 ? (r.battle.winner ? `${r.battle.winner} won.` : "The battle ended.")
@@ -4878,17 +4941,6 @@ function App() {
                                   const friend = r.host === p.name ? r.guest || r.invited : r.host;
                                   return friend ? <MessageButton count={unreadMessages(friend)} onClick={() => setMessageWith(friend)} /> : null;
                                 })()}
-                                {!r.invited && <Button
-                                  variant="secondary"
-                                  onClick={() =>
-                                    run(async () => {
-                                      await navigator.clipboard.writeText(r.id);
-                                      notify("Battle code copied.");
-                                    })
-                                  }
-                                >
-                                  Copy code
-                                </Button>}
                                 <Button
                                   variant="primary"
                                   disabled={busy || r.mode === "rental" || r.consent.includes(p.name)}
@@ -5284,7 +5336,7 @@ function App() {
                   ? "items"
                   : pg === "pokedex"
                     ? "collection"
-                  : ["trade", "frontier", "builds"].includes(pg)
+                  : ["trade", "frontier", "frontier-rewards", "builds"].includes(pg)
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"
@@ -5665,8 +5717,11 @@ function App() {
         <BattleSetup
           title={setup.title}
           fixedMode={setup.fixedMode}
-          initialStyle={setup.room?.style}
-          lockStyle={setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style)}
+          initialStyle={setup.kind === "lobby" ? setup.room.format : setup.room?.style}
+          lockStyle={setup.kind === "lobby" || (setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style))}
+          readyRoom={setup.kind === "lobby"}
+          initialTeam={setup.kind === "lobby" ? setup.room.myTeam : undefined}
+          initialChoices={setup.kind === "lobby" ? setup.room.myChoices : undefined}
           friends={setup.friends}
           player={p}
           busy={busy}
@@ -5764,7 +5819,7 @@ function App() {
               <div>
                 <span className="move-learned-eyebrow">Move learned</span>
                 <h2 id="move-learned-title">{moveLearned.name}</h2>
-                <p>Learned {moveLearned.move}!</p>
+                <p>{moveLearned.equipped ? "Equipped" : "Learned"} {moveLearned.move}!</p>
               </div>
             </div>
             {catalog.moves[moveLearned.moveId] && (
@@ -6504,18 +6559,18 @@ function App() {
             aria-labelledby="cancel-room-title"
           >
             <span className="eyebrow">JUST CHECKING</span>
-            <h2 id="cancel-room-title">Cancel this battle?</h2>
+            <h2 id="cancel-room-title">{cancelRoomAsk.format ? "Close this battle room?" : "Cancel this battle?"}</h2>
             <p className="muted">
-              {cancelRoomAsk.started
+              {cancelRoomAsk.format ? "The room closes for everyone. No battle will start." : cancelRoomAsk.started
                 ? "The battle ends for everyone with no winner. No record, EXP or items are awarded, and the other trainers are told you cancelled it."
                 : "The request is withdrawn for everyone you invited, and they are told you cancelled it."}
             </p>
             <div className="button-row">
               <Button autoFocus variant="secondary" onClick={() => setCancelRoomAsk(null)}>
-                Keep battle
+                {cancelRoomAsk.format ? "Keep room" : "Keep battle"}
               </Button>
               <Button variant="danger" onClick={() => cancelFriendBattle(cancelRoomAsk)} disabled={busy}>
-                Cancel for everyone
+                {cancelRoomAsk.format ? "Close for everyone" : "Cancel for everyone"}
               </Button>
             </div>
           </SwipePage>

@@ -130,10 +130,12 @@ test("a win pays 1 BP and fully restores the team before the next battle; the 7t
   assert.ok(next.battle.p1.pokemon.every((m) => m.hp === m.maxhp && !m.fainted));
   for (let i = 1; i < BATTLES_PER_ROUND; i++) {
     run.phase = "battle";
-    settleTowerResult(p, entry(p, true));
+    const result = entry(p, true);
+    settleTowerResult(p, result);
+    assert.equal(result.result.tower.bp, i === BATTLES_PER_ROUND - 1 ? 6 : 1);
   }
   assert.equal(run.wins, 7);
-  assert.equal(towerOf(p).bp, 7 + 4);
+  assert.equal(towerOf(p).bp, 12);
   assert.equal(towerOf(p).best, 7);
 });
 
@@ -158,7 +160,7 @@ test("beating the Frontier Brain gives a symbol and Battle Points, capped each d
   assert.equal(towerOf(p).symbols.silver, true);
   assert.equal(e.result.tower.symbol, "silver");
   assert.ok(towerOf(p).bp >= 11);
-  towerOf(p).daily = { day: gameDay(), bp: 59 };
+  towerOf(p).daily = { day: gameDay(), bp: 119 };
   assert.equal(bpLeftToday(p), 1);
 });
 

@@ -17,13 +17,14 @@ import { badgeCount, badgeCountIn, BADGES } from "./trainer-progress.js";
 import { milestoneReached, MILESTONES } from "./milestones.js";
 import { grantRewards, creditOverflow } from "./rewards.js";
 import { catalog, speciesData } from "./game-data.js";
-import { TMS, tmId, HMS, hmId, VITAMINS, GEN12_TMS } from "./mart-data.js";
+import { TMS, tmId, HMS, hmId, VITAMINS, GEN12_TMS, isTM, tmUnlocked } from "./mart-data.js";
 import { WHIRLPOOL_ID, WHIRLPOOL_BADGE } from "./johto-hms.js";
 import { HOENN_PROJECTS, HOENN_PROJECT_BONUS } from "./hoenn-research.js";
 import { HOENN_HMS } from "./hoenn-hms.js";
 import { SINNOH_HMS } from "./sinnoh-hms.js";
 import { regionOpen, itemAvailable, itemUsable } from "./region-content.js";
 import { STAT_KEYS } from "./individuals.js";
+import { EV_STAT_MAX, EV_TOTAL_MAX } from "./ev-limits.js";
 import { syncHeldForm } from "./forms.js";
 import { SPECIAL_BALLS } from "./balls.js";
 import { adjustFriendship } from "./friendship.js";
@@ -623,7 +624,7 @@ export const ITEMS = {
     weight: 1,
     text: "Raises an owned Pokémon by one level. Cannot exceed level 100.",
   },
-  // Vitamins: +10 EVs in one stat, up to 100 from vitamins (Emerald's rule) and 510 in total.
+  // Vitamins grant up to 10 EVs without exceeding normal training caps.
   ...Object.fromEntries(
     Object.entries(VITAMINS).map(([id, v]) => [
       id,
@@ -632,7 +633,7 @@ export const ITEMS = {
         kind: "vitamin",
         stat: v.stat,
         weight: 0,
-        text: `Raises ${STAT_NAMES[v.stat]} EVs by 10 (up to 100).`,
+        text: `Raises ${STAT_NAMES[v.stat]} EVs by up to 10. Caps: ${EV_STAT_MAX} per stat, ${EV_TOTAL_MAX} total.`,
       },
     ]),
   ),
@@ -781,12 +782,12 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+          text: `${game === 1 ? "Red, Blue and Yellow's" : "Gold, Silver and Crystal's"} TM${String(n).padStart(2, "0")}. Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once to make this move available for all compatible Pokémon.`,
         },
       ];
     }),
   ),
-  // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each teaches its move once and is used up.
+  // TMs 01-50 (Gen 3, as in FireRed) and Platinum's 51-92. Each is a permanent teaching unlock.
   ...Object.fromEntries(
     TMS.map(([n, move]) => {
       const m = catalog.moves[move];
@@ -798,7 +799,7 @@ export const ITEMS = {
           move,
           moveType: m.type,
           weight: 0,
-          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Used up when taught.`,
+          text: `Teaches ${m.name} (${m.type}, ${m.category}${m.power > 1 ? `, ${m.power} power` : ""}). Unlock once to make this move available for all compatible Pokémon.`,
         },
       ];
     }),
@@ -1292,6 +1293,13 @@ function reclaimLockedHeld(p) {
 }
 export function ensureItems(p) {
   p.items ??= {};
+  // Restore previously taught machines, and fold old stacks into one unlock.
+  for (const id of Object.keys(p.itemUsage || {})) {
+    if (tmUnlocked(p, id)) p.items[id] = 1;
+  }
+  for (const id of Object.keys(p.items)) {
+    if (p.items[id] > 1 && isTM(id)) p.items[id] = 1;
+  }
   reclaimLockedHeld(p);
   // Candy from catches used to sit in a separate counter that could not be
   // spent; it is the same Rare Candy as the one in the bag.
@@ -1665,13 +1673,13 @@ export function grantRegionHMs(p) {
       if (p.simulated || (p.badges || []).includes(badge)) give(id);
   return given;
 }
-// +10 EVs in the vitamin's stat, only while that stat has under 100 EVs and the total is under 510 (Emerald).
+// A final vitamin may grant fewer than 10 EVs when either cap is close.
 export function vitaminRoom(c, item) {
   const stat = ITEMS[item]?.stat,
     evs = Object.fromEntries(STAT_KEYS.map((k) => [k, c.evs?.[k] ?? 0])),
     total = Object.values(evs).reduce((a, b) => a + b, 0);
-  if (!stat || evs[stat] >= 100) return 0;
-  return Math.min(10, 100 - evs[stat], 510 - total);
+  if (ITEMS[item]?.kind !== "vitamin") return 0;
+  return Math.max(0, Math.min(10, EV_STAT_MAX - evs[stat], EV_TOTAL_MAX - total));
 }
 export function useVitamin(c, item) {
   const add = vitaminRoom(c, item);

@@ -202,7 +202,7 @@ export function SpringOverscroll({ enabled }) {
       if (root.dataset.dragging !== undefined) return;
       if (
         e.target.closest?.(
-          "canvas, input, select, textarea, .bottom-nav, [role=dialog], .modal, .catch-summary, .welcome-splash, .battle-result-scroll, [data-storage-zone]",
+          "canvas, input, select, textarea, .bottom-nav, [role=dialog], .modal, .catch-summary, .welcome-splash, .battle-result-scroll, .ai-planner, [data-storage-zone]",
         )
       )
         return;
@@ -220,7 +220,7 @@ export function SpringOverscroll({ enabled }) {
       if (s.offset) apply(0);
     };
     const move = (e) => {
-      if (root.dataset.dragging !== undefined) {
+      if (root.dataset.dragging !== undefined || e.target.closest?.(".ai-planner")) {
         s.live = false;
         if (s.offset) apply(0);
         return;

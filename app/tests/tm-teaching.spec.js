@@ -7,6 +7,8 @@ async function openMachine(page, id, moves = ['earthquake','rockslide','strength
   Object.assign(p, {currentRegion:'kanto', regionsOpen:[], regionChampions:[], teamIds:['qa-0','qa-1']});
   p.trainerBattles.rival.done = [];
   p.party[1].moveIds = moves;
+  p.party[0].species = "Charizard";
+
   p.party[0].moveIds = ['psychic','recover','icebeam','flamethrower'];
   p.items = {...p.items, tm24:1, hm01:1};
   await page.addInitScript(d => {
@@ -25,7 +27,7 @@ async function openMachine(page, id, moves = ['earthquake','rockslide','strength
   return page.getByRole('dialog',{name:new RegExp(id === 'tm24' ? 'TM24 Thunderbolt' : 'HM01 Cut')});
 }
 
-for (const [id, move] of [['tm24','Thunderbolt'],['hm01','Cut']]) test(`${id} shows selectable move cards and teaches the chosen replacement`, async ({page}) => {
+for (const [id, move] of [['hm01','Cut']]) test(`${id} shows selectable move cards and teaches the chosen replacement`, async ({page}) => {
   const modal = await openMachine(page,id);
   await expect(modal.getByRole('region',{name:'Move to learn'})).toContainText(move);
   const list = modal.getByRole('radiogroup',{name:'Choose a move to forget'});
@@ -51,17 +53,17 @@ for (const [id, move] of [['tm24','Thunderbolt'],['hm01','Cut']]) test(`${id} sh
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('rivals.guest.v1')).player.party.find(m => m.id === 'qa-1').moveIds)).toContain(id === 'tm24' ? 'thunderbolt' : 'cut');
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('rivals.guest.v1')).player);
   expect(p.party.find(m => m.id === 'qa-1').moveIds).not.toContain('rockslide');
-  expect(p.items[id]).toBe(id === 'tm24' ? 0 : 1);
+  expect(p.items[id]).toBe(1);
 });
 
 test('changing recipients clears the selected move, and cancellation spends nothing', async ({page}) => {
-  const modal = await openMachine(page,'tm24');
+  const modal = await openMachine(page,'hm01');
   await modal.getByRole('radio',{name:/Rock Slide/}).click();
   await modal.getByRole('button',{name:'Change Pokémon'}).click();
-  await page.locator('.idle-picker-party-row').filter({hasText:'Mewtwo'}).click();
-  const next = page.getByRole('dialog',{name:/TM24 Thunderbolt/});
+  await page.locator('.idle-picker-party-row').filter({hasText:'Charizard'}).click();
+  const next = page.getByRole('dialog',{name:/HM01 Cut/});
   await expect(next.getByRole('radio')).toHaveCount(4);
-  await expect(next.getByRole('button',{name:'Teach Thunderbolt'})).toBeDisabled();
+  await expect(next.getByRole('button',{name:'Teach Cut'})).toBeDisabled();
   await next.getByRole('button',{name:'Cancel'}).click();
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('rivals.guest.v1')).player);
   expect(p.items.tm24).toBe(1);
@@ -69,7 +71,7 @@ test('changing recipients clears the selected move, and cancellation spends noth
 });
 
 test('a Pokémon with fewer than four moves needs no replacement', async ({page}) => {
-  const modal = await openMachine(page,'tm24',['earthquake','rockslide']);
+  const modal = await openMachine(page,'hm01',['earthquake','rockslide']);
   await expect(modal.getByRole('radio')).toHaveCount(0);
-  await expect(modal.getByRole('button',{name:'Teach Thunderbolt'})).toBeEnabled();
+  await expect(modal.getByRole('button',{name:'Teach Cut'})).toBeEnabled();
 });

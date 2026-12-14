@@ -1,3 +1,4 @@
+import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import { configureGeminiBuilds } from "./gemini-builds.js";
 import { applyTruantRechargeFix } from "../shared/truant-recharge.js";
 import { syncSketchedMoves } from "../shared/sketch.js";
@@ -9,6 +10,7 @@ import { bump as bumpResearch } from "../shared/research-extra.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { applyCustomSimItemsTo } from "../shared/custom-sim-items.js";
+import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
@@ -16,7 +18,7 @@ import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, pruneBuilds } from "../shared/builds.js";
+import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, saveBuildPlan, pruneBuilds } from "../shared/builds.js";
 import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { createQuadsBattle, quadsSnapshot, forfeitQuads, playQuadsTurn, advanceQuadsAI, expireQuadsTurn, placements as quadsPlacements, QUADS_SEATS, winnerSeats as quadsWinnerSeats, partnerOf as quadsPartnerOf } from "../shared/quads.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
@@ -55,7 +57,7 @@ import {
 import { catalog } from "../shared/game-data.js";
 import { setTradeWishlist, tradeWishlistOf } from "../shared/trade-wishlist.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, swapDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
 import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
 import {
   manageMoves,
@@ -265,7 +267,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, buildPlans: 3, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -397,8 +399,9 @@ function player(p, includeReferenceData = true) {
   syncTrainer(p);
   ensureOakRequests(p);
   ensureEggs(p);
+  const { buildPlanRequests: _receipts, ...view } = p;
   return {
-    ...p,
+    ...view,
     researchCandyRate: CANDIES_PER_RELEASE,
     releaseCandies: CANDIES_PER_RELEASE, // candies paid for each Pokémon released from a box
     fieldMethods: fieldMethodUnlocks(p),
@@ -1191,8 +1194,11 @@ for (const path of [
   "eggs/reorder",
   "eggs/swap",
   "daycare/deposit",
+  "daycare/swap",
   "daycare/withdraw",
   "daycare/collect",
+  "daycare/mode",
+  "daycare/review-training",
   "eggs/seen",
   "eggs/special-seen",
   "eggs/sell",
@@ -1240,7 +1246,10 @@ for (const path of [
       else if (path === "eggs/reorder") reorderEggs(p, req.body.ids || []);
       else if (path === "eggs/swap") swapEgg(p, req.body.inId, req.body.outId);
       else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair, Date.now(), req.body.slot || null);
+      else if (path === "daycare/swap") swapDaycare(p, req.body.id, req.body.pair, req.body.slot, req.body.expected);
       else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
+      else if (path === "daycare/mode") setDaycareMode(p, req.body.pair, req.body.mode);
+      else if (path === "daycare/review-training") reviewDaycareTraining(p, req.body.pair, req.body.choices);
       else if (path === "daycare/collect") (req.body.all === true ? collectDaycareEggs : collectDaycareEgg)(p, req.body.pair);
       else if (path === "eggs/seen") dismissHatch(p, req.body.eventId);
       else if (path === "eggs/special-seen") dismissSpecialEgg(p, req.body.eggId);
@@ -1904,6 +1913,11 @@ app.post("/api/builds/gemini", async (req, res) => {
 // Competitive builds: saved item and moves for Frontier and friend battles. They never change the Pokémon itself.
 for (const [path, handler] of [
   ["builds/save", (p, b) => saveBuild(p, b)],
+  ["builds/plan", (p, b) => saveBuildPlan(p, { ...b, target: null })],
+  ["builds/plan-update", (p, b) => {
+    if (!b?.target) throw Error("Choose which saved preset to update.");
+    return saveBuildPlan(p, b);
+  }],
   ["builds/delete", (p, b) => deleteBuild(p, b?.id)],
   ["buildteams/save", (p, b) => saveBuildTeam(p, b)],
   ["buildteams/delete", (p, b) => deleteBuildTeam(p, b?.id)],
@@ -1919,6 +1933,16 @@ for (const [path, handler] of [
     }
   });
 }
+app.post("/api/frontier/goals/claim", (req, res) => {
+  const p = req.p;
+  try {
+    const bp = claimFrontierGoals(p, req.body?.ids);
+    save(p);
+    res.json({ player: player(p), bp });
+  } catch (error) {
+    fail(res, 400, error.message);
+  }
+});
 app.post("/api/tower/buy", (req, res) => {
   const p = req.p;
   try {
@@ -2086,6 +2110,7 @@ function ffaRoomData(r, name) {
   const side = ffaSide(r, name);
   return {
     id: r.id,
+    ...(r.lobby ? { lobbyFormat: r.lobby.format } : {}),
     mode: r.mode,
     ffa: true,
     host: r.names[0],
@@ -2300,6 +2325,7 @@ function roomData(r, name) {
   const side = r.names[0] === name ? "p1" : "p2";
   return {
     id: r.id,
+    ...(r.lobby ? { lobbyFormat: r.lobby.format } : {}),
     mode: r.mode,
     host: r.names[0],
     guest: r.names[1] || null,
@@ -2349,7 +2375,8 @@ function settle(r) {
     save(p);
   }
 }
-app.get("/api/rooms", (req, res) =>
+app.get("/api/rooms", (req, res) => {
+  pruneBattleLobbies();
   res.json([
     ...[...rooms.values()]
       .filter(
@@ -2361,8 +2388,8 @@ app.get("/api/rooms", (req, res) =>
       )
       .map((r) => roomData(r, req.p.name)),
     ...cancelledFor(req.p.name),
-  ]),
-);
+  ]);
+});
 // A battle the host cancelled leaves a short note for the other trainers (in memory, like the rooms): the app shows it once
 // and then clears it with leave or decline. Nothing else of the room survives, and no record, EXP or item is awarded.
 const cancelledRooms = new Map();
@@ -2390,6 +2417,171 @@ app.post("/api/rooms/:id/cancel", (req, res) => {
   cancelRoom(r, name);
   res.json({ ok: true });
 });
+// Friends-only lobbies. A lobby becomes an ordinary friend battle once its
+// last seat is filled and everyone has chosen a valid team and readied up.
+const LOBBY_IDLE_MS = 30 * 60 * 1000;
+function pruneBattleLobbies(now = Date.now()) {
+  for (const r of rooms.values()) {
+    if (r.lobby && !r.battle && now - r.lobby.touchedAt >= LOBBY_IDLE_MS) rooms.delete(r.id);
+  }
+}
+setInterval(pruneBattleLobbies, 60_000).unref();
+
+const lobbyBusy = p => !!p.encounter || !!p.gymRun?.active || !!(activeBattle(p.name) && !activeBattle(p.name).ended);
+const liveFriendRoom = (name, except) => [...rooms.values()].some(r => r !== except &&
+  r.names.includes(name) && !r.battle?.ended);
+const lobbyHostFriends = db.prepare("SELECT json_extract(data, '$.friends') AS friends FROM users WHERE name=?");
+const lobbyFriend = (p, r) => {
+  if (!p.friends.includes(r.names[0])) return false;
+  const friends = JSON.parse(lobbyHostFriends.get(r.names[0])?.friends || "[]");
+  return Array.isArray(friends) && friends.includes(p.name);
+};
+function leaveLobbySeat(r, name) {
+  r.names = r.names.filter(n => n !== name);
+  r.consents = r.consents.filter(n => n !== name);
+  delete r.picks[name];
+  delete r.builds[name];
+  delete r.styles[name];
+  r.lobby.seats[r.lobby.seats.indexOf(name)] = null;
+  r.lobby.touchedAt = Date.now();
+}
+const lobbyView = (r, p) => {
+  const joined = r.names.includes(p.name);
+  return {
+    id: r.id,
+    host: r.names[0],
+    format: r.lobby.format,
+    joined,
+    ...(joined ? { myTeam: r.picks[p.name] || [], myChoices: r.builds[p.name] || {} } : {}),
+    seats: r.lobby.seats.map((name, index) => ({
+      occupied: !!name,
+      name: joined || index === 0 ? name : null,
+      ready: !!name && r.consents.includes(name),
+    })),
+  };
+};
+app.get("/api/battle-rooms", (req, res) => {
+  pruneBattleLobbies();
+  const p = req.p;
+  res.json([...rooms.values()].filter(r => r.lobby && !r.battle &&
+    (r.names.includes(p.name) || (r.lobby.seats.includes(null) && lobbyFriend(p, r)))).map(r => lobbyView(r, p)));
+});
+app.post("/api/battle-rooms", (req, res) => {
+  pruneBattleLobbies();
+  const p = req.p, format = req.body?.format;
+  if (typeof format !== "string" || !Object.hasOwn(BATTLE_ROOM_FORMATS, format))
+    return fail(res, 400, "Choose Singles, Doubles, Triples, or Quads.");
+  if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
+  if (liveFriendRoom(p.name)) return fail(res, 409, "Use or leave your current battle room first.");
+  let id;
+  do { id = randomBytes(4).toString("hex").toUpperCase(); } while (rooms.has(id) || cancelledRooms.has(id));
+  const humans = BATTLE_ROOM_FORMATS[format].seats.length;
+  const r = {
+    id, mode: "owned", names: [p.name], consents: [], created: Date.now(),
+    picks: Object.create(null), builds: Object.create(null), styles: Object.create(null),
+    ...(format === "ffa" || format === "quads" ? { ffa: true, aiNames: [], invites: [], humans } : {}),
+    ...(format === "quads" ? { quads: true } : {}),
+    lobby: { format, seats: [p.name, ...Array(humans - 1).fill(null)], touchedAt: Date.now() },
+  };
+  r.styles[p.name] = format;
+  rooms.set(id, r);
+  res.status(201).json(lobbyView(r, p));
+});
+app.post("/api/battle-rooms/:id/join", (req, res) => {
+  pruneBattleLobbies();
+  const p = req.p, r = rooms.get(req.params.id);
+  if (!r?.lobby || (!r.names.includes(p.name) && !lobbyFriend(p, r)))
+    return fail(res, 404, "Battle room not found.");
+  if (r.battle) return fail(res, 409, "This battle has already started.");
+  if (r.names.includes(p.name)) return res.json(lobbyView(r, p));
+  if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
+  if (liveFriendRoom(p.name, r)) return fail(res, 409, "Use or leave your current battle room first.");
+  const seat = req.body?.seat ?? r.lobby.seats.indexOf(null);
+  if (!Number.isInteger(seat) || seat < 1 || seat >= r.lobby.seats.length || r.lobby.seats[seat] !== null)
+    return fail(res, 409, "That seat is no longer open.");
+  r.lobby.seats[seat] = p.name;
+  r.names.push(p.name);
+  r.styles[p.name] = r.lobby.format;
+  r.lobby.touchedAt = Date.now();
+  res.json(lobbyView(r, p));
+});
+app.post("/api/battle-rooms/:id/leave", (req, res) => {
+  pruneBattleLobbies();
+  const name = req.p.name, r = rooms.get(req.params.id);
+  if (!r?.lobby || !r.names.includes(name)) return fail(res, 404, "Battle room not found.");
+  if (r.battle) return fail(res, 409, "The battle already started. You can enter it from Your battles.");
+  if (r.names[0] === name) return fail(res, 409, "Close the room as host instead.");
+  leaveLobbySeat(r, name);
+  res.json({ ok: true });
+});
+app.post("/api/battle-rooms/:id/close", (req, res) => {
+  pruneBattleLobbies();
+  const name = req.p.name, r = rooms.get(req.params.id);
+  if (!r?.lobby || !r.names.includes(name)) return fail(res, 404, "Battle room not found.");
+  if (r.names[0] !== name) return fail(res, 403, "Only the host can close the room.");
+  if (r.battle) return fail(res, 409, "The battle already started. You can enter it from Your battles.");
+  cancelRoom(r, name);
+  res.json({ ok: true });
+});
+app.post("/api/battle-rooms/:id/ready", (req, res) => {
+  pruneBattleLobbies();
+  const p = req.p, name = p.name, r = rooms.get(req.params.id);
+  if (!r?.lobby || !r.names.includes(name)) return fail(res, 404, "Battle room not found.");
+  if (r.battle) {
+    if (req.body?.ready === false) return fail(res, 409, "The battle already started.");
+    return res.json({ room: roomData(r, name) });
+  }
+  if (req.body?.ready === false) {
+    r.consents = r.consents.filter(n => n !== name);
+    r.lobby.touchedAt = Date.now();
+    return res.json({ lobby: lobbyView(r, p) });
+  }
+  if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
+  try {
+    const team = pickTeam(p, req.body?.team, r.lobby.format, req.body?.source);
+    const builds = pickBuilds(p, team, req.body?.builds);
+    r.picks[name] = team;
+    r.builds[name] = builds;
+  } catch (error) {
+    return fail(res, 400, error.message);
+  }
+  if (!r.consents.includes(name)) r.consents.push(name);
+  r.lobby.touchedAt = Date.now();
+  if (r.lobby.seats.some(n => !n || !r.consents.includes(n))) return res.json({ lobby: lobbyView(r, p) });
+  try {
+    // Revalidate everyone against current ownership and expedition state.
+    const size = FRIEND_TEAM_SIZE[r.lobby.format].min;
+    const teams = r.lobby.seats.map(n => {
+      const owner = load(n);
+      if (lobbyBusy(owner)) {
+        r.consents = r.consents.filter(ready => ready !== n);
+        throw Error(`${n} is already battling and must ready up again when finished.`);
+      }
+      try {
+        pickBuilds(owner, r.picks[n], r.builds[n]);
+        const team = pickedMons(owner, r.picks[n], r.builds[n]);
+        if (team.length === size) return team;
+      } catch { /* A saved build changed after the trainer readied up. */ }
+      r.consents = r.consents.filter(ready => ready !== n);
+      delete r.picks[n];
+      delete r.builds[n];
+      throw Error(`${n} needs to choose their team again.`);
+    });
+    if (r.ffa) {
+      if (r.quads) r.slots = [...r.lobby.seats];
+      tryStartFfa(r);
+    } else {
+      r.battle = createBattle(r.names, teams.map(team => team.map(c => friendBattleSet(set(c)))), r.lobby.format === "doubles");
+      for (const other of r.names.filter(n => n !== name))
+        push.notify(other, { title: "Battle starting", body: "Everyone is ready. Open Battles to enter the room’s match.", screen: "friends" });
+    }
+  } catch (error) {
+    r.consents = r.consents.filter(n => n !== name);
+    return fail(res, 409, error.message);
+  }
+  res.json({ room: roomData(r, name) });
+});
+
 app.post("/api/rooms", (req, res) => {
   const p = req.p;
   if ((activeBattle(p.name) && !activeBattle(p.name).ended) || p.encounter)
@@ -2418,6 +2610,7 @@ app.post("/api/rooms/join", (req, res) => {
   const r = rooms.get(String(req.body.code || "").toUpperCase());
   if (!r || Date.now() - r.created > 86400000)
     return fail(res, 404, "Battle not found or expired.");
+  if (r.lobby) return fail(res, 404, "Open Battle Rooms to join this battle.");
   if (r.names.includes(p.name)) return res.json(roomData(r, p.name));
   if (r.ffa) return joinFfa(req, res, r);
   if (r.invited && r.invited !== p.name)
@@ -2453,6 +2646,7 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
   if (r.battle) return res.json(roomData(r, name));
+  if (r.lobby) return fail(res, 409, "Ready up from Battle Rooms.");
   if (r.ffa) return acceptFfa(req, res, r);
   if (req.body?.style !== undefined) {
     if (!FRIEND_STYLES.includes(req.body.style)) return fail(res, 400, "Choose Singles or Doubles.");
@@ -2592,7 +2786,9 @@ app.post("/api/rooms/:id/leave", (req, res) => {
     name = req.p.name;
   if (!r || !r.names.includes(name))
     return fail(res, 404, "Battle not found.");
-  if (!r.battle && r.names[0] !== name) {
+  if (r.lobby && !r.battle && r.names[0] !== name) {
+    leaveLobbySeat(r, name);
+  } else if (!r.battle && r.names[0] !== name) {
     // A guest leaving a battle that has not started just steps out: the host's battle stays open for someone else.
     r.names = r.names.filter((n) => n !== name);
     r.consents = r.consents.filter((n) => n !== name);

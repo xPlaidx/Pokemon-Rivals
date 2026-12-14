@@ -5,49 +5,21 @@ import { Icon, Sprite, TrainerPic } from "./art";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
+import FrontierGoals from "./FrontierGoals";
 import FrontierResultCard from "./FrontierResultCard";
+import FrontierBanner, { TowerArt } from "./FrontierBanner";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import TeamPicker from "./TeamPicker";
 import { FactoryFacility, HallFacility } from "./FactoryHall";
+import { FACTORY_BRAIN_BP, HALL_BRAIN_BP } from "../shared/frontier-facilities.js";
 import { speciesLabel } from "../shared/game-data.js";
 import {
-  towerOf, towerOpen, towerFreeToday, towerFloorProgress, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND,
+  towerOf, towerOpen, towerFreeToday, towerFloorProgress, towerEntryProblem, towerNext, towerRound, bpLeftToday, TOWER_SHOP, TOWER_TICKETS, CAPPED_MONEY_PER_WIN, CAPPED_MONEY_PER_ROUND, BP_PER_ROUND,
   TOWER_TEAM_SIZE, BATTLES_PER_ROUND, BRAIN_BATTLES,
 } from "../shared/battle-tower.js";
 
 const SYMBOLS = [["silver", "Silver Symbol", 35], ["gold", "Gold Symbol", 70]];
 
-// The Tower at night: sky, stars, sweeping searchlights and a lit tower, drawn behind the card.
-const WINDOWS = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], [0, 3], [1, 3], [0, 4], [1, 4]];
-function TowerArt() {
-  return (
-    <svg className="frontier-art" viewBox="0 0 360 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="ft-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a1030" /><stop offset=".6" stopColor="#1d2a5a" /><stop offset="1" stopColor="#5a3a7a" /></linearGradient>
-        <linearGradient id="ft-tower" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4a7a" /><stop offset="1" stopColor="#141a36" /></linearGradient>
-        <linearGradient id="ft-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff3b0" stopOpacity=".55" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></linearGradient>
-        <radialGradient id="ft-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffd86b" stopOpacity=".85" /><stop offset="1" stopColor="#ffd86b" stopOpacity="0" /></radialGradient>
-      </defs>
-      <rect width="360" height="220" fill="url(#ft-sky)" />
-      <g className="ft-stars" fill="#fff">
-        {[[20, 24, 1.4], [58, 52, 1], [96, 18, 1.2], [140, 44, 1], [186, 20, 1.5], [232, 56, 1], [268, 16, 1.2], [310, 40, 1.4], [340, 70, 1], [40, 90, 1], [120, 84, 1.1], [210, 92, 1]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} style={{ animationDelay: `${(i % 6) * 0.45}s` }} />)}
-      </g>
-      <circle cx="296" cy="64" r="60" fill="url(#ft-glow)" />
-      <g className="ft-beams">
-        <path className="ft-beam a" d="M286 82 L226 -20 L262 -24Z" fill="url(#ft-beam)" />
-        <path className="ft-beam b" d="M300 82 L350 -20 L388 -10Z" fill="url(#ft-beam)" />
-      </g>
-      <path d="M0 200 L40 170 L74 188 L120 160 L168 186 L214 168 L260 190 L360 172 V220 H0Z" fill="#0d1230" opacity=".9" />
-      <path d="M268 210V120l-14-8V92l14-8V64l28-24 28 24v20l14 8v20l-14 8v90z" fill="url(#ft-tower)" stroke="#8fa4ff" strokeOpacity=".35" strokeWidth="1.5" />
-      <path d="M296 40V16" stroke="#cfd8ff" strokeWidth="2" strokeLinecap="round" />
-      <circle className="ft-beacon" cx="296" cy="14" r="4" fill="#ff5a5a" />
-      <g fill="#ffd86b">
-        {WINDOWS.map(([c, r], i) => <rect key={i} className="ft-window" x={282 + c * 22} y={92 + r * 22} width="9" height="12" rx="2" style={{ animationDelay: `${(i * 0.7) % 4}s` }} />)}
-      </g>
-      <path d="M0 206H360V220H0Z" fill="#070a1c" />
-    </svg>
-  );
-}
 function Medal({ kind }) {
   return (
     <svg className="frontier-medal-art" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -66,36 +38,39 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
   const run = t.run;
   const next = run ? towerNext(run) : null;
   const free = towerFreeToday(p);
+  const balance = (
+    <span className="frontier-head-right">
+      <span className="frontier-symbols" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
+        {SYMBOLS.map(([id, name, wins]) => (
+          <span key={id} className={`frontier-symbol ${id}${t.symbols?.[id] ? " earned" : ""}`} title={t.symbols?.[id] ? `${name}: earned` : `${name}: beat Anabel at ${wins} wins`} aria-label={`${name}, ${t.symbols?.[id] ? "earned" : `beat Anabel at ${wins} wins`}`}>
+            <Medal kind={id} />
+          </span>
+        ))}
+      </span>
+      <span className="status-chip frontier-bp" title="Battle Points"><b>{t.bp || 0}</b> BP</span>
+    </span>
+  );
+  const shopPopup = shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />;
+  if (overview) return (
+    <FrontierBanner title="Battle Frontier" action="Explore the Frontier" onAction={onOpen}
+      utilities={<>{balance}<button type="button" className="btn secondary frontier-overview-shop" onClick={() => setShop(true)}>
+        <Icon name="bag" size={15} /> BP Shop
+      </button></>}>{shopPopup}</FrontierBanner>
+  );
   return (
-    <section className={`panel frontier-card${overview ? " frontier-overview" : ""}`} aria-label={overview ? "Battle Frontier" : "Battle Tower"} onClick={overview ? (event) => { if (event.currentTarget.contains(event.target) && !event.target.closest("button")) onOpen?.(); } : undefined}>
+    <section className="panel frontier-card" aria-label="Battle Tower">
       <TowerArt />
       <header className="frontier-head">
-        {!overview && <span className="eyebrow">BATTLE FRONTIER</span>}
-        <h3>{overview ? "Battle Frontier" : "Battle Tower"}</h3>
-        <span className="frontier-head-right">
-          <span className="frontier-symbols" role="group" aria-label="Frontier Symbols, earned by beating Frontier Brain Anabel">
-            {SYMBOLS.map(([id, name, wins]) => (
-              <span key={id} className={`frontier-symbol ${id}${t.symbols?.[id] ? " earned" : ""}`} title={t.symbols?.[id] ? `${name}: earned` : `${name}: beat Anabel at ${wins} wins`} aria-label={`${name}, ${t.symbols?.[id] ? "earned" : `beat Anabel at ${wins} wins`}`}>
-                <Medal kind={id} />
-              </span>
-            ))}
-          </span>
-          <span className="status-chip frontier-bp" title="Battle Points"><b>{t.bp || 0}</b> BP</span>
-        </span>
+        <span className="eyebrow">BATTLE FRONTIER</span>
+        <h3>Battle Tower</h3>
+        {balance}
       </header>
       <div className="frontier-body">
-        {!overview && <div className="frontier-stats">
+        <div className="frontier-stats">
           <span><small><Icon name="star" size={12} /> Best streak</small><strong>{t.best || 0}</strong></span>
           <span><small><Icon name="battle" size={12} /> Today</small><strong>{p.simulated || free ? "Free run" : `${TOWER_TICKETS} ticket`}</strong></span>
-        </div>}
-        {overview ? (
-          <>
-            <div className="frontier-actions">
-              <button type="button" className="btn primary" onClick={onOpen}>Explore the Frontier</button>
-              <button type="button" className="btn secondary" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
-            </div>
-          </>
-        ) : run ? (
+        </div>
+        {run ? (
           <div className="frontier-run">
             <div className="frontier-streak" aria-hidden="true"><b>{run.wins}</b><span>win streak</span></div>
             <p>
@@ -128,20 +103,20 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
             </div>
           </>
         )}
-        {run && !overview && (
+        {run && (
           <div className="frontier-actions frontier-shop-row">
             <button type="button" className="btn ghost" onClick={() => setShop(true)}><Icon name="bag" size={16} /> BP shop</button>
           </div>
         )}
       </div>
       {picking && <TowerSetup player={p} busy={busy} onClose={() => setPicking(false)} onConfirm={(ids, builds) => { setPicking(false); onStart(ids, builds); }} />}
-      {shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />}
+      {shopPopup}
     </section>
   );
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
   const [picking, setPicking] = useState(false);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t);
@@ -152,6 +127,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         <h1 className="page-title"><Icon name="battle" size={26} /> Battle Frontier</h1>
         <span className="status-chip frontier-facility-bp" aria-label={`${t.bp || 0} Battle Points`}>{t.bp || 0} BP</span>
       </header>
+      <FrontierGoals player={p} onOpen={onOpenRewards} />
       <button type="button" className="panel expedition-region frontier-facility" disabled={busy} onClick={() => t.run ? onNext() : setPicking(true)}>
         <TowerArt />
         <span className="region-card-shade" />
@@ -253,7 +229,7 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <h2>{t.bp || 0} Battle Points</h2>
-        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, 4 for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round (20 for their Brains). You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
+        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, {BP_PER_ROUND} extra for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round ({FACTORY_BRAIN_BP} for Thorton, {HALL_BRAIN_BP} for Argenta). You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => {
           const open = !collapsed.includes(group);
           return (

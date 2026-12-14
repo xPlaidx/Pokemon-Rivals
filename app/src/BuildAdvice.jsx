@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import AskBuildAI from "./AskBuildAI";
+import { readAIProvider } from "./ai-build";
+import { rotomNative } from "./personal-chatgpt";
 import { catalog, speciesLabel } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
 import { BUILD_MOVES, MAX_BUILDS, buildItemOk } from "../shared/builds.js";
@@ -54,6 +56,7 @@ function SaveCurrentBuild({ pokemon, player, busy, onSave }) {
 // "Builds" on the Pokémon details page: up to three ways to build it (for its final form), and how well this Pokémon fits each.
 export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentBuild, aiBuildEnabled, onAskGemini }) {
   const [aiPokemon, setAIPokemon] = useState(null);
+  const usesBattlePlanner = rotomNative() && readAIProvider() === "chatgpt";
   let advice = { builds: [] };
   try {
     advice = buildAdvice(pokemon, { sinnoh: sinnohOpen });
@@ -70,10 +73,10 @@ export default function BuildAdvice({ pokemon, buildPlayer, busy, onSaveCurrentB
       {buildPlayer && onSaveCurrentBuild && (
         <SaveCurrentBuild pokemon={pokemon} player={buildPlayer} busy={busy} onSave={onSaveCurrentBuild} />
       )}
-      {aiBuildEnabled && buildPlayer && onSaveCurrentBuild && (
+      {aiBuildEnabled && !usesBattlePlanner && buildPlayer && onSaveCurrentBuild && (
         <div className="build-save-current">
           <button type="button" className="btn secondary" disabled={busy} onClick={() => setAIPokemon(pokemon.id)}>
-            <Icon name="spark" size={16} /> Ask AI
+            <Icon name="spark" size={16} /> Rotom AI
           </button>
           {aiPokemon === pokemon.id && <AskBuildAI key={pokemon.id} pokemon={pokemon} player={buildPlayer}
             busy={busy} onClose={() => setAIPokemon(null)} onSave={onSaveCurrentBuild} onAskGemini={onAskGemini} />}

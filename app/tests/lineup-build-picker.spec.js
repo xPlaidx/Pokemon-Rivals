@@ -1,0 +1,59 @@
+import { test, expect } from "@playwright/test";
+import { setup } from "../server/test-support/hoenn-journey.js";
+import { GUEST_KEY } from "../src/guest.js";
+
+test("phone: link saved Party and boxed builds from the lineup editor", async ({ page }) => {
+  const { store } = setup();
+  const fixture = JSON.parse(store.getItem(GUEST_KEY));
+  const player = fixture.player;
+  Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
+  player.trainerBattles.rival.done = [];
+  player.teamIds = ["qa-0", "qa-1", "qa-3"];
+  player.buildTeams = [];
+  player.builds = [
+    { id: "mind", pokemonId: "qa-0", name: "Mind lead", item: null, moves: ["psychic"] },
+    { id: "ice", pokemonId: "qa-0", name: "Ice lead", item: null, moves: ["icebeam"] },
+    { id: "rock", pokemonId: "qa-2", name: "Rock pressure", item: null, moves: ["rockslide"] },
+  ];
+  const original = player.builds;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/**", route => route.abort());
+  await page.addInitScript(({ key, fixture }) => {
+    localStorage.setItem("rivals.mode", "guest");
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+    localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "journal", "quests", "research"]));
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(fixture));
+  }, { key: GUEST_KEY, fixture });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Battles", exact: true }).click();
+  await page.getByRole("button", { name: "Competitive Teams", exact: true }).click();
+  await page.getByRole("button", { name: "Teams", exact: true }).click();
+  await page.getByRole("button", { name: "New team", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "New team" });
+  await editor.getByPlaceholder("Team name").fill("Preset lineup");
+  const add = () => editor.getByRole("button", { name: /^Add Pokémon/ }).first().click();
+  await add();
+  const picker = page.getByRole("dialog", { name: "Choose a Pokémon" });
+  await expect(picker.getByRole("tab", { name: "Party" })).toBeVisible();
+  await expect(picker.getByRole("tab", { name: "Collection" })).toBeVisible();
+  await picker.getByRole("tab", { name: "Moveset Builds" }).click();
+  await picker.getByRole("searchbox", { name: "Search builds" }).fill("Ice Beam");
+  await expect(picker.getByRole("button", { name: "Mind lead, Mewtwo" })).toHaveCount(0);
+  await picker.getByRole("button", { name: "Ice lead, Mewtwo" }).click();
+  await expect(editor.getByText("Ice Beam", { exact: true })).toBeVisible();
+  await add();
+  await expect(picker.getByRole("tab", { name: "Moveset Builds" })).toHaveAttribute("aria-selected", "true");
+  await expect(picker.getByRole("button", { name: /Mind lead, Mewtwo, already/ })).toBeDisabled();
+  await picker.getByRole("button", { name: "Rock pressure, Tyranitar" }).click();
+  await editor.getByRole("button", { name: "Save team" }).click();
+  await expect(page.getByRole("heading", { name: "Preset lineup" })).toBeVisible();
+  const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).player, GUEST_KEY);
+  const saved = await read();
+  expect(saved.buildTeams[0].slots).toEqual([
+    { pokemonId: "qa-0", buildId: "ice" }, { pokemonId: "qa-2", buildId: "rock" },
+  ]);
+  expect(saved.builds).toEqual(original);
+  expect(saved.party.find(c => c.id === "qa-0").heldItem).toBe("leftovers");
+  await page.reload();
+  expect((await read()).buildTeams[0].slots).toEqual(saved.buildTeams[0].slots);
+});

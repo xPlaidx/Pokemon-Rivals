@@ -1,6 +1,7 @@
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
 import { equippedCosmetics } from "../shared/cosmetics.js";
 import PinBadge from "./PinBadge";
+import TrainerFrontierStats from "./TrainerFrontierStats";
 import { pinDef } from "../shared/trainer-pins.js";
 import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useRef, useState } from "react";
@@ -218,6 +219,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </div>
             );
           })()}
+          <TrainerFrontierStats player={p} />
           {trainerUnlocks(p).some((u) => !u.unlocked) && (
             <details className="trainer-collapsible trainer-unlocks" aria-label="Upcoming Trainer unlocks">
               <summary>Upcoming unlocks · {trainerUnlocks(p).filter((u) => !u.unlocked).length}</summary>

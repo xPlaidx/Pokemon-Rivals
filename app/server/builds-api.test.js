@@ -6,6 +6,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
+import { planTargetVersion } from "../shared/builds.js";
 import { ownedMoves } from "../shared/pokemon-growth.js";
 import { giveThree } from "./test-support/friend-team.js";
 
@@ -22,6 +23,7 @@ test("builds are saved on the account and worn in a friend battle without changi
     const r = await fetch(base + path, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(10000) });
     return { status: r.status, data: r.status === 204 ? null : await r.json() };
   };
+  assert.equal((await call("health")).data.buildPlans, 3);
   const names = ["BuildAlice", "BuildBob"];
   const tokens = [];
   for (const name of names) tokens.push((await call("auth", { name, email: `${name}@example.test`, password: "testing-password-123", register: true })).data.token);
@@ -68,4 +70,51 @@ test("builds are saved on the account and worn in a friend battle without changi
   // Deleting the build clears it from the team.
   const gone = await call("builds/delete", { id: build.id }, a);
   assert.equal(gone.data.buildTeams[0].slots[0].buildId, null);
+  // The real account route creates a linked team plus both builds and never sends its internal retry receipts.
+  const partner = me.party.find(c => c.id === idsOf("BuildAlice")[1]);
+  const payload = { kind: "team", name: "AI pair", requestId: "0123456789abcdef0123456789abcdef",
+    slots: [{ pokemonId: mon.id, name: "Lead", moves: moves.slice(0, 1), item: null },
+      { pokemonId: partner.id, name: "Support", moves: ownedMoves(partner).slice(0, 1), item: null }] };
+  const invalid = await call("builds/plan", { ...payload, slots: [payload.slots[0], { ...payload.slots[1], pokemonId: "not-owned" }] }, a);
+  assert.equal(invalid.status, 400);
+  assert.equal((await call("me", undefined, a)).data.builds.length, 0);
+  const planned = await call("builds/plan", payload, a);
+  assert.equal(planned.status, 200, JSON.stringify(planned.data));
+  assert.equal(planned.data.builds.length, 2);
+  assert.equal(planned.data.buildTeams.at(-1).name, "AI pair");
+  assert.deepEqual(planned.data.buildTeams.at(-1).slots.map(slot => slot.buildId), planned.data.builds.map(build => build.id));
+  const repeated = await call("builds/plan", payload, a);
+  assert.equal(repeated.status, 200);
+  assert.deepEqual(repeated.data.builds, planned.data.builds);
+  assert.deepEqual(repeated.data.buildTeams, planned.data.buildTeams);
+  assert.equal(Object.hasOwn(repeated.data, "buildPlanRequests"), false);
+
+  const targetTeam = repeated.data.buildTeams.at(-1);
+  const update = { ...payload, slots:[...payload.slots].reverse(), requestId:"abcdabcdabcdabcdabcdabcdabcdabcd",
+    target:{id:targetTeam.id,version:planTargetVersion("team",targetTeam)} };
+  const wrongAccount = await call("builds/plan-update", update, b);
+  assert.equal(wrongAccount.status, 400);
+  const replaced = await call("builds/plan-update", update, a);
+  assert.equal(replaced.status, 200, JSON.stringify(replaced.data));
+  assert.equal(replaced.data.buildTeams.length, repeated.data.buildTeams.length);
+  assert.deepEqual(replaced.data.builds,repeated.data.builds);
+  assert.deepEqual(replaced.data.buildTeams.at(-1).slots.map(slot=>slot.pokemonId),[partner.id,mon.id]);
+  const retry = await call("builds/plan-update", update, a);
+  assert.deepEqual(retry.data.buildTeams,replaced.data.buildTeams);
+  const stale = await call("builds/plan-update", {...update,requestId:"22222222222222222222222222222222"},a);
+  assert.equal(stale.status,400);
+  assert.deepEqual((await call("me",undefined,a)).data.buildTeams,replaced.data.buildTeams);
+
+  const third = me.party.find(c => c.id === idsOf("BuildAlice")[2]);
+  const another = await call("builds/plan", { ...payload, name:"My named team", requestId:"33333333333333333333333333333333",
+    slots:[{ ...payload.slots[0],name:"Do not overwrite" },
+      { pokemonId:third.id,name:"Custom third build",moves:ownedMoves(third).slice(0,1),item:null }] }, a);
+  assert.equal(another.status,200,JSON.stringify(another.data));
+  assert.equal(another.data.builds.length,3);
+  assert.deepEqual(another.data.builds.slice(0,2),planned.data.builds);
+  assert.equal(another.data.builds.at(-1).name,"Custom third build");
+  assert.equal(another.data.buildTeams.at(-1).name,"My named team");
+  assert.deepEqual(another.data.buildTeams.at(-1).slots.map(slot=>slot.buildId),[planned.data.builds[0].id,another.data.builds.at(-1).id]);
+
+
 });

@@ -4,15 +4,16 @@ import CollectionFilters, {
   CollectionEmpty,
 } from "./CollectionFilters";
 import React, { useState } from "react";
-import { speciesLabel } from "../shared/game-data.js";
+import { catalog, speciesLabel } from "../shared/game-data.js";
 import { BackButton, SwipePage } from "./ui";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { storageSlots, BOX_SIZE } from "../shared/storage.js";
-import { breedSpecies, daycareSlotBlock } from "../shared/eggs.js";
+import { daycareTransferMoves } from "../shared/eggs.js";
 import { daycareIds } from "../shared/daycare.js";
 import { ITEMS } from "../shared/items.js";
 import HeldItemMark from "./HeldItemMark";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
+import DayCareMoves from "./DayCareMoves";
 
 // Choose a Pokémon for the Day Care from your party and boxes. It looks like the
 // Collection, but a tap picks a Pokémon instead of moving it.
@@ -23,6 +24,8 @@ export default function DayCarePicker({
   busy,
   back,
   onChoose,
+  replacingId,
+  onEmpty,
   onEquip,
 }) {
   const [box, setBox] = useCollectionBox(p),
@@ -35,32 +38,34 @@ export default function DayCarePicker({
   const mon = (id) => p.party.find((c) => c.id === id);
   const there = daycareIds(p);
   const state = p.daycare?.pairs?.[pair];
+  const replacing = mon(replacingId);
+  const stale = !!replacingId && state?.[side] !== replacingId;
   const other = mon(
     side === "a" ? state?.b : side === "b" ? state?.a : state?.a || state?.b,
   );
-  const wanted = side === "a" ? "Male" : side === "b" ? "Female" : null;
   // Why a Pokémon cannot go in (null when it can).
   const blocked = (c) =>
     p.idleExpedition?.team.some((x) => x.id === c.id)
       ? "On an expedition"
-      : p.teamIds.includes(c.id) && p.teamIds.length <= 1
+      : !replacing && p.teamIds.includes(c.id) && p.teamIds.length <= 1
         ? "Your only party Pokémon"
         : there.includes(c.id)
           ? "Already at the Day Care"
-          : state && side
-            ? daycareSlotBlock(p, state, side, c)
-            : null;
-  const matches = (c) => !!other && !!breedSpecies(other, c);
+          : null;
+  const eligibility = c => ({ learns:daycareTransferMoves(c, other), teaches:daycareTransferMoves(other, c) });
   const chosen = mon(selected);
   const visible = slots.filter((id) => filters.matches(mon(id)));
   const shownParty = p.teamIds.map(mon).filter(Boolean).filter(filters.matches);
-  const tile = (c, key, className) => (
+  const tile = (c, key, className) => {
+    const { learns, teaches } = eligibility(c);
+    const trains = learns.length + teaches.length > 0;
+    return (
     <button
       key={key}
       type="button"
-      disabled={busy || !!blocked(c) || !filters.matches(c)}
-      className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${matches(c) ? " daycare-match" : ""}`}
-      aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${matches(c) ? ", can make an egg" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
+      disabled={busy || stale || !!blocked(c) || !filters.matches(c)}
+      className={`${!filters.matches(c) ? "collection-nonmatch " : ""}${className}${selected === c.id ? " selected" : ""}${trains ? " daycare-move-match" : ""}`}
+      aria-label={`${c.species}${c.gender === "M" ? ", male" : c.gender === "F" ? ", female" : ""}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${trains ? ", can share egg moves" : ""}${blocked(c) ? `, ${blocked(c)}` : ""}`}
       aria-pressed={selected === c.id}
       onClick={() => { setSelected(selected === c.id ? null : c.id); setItemSheet(false); }}
     >
@@ -76,24 +81,24 @@ export default function DayCarePicker({
         )}
       </small>
     </button>
-  );
+    );
+  };
+  const chosenFit = chosen && other && eligibility(chosen);
   return (
     <SwipePage back={back} className="eggs-page daycare-pick-page">
       <header className="subpage-heading">
         <BackButton label="Back to Day Care" onClick={back} />
-        <h1 className="page-title">
-          {wanted
-            ? `Choose a ${wanted === "Male" ? "male" : "female"}`
-            : "Choose a Pokémon"}
-        </h1>
+        <h1 className="page-title">{replacing ? "Replace Pokémon" : "Choose a Pokémon"}</h1>
       </header>
       <p className="muted daycare-pick-hint">
-        {wanted
-          ? `This is the ${wanted} slot: only ${wanted === "Male" ? "males" : "females"} and Dittos can go in, the others are greyed out.${other ? ` Pokémon marked with an egg can make an egg with ${other.nickname || speciesLabel(other.species)}.` : ""}`
-          : other
-            ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. Pokémon marked with an egg can make an egg together.`
-            : "Pick a Pokémon to train at the Day Care. A male and a female of one species, or a Ditto with anything else, can make eggs."}
+        {other
+          ? `Pick a partner for ${other.nickname || speciesLabel(other.species)}. An outlined tile means they can share egg moves.`
+          : "Either slot accepts any Pokémon. Select one to see its current moves."}
       </p>
+      {replacing && <div className="daycare-replace-summary">
+        <span>{stale ? "This slot changed. Go back and open it again." : `Replacing ${replacing.nickname || speciesLabel(replacing.species)}`}</span>
+        {!stale && <button type="button" className="btn secondary" disabled={busy} onClick={() => onEmpty(replacingId)}>Leave slot empty</button>}
+      </div>}
       <CollectionFilters filters={filters} onChange={() => setSelected(null)} />
       {!visible.length && !shownParty.length && <CollectionEmpty />}
       <div className="storage-board picker-board">
@@ -182,6 +187,12 @@ export default function DayCarePicker({
             {chosen.nickname || speciesLabel(chosen.species)} · Lv.{" "}
             {chosen.level}
           </strong>
+          <DayCareMoves mon={chosen} />
+          {chosenFit && <div className="daycare-picker-fit muted">
+            {chosenFit.learns.length > 0 && <small><strong>Can learn:</strong> {chosenFit.learns.map(id => catalog.moves[id].name).join(", ")}</small>}
+            {chosenFit.teaches.length > 0 && <small><strong>Can teach:</strong> {chosenFit.teaches.map(id => catalog.moves[id].name).join(", ")}</small>}
+            {!chosenFit.learns.length && !chosenFit.teaches.length && <small>No egg moves to share.</small>}
+          </div>}
           <button type="button" className="daycare-item" disabled={busy} aria-label={`Held item: ${chosen.heldItem ? ITEMS[chosen.heldItem]?.name || chosen.heldItem : "none"}. Change`} onClick={() => setItemSheet(true)}>
             <HeldItemLine item={chosen.heldItem} />
             <span className="daycare-item-change">Change</span>
@@ -190,10 +201,10 @@ export default function DayCarePicker({
           <button
             type="button"
             className="btn primary"
-            disabled={busy}
+            disabled={busy || stale || !!blocked(chosen)}
             onClick={() => onChoose(chosen.id)}
           >
-            Leave at Day Care
+            {replacing ? "Swap into Day Care" : "Leave at Day Care"}
           </button>
         </section>
       )}

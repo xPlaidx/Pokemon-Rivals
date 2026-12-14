@@ -9,6 +9,15 @@ import CoreMotion
 import HealthKit
 import WidgetKit
 import SafariServices
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+#if RIVALS_PERSONAL_CHATGPT
+import AuthenticationServices
+import CryptoKit
+import Network
+import Security
+#endif
 
 // Bundle-only native playback avoids WKWebView AudioContext suspension on device.
 final class RivalsAudio: NSObject, AVAudioPlayerDelegate {
@@ -658,6 +667,11 @@ final class RivalsWidgetStore {
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
     private weak var rivalsBridge: RivalsBridgeViewController?
+    #if RIVALS_PERSONAL_CHATGPT
+    private let personalChatGPT = PersonalChatGPT()
+    #endif
+    private let appleIntelligence = RivalsAppleIntelligence()
+    private let rotomViewport = RotomKeyboardViewport()
     private let audio = RivalsAudio()
     private let backup = RivalsBackup()
     private let mail = RivalsMail()
@@ -720,6 +734,45 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         }
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        if message.name == "rivalsRotomViewport" {
+            let origin = message.frameInfo.securityOrigin
+            guard message.frameInfo.isMainFrame, let webView = message.webView, webView === rivalsBridge?.webView,
+                  origin.protocol == "capacitor", origin.host == "localhost", origin.port == 0,
+                  let active = message.body as? Bool else {
+                replyHandler(nil, "Invalid Rotom viewport request."); return
+            }
+            rotomViewport.setActive(active, webView: webView)
+            replyHandler(["ok": true], nil)
+            return
+        }
+        if message.name == "rivalsAppleIntelligence" {
+            let origin = message.frameInfo.securityOrigin
+            guard message.frameInfo.isMainFrame, message.webView === rivalsBridge?.webView,
+                  origin.protocol == "capacitor", origin.host == "localhost", origin.port == 0,
+                  let data = message.body as? [String: Any] else {
+                replyHandler(nil, "Only Rivals’ bundled screen can use on-device Rotom.")
+                return
+            }
+            appleIntelligence.handle(data, reply: replyHandler)
+            return
+        }
+        #if RIVALS_PERSONAL_CHATGPT
+        if message.name == "rivalsPersonalChatGPT" {
+            let origin = message.frameInfo.securityOrigin
+            guard message.frameInfo.isMainFrame,
+                  message.webView === rivalsBridge?.webView,
+                  origin.protocol == "capacitor", origin.host == "localhost", origin.port == 0 else {
+                replyHandler(nil, "Only Rivals’ bundled screen can use the personal ChatGPT test.")
+                return
+            }
+            guard let data = message.body as? [String: Any] else {
+                replyHandler(nil, "Invalid ChatGPT request.")
+                return
+            }
+            personalChatGPT.handle(data, reply: replyHandler)
+            return
+        }
+        #endif
         if message.name == "rivalsNotifications" {
             guard message.frameInfo.isMainFrame else {
                 replyHandler(nil, "Invalid notifications request.")
@@ -848,6 +901,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsSteps")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsNotifications")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppInfo")
+        bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppleIntelligence")
+        bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsRotomViewport")
+        #if RIVALS_PERSONAL_CHATGPT
+        bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsPersonalChatGPT")
+        #endif
         feedback.prepare()
         window?.rootViewController = bridge
         window?.makeKeyAndVisible()
@@ -881,3 +939,732 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
 }
+
+#if RIVALS_PERSONAL_CHATGPT
+struct PlanAttempt {
+    let redirect: String
+    let state: String
+    let nonce: String
+    let verifier: String
+
+    init(port: UInt16, state: String) throws {
+        redirect = "http://127.0.0.1:\(port)/auth/callback"
+        self.state = state
+        nonce = try PlanAttempt.random()
+        verifier = try PlanAttempt.random()
+    }
+
+    private static func random() throws -> String {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        let result = bytes.withUnsafeMutableBytes {
+            SecRandomCopyBytes(kSecRandomDefault, $0.count, $0.baseAddress!)
+        }
+        guard result == errSecSuccess else { throw ProbeFailure("Secure randomness unavailable.") }
+        return Data(bytes).urlBase64
+    }
+
+    var authorizationURL: URL? {
+        let defaults = UserDefaults.standard
+        let key = "rivals.personal.oauth.host-id"
+        let host = defaults.string(forKey: key) ?? "urn:uuid:" + UUID().uuidString.lowercased()
+        defaults.set(host, forKey: key)
+        var url = URLComponents(string: "https://auth.openai.com/api/accounts/authorize")!
+        let arguments = [
+            "client_id": "dynamic_agent_client", "agent_name_hint": "Pokémon Rivals Beta",
+            "ext_agent_host_id": host, "response_type": "code", "redirect_uri": redirect,
+            "scope": "openid profile email resource.invoke chatgpt.tokens.use.direct",
+            "resource": "https://api.openai.com/v1", "state": state, "nonce": nonce,
+            "code_challenge_method": "S256",
+            "code_challenge": Data(SHA256.hash(data: Data(verifier.utf8))).urlBase64
+        ]
+        url.queryItems = arguments.map { URLQueryItem(name: $0.key, value: $0.value) }
+        return url.url
+    }
+}
+
+struct ProbeFailure: LocalizedError {
+    let message: String
+    let reconnect: Bool
+    init(_ message: String, reconnect: Bool = false) { self.message = message; self.reconnect = reconnect }
+    var errorDescription: String? { message }
+}
+
+private extension Data {
+    var urlBase64: String {
+        base64EncodedString().replacingOccurrences(of: "=", with: "")
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+    }
+    init?(urlBase64 value: String) {
+        let text = value.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        self.init(base64Encoded: text + String(repeating: "=", count: (4 - text.count % 4) % 4))
+    }
+}
+
+private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+// A direct plan request can deliver valid SSE without a Content-Type header.
+// Mirror the official client: allow an omitted header, never accept explicit non-SSE,
+// and only return a nonempty reply following a complete event.
+struct PlanStream {
+    private var lineBytes = Data()
+    private var afterCR = false
+    private var frames: [String] = []
+    private var frameSize = 0
+    private var wireSize = 0
+    private var sawBOM = false
+    private var text = ""
+
+    static func checkContentType(_ raw: String?) throws {
+        let mime = raw?.components(separatedBy: ";").first?
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let mime, !mime.isEmpty, mime != "text/event-stream" else { return }
+        let safe = ["application/json", "text/html", "text/plain", "application/octet-stream"].contains(mime)
+            ? mime : "unknown content type"
+        throw ProbeFailure("ChatGPT returned a non-streaming reply (\(safe)).")
+    }
+
+    // Parse bytes explicitly so blank SSE separators survive and a partial line
+    // can never grow without a bound. Handles CR, LF and CRLF line endings.
+    mutating func feed(_ byte: UInt8) throws -> String? {
+        if afterCR {
+            afterCR = false
+            if byte == 10 { return nil }
+        }
+        if byte == 13 || byte == 10 {
+            afterCR = byte == 13
+            guard let line = String(data: lineBytes, encoding: .utf8) else {
+                throw ProbeFailure("ChatGPT returned invalid reply text.")
+            }
+            lineBytes.removeAll(keepingCapacity: true)
+            return try consume(line)
+        }
+        lineBytes.append(byte)
+        guard lineBytes.count <= 512_000 else { throw ProbeFailure("ChatGPT returned an oversized response line.") }
+        return nil
+    }
+
+    private mutating func consume(_ raw: String) throws -> String? {
+        let line = !sawBOM && raw.hasPrefix("\u{FEFF}") ? String(raw.dropFirst()) : raw
+        sawBOM = true
+        wireSize += raw.utf8.count + 1
+        guard wireSize <= 2_000_000 else { throw ProbeFailure("The reply was too large to preview.") }
+        if line.isEmpty {
+            guard !frames.isEmpty else { return nil }
+            let block = frames.joined(separator: "\n")
+            frames.removeAll(keepingCapacity: true)
+            frameSize = 0
+            guard block != "[DONE]" else { return nil }
+            guard let object = try? JSONSerialization.jsonObject(with: Data(block.utf8)) as? [String: Any],
+                  let type = object["type"] as? String else {
+                throw ProbeFailure("ChatGPT sent a malformed response event. Please try again.")
+            }
+            switch type {
+            case "response.output_text.delta":
+                guard let delta = object["delta"] as? String else {
+                    throw ProbeFailure("ChatGPT sent a malformed text event. Please try again.")
+                }
+                text += delta
+                guard text.utf8.count <= 6000 else { throw ProbeFailure("The reply was too long to preview.") }
+            case "response.completed":
+                guard let response = object["response"] as? [String: Any], response["status"] as? String == "completed",
+                      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    throw ProbeFailure("ChatGPT did not return a completed build suggestion.")
+                }
+                return text
+            case "error", "response.failed", "response.incomplete":
+                throw ProbeFailure("ChatGPT did not finish its recommendation. Please try again.")
+            default: break
+            }
+        } else if line == "data" || line.hasPrefix("data:") {
+            var data = line.dropFirst(5)
+            if data.first == " " { data = data.dropFirst() }
+            frameSize += data.utf8.count + 1
+            guard frameSize <= 512_000 else { throw ProbeFailure("ChatGPT returned an oversized response event.") }
+            frames.append(String(data))
+        }
+        return nil
+    }
+}
+
+enum PlanProbe {
+    struct Connection {
+        let access: String
+        let model: String
+        let expiry: Date
+    }
+    private static func makeSession() -> URLSession {
+        let setup = URLSessionConfiguration.ephemeral
+        setup.timeoutIntervalForRequest = 35
+        setup.timeoutIntervalForResource = 55
+        setup.httpShouldSetCookies = false
+        return URLSession(configuration: setup, delegate: NoRedirect(), delegateQueue: nil)
+    }
+    static func connect(attempt: PlanAttempt, code: String, clientID: String) async throws -> Connection {
+        let session = makeSession()
+        defer { session.invalidateAndCancel() }
+        var exchange = URLRequest(url: URL(string: "https://auth.openai.com/api/accounts/oauth/token")!)
+        exchange.httpMethod = "POST"
+        exchange.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        let args = [
+            "grant_type": "authorization_code", "client_id": clientID, "code": code,
+            "redirect_uri": attempt.redirect, "code_verifier": attempt.verifier,
+            "resource": "https://api.openai.com/v1"
+        ]
+        let unreserved = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
+        exchange.httpBody = Data(args.map { pair in
+            pair.key + "=" + (pair.value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? "")
+        }.joined(separator: "&").utf8)
+        let token = try await json(session, exchange, stage: "Authorization exchange")
+        let granted = Set((token["scope"] as? String ?? "").split(separator: " ").map(String.init))
+        guard granted.contains("chatgpt.tokens.use.direct"), granted.contains("resource.invoke"),
+              (token["token_type"] as? String)?.lowercased() == "bearer",
+              let identity = token["id_token"] as? String, let access = token["access_token"] as? String,
+              !access.isEmpty, let expiresIn = token["expires_in"] as? Double, expiresIn > 30 else { throw ProbeFailure("The account didn’t grant ChatGPT plan access.") }
+        try await checkID(identity, nonce: attempt.nonce, audience: clientID, session: session)
+
+        var models = URLRequest(url: URL(string: "https://api.openai.com/v1/models")!)
+        models.setValue("Bearer " + access, forHTTPHeaderField: "Authorization")
+        let catalog = try await json(session, models, stage: "Model discovery")
+        let listed = (catalog["models"] as? [[String: Any]] ?? []).compactMap { row -> String? in
+            guard row["visibility"] as? String == "list" else { return nil }
+            return row["slug"] as? String
+        }
+        guard let model = listed.first(where: { $0.localizedCaseInsensitiveContains("mini") }) ?? listed.first
+        else { throw ProbeFailure("No model was available for this local test.") }
+
+        return Connection(access: access, model: model, expiry: Date().addingTimeInterval(expiresIn - 20))
+    }
+
+    static func ask(_ connection: Connection, prompt: String, previous: [[String: String]]) async throws -> String {
+        guard Date() < connection.expiry else { throw ProbeFailure("Your ChatGPT session expired. Connect again.") }
+        let session = makeSession()
+        defer { session.invalidateAndCancel() }
+        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!)
+        request.httpMethod = "POST"
+        request.setValue("Bearer " + connection.access, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "model": connection.model, "store": false, "stream": true,
+            "input": previous + [["role": "user", "content": prompt]]
+        ])
+        let (body, response) = try await session.bytes(for: request)
+        if (response as? HTTPURLResponse)?.statusCode == 401 {
+            throw ProbeFailure("Your ChatGPT connection expired. Please connect again.", reconnect: true)
+        }
+        try checkHTTP(response, stage: "Plan inference")
+        try PlanStream.checkContentType((response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type"))
+        var parser = PlanStream()
+        for try await byte in body {
+            try Task.checkCancellation()
+            if let result = try parser.feed(byte) { return result }
+        }
+        throw ProbeFailure("ChatGPT’s reply ended before it finished. Please try again.")
+    }
+
+    private static func checkHTTP(_ response: URLResponse, stage: String) throws {
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw ProbeFailure("\(stage) did not succeed (HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)).")
+        }
+    }
+
+    private static func json(_ session: URLSession, _ request: URLRequest, stage: String) async throws -> [String: Any] {
+        let (data, response) = try await session.data(for: request)
+        try checkHTTP(response, stage: stage)
+        guard data.count < 2_000_000, let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw ProbeFailure("\(stage) returned an unexpected response.")
+        }
+        return object
+    }
+
+    private static func checkID(_ jwt: String, nonce: String, audience: String, session: URLSession) async throws {
+        func invalid() -> ProbeFailure { ProbeFailure("OpenAI’s identity token could not be verified.") }
+        let fields = jwt.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
+        guard jwt.utf8.count < 65_536, fields.count == 3,
+              let headerData = Data(urlBase64: fields[0]), let payload = Data(urlBase64: fields[1]),
+              let signature = Data(urlBase64: fields[2]),
+              let header = try JSONSerialization.jsonObject(with: headerData) as? [String: Any],
+              let claims = try JSONSerialization.jsonObject(with: payload) as? [String: Any],
+              let kid = header["kid"] as? String, let alg = header["alg"] as? String, ["RS256", "ES256"].contains(alg) else { throw invalid() }
+        let issuer = "https://auth.openai.com"
+        let metadata = try await json(session, URLRequest(url: URL(string: issuer + "/.well-known/openid-configuration")!),
+                                      stage: "OpenAI identity discovery")
+        guard metadata["issuer"] as? String == issuer, let keyURL = metadata["jwks_uri"] as? String,
+              let url = URL(string: keyURL), url.scheme == "https", url.host == "auth.openai.com",
+              url.port == nil, url.user == nil, url.password == nil else { throw invalid() }
+        let jwks = try await json(session, URLRequest(url: url), stage: "OpenAI identity keys")
+        let keys = (jwks["keys"] as? [[String: Any]] ?? []).filter { ($0["kid"] as? String) == kid }
+        guard keys.count == 1, let key = keys.first,
+              (key["use"] == nil || key["use"] as? String == "sig"),
+              (key["alg"] == nil || key["alg"] as? String == alg) else { throw invalid() }
+        let message = Data((fields[0] + "." + fields[1]).utf8)
+        let verified: Bool
+        if alg == "RS256", key["kty"] as? String == "RSA",
+           let n = key["n"] as? String, let e = key["e"] as? String,
+           let modulus = Data(urlBase64: n), let exponent = Data(urlBase64: e),
+           (256...1024).contains(modulus.count), (1...8).contains(exponent.count) {
+            let attributes = [kSecAttrKeyType: kSecAttrKeyTypeRSA, kSecAttrKeyClass: kSecAttrKeyClassPublic] as CFDictionary
+            guard let publicKey = SecKeyCreateWithData(sequence(integer(modulus) + integer(exponent)) as CFData, attributes, nil)
+            else { throw invalid() }
+            verified = SecKeyVerifySignature(publicKey, .rsaSignatureMessagePKCS1v15SHA256, message as CFData, signature as CFData, nil)
+        } else if alg == "ES256", key["kty"] as? String == "EC", key["crv"] as? String == "P-256",
+                  let x = key["x"] as? String, let y = key["y"] as? String,
+                  let xb = Data(urlBase64: x), let yb = Data(urlBase64: y), xb.count == 32, yb.count == 32 {
+            let publicKey = try P256.Signing.PublicKey(x963Representation: Data([4]) + xb + yb)
+            let sig = try P256.Signing.ECDSASignature(rawRepresentation: signature)
+            verified = publicKey.isValidSignature(sig, for: message)
+        } else { throw invalid() }
+        let audiences = claims["aud"] as? [String] ?? (claims["aud"] as? String).map { [$0] } ?? []
+        let now = Date().timeIntervalSince1970
+        guard verified, claims["iss"] as? String == issuer, audiences.contains(audience),
+              (audiences.count == 1 && claims["azp"] == nil || claims["azp"] as? String == audience),
+              let exp = claims["exp"] as? Double, exp > now,
+              claims["nbf"] == nil || (claims["nbf"] as? Double ?? .infinity) <= now + 30,
+              claims["nonce"] as? String == nonce, let sub = claims["sub"] as? String, !sub.isEmpty
+        else { throw invalid() }
+    }
+
+    private static func length(_ n: Int) -> Data {
+        if n < 128 { return Data([UInt8(n)]) }
+        let bytes = n > 255 ? [UInt8(n >> 8), UInt8(n & 255)] : [UInt8(n)]
+        return Data([128 + UInt8(bytes.count)] + bytes)
+    }
+
+    private static func integer(_ payload: Data) -> Data {
+        var value = Data(payload.drop(while: { $0 == 0 }))
+        if value.isEmpty || value.first! >= 128 { value.insert(0, at: 0) }
+        return Data([2]) + length(value.count) + value
+    }
+
+    private static func sequence(_ payload: Data) -> Data {
+        Data([48]) + length(payload.count) + payload
+    }
+}
+
+@MainActor
+final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextProviding {
+    private var running = false
+    private var connection: PlanProbe.Connection?
+    private var onConnect: ((Any?, String?) -> Void)?
+    private var asking = false
+    private var askTask: Task<Void, Never>?
+    private var gameProfile: String?
+
+    func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+        guard let profile = body["profile"] as? String, (1...128).contains(profile.utf8.count),
+              let action = body["action"] as? String else {
+            reply(nil, "Choose a Rivals profile before connecting ChatGPT."); return
+        }
+        // A ChatGPT grant belongs only to this installation and the Rivals profile
+        // that connected it. The profile key is never sent to OpenAI or persisted.
+        if profile != gameProfile {
+            guard action == "status" || action == "connect" else {
+                reply(nil, "Connect ChatGPT for this Rivals profile."); return
+            }
+            if running { finish("Rivals profile changed. Please connect again.") }
+            askTask?.cancel()
+            connection = nil
+            gameProfile = profile
+        }
+        let connected = connection.map { $0.expiry > Date() } ?? false
+        if !connected { connection = nil }
+        switch action {
+        case "status":
+            reply(["connected": connected], nil)
+        case "disconnect":
+            guard !asking, !running else { reply(nil, "Please wait for the current request."); return }
+            connection = nil
+            reply(["connected": false], nil)
+        case "connect":
+            guard !running, !asking else { reply(nil, "Please wait for the current request."); return }
+            if connected { reply(["connected": true], nil); return }
+            onConnect = reply
+            start()
+        case "cancelAsk":
+            askTask?.cancel()
+            reply(["canceled": true], nil)
+        case "ask":
+            guard body["consent"] as? Bool == true,
+                  let prompt = body["prompt"] as? String, (1...24_000).contains(prompt.utf8.count),
+                  let history = body["history"] as? [[String: String]], history.count <= 8, history.count % 2 == 0,
+                  history.reduce(0, { $0 + ($1["content"]?.utf8.count ?? 0) }) <= 80_000,
+                  history.enumerated().allSatisfy({ ix, row in
+                      row.count == 2 && row["role"] == (ix % 2 == 0 ? "user" : "assistant") &&
+                      (1...24_000).contains(row["content"]?.utf8.count ?? 0)
+                  }) else { reply(nil, "Invalid or oversized build request."); return }
+            guard !asking, !running, let connection else {
+                reply(nil, "Connect ChatGPT before asking for a build."); return
+            }
+            asking = true
+            askTask = Task {
+                defer { asking = false; askTask = nil }
+                do {
+                    let result = try await PlanProbe.ask(connection, prompt: prompt, previous: history)
+                    try Task.checkCancellation()
+                    reply(["reply": result], nil)
+                } catch {
+                    if !Task.isCancelled, gameProfile == profile, (error as? ProbeFailure)?.reconnect == true { self.connection = nil }
+                    reply(nil, Task.isCancelled ? "Stopped." : ((error as? ProbeFailure)?.message ?? "The on-device ChatGPT request didn’t finish."))
+                }
+            }
+        default: reply(nil, "Unknown ChatGPT action.")
+        }
+    }
+    private var listener: NWListener?
+    private var session: ASWebAuthenticationSession?
+    private var timeout: Task<Void, Never>?
+    private var browserCallbackSeen = false
+    private var state = ""
+    private var startToken = ""
+    private var attempt: PlanAttempt?
+    private var credential: (code: String, clientID: String)?
+    private var denied = false
+    private var inference: Task<Void, Never>?
+    private var generation = UUID()
+
+    private func start() {
+        guard !running else { return }
+        generation = UUID()
+        denied = false
+        running = true
+        state = UUID().uuidString
+        startToken = UUID().uuidString
+        browserCallbackSeen = false
+        do {
+            let params = NWParameters.tcp
+            params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+            let server = try NWListener(using: params)
+            listener = server
+            server.stateUpdateHandler = { [weak self, weak server] next in
+                Task { @MainActor in
+                    guard let self, let server, self.listener === server else { return }
+                    switch next {
+                    case .ready:
+                        guard let port = server.port else { return self.finish("Could not bind the local browser callback.") }
+                        self.presentBrowser(port: port.rawValue)
+                    case .failed: self.finish("iOS could not start the loopback listener.")
+                    default: break
+                    }
+                }
+            }
+            server.newConnectionHandler = { [weak self, weak server] connection in
+                Task { @MainActor in
+                    guard let self, let server, self.listener === server else { connection.cancel(); return }
+                    self.receive(connection)
+                }
+            }
+            server.start(queue: .main)
+            timeout = Task { [weak self] in
+                do { try await Task.sleep(nanoseconds: 180_000_000_000) } catch { return }
+                self?.finish("The browser did not complete the local callback.")
+            }
+        } catch {
+            finish("iOS could not start a listener bound to 127.0.0.1.")
+        }
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
+    }
+
+    private func presentBrowser(port: UInt16) {
+        guard let request = try? PlanAttempt(port: port, state: state), let url = request.authorizationURL else {
+            return finish("Could not prepare secure local sign-in.")
+        }
+        attempt = request
+        let current = generation
+        let web = ASWebAuthenticationSession(url: url, callbackURLScheme: "rivals-personal-return") { [weak self] url, _ in
+            Task { @MainActor in
+                guard let self, self.running, current == self.generation else { return }
+                guard self.browserCallbackSeen, let url, url.scheme == "rivals-personal-return", url.host == "complete",
+                      URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value == self.startToken else {
+                    return self.finish("The browser closed without a verified return to the app.")
+                }
+                if self.denied { return self.finish("ChatGPT plan access was declined. Nothing was saved.") }
+                guard let attempt = self.attempt, let credential = self.credential else {
+                    return self.finish("ChatGPT did not return a complete authorization.")
+                }
+                self.listener?.cancel()
+                self.listener = nil
+                self.inference = Task {
+                    do {
+                        let result = try await PlanProbe.connect(attempt: attempt, code: credential.code, clientID: credential.clientID)
+                        guard !Task.isCancelled, current == self.generation else { return }
+                        self.connection = result
+                        self.finish(nil)
+                    } catch {
+                        guard !Task.isCancelled, current == self.generation else { return }
+                        self.finish((error as? ProbeFailure)?.message ?? "The secure local request did not finish.")
+                    }
+                }
+            }
+        }
+        web.presentationContextProvider = self
+        web.prefersEphemeralWebBrowserSession = true
+        session = web
+        if !web.start() { finish("iOS declined to open the browser for this local test.") }
+    }
+
+    private func receive(_ connection: NWConnection) {
+        connection.start(queue: .main)
+        receiveHeader(connection, buffer: Data(), attemptID: generation)
+    }
+
+    private func receiveHeader(_ connection: NWConnection, buffer: Data, attemptID: UUID) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384 - buffer.count) { [weak self] data, _, ended, error in
+            Task { @MainActor in
+                guard let self, self.running, self.generation == attemptID, error == nil,
+                      let data, !data.isEmpty else { connection.cancel(); return }
+                let all = buffer + data
+                guard let end = all.range(of: Data([13, 10])) else {
+                    if !ended, all.count < 16_384 {
+                        self.receiveHeader(connection, buffer: all, attemptID: attemptID)
+                    } else { connection.cancel() }
+                    return
+                }
+                guard let first = String(data: all.prefix(upTo: end.lowerBound), encoding: .utf8) else {
+                    connection.cancel(); return
+                }
+                let words = first.split(separator: " ")
+                guard words.count == 3, words[0] == "GET", words[1].hasPrefix("/"),
+                      let request = URLComponents(string: String(words[1])),
+                      request.host == nil, request.fragment == nil else { connection.cancel(); return }
+                let params = request.queryItems ?? []
+                guard request.path == "/auth/callback", !self.browserCallbackSeen,
+                      params.filter({ $0.name == "state" }).map(\.value) == [self.state] else {
+                    self.reply(connection, status: "400 Bad Request", body: "Invalid callback.")
+                    return
+                }
+                let codes = params.filter { $0.name == "code" }.compactMap(\.value)
+                let failures = params.filter { $0.name == "error" }.compactMap(\.value)
+                let clients = params.filter { $0.name == "client_id" }.compactMap(\.value)
+                if failures == ["access_denied"], codes.isEmpty {
+                    self.denied = true
+                } else if failures.isEmpty, codes.count == 1, clients.count == 1,
+                          !codes[0].isEmpty, codes[0].utf8.count < 4096,
+                          clients[0].range(of: #"^oaiapp_[A-Za-z0-9_-]{3,120}$"#, options: .regularExpression) != nil {
+                    self.credential = (codes[0], clients[0])
+                } else {
+                    return self.reply(connection, status: "400 Bad Request", body: "Authorization was incomplete. Return to the test and try again.")
+                }
+                self.browserCallbackSeen = true
+                let ret = "rivals-personal-return://complete?id=\(self.startToken)"
+                self.reply(connection, status: "302 Found", headers: "Location: \(ret)\r\n",
+                           body: "<html><body><a href=\"\(ret)\">Return to Rivals</a></body></html>")
+            }
+        }
+    }
+
+    private func reply(_ connection: NWConnection, status: String, headers: String = "", body: String = "") {
+        let response = "HTTP/1.1 \(status)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\(headers)Content-Length: \(body.utf8.count)\r\n\r\n\(body)"
+        connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
+    }
+
+    private func finish(_ message: String?) {
+        let reply = onConnect
+        onConnect = nil
+        running = false
+        generation = UUID()
+        inference?.cancel()
+        inference = nil
+        attempt = nil
+        credential = nil
+        timeout?.cancel()
+        timeout = nil
+        listener?.cancel()
+        listener = nil
+        session?.cancel()
+        session = nil
+        state = ""
+        startToken = ""
+        if let message { reply?(nil, message) } else { reply?(["connected": true], nil) }
+    }
+}
+#endif
+
+// While the full-screen planner is open, only its transcript should scroll.
+// UIKit's keyboard focus may pan the outer WKWebView even when CSS locks the document.
+@MainActor
+final class RotomKeyboardViewport: NSObject {
+    private weak var webView: WKWebView?
+    private var offset: NSKeyValueObservation?
+    private var originalBounces: Bool?
+
+    func setActive(_ active: Bool, webView: WKWebView) {
+        if active {
+            guard self.webView == nil else { return }
+            self.webView = webView
+            originalBounces = webView.scrollView.bounces
+            webView.scrollView.bounces = false
+            offset = webView.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
+                DispatchQueue.main.async { [weak self] in self?.pin() }
+            }
+            let center = NotificationCenter.default
+            center.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+            center.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
+            center.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
+            pin()
+        } else if self.webView === webView {
+            let restore = originalBounces
+            self.webView = nil
+            offset = nil
+            originalBounces = nil
+            if let restore { webView.scrollView.bounces = restore }
+            NotificationCenter.default.removeObserver(self)
+        }
+    }
+
+    private func pin() {
+        guard let scroll = webView?.scrollView else { return }
+        let resting = CGPoint(x: -scroll.adjustedContentInset.left, y: -scroll.adjustedContentInset.top)
+        guard abs(scroll.contentOffset.x - resting.x) > 0.5 || abs(scroll.contentOffset.y - resting.y) > 0.5 else { return }
+        scroll.setContentOffset(resting, animated: false)
+    }
+
+    @objc private func keyboardChanged(_ notification: Notification) {
+        guard let web = webView, let window = web.window else { return }
+        var height = 0.0
+        if notification.name != UIResponder.keyboardWillHideNotification,
+           let screenFrame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
+            let keyboard = window.screen.coordinateSpace.convert(screenFrame, to: web)
+            let bounds = web.bounds
+            if keyboard.maxY >= bounds.maxY - 8 && keyboard.intersects(bounds) && keyboard.width >= bounds.width * 0.7 {
+                height = max(0, bounds.maxY - keyboard.minY)
+            }
+        }
+        let visibleHeight = max(1, Int((web.bounds.height - height).rounded(.down)))
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:rotom-keyboard', {detail:{height:\(visibleHeight), open:\(height > 0)}}));")
+        pin()
+    }
+}
+
+// Rotom's local provider intentionally uses the on-device model only.
+@MainActor
+final class RivalsAppleIntelligence {
+    private var task: Task<Void, Never>?
+
+    func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+        guard let action = body["action"] as? String else {
+            reply(nil, "Invalid on-device Rotom request."); return
+        }
+        if action == "cancelAsk" {
+            task?.cancel()
+            reply(["canceled": true], nil)
+            return
+        }
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            let status = Self.modelStatus()
+            if action == "status" { reply(status, nil); return }
+            guard status["available"] as? Bool == true else {
+                reply(nil, "Apple Intelligence isn’t ready on this iPhone."); return
+            }
+            guard action == "ask", body["consent"] as? Bool == true,
+                  let prompt = body["prompt"] as? String, (1...7_000).contains(prompt.utf8.count) else {
+                reply(nil, "Invalid or oversized on-device Rotom request."); return
+            }
+            guard task == nil else { reply(nil, "Please wait for the current request."); return }
+            task = Task {
+                defer { task = nil }
+                do {
+                    let session = LanguageModelSession(model: .default, instructions: """
+                        You are Rotom, a concise Pokémon Rivals coach. Use only Generation 4 and the supplied game data.
+                        Do not assume ownership or unlocks, invent IDs, or claim to save or change anything.
+                        Use null when no complete recommendation exists. Offer short tactical advice in the message.
+                        """)
+                    let response = try await session.respond(to: Prompt(prompt), generating: RotomLocalReply.self)
+                    try Task.checkCancellation()
+                    let json = try JSONEncoder().encode(response.content)
+                    guard json.count <= 6_000 else {
+                        reply(nil, "That answer was too long. Try a shorter question."); return
+                    }
+                    reply(["reply": String(decoding: json, as: UTF8.self)], nil)
+                } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
+                    reply(nil, "That’s too much for on-device Rotom at once. Try a shorter question or fewer Pokémon.")
+                } catch {
+                    reply(nil, Task.isCancelled ? "Stopped." : "Apple Intelligence couldn’t answer this time. Try rephrasing your question.")
+                }
+            }
+            return
+        }
+        #endif
+        if action == "status" { reply(["available": false, "reason": "unsupported"], nil) }
+        else { reply(nil, "On-device Rotom requires Apple Intelligence on iOS 26 or later.") }
+    }
+
+    #if canImport(FoundationModels)
+    @available(iOS 26.0, *)
+    private static func modelStatus() -> [String: Any] {
+        switch SystemLanguageModel.default.availability {
+        case .available: return ["available": true]
+        case .unavailable(.appleIntelligenceNotEnabled): return ["available": false, "reason": "disabled"]
+        case .unavailable(.modelNotReady): return ["available": false, "reason": "not_ready"]
+        case .unavailable(.deviceNotEligible): return ["available": false, "reason": "unsupported"]
+        default: return ["available": false, "reason": "unavailable"]
+        }
+    }
+    #endif
+}
+
+#if canImport(FoundationModels)
+@available(iOS 26.0, *)
+@Generable
+struct RotomLocalReply: Encodable {
+    @Guide(description: "A brief, conversational answer to the last player question.")
+    var message: String
+    @Guide(description: "A complete ideal build or team, or null when not requested or not enough candidates.")
+    var ideal: RotomLocalPlan?
+    @Guide(description: "A complete build or team using only available moves and items, or null.")
+    var proposal: RotomLocalPlan?
+    @Guide(description: "Only when requested by setup, up to three Pokémon to consider catching. Otherwise omit.")
+    var suggestions: [RotomLocalSuggestion]?
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct RotomLocalSuggestion: Encodable {
+    @Guide(description: "The Pokémon species name.")
+    var species: String
+    @Guide(description: "Why this Pokémon could fit, in one short sentence.")
+    var reason: String
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct RotomLocalPlan: Encodable {
+    @Guide(description: "Suggested preset name, at most 20 characters.")
+    var name: String
+    @Guide(description: "One set for a build, or two to four for a team.")
+    var members: [RotomLocalMember]
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct RotomLocalMember: Encodable {
+    @Guide(description: "Candidate reference exactly as listed, e.g. P1.")
+    var ref: String
+    @Guide(description: "A short name for the set, at most 20 characters.")
+    var name: String
+    @Guide(description: "One to four distinct exact move IDs from this candidate’s list.")
+    var moves: [String]
+    @Guide(description: "Exact held item ID from the supplied choices, or null for no item.")
+    var item: String?
+
+    // Unlike a missing field, explicit null means no item to the shared validator.
+    func encode(to encoder: Encoder) throws {
+        enum Key: String, CodingKey { case ref, name, moves, item }
+        var fields = encoder.container(keyedBy: Key.self)
+        try fields.encode(ref, forKey: .ref)
+        try fields.encode(String(name.prefix(20)), forKey: .name)
+        try fields.encode(moves, forKey: .moves)
+        let candidate = item?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let empty = ["", "null", "none", "no item", "no held item"]
+        try fields.encode(candidate.flatMap { empty.contains($0) ? nil : $0 }, forKey: .item)
+    }
+}
+#endif

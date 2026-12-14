@@ -131,7 +131,7 @@ export default function ItemInfoHost({ player: p }) {
           <div>
             <h2 id="item-info-title">{info.name}</h2>
             <p className="muted">
-              {p.simulated ? "Unlimited in simulated accounts" : `You have ×${info.count || 0}`}
+              {ITEMS[id]?.kind === "tm" ? (info.count > 0 ? "Unlocked" : "Not unlocked") : p.simulated ? "Unlimited in simulated accounts" : `You have ×${info.count || 0}`}
             </p>
           </div>
         </div>

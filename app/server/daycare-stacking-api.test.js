@@ -77,4 +77,45 @@ test("Day Care online collection supports stacked eggs and older single-egg clie
   const loaded = await call("me");
   assert.equal(loaded.data.eggs.list.length, 3);
   assert.equal(loaded.data.daycare.pairs[0].eggs.length, 0);
+
+  // The same account can train an incompatible breeding pair without spawning eggs.
+  const withPair = new DatabaseSync(join(dir, "game.sqlite"));
+  const trainedSave = JSON.parse(withPair.prepare("SELECT data FROM users WHERE name=?").get(p.name).data);
+  trainedSave.party.push(
+    { id:"leaf", species:"Bulbasaur", gender:"F", level:100, moveIds:["vinewhip","charm","tackle","growl"] },
+    { id:"partner", species:"Eevee", gender:"F", level:100, moveIds:["curse","tackle","growl","quickattack"] },
+  );
+  Object.assign(trainedSave.daycare.pairs[0], { a:"leaf", b:"partner" });
+  withPair.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(trainedSave), p.name);
+  withPair.close();
+  const choices = [
+    {id:"leaf", donor:"partner", move:"curse", equip:"charm"},
+    {id:"partner", donor:"leaf", move:"charm", equip:null},
+  ];
+  const rejected = await call("daycare/review-training", { pair:0, choices:[choices[0], {...choices[1], move:"surf"}] });
+  assert.equal(rejected.status,400);
+  const trained = await call("daycare/review-training", { pair:0, choices });
+  assert.equal(trained.status,200,JSON.stringify(trained.data.error));
+  assert.deepEqual(trained.data.party.find(mon => mon.id === "leaf").moveIds, ["vinewhip","curse","tackle","growl"]);
+  assert.deepEqual(trained.data.party.find(mon => mon.id === "partner").daycareMoveIds, ["charm"]);
+  assert.ok(!trained.data.party.find(mon => mon.id === "partner").moveIds.includes("charm"));
+  const reload = await call("me");
+  assert.ok(reload.data.party.find(mon => mon.id === "partner").learnedMoveIds.includes("charm"));
+  assert.equal(reload.data.eggs.list.length, 3);
+
+  // Replacing a slot validates the still-occupying Pokémon before touching party state.
+  const incoming = reload.data.teamIds[0];
+  const stale = await call("daycare/swap", {pair:0, slot:"b", id:incoming, expected:"old-slot"});
+  assert.equal(stale.status,400);
+  const unchanged = await call("me");
+  assert.equal(unchanged.data.daycare.pairs[0].b,"partner");
+  assert.deepEqual(unchanged.data.teamIds,reload.data.teamIds);
+  const swapped = await call("daycare/swap", {pair:0, slot:"b", id:incoming, expected:"partner"});
+  assert.equal(swapped.status,200,JSON.stringify(swapped.data.error));
+  const after = await call("me");
+  assert.equal(after.data.daycare.pairs[0].a,"leaf");
+  assert.equal(after.data.daycare.pairs[0].b,incoming);
+  assert.deepEqual(after.data.teamIds,reload.data.teamIds.map(id => id === incoming ? "partner" : id));
+  assert.equal(after.data.eggs.list.length,3);
+
 });

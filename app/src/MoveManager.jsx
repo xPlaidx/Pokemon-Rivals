@@ -18,7 +18,7 @@ import { canTeachChoice, moveLearnerMachines, moveOptionKey } from "./move-learn
 import PokeMart from "./PokeMart";
 
 export const EggMoveMark = () => <span className="egg-move-icon" role="img" aria-label="Egg move" title="Egg move"><EggGlyph size={14} solid /></span>;
-export const eggMoveIds = (c) => new Set(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []));
+export const eggMoveIds = (c) => new Set([...(c.daycareMoveIds || []), ...(c.eggMoveIds || (c.hatched ? [...new Set([...(c.learnedMoveIds || []), ...(c.moveIds || [])])].filter(id => eggMovesOf(baseSpeciesOf(c.species)).includes(id)) : []))]);
 const describe = (id) => {
   const t = descriptions[id];
   return !t || t === "No additional effect." ? "A straightforward attack with no extra effect." : t;
@@ -55,7 +55,7 @@ function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
         <MoveCategoryNote move={info} />
         {eggIds.has(info.id) && species && (
           <p className="muted move-info-note">
-            {species} can only learn this by hatching from an egg, so it can always relearn it here.
+            {species} can relearn this egg move here.
           </p>
         )}
       </SwipePage>
@@ -270,7 +270,7 @@ function MovePicker({ options, value, onPick, eggIds, onInfo }) {
                       }}
                     >
                       <MoveCardContent move={m} badge={eggIds.has(m.id) ? <EggMoveMark /> : null} />
-                      {o.item && <em className="move-source">{machineLabel(o.item)}{o.hm ? "" : ` ×${o.count}`}</em>}
+                      {o.item && <em className="move-source">{machineLabel(o.item)} · Reusable</em>}
                     </button>
                     <button type="button" className="move-info-btn" aria-label={`About ${m.name}`} onClick={() => onInfo(m)}>
                       <Icon name="info" size={24} />
@@ -301,10 +301,11 @@ function moveChoices(pokemon, player, now, includeShop = false) {
     ]),
   ].filter((id) => !known.has(id) && catalog.moves[id]);
   const learned = new Set(natural);
-  const tutors = new Set(tutorMoveIds(pokemon.species, pokemon.form).filter((id) => !known.has(id) && !learned.has(id)));
+  const training = new Set((pokemon.daycareMoveIds || []).filter(id => learned.has(id)));
+  const tutors = new Set([...training, ...tutorMoveIds(pokemon.species, pokemon.form).filter((id) => !known.has(id) && !learned.has(id))]);
   const options = [
-    ...natural.map((id) => ({ id })),
-    ...Array.from(tutors, (id) => ({ id, tutor: true })),
+    ...natural.filter(id => !training.has(id)).map((id) => ({ id })),
+    ...Array.from(tutors, (id) => ({ id, tutor: true, daycare: training.has(id) })),
     ...(includeShop
       ? moveLearnerMachines(player, pokemon, known, learned).filter((o) => !tutors.has(o.id))
       : machineMoves(player, pokemon, known).filter((o) => !learned.has(o.id) && !tutors.has(o.id))),
@@ -356,12 +357,13 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
   const shopping = screen === "shop";
   const teachable = canTeachChoice(choice);
   const needsPurchase = !teachable && !!choice?.shop;
-  const teachingItem = choice?.relearn ? undefined : choice?.item;
+  const teachingItem = choice?.hm && !choice.relearn ? choice.item : undefined;
+  const unlockedTM = !!choice?.item && !choice.hm;
   const consumption = needsPurchase
-    ? shopBlocked ? "Finish the battle to shop." : `Not in Bag · ${formatMoney(choice.price)} at Pokémart`
+    ? shopBlocked ? "Finish the battle to shop." : `Not unlocked · ${formatMoney(choice.price)} at Pokémart`
     : teachingItem
-      ? choice.hm ? `${machineLabel(teachingItem)} can be used again.` : `Uses one ${machineLabel(teachingItem)}.`
-      : "No item is used.";
+      ? `${machineLabel(teachingItem)} can be used again.`
+      : unlockedTM ? "Unlocked for compatible Pokémon." : "No item is used.";
   const badgeFor = (m) => eggIds.has(m.id) ? <EggMoveMark /> : null;
   const showScreen = (next) => {
     if (screen === "browse" && scroll.current) browsePosition.current = scroll.current.scrollTop;
@@ -388,7 +390,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
   const submit = async () => {
     if (busy || !selected || !teachable || needSlot) return;
     setInlineError("");
-    const result = await onChange({ move: selected.id, replace: full ? forgotten?.id : undefined, item: teachingItem });
+    const result = await onChange({ move: selected.id, replace: full ? forgotten?.id : undefined, item: teachingItem, equipUnlocked: unlockedTM });
     if (result?.ok === false) setInlineError(result.error || "Could not save the move. Try again.");
   };
   const reorder = (index, by) => {
@@ -480,9 +482,9 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                               {picked && (
                                 <div className="learner-description">
                                   {option.item && <span className="learner-machine-pill">
-                                    {machineLabel(option.item)} · {option.hm ? "Reusable" : option.count > 0 ? `${option.count} available` : "Not in Bag"}
+                                    {machineLabel(option.item)} · {option.hm || option.count > 0 ? "Reusable" : "Not unlocked"}
                                   </span>}
-                                  {option.tutor && <span className="learner-machine-pill">Tutor · No item needed</span>}
+                                  {option.tutor && <span className="learner-machine-pill">{option.daycare ? "Day Care egg move" : "Tutor · No item needed"}</span>}
                                   <p>{describe(m.id)}</p>
                                   {option.relearn && <p>This move can be relearned without using an item.</p>}
                                 </div>
@@ -530,7 +532,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                 </ol>
               </>}
               <div className="learner-inline" aria-live="polite">
-                <strong>{forgotten ? `${forgotten.name} → ${selected.name}` : `Learn ${selected.name}`}</strong>
+                <strong>{forgotten ? `${forgotten.name} → ${selected.name}` : `${unlockedTM ? "Equip" : "Learn"} ${selected.name}`}</strong>
                 <p>{consumption}</p>
               </div>
             </> : <p>The selected move is no longer available. Go back to choose another.</p>}
@@ -550,8 +552,8 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
                 onClick={() => showScreen("shop")}>View in Pokémart</button>
             ) : (
               <button type="button" className="btn primary" disabled={busy || !teachable || (showConfirm && needSlot)}
-                onClick={showConfirm ? submit : () => showScreen("replace")}>
-                {showConfirm ? (full ? "Replace move" : "Learn this move") : (full ? "Choose replacement" : "Review move")}
+                onClick={showConfirm || (unlockedTM && !full) ? submit : () => showScreen("replace")}>
+                {showConfirm ? (full ? "Replace move" : (unlockedTM ? "Equip move" : "Learn this move")) : (full ? "Choose replacement" : unlockedTM ? "Equip move" : "Review move")}
               </button>
             )}
           </div>
@@ -615,7 +617,7 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
         </div>
         {ready ? (
           <button type="button" className="btn primary moves-learn" disabled={busy} onClick={() => setConfirm(true)}>
-            Learn
+            {choice?.item && !choice.hm ? "Equip" : "Learn"}
           </button>
         ) : (
           <button type="button" className="icon-button" aria-label="Close moves" onClick={onClose}>
@@ -669,9 +671,9 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
           )}
         </div>
       </section>
-      <h3 className="move-section">Moves it can learn</h3>
+      <h3 className="move-section">Available moves</h3>
       {options.length === 0 ? (
-        <p className="muted">No additional moves to learn right now. TMs and HMs in the bag show up here when {name} can learn them.</p>
+        <p className="muted">No additional moves are available for {name} right now.</p>
       ) : (
         <MovePicker
           options={options}
@@ -691,12 +693,12 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
           <SwipePage back={() => setConfirm(false)} className="panel modal moves-confirm" role="dialog" aria-modal="true" aria-label="Confirm">
             <h3>
               {forgetMove
-                ? `Remove ${catalog.moves[forgetMove]?.name} to learn ${catalog.moves[learnMove]?.name}?`
-                : `Learn ${catalog.moves[learnMove]?.name}?`}
+                ? `Replace ${catalog.moves[forgetMove]?.name} with ${catalog.moves[learnMove]?.name}?`
+                : `${choice?.item && !choice.hm ? "Equip" : "Learn"} ${catalog.moves[learnMove]?.name}?`}
             </h3>
             {choice?.tutor && <p className="muted">Tutor move. No item is used.</p>}
             {choice?.item && (
-              <p className="muted">{choice.hm ? `${machineLabel(choice.item)} can be used again.` : `This uses up one ${machineLabel(choice.item)}.`}</p>
+              <p className="muted">{choice.hm ? `${machineLabel(choice.item)} can be used again.` : "Unlocked for compatible Pokémon."}</p>
             )}
             <div className="move-actions">
               <button type="button" className="btn secondary" onClick={() => setConfirm(false)}>
@@ -708,12 +710,12 @@ export function MovesPanel({ pokemon, player, busy, onChange, onClose, now }) {
                 disabled={busy}
                 onClick={async () => {
                   setConfirm(false);
-                  await onChange({ move: learnMove, replace: forgetMove || undefined, item: choice?.item });
+                  await onChange({ move: learnMove, replace: forgetMove || undefined, item: choice?.hm ? choice.item : undefined, equipUnlocked: !!choice?.item && !choice.hm });
                   setLearn("");
                   setForget("");
                 }}
               >
-                {forgetMove ? "Replace" : "Learn"}
+                {forgetMove ? "Replace" : choice?.item && !choice.hm ? "Equip" : "Learn"}
               </button>
             </div>
           </SwipePage>

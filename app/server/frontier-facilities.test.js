@@ -136,11 +136,11 @@ test("winning: after each battle you may swap one Pokémon with one the trainer 
   settleFrontierResult(p, ended(factoryBattleSetup(run), "factory", true));
   for (let i = 2; i < 7; i++) playFactory(p, true);
   assert.equal(run.wins, 7);
-  assert.equal(towerOf(p).bp, FACTORY_BP[1]);
+  assert.equal(towerOf(p).bp, 6);
   assert.equal(factoryOf(p).best, 7);
 });
 
-test("the Factory Head Thorton is the 21st and 49th battle: a Print and 20 Battle Points", () => {
+test("the Factory Head Thorton is the 21st and 49th battle: a Print and 22 Battle Points", () => {
   const p = champion();
   const run = startFactoryRun(p, 31);
   pickFactoryTeam(p, [0, 1, 2]);
@@ -150,12 +150,16 @@ test("the Factory Head Thorton is the 21st and 49th battle: a Print and 20 Battl
   const e = ended(factoryBattleSetup(run), "factory", true);
   settleFrontierResult(p, e);
   assert.equal(e.result.tower.symbol, "silver");
-  assert.equal(e.result.tower.bp, BRAIN_BP);
+  assert.equal(e.result.tower.bp, 22);
   assert.equal(factoryOf(p).symbols.silver, true);
   run.wins = 48;
   run.phase = "ready";
   const gold = playFactory(p, true);
   assert.equal(gold.result.tower.symbol, "gold");
+  assert.equal(gold.result.tower.bp, 22);
+  run.wins = 55;
+  run.phase = "ready";
+  assert.equal(playFactory(p, true).result.tower.bp, 10);
 });
 
 test("past the daily Battle Point limit a finished round pays Pokédollars instead", () => {
@@ -166,7 +170,7 @@ test("past the daily Battle Point limit a finished round pays Pokédollars inste
   run.phase = "ready";
   const e = playFactory(p, true);
   assert.equal(e.result.tower.bp, 2);
-  assert.equal(e.result.tower.money, (FACTORY_BP[1] - 2) * CAPPED_MONEY_PER_BP);
+  assert.equal(e.result.tower.money, (6 - 2) * CAPPED_MONEY_PER_BP);
   assert.equal(p.money, e.result.tower.money);
   assert.equal(towerOf(p).bp, 2);
 });
@@ -235,12 +239,31 @@ test("winning in the Hall raises that type's rank; a round is 10 battles; the Ma
   const win = ended(hallBattleSetup(p, run, toSet), "hall", true);
   settleFrontierResult(p, win);
   assert.equal(win.result.tower.symbol, "silver");
-  assert.equal(win.result.tower.bp, BRAIN_BP);
+  assert.equal(win.result.tower.bp, 22);
   assert.equal(hallOf(p).symbols.silver, true);
   const lost = (() => { beginHallBattle(p, "Fire"); const e = ended(hallBattleSetup(p, run, toSet), "hall", false); settleFrontierResult(p, e); return e; })();
   assert.equal(lost.result.tower.lost, true);
   assert.equal(hallOf(p).run, null);
   assert.equal(hallOf(p).best, 50);
+});
+
+test("Hall round payouts round to whole BP with no carry and respect the shared daily cap", () => {
+  const p = champion();
+  const run = startHallRun(p, ["a"], 7);
+  const roundWin = (battle) => {
+    run.wins = battle - 1;
+    beginHallBattle(p, "Fire");
+    const e = ended(hallBattleSetup(p, run, toSet), "hall", true);
+    settleFrontierResult(p, e);
+    return e.result.tower;
+  };
+  assert.equal(roundWin(10).bp, 1);
+  assert.equal(roundWin(20).bp, 1);
+  assert.equal(roundWin(120).bp, 7);
+  assert.equal(roundWin(180).bp, 13);
+  towerOf(p).daily = { day: gameDay(), bp: BP_DAILY_CAP - 2 };
+  assert.equal(roundWin(190).bp, 2);
+  assert.equal(roundWin(200).bp, 0);
 });
 
 test("when every Hall type reaches the top rank they all drop back one", () => {

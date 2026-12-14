@@ -12356,7 +12356,6 @@ html body .rewards-badge svg { stroke: var(--ink) !important; opacity: 1 !import
 @keyframes inc-shiny-twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes inc-shiny-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .incubator-slot:has([data-shiny="true"]) small { color: #ffd45e; font-weight: 700; }
-.incubator-shiny-note { display: flex; align-items: flex-start; gap: 6px; color: #ffd45e; }
 .shiny-egg-chip { position: relative; display: inline-flex; }
 .shiny-egg-chip > svg { position: absolute; right: -6px; top: -5px; color: #ffd45e; filter: drop-shadow(0 0 3px #ffd45e); }
 @media (prefers-reduced-motion: reduce) { .inc-shiny-glow, .inc-shiny-star { animation: none; opacity: 0.8; } }
@@ -14249,10 +14248,29 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 .frontier-retire { margin-top:12px; }
 .frontier-facilities .subpage-heading .page-title { min-width:0; }
 
-.frontier-overview { cursor:pointer; }
 
 .trade-picker-heading { display:flex; align-items:center; gap:12px; margin:12px 0; }
 .trade-picker-heading p { margin:4px 0 0; }
+.trade-picker-wishlist {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--well);
+}
+.trade-picker-wishlist > strong { display: flex; align-items: center; gap: 6px; font-size: .86rem; }
+.trade-picker-wishlist > strong > svg { flex: none; color: var(--muted); }
+.trade-picker-wishlist > ul { display: flex; flex-wrap: wrap; list-style: none; gap: 4px; padding: 0; margin: 0; }
+.trade-picker-wishlist > p { margin: 0; }
+.trade-picker-want {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 9px; color: var(--text);
+  background: var(--surface); font: inherit; font-size: .8rem; font-weight: 600;
+}
+.trade-picker-want[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.trade-picker-want:disabled { opacity: .6; }
 .trade-collection-picker .ix-tabs { margin:12px 0; }
 .daycare-heading .info-button { flex:none; }
 
@@ -14284,13 +14302,17 @@ html body .item-confirm-popup .tm-forget-list > .move-option[data-chosen="true"]
 .frontier-facility-stats > span { background:#0a1030c9; border-color:#ffd86b38; }
 .frontier-facility-stats strong { color:#fff; }
 
-/* Keep the Frontier title prominent while the symbols and balance get their own row. */
-.frontier-overview .frontier-head { grid-template-columns:minmax(0,1fr); gap:14px; margin-bottom:0; }
-.frontier-overview .frontier-head h3 { grid-column:1; grid-row:1; white-space:nowrap; text-align:center; font-size:clamp(1.35rem,7vw,2rem); }
-.frontier-overview { margin-bottom:16px; }
-.frontier-overview .frontier-head-right { grid-column:1; grid-row:2; justify-self:center; width:auto; gap:10px; padding:4px 4px 4px 12px; border:1px solid #ffd86b38; border-radius:14px; background:#0a1030b3; }
-.frontier-overview .frontier-symbols { flex:none; justify-content:center; gap:8px; }
-.frontier-overview .frontier-bp { min-width:82px; justify-content:center; text-align:center; }
+/* Keep the overview title and Explore button separate; BP Shop is beside, not inside, the BP box. */
+.frontier-card.frontier-overview { margin-bottom:16px; gap:8px; padding-block:12px; }
+.frontier-card.frontier-overview .frontier-head { grid-template-columns:minmax(0,1fr); gap:6px; margin:0; }
+.frontier-card.frontier-overview .frontier-head h3 { grid-column:1; grid-row:1; text-align:center; font-size:clamp(1.32rem,6.8vw,1.85rem); }
+.frontier-overview-utilities { grid-column:1; grid-row:2; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; min-width:0; }
+.frontier-card.frontier-overview .frontier-head-right { grid-column:auto; grid-row:auto; flex:none; max-width:100%; gap:6px; padding:4px 6px; border:1px solid #ffd86b38; border-radius:14px; background:#0a1030b3; }
+.frontier-overview .frontier-symbols { flex:none; justify-content:center; gap:4px; }
+.frontier-card.frontier-overview .frontier-bp { min-width:0; justify-content:center; text-align:center; white-space:nowrap; padding:4px 8px; }
+.frontier-card.frontier-overview .frontier-overview-shop { display:inline-flex; align-items:center; gap:5px; flex:none; min-height:44px; padding:0 9px; font-size:.8rem; white-space:nowrap; }
+.frontier-card.frontier-overview .frontier-overview-open { display:inline-flex; align-items:center; justify-content:center; gap:6px; justify-self:center; min-height:44px; padding:0 14px; font-size:.85rem; }
+.frontier-overview :is(.frontier-overview-open,.frontier-overview-shop):focus-visible { outline:2px solid #ffd86b; outline-offset:2px; }
 
 /* Bag and Pokémart share the grid; the Bag category fills the unused Sell slot. */
 .items-browse-controls.bag-browse-controls > .app-select-field:last-child { grid-column: span 2; }

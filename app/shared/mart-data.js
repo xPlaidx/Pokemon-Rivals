@@ -183,8 +183,7 @@ for (const [project, [base]] of Object.entries({ tm1: BATCH.tm1, tm2: BATCH.tm2,
   list.forEach((t, i) => (TM_LEVELS[t.id] = base + Math.floor((i * 10) / list.length)));
 }
 
-// Vitamins: +10 EVs in one stat, only while that stat has fewer than 100 EVs (Emerald's EV_ITEM_RAISE_LIMIT),
-// and never past 510 in total.
+// Vitamins add up to 10 EVs per use, within the normal stat and total caps.
 export const VITAMINS = {
   hpup: { name: "HP Up", stat: "hp" },
   protein: { name: "Protein", stat: "atk" },
@@ -363,11 +362,11 @@ export const MART = {
   ...Object.fromEntries(
     TMS.map(([n, , price, project]) => [
       tmId(n),
-      { section: "tms", price, project, level: TM_LEVELS[tmId(n)] },
+      { section: "tms", price: price * 3, project, level: TM_LEVELS[tmId(n)] },
     ]),
   ),
   ...Object.fromEntries(
-    GEN12_TMS.map(({ id, price, project }) => [id, { section: "tms", price, project, level: TM_LEVELS[id] }]),
+    GEN12_TMS.map(({ id, price, project }) => [id, { section: "tms", price: price * 3, project, level: TM_LEVELS[id] }]),
   ),
   // Held items (our prices).
   ...Object.fromEntries(
@@ -471,7 +470,9 @@ export const UNSOLD_PRICES = {
   shinycharm: 0,
   premierball: 200,
 };
+export const isTM = (id) => MART[id]?.section === "tms";
+export const tmUnlocked = (p, id) => isTM(id) && (p.items?.[id] > 0 || p.itemUsage?.[id] > 0);
 export const priceOf = (id) => MART[id]?.price ?? UNSOLD_PRICES[id] ?? 0;
 // Selling pays half, as in the cartridges. Items worth nothing (the Master Ball, the Shiny Charm) can't be sold.
 // Items the Mart now stocks at a higher price (Max Revive, berries) still sell for their old worth.
-export const sellPrice = (id) => Math.floor((UNSOLD_PRICES[id] ?? priceOf(id)) / 2);
+export const sellPrice = (id) => isTM(id) ? 0 : Math.floor((UNSOLD_PRICES[id] ?? priceOf(id)) / 2);

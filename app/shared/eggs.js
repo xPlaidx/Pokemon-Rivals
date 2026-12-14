@@ -30,6 +30,7 @@ import {
   normalizeGrowth,
   experienceNeeded,
   gainExperience,
+  ownedMoves,
 } from "./pokemon-growth.js";
 import { shinyChanceFor, rollShiny } from "./trainer-actions.js";
 import { movesFor } from "./battle.js";
@@ -782,33 +783,77 @@ export function pairInfo(p, pair) {
     species = candidate && speciesAvailable(p, candidate) ? candidate : null;
   return { x, y, species };
 }
-// A pair's first slot is for a male and its second for a female. A Ditto fits either, and next to a Ditto any Pokémon fits.
-// Once one gendered Pokémon is in, the other must be the opposite gender, whichever slot that is (older saves put them in
-// either slot). Returns why `c` cannot go in `slot` ("a" or "b"), or null.
-export function daycareSlotBlock(p, pair, slot, c) {
-  if (!c || c.species === "Ditto") return null;
-  const other = ownedIn(p, slot === "a" ? pair.b : pair.a);
-  if (other?.species === "Ditto") return null;
-  const need =
-    other?.gender === "M"
-      ? "F"
-      : other?.gender === "F"
-        ? "M"
-        : other
-          ? null
-          : slot === "a"
-            ? "M"
-            : "F";
-  if (!need || c.gender === need || (c.gender !== "M" && c.gender !== "F"))
-    return null;
-  return need === "M"
-    ? "Needs a male (or a Ditto)."
-    : "Needs a female (or a Ditto).";
+// Training checks the recipient's egg learnset, not the parents' breeding
+// rules. The partner must have the move equipped, not just unlocked.
+export function daycareTransferMoves(recipient, partner) {
+  if (!recipient || !partner || recipient.id === partner.id) return [];
+  const legal = new Set([...eggMovesOf(recipient.species), ...eggMovesOf(baseSpeciesOf(recipient.species))]);
+  const known = new Set([...ownedMoves(recipient), ...(recipient.learnedMoveIds || []), ...(recipient.daycareMoveIds || [])]);
+  return [...new Set(ownedMoves(partner))].filter(move => Object.hasOwn(catalog.moves, move) && legal.has(move) && !known.has(move));
 }
-export function depositDaycare(p, id, index, now = Date.now(), side = null) {
-  const state = ensureDaycare(p);
-  if (!state.pairs.length)
-    throw Error("Oak's Day Care research is not finished yet.");
+export function daycareTrainingOffers(p, pair) {
+  const { x, y } = pairInfo(p, pair);
+  if (!x || !y) return [];
+  return [[x, y], [y, x]].flatMap(([recipient, donor]) =>
+    daycareTransferMoves(recipient, donor).map(move => ({ id: recipient.id, donor: donor.id, move }))
+  );
+}
+export function isDaycareTraining(p, pair) {
+  return !!(pair?.a && pair.b) && (pair.mode === "training" || !pairInfo(p, pair).species);
+}
+export function setDaycareMode(p, index, mode, now = Date.now()) {
+  const pair = Number.isInteger(index) && ensureDaycare(p).pairs[index];
+  if (!pair?.a || !pair.b || !["breed", "training"].includes(mode))
+    throw Error("Choose an activity for a complete Day Care pair.");
+  if (mode === "breed" && !pairInfo(p, pair).species)
+    throw Error("These Pokémon can't make eggs together.");
+  if (isDaycareTraining(p, pair) === (mode === "training")) return;
+  daycareTick(p, now); // preserve eggs already earned before switching
+  pair.mode = mode;
+  pair.last = now;
+}
+export function reviewDaycareTraining(p, index, choices) {
+  const pair = Number.isInteger(index) && p.daycare?.pairs?.[index];
+  if (!isDaycareTraining(p, pair)) throw Error("Put this Day Care pair in move training first.");
+  const offers = daycareTrainingOffers(p, pair);
+  if (!offers.length || !Array.isArray(choices) || choices.length !== offers.length)
+    throw Error("The training offers changed. Reopen the review.");
+  const pending = new Map(offers.map(o => [JSON.stringify([o.id, o.donor, o.move]), o]));
+  const drafts = new Map();
+  for (const choice of choices) {
+    const key = JSON.stringify([choice?.id, choice?.donor, choice?.move]);
+    const match = pending.get(key);
+    if (!match) throw Error("The training offers changed. Reopen the review.");
+    pending.delete(key);
+    const mon = ownedIn(p, match.id);
+    if (p.teamIds?.includes(mon.id) || p.idleExpedition?.team?.some(member => member.id === mon.id))
+      throw Error("That Pokémon isn't available for Day Care training.");
+    const draft = drafts.get(mon.id) || {
+      mon, moves: [...ownedMoves(mon)],
+      learned: new Set([...(mon.learnedMoveIds || []), ...ownedMoves(mon)]),
+      training: new Set(mon.daycareMoveIds || []),
+    };
+    if (choice.equip === "add") {
+      if (draft.moves.length >= 4) throw Error("Choose a move to replace.");
+      draft.moves.push(match.move);
+    } else if (choice.equip !== null) {
+      const slot = typeof choice.equip === "string" && ownedMoves(mon).includes(choice.equip)
+        ? draft.moves.indexOf(choice.equip) : -1;
+      if (slot < 0) throw Error("Choose a different move to replace for each new move.");
+      draft.moves[slot] = match.move;
+    }
+    draft.learned.add(match.move);
+    draft.training.add(match.move);
+    drafts.set(mon.id, draft);
+  }
+  // Apply both Pokémon's choices together, after every choice passes.
+  for (const { mon, moves, learned, training } of drafts.values()) {
+    mon.moveIds = moves;
+    mon.learnedMoveIds = [...learned];
+    mon.daycareMoveIds = [...training];
+  }
+}
+function checkDaycareIncoming(p, id) {
   const c = ownedIn(p, id);
   if (!c) throw Error("Choose an owned Pokémon.");
   if (daycareIds(p).includes(id))
@@ -818,6 +863,12 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   if (partyLocked() && p.teamIds.includes(id)) throw Error("Pokémon in your party can't be changed during a battle.");
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
+  return c;
+}
+export function depositDaycare(p, id, index, now = Date.now(), side = null) {
+  const state = ensureDaycare(p);
+  if (!state.pairs.length) throw Error("Oak's Day Care research is not finished yet.");
+  const c = checkDaycareIncoming(p, id);
   if (p.teamIds.includes(id) && p.teamIds.length <= 1)
     throw Error("Keep at least one Pokémon in your party.");
   const pair = Number.isInteger(index)
@@ -825,22 +876,9 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
     : state.pairs.find((x) => !x.a || !x.b);
   if (!pair) throw Error("That Day Care pair does not exist.");
   if (side && !["a", "b"].includes(side))
-    throw Error("Choose the male or the female slot.");
-  // Without a side (the Pokémon's own Send to Day Care button) it takes the first free slot that suits its gender.
-  const free = ["a", "b"].filter((k) => !pair[k]);
-  const slot =
-    side ||
-    free.find((k) => !daycareSlotBlock(p, pair, k, c)) ||
-    free[0] ||
-    null;
-  if (!slot || pair[slot])
-    throw Error(
-      free.length
-        ? `The ${slot === "a" ? "male" : "female"} slot is already taken.`
-        : "That pair is full.",
-    );
-  const why = daycareSlotBlock(p, pair, slot, c);
-  if (why) throw Error(why);
+    throw Error("Choose an open Day Care slot.");
+  const slot = side || ["a", "b"].find(key => !pair[key]);
+  if (!slot || pair[slot]) throw Error(slot ? "That Day Care slot is taken." : "That pair is full.");
   settleTraining(p, now);
   pair[slot] = id;
   c.daycareFrom = c.level;
@@ -850,6 +888,30 @@ export function depositDaycare(p, id, index, now = Date.now(), side = null) {
   pair.expAt = now;
   return pair;
 }
+// Swap in one action so a failed pick cannot leave the original Pokémon withdrawn.
+export function swapDaycare(p, id, index, side, expected, now = Date.now()) {
+  if (!Number.isInteger(index) || !["a", "b"].includes(side) || typeof expected !== "string" || !expected)
+    throw Error("Choose an occupied Day Care slot.");
+  const pair = p.daycare?.pairs?.[index];
+  const outgoing = pair?.[side] === expected && ownedIn(p, expected);
+  if (!outgoing) throw Error("That Day Care slot changed. Open it again to choose a replacement.");
+  const incoming = checkDaycareIncoming(p, id);
+  const partyIndex = p.teamIds.indexOf(id);
+  settleTraining(p, now);
+  pair[side] = id;
+  delete pair.mode;
+  delete pair.key;
+  pair.last = now;
+  pair.expAt = now;
+  delete outgoing.daycareFrom;
+  delete outgoing.daycareXpFraction;
+  incoming.daycareFrom = incoming.level;
+  incoming.daycareXpFraction = 0;
+  // Preserve party size and order when swapping a party member, including the last one.
+  if (partyIndex >= 0) p.teamIds[partyIndex] = expected;
+  else if (!partyLocked() && p.teamIds.length < 6) p.teamIds.push(expected);
+  return pair;
+}
 export function withdrawDaycare(p, id, now = Date.now()) {
   const state = ensureDaycare(p),
     pair = state.pairs.find((x) => x.a === id || x.b === id);
@@ -857,6 +919,7 @@ export function withdrawDaycare(p, id, now = Date.now()) {
   settleTraining(p, now);
   if (pair.a === id) pair.a = null;
   else pair.b = null;
+  delete pair.mode;
   const left = ownedIn(p, id);
   if (left) delete left.daycareFrom;
   pair.last = now;
@@ -926,7 +989,7 @@ export function daycareTick(p, now = Date.now()) {
   settleTraining(p, now);
   for (const [i, pair] of state.pairs.entries()) {
     const { x, y, species } = pairInfo(p, pair);
-    if (!species || pair.eggs.length >= DAYCARE_EGG_CAPACITY) {
+    if (pair.mode === "training" || !species || pair.eggs.length >= DAYCARE_EGG_CAPACITY) {
       pair.last = now;
       continue;
     }
@@ -975,7 +1038,7 @@ export function daycareNextEgg(
   horizonHours = 7 * 24,
 ) {
   const pair = p.daycare?.pairs?.[index];
-  if (!pair || daycareEggs(pair).length >= DAYCARE_EGG_CAPACITY) return null;
+  if (!pair || pair.mode === "training" || daycareEggs(pair).length >= DAYCARE_EGG_CAPACITY) return null;
   const { species } = pairInfo(p, pair);
   if (!species) return null;
   const key = `${pair.a}+${pair.b}`;

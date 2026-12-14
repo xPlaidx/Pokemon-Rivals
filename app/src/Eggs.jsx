@@ -1,14 +1,16 @@
 import { gameDay } from "../shared/reset-clock.js";
 import React, { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ownedMoves } from "../shared/pokemon-growth.js";
 import { Sprite, Icon } from "./art";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
 import { Celebrate } from "./premium";
 import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
-import { DAYCARE_EGG_CAPACITY, daycareEggs, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
-import { daycareIds } from "../shared/daycare.js";
+import { DAYCARE_EGG_CAPACITY, daycareEggs, daycareTrainingOffers, isDaycareTraining, pairInfo, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
+import { DayCareKnownEggMoves } from "./DayCareMoves";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
 import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
@@ -273,62 +275,121 @@ export function StepsChip({ player: p }) {
   );
 }
 export function DayCareButton({ player: p, onOpen }) {
-  const pairs = p.daycare?.pairs || [],
-    ready = pairs.reduce((total, pair) => total + daycareEggs(pair).length, 0);
+  const pairs = p.daycare?.pairs || [];
+  const eggs = pairs.reduce((total, pair) => total + daycareEggs(pair).length, 0);
+  const training = pairs.reduce((total, pair) => total + Number(isDaycareTraining(p, pair) && daycareTrainingOffers(p, pair).length > 0), 0);
+  const ready = eggs + training;
+  const status = [eggs ? `${eggs} egg${eggs === 1 ? "" : "s"} ready` : "", training ? `${training} training review${training === 1 ? "" : "s"} ready` : ""].filter(Boolean).join(", ");
   return (
-    <button
-      type="button"
-      className="daycare-chip"
-      onClick={onOpen}
-      aria-label={ready ? `Day Care, ${ready} egg${ready > 1 ? "s" : ""} ready` : "Day Care"}
-    >
+    <button type="button" className="daycare-chip" onClick={onOpen} aria-label={status ? `Day Care, ${status}` : "Day Care"}>
       <img src={`${import.meta.env.BASE_URL}emerald/daycare-lady.png`} alt="" draggable="false" />
       <span>Day Care</span>
       {ready > 0 && <span className="egg-badge-count daycare-chip-count" aria-hidden="true">{ready}</span>}
     </button>
   );
 }
-// ---- Day Care ---------------------------------------------------------------
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, renderHeader }) {
-  const [itemFor, setItemFor] = useState(null);
-  const pairs = p.daycare?.pairs || [],
-    there = daycareIds(p);
-  const dayTip = useTip("daycare", { ready: pairs.length > 0 });
-  const mon = (id) => p.party.find((c) => c.id === id);
-  const dayPopup = (
-    <TipPopup
-      tip={dayTip}
-      title="How the Day Care works"
-      points={[
-        "Leave Pokémon here and they train while you are away (up to 10 levels per stay).",
-        `Put a male in the Male slot and a female in the Female slot. A male and a female of one species, or a Ditto (in either slot) with anything else, can make an egg. About a 12.5% chance every real hour (18.75% for a pair with Comfier Beds, an Oak project).`,
-        "A parent holding an Everstone can pass on its Nature (50% with one Everstone, always when both parents hold one and share a Nature). The egg inherits 3 IVs from its parents, or 5 if a parent holds a Destiny Knot. Give the items to the parents before you leave them here.",
-        `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair, with no cooldown. Collect them here, then hatch them from the Eggs page.`,
-      ]}
-    />
+
+const daycareName = mon => mon.nickname || speciesLabel(mon.species);
+const trainingKey = ({ id, donor, move }) => JSON.stringify([id, donor, move]);
+
+function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
+  const dialog = useRef(null);
+  const heading = useId();
+  const [choices, setChoices] = useState({});
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const el = dialog.current;
+    const opener = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  const groups = [...new Set(offers.map(offer => offer.id))];
+  const mon = id => player.party.find(c => c.id === id);
+  const submit = async () => {
+    setError("");
+    const result = await onSave(offers.map(offer => ({ ...offer, equip: choices[trainingKey(offer)] || null })));
+    if (result?.ok) onClose();
+    else setError(result?.error || "The review couldn't be saved. Try again.");
+  };
+  return createPortal(
+    <dialog ref={dialog} className="panel modal daycare-training-review" aria-labelledby={heading} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+      <header className="daycare-training-heading">
+        <h2 id={heading}>Review training</h2>
+        <button type="button" className="icon-button" aria-label="Close training review" disabled={busy} onClick={onClose}><Icon name="close" /></button>
+      </header>
+      <div className="daycare-training-scroll">
+        <p className="muted">Equip a move now or save it for later. Either way, it’ll be available in Moves → Tutor.</p>
+        {groups.map(id => {
+          const c = mon(id);
+          const activeMoves = ownedMoves(c);
+          const rows = offers.filter(offer => offer.id === id);
+          return <section key={id} aria-label={daycareName(c)}>
+            <h3><Sprite species={c.species} form={c.form} shiny={c.shiny} size={34} />{daycareName(c)}</h3>
+            {rows.map(offer => {
+              const key = trainingKey(offer);
+              const reserved = rows.filter(other => other !== offer).map(other => choices[trainingKey(other)]);
+              const openSlots = 4 - activeMoves.length - reserved.filter(value => value === "add").length;
+              return <label className="daycare-training-move" key={key}>
+                <span><strong>{catalog.moves[offer.move].name}</strong><small>From {daycareName(mon(offer.donor))}</small></span>
+                <select aria-label={`${daycareName(c)}: ${catalog.moves[offer.move].name}`} value={choices[key] || ""} disabled={busy}
+                  onChange={event => { const value = event.target.value; setChoices(previous => ({ ...previous, [key]: value })); }}>
+                  <option value="">Save for later</option>
+                  {openSlots > 0 && <option value="add">Equip in open slot</option>}
+                  {activeMoves.map(move => <option value={move} key={move} disabled={reserved.includes(move)}>Replace {catalog.moves[move]?.name || move}</option>)}
+                </select>
+              </label>;
+            })}
+          </section>;
+        })}
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <footer><button type="button" className="btn primary" disabled={busy || !offers.length} onClick={submit}>Save training</button></footer>
+    </dialog>, document.body,
   );
-  // The first slot of a pair is the male's, the second the female's (a Ditto fits either).
+}
+
+export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, onReview, renderHeader }) {
+  const [itemFor, setItemFor] = useState(null);
+  const [reviewPair, setReviewPair] = useState(null);
+  const modeGroup = useId();
+  const pairs = p.daycare?.pairs || [];
+  const focusedPair = reviewPair == null ? null : pairs[reviewPair];
+  const reviewOffers = focusedPair && isDaycareTraining(p, focusedPair) ? daycareTrainingOffers(p, focusedPair) : [];
+  const dayTip = useTip("daycare", { ready: pairs.length > 0 });
+  const mon = id => p.party.find(c => c.id === id);
+  const dayPopup = (
+    <TipPopup tip={dayTip} title="How the Day Care works" points={[
+      "Either slot takes any Pokémon. Tap a Pokémon to replace it or leave its slot empty. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
+      "Breeding: a male and female of the same species, or a compatible Pokémon with Ditto, can make eggs. Everstone and Destiny Knot still affect inheritance.",
+      "Move training: if a partner has a move equipped that's in the other Pokémon's egg learnset, they can pass it on. Species and gender don’t have to match. No new eggs appear while move training is active.",
+      `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair. You can still collect existing eggs after switching to move training.`,
+    ]} />
+  );
   const slot = (index, id, side) => {
     const c = id && mon(id);
-    const role = side === "a" ? "Male" : "Female";
+    const role = side === "a" ? "Slot 1" : "Slot 2";
     return c ? (
       <div className="daycare-slot" data-filled="true">
-        <small className="daycare-role">{c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : role}</small>
-        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
-        <strong>{c.nickname || speciesLabel(c.species)}</strong>
-        <small>Lv. {c.level}</small>
-        <button type="button" className="daycare-item" disabled={busy} aria-label={`${c.nickname || speciesLabel(c.species)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
-          <HeldItemLine item={c.heldItem} />
+        <button type="button" className="daycare-slot-pokemon" disabled={busy}
+          aria-label={`Replace ${daycareName(c)} in ${role}`} onClick={() => onPick(index, side, c.id)}>
+          <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
+          <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+          <strong>{daycareName(c)}</strong>
+          <small>Lv. {c.level} <Icon name="chevron" size={13} /></small>
         </button>
-        <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>
-          Take back
+        <DayCareKnownEggMoves mon={c} />
+        <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
+          <HeldItemLine item={c.heldItem} />
         </button>
       </div>
     ) : (
       <button type="button" className="daycare-slot" data-filled="false" disabled={busy} onClick={() => onPick(index, side)}>
         <small className="daycare-role">{role}</small>
         <span className="daycare-plus">+</span>
-        <small>{side === "a" ? "Add a male" : "Add a female"}</small>
+        <small>Add Pokémon</small>
       </button>
     );
   };
@@ -336,18 +397,51 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
     <>
       {renderHeader?.(<InfoButton onClick={dayTip.show} label="How the Day Care works" />)}
       {dayPopup}
+      {reviewOffers.length > 0 && <DayCareTrainingReview key={JSON.stringify(reviewOffers)} player={p} offers={reviewOffers} busy={busy} onClose={() => setReviewPair(null)} onSave={choices => onReview(reviewPair, choices)} />}
       {itemFor && mon(itemFor) && <HeldItemSheet player={p} mon={mon(itemFor)} busy={busy} onEquip={onEquip} onClose={() => setItemFor(null)} />}
       {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
       {pairs.map((pair, i) => {
         const waiting = daycareEggs(pair);
+        const { x, y, species } = pairInfo(p, pair);
+        const complete = x && y;
+        const training = complete && isDaycareTraining(p, pair);
+        const offers = complete ? daycareTrainingOffers(p, pair) : [];
         return (
           <article className="panel daycare-pair" key={i}>
-            <div className="daycare-slots">
-              {slot(i, pair.a, "a")}
-              {slot(i, pair.b, "b")}
-            </div>
+            <div className="daycare-slots">{slot(i, pair.a, "a")}{slot(i, pair.b, "b")}</div>
+            {complete && <>
+              <div className="daycare-compatibility">
+                <small><strong>Eggs:</strong> {species ? `Compatible${training ? " · paused" : ""}` : "Not compatible"}</small>
+                {!offers.length && <small><strong>Move training:</strong> No new egg moves to share</small>}
+              </div>
+              {offers.length > 0 && <section className="daycare-egg-offers" aria-label="Eligible egg moves">
+                <strong>Eligible egg moves</strong>
+                <ul>
+                  {[x, y].map(recipient => {
+                    const incoming = offers.filter(offer => offer.id === recipient.id);
+                    if (!incoming.length) return null;
+                    return <li key={recipient.id}><strong>{daycareName(recipient)} can learn:</strong>{" "}
+                      {incoming.map(offer => catalog.moves[offer.move].name).join(", ")}
+                    </li>;
+                  })}
+                </ul>
+              </section>}
+              {species && <div className="daycare-modes" role="radiogroup" aria-label={`Day Care activity for pair ${i + 1}`}>
+                {[["breed", "Breed eggs"], ["training", "Train moves"]].map(([mode, label]) => (
+                  <label key={mode} className="daycare-mode">
+                    <input type="radio" name={`${modeGroup}-${i}`} value={mode} checked={(mode === "training") === training}
+                      disabled={busy} onChange={() => onMode(i, mode)} />
+                    <span className="daycare-mode-segment">
+                      <Icon name="check" size={16} className="daycare-mode-check" />
+                      {label}
+                    </span>
+                  </label>
+                ))}
+              </div>}
+            </>}
+            {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
             {waiting.length > 0 && (
-              <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => onCollect(i)}>
+              <button type="button" className={`btn ${training ? "secondary" : "primary"} daycare-egg`} disabled={busy} onClick={() => onCollect(i)}>
                 <EggArt tier={waiting[0].tier} size={26} />
                 <span>Collect {waiting.length === 1 ? "egg" : `${waiting.length} eggs`}</span>
               </button>
@@ -619,12 +713,17 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
       <TipPopup
         tip={incubatorTip}
         title={`${INCUBATOR_GRADES[grade].name} Incubators`}
-        points={grade === 0
-          ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
-          : [
-              grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
-              `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
-            ]}
+        points={[
+          ...(grade === 0
+            ? ["Your eggs hatch at the normal rate. Oak’s Lab can upgrade your incubators."]
+            : [
+                grade === 1 ? "Lava-armoured shells keep every egg snug." : "Flame Body keeps every egg burning warm.",
+                `Eggs hatch ${sp >= 2 ? "twice as fast" : `${Math.round((sp - 1) * 100)}% faster`}.`,
+              ]),
+          ...(shinySlotIndex(p) >= 0
+            ? [`Shiny Incubator: If the normal shiny roll misses, the egg gets a separate ${SHINY_INCUBATOR_CHANCE * 100}% chance to be shiny. Eggs in this slot take twice as long to hatch.`]
+            : []),
+        ]}
       />
       {list.length === 0 && (
         <div className="panel egg-empty-card">
@@ -653,11 +752,6 @@ export function EggsPanel({ player: p, header, busy, onIncubate, onRemove, onSel
           </button>
           <p className="muted egg-rules-where">Read it again in Settings → Tips & guides.</p>
         </div>
-      )}
-      {shinySlotIndex(p) >= 0 && (
-        <p className="muted incubator-grade incubator-shiny-note">
-          <Icon name="shiny" size={14} /> The last incubator is the Shiny Incubator: if the normal shiny roll misses, eggs get a separate {SHINY_INCUBATOR_CHANCE * 100}% chance. They take twice as long to hatch.
-        </p>
       )}
       {sel !== null && sel < slots && (() => {
         const egg = bySlot[sel] || null;

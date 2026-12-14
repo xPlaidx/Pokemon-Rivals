@@ -10,8 +10,8 @@ import { STACK_MAX } from "./stack.js";
 
 export const SPLIT_UPDATE_ID = "gen4-move-split";
 export const RETRAIN_MS = 2 * 24 * 3600 * 1000;
-export const EV_STAT_MAX = 252;
-export const EV_TOTAL_MAX = 510;
+import { EV_STAT_MAX, EV_TOTAL_MAX } from "./ev-limits.js";
+export { EV_STAT_MAX, EV_TOTAL_MAX };
 
 // Gives an account the update's gifts and retrain tokens the first time it is loaded. Returns true when something changed.
 export function grantSplitUpdate(p, now = Date.now()) {
