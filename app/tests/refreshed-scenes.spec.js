@@ -152,3 +152,55 @@ test("An on-device Hunt sweeps only once, not between consecutive encounters", a
   expect(played).not.toContain("shutter-close");
   expect(fixture.count()).toBe(0);
 });
+
+test("Capture Seal mirrors shell and sword motion on the same beat", async ({ page }) => {
+  const fixture = await scene(page);
+  const seal = page.locator(".capture-seal");
+  await expect(seal).toBeVisible();
+  const frames = await seal.evaluate(async logo => {
+    const players = logo.getAnimations({ subtree: true });
+    players.forEach(animation => animation.pause());
+    await Promise.all(players.map(animation => animation.ready));
+    const read = el => {
+      const { transform, opacity } = getComputedStyle(el);
+      const { a, b, c, d, e, f } = new DOMMatrixReadOnly(transform === "none" ? undefined : transform);
+      return { a, b, c, d, e, f, opacity: +opacity };
+    };
+    return [0, 130, 285, 407, 477, 550, 710].map(ms => {
+      players.forEach(animation => { animation.currentTime = ms; });
+      const { x, y, width, height } = logo.getBoundingClientRect();
+      const logoCenter = { x: x + width / 2, y: y + height / 2 };
+      const pivots = [".seal-core", ".seal-latch-ring", ".seal-sparks", ".seal-blade-left", ".seal-blade-right"].map(selector => {
+        const el = logo.querySelector(selector);
+        const { x, y } = new DOMPoint(0, 0).matrixTransform(el.getScreenCTM());
+        return { x, y };
+      });
+      return [
+        read(logo), read(logo.querySelector(".seal-cover-top")), read(logo.querySelector(".seal-cover-bottom")),
+        read(logo.querySelector(".seal-blade-left")), read(logo.querySelector(".seal-blade-right")), { logoCenter, pivots },
+      ];
+    });
+  });
+  for (const [logo, top, bottom, left, right, { logoCenter, pivots }] of frames) {
+    const [core, ring, sparks, leftPivot, rightPivot] = pivots;
+    for (const pivot of [core, ring, sparks]) {
+      expect(pivot.x).toBeCloseTo(logoCenter.x, 1);
+      expect(pivot.y).toBeCloseTo(logoCenter.y, 1);
+    }
+    expect((leftPivot.x + rightPivot.x) / 2).toBeCloseTo(logoCenter.x, 1);
+    expect(leftPivot.y).toBeCloseTo(logoCenter.y, 1);
+    expect(rightPivot.y).toBeCloseTo(logoCenter.y, 1);
+    expect(logo.e).toBeCloseTo(0);
+    expect(logo.f).toBeCloseTo(0);
+    expect(top.f).toBeCloseTo(-bottom.f);
+    expect(top.e).toBeCloseTo(0);
+    expect(bottom.e).toBeCloseTo(0);
+    expect(top.opacity).toBeCloseTo(bottom.opacity);
+    for (const axis of ["b", "c", "e"]) expect(left[axis]).toBeCloseTo(-right[axis]);
+    for (const axis of ["a", "d", "f", "opacity"]) expect(left[axis]).toBeCloseTo(right[axis]);
+  }
+  expect(frames[1][1].f).toBeLessThan(-.3);
+  expect(frames[4][3].e).toBeLessThan(-.3);
+  expect(frames[6][3].e).toBeCloseTo(0);
+  fixture.start();
+});
