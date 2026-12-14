@@ -898,9 +898,7 @@ function App() {
       if (refreshedMotion() && p && current !== "battle" && target !== "battle" &&
           !backing.current && !opts.back && !keyboardIsUp() && !editingText() &&
           !document.documentElement.hasAttribute("data-push-transition")) {
-        const tabOrder = ["home", "collection", "items", "explore", "friends"];
-        const tabFrom = tabOrder.indexOf(current), tabTo = tabOrder.indexOf(target);
-        pendingSurfaceMotion.current = { target, direction: opts.tab && tabFrom >= 0 && tabTo >= 0 && tabTo < tabFrom ? -1 : 1 };
+        pendingSurfaceMotion.current = target;
       }
       pendingTradeOpen.current = null;
       scrollMemory.current[current] = window.scrollY;
@@ -937,28 +935,33 @@ function App() {
     const intended = pendingSurfaceMotion.current;
     pendingSurfaceMotion.current = null;
     const node = mainSurface.current;
-    if (refreshedMotion() && intended?.target === page && node?.animate) {
-      // Animate the incoming content only. No screenshot/cloning, no focus or
-      // input lock, and the actual route/scroll restoration happens immediately.
-      const a = node.animate([{ opacity: .90, translate: `${intended.direction * 10}px 0` }, { opacity: 1, translate: "0 0" }],
-        { duration: 200, easing: "cubic-bezier(.2,.72,.24,1)" });
+    if (refreshedMotion() && intended === page && node?.animate) {
+      // Tabs and ordinary pages arrive on their final grid. Keep directional
+      // travel for the explicit full-page push and interactive back gesture.
+      const a = node.animate([{ opacity: .92 }, { opacity: 1 }],
+        { duration: 150, easing: "ease-out" });
       surfaceMotion.current = a;
       return () => a.cancel();
     }
   }, [page]);
   const topbar = useRef(null);
-  useEffect(() => {
+  const hasTopbarPlayer = !!p;
+  useLayoutEffect(() => {
     const el = topbar.current;
     if (!el) return;
-    const resize = new ResizeObserver(() =>
-      el.parentElement.style.setProperty(
-        "--rivals-topbar-height",
-        el.offsetHeight ? `${el.offsetHeight}px` : "var(--safe-top)",
-      ),
-    );
+    const syncTopbarInset = () => {
+      const height = el.offsetHeight;
+      el.parentElement?.style.setProperty("--rivals-topbar-height", height ? `${height}px` : "var(--safe-top)");
+    };
+    // Leaving or returning to Home changes whether the bar is in the layout.
+    // Set the destination’s sticky inset before its first paint, not later in
+    // the observer callback. The observer still catches rotations/font sizing.
+    syncTopbarInset();
+    if (typeof ResizeObserver === "undefined") return;
+    const resize = new ResizeObserver(syncTopbarInset);
     resize.observe(el);
     return () => resize.disconnect();
-  }, [ready]);
+  }, [ready, page, hasTopbarPlayer]);
   const lock = useRef(false);
   // Set while a quiet save holds the lock (the idle expedition refresh, a party move). The buttons stay lit
   // during those, so a tap must wait its turn rather than be refused.
