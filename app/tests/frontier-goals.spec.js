@@ -4,16 +4,17 @@ import { GUEST_KEY, SIMULATED_KEY } from "../src/guest.js";
 import { gameDay } from "../shared/reset-clock.js";
 import { BP_DAILY_CAP } from "../shared/battle-tower.js";
 
-test("mobile: claim milestone BP on a separate rewards screen while capped", async ({page}) => {
+test("mobile: claim milestone BP on a separate rewards screen while capped", async ({page}, testInfo) => {
   const {store} = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   const player = data.player;
   Object.assign(player,{ simulated:true, simRegionLock:true, currentRegion:"kanto", regionsOpen:[], regionChampions:[] });
   player.trainerBattles.rival.done = [];
+  if (player.eggs) player.eggs.receivedCount = 0;
   const daily = {day:gameDay(Date.now()),bp:BP_DAILY_CAP};
   player.tower = {bp:30,best:7, daily, factory:{best:4}, hall:{best:0}};
   await page.setViewportSize({width:320,height:740});
-  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.emulateMedia({reducedMotion:"reduce",colorScheme:"dark"});
   await page.addInitScript(({data,key}) => {
     if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(data));
     localStorage.setItem("rivals.mode","simulated");
@@ -30,6 +31,11 @@ test("mobile: claim milestone BP on a separate rewards screen while capped", asy
   await expect(card.locator(".subpage-heading + .frontier-goals + .frontier-facility")).toContainText("Battle Tower");
   const shortcut = card.getByRole("button",{name:/Goals & achievements/i});
   await expect(shortcut).toContainText("15 BP ready");
+  const tower = card.getByRole("button",{name:/Battle Tower/}).first();
+  await expect(shortcut).toHaveClass(/frontier-facility/);
+  await expect(shortcut.locator(".frontier-art")).toBeVisible();
+  expect(await shortcut.evaluate(el => getComputedStyle(el).borderColor)).toBe(await tower.evaluate(el => getComputedStyle(el).borderColor));
+  await card.screenshot({path:testInfo.outputPath("frontier-320.png")});
   await expect(card.getByRole("button",{name:"Claim 15 BP"})).toHaveCount(0);
   await shortcut.click();
   const rewards = page.getByRole("region",{name:"Frontier Rewards"});
@@ -38,6 +44,18 @@ test("mobile: claim milestone BP on a separate rewards screen while capped", asy
   const filter = rewards.getByRole("combobox",{name:"Show achievements"});
   await expect(filter).toHaveValue("ready");
   await expect(rewards.locator(".frontier-goal-row")).toHaveCount(5);
+  await expect(rewards.locator(".frontier-rewards-list-heading > .frontier-art")).toHaveCount(2);
+  for (const width of [320, 393, 700]) {
+    await page.setViewportSize({width,height:740});
+    const claim = rewards.getByRole("button",{name:"Claim 15 BP"});
+    const box = await claim.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await rewards.screenshot({path:testInfo.outputPath(`rewards-${width}.png`)});
+  }
+  await page.emulateMedia({colorScheme:"light"});
+  await rewards.screenshot({path:testInfo.outputPath("rewards-light.png")});
+  await page.setViewportSize({width:320,height:740});
   await filter.selectOption("long");
   await expect(rewards.getByText("750 Frontier wins",{exact:true})).toBeVisible();
   await filter.selectOption("quick");
