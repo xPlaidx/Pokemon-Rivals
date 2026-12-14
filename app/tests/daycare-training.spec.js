@@ -131,4 +131,14 @@ test("phone: an equipped Belly Drum goes from Snorlax to Azumarill's Tutor", asy
   const recipient = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).player.party.find(mon => mon.id === "qa-1"), GUEST_KEY);
   expect(recipient.moveIds).toEqual(["tackle"]);
   expect(recipient.daycareMoveIds).toContain("bellydrum");
+
+  await pair.getByRole("button",{name:"Replace Azumarill in Slot 2"}).click();
+  await page.getByRole("button",{name:"Leave slot empty"}).click();
+  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Home/}).click();
+  await page.locator(".home-party-sprites").getByRole("button",{name:/^Azumarill/}).click();
+  await page.getByRole("button",{name:"Moves",exact:true}).click();
+  await page.getByRole("button",{name:"Tutor",exact:true}).click();
+  const tutor = page.getByRole("dialog",{name:"Learn a move"});
+  await tutor.getByRole("button",{name:/Belly Drum/}).click();
+  await expect(tutor.getByText("Day Care egg move")).toBeVisible();
 });

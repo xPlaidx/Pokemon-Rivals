@@ -13,7 +13,7 @@ const recordedEggMoves = mon => [
   ...(mon.daycareMoveIds || []),
 ];
 const eggMovePool = mon => new Set([
-  ...daycareEggMovesOf(mon.species), ...recordedEggMoves(mon),
+  ...daycareEggMovesOf(mon.species, mon.form), ...recordedEggMoves(mon),
 ]);
 
 export default function DayCareMoves({ mon }) {
