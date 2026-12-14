@@ -27,6 +27,20 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Battles", exact: true }).click();
   await page.getByRole("button", { name: "Competitive Teams", exact: true }).click();
+  await page.getByRole("button", { name: "Builds", exact: true }).click();
+  const card = page.getByRole("article", { name: "Build Mind lead" });
+  await expect(card.getByText("Mewtwo · Lv. 50", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Edit Mind lead" }).click();
+  const buildEditor = page.getByRole("dialog", { name: "Edit build" });
+  await expect(buildEditor.getByText("Lv. 50", { exact: true })).toBeVisible();
+  await buildEditor.getByRole("button", { name: "Close edit build" }).click();
+  await page.getByRole("button", { name: "New build", exact: true }).click();
+  const newBuildPicker = page.getByRole("dialog", { name: "Choose a Pokémon" });
+  await expect(newBuildPicker.getByRole("button", { name: /Mewtwo.*Lv\. 50/i })).toBeVisible();
+  await newBuildPicker.getByRole("tab", { name: "Collection" }).click();
+  await expect(newBuildPicker.getByRole("button", { name: /Tyranitar, level 50/i })).toBeVisible();
+  await newBuildPicker.getByRole("button", { name: "Close choose a pokémon" }).click();
+  await page.getByRole("button", { name: "Back to Competitive Teams" }).click();
   await page.getByRole("button", { name: "Teams", exact: true }).click();
   await page.getByRole("button", { name: "New team", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "New team" });
@@ -39,7 +53,9 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
   await picker.getByRole("tab", { name: "Moveset Builds" }).click();
   await picker.getByRole("searchbox", { name: "Search builds" }).fill("Ice Beam");
   await expect(picker.getByRole("button", { name: "Mind lead, Mewtwo" })).toHaveCount(0);
-  await picker.getByRole("button", { name: "Ice lead, Mewtwo" }).click();
+  const ice = picker.getByRole("button", { name: "Ice lead, Mewtwo" });
+  await expect(ice.getByText("Mewtwo · Lv. 50", { exact: true })).toBeVisible();
+  await ice.click();
   await expect(editor.getByText("Ice Beam", { exact: true })).toBeVisible();
   await add();
   await expect(picker.getByRole("tab", { name: "Moveset Builds" })).toHaveAttribute("aria-selected", "true");
@@ -53,6 +69,9 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
     { pokemonId: "qa-0", buildId: "ice" }, { pokemonId: "qa-2", buildId: "rock" },
   ]);
   expect(saved.builds).toEqual(original);
+  expect(saved.party.find(c => c.id === "qa-0").level).toBe(100);
+  expect(saved.party.find(c => c.id === "qa-2").level).toBe(100);
+  await expect(page.getByRole("article", { name: "Team Preset lineup" }).getByText("Lv. 50", { exact: true })).toHaveCount(2);
   expect(saved.party.find(c => c.id === "qa-0").heldItem).toBe("leftovers");
   await page.reload();
   expect((await read()).buildTeams[0].slots).toEqual(saved.buildTeams[0].slots);

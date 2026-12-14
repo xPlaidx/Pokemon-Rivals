@@ -25,6 +25,7 @@ export default function IdlePokemonPicker({
   max = IDLE_PARTY_MAX,
   canPick = () => true,
   note,
+  displayLevel, // optional battle-level label; selection and filters still use the owned Pokémon
   initialQuery = "",
   speciesFilter = null,
   replaceSelection = false, // single-pick callers can switch without first deselecting
@@ -99,7 +100,7 @@ export default function IdlePokemonPicker({
                       )}
                     </span>
                     <span className="idle-picker-types">
-                      <small>Lv. {c.level}</small>
+                      <small>Lv. {displayLevel ?? c.level}</small>
                       {speciesData(c.species, c.form).types.map((t) => (
                         <span key={t} className={`type ${t.toLowerCase()}`}>
                           {t}
@@ -199,7 +200,7 @@ export default function IdlePokemonPicker({
                 type="button"
                 key={i}
                 className={`box-slot${selected.includes(c.id) ? " selected" : ""}${canPick(c) ? "" : " unavailable"}`}
-                aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${note?.(c) ? `, ${note(c)}` : ""}${c.favorite ? ", favorite" : ""}${fitCount(c) ? (fitCount(c) > 1 ? ", Great Fit" : ", Good Fit") : ""}`}
+                aria-label={`${c.nickname || speciesLabel(c.species)}, level ${displayLevel ?? c.level}${note?.(c) ? `, ${note(c)}` : ""}${c.favorite ? ", favorite" : ""}${fitCount(c) ? (fitCount(c) > 1 ? ", Great Fit" : ", Good Fit") : ""}`}
                 aria-pressed={selected.includes(c.id)}
                 disabled={disabled(c)}
                 onClick={() => onToggle(c.id)}
@@ -208,7 +209,7 @@ export default function IdlePokemonPicker({
                   ? <FitSprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} pad={3} />
                   : <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />}
                 <small>
-                  Lv. {c.level}
+                  Lv. {displayLevel ?? c.level}
                   {c.shiny && <ShinyMark />}
                 </small>
                 {fitCount(c) > 0 && (
