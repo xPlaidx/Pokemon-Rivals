@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { battleRoomFixture } from "../server/test-support/battle-room-fixture.js";
 
-for (const direct of [false, true]) test(`two phones preview teams and privately choose a lineup (${direct ? "direct invite" : "Battle Rooms"})`, async ({browser,baseURL}) => {
+for (const path of ["Battle Rooms", "direct invite", "saved teams"]) test(`two phones preview teams and privately choose a lineup (${path})`, async ({browser,baseURL}) => {
+  const direct = path === "direct invite";
+  const saved = path === "saved teams";
   const cleanup = [];
   try {
     const fixture = await battleRoomFixture(fn => cleanup.push(fn));
+    if (saved) await seedSavedTeams(fixture);
     const open = async (index, viewport) => {
       const context = await browser.newContext({baseURL,viewport,isMobile:true,hasTouch:true});
       cleanup.push(() => context.close());
@@ -70,6 +73,7 @@ for (const direct of [false, true]) test(`two phones preview teams and privately
       await card.getByRole("button",{name:"Pick lineup"}).click();
       const roster = page.getByRole("group",{name:"Your revealed roster"});
       for(const name of names) await roster.getByRole("button",{name,exact:true}).click();
+      if (saved && page === host) await checkSavedTeams(page);
       await page.getByRole("button",{name:"Lock lineup · 3 of 3"}).click();
     }
     await lock(host,hostCard,["Eevee","Pikachu","Pidgey"]);
@@ -80,6 +84,11 @@ for (const direct of [false, true]) test(`two phones preview teams and privately
     await expect(host.locator(".battle-layout")).toBeVisible();
     const [a,b] = await Promise.all([fixture.ok("rooms",undefined,0),fixture.ok("rooms",undefined,1)]);
     assertSameRoom(a,b);
+    if (saved) {
+      expect(a[0].battle.party.map(mon => mon.id)).toEqual(["LobbyHost-2", "LobbyHost-5", "LobbyHost-3"]);
+      expect(a[0].battle.request.side.pokemon[1].item).toBe("liechiberry");
+      expect((await fixture.ok("me",undefined,0)).buildTeams).toHaveLength(4);
+    }
   } finally {
     for (const close of cleanup.reverse()) await close();
   }
@@ -89,4 +98,74 @@ function assertSameRoom(a,b) {
   expect(a[0].id).toBe(b[0].id);
   expect(a[0].battle).toBeTruthy();
   expect(b[0].battle).toBeTruthy();
+}
+
+// The host reveals the first six. Oddish (6) stays in the box.
+async function seedSavedTeams(fixture) {
+  const { builds } = await fixture.ok("builds/save", { pokemonId: "LobbyHost-5", name: "Lead", moves: ["tackle"] }, 0);
+  for (const [name, indices] of [["Outside", [6]], ["Mixed", [2,6,5]], ["Full", [2,5,3]], ["Four", [5,3,2,1]]]) {
+    const slots = indices.map(i => ({ pokemonId: `LobbyHost-${i}`, buildId: i === 5 ? builds[0].id : null }));
+    await fixture.ok("buildteams/save", { name, slots }, 0);
+  }
+}
+
+async function checkSavedTeams(page) {
+  const item = name => page.getByLabel(`Held item for ${name}`, { exact: true });
+  const team = name => page.getByRole("button", { name: `Team ${name}`, exact: true });
+  const review = page.getByRole("dialog", { name: "Review saved team" });
+  const unchanged = async () => {
+    await expect(page.getByRole("button", { name: "Lock lineup · 3 of 3" })).toBeEnabled();
+    await expect(page.locator(".battle-item-name")).toHaveText(["Eevee","Pikachu","Pidgey"]);
+    await expect(item("Eevee")).toHaveValue("liechiberry");
+    await expect(item("Pidgey")).toHaveValue("none");
+  };
+  await item("Eevee").selectOption("liechiberry");
+  await item("Pidgey").selectOption("none");
+  await page.getByRole("tab", { name: "Competitive" }).click();
+
+  const body = page.locator(".team-setup-body");
+  expect(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await team("Outside").click();
+  await expect(review).toContainText("Not on your revealed roster: Oddish");
+  await expect(review.getByRole("button", { name: "Replace lineup" })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath("out-of-roster.png") });
+  await review.getByRole("button", { name: "Got it" }).click();
+  await expect(team("Outside")).toHaveAttribute("aria-pressed","false");
+  await unchanged();
+
+  await team("Mixed").click();
+  await expect(review).toContainText("Not on your revealed roster: Oddish");
+  await expect(review).toContainText("Pikachu, Eevee");
+  for (const viewport of [{width:320,height:650}, {width:568,height:320}]) {
+    await page.setViewportSize(viewport);
+    await expect(review.getByRole("button", {name:"Replace lineup"})).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: test.info().outputPath(`review-${viewport.width}.png`) });
+  }
+  await page.setViewportSize({width:320,height:650});
+  await review.getByRole("button", { name: "Cancel" }).click();
+  await unchanged();
+
+  await team("Four").click();
+  await expect(review).toContainText("Over the 3-Pokémon limit: Squirtle");
+  await page.keyboard.press("Escape");
+  await expect(team("Four")).toBeFocused();
+  await unchanged();
+
+  await team("Mixed").tap();
+  await expect(review).toBeVisible();
+  await page.touchscreen.tap(5, 5);
+  await expect(team("Mixed")).toBeFocused();
+  await unchanged();
+
+  await team("Mixed").click();
+  await review.getByRole("button", { name: "Replace lineup" }).click();
+  await expect(page.getByRole("button", { name: "Pick 1 more · 2 of 3" })).toBeDisabled();
+  await expect(page.locator(".battle-item-name")).toHaveText(["Pikachu","Eevee"]);
+  await expect(item("Eevee")).toHaveValue("liechiberry");
+  await expect(page.getByRole("button", { name: "Lead, Eevee, team slot 2" })).toHaveAttribute("aria-pressed","true");
+
+  await team("Full").click();
+  await expect(review).toHaveCount(0);
+  await expect(item("Eevee")).toHaveValue("liechiberry");
+  await expect(item("Pidgey")).toHaveValue("default");
 }

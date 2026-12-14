@@ -43,3 +43,22 @@
 .battle-private-lineup .btn { padding: 5px; min-height: 44px; }
 .battle-private-lineup .btn[aria-pressed="true"] { border-color: var(--accent); }
 .battle-lineup-opponent { min-width: 0; display: grid; gap: 5px; margin: 6px 0; }
+
+/* Keep the saved teams strip scrollable without pushing the lineup off screen. */
+.ct-private-lineup, .ct-private-lineup > section { min-width: 0; }
+html body .ct-lineup-review {
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  color: var(--text);
+  text-align: left;
+}
+.ct-lineup-review::backdrop { background: #050607a6; }
+.team-setup-body .ct-lineup-review h2 { text-align: left; font-size: 1.1rem; margin: 0 0 12px; }
+.ct-lineup-review p { margin: 8px 0; font-size: .9rem; }
+.ct-review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ct-review-actions .btn { min-height: 44px; flex: 1 0 auto; padding-inline: 12px; }

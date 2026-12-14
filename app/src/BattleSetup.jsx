@@ -122,7 +122,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
             />
           ) : (
-            <CompetitivePicker player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id)))); }} />
+            <CompetitivePicker privateLineup={liningUp} player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id)))); }} />
           )}
         </div>
         <div className="battle-setup-actions">
