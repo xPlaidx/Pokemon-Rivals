@@ -693,43 +693,54 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk })
 }
 function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk }) {
   const menuId = useId();
-  const menuRef = useRef(null);
   const trigger = useRef(null);
   const panel = useRef(null);
   const [menu, setMenu] = useState(null); // "actions" | "confirm"
-  const [above, setAbove] = useState(false);
+  const open = !!menu;
   const close = (focus = true) => {
+    panel.current?.close();
     setMenu(null);
     if (focus) trigger.current?.focus({ preventScroll: true });
   };
-  useBackLayer(close, !!menu);
-  useEffect(() => {
-    if (!menu) return;
-    panel.current?.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
-    const outside = (e) => { if (!menuRef.current?.contains(e.target)) close(false); };
-    const escape = (e) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      close();
+  useBackLayer(close, open);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const dialog = panel.current;
+    const button = trigger.current;
+    // The native top layer escapes both the card's stacking context and sticky
+    // navigation. Stay by the trigger when possible, otherwise center the panel.
+    dialog.showModal();
+    const place = () => {
+      const rect = button.getBoundingClientRect();
+      const header = button.closest(".builds-page")?.querySelector(".subpage-heading");
+      const nav = document.querySelector(".bottom-nav");
+      const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+      const bottom = Math.min(innerHeight, nav?.getBoundingClientRect().top ?? innerHeight);
+      const height = dialog.offsetHeight;
+      const below = rect.bottom + 5;
+      const above = rect.top - 5 - height;
+      const visible = rect.top >= top && rect.bottom <= bottom;
+      const y = below + height <= bottom - 8 ? below : above >= top + 8 ? above : null;
+      dialog.style.inset = visible && y !== null
+        ? `${y}px ${innerWidth - rect.right}px auto auto`
+        : "";
     };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape, true);
+    place();
+    window.addEventListener("resize", place);
+    const resize = new ResizeObserver(place);
+    resize.observe(dialog);
     return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape, true);
+      resize.disconnect();
+      window.removeEventListener("resize", place);
+      dialog.close();
     };
+  }, [open]);
+  useLayoutEffect(() => {
+    if (menu) panel.current.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [menu]);
-  const toggle = () => {
-    if (menu) return close();
-    const bottom = trigger.current.getBoundingClientRect().bottom;
-    const viewport = window.visualViewport;
-    setAbove((viewport ? viewport.offsetTop + viewport.height : window.innerHeight) - bottom < (onAsk ? 280 : 235));
-    setMenu("actions");
-  };
   const action = (fn, focus = false) => { close(focus); fn(); };
   return (
-    <article className="ct-card ct-build-card" data-menu-open={!!menu} style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
+    <article className="ct-card ct-build-card" style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
       <header className="ct-build-head">
         <button type="button" className="ct-build-identity" aria-label={`Edit ${b.name}`} disabled={busy} onClick={onEdit}>
           <FitSprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={50} pad={3} />
@@ -738,10 +749,18 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
             <span>{nameOf(c)} · <span className="ct-build-level">{BUILD_LEVEL_LABEL}</span></span>
           </span>
         </button>
-        <div className="ct-build-overflow" ref={menuRef}>
-          <button ref={trigger} type="button" className="ct-icon-btn ct-build-more" aria-label={`More actions for ${b.name}`} aria-expanded={!!menu}
-            aria-controls={menu ? menuId : undefined} disabled={busy} onClick={toggle}><span aria-hidden="true">•••</span></button>
-          {menu && <div id={menuId} ref={panel} className="ct-build-action-panel" data-above={above} role="group" aria-label={menu === "confirm" ? `Delete ${b.name}?` : `Actions for ${b.name}`}>
+        <div className="ct-build-overflow">
+          <button ref={trigger} type="button" className="ct-icon-btn ct-build-more" aria-label={`More actions for ${b.name}`} aria-expanded={open} aria-haspopup="dialog"
+            aria-controls={menu ? menuId : undefined} disabled={busy} onClick={() => setMenu("actions")}><span aria-hidden="true">•••</span></button>
+          {/* Keep the open dialog out of SwipePage's saved screen for the return from Rotom. */}
+          {menu && createPortal(<dialog id={menuId} ref={panel} className="ct-build-action-panel" aria-modal="true"
+            aria-label={menu === "confirm" ? `Delete ${b.name}?` : `Actions for ${b.name}`}
+            onCancel={e => { e.preventDefault(); close(); }}
+            onClick={e => {
+              if (e.target !== e.currentTarget) return;
+              const box = e.currentTarget.getBoundingClientRect();
+              if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
+            }}>
             {menu === "confirm" ? <>
               <strong>Delete this build?</strong>
               <button type="button" onClick={() => close()}>Keep build</button>
@@ -752,7 +771,7 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
               <button type="button" disabled={busy} onClick={() => action(onCopy, true)}><Icon name="copy" size={17} />Duplicate</button>
               <button type="button" className="ct-build-danger" disabled={busy} onClick={() => setMenu("confirm")}><Icon name="trash" size={17} />Delete</button>
             </>}
-          </div>}
+          </dialog>, document.body)}
         </div>
       </header>
       <div className="ct-build-meta"><Types c={c} /><ItemLine item={b.item} /></div>

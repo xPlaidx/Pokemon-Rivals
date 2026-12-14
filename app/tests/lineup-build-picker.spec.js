@@ -39,7 +39,7 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
     expect((await more.boundingBox()).width).toBeGreaterThanOrEqual(44);
   }
   await more.click();
-  const actions = card.getByRole("group", { name: "Actions for Mind lead" });
+  const actions = page.getByRole("dialog", { name: "Actions for Mind lead" });
   await expect(actions.getByRole("button", { name: "Edit" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(more).toBeFocused();
@@ -50,8 +50,8 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
   await expect(duplicate).toBeVisible();
   for (const confirm of [false, true]) {
     await duplicate.getByRole("button", { name: "More actions for Mind lead copy" }).click();
-    await duplicate.getByRole("button", { name: "Delete", exact: true }).click();
-    const prompt = duplicate.getByRole("group", { name: "Delete Mind lead copy?" });
+    await page.getByRole("dialog", { name: "Actions for Mind lead copy" }).getByRole("button", { name: "Delete", exact: true }).click();
+    const prompt = page.getByRole("dialog", { name: "Delete Mind lead copy?" });
     await expect(prompt).toBeVisible();
     await prompt.getByRole("button", { name: confirm ? "Delete build" : "Keep build" }).click();
   }
