@@ -48,7 +48,7 @@ import { newHuntSession, recordHuntBattle, huntRewardBaseline } from "./hunt-ses
 import { eggReceivedNotice } from "./egg-notice.js";
 import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
-import { refreshedMotion, setRefreshedMotion, subscribeToRefreshedMotion, syncRefreshedMotion, useRefreshedMotionOptIn } from "./refreshed-motion";
+import { refreshedMotion, refreshedMotionReduced, setRefreshedMotion, subscribeToRefreshedMotion, syncRefreshedMotion, useRefreshedMotionOptIn } from "./refreshed-motion";
 import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import MoveManager, { MoveLearnerPage, MovesPanel } from "./MoveManager";
@@ -98,7 +98,6 @@ import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } 
 import TrainerCard from "./TrainerCard";
 import OpeningAnimation from "./OpeningAnimation";
 import { RouteWait, revealRouteBattle } from "./RouteBattleEntry";
-import { refreshedMotion, refreshedMotionReduced } from "./refreshed-motion";
 import MoveButton from "./MoveButton";
 import GenderIcon from "./GenderIcon";
 import ItemRecipientCollection from "./ItemRecipientCollection";
