@@ -1,42 +1,39 @@
-.frontier-goals {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 56px;
-  padding: 10px 12px;
-  color: var(--text);
-  text-align: start;
-}
-.frontier-goals > svg:first-child, .frontier-rewards-balance > svg { color: var(--accent); flex: none; }
-.frontier-goals > svg:last-child { color: var(--muted); }
-.frontier-goals-copy { display: grid; gap: 2px; line-height: 1.2; }
-.frontier-goals-copy small, .frontier-goals-count { color: var(--muted); font-size: .76rem; }
-.frontier-goals-ready { color: var(--accent); font-weight: 750; }
-.frontier-goals-ready, .frontier-goals-count { text-align: end; font-variant-numeric: tabular-nums; }
-.frontier-goals:active { background: var(--well); }
+/* Use the same scenic shell, gold titles, badges and chevrons as the facilities. */
+.frontier-facilities > .frontier-goals.frontier-facility { padding-block: 15px; }
+.frontier-facilities > .frontier-goals.frontier-facility .region-card-shade { opacity: 1; background: linear-gradient(90deg, #0a1030ed, #0a103099 70%, #0a10303b); }
+.frontier-goals-mark { flex: none; color: #ffe9a8; }
+.frontier-goals-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 5px 0 0 28px; color: #d8e1f4; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.frontier-goals:focus-visible, .frontier-goals-claim:focus-visible { outline: 2px solid #ffd86b; outline-offset: 2px; }
 
 .frontier-rewards { min-width: 0; display: grid; gap: 12px; }
 .frontier-rewards .subpage-heading .page-title { min-width: 0; }
-.frontier-rewards-summary, .frontier-rewards-list { min-width: 0; padding: 13px; }
-.frontier-rewards-summary { display: grid; gap: 10px; }
+.frontier-rewards .subpage-heading .page-title svg { flex: none; }
+.frontier-rewards .frontier-rewards-summary { display: grid; min-width: 0; gap: 10px; padding: 14px; }
 .frontier-rewards-balance { display: flex; gap: 10px; align-items: center; }
-.frontier-rewards-balance strong { display: block; font-size: 1.25rem; }
-.frontier-rewards-balance small, .frontier-rewards-summary p { color: var(--muted); font-size: .82rem; }
+.frontier-rewards-emblem { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid #ffd86b66; border-radius: 12px; color: #ffe9a8; background: #0a1030c9; }
+.frontier-rewards-balance strong { display: block; color: #ffe9a8; font-size: 1.25rem; line-height: 1.2; }
+.frontier-rewards-balance small, .frontier-rewards-summary p { color: #d8e1f4; font-size: .82rem; }
 .frontier-rewards-summary p { margin: 0; }
-.frontier-rewards-summary .frontier-goals-notice { color: var(--accent); }
-.frontier-goals-claim { width: 100%; min-height: 44px; }
+.frontier-rewards-summary .frontier-goals-notice { display: flex; align-items: center; gap: 5px; color: #ffe9a8; font-weight: 700; }
+html body .app .frontier-rewards-summary .frontier-goals-claim.btn.primary {
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 16px;
+  color: #3a2200;
+  background: linear-gradient(180deg, #ffe48a, #f2a93c);
+}
 .frontier-goals-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .frontier-goals-filter h2 { margin: 0; font-size: 1rem; }
 .frontier-goals-filter select { min-height: 44px; }
 .frontier-rewards-empty { margin: 0; padding: 6px 0; }
-.frontier-rewards-list h3 { margin: 0 0 4px; font-size: .96rem; }
-.frontier-rewards-list ul { list-style: none; margin: 0; padding: 0; }
-.frontier-goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-bottom: 1px solid var(--line); padding: 8px 0; font-size: .85rem; }
-.frontier-goal-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.frontier-rewards .frontier-rewards-list { min-width: 0; padding: 0; overflow: hidden; }
+.frontier-rewards .frontier-rewards-list-heading { padding: 9px 13px; border-radius: 0; box-shadow: none; border-bottom: 1px solid #ffd86b38; }
+.frontier-rewards-list-heading h3 { margin: 0; color: #ffe9a8; font-size: .9rem; text-transform: uppercase; letter-spacing: .035em; }
+.frontier-rewards-list ul { list-style: none; margin: 0; padding: 2px 13px; }
+.frontier-goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-bottom: 1px solid var(--line); padding: 9px 0; font-size: .85rem; }
+.frontier-goal-row:last-child { border-bottom: 0; }
 .frontier-goal-row small { display: block; color: var(--muted); margin-top: 2px; }
 .frontier-goal-row progress { grid-column: 1 / -1; width: 100%; height: 6px; accent-color: var(--accent); }
 .frontier-goal-reward { text-align: right; white-space: nowrap; }
-.frontier-goal-row[data-ready="true"] .frontier-goal-reward { color: var(--accent); }
+.frontier-goal-reward small { display: flex; align-items: center; justify-content: end; gap: 3px; }
+.frontier-goal-row[data-ready="true"] .frontier-goal-reward strong { color: #3a2600; background: linear-gradient(180deg,#ffe48a,#f2b53c); border-radius: 7px; display: inline-block; padding: 2px 6px; }

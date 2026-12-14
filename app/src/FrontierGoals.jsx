@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { frontierGoals } from "../shared/frontier-goals.js";
 import { Icon } from "./art";
+import { TowerArt } from "./FrontierBanner";
+import { FactoryArt, HallArt } from "./FactoryHall";
 import { AppSelect, BackButton } from "./ui";
 import "./frontier-goals.css";
 
+const facilityArt = { "Battle Tower": TowerArt, "Battle Factory": FactoryArt, "Battle Hall": HallArt };
 const totalBP = goals => goals.reduce((total, goal) => total + goal.bp, 0);
 
 export default function FrontierGoals({ player, onOpen }) {
@@ -11,16 +14,20 @@ export default function FrontierGoals({ player, onOpen }) {
   const ready = goals.filter(goal => goal.ready);
   const claimed = goals.filter(goal => goal.claimed).length;
   return (
-    <button type="button" className="panel frontier-goals" onClick={onOpen}>
-      <Icon name="star" size={22} />
-      <span className="frontier-goals-copy">
-        <strong>Goals &amp; Achievements</strong>
-        <small>View Frontier rewards</small>
+    <button type="button" className="panel expedition-region frontier-facility frontier-goals" onClick={onOpen}>
+      <TowerArt />
+      <span className="region-card-shade" />
+      <span className="frontier-facility-content">
+        <span className="frontier-facility-heading">
+          <Icon name="star" size={20} className="frontier-goals-mark" />
+          <span className="frontier-facility-title">Goals &amp; Achievements</span>
+          <Icon name="chevron" size={20} className="frontier-facility-chevron" />
+        </span>
+        <span className="frontier-goals-meta">
+          {ready.length > 0 && <span className="frontier-facility-cost">{totalBP(ready)} BP ready</span>}
+          <span>{claimed}/{goals.length} claimed</span>
+        </span>
       </span>
-      <span className={ready.length ? "frontier-goals-ready" : "frontier-goals-count"}>
-        {ready.length ? `${totalBP(ready)} BP ready` : `${claimed}/${goals.length} claimed`}
-      </span>
-      <Icon name="chevron" size={16} />
     </button>
   );
 }
@@ -54,16 +61,18 @@ export function FrontierRewardsPage({ player, busy, onBack, onClaim }) {
     <section className="frontier-rewards" aria-labelledby="frontier-rewards-title">
       <header className="subpage-heading">
         <BackButton label="Back to Battle Frontier" onClick={onBack} />
-        <h1 className="page-title" id="frontier-rewards-title">Frontier Rewards</h1>
+        <h1 className="page-title" id="frontier-rewards-title"><Icon name="star" size={23} /> Frontier Rewards</h1>
         <span className="status-chip frontier-facility-bp" aria-label={`${balance} Battle Points`}>{balance} BP</span>
       </header>
-      <div className="panel frontier-rewards-summary">
+      <div className="panel frontier-card frontier-rewards-summary">
+        <TowerArt />
         <div className="frontier-rewards-balance">
-          <Icon name="star" size={24} />
-          <div><strong>{bp} BP ready</strong><small>{ready.length} to claim · {claimed.length}/{goals.length} claimed</small></div>
+          <span className="frontier-rewards-emblem"><Icon name="shield" size={22} /></span>
+          <div><strong>{bp ? `${bp} BP ready` : notice ? "Rewards collected" : "No BP ready"}</strong>
+            <small>{ready.length ? `${ready.length} rewards to claim` : `${claimed.length} of ${goals.length} achievements claimed`}</small></div>
         </div>
         {bp > 0 && <button type="button" className="btn primary frontier-goals-claim" disabled={busy} onClick={claim}>Claim {bp} BP</button>}
-        {notice && <p className="frontier-goals-notice" role="status">{notice}</p>}
+        {notice && <p className="frontier-goals-notice" role="status"><Icon name="check" size={16} />{notice}</p>}
         <p>Achievement rewards don’t count toward your daily battle BP limit.</p>
       </div>
       <div className="frontier-goals-filter">
@@ -82,21 +91,27 @@ export function FrontierRewardsPage({ player, busy, onBack, onClaim }) {
         {filter === "ready" ? "No rewards ready to claim. Choose Next up to see goals in progress." :
           filter === "claimed" ? "You haven’t claimed any achievements yet." : "No unclaimed goals in this view."}
       </p>}
-      {sections.map(section => (
-        <section className="panel frontier-rewards-list" aria-label={section} key={section}>
-          <h3>{section}</h3>
-          <ul>{rows(section).map(goal => (
-            <li key={goal.id} className="frontier-goal-row" data-ready={goal.ready}>
-              <div><strong>{goal.title}</strong><small>{goal.detail}</small></div>
-              <div className="frontier-goal-reward">
-                <strong>{goal.claimed ? "" : "+"}{goal.bp} BP</strong>
-                <small>{goal.claimed ? "Claimed" : goal.ready ? "Ready" : `${goal.progress}/${goal.target}`}</small>
-              </div>
-              {!goal.ready && !goal.claimed && <progress value={goal.progress} max={goal.target} aria-label={`${section}: ${goal.title} progress`} />}
-            </li>
-          ))}</ul>
-        </section>
-      ))}
+      {sections.map(section => {
+        const Art = facilityArt[section] || TowerArt;
+        return (
+          <section className="panel frontier-rewards-list" aria-label={section} key={section}>
+            <header className="frontier-card frontier-rewards-list-heading">
+              <Art />
+              <h3>{section}</h3>
+            </header>
+            <ul>{rows(section).map(goal => (
+              <li key={goal.id} className="frontier-goal-row" data-ready={goal.ready}>
+                <div><strong>{goal.title}</strong><small>{goal.detail}</small></div>
+                <div className="frontier-goal-reward">
+                  <strong>{goal.claimed ? "" : "+"}{goal.bp} BP</strong>
+                  <small>{goal.claimed && <Icon name="check" size={13} />}{goal.claimed ? "Claimed" : goal.ready ? "Ready" : `${goal.progress}/${goal.target}`}</small>
+                </div>
+                {!goal.ready && !goal.claimed && <progress value={goal.progress} max={goal.target} aria-label={`${section}: ${goal.title} progress`} />}
+              </li>
+            ))}</ul>
+          </section>
+        );
+      })}
     </section>
   );
 }
