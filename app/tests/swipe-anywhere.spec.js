@@ -51,3 +51,32 @@ test("a sideways scroller keeps its own swipe", async ({ page }) => {
   await swipe(page, 200, b.y + 10, -150);
   await expect(page.locator(".screen-name")).toHaveText("short");
 });
+
+test("Refreshed swipe peeks, cancels, and commits one back step", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("rivals.update-channel.v1", "beta");
+    localStorage.setItem("rivals.beta-access.v1", "fixture");
+    localStorage.setItem("rivals.refreshed-motion.v1", "1");
+  });
+  await open(page, SIZES[1]);
+  await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "refreshed");
+  const before = await page.evaluate(() => window.scrollY);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const x = 14, y = SIZES[1].height - 115;
+    await cdp.send("Input.dispatchTouchEvent", { type:"touchStart", touchPoints:[{x,y}] });
+    for (const delta of [16, 28, 36, 43]) {
+      await cdp.send("Input.dispatchTouchEvent", { type:"touchMove", touchPoints:[{x:x + delta,y}] });
+      await page.waitForTimeout(24);
+    }
+    await expect.poll(() => page.locator("main.short-page").evaluate(el => el.style.transform)).toContain("translate3d");
+    await page.waitForTimeout(130); // zero release velocity: deliberately cancel a short peek
+    await cdp.send("Input.dispatchTouchEvent", { type:"touchEnd", touchPoints:[] });
+    await expect.poll(() => page.locator("main.short-page").evaluate(el => el.style.transform)).toBe("");
+    await expect(page.locator(".screen-name")).toHaveText("short");
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  } finally { await cdp.detach(); }
+  await swipe(page, 14, SIZES[1].height - 115);
+  await expect(page.locator(".screen-name")).toHaveText("list");
+  await expect(page.getByLabel("backs")).toHaveText("1");
+});
