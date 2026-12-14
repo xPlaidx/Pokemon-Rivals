@@ -142,7 +142,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onClaimGoals, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave }) {
   const [picking, setPicking] = useState(false);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t);
@@ -153,7 +153,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         <h1 className="page-title"><Icon name="battle" size={26} /> Battle Frontier</h1>
         <span className="status-chip frontier-facility-bp" aria-label={`${t.bp || 0} Battle Points`}>{t.bp || 0} BP</span>
       </header>
-      <FrontierGoals player={p} busy={busy} onClaim={onClaimGoals} />
+      <FrontierGoals player={p} onOpen={onOpenRewards} />
       <button type="button" className="panel expedition-region frontier-facility" disabled={busy} onClick={() => t.run ? onNext() : setPicking(true)}>
         <TowerArt />
         <span className="region-card-shade" />

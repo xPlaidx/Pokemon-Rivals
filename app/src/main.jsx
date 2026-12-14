@@ -11,6 +11,7 @@ import { shouldClearHuntSwitch } from "./hunt-switch";
 import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
+import { FrontierRewardsPage } from "./FrontierGoals";
 import { FrontierResult, facilityOf, facilityName } from "./FactoryHall";
 import SplitPopup from "./SplitPopup";
 import Gen4Popup from "./Gen4Popup";
@@ -864,7 +865,7 @@ function App() {
     setTimeout(() => (restoreScroll.current = false), 600);
     setPage(fallback, { back: true });
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", frontier: "Battle Frontier", "frontier-rewards": "Frontier Rewards", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", timeline: "Timeline", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -2937,6 +2938,7 @@ function App() {
     "research-points": () => setPage("home"),
     trade: () => setPage("friends"),
     frontier: () => setPage("friends"),
+    "frontier-rewards": () => setPage("frontier"),
     builds: () => { if (!handleBuildsBack()) setPage("friends"); },
     timeline: () => setPage(timelineBack || "home"),
     mart: martReturn ? () => setPage(martReturn) : null,
@@ -3195,7 +3197,7 @@ function App() {
           gestureKey={page === "builds" ? buildsGesture(buildsDeep).gestureKey : page}
           backKey={
             page === "builds" ? buildsGesture(buildsDeep).backKey
-            : page === "frontier" ? "friends" : navStack.current.at(-1) || settingsBackKey
+            : page === "frontier" ? "friends" : page === "frontier-rewards" ? "frontier" : navStack.current.at(-1) || settingsBackKey
           }
           confirmBack={page === "battle" || (page === "builds" && buildsGesture(buildsDeep).confirmBack)}
           back={p ? pageBack : null}
@@ -4659,7 +4661,9 @@ function App() {
                 />
               )}
               {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
-                  onClaimGoals={async ids => {
+                  onOpenRewards={() => setPage("frontier-rewards")} {...frontierActions} />}
+              {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
+                  onClaim={async ids => {
                     let bp = 0;
                     const result = await run(async () => {
                       const receipt = await api("frontier/goals/claim", { ids });
@@ -4667,7 +4671,7 @@ function App() {
                       setP(receipt.player);
                     });
                     return { ...result, bp };
-                  }} {...frontierActions} />}
+                  }} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
                   onTrade={() => openTrade(TEST_TRAINER)}
@@ -5293,7 +5297,7 @@ function App() {
                   ? "items"
                   : pg === "pokedex"
                     ? "collection"
-                  : ["trade", "frontier", "builds"].includes(pg)
+                  : ["trade", "frontier", "frontier-rewards", "builds"].includes(pg)
                     ? "friends"
                   : pg === "timeline"
                     ? timelineBack && timelineBack !== "timeline" ? tabOf(timelineBack) : "home"
