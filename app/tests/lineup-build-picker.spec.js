@@ -29,6 +29,33 @@ test("phone: link saved Party and boxed builds from the lineup editor", async ({
   await page.getByRole("button", { name: "Competitive Teams", exact: true }).click();
   await page.getByRole("button", { name: "Builds", exact: true }).click();
   const card = page.getByRole("article", { name: "Build Mind lead" });
+  const more = card.getByRole("button", { name: "More actions for Mind lead" });
+  for (const width of [320, 393]) {
+    await page.setViewportSize({ width, height: 852 });
+    const heading = card.getByRole("heading", { name: "Mind lead" });
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate(el => el.offsetHeight)).toBeLessThan(32);
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    expect((await more.boundingBox()).width).toBeGreaterThanOrEqual(44);
+  }
+  await more.click();
+  const actions = card.getByRole("group", { name: "Actions for Mind lead" });
+  await expect(actions.getByRole("button", { name: "Edit" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await expect(actions).toHaveCount(0);
+  await more.click();
+  await actions.getByRole("button", { name: "Duplicate" }).click();
+  const duplicate = page.getByRole("article", { name: "Build Mind lead copy" });
+  await expect(duplicate).toBeVisible();
+  for (const confirm of [false, true]) {
+    await duplicate.getByRole("button", { name: "More actions for Mind lead copy" }).click();
+    await duplicate.getByRole("button", { name: "Delete", exact: true }).click();
+    const prompt = duplicate.getByRole("group", { name: "Delete Mind lead copy?" });
+    await expect(prompt).toBeVisible();
+    await prompt.getByRole("button", { name: confirm ? "Delete build" : "Keep build" }).click();
+  }
+  await expect(duplicate).toHaveCount(0);
   await expect(card.getByText("Mewtwo · Lv. 50", { exact: true })).toBeVisible();
   await card.getByRole("button", { name: "Edit Mind lead" }).click();
   const buildEditor = page.getByRole("dialog", { name: "Edit build" });

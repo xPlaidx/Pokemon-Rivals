@@ -14704,21 +14704,34 @@ html body .team-picker .collection-search { padding: 0 8px; }
 .ct-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; }
 .ct-actions .ct-icon-btn { width: 40px; height: 40px; }
 .ct-card-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
-.ct-build-side { display: grid; justify-items: end; gap: 6px; align-self: flex-start; margin-left: auto; flex: none; max-width: 52%; }
-.ct-build-side .ct-item { max-width: 100%; }
-.ct-build-head { align-items: flex-start; }
-.ct-build-copy { flex: 1 1 auto; }
 .ct-actions .ct-edit { flex: 1 1 auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .ct-confirm { display: inline-flex; gap: 6px; flex: none; }
 .ct-confirm .btn { min-height: 44px; }
 .ct-icon-btn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: inherit; cursor: pointer; }
 .ct-icon-btn:active:not(:disabled) { transform: scale(.94); }
 .ct-icon-btn:disabled { opacity: .35; }
-.ct-build-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.ct-build-copy { display: grid; gap: 3px; min-width: 0; font-size: .8rem; color: var(--muted); }
+/* Competitive build cards: reserve only a single action target in the title row. */
+.ct-build-card { padding: 11px 12px 12px; gap: 6px; overflow: visible; }
+.ct-build-card[data-menu-open="true"] { z-index: 3; }
+.ct-build-head { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+.ct-build-identity { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+.ct-build-identity:active:not(:disabled) .ct-build-name { color: var(--accent); }
+.ct-build-copy { display: grid; gap: 3px; min-width: 0; font-size: .86rem; color: var(--muted); overflow-wrap: break-word; }
+.ct-build-name { font-size: 1.26rem; font-weight: 760; line-height: 1.13; color: var(--text, inherit); overflow-wrap: break-word; }
+.ct-build-level { white-space: nowrap; }
+.ct-build-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin-inline-start: 58px; margin-block: -2px 1px; min-height: 20px; }
+.ct-build-meta .ct-item { margin-inline-start: auto; }
+.ct-build-overflow { position: relative; }
+.ct-build-more { font-size: .9rem; font-weight: 750; letter-spacing: 1px; }
+.ct-build-action-panel { position: absolute; z-index: 1; top: calc(100% + 5px); inset-inline-end: 0; min-width: 156px; display: grid; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 22px #0006; }
+.ct-build-action-panel[data-above="true"] { top: auto; bottom: calc(100% + 5px); }
+.ct-build-action-panel > strong { padding: 7px 8px 3px; font-size: .82rem; }
+.ct-build-action-panel > button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; color: inherit; background: transparent; border: 0; border-radius: 8px; font: inherit; font-size: .86rem; font-weight: 650; white-space: nowrap; cursor: pointer; text-align: start; }
+.ct-build-action-panel > button:active:not(:disabled), .ct-build-action-panel > button:focus-visible { background: var(--well); }
+.ct-build-action-panel > button.ct-build-danger { color: var(--danger-text, light-dark(#9c2341, #ff9bb0)); }
 .ct-build-moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.ct-build-moves li { display: grid; gap: 1px; padding: 6px 10px; border-radius: 12px; min-width: 0; text-align: left; }
-.ct-build-moves strong { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-build-moves li { display: grid; gap: 1px; padding: 5px 8px; border-radius: 9px; min-width: 0; text-align: left; }
+.ct-build-moves strong { font-size: .8rem; overflow-wrap: break-word; }
 .ct-build-moves small { font-size: .66rem; opacity: .85; }
 .ct-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); color: inherit; font-weight: 800; cursor: pointer; }
 .ct-add small { color: var(--muted); font-weight: 600; }
@@ -14810,16 +14823,10 @@ html body .moves-modal .move-picker-list .move-option .move-source { grid-area: 
 
 /* Build and team editors: the scroll area reaches into the dialog padding so its scroll bar sits clear of the cards, never on them. */
 html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2px 12px 8px 0; }
-/* Narrow phones: smaller action buttons, and the held item drops to its own line under the header so the name keeps room. */
+/* Narrow phones: keep Team card actions compact. */
 @media (max-width: 360px) {
   .ct-actions { gap: 4px; }
   .ct-actions .ct-icon-btn { width: 36px; height: 40px; }
-  .ct-build-head { flex-wrap: wrap; gap: 6px 8px; }
-  .ct-build-head > .sprite { width: 52px; height: 52px; }
-  .ct-build-side { display: contents; }
-  .ct-build-head::after { content: ""; order: 4; flex: 0 0 100%; height: 0; }
-  .ct-build-side .ct-item { order: 5; flex: 1 1 0; min-width: 0; justify-content: flex-start; }
-  .ct-build-side .ct-actions { order: 6; margin-left: auto; }
   .ct-card h3 { overflow-wrap: break-word; }
 }
 /* Asking "Delete?" swaps the icon buttons for Keep / Delete so the card corner never overflows. */
@@ -14827,7 +14834,6 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .ct-actions .ct-confirm { display: inline-flex; gap: 6px; }
 .ct-actions .ct-confirm .btn { min-height: 40px; padding: 0 14px; font-size: .85rem; }
 .ct-card-head { flex-wrap: wrap; }
-@media (max-width: 360px) { .ct-build-copy { flex: 1 1 0; min-width: 84px; } }
 
 .egg-waiting-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .egg-waiting-head h2 { margin: 0; min-width: 0; }

@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Sprite, Icon } from "./art";
+import { Sprite, FitSprite, Icon } from "./art";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import MoveCategory, { MoveStats } from "./MoveCategory";
@@ -627,20 +627,70 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk })
   );
 }
 function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk }) {
+  const menuId = useId();
+  const menuRef = useRef(null);
+  const trigger = useRef(null);
+  const panel = useRef(null);
+  const [menu, setMenu] = useState(null); // "actions" | "confirm"
+  const [above, setAbove] = useState(false);
+  const close = (focus = true) => {
+    setMenu(null);
+    if (focus) trigger.current?.focus({ preventScroll: true });
+  };
+  useBackLayer(close, !!menu);
+  useEffect(() => {
+    if (!menu) return;
+    panel.current?.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    const outside = (e) => { if (!menuRef.current?.contains(e.target)) close(false); };
+    const escape = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, [menu]);
+  const toggle = () => {
+    if (menu) return close();
+    const bottom = trigger.current.getBoundingClientRect().bottom;
+    const viewport = window.visualViewport;
+    setAbove((viewport ? viewport.offsetTop + viewport.height : window.innerHeight) - bottom < (onAsk ? 280 : 235));
+    setMenu("actions");
+  };
+  const action = (fn, focus = false) => { close(focus); fn(); };
   return (
-    <article className="ct-card ct-build-card" style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
+    <article className="ct-card ct-build-card" data-menu-open={!!menu} style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
       <header className="ct-build-head">
-        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={64} />
-        <span className="ct-build-copy">
-          <h3>{b.name}</h3>
-          <span>{nameOf(c)} · {BUILD_LEVEL_LABEL}</span>
-          <Types c={c} />
-        </span>
-        <span className="ct-build-side">
-          <CardActions name={b.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} onAsk={onAsk} />
-          <ItemLine item={b.item} />
-        </span>
+        <button type="button" className="ct-build-identity" aria-label={`Edit ${b.name}`} disabled={busy} onClick={onEdit}>
+          <FitSprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={50} pad={3} />
+          <span className="ct-build-copy">
+            <span className="ct-build-name" role="heading" aria-level={3}>{b.name}</span>
+            <span>{nameOf(c)} · <span className="ct-build-level">{BUILD_LEVEL_LABEL}</span></span>
+          </span>
+        </button>
+        <div className="ct-build-overflow" ref={menuRef}>
+          <button ref={trigger} type="button" className="ct-icon-btn ct-build-more" aria-label={`More actions for ${b.name}`} aria-expanded={!!menu}
+            aria-controls={menu ? menuId : undefined} disabled={busy} onClick={toggle}><span aria-hidden="true">•••</span></button>
+          {menu && <div id={menuId} ref={panel} className="ct-build-action-panel" data-above={above} role="group" aria-label={menu === "confirm" ? `Delete ${b.name}?` : `Actions for ${b.name}`}>
+            {menu === "confirm" ? <>
+              <strong>Delete this build?</strong>
+              <button type="button" onClick={() => close()}>Keep build</button>
+              <button type="button" className="ct-build-danger" disabled={busy} onClick={() => action(onDelete)}>Delete build</button>
+            </> : <>
+              {onAsk && <button type="button" disabled={busy} onClick={() => action(onAsk)}><Icon name="chat" size={17} />Rotom AI</button>}
+              <button type="button" disabled={busy} onClick={() => action(onEdit)}><Icon name="pencil" size={17} />Edit</button>
+              <button type="button" disabled={busy} onClick={() => action(onCopy, true)}><Icon name="copy" size={17} />Duplicate</button>
+              <button type="button" className="ct-build-danger" disabled={busy} onClick={() => setMenu("confirm")}><Icon name="trash" size={17} />Delete</button>
+            </>}
+          </div>}
+        </div>
       </header>
+      <div className="ct-build-meta"><Types c={c} /><ItemLine item={b.item} /></div>
       <ul className="ct-build-moves" aria-label="Moves">
         {b.moves.map((id) => {
           const m = catalog.moves[id];
