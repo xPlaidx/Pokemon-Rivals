@@ -1,6 +1,6 @@
 /* Cross-app menu cadence. Only standard nonbattle panels opt in; existing
    focus/keyboard fitting, native controls and dialog dismissal are unchanged. */
-html[data-rivals-motion="refreshed"]:not(:has(.app.page-battle)):not([data-keyboard="up"]) .popup-panel {
+html[data-rivals-motion="refreshed"]:not(:has(.app.page-battle)):not([data-keyboard="up"]) .popup-panel:not([data-build-handoff] *) {
   animation: rivals-menu-arrive 190ms cubic-bezier(.18,.75,.25,1);
 }
 @keyframes rivals-menu-arrive {
