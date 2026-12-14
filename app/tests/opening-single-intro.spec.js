@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-async function delayStartup(page, outcome) {
+async function delayStartup(page, outcome, pathToDelay = "/api/me") {
   const { store } = setup();
   const { player } = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
@@ -14,14 +14,17 @@ async function delayStartup(page, outcome) {
   });
   let resume;
   const gate = new Promise(resolve => { resume = resolve; });
+  let first = true;
   await page.route("**/api/**", async route => {
     const path = new URL(route.request().url()).pathname;
-    if (path === "/api/me") {
+    if (path === pathToDelay && first) {
+      first = false;
       await gate;
       if (outcome === "expired") return route.fulfill({ status: 401, json: { error: "Please sign in again." } });
-      return route.fulfill({ json: player });
+      if (outcome === "malformed") return route.fulfill({ json: {} });
+      if (outcome === "unavailable") return route.fulfill({ status: 503, json: { error: "Unavailable" } });
     }
-    return route.fulfill({ json: path === "/api/battle" ? null : [] });
+    return route.fulfill({ json: path === "/api/me" ? player : path === "/api/battle" ? null : [] });
   });
   return resume;
 }
@@ -35,7 +38,7 @@ for (const outcome of ["signed in", "expired"]) {
       const intro = page.locator(".opening-animation");
       await expect(intro).toBeVisible();
       await expect(intro).toHaveAttribute("data-phase", "hold");
-      await expect(page.locator(".loading-screen, .loading-mark")).toHaveCount(0);
+      await expect(page.locator(".loading-screen, .loading-mark, .opening-status")).toHaveCount(0);
       await expect(page.getByText("Opening Rivals…", { exact: true })).toHaveCount(0);
       await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(0);
       resume();
@@ -48,15 +51,136 @@ for (const outcome of ["signed in", "expired"]) {
   });
 }
 
-test("Reduce Motion skips the startup animation", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+async function expectStaticStatus(page) {
+  const status = page.getByRole("status");
+  await expect(status).toHaveText(/Restoring your game/);
+  await expect(status).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".opening-animation, .loading-screen, .loading-mark, .app")).toHaveCount(0);
+  expect(await status.evaluate(el => ({
+    animations: el.getAnimations({ subtree: true }).length,
+    focus: document.activeElement === document.body,
+    overflow: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+  }))).toEqual({ animations: 0, focus: true, overflow: false });
+}
+
+for (const path of ["/api/me", "/api/battle"]) {
+  test(`Reduce Motion shows a static status until ${path} resolves`, async ({ page }) => {
+    const landscape = path === "/api/battle";
+    await page.setViewportSize(landscape ? { width: 568, height: 320 } : { width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: landscape ? "dark" : "light" });
+    const resume = await delayStartup(page, "signed in", path);
+    try {
+      await page.goto("/");
+      await expectStaticStatus(page);
+      resume();
+      await expect(page.locator(".screen-home")).toBeVisible();
+      await expect(page.locator(".opening-animation, .opening-status")).toHaveCount(0);
+    } finally {
+      resume();
+    }
+  });
+}
+
+test("turning on Reduce Motion during a held intro swaps it for the static status", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const resume = await delayStartup(page, "signed in");
   try {
     await page.goto("/");
-    await expect(page.locator(".opening-animation, .loading-screen, .loading-mark")).toHaveCount(0);
+    await expect(page.locator(".opening-animation")).toHaveAttribute("data-phase", "hold");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expectStaticStatus(page);
     resume();
-    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+    await expect(page.locator(".screen-home")).toBeVisible();
   } finally {
     resume();
   }
+});
+
+test("a slow local save gets a static status and never contacts the game API", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const save = JSON.parse(setup().store.getItem(GUEST_KEY));
+  Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
+  save.player.trainerBattles.rival.done = [];
+  await page.addInitScript(({ key, save }) => {
+    localStorage.setItem("rivals.mode", "guest");
+    localStorage.setItem(key, JSON.stringify(save));
+    localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+  }, { key: GUEST_KEY, save });
+  let resume, calls = 0;
+  const gate = new Promise(resolve => { resume = resolve; });
+  await page.route("**/api/**", route => { calls++; return route.abort(); });
+  await page.route(/\/(?:src|assets)\/guest(?:-[\w-]+)?\.js(?:\?.*)?$/, async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expectStaticStatus(page);
+    resume();
+    await expect(page.locator(".screen-home")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(".opening-status")).toHaveCount(0);
+    expect(calls).toBe(0);
+  } finally {
+    resume();
+  }
+});
+
+for (const failure of ["unavailable", "malformed", "timeout"]) {
+  test(`a startup ${failure} stops loading and retries without clearing the account`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 568, height: 320 });
+    if (failure === "timeout") await page.clock.install();
+    const resume = await delayStartup(page, failure);
+    try {
+      await page.goto("/");
+      await expectStaticStatus(page);
+      if (failure === "timeout") await page.clock.fastForward(26000);
+      else resume();
+      await expect(page.getByRole("alert")).toContainText("Couldn’t restore your game");
+      await expect(page.locator(".opening-status")).toHaveCount(0);
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      await expect(retry).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(".auth-panel")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Back to sign in" })).toBeInViewport({ ratio: 1 });
+      await retry.tap();
+      await expect(page.locator(".screen-home")).toBeVisible();
+      await expect(page.locator(".opening-animation, .opening-status, .restore-failure")).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem("rivals.token"))).toBe("startup-fixture");
+    } finally {
+      resume();
+    }
+  });
+}
+
+test("a failed local restore offers sign-in without overwriting the local save", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(key => {
+    localStorage.setItem("rivals.mode", "guest");
+    localStorage.setItem(key, "invalid-local-save");
+  }, GUEST_KEY);
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("Couldn’t open your local save");
+  await expect(page.locator(".auth-panel")).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to sign in" }).tap();
+  await expect(page.getByRole("heading", { name: "Welcome back, Trainer." })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), GUEST_KEY)).toBe("invalid-local-save");
+  expect(await page.evaluate(() => localStorage.getItem("rivals.mode"))).toBeNull();
+});
+
+test("sign-in after a failed account restore is independent of the old session", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const resume = await delayStartup(page, "unavailable", "/api/battle");
+  let authorization;
+  await page.route("**/api/auth?*", route => {
+    authorization = route.request().headers().authorization;
+    return route.fulfill({ json: { token: "startup-fixture" } });
+  });
+  resume();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Back to sign in" }).tap();
+  await page.locator('input[name="email"]').fill("fixture@example.test");
+  await page.locator('input[name="password"]').fill("test-fixture-only");
+  await page.getByRole("button", { name: "Continue adventure" }).tap();
+  await expect(page.locator(".screen-home")).toBeVisible();
+  expect(authorization).toBeUndefined();
 });
