@@ -82,6 +82,16 @@ export function statusNarration(parts, viewerSide = null) {
   const foe = viewerSide && parts[2] && !parts[2].startsWith(viewerSide);
   const name = foe ? `Foe ${bare.toUpperCase()}` : bare.toUpperCase();
   const kind = parts[1];
+  // Trick and Switcheroo publicly reveal the actual item each Pokémon received.
+  // Read the event, not the held item at the end of the turn (it may already be consumed).
+  if (
+    (kind === "-item" || kind === "-enditem") &&
+    parts[3] &&
+    parts.slice(4).some((tag) => tag === "[from] move: Trick" || tag === "[from] move: Switcheroo")
+  )
+    return kind === "-item"
+      ? `${name} received ${parts[3]}!`
+      : `${name} gave up ${parts[3]} and is no longer holding an item!`;
   // Stat changes: "SANDSHREW's DEFENSE fell!", "SQUIRTLE's ATTACK sharply rose!".
   if (kind === "-boost" || kind === "-unboost") {
     const n = Number(parts[4]) || 1,
