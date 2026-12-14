@@ -14,6 +14,9 @@ import { catalog, speciesLabel, speciesData } from "../shared/game-data.js";
 import { ownedMoves } from "../shared/pokemon-growth.js";
 import { BUILD_MOVES, BUILD_TEAM_SLOTS, buildMovePool, itemsOwned } from "../shared/builds.js";
 
+import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
+
+const BUILD_LEVEL_LABEL = `Lv. ${FRIEND_BATTLE_LEVEL}`;
 const moveName = (id) => catalog.moves[id]?.name || id;
 const nameOf = (c) => c.nickname || speciesLabel(c.species);
 const TYPE_HEX = { Normal: "#a8a878", Fire: "#f08030", Water: "#6890f0", Electric: "#f8d030", Grass: "#78c850", Ice: "#98d8d8", Fighting: "#c03028", Poison: "#a040a0", Ground: "#e0c068", Flying: "#a890f0", Psychic: "#f85888", Bug: "#a8b820", Rock: "#b8a038", Ghost: "#705898", Dragon: "#7038f8", Dark: "#705848", Steel: "#b8b8d0", Fairy: "#ee99ac" };
@@ -128,7 +131,7 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
                 <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(c) }} aria-label={`${b.name}, ${nameOf(c)}${on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
                   <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
                   <strong>{b.name}</strong>
-                  <small>{nameOf(c)}</small>
+                  <small>{nameOf(c)} · {BUILD_LEVEL_LABEL}</small>
                   <ItemLine item={b.item} />
                   {on && <span className="team-picked-order" aria-hidden="true">{at + 1}</span>}
                 </button>
@@ -256,7 +259,7 @@ function LineupBuildPick({ player: p, taken, busy, onPick }) {
               aria-label={`${b.name}, ${nameOf(c)}${used ? ", already in this lineup" : ""}`} onClick={() => onPick(c.id, b.id)}>
               <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
               <strong>{b.name}</strong>
-              <small>{nameOf(c)}</small>
+              <small>{nameOf(c)} · {BUILD_LEVEL_LABEL}</small>
               <ItemLine item={b.item} />
               <small>{used ? "Already in lineup" : b.moves.map(moveName).join(" · ")}</small>
             </button>
@@ -279,7 +282,7 @@ function PokemonPick({ player: p, busy, onClose, onPick, onPickBuild, taken = []
       </div>
       {source === "builds" && onPickBuild
         ? <LineupBuildPick player={p} taken={taken} busy={busy} onPick={onPickBuild} />
-        : <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />}
+        : <IdlePokemonPicker player={p} source={source} selected={taken} busy={busy} max={taken.length + 1} displayLevel={FRIEND_BATTLE_LEVEL} canPick={(c) => !taken.includes(c.id)} onToggle={(id) => onPick(id)} />}
     </Modal>
   );
 }
@@ -364,7 +367,7 @@ function PokemonHero({ c, children }) {
       <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={72} />
       <span className="ct-editor-hero-copy">
         <strong>{nameOf(c)}</strong>
-        <span className="ct-editor-hero-meta"><small className="ct-level">Lv. {c.level}</small><Types c={c} /></span>
+        <span className="ct-editor-hero-meta"><small className="ct-level">{BUILD_LEVEL_LABEL}</small><Types c={c} /></span>
       </span>
       {children}
     </div>
@@ -481,6 +484,7 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
                 <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
                 <span className="ct-lineup-copy">
                   <strong>{nameOf(c)}</strong>
+                  <small className="ct-level">{BUILD_LEVEL_LABEL}</small>
                   <Types c={c} />
                   <ItemLine item={b ? b.item : c.heldItem} />
                 </span>
@@ -610,7 +614,7 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk })
             <li key={c.id} className="ct-slot" style={{ "--tint": tintOf(c) }}>
               <span className="ct-slot-top">
                 <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={44} />
-                <span className="ct-slot-copy"><strong><em>{i + 1}</em> {nameOf(c)}</strong><Types c={c} /></span>
+                <span className="ct-slot-copy"><strong><em>{i + 1}</em> {nameOf(c)}</strong><small className="ct-level">{BUILD_LEVEL_LABEL}</small><Types c={c} /></span>
               </span>
               <ItemLine item={b ? b.item : c.heldItem} />
               {b && <small className="ct-build-tag">{b.name}</small>}
@@ -629,7 +633,7 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
         <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={64} />
         <span className="ct-build-copy">
           <h3>{b.name}</h3>
-          <span>{nameOf(c)} · Lv. {c.level}</span>
+          <span>{nameOf(c)} · {BUILD_LEVEL_LABEL}</span>
           <Types c={c} />
         </span>
         <span className="ct-build-side">
