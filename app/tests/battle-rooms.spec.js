@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { battleRoomFixture } from "../server/test-support/battle-room-fixture.js";
 
-for (const path of ["Battle Rooms", "direct invite", "saved teams"]) test(`two phones preview teams and privately choose a lineup (${path})`, async ({browser,baseURL}) => {
+for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed feedback"]) test(`two phones preview teams and privately choose a lineup (${path})`, async ({browser,baseURL}) => {
   const direct = path === "direct invite";
   const saved = path === "saved teams";
   const cleanup = [];
@@ -29,6 +29,11 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams"]) test(`two p
         localStorage.setItem(`rivals.welcome.v1:${trainerId}`,"1");
         localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","research","journal","quests","friends"]));
       },{token:fixture.tokens[index],trainerId:profile.trainerId || profile.name});
+      if (path === "refreshed feedback") await page.addInitScript(() => {
+        localStorage.setItem("rivals.update-channel.v1", "beta");
+        localStorage.setItem("rivals.beta-access.v1", "fixture");
+        localStorage.setItem("rivals.refreshed-motion.v1", "1");
+      });
       await page.goto("/");
       const capability = page.waitForResponse(response => new URL(response.url()).pathname === "/api/health" && response.ok());
       await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
@@ -78,6 +83,14 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams"]) test(`two p
     }
     await lock(host,hostCard,["Eevee","Pikachu","Pidgey"]);
     await expect(friendCard.getByRole("status")).toContainText("1/2 lineups locked");
+    if (path === "refreshed feedback") {
+      const publicRoster = friendCard.getByRole("group", { name: "LobbyHost’s revealed roster" });
+      await expect(friendCard.locator(".room-lock")).toHaveText("Locked");
+      await expect(publicRoster.locator(":scope > span > small")).toHaveText(["Bulbasaur", "Squirtle", "Pikachu", "Pidgey", "Caterpie", "Eevee"]);
+      await expect(publicRoster.locator("button, [aria-pressed], [aria-selected]")).toHaveCount(0);
+      await expect(friendCard).toContainText("Choose your 3. Your picks stay hidden.");
+      await friendCard.screenshot({ path: test.info().outputPath("locked.png") });
+    } else await expect(friendCard.locator(".room-lock")).toHaveCount(0);
     await lock(friend,friendCard,["Caterpie","Bulbasaur","Squirtle"]);
     await expect(friend.locator(".battle-layout")).toBeVisible();
     await host.getByRole("button",{name:"Enter battle",exact:true}).click();

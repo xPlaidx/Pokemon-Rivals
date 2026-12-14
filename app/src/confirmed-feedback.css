@@ -1,0 +1,111 @@
+/* Decorative tokens stay out of hit testing, even during rapid repeat purchases. */
+.receipt-anchor { position: relative; }
+.receipt-transfer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-weight: 750;
+  font-size: .9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+.frontier-rewards .receipt-transfer {
+  color: #3a2200;
+  border-color: #ffe9a8;
+  background: linear-gradient(#ffe48a, #f2a93c);
+}
+.trade-receipt {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: .4em;
+}
+.daycare-saved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--well);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.daycare-saved svg { color: var(--accent); flex: none; }
+.daycare-saved small { display: block; margin-top: 3px; }
+.daycare-slots.receipt-anchor { container-type: inline-size; }
+.daycare-transfer-token {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 3.5rem;
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  font-weight: 700;
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.battle-room-lobby .room-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 5px 9px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-rivals-motion="refreshed"] {
+    .receipt-transfer[data-travel] { animation: receipt-travel 480ms ease-in-out both; }
+    .frontier-rewards .receipt-anchor { animation: receipt-arrive 410ms 360ms ease-out; }
+    .trade-receipt, .daycare-saved { animation: receipt-enter 220ms ease-out both; }
+    .daycare-transfer-token { display: block; animation: receipt-transfer-move 540ms ease-in-out both; }
+    .daycare-transfer-token[data-to="a"] { animation-direction: reverse; }
+    .daycare-slot[data-received] { animation: receipt-arrive 410ms 370ms ease-out; }
+    .battle-room-lobby .room-lock { animation: receipt-arrive 380ms ease-out; }
+    .battle-room-lobby .room-lock svg { animation: receipt-enter 170ms ease-out; }
+    .battle-room-lobby .battle-public-roster > span {
+      animation: receipt-enter 190ms ease-out backwards;
+    }
+    .battle-room-lobby .battle-public-roster > span:nth-child(2) { animation-delay: 24ms; }
+    .battle-room-lobby .battle-public-roster > span:nth-child(3) { animation-delay: 48ms; }
+    .battle-room-lobby .battle-public-roster > span:nth-child(4) { animation-delay: 72ms; }
+    .battle-room-lobby .battle-public-roster > span:nth-child(5) { animation-delay: 96ms; }
+    .battle-room-lobby .battle-public-roster > span:nth-child(6) { animation-delay: 120ms; }
+  }
+}
+@keyframes receipt-travel {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--from-x),var(--from-y)) scale(.9); }
+  17%, 75% { opacity: 1; }
+  50% { transform: translate(-50%, -50%) translate(calc(var(--from-x)*.38),calc(var(--from-y)*.58)); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.65); }
+}
+@keyframes receipt-transfer-move {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateX(-23cqw) scale(.8); }
+  24%, 76% { opacity: 1; }
+  50% { transform: translate(-50%, -60%); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateX(23cqw) scale(.8); }
+}
+@keyframes receipt-enter {
+  from { opacity: 0; transform: translateY(5px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes receipt-arrive {
+  25% { box-shadow: 0 0 0 2px var(--accent); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}

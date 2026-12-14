@@ -8,6 +8,7 @@ import { Stepper, buyAvailability, isMartStocked } from "./PokeMart";
 import { ItemIcon } from "./item-art";
 import { itemInfo } from "./ItemInfo";
 import { cue } from "./polish";
+import { ReceiptTransfer, receiptOrigin, useConfirmedReceipt } from "./ConfirmedFeedback";
 import "./bag-trade-popup.css";
 
 export default function BagTradePopup({ item, player, online, busy, blocked, onClose, onBuy, onSell }) {
@@ -28,6 +29,7 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
   const [mode, setMode] = useState(() => buy.max || !sellMax ? "buy" : "sell");
   const [count, setCount] = useState(1);
   const [error, setError] = useState("");
+  const [receipt, confirm, clearReceipt] = useConfirmedReceipt();
   const selling = mode === "sell";
   const max = selling ? sellMax : buy.max;
   const quantity = Math.min(count, Math.max(1, max));
@@ -51,17 +53,21 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
 
   const select = (next) => {
     if (busy || submitting.current || next === mode) return;
+    clearReceipt();
     setMode(next);
     setCount(1);
     setError("");
   };
-  async function submit() {
+  async function submit(event) {
     if (blocked || busy || submitting.current || max < 1) return;
+    const from = receiptOrigin(event.currentTarget);
+    clearReceipt();
     submitting.current = true;
     setError("");
     try {
       const result = await (selling ? onSell : onBuy)(item, quantity, { reportError: false });
       if (result?.ok) {
+        if (!selling) confirm({ from, quantity });
         cue(selling ? "sell" : "coin");
         setCount(1);
       } else if (result?.error) setError(result.error);
@@ -78,7 +84,16 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
       }}>
       <header className="bag-trade-header">
         <ItemIcon id={item} size={38} />
-        <div><h2 id={`${id}-title`}>{name}</h2><small className="muted">{oneTime ? (owned ? "Unlocked" : "One-time unlock") : `×${owned} owned`} · {formatMoney(player.money || 0)}</small></div>
+        <div>
+          <h2 id={`${id}-title`}>{name}</h2>
+          <small className={receipt ? "muted receipt-anchor" : "muted"}>
+            {oneTime ? (owned ? "Unlocked" : "One-time unlock") : `×${owned} owned`} · {formatMoney(player.money || 0)}
+            {receipt && <>
+              <span key={receipt.key} role="status" aria-label={`${receipt.quantity} added`} className="trade-receipt">✓ +{receipt.quantity}</span>
+              <ReceiptTransfer key={`quantity-${receipt.key}`} from={receipt.from}>+{receipt.quantity}</ReceiptTransfer>
+            </>}
+          </small>
+        </div>
         <button type="button" className="icon-button" aria-label="Close Buy / Sell" onClick={close} disabled={busy} autoFocus>×</button>
       </header>
       <div className="bag-trade-tabs" role="tablist" aria-label="Buy or sell"

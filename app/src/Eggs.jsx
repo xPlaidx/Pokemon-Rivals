@@ -15,6 +15,7 @@ import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
 import { stepsAvailable, stepsEnabled } from "./steps";
 import { DAILY_STEP_CAP } from "../shared/egg-steps.js";
+import { useConfirmedReceipt } from "./ConfirmedFeedback";
 import "./eggs-incubator.css";
 
 // Each rarity has its own colour, body and spots.
@@ -353,12 +354,21 @@ function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
 export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, onReview, renderHeader }) {
   const [itemFor, setItemFor] = useState(null);
   const [reviewPair, setReviewPair] = useState(null);
+  const [receipt, confirm, clearReceipt] = useConfirmedReceipt(0);
   const modeGroup = useId();
   const pairs = p.daycare?.pairs || [];
   const focusedPair = reviewPair == null ? null : pairs[reviewPair];
   const reviewOffers = focusedPair && isDaycareTraining(p, focusedPair) ? daycareTrainingOffers(p, focusedPair) : [];
   const dayTip = useTip("daycare", { ready: pairs.length > 0 });
   const mon = id => p.party.find(c => c.id === id);
+  async function saveTraining(choices) {
+    const result = await onReview(reviewPair, choices);
+    if (result?.ok) confirm({ pair: reviewPair, a: focusedPair.a, b: focusedPair.b, choices });
+    return result;
+  }
+  // The server validates and applies these choices together. Don't carry a
+  // receipt to a different pair or infer a transfer from a new offer alone.
+  const didSave = (pair, i) => receipt?.pair === i && pair.a === receipt.a && pair.b === receipt.b;
   const dayPopup = (
     <TipPopup tip={dayTip} title="How the Day Care works" points={[
       "Either slot takes any Pokémon. Tap a Pokémon to replace it or leave its slot empty. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
@@ -371,7 +381,8 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
     const c = id && mon(id);
     const role = side === "a" ? "Slot 1" : "Slot 2";
     return c ? (
-      <div className="daycare-slot" data-filled="true">
+      <div className="daycare-slot" data-filled="true"
+        data-received={didSave(pairs[index], index) && receipt.choices.some(choice => choice.id === id) || undefined}>
         <button type="button" className="daycare-slot-pokemon" disabled={busy}
           aria-label={`Replace ${daycareName(c)} in ${role}`} onClick={() => onPick(index, side, c.id)}>
           <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
@@ -395,7 +406,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
     <>
       {renderHeader?.(<InfoButton onClick={dayTip.show} label="How the Day Care works" />)}
       {dayPopup}
-      {reviewOffers.length > 0 && <DayCareTrainingReview key={JSON.stringify(reviewOffers)} player={p} offers={reviewOffers} busy={busy} onClose={() => setReviewPair(null)} onSave={choices => onReview(reviewPair, choices)} />}
+      {reviewOffers.length > 0 && <DayCareTrainingReview key={JSON.stringify(reviewOffers)} player={p} offers={reviewOffers} busy={busy} onClose={() => setReviewPair(null)} onSave={saveTraining} />}
       {itemFor && mon(itemFor) && <HeldItemSheet player={p} mon={mon(itemFor)} busy={busy} onEquip={onEquip} onClose={() => setItemFor(null)} />}
       {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
       {pairs.map((pair, i) => {
@@ -404,9 +415,16 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
         const complete = x && y;
         const training = complete && isDaycareTraining(p, pair);
         const offers = complete ? daycareTrainingOffers(p, pair) : [];
+        const saved = didSave(pair, i) && complete ? receipt.choices : null;
+        const single = saved?.length === 1 ? saved[0] : null;
         return (
           <article className="panel daycare-pair" key={i}>
-            <div className="daycare-slots">{slot(i, pair.a, "a")}{slot(i, pair.b, "b")}</div>
+            <div className={single ? "daycare-slots receipt-anchor" : "daycare-slots"}>
+              {slot(i, pair.a, "a")}{slot(i, pair.b, "b")}
+              {single && <span key={receipt.key} className="daycare-transfer-token" aria-hidden="true" data-to={single.id === pair.a ? "a" : "b"}>
+                {catalog.moves[single.move].name}
+              </span>}
+            </div>
             {complete && <>
               <div className="daycare-compatibility">
                 <small><strong>Eggs:</strong> {species ? `Compatible${training ? " · paused" : ""}` : "Not compatible"}</small>
@@ -439,7 +457,14 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
               })}</ul>
               {!training && <small>Switch to Train moves to pass these.</small>}
             </section>}
-            {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
+            {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => { clearReceipt(); setReviewPair(i); }}>Review training</button>}
+            {saved && <div className="daycare-saved" role="status" key={receipt.key}>
+              <Icon name="check" size={22} />
+              <div>
+                <strong>{single ? `${catalog.moves[single.move].name} ${single.equip ? "equipped" : "saved"} for ${daycareName(mon(single.id))}` : `${saved.length} egg moves saved`}</strong>
+                <small className="muted">Available in Moves → Tutor</small>
+              </div>
+            </div>}
             {waiting.length > 0 && (
               <button type="button" className={`btn ${training ? "secondary" : "primary"} daycare-egg`} disabled={busy} onClick={() => onCollect(i)}>
                 <EggArt tier={waiting[0].tier} size={26} />

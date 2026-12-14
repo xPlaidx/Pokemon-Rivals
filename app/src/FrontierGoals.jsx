@@ -4,6 +4,7 @@ import { Icon } from "./art";
 import { TowerArt } from "./FrontierBanner";
 import { FactoryArt, HallArt } from "./FactoryHall";
 import { AppSelect, BackButton } from "./ui";
+import { ReceiptTransfer, receiptOrigin, useConfirmedReceipt } from "./ConfirmedFeedback";
 import "./frontier-goals.css";
 
 const facilityArt = { "Battle Tower": TowerArt, "Battle Factory": FactoryArt, "Battle Hall": HallArt };
@@ -52,9 +53,12 @@ export function FrontierRewardsPage({ player, busy, onBack, onClaim }) {
     if (filter !== "next") return list;
     return list.sort((a, b) => b.progress / b.target - a.progress / a.target || a.target - b.target).slice(0, 2);
   };
-  const claim = async () => {
+  const [receipt, confirm] = useConfirmedReceipt();
+  const claim = async event => {
     if (!ready.length || busy) return;
+    const from = receiptOrigin(event.currentTarget);
     const result = await onClaim(ready.map(goal => goal.id));
+    if (result?.ok && result.bp > 0) confirm({ bp: result.bp, from });
     if (result?.ok) setNotice(result.bp ? `Claimed ${result.bp} BP.` : "Already claimed.");
   };
   return (
@@ -62,7 +66,10 @@ export function FrontierRewardsPage({ player, busy, onBack, onClaim }) {
       <header className="subpage-heading">
         <BackButton label="Back to Battle Frontier" onClick={onBack} />
         <h1 className="page-title" id="frontier-rewards-title"><Icon name="star" size={23} /> Frontier Rewards</h1>
-        <span className="status-chip frontier-facility-bp" aria-label={`${balance} Battle Points`}>{balance} BP</span>
+        <span className={`status-chip frontier-facility-bp${receipt ? " receipt-anchor" : ""}`} aria-label={`${balance} Battle Points`}>
+          {balance} BP
+          {receipt && <ReceiptTransfer key={receipt.key} from={receipt.from}>+{receipt.bp} BP</ReceiptTransfer>}
+        </span>
       </header>
       <div className="panel frontier-card frontier-rewards-summary">
         <TowerArt />

@@ -22,6 +22,8 @@ import { Icon } from "./art";
 import { ItemIcon } from "./item-art";
 import { itemInfo } from "./ItemInfo";
 import { HoldButton, QuantityValue } from "./quantity";
+import { useRefreshedMotion } from "./refreshed-motion";
+import { useConfirmedReceipt } from "./ConfirmedFeedback";
 
 const BALLS = [
   ["basic", "Poké Ball"],
@@ -30,8 +32,19 @@ const BALLS = [
 ];
 
 export function Stepper({ name, value, max, onChange, busy }) {
+  const stepper = useRef(null);
+  const motion = useRefreshedMotion();
+  const change = quantity => {
+    onChange(quantity);
+    // Avoid remounting the input or restarting a pulse for every held increment.
+    const output = motion && stepper.current?.querySelector(".qty-value");
+    if (output?.animate && !output.getAnimations?.().length) {
+      output.animate([{ boxShadow: "inset 0 0 0 1.5px var(--accent)" }, { boxShadow: "inset 0 0 0 1.5px transparent" }], 230);
+    }
+  };
   return (
     <div
+      ref={stepper}
       className="quantity-stepper"
       role="group"
       aria-label={`${name} quantity`}
@@ -41,7 +54,7 @@ export function Stepper({ name, value, max, onChange, busy }) {
         className="icon-button"
         aria-label={`Decrease ${name} quantity`}
         disabled={busy || value <= 1}
-        onStep={() => onChange(value - 1)}
+        onStep={() => change(value - 1)}
       >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8" />
@@ -53,7 +66,7 @@ export function Stepper({ name, value, max, onChange, busy }) {
         className="icon-button"
         aria-label={`Increase ${name} quantity`}
         disabled={busy || value >= max}
-        onStep={() => onChange(value + 1)}
+        onStep={() => change(value + 1)}
       >
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d="M2 6h8M6 2v8" />
@@ -202,6 +215,7 @@ export default function PokeMart({
   const [inline, setInline] = useState(() => focused ? { id: focusedItem, quantity: 1 } : null);
   const [purchaseError, setPurchaseError] = useState("");
   const submitting = useRef(false);
+  const [receipt, confirm, clearReceipt] = useConfirmedReceipt();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchField = useRef(null);
@@ -253,10 +267,12 @@ export default function PokeMart({
   const tradeNow = (id, quantity, sell = false) => act(async () => {
     if (submitting.current) return;
     submitting.current = true;
+    clearReceipt();
     setPurchaseError("");
     try {
       const result = await (sell ? onSell : onBuy)(id, quantity, { reportError: !sell });
       if (result?.ok) {
+        if (!sell && !focused) confirm({ id, quantity });
         cue(sell ? "sell" : "coin");
         if (!sell && onPurchaseComplete) onPurchaseComplete();
         else if (focused) setInline({ id, quantity: 1 });
@@ -373,6 +389,7 @@ export default function PokeMart({
                         searchField.current?.blur();
                         markItemSeen(p, it.id);
                         setPurchaseError("");
+                        clearReceipt();
                         setInline(expanded ? null : { id: it.id, quantity: 1 });
                       }),
                     })}
@@ -383,6 +400,7 @@ export default function PokeMart({
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
                       <small id={ownedId} className="compact-item-caption">
                         {it.oneTime ? (owned ? "Unlocked" : "One-time unlock") : `×${owned} owned`}{organize && it.limit ? ` · ${it.remaining} left` : ""}
+                        {receipt?.id === it.id && <span key={receipt.key} role="status" className="trade-receipt">✓{!it.oneTime && ` +${receipt.quantity}`}</span>}
                       </small>
                     </span>
                     <span className={`compact-item-meta${poor ? " is-short" : ""}`}>
