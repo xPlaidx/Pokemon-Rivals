@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "3.1.0", items: ["Day Care: See which moves the current pair can pass and who receives them, without full Pokémon move lists on the overview."] },
   { version: "3.0.0", consolidatesSince: "2.12.0", items: [
     "Battle Rooms: Open or join a friends-only Singles, Doubles, Triples, or Quads room without a battle code. Choose a lineup and ready up; friend battles play at 1.5×.",
     "Competitive Teams & Builds: Put saved Moveset Builds directly into Lineups. The Teams and Builds pills open their lists, and back returns you to Battles without changing your Pokémon’s equipped moves or items.",
