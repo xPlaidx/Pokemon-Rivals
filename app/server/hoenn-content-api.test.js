@@ -9,6 +9,10 @@ import { once } from "node:events";
 
 import { ensureResearch } from "../shared/research-quests.js";
 import { regionBadges } from "../shared/region-progress.js";
+import { catalog } from "../shared/game-data.js";
+import { HOENN_PROJECTS } from "../shared/hoenn-research.js";
+import { gameWeek } from "../shared/reset-clock.js";
+import { trainerThreshold } from "../shared/trainer-progress.js";
 test("account Hoenn investigations preserve region, spend tickets, and retain repeat legendary catches", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-hoenn-content-"));
   const child = spawn(process.execPath, ["server/index.js"], {
@@ -147,4 +151,27 @@ test("account Hoenn investigations preserve region, spend tickets, and retain re
   assert.equal(new Set(copies.map((c) => c.id)).size, 4);
   assert.equal(reloaded.quests.legends.regirock.caughtCount, 4);
   assert.equal(reloaded.pokemonCandies.Regirock, 2);
+
+  await t.test("account Mart ignores old Soul Dew weekly stock records", async () => {
+    const db = new DatabaseSync(join(dir, "game.sqlite"));
+    try {
+      const player = JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get("HoennQA").data);
+      player.badges = regionBadges("hoenn").map((badge) => badge.id);
+      player.trainer.xp = trainerThreshold(100);
+      player.pokedex.caught = Object.values(catalog.pokemon).slice(0, 200).map((species) => species.id);
+      player.money = 50000;
+      player.items.souldew = 1;
+      player.mart = { bought: { [`souldew:${gameWeek()}`]: 1 } };
+      player.oak.projects = Object.fromEntries(HOENN_PROJECTS.map((project) => [project.id, project.cost]));
+      db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(player), "HoennQA");
+    } finally {
+      db.close();
+    }
+    const buy = (quantity) => call("mart/buy", { item: "souldew", quantity });
+    assert.equal((await buy(2)).status, 200);
+    assert.equal((await buy(1)).status, 200);
+    const saved = (await call("me")).data;
+    assert.equal(saved.items.souldew, 4);
+    assert.equal(saved.money, 20000);
+  });
 });

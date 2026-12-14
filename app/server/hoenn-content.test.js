@@ -40,7 +40,8 @@ import {
 } from "../shared/items.js";
 import { HOENN_PROJECTS } from "../shared/hoenn-research.js";
 import { trainerThreshold } from "../shared/trainer-progress.js";
-import { martLock, buyItem } from "../shared/mart.js";
+import { martLock, buyItem, martView } from "../shared/mart.js";
+import { gameWeek } from "../shared/reset-clock.js";
 import { nextGoal } from "../shared/next-goal.js";
 import { pickGuide } from "../shared/guide.js";
 import { areasOf } from "../shared/expeditions.js";
@@ -193,6 +194,32 @@ test("Hoenn projects gate their stock by Hoenn badges, preserve owned equipment,
   assert.equal(martLock(p, "beautytreat"), null);
   assert.equal(martLock(p, "deepseatooth"), null);
   assert.equal(martLock(p, "souldew"), null);
+});
+
+test("Soul Dew requires research but can be bought repeatedly in the same week", () => {
+  const p = player();
+  p.badges = regionBadges("hoenn").map((badge) => badge.id);
+  p.pokedex.caught = Object.keys(catalog.pokemon);
+  p.oak = { projects: Object.fromEntries(HOENN_PROJECTS.slice(0, -1).map((g) => [g.id, g.cost])) };
+  assert.throws(() => buyItem(p, "souldew", 1, now), /Soul Dew research/);
+
+  const project = HOENN_PROJECTS.at(-1);
+  assert.equal(project.id, "hsoul");
+  assert.equal(project.cost, 4800);
+  p.oak.projects.hsoul = project.cost;
+  // An existing save may have already bought this week's copy under the old rule.
+  p.items.souldew = 1;
+  p.mart = { bought: { [`souldew:${gameWeek(now)}`]: 1 } };
+  const row = () => martView(p, now).flatMap((section) => section.items).find((item) => item.id === "souldew");
+  assert.equal(row().lock, null);
+  assert.equal(row().limit, null);
+  assert.equal(row().price, 10000);
+
+  const startingMoney = p.money;
+  assert.equal(buyItem(p, "souldew", 2, now).cost, 20000);
+  assert.equal(buyItem(p, "souldew", 1, now).cost, 10000);
+  assert.equal(row().owned, 4);
+  assert.equal(p.money, startingMoney - 30000);
 });
 
 test("Home Hoenn guidance follows rivals, Gym trainers, League, Steven and standard Dex completion", () => {
