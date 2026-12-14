@@ -58,3 +58,14 @@ test("missing alternate art falls back to the unchanged Platinum pose", async ({
   await expect(page.locator("main")).toHaveAttribute("data-presenting", "false");
   expect(await page.evaluate(() => window.entryTextures)).toEqual([]);
 });
+
+test("a shiny Plant Cloak Burmy keeps its shiny palette during and after entering battle", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/tests/fixtures/sinnoh-entry.html?format=singles");
+  await expect.poll(() => peek(page, "opponent")).toBe("gen4/pikachu");
+  const [pageName, frame] = entryData.frames["gen4-shiny/burmy"];
+  await page.evaluate(() => window.sendOut("opponent", "Burmy", true));
+  await expect.poll(() => page.evaluate(() => window.entryTextures)).toContainEqual([`platinum-entry-${pageName}`, frame]);
+  await expect.poll(() => peek(page, "opponent")).toBe("gen4-shiny/burmy");
+  await expect(page.locator(".battle-canvas")).toHaveAttribute("data-shiny-sparkle", "true");
+});

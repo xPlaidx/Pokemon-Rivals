@@ -1,6 +1,6 @@
 """Pack Platinum's second battle pose and sprite-frame scripts from the pinned decompilation.
 
-Usage: python3 scripts/import-platinum-entry.py /path/to/pokeplatinum
+Usage: python3 scripts/import-platinum-entry.py /path/to/pokeplatinum [--base-forms]
 Existing shipped Gen IV PNGs remain the first pose. Each small page holds 64
 alternate poses and is loaded only when needed in a battle.
 """
@@ -10,28 +10,29 @@ import subprocess
 import sys
 from pathlib import Path
 from PIL import Image
+from platinum_sprite_sources import PLATINUM_BASE_FORMS, base_picture, sprite_palette
 
 app = Path(__file__).resolve().parent.parent
 source = Path(sys.argv[1]).resolve()
 public = app / "public"
 out = public / "platinum" / "entry"
 out.mkdir(parents=True, exist_ok=True)
-names = [
-    line.split("=")[0].strip().removeprefix("SPECIES_").lower()
-    for line in (source / "generated/species.txt").read_text().splitlines()
-]
+base_only = "--base-forms" in sys.argv
+metadata = app / "src" / "platinum-entry.json"
+if base_only:
+    existing = json.loads(metadata.read_text())
+    names = PLATINUM_BASE_FORMS
+else:
+    names = [
+        line.split("=")[0].strip().removeprefix("SPECIES_").lower()
+        for line in (source / "generated/species.txt").read_text().splitlines()[1:494]
+    ]
 forms = {}
-for file in ["manifest-forms.json", "manifest-unown-forms.json"]:
-    for item in json.loads((public / "sprites" / file).read_text())["sprites"]:
-        if item["path"].startswith("sprites/gen4"):
-            forms[item["path"]] = (item["source"].removeprefix("pret/pokeplatinum "), item["palette"])
-
-
-def base_picture(folder, face):
-    places = [folder]
-    if (folder / "forms").is_dir():
-        places += sorted((folder / "forms").iterdir(), key=lambda f: (f.name not in ("base", "a", "normal", "plant", "west"), f.name))
-    return next(place / f"{gender}{face}.png" for place in places for gender in ("male_", "female_", "") if (place / f"{gender}{face}.png").is_file())
+if not base_only:
+    for file in ["manifest-forms.json", "manifest-unown-forms.json"]:
+        for item in json.loads((public / "sprites" / file).read_text())["sprites"]:
+            if item["path"].startswith("sprites/gen4"):
+                forms[item["path"]] = (item["source"].removeprefix("pret/pokeplatinum "), item["palette"])
 
 
 def poses(script):
@@ -72,11 +73,11 @@ rows, frames = {}, {}
 for suffix, face, kind in [("", "front", "normal"), ("-back", "back", "normal"), ("-shiny", "front", "shiny"), ("-back-shiny", "back", "shiny")]:
     variant = "gen4" + suffix
     choices = {}
-    for name in names[1:494]:
+    for name in names:
         species = re.sub("[^a-z0-9]", "", name)
         folder = source / "res/pokemon" / name
         image = base_picture(folder, face)
-        palette = next(p for p in [image.parent / f"{kind}.pal", folder / f"{kind}.pal"] if p.is_file())
+        palette = sprite_palette(image, folder, kind)
         choices[species] = (image, palette)
     for path, (image, palette) in forms.items():
         if path.startswith(f"sprites/{variant}/"):
@@ -93,6 +94,8 @@ for suffix, face, kind in [("", "front", "normal"), ("-back", "back", "normal"),
         pose_id = f"{'/'.join(script.relative_to(source / 'res/pokemon').parts[:-1])}/{face}"
         if pose_id not in rows:
             rows[pose_id] = poses(json.loads(script.read_text())[face])
+        if base_only and pose_id in existing["scripts"] and existing["scripts"][pose_id] != rows[pose_id]:
+            raise ValueError(f"Unexpected change to entry timing for {pose_id}")
         if not any(frame == 1 for frame, _, _ in rows[pose_id][1]):
             continue
         shipped = public / "sprites" / variant / f"{species}.png"
@@ -107,18 +110,27 @@ for suffix, face, kind in [("", "front", "normal"), ("-back", "back", "normal"),
                 continue
         index = len(tiles)
         tiles.append(frame)
-        frames[f"{variant}/{species}"] = [f"{variant}-{index // 64}", index % 64, pose_id]
+        page_id = f"base-forms-{variant}" if base_only else f"{variant}-{index // 64}"
+        frames[f"{variant}/{species}"] = [page_id, index % 64, pose_id]
     for offset in range(0, len(tiles), 64):
         subset = tiles[offset:offset + 64]
-        atlas = Image.new("RGBA", (640, ((len(subset) + 7) // 8) * 80))
+        width = (min(8, len(subset)) if base_only else 8) * 80
+        atlas = Image.new("RGBA", (width, ((len(subset) + 7) // 8) * 80))
         for i, tile in enumerate(subset):
             atlas.paste(tile, ((i % 8) * 80, (i // 8) * 80))
-        atlas.save(out / f"{variant}-{offset // 64}.png", optimize=True)
+        page_id = f"base-forms-{variant}" if base_only else f"{variant}-{offset // 64}"
+        atlas.save(out / f"{page_id}.png", optimize=True)
 
-commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
-(app / "src" / "platinum-entry.json").write_text(json.dumps({
-    "source": {"repository": "https://github.com/pret/pokeplatinum", "commit": commit},
-    "frames": frames,
-    "scripts": {key: rows[key] for key in sorted({ref[2] for ref in frames.values()})},
-}, separators=(",", ":")) + "\n")
+scripts = {key: rows[key] for key in sorted({ref[2] for ref in frames.values()})}
+if base_only:
+    for key in list(existing["frames"]):
+        if key.split("/")[-1] in PLATINUM_BASE_FORMS:
+            del existing["frames"][key]
+    existing["frames"].update(frames)
+    existing["scripts"].update(scripts)
+    result = existing
+else:
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+    result = {"source": {"repository": "https://github.com/pret/pokeplatinum", "commit": commit}, "frames": frames, "scripts": scripts}
+metadata.write_text(json.dumps(result, separators=(",", ":")) + "\n")
 print(f"Packed {len(frames)} alternate poses in {len({ref[0] for ref in frames.values()})} on-demand pages")
