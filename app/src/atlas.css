@@ -4354,6 +4354,7 @@ button:focus-visible {
 .onboarding-art .welcome-partners .sprite {
   filter: drop-shadow(0 10px 8px #0006);
 }
+.opening-status,
 .opening-animation {
   position: fixed;
   inset: 0;
@@ -4366,12 +4367,16 @@ button:focus-visible {
   color: #edf6f2;
   pointer-events: none;
 }
+.opening-status img,
 .opening-animation img {
   width: 72px;
   height: 72px;
   image-rendering: pixelated;
+}
+.opening-animation img {
   animation: rivals-ball-open 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.opening-status strong,
 .opening-animation strong {
   font-size: 2rem;
   letter-spacing: 0.16em;
@@ -8307,6 +8312,13 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 /* ---------- Welcome / sign-in redesign ---------- */
 .page-welcome .topbar { display: none; }
 .welcome-v2 { display: block; padding: 0; margin: 0; }
+.restore-failure {
+  display: grid; gap: 12px; place-content: center; justify-items: center; text-align: center;
+  min-height: calc(100dvh - 48px);
+  padding: max(16px, var(--safe-top)) max(16px, var(--sai-r)) max(16px, var(--safe-bottom)) max(16px, var(--sai-l));
+}
+.restore-failure :is(h1, p) { margin: 0; max-width: 32ch; }
+.restore-failure .btn { min-height: 44px; width: min(100%, 280px); }
 .wv2-hero {
   position: relative;
   overflow: hidden;
@@ -9540,7 +9552,12 @@ html[data-battle-border="ridge"] .cartridge-viewport { border-style: ridge; bord
 .swipe-peek *::before,
 .swipe-peek *::after { animation: none !important; transition: none !important; }
 
-/* Opening animation uses the player's appearance, colour theme and tint. */
+/* Both launch states use the player's appearance, colour theme and tint. */
+.opening-status {
+  padding: max(16px, var(--safe-top)) max(16px, var(--sai-r)) max(16px, var(--safe-bottom)) max(16px, var(--sai-l));
+  text-align: center;
+}
+.opening-status,
 .opening-animation {
   background: radial-gradient(ellipse at 50% 42%, var(--surface), var(--bg) 65%);
   color: var(--text);

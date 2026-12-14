@@ -547,6 +547,8 @@ function App() {
     [p, setP] = useState(null),
     [page, setPageState] = useState("home"),
     [ready, setReady] = useState(false),
+    [restoreError, setRestoreError] = useState(""),
+    [restoreAttempt, setRestoreAttempt] = useState(0),
     [busy, setBusy] = useState(false),
     [rewards, setRewards] = useState([]),
     [catchSummary, setCatchSummary] = useState(null),
@@ -1314,6 +1316,7 @@ function App() {
     // Only the account and solo battle are required to open Home. The first
     // successful background room read restores a friend battle independently.
     friendRead.current = null;
+    setRestoreError("");
     setRooms([]);
     setRoomId(null);
     setRoomSync("loading");
@@ -1322,6 +1325,7 @@ function App() {
       try {
         if (token || guest) {
           const [me, b] = await Promise.all([api("me"), api("battle")]);
+          if (!Array.isArray(me?.party)) throw Error("The trainer profile could not be loaded.");
           if (!cancelled) {
             setP(me);
             setBattle(b);
@@ -1330,7 +1334,11 @@ function App() {
           }
         }
       } catch (e) {
-        if (!cancelled) notify(e.message, true);
+        // The normal notice listener isn't mounted during startup. Leave 401s
+        // to the existing sign-in flow; other failures can retry the same save.
+        if (!cancelled && e.status !== 401) setRestoreError(guest
+          ? "Couldn’t open your local save. Try again on this device."
+          : "Couldn’t restore your game. Check your connection and try again.");
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -1339,7 +1347,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [token, guest]);
+  }, [token, guest, restoreAttempt]);
   useEffect(() => setMessageWith(null), [token, p?.name]);
   // Friend rooms: poll quickly only while a battle room is open, slowly on the Battles tab, and not at all
   // elsewhere or while the app is in the background (saves data and battery).
@@ -3191,7 +3199,7 @@ function App() {
   ];
   return (
     <>
-    <OpeningAnimation ready={ready} />
+    <OpeningAnimation ready={ready} restoring={!!token || guest} />
     {ready && <div
       className={`app page-${p ? page : "welcome"}${page === "battle" && activeBattle ? " has-battle" : ""}`}
     >
@@ -3346,7 +3354,25 @@ function App() {
           }}
           className={`screen-${p ? page : "welcome"}`}
         >
-          {!p ? (
+          {!p && restoreError ? (
+            <section className="restore-failure">
+              <h1>Rivals</h1>
+              <p role="alert">{restoreError}</p>
+              <button type="button" className="btn primary" disabled={busy} onClick={() => {
+                setReady(false);
+                setRestoreAttempt(n => n + 1);
+              }}>Try again</button>
+              <button type="button" className="btn secondary" onClick={() => {
+                if (guest) {
+                  localStorage.removeItem("rivals.mode");
+                  guestClient.current = null;
+                  setGuest(false);
+                }
+                setRestoreError("");
+                setAuthMode(onDevice ? "guest" : "login");
+              }}>{onDevice ? "Back to local play" : "Back to sign in"}</button>
+            </section>
+          ) : !p ? (
             <div className="onboarding welcome-v2">
               <header className="wv2-hero">
                 <Landscape hero />
@@ -3411,7 +3437,8 @@ function App() {
                   <AuthForms
                     key={authMode}
                     mode={authMode}
-                    api={api}
+                    // A fallback sign-in attempt isn't a request by the trainer we couldn't restore.
+                    api={(path, body) => api(path, body, "")}
                     Btn={Button}
                     busy={busy}
                     starter={starter}
@@ -3425,6 +3452,7 @@ function App() {
                       saveToken(newToken);
                       if (email) rememberEmail(email);
                       setReady(false);
+                      if (newToken === token) setRestoreAttempt(n => n + 1);
                       setToken(newToken);
                     }}
                   />
