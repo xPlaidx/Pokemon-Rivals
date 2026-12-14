@@ -6,6 +6,7 @@ const nav = page => page.getByRole("navigation", { name: "Main navigation" });
 const set = page => page.getByRole("switch", { name: "Refreshed Motion" });
 
 async function seed(page, { beta = true, enabled = false, reduce = false } = {}) {
+  page.setDefaultTimeout(8000);
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(data.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [] });
@@ -41,8 +42,8 @@ test("Beta starts Classic, opts in, persists, and returns to Classic", async ({ 
   await expect(set(page)).not.toBeChecked();
   await set(page).check();
   await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "refreshed");
-  await nav(page).getByRole("button", { name: "Home", exact: true }).click();
-  await nav(page).getByRole("button", { name: "Pokémon", exact: true }).click();
+  await nav(page).locator("[data-tab=home]").click();
+  await nav(page).locator("[data-tab=collection]").click();
   await expect(page.getByRole("heading", { name: "My Pokémon" })).toBeVisible();
   const active = nav(page).locator('[aria-current="page"]');
   await expect(active).toHaveAttribute("data-tab", "collection");
