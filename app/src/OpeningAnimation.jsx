@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { refreshedMotion, refreshedMotionReduced, subscribeToRefreshedMotion } from "./refreshed-motion";
 import "./scene-motion.css";
+import CaptureSeal from "./CaptureSeal";
 
 const CLASSIC = { intro: 1650, fade: 450 };
 const REFRESHED = { intro: 830, fade: 270 };
@@ -56,7 +57,7 @@ export default function OpeningAnimation({ ready, restoring }) {
   const refreshed = !still && timing === REFRESHED;
   const content = refreshed ? (
     <>
-      <div className="scene-emblem" aria-hidden="true"><i /></div>
+      <CaptureSeal />
       <strong>RIVALS</strong>
       <span>{phase === "hold" && !ready && restoring ? "Restoring your game…" : "THE ADVENTURE BEGINS"}</span>
     </>

@@ -70,6 +70,9 @@ test("Refreshed: one guarded launch, then route remains visible until the live b
   const intro = page.locator(".scene-opening");
   await expect(intro).toHaveAttribute("data-phase", "hold", { timeout: 15000 });
   await expect(intro).toContainText("Restoring your game");
+  await expect(intro.locator(".capture-seal")).toBeVisible();
+  await expect(intro.locator(".seal-swords path")).toHaveCount(2);
+  await expect(intro.locator(".seal-blade-right")).toHaveCSS("opacity", "1");
   await expect(intro).toHaveCSS("transition-duration", "0.27s");
   await page.keyboard.press("Escape");
   expect(await intro.evaluate(el => el.matches(":modal"))).toBe(true);

@@ -1,0 +1,61 @@
+.scene-opening .capture-seal {
+  width: min(156px, 44vw, 44dvh);
+  aspect-ratio: 1;
+  overflow: visible;
+  margin: 0 0 -3px;
+  filter: drop-shadow(0 8px 20px #040e21a0);
+  animation: scene-arrive 570ms cubic-bezier(.2,.76,.29,1) both;
+}
+.capture-seal :is(.seal-dial, .seal-core, .seal-blade, .seal-latch-ring, .seal-sparks, .seal-button) {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.seal-dial { animation: seal-dial-in 660ms ease-out both; }
+.seal-cover-top { animation: seal-close-top 365ms cubic-bezier(.25,.72,.23,1) both; }
+.seal-cover-bottom { animation: seal-close-bottom 365ms cubic-bezier(.25,.72,.23,1) both; }
+.seal-core { animation: seal-core-in 325ms 185ms cubic-bezier(.25,.73,.28,1.23) both; }
+.seal-latch-ring { animation: seal-click-ring 390ms 285ms ease-out both; }
+.seal-button { animation: seal-button-away 200ms 355ms ease-in both; }
+.seal-blade-left { animation: seal-blade-in 290ms 382ms cubic-bezier(.16,.75,.30,1) both; }
+.seal-blade-right { animation: seal-blade-in 295ms 433ms cubic-bezier(.16,.75,.30,1) both; --seal-blade-turn: 35deg; }
+.seal-sparks { animation: seal-spark-out 275ms 475ms ease-out both; }
+@keyframes scene-arrive {
+  from { transform: translateY(-17px) scale(.91); opacity: 0; }
+  32% { opacity: 1; }
+  63% { transform: translateY(1px) scale(1.018); }
+  to { transform: none; opacity: 1; }
+}
+@keyframes seal-dial-in {
+  from { opacity: 0; transform: rotate(-28deg) scale(.96); }
+  48% { opacity: .86; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes seal-close-top {
+  from { opacity: .65; transform: translateY(-15px) rotate(-8deg); }
+  79% { transform: translateY(1px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes seal-close-bottom {
+  from { opacity: .65; transform: translateY(13px) rotate(7deg); }
+  79% { transform: translateY(-1px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes seal-core-in {
+  from { opacity: 0; transform: scale(.25); }
+  35% { opacity: 1; }
+  to { transform: none; }
+}
+@keyframes seal-button-away { to { opacity: 0; transform: scale(.35); } }
+@keyframes seal-click-ring {
+  from { opacity: .88; transform: scale(.75); }
+  to { opacity: 0; transform: scale(2.12); }
+}
+@keyframes seal-blade-in {
+  from { opacity: 0; transform: rotate(var(--seal-blade-turn, -35deg)) scale(.52); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes seal-spark-out {
+  from { opacity: 0; transform: scale(.82); }
+  34% { opacity: .83; }
+  to { opacity: 0; transform: scale(1.10); }
+}

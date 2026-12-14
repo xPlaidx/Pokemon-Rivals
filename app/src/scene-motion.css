@@ -4,62 +4,18 @@
   background: radial-gradient(circle at 50% 44%, #224059, #101b2a 38vmax);
   transition: opacity 270ms ease-in-out;
 }
-.scene-opening .scene-emblem {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  margin: 15px 0 14px;
-  border-radius: 50%;
-  background: url("./scene-emblem.svg") center / contain no-repeat;
-  box-shadow: 0 0 50px #7ad4e535;
-  animation: scene-arrive 580ms both;
-}
-.scene-emblem::before, .scene-emblem::after, .scene-emblem i {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-.scene-emblem::before {
-  inset: 1.5px;
-  border: 3px solid #9feaf1;
-  border-block-color: transparent;
-  animation: scene-dial 420ms cubic-bezier(.17,.78,.17,1) both;
-}
-.scene-emblem::after {
-  inset: -12px;
-  background: repeating-conic-gradient(#9feaf166 0deg 1.3deg, transparent 1.3deg 15deg);
-  mask: radial-gradient(closest-side, transparent 92%, black 93%);
-}
-.scene-emblem i {
-  inset: 0;
-  border: 1px solid #8ce2ea80;
-  animation: scene-pulse 550ms 140ms both;
-}
 .opening-animation.scene-opening strong {
   font-size: min(2.55rem, 15vw);
   font-weight: 850;
   letter-spacing: .11em;
   color: #f4f9ff;
-  animation: rivals-title 350ms 56ms both;
+  animation: rivals-title 310ms 285ms both;
 }
 .opening-animation.scene-opening span {
   color: #9feaf1;
   font-weight: 650;
-  animation: rivals-title 300ms 140ms both;
+  animation: rivals-title 240ms 415ms both;
 }
-@keyframes scene-arrive {
-  from { transform: translateY(-37px) scale(.72); animation-timing-function: cubic-bezier(.16,.8,.22,1); }
-  54% { transform: scale(1.06); }
-  84% { transform: scale(.99); }
-  to { transform: scale(1); }
-}
-@keyframes scene-dial { from { transform: rotate(-54deg); } }
-@keyframes scene-pulse {
-  from { opacity: 0; transform: scale(.94); }
-  35% { opacity: .9; }
-  to { opacity: 0; transform: scale(1.7); }
-}
-
 /* The status stays out of the way on a fast connection. */
 dialog.scene-wait {
   position: fixed;
