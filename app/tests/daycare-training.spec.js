@@ -95,3 +95,40 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await learner.getByRole("button",{name:/Charm/}).click();
   await expect(learner.getByText("Day Care egg move")).toBeVisible();
 });
+
+test("phone: an equipped Belly Drum goes from Snorlax to Azumarill's Tutor", async ({ page }) => {
+  const { store } = setup();
+  const save = JSON.parse(store.getItem(GUEST_KEY));
+  const p = save.player;
+  Object.assign(p, { currentRegion:"kanto", regionsOpen:[], regionChampions:[], simulated:false, teamIds:["qa-2"],
+    daycare:{pairs:[{a:"qa-0",b:"qa-1",eggs:[],mode:"training",last:Date.now()}]} });
+  p.trainerBattles.rival.done = [];
+  Object.assign(p.party[0], { species:"Snorlax", gender:"M", level:100, moveIds:["bellydrum"], learnedMoveIds:[] });
+  Object.assign(p.party[1], { species:"Azumarill", gender:"F", level:100, moveIds:["tackle"], learnedMoveIds:[] });
+  await page.setViewportSize({ width:320, height:568 });
+  await page.emulateMedia({ reducedMotion:"reduce" });
+  await page.addInitScript(({ key, save }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+    localStorage.setItem("rivals.mode","guest");
+    localStorage.setItem("rivals.menuPreview.v1","1");
+    localStorage.setItem("rivals.whats-changed.v1","999.9.9");
+    localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["eggs","daycare","pokemon","research","quests","journal"]));
+  }, { key:GUEST_KEY, save });
+  await page.goto("/");
+  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Pokémon/}).click();
+  await page.getByRole("button",{name:/^Eggs/}).click();
+  await page.getByRole("button",{name:/^Day Care/}).click();
+  const pair = page.locator(".daycare-pair").first();
+  const transfers = pair.getByRole("region",{name:"Moves this pair can pass"});
+  await expect(transfers).toContainText("Snorlax → Azumarill");
+  await expect(transfers).toContainText("Belly Drum");
+  await pair.getByRole("button",{name:"Review training"}).click();
+  const review = page.getByRole("dialog",{name:"Review training"});
+  await expect(review.getByRole("combobox",{name:"Azumarill: Belly Drum"})).toHaveValue("");
+  await review.getByRole("button",{name:"Save training"}).click();
+  await expect(review).toHaveCount(0);
+  await expect(transfers).toHaveCount(0);
+  const recipient = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).player.party.find(mon => mon.id === "qa-1"), GUEST_KEY);
+  expect(recipient.moveIds).toEqual(["tackle"]);
+  expect(recipient.daycareMoveIds).toContain("bellydrum");
+});

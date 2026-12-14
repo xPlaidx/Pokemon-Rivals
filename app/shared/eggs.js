@@ -783,11 +783,22 @@ export function pairInfo(p, pair) {
     species = candidate && speciesAvailable(p, candidate) ? candidate : null;
   return { x, y, species };
 }
+// Unlike hatching, training accepts an egg move even when that stage can
+// also learn it by leveling. Include intermediate pre-evolutions (e.g.
+// Azumarill inherits Marill’s list, not just Azurill’s), not sibling branches.
+export function daycareEggMovesOf(species) {
+  const own = speciesData(species)?.name || species;
+  const lineage = new Set();
+  for (let stage = own; stage && !lineage.has(stage); stage = parentOf.get(stage)) lineage.add(stage);
+  lineage.add(baseSpeciesOf(own)); // Preserve the existing Gen 4 baby lookup.
+  return [...new Set([...lineage].flatMap(stage => (speciesData(stage)?.gen3Learnable || [])
+    .filter(entry => entry.methods.includes("egg")).map(entry => entry.move)))];
+}
 // Training checks the recipient's egg learnset, not the parents' breeding
 // rules. The partner must have the move equipped, not just unlocked.
 export function daycareTransferMoves(recipient, partner) {
   if (!recipient || !partner || recipient.id === partner.id) return [];
-  const legal = new Set([...eggMovesOf(recipient.species), ...eggMovesOf(baseSpeciesOf(recipient.species))]);
+  const legal = new Set(daycareEggMovesOf(recipient.species));
   const known = new Set([...ownedMoves(recipient), ...(recipient.learnedMoveIds || []), ...(recipient.daycareMoveIds || [])]);
   return [...new Set(ownedMoves(partner))].filter(move => Object.hasOwn(catalog.moves, move) && legal.has(move) && !known.has(move));
 }

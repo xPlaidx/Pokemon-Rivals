@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daycareTransferMoves, daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare, swapDaycare,
+import { eggMovesOf, daycareTransferMoves, daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare, swapDaycare,
   withdrawDaycare, daycareEggs, daycareTick, daycareNextEgg, collectDaycareEgg, HOUR } from "../shared/eggs.js";
 import { battleSafeBlock, setPartyLock } from "../shared/battle-safe.js";
 import { manageMoves } from "../shared/pokemon-growth.js";
@@ -40,6 +40,28 @@ test("a level-up move can pass to a recipient whose egg learnset includes it", (
   const recipient = {id:"chiko", species:"Chikorita", level:5, moveIds:["tackle"]};
   assert.deepEqual(daycareTransferMoves(recipient, donor), ["vinewhip"]);
   assert.deepEqual(daycareTransferMoves(recipient, {...donor, moveIds:["tackle"], learnedMoveIds:["vinewhip"]}), []);
+});
+
+test("Snorlax can pass Belly Drum to Azumarill via Marill's egg learnset, but not to Azurill", () => {
+  const donor = {id:"snorlax", species:"Snorlax", level:50, moveIds:["bellydrum"]};
+  const recipient = {id:"azumarill", species:"Azumarill", level:25, moveIds:["tackle"]};
+  const p = {party:[donor,recipient], teamIds:[], daycare:{pairs:[{a:donor.id,b:recipient.id,mode:"training"}]}};
+  const offers = daycareTrainingOffers(p, p.daycare.pairs[0]);
+  assert.deepEqual(offers, [{id:recipient.id, donor:donor.id, move:"bellydrum"}]);
+  assert.deepEqual(daycareTransferMoves({...recipient,species:"Azurill"},donor), []);
+  reviewDaycareTraining(p, 0, offers.map(offer => ({...offer, equip:null})));
+  assert.deepEqual(recipient.moveIds, ["tackle"]);
+  assert.deepEqual(recipient.daycareMoveIds, ["bellydrum"]);
+  assert.ok(recipient.learnedMoveIds.includes("bellydrum"));
+  assert.equal(eggMovesOf("Azurill").includes("bellydrum"), false);
+});
+
+test("training accepts an egg move that is also a level-up move without changing hatch eligibility", () => {
+  const donor = {id:"infernape", species:"Infernape", level:60, moveIds:["flareblitz"]};
+  const recipient = {id:"growlithe", species:"Growlithe", level:15, moveIds:["bite"]};
+  assert.ok(daycareTransferMoves(recipient, donor).includes("flareblitz"));
+  assert.ok(!daycareTransferMoves({...recipient, learnedMoveIds:["flareblitz"]}, donor).includes("flareblitz"));
+  assert.ok(!eggMovesOf("Growlithe").includes("flareblitz"));
 });
 
 test("Pelipper cannot pass Roost to TM-only Crobat or Gliscor", () => {

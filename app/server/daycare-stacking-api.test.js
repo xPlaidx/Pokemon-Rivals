@@ -118,4 +118,22 @@ test("Day Care online collection supports stacked eggs and older single-egg clie
   assert.deepEqual(after.data.teamIds,reload.data.teamIds.map(id => id === incoming ? "partner" : id));
   assert.equal(after.data.eggs.list.length,3);
 
+  // Real account training checks intermediate evolution egg moves and saves to Tutor.
+  const bellyDb = new DatabaseSync(join(dir, "game.sqlite"));
+  const bellySave = JSON.parse(bellyDb.prepare("SELECT data FROM users WHERE name=?").get(p.name).data);
+  bellySave.party.push(
+    {id:"snorlax", species:"Snorlax", gender:"M", level:100, moveIds:["bellydrum"]},
+    {id:"azu", species:"Azumarill", gender:"F", level:100, moveIds:["tackle"]},
+  );
+  Object.assign(bellySave.daycare.pairs[0], {a:"snorlax", b:"azu", mode:"training"});
+  bellyDb.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(bellySave), p.name);
+  bellyDb.close();
+  const bellyTraining = await call("daycare/review-training", {
+    pair:0, choices:[{id:"azu", donor:"snorlax", move:"bellydrum", equip:null}],
+  });
+  assert.equal(bellyTraining.status, 200, JSON.stringify(bellyTraining.data.error));
+  const azu = (await call("me")).data.party.find(mon => mon.id === "azu");
+  assert.deepEqual(azu.moveIds, ["tackle"]);
+  assert.ok(azu.daycareMoveIds.includes("bellydrum"));
+
 });
