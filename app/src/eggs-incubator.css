@@ -66,8 +66,51 @@ html body .app .egg-incubator-dock > .subpage-heading {
 /* Day Care compatibility and an independently scrolling training review. */
 .daycare-compatibility { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); padding: 2px 4px; }
 .daycare-compatibility strong { color: var(--text); }
-.daycare-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.daycare-modes .btn { min-height: 44px; }
+/* One inset track with exactly one selected segment, indicated without color alone. */
+.daycare-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--well);
+}
+.daycare-mode { position: relative; min-width: 0; }
+.daycare-mode input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.daycare-mode-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 6px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: .88rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+.daycare-mode-check { display: none; flex: none; }
+.daycare-mode input:checked + .daycare-mode-segment {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 750;
+}
+.daycare-mode input:checked + .daycare-mode-segment .daycare-mode-check { display: block; }
+.daycare-mode input:not(:checked):active + .daycare-mode-segment { background: var(--surface); }
+.daycare-mode input:focus-visible + .daycare-mode-segment { outline: 2px solid var(--accent); outline-offset: 2px; }
+.daycare-mode input:disabled { cursor: wait; }
 .daycare-move-match:not(.selected) { box-shadow: inset 0 0 0 1px var(--accent); }
 .daycare-training-review[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 24px)); max-height: min(640px, calc(100dvh - 36px)); padding: 14px; overflow: hidden; color: var(--text); background: var(--surface); }
 .daycare-training-review::backdrop { background: rgb(0 0 0 / .6); }

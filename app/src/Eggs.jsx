@@ -354,6 +354,7 @@ function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
 export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, onReview, renderHeader }) {
   const [itemFor, setItemFor] = useState(null);
   const [reviewPair, setReviewPair] = useState(null);
+  const modeGroup = useId();
   const pairs = p.daycare?.pairs || [];
   const focusedPair = reviewPair == null ? null : pairs[reviewPair];
   const reviewOffers = focusedPair && isDaycareTraining(p, focusedPair) ? daycareTrainingOffers(p, focusedPair) : [];
@@ -425,9 +426,17 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
                   })}
                 </ul>
               </section>}
-              {species && <div className="daycare-modes" role="group" aria-label="Day Care activity">
-                <button type="button" className={`btn ${training ? "secondary" : "primary"}`} aria-pressed={!training} disabled={busy} onClick={() => onMode(i, "breed")}>Breed eggs</button>
-                <button type="button" className={`btn ${training ? "primary" : "secondary"}`} aria-pressed={!!training} disabled={busy} onClick={() => onMode(i, "training")}>Train moves</button>
+              {species && <div className="daycare-modes" role="radiogroup" aria-label={`Day Care activity for pair ${i + 1}`}>
+                {[["breed", "Breed eggs"], ["training", "Train moves"]].map(([mode, label]) => (
+                  <label key={mode} className="daycare-mode">
+                    <input type="radio" name={`${modeGroup}-${i}`} value={mode} checked={(mode === "training") === training}
+                      disabled={busy} onChange={() => onMode(i, mode)} />
+                    <span className="daycare-mode-segment">
+                      <Icon name="check" size={16} className="daycare-mode-check" />
+                      {label}
+                    </span>
+                  </label>
+                ))}
               </div>}
             </>}
             {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
