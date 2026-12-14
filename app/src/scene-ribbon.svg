@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-100 0 200 200" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <g id="strip">
+      <path fill="#142840" d="M-46 0H49V10.2H-46Z"/>
+      <path fill="#245170" d="M48 0H66V10.2H48Z"/>
+      <path fill="#79ccdf" d="M66 0H72V10.2H66Z"/>
+      <path fill="#b0f5f4" d="M-48 0H-44V10.2H-48Z"/>
+      <path fill="#76c3df" opacity=".35" d="M80 0H89V10H80Z"/>
+    </g>
+    <g id="top">
+      <use xlink:href="#strip" x="-45"/>
+      <use xlink:href="#strip" x="-40" y="10"/>
+      <use xlink:href="#strip" x="-35" y="20"/>
+      <use xlink:href="#strip" x="-30" y="30"/>
+      <use xlink:href="#strip" x="-25" y="40"/>
+      <use xlink:href="#strip" x="-20" y="50"/>
+      <use xlink:href="#strip" x="-15" y="60"/>
+      <use xlink:href="#strip" x="-10" y="70"/>
+      <use xlink:href="#strip" x="-5" y="80"/>
+      <use xlink:href="#strip" y="90"/>
+    </g>
+  </defs>
+  <use xlink:href="#top"/>
+  <use xlink:href="#top" transform="translate(0 200) scale(1 -1)"/>
+</svg>

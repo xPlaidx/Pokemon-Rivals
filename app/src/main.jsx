@@ -97,6 +97,8 @@ import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShu
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
 import TrainerCard from "./TrainerCard";
 import OpeningAnimation from "./OpeningAnimation";
+import { RouteWait, revealRouteBattle } from "./RouteBattleEntry";
+import { refreshedMotion, refreshedMotionReduced } from "./refreshed-motion";
 import MoveButton from "./MoveButton";
 import GenderIcon from "./GenderIcon";
 import ItemRecipientCollection from "./ItemRecipientCollection";
@@ -417,7 +419,7 @@ function App() {
   // them, then they open onto the arena.
   // `pending` is the request that starts the battle. The shutter closes at once while it runs (and while the
   // battle's pictures are fetched), instead of the request finishing first and the shutter starting after it.
-  function enterBattle(apply, pending = Promise.resolve()) {
+  function enterBattle(apply, pending = Promise.resolve(), route = false) {
     return new Promise((resolve, reject) => {
       let reduced = false;
       try {
@@ -428,6 +430,17 @@ function App() {
         if (state) await Promise.race([warmForBattle(state), new Promise((r) => setTimeout(r, 1200))]);
         return value;
       });
+      if (route && (refreshedMotion() || refreshedMotionReduced())) {
+        // Repeated encounters stay in the arena. Never snapshot the live
+        // battle, defer the next Hunt turn or change its playback.
+        if (route === "hunt") {
+          if (refreshedMotion()) { uiSound("swoosh"); hapticPattern("swoosh"); }
+          work.then(apply).then(resolve, reject);
+        } else {
+          revealRouteBattle(work, apply, setShutter).then(resolve, reject);
+        }
+        return;
+      }
       if (reduced) {
         work.then((value) => {
           apply(value);
@@ -2516,7 +2529,7 @@ function App() {
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      }, api("expedition", { region: areaId, method }));
+      }, api("expedition", { region: areaId, method }), opts?.hunt ? "hunt" : "route");
     }, { wait: !!opts?.hunt, reportError: !opts?.hunt });
   }
   async function markSeen(id) {
@@ -2542,7 +2555,7 @@ function App() {
         setRoomId(null);
         setBattleMenu("fight");
         setPage("battle");
-      }, api("trainer/battle", { id }));
+      }, api("trainer/battle", { id }), "route");
     });
   }
   // The Battle Tower: each call opens the next battle of the streak in the same battle screen.
@@ -5838,7 +5851,7 @@ function App() {
       <Celebration />
       <PopupScrollLock />
       <PopupStandard />
-      <BattleShutter phase={shutter} />
+      {shutter === "route" ? <RouteWait /> : <BattleShutter phase={shutter} />}
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {!huntHatchBreak && giftDelivery && !rewards[0] && !evolutionFirst && !setup && !changedOpen && !appUpdate.prompt && !catchSummary && !growth?.capture && !eggHatching && (
         <GiftDeskPopup key={giftDelivery.id} delivery={giftDelivery} onClose={acknowledgeGift}
