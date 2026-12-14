@@ -10,6 +10,7 @@ import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, daycareTrainingOffers, isDaycareTraining, pairInfo, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
+import { DayCareKnownEggMoves } from "./DayCareMoves";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
 import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
@@ -350,7 +351,7 @@ function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
   );
 }
 
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, onMode, onReview, renderHeader }) {
+export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, onReview, renderHeader }) {
   const [itemFor, setItemFor] = useState(null);
   const [reviewPair, setReviewPair] = useState(null);
   const pairs = p.daycare?.pairs || [];
@@ -360,7 +361,7 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
   const mon = id => p.party.find(c => c.id === id);
   const dayPopup = (
     <TipPopup tip={dayTip} title="How the Day Care works" points={[
-      "Either slot takes any Pokémon. They still gain experience while you’re away (up to 10 levels per stay).",
+      "Either slot takes any Pokémon. Tap a Pokémon to replace it or leave its slot empty. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
       "Breeding: a male and female of the same species, or a compatible Pokémon with Ditto, can make eggs. Everstone and Destiny Knot still affect inheritance.",
       "Move training: if a partner has a move equipped that's in the other Pokémon's egg learnset, they can pass it on. Species and gender don’t have to match. No new eggs appear while move training is active.",
       `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair. You can still collect existing eggs after switching to move training.`,
@@ -371,14 +372,17 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
     const role = side === "a" ? "Slot 1" : "Slot 2";
     return c ? (
       <div className="daycare-slot" data-filled="true">
-        <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
-        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
-        <strong>{daycareName(c)}</strong>
-        <small>Lv. {c.level}</small>
+        <button type="button" className="daycare-slot-pokemon" disabled={busy}
+          aria-label={`Replace ${daycareName(c)} in ${role}`} onClick={() => onPick(index, side, c.id)}>
+          <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
+          <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+          <strong>{daycareName(c)}</strong>
+          <small>Lv. {c.level} <Icon name="chevron" size={13} /></small>
+        </button>
+        <DayCareKnownEggMoves mon={c} />
         <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
           <HeldItemLine item={c.heldItem} />
         </button>
-        <button type="button" className="btn secondary" disabled={busy} onClick={() => onWithdraw(c.id)}>Take back</button>
       </div>
     ) : (
       <button type="button" className="daycare-slot" data-filled="false" disabled={busy} onClick={() => onPick(index, side)}>

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare,
+import { daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare, swapDaycare,
   withdrawDaycare, daycareEggs, daycareTick, daycareNextEgg, collectDaycareEgg, HOUR } from "../shared/eggs.js";
+import { battleSafeBlock, setPartyLock } from "../shared/battle-safe.js";
 import { manageMoves } from "../shared/pokemon-growth.js";
 
 const now = Date.UTC(2026, 11, 13);
@@ -56,4 +57,38 @@ test("breeding pairs can switch to training without losing waiting eggs, then re
   assert.equal(collectDaycareEgg(p, 0, now + 40 * HOUR).species,"Bulbasaur");
   setDaycareMode(p, 0, "breed", now + 40 * HOUR);
   assert.ok(daycareNextEgg(p, 0, now + 40 * HOUR));
+});
+
+test("swapping the last party member is atomic, preserves the other slot and waiting eggs, and resets compatibility", () => {
+  const p = fixture(true), pair = p.daycare.pairs[0];
+  setDaycareMode(p, 0, "training", now);
+  pair.eggs.push({species:"Bulbasaur",tier:"common"});
+  p.party[0].daycareXpFraction = 0.5;
+  const before = structuredClone(p);
+  assert.throws(() => swapDaycare(p,"starter",0,"a","partner",now), /slot changed/);
+  assert.throws(() => swapDaycare(p,"partner",0,"a","leaf",now), /already at the Day Care/);
+  assert.deepEqual(p,before);
+  assert.equal(swapDaycare(p,"starter",0,"a","leaf",now),pair);
+  assert.deepEqual(p.teamIds,["leaf"]);
+  assert.equal(pair.a,"starter");
+  assert.equal(pair.b,"partner");
+  assert.equal(partyMember(p,"leaf").daycareFrom,undefined);
+  assert.equal(partyMember(p,"starter").daycareFrom,100);
+  assert.equal(pair.mode,undefined);
+  assert.deepEqual(daycareEggs(pair),[{species:"Bulbasaur",tier:"common"}]);
+});
+
+const partyMember = (p,id) => p.party.find(mon => mon.id === id);
+test("active battles block party swaps but let two stored Pokémon exchange places", () => {
+  const p = fixture();
+  p.party.push({id:"boxed",species:"Caterpie",level:12,moveIds:["tackle"]});
+  setPartyLock(true);
+  try {
+    assert.ok(battleSafeBlock(p,"daycare/swap",{id:"starter"}));
+    assert.throws(() => swapDaycare(p,"starter",0,"b","partner",now), /during a battle/);
+    assert.equal(battleSafeBlock(p,"daycare/swap",{id:"boxed"}),null);
+    swapDaycare(p,"boxed",0,"b","partner",now);
+    assert.equal(p.daycare.pairs[0].b,"boxed");
+    assert.deepEqual(p.teamIds,["starter"]);
+  } finally { setPartyLock(false); }
 });

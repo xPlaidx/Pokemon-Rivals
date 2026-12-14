@@ -55,7 +55,7 @@ import {
 import { catalog } from "../shared/game-data.js";
 import { setTradeWishlist, tradeWishlistOf } from "../shared/trade-wishlist.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, swapDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
 import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
 import {
   manageMoves,
@@ -1191,6 +1191,7 @@ for (const path of [
   "eggs/reorder",
   "eggs/swap",
   "daycare/deposit",
+  "daycare/swap",
   "daycare/withdraw",
   "daycare/collect",
   "daycare/mode",
@@ -1242,6 +1243,7 @@ for (const path of [
       else if (path === "eggs/reorder") reorderEggs(p, req.body.ids || []);
       else if (path === "eggs/swap") swapEgg(p, req.body.inId, req.body.outId);
       else if (path === "daycare/deposit") depositDaycare(p, req.body.id, req.body.pair, Date.now(), req.body.slot || null);
+      else if (path === "daycare/swap") swapDaycare(p, req.body.id, req.body.pair, req.body.slot, req.body.expected);
       else if (path === "daycare/withdraw") withdrawDaycare(p, req.body.id);
       else if (path === "daycare/mode") setDaycareMode(p, req.body.pair, req.body.mode);
       else if (path === "daycare/review-training") reviewDaycareTraining(p, req.body.pair, req.body.choices);

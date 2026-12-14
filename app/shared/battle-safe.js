@@ -5,7 +5,7 @@ const ALWAYS = new Set([
   "eggs/steps", "eggs/incubate", "eggs/remove", "eggs/reorder", "eggs/swap", "eggs/sell", "eggs/seen", "eggs/special-seen",
   "daycare/withdraw", "daycare/collect", "daycare/mode", "daycare/review-training", "pokemon/evolution-seen", "thanks/seen", "split/seen", "gen4/seen",
 ]);
-const COLLECTION_ONLY = new Set(["daycare/deposit", "pokemon/moves", "pokemon/release"]);
+const COLLECTION_ONLY = new Set(["daycare/deposit", "daycare/swap", "pokemon/moves", "pokemon/release"]);
 
 let locked = false;
 // While set, nothing may be added to or taken out of the party (hatched eggs and Day Care returns go to the Collection).

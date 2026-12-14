@@ -138,7 +138,7 @@ import { Battle, Dex } from "@pkmn/sim";
 import "../shared/custom-sim-items.js";
 import { runTestTool, lockSimulatedRegions } from "../shared/test-tools.js";
 import { ensureOakRequests, claimOakRequest, skipOakRequest, simulateOakRequests } from "../shared/oak-requests.js";
-import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
+import { ensureEggs, incubateEgg, removeEgg, dismissHatch, dismissSpecialEgg, sellEgg, reorderEggs, swapEgg, depositDaycare, swapDaycare, withdrawDaycare, collectDaycareEgg, collectDaycareEggs, setDaycareMode, reviewDaycareTraining } from "../shared/eggs.js";
 import { EEVEE_QUEST, PORYGON_QUEST } from "../shared/area-quests.js";
 import { battleSafeBlock, setPartyLock, sameParty } from "../shared/battle-safe.js";
 import { day, refresh, gain, catchChance } from "../shared/economy.js";
@@ -527,6 +527,7 @@ export function createGuestClient(
           "eggs/reorder",
           "eggs/swap",
           "daycare/deposit",
+          "daycare/swap",
           "daycare/withdraw",
           "daycare/collect",
           "daycare/mode",
@@ -574,6 +575,7 @@ export function createGuestClient(
         else if (path === "eggs/reorder") reorderEggs(p, body.ids || []);
         else if (path === "eggs/swap") swapEgg(p, body.inId, body.outId);
         else if (path === "daycare/deposit") depositDaycare(p, body.id, body.pair, Date.now(), body.slot || null);
+        else if (path === "daycare/swap") swapDaycare(p, body.id, body.pair, body.slot, body.expected);
         else if (path === "daycare/withdraw") withdrawDaycare(p, body.id);
         else if (path === "daycare/mode") setDaycareMode(p, body.pair, body.mode);
         else if (path === "daycare/review-training") reviewDaycareTraining(p, body.pair, body.choices);

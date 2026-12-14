@@ -93,3 +93,16 @@ html body .app .egg-incubator-dock > .subpage-heading {
 .daycare-egg-offers ul { display: grid; gap: 3px; list-style: none; padding: 0; margin: 0; color: var(--muted); }
 .daycare-egg-offers li strong { color: var(--text); }
 .daycare-slot[data-filled="true"] { align-content: start; }
+
+.daycare-egg-sprite { object-fit: contain; flex: none; image-rendering: pixelated; vertical-align: middle; }
+.daycare-slot-pokemon { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; min-height: 44px; padding: 2px 0; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.daycare-slot-pokemon strong { overflow-wrap: anywhere; min-width: 0; }
+.daycare-slot-pokemon small:last-child { display: flex; gap: 5px; align-items: center; }
+.daycare-slot-pokemon:active { background: var(--surface); }
+.daycare-known-egg-moves { width: 100%; min-width: 0; }
+.daycare-known-egg-moves ul { list-style: none; display: grid; gap: 3px; padding: 0; margin: 3px 0 0; }
+.daycare-known-egg-moves li { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; font-size: .76rem; overflow-wrap: anywhere; }
+.daycare-known-egg-moves li small.daycare-tutor-tag { display: inline-block; margin-inline-start: 4px; font-size: .65rem; }
+.daycare-no-egg-moves { margin-block: 2px; }
+.daycare-replace-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-block: 8px; color: var(--muted); }
+.daycare-replace-summary .btn { min-height: 44px; }
