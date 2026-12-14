@@ -568,6 +568,7 @@ function App() {
     [roomId, setRoomId] = useState(null),
     [battleLobbies, setBattleLobbies] = useState([]),
     [lobbiesAvailable, setLobbiesAvailable] = useState(null),
+    [roomPreviewAvailable, setRoomPreviewAvailable] = useState(false),
     [confirm, setConfirm] = useState(null),
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
@@ -2785,7 +2786,7 @@ function App() {
   async function refreshBattleLobbies(stillCurrent = () => true) {
     const epoch = lobbyEpoch.current;
     try {
-      const list = await api("battle-rooms");
+      const list = await api("battle-rooms?teamPreview=1");
       if (stillCurrent() && epoch === lobbyEpoch.current) {
         setLobbiesAvailable(Array.isArray(list));
         setBattleLobbies(Array.isArray(list) ? list : []);
@@ -2798,11 +2799,13 @@ function App() {
     lobbyEpoch.current++;
     setBattleLobbies([]);
     setLobbiesAvailable(null);
+    setRoomPreviewAvailable(false);
   }, [p?.name]);
   useEffect(() => {
     if (!token || !p?.name || guest || p.simulated || page !== "friends") return;
     let mounted = true;
     const poll = () => { if (!document.hidden) refreshBattleLobbies(() => mounted); };
+    api("health").then(health => { if (mounted) setRoomPreviewAvailable(health?.battleRoomPreview === 1); }).catch(() => {});
     poll();
     const timer = setInterval(poll, lobbyActive ? 2000 : 5000);
     const visible = () => { if (!document.hidden) poll(); };
@@ -2812,20 +2815,22 @@ function App() {
 
   const chooseLobbyTeam = room => setSetup({ kind: "lobby", room, title: `${BATTLE_ROOM_FORMATS[room.format].label} room` });
   const openLobby = (format) => run(async () => {
-    const room = await api("battle-rooms", { format });
+    const room = await api("battle-rooms", { format, ...(roomPreviewAvailable ? { teamPreview: true } : {}) });
     lobbyEpoch.current++;
     setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
     chooseLobbyTeam(room);
   });
   const joinLobby = (room, seat) => run(async () => {
-    const joined = await api(`battle-rooms/${room.id}/join`, { seat });
+    const joined = await api(`battle-rooms/${room.id}/join`, { seat, ...(room.teamPreview ? { teamPreview: true } : {}) });
     lobbyEpoch.current++;
     setBattleLobbies(prev => [joined, ...prev.filter(r => r.id !== joined.id)]);
     chooseLobbyTeam(joined);
   });
   const readyLobby = (room, { team, source, builds }) => run(async () => {
     try {
-      const out = await api(`battle-rooms/${room.id}/ready`, { team, source, builds });
+      const revealing = room.teamPreview && room.phase === "roster";
+      const out = await api(`battle-rooms/${room.id}/${revealing ? "preview" : "ready"}`, revealing
+        ? { roster: team } : { team, source, builds, ...(room.teamPreview ? { revision: room.revision } : {}) });
       lobbyEpoch.current++;
       if (out.room?.battle) {
         setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
@@ -2840,13 +2845,18 @@ function App() {
     }
   });
   const notReadyLobby = room => run(async () => {
-    const out = await api(`battle-rooms/${room.id}/ready`, { ready: false });
+    const out = await api(`battle-rooms/${room.id}/ready`, { ready: false, ...(room.teamPreview ? { revision: room.revision } : {}) });
     lobbyEpoch.current++;
     if (out.room?.battle) {
       setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
       setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
       enterRoom(out.room);
     } else if (out.lobby) setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+  });
+  const declineLobby = room => run(async () => {
+    await api(`battle-rooms/${room.id}/decline`, {});
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
   });
   const leaveLobby = room => run(async () => {
     await api(`battle-rooms/${room.id}/leave`, {});
@@ -2887,7 +2897,7 @@ function App() {
       await refreshFriends();
     });
   // One tap: opens a challenge only this friend can see. They accept from their Battles tab.
-  const challengeFriend = (name) => setSetup({ kind: "challenge", name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
+  const challengeFriend = (name) => setSetup({ kind: "challenge", teamPreview: roomPreviewAvailable, name, title: `Battle ${name}`, friends: (friendsData?.friends || []).map((f) => f.name).filter((n) => n !== name) });
   // A three-way battle (1v1v1): this friend, and a third trainer who is another friend or a trainer AI.
   const challengeFfaWith = (name, { team, third, source, builds }) =>
     run(async () => {
@@ -2926,10 +2936,18 @@ function App() {
   // A friend's battle request: Party battles ask which Pokémon to bring first; Rental needs no choice.
   const acceptInvite = (r) =>
     r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
+  const invitePreviewRoom = (name, { team, style, partner, third }) => run(async () => {
+    const invite = style === "quads" ? [name, partner, third] : style === "ffa" ? [name, third] : [name];
+    const room = await api("battle-rooms", { format: style, teamPreview: true, invite, roster: team });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
+    notify("Battle room sent. Preview opens once everyone shares their roster.");
+  });
   const confirmSetup = async (choice) => {
     const s = setup;
     setSetup(null);
-    if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
+    if (s.kind === "challenge" && s.teamPreview) await invitePreviewRoom(s.name, choice);
+    else if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
     else if (s.kind === "challenge" && choice.style === "ffa") await challengeFfaWith(s.name, choice);
     else if (s.kind === "challenge") await challengeFriendWith(s.name, choice);
     else if (s.kind === "lobby") await readyLobby(s.room, choice);
@@ -4893,7 +4911,7 @@ function App() {
                   {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
                     blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
                     onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam}
-                    onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} />}
+                    onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} onDecline={declineLobby} />}
                   {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your battles</h3>
                     {!myRooms.length ? null : (
@@ -5720,7 +5738,10 @@ function App() {
           initialStyle={setup.kind === "lobby" ? setup.room.format : setup.room?.style}
           lockStyle={setup.kind === "lobby" || (setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style))}
           readyRoom={setup.kind === "lobby"}
-          initialTeam={setup.kind === "lobby" ? setup.room.myTeam : undefined}
+          roomPhase={setup.kind === "lobby" && setup.room.teamPreview ? setup.room.phase : setup.teamPreview ? "roster" : undefined}
+          allowedRoster={setup.kind === "lobby" ? setup.room.myRoster : undefined}
+          opponentRosters={setup.kind === "lobby" && setup.room.phase === "lineup" ? setup.room.seats.filter(seat => seat.name !== p.name && seat.roster) : undefined}
+          initialTeam={setup.kind === "lobby" ? setup.room.phase === "roster" ? setup.room.myRoster : setup.room.myTeam : undefined}
           initialChoices={setup.kind === "lobby" ? setup.room.myChoices : undefined}
           friends={setup.friends}
           player={p}

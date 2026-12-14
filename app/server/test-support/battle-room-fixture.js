@@ -50,10 +50,10 @@ export async function battleRoomFixture(cleanup) {
     p.friends = i < 4 ? names.slice(0,4).filter(n => n !== name) : [];
     p.starterPending = false;
     p.rivalPending = false;
-    p.party = ["Bulbasaur","Squirtle","Pikachu","Pidgey"].map((species,j) => ({
+    p.party = ["Bulbasaur","Squirtle","Pikachu","Pidgey","Caterpie","Eevee","Oddish"].map((species,j) => ({
       ...p.party[0], species, id:`${name}-${j}`, moveIds:["tackle"], level:50, growthVersion:1,
     }));
-    p.teamIds = p.party.map(mon => mon.id);
+    p.teamIds = p.party.slice(0,6).map(mon => mon.id);
     db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p),name);
   }
   db.close();

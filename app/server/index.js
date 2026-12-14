@@ -1,4 +1,4 @@
-import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
+import { BATTLE_ROOM_FORMATS, checkRoomPreview } from "../shared/battle-rooms.js";
 import { configureGeminiBuilds } from "./gemini-builds.js";
 import { applyTruantRechargeFix } from "../shared/truant-recharge.js";
 import { syncSketchedMoves } from "../shared/sketch.js";
@@ -267,7 +267,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, buildPlans: 3, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, buildPlans: 3, battleRoomPreview: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -2403,7 +2403,7 @@ function cancelledFor(name) {
 }
 // The trainer who started a battle cancels it for everyone, before a winner is decided. Guests can only leave.
 function cancelRoom(r, name) {
-  const recipients = new Set([...r.names, ...(r.invites || []), ...(r.invited ? [r.invited] : [])].filter((n) => n !== name && !r.aiNames?.includes(n)));
+  const recipients = new Set([...r.names, ...(r.invites || []), ...(r.invited ? [r.invited] : []), ...(r.lobby?.reserved || []).filter(n => n && n !== "ai")].filter((n) => n !== name && !r.aiNames?.includes(n)));
   cancelledRooms.set(r.id, { id: r.id, host: name, mode: r.mode, ffa: r.ffa, style: r.ffa ? (r.quads ? "quads" : "ffa") : r.styles?.[name] ?? "singles", started: !!r.battle, recipients, at: Date.now() });
   rooms.delete(r.id);
   for (const other of recipients)
@@ -2436,6 +2436,17 @@ const lobbyFriend = (p, r) => {
   const friends = JSON.parse(lobbyHostFriends.get(r.names[0])?.friends || "[]");
   return Array.isArray(friends) && friends.includes(p.name);
 };
+const lobbyHumans = r => r.lobby.seats.filter((name, i) => !r.lobby.aiSeats?.includes(i));
+const lobbySeatFor = (r, name, index) => !r.lobby.seats[index] && !r.lobby.aiSeats?.includes(index)
+  && (!r.lobby.reserved || r.lobby.reserved[index] === name);
+const lobbyCanJoin = (p, r) => r.lobby.seats.some((_, i) => i > 0 && lobbySeatFor(r, p.name, i)) && lobbyFriend(p, r);
+const previewOpen = r => !!r.lobby.previews && lobbyHumans(r).every(n => n && r.lobby.previews[n]);
+function resetPrivateLineups(r) {
+  r.consents = [];
+  r.picks = Object.create(null);
+  r.builds = Object.create(null);
+  r.lobby.revision++;
+}
 function leaveLobbySeat(r, name) {
   r.names = r.names.filter(n => n !== name);
   r.consents = r.consents.filter(n => n !== name);
@@ -2443,28 +2454,46 @@ function leaveLobbySeat(r, name) {
   delete r.builds[name];
   delete r.styles[name];
   r.lobby.seats[r.lobby.seats.indexOf(name)] = null;
+  if (r.lobby.previews) {
+    delete r.lobby.previews[name];
+    resetPrivateLineups(r);
+  }
   r.lobby.touchedAt = Date.now();
 }
 const lobbyView = (r, p) => {
   const joined = r.names.includes(p.name);
+  const { previews, revision, reserved, aiSeats } = r.lobby;
+  const revealed = joined && previewOpen(r);
   return {
     id: r.id,
     host: r.names[0],
     format: r.lobby.format,
     joined,
+    ...(previews ? { teamPreview: true, invited: Boolean(reserved && !joined), phase: revealed ? "lineup" : "roster", ...(joined ? { revision, myRoster: previews[p.name]?.map(mon => mon.id) || [] } : {}) } : {}),
     ...(joined ? { myTeam: r.picks[p.name] || [], myChoices: r.builds[p.name] || {} } : {}),
-    seats: r.lobby.seats.map((name, index) => ({
-      occupied: !!name,
-      name: joined || index === 0 ? name : null,
-      ready: !!name && r.consents.includes(name),
-    })),
+    seats: r.lobby.seats.map((name, index) => {
+      const ai = aiSeats?.includes(index);
+      // Other seats only expose public species and form, and only after all
+      // humans submit. Never expose IDs, builds, order of final picks, or stats.
+      return {
+        occupied: !!name || !!ai,
+        name: ai ? "Trainer AI" : joined || index === 0 ? name : null,
+        ready: !!ai || !!name && r.consents.includes(name),
+        ...(previews ? {
+          submitted: !!ai || !!name && !!previews[name],
+          joinable: !joined && index > 0 && lobbySeatFor(r, p.name, index),
+          ...(revealed && name && previews[name] ? { roster: previews[name].map(({ species, form }) => ({ species, form })) } : {}),
+        } : {}),
+      };
+    }),
   };
 };
 app.get("/api/battle-rooms", (req, res) => {
   pruneBattleLobbies();
   const p = req.p;
   res.json([...rooms.values()].filter(r => r.lobby && !r.battle &&
-    (r.names.includes(p.name) || (r.lobby.seats.includes(null) && lobbyFriend(p, r)))).map(r => lobbyView(r, p)));
+    (!r.lobby.previews || req.query.teamPreview === "1") &&
+    (r.names.includes(p.name) || lobbyCanJoin(p, r))).map(r => lobbyView(r, p)));
 });
 app.post("/api/battle-rooms", (req, res) => {
   pruneBattleLobbies();
@@ -2473,37 +2502,91 @@ app.post("/api/battle-rooms", (req, res) => {
     return fail(res, 400, "Choose Singles, Doubles, Triples, or Quads.");
   if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
   if (liveFriendRoom(p.name)) return fail(res, 409, "Use or leave your current battle room first.");
+  const teamPreview = req.body?.teamPreview === true;
+  const count = BATTLE_ROOM_FORMATS[format].seats.length;
+  const invite = req.body?.invite;
+  const multi = format === "ffa" || format === "quads";
+  const aiSeats = [];
+  let roster;
+  if (invite !== undefined) {
+    if (!teamPreview || !Array.isArray(invite) || invite.length !== count - 1 ||
+        !invite.every(n => typeof n === "string" && (n === "ai" ? multi : n !== p.name && p.friends.includes(n))) ||
+        new Set(invite.filter(n => n !== "ai")).size !== invite.filter(n => n !== "ai").length ||
+        !invite.some(n => n !== "ai"))
+      return fail(res, 400, "Choose a different friend for each invited seat.");
+    invite.forEach((n,i) => { if (n === "ai") aiSeats.push(i + 1); });
+  }
+  if (teamPreview && req.body?.roster !== undefined) {
+    try { roster = checkRoomPreview(p, req.body.roster, format); }
+    catch (error) { return fail(res, 400, error.message); }
+  }
   let id;
   do { id = randomBytes(4).toString("hex").toUpperCase(); } while (rooms.has(id) || cancelledRooms.has(id));
-  const humans = BATTLE_ROOM_FORMATS[format].seats.length;
   const r = {
     id, mode: "owned", names: [p.name], consents: [], created: Date.now(),
     picks: Object.create(null), builds: Object.create(null), styles: Object.create(null),
-    ...(format === "ffa" || format === "quads" ? { ffa: true, aiNames: [], invites: [], humans } : {}),
+    ...(multi ? { ffa: true, aiNames: aiSeats.map(() => "AI"), invites: [], humans: count - aiSeats.length } : {}),
     ...(format === "quads" ? { quads: true } : {}),
-    lobby: { format, seats: [p.name, ...Array(humans - 1).fill(null)], touchedAt: Date.now() },
+    lobby: { format, seats: [p.name, ...Array(count - 1).fill(null)], touchedAt: Date.now(),
+      ...(teamPreview ? { previews: Object.create(null), revision: 0, aiSeats, reserved: invite ? [p.name, ...invite] : null } : {}),
+    },
   };
+  if (roster) r.lobby.previews[p.name] = roster;
   r.styles[p.name] = format;
   rooms.set(id, r);
+  for (const name of invite || []) if (name !== "ai")
+    push.notify(name, { title: "Battle request", body: `${p.name} invited you to a ${BATTLE_ROOM_FORMATS[format].label} room. Open Battles to join.`, screen: "friends" });
   res.status(201).json(lobbyView(r, p));
+});
+app.post("/api/battle-rooms/:id/preview", (req, res) => {
+  pruneBattleLobbies();
+  const p = req.p, r = rooms.get(req.params.id);
+  if (!r?.lobby?.previews || !r.names.includes(p.name)) return fail(res, 404, "Battle room not found.");
+  if (r.battle || previewOpen(r)) return fail(res, 409, "The revealed rosters are locked.");
+  if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
+  let roster;
+  try { roster = checkRoomPreview(p, req.body?.roster, r.lobby.format); }
+  catch (error) { return fail(res, 400, error.message); }
+  r.lobby.previews[p.name] = roster;
+  r.lobby.touchedAt = Date.now();
+  res.json({ lobby: lobbyView(r, p) });
 });
 app.post("/api/battle-rooms/:id/join", (req, res) => {
   pruneBattleLobbies();
   const p = req.p, r = rooms.get(req.params.id);
-  if (!r?.lobby || (!r.names.includes(p.name) && !lobbyFriend(p, r)))
+  if (!r?.lobby || (r.lobby.previews && req.body?.teamPreview !== true) ||
+      (!r.names.includes(p.name) && (!lobbyFriend(p, r) || (r.lobby.reserved && !r.lobby.reserved.includes(p.name)))))
     return fail(res, 404, "Battle room not found.");
   if (r.battle) return fail(res, 409, "This battle has already started.");
   if (r.names.includes(p.name)) return res.json(lobbyView(r, p));
   if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
   if (liveFriendRoom(p.name, r)) return fail(res, 409, "Use or leave your current battle room first.");
-  const seat = req.body?.seat ?? r.lobby.seats.indexOf(null);
-  if (!Number.isInteger(seat) || seat < 1 || seat >= r.lobby.seats.length || r.lobby.seats[seat] !== null)
+  const seat = req.body?.seat ?? r.lobby.seats.findIndex((_, i) => i > 0 && lobbySeatFor(r, p.name, i));
+  if (!Number.isInteger(seat) || seat < 1 || seat >= r.lobby.seats.length || !lobbySeatFor(r, p.name, seat))
     return fail(res, 409, "That seat is no longer open.");
   r.lobby.seats[seat] = p.name;
   r.names.push(p.name);
   r.styles[p.name] = r.lobby.format;
   r.lobby.touchedAt = Date.now();
   res.json(lobbyView(r, p));
+});
+app.post("/api/battle-rooms/:id/decline", (req, res) => {
+  pruneBattleLobbies();
+  const name = req.p.name, r = rooms.get(req.params.id);
+  const seat = r?.lobby?.reserved?.indexOf(name) ?? -1;
+  if (seat < 1 || r.battle || r.names.includes(name)) return fail(res, 404, "Battle invitation not found.");
+  if (!r.ffa) {
+    cancelRoom(r, name);
+  } else {
+    // As with legacy direct multiplayer invites, a trainer AI fills a declined seat.
+    r.lobby.reserved[seat] = "ai";
+    r.lobby.aiSeats.push(seat);
+    r.aiNames.push("AI");
+    r.humans--;
+    r.lobby.touchedAt = Date.now();
+    push.notify(r.names[0], { title: "Battle invitation declined", body: `${name} declined. A trainer AI will fill that seat.`, screen: "friends" });
+  }
+  res.sendStatus(204);
 });
 app.post("/api/battle-rooms/:id/leave", (req, res) => {
   pruneBattleLobbies();
@@ -2531,6 +2614,8 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
     if (req.body?.ready === false) return fail(res, 409, "The battle already started.");
     return res.json({ room: roomData(r, name) });
   }
+  if (r.lobby.previews && (!previewOpen(r) || req.body?.revision !== r.lobby.revision))
+    return fail(res, 409, "Wait for every trainer’s roster, then choose your lineup.");
   if (req.body?.ready === false) {
     r.consents = r.consents.filter(n => n !== name);
     r.lobby.touchedAt = Date.now();
@@ -2539,6 +2624,8 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
   if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
   try {
     const team = pickTeam(p, req.body?.team, r.lobby.format, req.body?.source);
+    if (r.lobby.previews && !team.every(id => r.lobby.previews[name].some(mon => mon.id === id)))
+      throw Error("Choose only Pokémon from your revealed roster.");
     const builds = pickBuilds(p, team, req.body?.builds);
     r.picks[name] = team;
     r.builds[name] = builds;
@@ -2547,11 +2634,22 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
   }
   if (!r.consents.includes(name)) r.consents.push(name);
   r.lobby.touchedAt = Date.now();
-  if (r.lobby.seats.some(n => !n || !r.consents.includes(n))) return res.json({ lobby: lobbyView(r, p) });
+  if (lobbyHumans(r).some(n => !n || !r.consents.includes(n))) return res.json({ lobby: lobbyView(r, p) });
   try {
     // Revalidate everyone against current ownership and expedition state.
     const size = FRIEND_TEAM_SIZE[r.lobby.format].min;
-    const teams = r.lobby.seats.map(n => {
+    if (r.lobby.previews) {
+      for (const n of lobbyHumans(r)) {
+        const avail = friendPool(load(n), "collection");
+        if (r.lobby.previews[n].some(old => !avail.some(mon =>
+          mon.id === old.id && mon.species === old.species && (mon.form || 0) === (old.form || 0)))) {
+          delete r.lobby.previews[n];
+          resetPrivateLineups(r);
+          throw Error(`${n}’s roster changed. Reveal it again before locking a lineup.`);
+        }
+      }
+    }
+    const teams = lobbyHumans(r).map(n => {
       const owner = load(n);
       if (lobbyBusy(owner)) {
         r.consents = r.consents.filter(ready => ready !== n);
@@ -2568,7 +2666,7 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
       throw Error(`${n} needs to choose their team again.`);
     });
     if (r.ffa) {
-      if (r.quads) r.slots = [...r.lobby.seats];
+      if (r.quads) r.slots = r.lobby.seats.map((n,i) => r.lobby.aiSeats?.includes(i) ? "ai" : n);
       tryStartFfa(r);
     } else {
       r.battle = createBattle(r.names, teams.map(team => team.map(c => friendBattleSet(set(c)))), r.lobby.format === "doubles");

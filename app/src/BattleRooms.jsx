@@ -1,12 +1,19 @@
 import React, { useState } from "react";
-import { Icon } from "./art";
+import { Icon, Sprite } from "./art";
 import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import "./battle-rooms.css";
 
-export default function BattleRooms({ player, lobbies, available, busy, blocked, onOpen, onJoin, onChoose, onNotReady, onLeave, onClose }) {
+export function RoomRoster({ roster, label }) {
+  return <div className="battle-public-roster" role="group" aria-label={label}>
+    {roster.map(({ species, form }, i) =>
+      <span key={i} title={species}><Sprite species={species} form={form} size={28} /><small>{species}</small></span>)}
+  </div>;
+}
+
+export default function BattleRooms({ player, lobbies, available, busy, blocked, onOpen, onJoin, onChoose, onNotReady, onLeave, onClose, onDecline }) {
   const mine = lobbies.find(room => room.joined);
   const [selected, setSelected] = useState(null);
-  const format = mine?.format || selected;
+  const format = mine?.format || selected || lobbies.find(room => room.invited)?.format;
   const options = lobbies.filter(room => room.format === format);
   const canEnter = available === true && !blocked && !mine && !busy;
   return (
@@ -32,23 +39,34 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
           {(mine ? [mine] : options).map(room => {
             const mineSeat = room.seats.find(seat => seat.name === player.name);
             const ready = room.seats.filter(seat => seat.ready).length;
+            const submitted = room.seats.filter(seat => seat.submitted).length;
+            const isPreview = room.teamPreview;
             return <section className="battle-room-lobby" aria-label={`${room.host}’s room`} key={room.id}>
               <header>
                 <strong>{room.host === player.name ? "Your room" : `${room.host}’s room`}</strong>
-                <small role={room.joined ? "status" : undefined}>{ready}/{room.seats.length} ready</small>
+                <small role={room.joined ? "status" : undefined}>{room.invited ? "Invited" : isPreview && room.phase === "roster"
+                  ? `${submitted}/${room.seats.length} rosters submitted` : `${ready}/${room.seats.length} ${isPreview ? "lineups locked" : "ready"}`}</small>
               </header>
               <ul aria-label="Seats">
                 {room.seats.map((seat, index) => <li key={index}>
                   <div><small>{BATTLE_ROOM_FORMATS[room.format].seats[index]}</small><strong>{seat.name || (seat.occupied ? "Taken" : "Open seat")}{seat.name === player.name ? " (you)" : ""}</strong></div>
-                  {!room.joined && !seat.occupied ? <button type="button" className="btn secondary" disabled={!canEnter}
+                  {!room.joined && (isPreview ? seat.joinable : !seat.occupied) ? <button type="button" className="btn secondary" disabled={!canEnter}
                     aria-label={`Join as ${BATTLE_ROOM_FORMATS[room.format].seats[index]}`} onClick={() => onJoin(room, index)}>Join</button>
-                    : <small className={seat.ready ? "battle-room-ready" : ""}>{seat.ready ? "Ready" : seat.occupied ? "Picking team" : ""}</small>}
+                    : <small className={seat.ready ? "battle-room-ready" : ""}>{isPreview ? seat.ready ? "Locked" : seat.submitted ? "Roster submitted" : seat.occupied ? "Picking roster" : ""
+                      : seat.ready ? "Ready" : seat.occupied ? "Picking team" : ""}</small>}
+                  {seat.roster && <RoomRoster roster={seat.roster} label={`${seat.name}’s revealed roster`} />}
                 </li>)}
               </ul>
+              {room.joined && isPreview && <p className="muted small battle-room-help">{room.phase === "lineup"
+                ? "Choose your private lineup from your revealed roster. Only Pokémon species and forms are shown to other trainers."
+                : "Team preview opens after every trainer has submitted a roster."}</p>}
+              {room.invited && !room.joined && <div className="battle-room-actions">
+                <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(room)}>Decline invite</button>
+              </div>}
               {room.joined && <div className="battle-room-actions">
                 {mineSeat?.ready
                   ? <button type="button" className="btn secondary" disabled={busy} onClick={() => onNotReady(room)}>Unready</button>
-                  : <button type="button" className="btn primary" disabled={busy || blocked} onClick={() => onChoose(room)}>Pick team</button>}
+                  : <button type="button" className="btn primary" disabled={busy || blocked} onClick={() => onChoose(room)}>{!isPreview ? "Pick team" : room.phase === "lineup" ? "Pick lineup" : mineSeat?.submitted ? "Edit roster" : "Pick preview roster"}</button>}
                 <button type="button" className="btn ghost" disabled={busy} onClick={() => room.host === player.name ? onClose(room) : onLeave(room)}>
                   {room.host === player.name ? "Close room" : "Leave room"}
                 </button>

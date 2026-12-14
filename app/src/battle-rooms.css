@@ -20,3 +20,26 @@
 }
 .battle-rooms .battle-room-start { display: grid; justify-content: stretch; }
 .battle-rooms .battle-room-open { justify-self: center; }
+
+.battle-room-lobby .battle-room-help { margin-block: 6px; }
+.battle-room-lobby li > .battle-public-roster { width: 100%; }
+.battle-public-roster, .battle-private-lineup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 5px;
+  min-width: 0;
+}
+.battle-public-roster > span, .battle-private-lineup > button {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: 2px;
+  border-radius: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.battle-public-roster > span { padding: 4px; background: var(--surface); }
+.battle-public-roster small, .battle-private-lineup .btn { font-size: .77rem; }
+.battle-private-lineup .btn { padding: 5px; min-height: 44px; }
+.battle-private-lineup .btn[aria-pressed="true"] { border-color: var(--accent); }
+.battle-lineup-opponent { min-width: 0; display: grid; gap: 5px; margin: 6px 0; }
