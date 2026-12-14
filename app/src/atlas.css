@@ -5957,7 +5957,7 @@ button:active:not(:disabled) {
   );
 }
 
-.inventory-list .inventory-item:has(.btn) > :is(img, div) {
+.inventory-list .inventory-item:has(.btn) > :is(img, .fitted-item-icon, div) {
   grid-row: 1 / span 2;
 }
 

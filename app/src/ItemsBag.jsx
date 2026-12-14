@@ -438,7 +438,7 @@ export default function ItemsBag({
   />;
   if (!preview && action) return <div className="modal-backdrop item-confirm-backdrop" onClick={(e) => { if (e.target === e.currentTarget) recipient ? setAction(null) : setChoosing(true); }}>
     <section className="panel modal item-confirm-popup" role="dialog" aria-modal="true" aria-label={`Use ${ITEMS[action].name}`}>
-      <header className="item-confirm-heading"><h2><ItemIcon id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
+      <header className="item-confirm-heading"><h2><ItemIcon fitted id={action} size={28} /> {ITEMS[action].name}</h2><button type="button" className="icon-button" aria-label="Close item confirmation" onClick={() => recipient ? setAction(null) : setChoosing(true)}><Icon name="close" /></button></header>
       {fullPanel}
     </section>
   </div>;
@@ -624,7 +624,7 @@ export default function ItemsBag({
                     setAction(null);
                   }}>
                   <span className="compact-item-face" data-press-content>
-                    <span className="compact-item-icon"><ItemIcon id={id} size={26} /></span>
+                    <span className="compact-item-icon"><ItemIcon fitted id={id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{row.name}
                         {row.top && <> <span className="bag-preview-pin"><Icon name="star" size={13} /><span className="sr-only">Pinned</span></span></>}
@@ -665,7 +665,7 @@ export default function ItemsBag({
                 key={row.id}
                 data-item-id={row.id}
               >
-                <ItemIcon id={row.id} size={40} />
+                <ItemIcon fitted id={row.id} size={40} />
                 <div>
                   <strong>{row.name} {isNewItem(row.id) && <NewItemBadge />}</strong>
                   <p>
@@ -683,7 +683,7 @@ export default function ItemsBag({
             <React.Fragment key={id}>
               {heading}
               <section className="panel inventory-item" data-item-id={id} {...rowProps}>
-                <ItemIcon id={id} size={40} />
+                <ItemIcon fitted id={id} size={40} />
                 <div>
                   <strong>{i.name} {isNewItem(id) && <NewItemBadge />}</strong>
                   <p>{i.text}</p>

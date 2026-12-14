@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { inspectPaintedIcon } from "./fixtures/measure-item-art.js";
 import { setup } from "../server/test-support/hoenn-journey.js";
 
 const nav = (page) => page.getByRole("navigation", { name: "Main navigation" });
-async function open(page, preview, customize = () => {}) {
+async function open(page, preview, customize = () => {}, visualStyle = null) {
   const { store } = setup();
   const save = JSON.parse(store.getItem("rivals.guest.v1"));
   Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], badges: [] });
@@ -11,15 +12,16 @@ async function open(page, preview, customize = () => {}) {
   save.player.party[3].nickname = "Nightwatch";
   customize(save.player);
   await page.route("**/api/**", (r) => r.abort());
-  await page.addInitScript(({ save, preview }) => {
+  await page.addInitScript(({ save, preview, visualStyle }) => {
     localStorage.setItem("rivals.mode", "guest");
     if (!localStorage.getItem("rivals.guest.v1")) {
       localStorage.setItem("rivals.guest.v1", JSON.stringify(save));
       localStorage.setItem("rivals.menuPreview.v1", preview ? "1" : "0");
     }
+    if (visualStyle) localStorage.setItem("rivals.game-preferences.v1", JSON.stringify({ visualStyle }));
     localStorage.setItem("rivals.motion", "reduced");
     localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
-  }, { save, preview });
+  }, { save, preview, visualStyle });
   await page.goto("/");
   await expect(nav(page)).toBeVisible();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
@@ -671,4 +673,22 @@ test("Bag uses several EV berries for friendship when the stat is already zero",
     return [p.items.pomegberry, p.party[0].friendship, p.party[0].evs.hp];
   });
   await expect.poll(read).toEqual([7, 255, 0]);
+});
+
+
+for (const visualStyle of ["gen3", "gen4"]) test(`Bag and Pokémart center the painted pixels: ${visualStyle}`, async ({ page }) => {
+  await open(page, true, p => { p.items.potion = 2; p.items.leftovers = 1; p.balls = 12; }, visualStyle);
+  await bag(page);
+  for (const [surface, items] of [[".items-bag", ["basic", "potion", "leftovers"]], [".poke-mart", ["basic", "potion"]]]) {
+    for (const id of items) {
+      const image = page.locator(`${surface} .compact-item-summary img.item-icon[data-item-id="${id}"]`).first();
+      const result = await image.evaluate(inspectPaintedIcon);
+      expect(result.src).toContain(visualStyle === "gen4" ? "/platinum/" : "/emerald/");
+      expect(Math.abs(result.dx)).toBeLessThan(.6);
+      expect(Math.abs(result.dy)).toBeLessThan(.6);
+      expect(result.longSide).toBeGreaterThan(21);
+      expect(result.longSide).toBeLessThan(23);
+    }
+    if (surface === ".items-bag") await page.getByRole("tab", { name: /^Pokémart/ }).click();
+  }
 });

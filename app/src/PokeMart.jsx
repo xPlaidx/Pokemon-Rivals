@@ -395,7 +395,7 @@ export default function PokeMart({
                     })}
                   >
                     <span className="compact-item-face" data-press-content>
-                    <span className="compact-item-icon"><ItemIcon id={it.id} size={26} /></span>
+                    <span className="compact-item-icon"><ItemIcon fitted id={it.id} size={26} /></span>
                     <span className="compact-item-name">
                       <strong>{it.name} {isNewItem(it.id) && <NewItemBadge />}</strong>
                       <small id={ownedId} className="compact-item-caption">
@@ -411,7 +411,7 @@ export default function PokeMart({
                   </Summary>
                 ) : (
                   <>
-                    <ItemIcon id={it.id} size={40} />
+                    <ItemIcon fitted id={it.id} size={40} />
                     <div className="mart-row-text">
                       <strong>
                         {it.name} {isNewItem(it.id) && <NewItemBadge />}
@@ -480,7 +480,7 @@ export default function PokeMart({
               className="panel inventory-item mart-card"
               data-item-id={r.id}
             >
-              <ItemIcon id={r.id} size={40} />
+              <ItemIcon fitted id={r.id} size={40} />
               <div className="mart-row-text">
                 <strong>{r.name}</strong>
                 <span className="mart-price">
@@ -526,7 +526,7 @@ export default function PokeMart({
               aria-labelledby="mart-sheet-title"
             >
               <div className="buy-confirm-item">
-                <ItemIcon id={sheet.id} size={48} />
+                <ItemIcon fitted id={sheet.id} size={48} />
                 <div>
                   <h2 id="mart-sheet-title">
                     {sheet.name}

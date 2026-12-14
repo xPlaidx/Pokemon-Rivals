@@ -2,6 +2,8 @@ import { EV_BERRIES } from "../shared/ev-berries.js";
 import React from "react";
 import { useSpriteStyle } from "./art";
 import { visualItemUrl } from "./visual-assets";
+import itemBounds from "./item-sprite-bounds.json";
+import "./fitted-item-icons.css";
 import { ITEMS } from "../shared/items.js";
 import gen4Items from "../shared/data/gen4-items.json" with { type: "json" };
 export const itemFiles = {
@@ -160,18 +162,27 @@ Object.assign(itemFiles, {
   zinc: "zinc",
   carbos: "carbos",
 });
-export function ItemIcon({ id, size = 32 }) {
+export function ItemIcon({ id, size = 32, fitted = false }) {
   const style = useSpriteStyle();
   const file = itemFiles[id] || "potion";
   const platinumFile = /^(tm|hm)\d+$/.test(id) ? id : file;
-  return (
-    <img
-      className="item-icon"
-      data-item-id={id}
-      src={visualItemUrl(platinumFile, ["basic", "great", "candy", "ticket"].includes(id) ? "items" : "inventory", style, file)}
-      width={size}
-      height={size}
-      alt=""
-    />
-  );
+  const src = visualItemUrl(platinumFile, ["basic", "great", "candy", "ticket"].includes(id) ? "items" : "inventory", style, file);
+  const key = src.match(/(?:emerald|platinum)\/(?:items|inventory)\/[^/]+\.png$/)?.[0];
+  const bounds = fitted && itemBounds[key];
+  const img = <img className="item-icon" data-item-id={id} src={src} width={size} height={size} alt=""
+    style={bounds ? itemIconGeometry(bounds, size) : undefined} />;
+  if (!fitted) return img;
+  // The slot never changes size when the PNG arrives. Position the visible
+  // pixels, not the source canvas (Platinum often pads on the right/bottom).
+  return <span className="fitted-item-icon" style={{ width: size, height: size }}>{img}</span>;
+}
+
+function itemIconGeometry([width, height, left, top, right, bottom], size) {
+  const scale = Math.min(2.5, size * .84 / Math.max(right - left, bottom - top));
+  return {
+    width: width * scale,
+    height: height * scale,
+    left: (size - (left + right) * scale) / 2,
+    top: (size - (top + bottom) * scale) / 2,
+  };
 }

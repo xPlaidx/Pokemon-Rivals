@@ -131,7 +131,7 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
         if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) close();
       }}>
       <header className="bag-trade-header">
-        <ItemIcon id={item} size={38} />
+        <ItemIcon fitted id={item} size={38} />
         <div>
           <h2 id={`${id}-title`}>{name}</h2>
           <small className="muted">

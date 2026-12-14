@@ -26,7 +26,7 @@ html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch > button {
   padding: 4px 10px; gap: 5px; border-radius: 999px; font-size: .8rem;
 }
 html body :is(.bag-menu-preview, .mart-menu-preview) .items-switch .tab-new-dot {
-  position: static; transform: none; width: 7px; height: 7px; flex: none;
+  right: 7px; width: 7px; height: 7px;
 }
 
 /* Keep the shop shortcut directly beneath the quantity at the trailing edge. */
