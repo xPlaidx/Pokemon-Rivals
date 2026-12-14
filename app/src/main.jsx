@@ -157,6 +157,8 @@ import { MILESTONES } from "../shared/milestones.js";
 import { formatMoney } from "../shared/money.js";
 import PokeMart, { WalletPills, martName } from "./PokeMart";
 import BagTradePopup from "./BagTradePopup";
+import { BagCountTransfer, useConfirmedReceipt } from "./ConfirmedFeedback";
+import { pushRefreshedPage } from "./refreshed-page-push";
 import TradeScreen, { TradeAnimation } from "./Trade";
 import Timeline from "./Timeline";
 import { priceOf, sellPrice } from "../shared/mart-data.js";
@@ -969,7 +971,8 @@ function App() {
   const [martReturn, setMartReturn] = useState(null);
   const [martSection, setMartSection] = useState("all");
   const [bagTradeItem, setBagTradeItem] = useState(null);
-  useEffect(() => { if (page !== "items") setBagTradeItem(null); }, [page]);
+  const [bagCountReceipt, showBagCountReceipt, clearBagCountReceipt] = useConfirmedReceipt(700);
+  useEffect(() => { if (page !== "items") { setBagTradeItem(null); clearBagCountReceipt(); } }, [page]);
   // A newer room action (move, join, leave) always wins over an older background read.
   const roomRead = useRef(null);
   const friendRead = useRef(null);
@@ -4861,13 +4864,13 @@ function App() {
                 </>
               )}
               {page === "friends" && (
-                <BattleFrontier overview onOpen={() => setPage("frontier")} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
+                <BattleFrontier overview onOpen={() => pushRefreshedPage(() => setPage("frontier"))} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               )}
-              {page === "friends" && p && <BuildsCard player={p} onOpen={(view) => {
+              {page === "friends" && p && <BuildsCard player={p} onOpen={(view) => pushRefreshedPage(() => {
                 setBuildsStartView(view);
                 setBuildsDeep(view ? 1 : 0);
                 setPage("builds");
-              }} />}
+              })} />}
               {page === "builds" && p && (
                 <BuildsPage
                   player={p}
@@ -4899,16 +4902,17 @@ function App() {
                 />
               )}
               {page === "frontier" && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
-                  onOpenRewards={() => setPage("frontier-rewards")} {...frontierActions} />}
+                  onOpenRewards={() => pushRefreshedPage(() => setPage("frontier-rewards"))} {...frontierActions} />}
               {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
                   onClaim={async ids => {
-                    let bp = 0;
+                    let bp = 0, balance;
                     const result = await run(async () => {
                       const receipt = await api("frontier/goals/claim", { ids });
                       bp = receipt.bp;
+                      balance = receipt.player.tower?.bp;
                       setP(receipt.player);
                     });
-                    return { ...result, bp };
+                    return { ...result, bp, balance };
                   }} />}
               {page === "friends" && p.simulated && (
                 <SimulatedFriends
@@ -6141,10 +6145,14 @@ function App() {
           viewRequest={idleViewRequest}
         />
       )}
+      {bagCountReceipt && !bagTradeItem && page === "items" && <BagCountTransfer key={bagCountReceipt.key} receipt={bagCountReceipt} />}
       {bagTradeItem && page === "items" && (
         <BagTradePopup key={bagTradeItem} item={bagTradeItem} player={p} online={!guest && !p.simulated}
           busy={busy} blocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
-          onClose={() => setBagTradeItem(null)} onBuy={buyMartItem} onSell={sellMartItem} />
+          onClose={receipt => {
+            setBagTradeItem(null);
+            if (receipt) showBagCountReceipt({ item: bagTradeItem, ...receipt });
+          }} onBuy={buyMartItem} onSell={sellMartItem} />
       )}
       {detailPanel && chosen && (detailPanel === "moves" && menuPreview ? (
         <MoveLearnerPage

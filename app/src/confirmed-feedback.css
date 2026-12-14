@@ -109,3 +109,29 @@
   25% { box-shadow: 0 0 0 2px var(--accent); }
   100% { box-shadow: 0 0 0 6px transparent; }
 }
+
+.bag-count-flight {
+  position: fixed;
+  left: var(--to-x);
+  top: var(--to-y);
+  z-index: 900;
+}
+.frontier-count-up { position: relative; white-space: nowrap; }
+.frontier-reward-glint { display: none; }
+:root[data-rivals-motion="refreshed"] .bag-count-flight[data-travel] {
+  animation: receipt-travel 480ms ease-in-out both;
+}
+:root[data-rivals-motion="refreshed"] .frontier-reward-glint {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  inset: -.6em -.55em;
+  border-radius: .35em;
+  box-shadow: 0 0 12px #ffd07f99, inset 0 0 9px #ffe5a66b;
+  opacity: 0;
+  animation: riv-bp-glint 390ms 430ms ease-out both;
+}
+@keyframes riv-bp-glint {
+  28% { opacity: 1; }
+  to { opacity: 0; }
+}

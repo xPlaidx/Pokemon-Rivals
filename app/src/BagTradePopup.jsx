@@ -9,6 +9,7 @@ import { ItemIcon } from "./item-art";
 import { itemInfo } from "./ItemInfo";
 import { cue } from "./polish";
 import { ReceiptTransfer, receiptOrigin, useConfirmedReceipt } from "./ConfirmedFeedback";
+import { refreshedMotion, subscribeToRefreshedMotion } from "./refreshed-motion";
 import "./bag-trade-popup.css";
 
 export default function BagTradePopup({ item, player, online, busy, blocked, onClose, onBuy, onSell }) {
@@ -16,6 +17,7 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
   const dialog = useRef(null);
   const buyTab = useRef(null), sellTab = useRef(null);
   const submitting = useRef(false);
+  const purchased = useRef(null);
   const name = martName(item);
   const owned = ownedCount(player, item);
   const description = itemInfo(item, player)?.text;
@@ -39,13 +41,23 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
   const reason = selling
     ? !canSell ? "This item can’t be sold." : !sellMax ? "None left to sell." : ""
     : buy.reason || (stocked && buy.max < 1 ? `You need ${formatMoney(listing.price - (player.money || 0))} more to buy this item.` : "");
-  const close = () => { if (!busy && !submitting.current) onClose(); };
+  const close = () => { if (!busy && !submitting.current) onClose(purchased.current); };
 
   useLayoutEffect(() => {
     const el = dialog.current;
     const opener = document.activeElement;
+    const anchor = opener instanceof Element && opener.closest(".bag-preview-buy") ? opener.getBoundingClientRect() : null;
     el.showModal();
+    const panel = el.getBoundingClientRect();
+    const offset = (a, size, b, pane) => Math.min(28, Math.max(-28, (a + size / 2 - b - pane / 2) * .22));
+    const animation = refreshedMotion() && anchor?.width && el.animate?.([
+      { opacity: .35, translate: `${offset(anchor.left, anchor.width, panel.left, panel.width)}px ${offset(anchor.top, anchor.height, panel.top, panel.height)}px`, scale: .94 },
+      { opacity: 1, translate: "none", scale: 1 },
+    ], { duration: 220, easing: "cubic-bezier(.22,.8,.24,1)" });
+    const unsubscribe = subscribeToRefreshedMotion(() => { if (!refreshedMotion()) animation?.cancel?.(); });
     return () => {
+      unsubscribe();
+      animation?.cancel?.();
       el.close();
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
@@ -67,7 +79,14 @@ export default function BagTradePopup({ item, player, online, busy, blocked, onC
     try {
       const result = await (selling ? onSell : onBuy)(item, quantity, { reportError: false });
       if (result?.ok) {
-        if (!selling) confirm({ from, quantity });
+        if (!selling) {
+          confirm({ from, quantity });
+          if (from) purchased.current = { from, quantity: (purchased.current?.quantity || 0) + quantity };
+        } else {
+          // The closing token describes the net purchase in this sheet.
+          const remaining = (purchased.current?.quantity || 0) - quantity;
+          if (purchased.current) purchased.current = remaining > 0 ? { ...purchased.current, quantity: remaining } : null;
+        }
         cue(selling ? "sell" : "coin");
         setCount(1);
       } else if (result?.error) setError(result.error);

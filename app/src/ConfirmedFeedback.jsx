@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { refreshedMotion, refreshedMotionReduced, subscribeToRefreshedMotion } from "./refreshed-motion";
 import "./confirmed-feedback.css";
 
@@ -45,4 +46,63 @@ export function ReceiptTransfer({ from, children }) {
     node.dataset.travel = "true";
   }, [from]);
   return from && <span className="receipt-transfer" ref={token} aria-hidden="true">{children}</span>;
+}
+
+// After closing the Bag sheet the actual row owns the displayed count.
+// The token is decorative; a list/filter change or another dialog may skip it.
+export function BagCountTransfer({ receipt }) {
+  const token = useRef(null);
+  useLayoutEffect(() => {
+    const node = token.current;
+    if (!node || !refreshedMotion()) return;
+    const row = [...document.querySelectorAll(".items-bag .compact-item-entry[data-item-id]")]
+      .find(entry => entry.dataset.itemId === receipt.item);
+    const count = row?.querySelector(".compact-item-meta > span");
+    const to = count?.getBoundingClientRect();
+    if (!to?.width || to.bottom <= 0 || to.top >= innerHeight) return;
+    const center = rect => [rect.left + rect.width / 2, rect.top + rect.height / 2];
+    const [x, y] = center(to), [startX, startY] = center(receipt.from);
+    node.style.setProperty("--to-x", x + "px");
+    node.style.setProperty("--to-y", y + "px");
+    node.style.setProperty("--from-x", (startX - x) + "px");
+    node.style.setProperty("--from-y", (startY - y) + "px");
+    node.dataset.travel = "true";
+    const arrival = count.animate?.(
+      [{ color: "var(--accent)", transform: "scale(1.15)" }, { color: "inherit", transform: "none" }],
+      { duration: 185, delay: 430, easing: "ease-out" }
+    );
+    const unsub = subscribeToRefreshedMotion(() => { if (!refreshedMotion()) arrival?.cancel(); });
+    return () => { arrival?.cancel(); unsub(); };
+  }, [receipt]);
+  if (!receipt.from || !refreshedMotion()) return null;
+  return createPortal(<span ref={token} className="receipt-transfer bag-count-flight" aria-hidden="true">+{receipt.quantity}</span>, document.body);
+}
+
+// The stored and accessible balance is never delayed. Only the visible number
+// animates, and only if the server's receipt still matches the current value.
+export function FrontierBalance({ balance, receipt }) {
+  const animate = !!receipt?.from && receipt.balance === balance && refreshedMotion();
+  return animate
+    ? <FrontierCount key={receipt.key} balance={balance} award={receipt.bp} />
+    : <span aria-hidden="true">{balance} BP</span>;
+}
+
+function FrontierCount({ balance, award }) {
+  const start = Math.max(0, balance - award);
+  const [value, setValue] = useState(start);
+  useLayoutEffect(() => {
+    const begins = performance.now() + 420;
+    let frame;
+    const tick = now => {
+      const fraction = Math.max(0, Math.min(1, (now - begins) / 290));
+      setValue(Math.floor(start + (balance - start) * (1 - (1 - fraction) ** 2)));
+      if (fraction < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [balance, start]);
+  return <span className="frontier-count-up" data-counting={value !== balance || undefined} aria-hidden="true">
+    {value} BP
+    <i className="frontier-reward-glint" />
+  </span>;
 }

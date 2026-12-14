@@ -66,6 +66,12 @@ for (const motion of ["classic", "refreshed", "reduced"]) test(`Bag receipt and 
   await click(shop, /^Buy 1 now/);
   await click(shop, "Close Buy / Sell");
   await expect(row.locator(".compact-item-meta")).toHaveText("×8");
+  const flight = page.locator(".bag-count-flight");
+  if (motion === "refreshed") {
+    await expect(flight).toHaveAttribute("data-travel", "true");
+    await expect(flight).toHaveText("+3");
+    await expect(flight).toHaveCSS("pointer-events", "none");
+  } else await expect(flight).toHaveCount(0);
   await page.reload();
   await expect.poll(read).toMatchObject({ ultra: 8, money: 2300 });
   await expect(page.locator(".trade-receipt")).toHaveCount(0);
@@ -123,8 +129,30 @@ test("confirmed BP goes to the wallet immediately and never consumes the battle 
   await click(page, "Claim 15 BP");
   await expect(page.getByLabel("45 Battle Points")).toBeVisible();
   await expect(page.locator(".receipt-transfer")).toHaveText("+15 BP");
+  await expect(page.locator(".frontier-count-up")).toHaveAttribute("data-counting", "true");
+  await expect(page.locator(".frontier-reward-glint")).toHaveCSS("animation-name", "riv-bp-glint");
+  await expect(page.locator(".frontier-count-up")).toHaveText("45 BP");
   expect((await read()).tower).toMatchObject({ bp: 45, daily: { bp: 120 } });
   await page.screenshot({ path: info.outputPath("claim.png") });
   await click(page, "Back to Battle Frontier");
   await expect(page.locator(".receipt-transfer")).toHaveCount(0);
+});
+
+for (const motion of ["classic", "refreshed", "reduced"]) test(`Builds forward push and back: ${motion}`, async ({ page }) => {
+  await page.addInitScript(() => {
+    window.pushes = [];
+    const original = document.startViewTransition?.bind(document);
+    if (!original) return;
+    document.startViewTransition = (...args) => {
+      if (document.documentElement.dataset.pushTransition === "refreshed") window.pushes.push("forward");
+      return original(...args);
+    };
+  });
+  await open(page, { motion });
+  await click(nav(page), /^Battles/);
+  await page.getByRole("button", { name: /^Builds,/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Builds", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.pushes)).toEqual(motion === "refreshed" ? ["forward"] : []);
+  await click(page, /Back to Battles/i);
+  await expect(page.getByRole("heading", { name: "Battles", exact: true })).toBeVisible();
 });

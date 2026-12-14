@@ -7,3 +7,15 @@ html[data-rivals-motion="refreshed"]:not(:has(.app.page-battle)):not([data-keybo
   from { opacity: .8; translate: 0 7px; }
   to { opacity: 1; translate: 0 0; }
 }
+
+html[data-push-transition="refreshed"]::view-transition-old(root) {
+  animation: rivals-push-old 320ms cubic-bezier(.22,.78,.25,1) both;
+}
+html[data-push-transition="refreshed"]::view-transition-new(root) {
+  animation: rivals-push-new 320ms cubic-bezier(.22,.78,.25,1) both;
+  box-shadow: -12px 0 28px #0006;
+}
+@keyframes rivals-push-old {
+  to { transform: translateX(-18%); filter: brightness(.78); }
+}
+@keyframes rivals-push-new { from { transform: translateX(100%); } }
