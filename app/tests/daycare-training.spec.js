@@ -46,7 +46,9 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   const currentMoves = pair.getByRole("list",{name:"Current moves"});
   const eligible = pair.getByRole("region",{name:"Eligible egg moves"});
   await expect(currentMoves).toHaveCount(0);
-  await expect(eligible.getByRole("listitem")).toHaveText(["Bulbasaur can learn: Curse", "Eevee can learn: Charm"]);
+  await expect(eligible).toHaveCount(0);
+  await expect(pair.getByRole("region",{name:"Known egg moves"})).toHaveCount(0);
+  await expect(pair.getByText("2 new moves to review")).toBeVisible();
   await expect(pair.getByText("Vine Whip")).toHaveCount(0);
   await expect(pair.getByText("Not compatible")).toBeVisible();
   await expect(pair.getByRole("button",{name:/Collect egg/})).toHaveCount(0);
@@ -66,8 +68,7 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   expect((await read()).party[1].moveIds).not.toContain("charm");
   expect((await read()).party[1].learnedMoveIds).toContain("charm");
   const eeveeSlot = pair.locator(".daycare-slot").filter({hasText:"Eevee"});
-  await expect(eeveeSlot.getByRole("region",{name:"Known egg moves"})).toContainText("Charm");
-  await expect(eeveeSlot.getByRole("region",{name:"Known egg moves"})).toContainText("Tutor");
+  await expect(eeveeSlot.getByRole("region",{name:"Known egg moves"})).toHaveCount(0);
   await expect(eeveeSlot.getByRole("button",{name:"Take back"})).toHaveCount(0);
   await eeveeSlot.getByRole("button",{name:"Replace Eevee in Slot 2"}).click();
   await expect(page.getByRole("heading",{name:"Replace Pokémon"})).toBeVisible();

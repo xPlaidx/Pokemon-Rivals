@@ -10,7 +10,6 @@ import { cue, playEggKnock, playEggCrack, playHatchBurst } from "./polish";
 import { hapticPattern } from "./polish";
 import { DAYCARE_EGG_CAPACITY, daycareEggs, daycareTrainingOffers, isDaycareTraining, pairInfo, TIERS, eggLabel, SELL_VALUE, eggStatus, incubatorSlots, eggSpeed, eggSpeedFor, shinySlotIndex, incubatorGrade, INCUBATOR_GRADES, eggLuck, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
 import { catalog, speciesLabel } from "../shared/game-data.js";
-import { DayCareKnownEggMoves } from "./DayCareMoves";
 import HeldItemSheet, { HeldItemLine } from "./HeldItemSheet";
 import { ITEMS } from "../shared/items.js";
 import { EggMoveMark } from "./MoveManager";
@@ -364,7 +363,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
     <TipPopup tip={dayTip} title="How the Day Care works" points={[
       "Either slot takes any Pokémon. Tap a Pokémon to replace it or leave its slot empty. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
       "Breeding: a male and female of the same species, or a compatible Pokémon with Ditto, can make eggs. Everstone and Destiny Knot still affect inheritance.",
-      "Move training: if a partner has a move equipped that's in the other Pokémon's egg learnset, they can pass it on. Species and gender don’t have to match. No new eggs appear while move training is active.",
+      "Move training: the donor only needs the move equipped, even if it learned the move by leveling up. It has to be eligible as an egg move for the recipient. No empty slot is needed: save it for later in Moves → Tutor or equip it now. Training pauses new eggs.",
       `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair. You can still collect existing eggs after switching to move training.`,
     ]} />
   );
@@ -380,7 +379,6 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
           <strong>{daycareName(c)}</strong>
           <small>Lv. {c.level} <Icon name="chevron" size={13} /></small>
         </button>
-        <DayCareKnownEggMoves mon={c} />
         <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
           <HeldItemLine item={c.heldItem} />
         </button>
@@ -412,20 +410,10 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
             {complete && <>
               <div className="daycare-compatibility">
                 <small><strong>Eggs:</strong> {species ? `Compatible${training ? " · paused" : ""}` : "Not compatible"}</small>
-                {!offers.length && <small><strong>Move training:</strong> No new egg moves to share</small>}
+                <small><strong>Move training:</strong> {offers.length
+                  ? `${offers.length} new ${offers.length === 1 ? "move" : "moves"} to review`
+                  : "No new egg moves to share"}</small>
               </div>
-              {offers.length > 0 && <section className="daycare-egg-offers" aria-label="Eligible egg moves">
-                <strong>Eligible egg moves</strong>
-                <ul>
-                  {[x, y].map(recipient => {
-                    const incoming = offers.filter(offer => offer.id === recipient.id);
-                    if (!incoming.length) return null;
-                    return <li key={recipient.id}><strong>{daycareName(recipient)} can learn:</strong>{" "}
-                      {incoming.map(offer => catalog.moves[offer.move].name).join(", ")}
-                    </li>;
-                  })}
-                </ul>
-              </section>}
               {species && <div className="daycare-modes" role="radiogroup" aria-label={`Day Care activity for pair ${i + 1}`}>
                 {[["breed", "Breed eggs"], ["training", "Train moves"]].map(([mode, label]) => (
                   <label key={mode} className="daycare-mode">

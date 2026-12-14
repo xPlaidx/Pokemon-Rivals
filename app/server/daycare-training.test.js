@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare, swapDaycare,
+import { daycareTransferMoves, daycareTrainingOffers, isDaycareTraining, reviewDaycareTraining, setDaycareMode, depositDaycare, swapDaycare,
   withdrawDaycare, daycareEggs, daycareTick, daycareNextEgg, collectDaycareEgg, HOUR } from "../shared/eggs.js";
 import { battleSafeBlock, setPartyLock } from "../shared/battle-safe.js";
 import { manageMoves } from "../shared/pokemon-growth.js";
+import { canLearnTM } from "../shared/mart.js";
 
 const now = Date.UTC(2026, 11, 13);
 function fixture(matching = false) {
@@ -34,6 +35,21 @@ test("same-gender Pokémon of different species can both share equipped moves wi
   manageMoves(p, {id:"partner", move:"charm", replace:"growl"});
   assert.ok(p.party[1].moveIds.includes("charm"));
 });
+test("a level-up move can pass to a recipient whose egg learnset includes it", () => {
+  const donor = {id:"bulba", species:"Bulbasaur", level:24, moveIds:["vinewhip"]};
+  const recipient = {id:"chiko", species:"Chikorita", level:5, moveIds:["tackle"]};
+  assert.deepEqual(daycareTransferMoves(recipient, donor), ["vinewhip"]);
+  assert.deepEqual(daycareTransferMoves(recipient, {...donor, moveIds:["tackle"], learnedMoveIds:["vinewhip"]}), []);
+});
+
+test("Pelipper cannot pass Roost to TM-only Crobat or Gliscor", () => {
+  const donor = {id:"pelipper", species:"Pelipper", level:50, moveIds:["roost"]};
+  for (const species of ["Crobat", "Gliscor"]) {
+    assert.equal(canLearnTM(species, "tm51"), true);
+    assert.deepEqual(daycareTransferMoves({id:species, species, level:50, moveIds:[]}, donor), []);
+  }
+});
+
 test("invalid, duplicate and stale choices never apply any part of training", () => {
   const p = fixture(), pair = p.daycare.pairs[0];
   const offers = daycareTrainingOffers(p, pair).map(row => ({...row,equip:"growl"}));

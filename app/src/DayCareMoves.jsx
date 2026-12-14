@@ -16,22 +16,6 @@ const eggMovePool = mon => new Set([
   ...eggMovesOf(mon.species), ...eggMovesOf(baseSpeciesOf(mon.species)), ...recordedEggMoves(mon),
 ]);
 
-export function DayCareKnownEggMoves({ mon }) {
-  const pool = eggMovePool(mon);
-  const active = ownedMoves(mon);
-  const activeSet = new Set(active);
-  const moves = [...new Set([...active.filter(id => pool.has(id)), ...recordedEggMoves(mon)])]
-    .filter(id => Object.hasOwn(catalog.moves,id));
-  if (!moves.length) return <small className="daycare-no-egg-moves">No known egg moves</small>;
-  return <section className="daycare-known-egg-moves" aria-label="Known egg moves">
-    <small>Known egg moves</small>
-    <ul>
-      {moves.map(id => <li key={id}><DayCareEggSprite size={13} /><span>{catalog.moves[id].name}
-        {!activeSet.has(id) && <small className="daycare-tutor-tag">Tutor</small>}</span></li>)}
-    </ul>
-  </section>;
-}
-
 export default function DayCareMoves({ mon }) {
   const moves = ownedMoves(mon).filter(Boolean);
   const eggMoves = eggMovePool(mon);
