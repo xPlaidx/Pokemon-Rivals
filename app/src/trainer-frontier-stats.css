@@ -1,0 +1,15 @@
+.trainer-frontier-stats > summary { min-height: 44px; justify-content: flex-start; gap: 8px; }
+.trainer-frontier-stats > summary > span { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.trainer-frontier-stats > summary small { white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.trainer-frontier-body { padding: 0 10px 10px; }
+.trainer-frontier-overview, .trainer-frontier-facilities dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; }
+.trainer-frontier-overview > div { padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.trainer-frontier-body dt { color: var(--muted); font-size: .73rem; }
+.trainer-frontier-body dd { margin: 2px 0 0; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trainer-frontier-facilities { margin: 8px 0 0; padding: 0; list-style: none; }
+.trainer-frontier-facilities > li { border-top: 1px solid var(--line); padding: 7px 4px; }
+.trainer-frontier-facilities header, .trainer-frontier-symbols { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.trainer-frontier-facilities header { justify-content: space-between; margin-bottom: 4px; font-size: .82rem; }
+.trainer-frontier-symbols small { color: var(--muted); }
+.trainer-frontier-symbol { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border: 1px solid currentColor; border-radius: 999px; font-size: .69rem; }
+.trainer-frontier-symbol.gold { color: var(--accent); }
