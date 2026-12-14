@@ -12,9 +12,13 @@ const mark = () => {
   } catch {}
 };
 mark();
+// Refreshed Motion always honors the real device setting, even when the
+// legacy Classic animation override is enabled.
+const nativeMatchMedia = typeof window !== "undefined" && window.matchMedia?.bind(window);
+export const deviceMotionPreference = () => nativeMatchMedia?.("(prefers-reduced-motion: reduce)");
 if (typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.__rivalsMotionPatched) {
   window.__rivalsMotionPatched = true;
-  const original = window.matchMedia.bind(window);
+  const original = nativeMatchMedia;
   window.matchMedia = (query) => {
     const list = original(query);
     if (!full || !/prefers-reduced-motion/.test(query)) return list;
