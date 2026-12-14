@@ -1,9 +1,9 @@
 // Inventory PNGs have several different canvas sizes and transparent margins.
-// Crop just the battle frame (not the Bag icon), then draw at the original
-// Emerald battle scale: 18 painted pixels in a 24 px icon drawn at 36 px.
+// Crop the battle frame, then size the painted pixels, rather than the PNG.
 const BALL_FRAME = "battle-visible";
-const PIXEL_SCALE = 1.5;
-const FALLBACK_SCALE = 36;
+const VISIBLE_SIZE = 32;
+// Smaller doubles/multi sprites can still have a readable ball on a phone.
+const MIN_THROW_RATIO = .84;
 
 function visibleBallFrame(texture) {
   if (texture.has(BALL_FRAME)) return texture.get(BALL_FRAME);
@@ -37,7 +37,8 @@ export function addBattleBall(scene, x, y, key, ratio = 1) {
   const texture = scene.textures.get(key);
   const frame = visibleBallFrame(texture);
   const ball = scene.add.image(x, y, key, frame?.name);
-  if (!frame) return ball.setDisplaySize(FALLBACK_SCALE * ratio, FALLBACK_SCALE * ratio);
-  // The ball spins about its visible center, not a padded inventory canvas.
-  return ball.setScale(PIXEL_SCALE * ratio);
+  const target = VISIBLE_SIZE * Math.max(MIN_THROW_RATIO, ratio);
+  if (!frame) return ball.setDisplaySize(target, target);
+  // Preserve the ball's shape and spin about its visible center.
+  return ball.setScale(target / Math.max(frame.width, frame.height));
 }

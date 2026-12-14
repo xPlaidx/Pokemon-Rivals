@@ -33,3 +33,7 @@ html body .battle-shortcut-picker-header h2 { margin: 0; font-size: 1.12rem; }
   margin: 0;
 }
 .battle-shortcut-choices .btn small { margin-inline-start: auto; white-space: nowrap; }
+
+/* Match the pixel center to the center of the count, not its text baseline. */
+.battle-shortcut .fitted-item-icon { align-self: center; }
+.battle-shortcut .shortcut-count { line-height: 1; font-variant-numeric: tabular-nums; }

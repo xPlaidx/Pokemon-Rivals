@@ -1,5 +1,6 @@
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BALL_ART } from "../shared/ball-art.js";
 import { ItemIcon } from "./item-art";
 import "./battle-shortcut.css";
 
@@ -71,7 +72,7 @@ export default function BattleShortcut({ item, choices, label, size, canClear, b
         if (canUse) onUse();
         else setEditing(true);
       }}>
-      {item ? <><ItemIcon id={id} size={size} /><span className="shortcut-count" aria-hidden="true">x{itemCount(count)}</span></>
+      {item ? <><ItemIcon fitted id={id} size={BALL_ART[id] ? Math.max(28, size) : size} /><span className="shortcut-count" aria-hidden="true">x{itemCount(count)}</span></>
         : <span className="shortcut-add" aria-hidden="true">+</span>}
     </button>
     {editing && !blocked && <ShortcutPicker label={label} value={id} choices={choices} canClear={canClear}
@@ -113,7 +114,7 @@ function ShortcutPicker({ label, value, choices, canClear, onClose, onChoose, op
         {choices.map(([id, name, count]) => (
           <button type="button" key={id} className={`btn ${id === value ? "primary" : "secondary"}`}
             aria-pressed={id === value} onClick={() => onChoose(id)}>
-            <ItemIcon id={id} size={24} /><span>{name}</span><small>{itemCount(count)} left</small>
+            <ItemIcon fitted id={id} size={26} /><span>{name}</span><small>{itemCount(count)} left</small>
           </button>
         ))}
         {canClear && <button type="button" className="btn secondary" onClick={() => onChoose("")}>No shortcut</button>}

@@ -262,11 +262,11 @@ export default function Arena({
           standY = target.y,
           // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
           midY = standY - target.displayHeight * 0.5,
-          ground = Math.min(standY, 216) - 16,
-          // Position the cropped ball by its center, keeping its bottom on the field.
-          landedBallY = ground - 14;
+          ground = Math.min(standY, 216) - 16;
         this.announce(ballThrowText(trainer, kind));
         const ball = addBattleBall(this, 20, 315, texture).setDepth(8);
+        // Anchor by the painted bottom, including taller or wider ball artwork.
+        const landedBallY = ground - ball.displayHeight / 2;
         this.captureComplete = complete;
         ref.current.dataset.ballThrow = "true";
         ref.current.dataset.captureBall = kind;

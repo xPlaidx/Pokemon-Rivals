@@ -41,8 +41,8 @@ export function loadThrownBall(scene, id) {
   return scene.loading.then(() => (scene.textures.exists(key) ? key : "poke-ball"));
 }
 // The ball leaves the hand off the screen's edge, rises a little, then drops like a dropped ball on the spot where the Pokémon will
-// stand (the cartridge's path: Arena.jsx). `ratio` is the Pokémon's drawn size over a single battle's 192, so a smaller Pokémon gets
-// a smaller throw. Resolves when the ball has landed (and is gone).
+// stand (the cartridge's path: Arena.jsx). `ratio` is the Pokémon's drawn size over a single battle's 192, so the ball scales with the arena, down to a
+// minimum visible size. Resolves when the ball has landed (and is gone).
 export const FLIGHT_MS = 380;
 export function throwBall(scene, { fromX, fromY, toX, toY, ratio = 1 }) {
   playBattleEffect("se_ball_throw");

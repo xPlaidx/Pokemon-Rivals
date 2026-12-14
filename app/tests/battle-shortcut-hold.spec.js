@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { inspectPaintedIcon } from "./fixtures/measure-item-art.js";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY, SIMULATED_KEY } from "../src/guest.js";
 
@@ -34,6 +35,16 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 852, heig
 
     const capture = page.getByRole("button", { name: /^Poké Ball, / });
     await expect(capture).toBeEnabled();
+    const checkIcon = async (button) => {
+      const image = button.locator("img.item-icon");
+      const mark = await image.evaluate(inspectPaintedIcon);
+      expect(Math.abs(mark.dx)).toBeLessThan(.6);
+      expect(Math.abs(mark.dy)).toBeLessThan(.6);
+      expect(mark.longSide).toBeGreaterThanOrEqual(23);
+      const count = await button.locator(".shortcut-count").boundingBox();
+      expect(Math.abs(mark.y - (count.y + count.height / 2))).toBeLessThan(1);
+    };
+    await checkIcon(capture);
     const rect = await capture.boundingBox();
     await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
     await page.mouse.down();
@@ -45,6 +56,7 @@ for (const { width, height } of [{ width: 320, height: 568 }, { width: 852, heig
     await expect(picker).toHaveCount(0);
     const replacement = page.getByRole("button", { name: /^Ultra Ball, / });
     await expect(replacement).toBeFocused();
+    await checkIcon(replacement);
     expect(await page.evaluate(() => window.catchAttempts)).toBe(0);
 
     const extra = page.getByRole("button", { name: "Configure battle shortcut" });
