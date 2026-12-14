@@ -7,14 +7,17 @@ const MOTION_EVENT = "rivals:refreshed-motion";
 const device = deviceMotionPreference();
 
 export function refreshedMotionOptIn() {
-  try { return localStorage.getItem(REFRESHED_MOTION_KEY) === "1"; }
-  catch { return false; }
+  if (readUpdateChannel() !== "beta") return false;
+  // An unset preference adopts the new default. Preserve an explicit Classic
+  // choice on upgrade; only the user can change that saved preference.
+  try { return localStorage.getItem(REFRESHED_MOTION_KEY) !== "0"; }
+  catch { return true; }
 }
 export function refreshedMotion() {
-  return readUpdateChannel() === "beta" && refreshedMotionOptIn() && device?.matches === false;
+  return refreshedMotionOptIn() && device?.matches === false;
 }
 export function refreshedMotionReduced() {
-  return readUpdateChannel() === "beta" && refreshedMotionOptIn() && device?.matches === true;
+  return refreshedMotionOptIn() && device?.matches === true;
 }
 export function syncRefreshedMotion() {
   if (typeof document === "undefined") return;

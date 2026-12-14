@@ -24,7 +24,7 @@ async function guest(page, mode) {
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "friends", "journal", "research"]));
     localStorage.setItem("rivals.update-channel.v1", "beta");
     localStorage.setItem("rivals.beta-access.v1", "fixture");
-    if (mode !== "classic") localStorage.setItem("rivals.refreshed-motion.v1", "1");
+    localStorage.setItem("rivals.refreshed-motion.v1", mode === "classic" ? "0" : "1");
     window.controlMotion = [];
     document.addEventListener("animationstart", e => window.controlMotion.push(e.animationName));
   }, { key: GUEST_KEY, save, mode });

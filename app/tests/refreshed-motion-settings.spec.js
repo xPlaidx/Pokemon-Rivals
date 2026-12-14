@@ -5,7 +5,7 @@ import { GUEST_KEY } from "../src/guest.js";
 const nav = page => page.getByRole("navigation", { name: "Main navigation" });
 const set = page => page.getByRole("switch", { name: "Refreshed Motion" });
 
-async function seed(page, { beta = true, enabled = false, reduce = false } = {}) {
+async function seed(page, { beta = true, enabled = null, reduce = false } = {}) {
   page.setDefaultTimeout(8000);
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
@@ -21,7 +21,7 @@ async function seed(page, { beta = true, enabled = false, reduce = false } = {})
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon","research","journal","friends","goals"]));
     localStorage.setItem("rivals.update-channel.v1", beta ? "beta" : "main");
     if (beta) localStorage.setItem("rivals.beta-access.v1", "fixture");
-    if (enabled) localStorage.setItem("rivals.refreshed-motion.v1", "1");
+    if (enabled !== null) localStorage.setItem("rivals.refreshed-motion.v1", enabled ? "1" : "0");
     if (reduce) localStorage.setItem("rivals.motion", "full"); // legacy override must not turn on Refreshed animation
   }, { key: GUEST_KEY, data, beta, enabled, reduce });
   await page.route("**/api/**", route => route.abort());
@@ -35,12 +35,11 @@ async function appearance(page) {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: /^Appearance Theme/ }).click();
 }
-test("Beta starts Classic, opts in, persists, and returns to Classic", async ({ page }) => {
+test("Beta defaults to Refreshed and preserves an explicit Classic choice", async ({ page }) => {
   await seed(page);
-  await expect(page.locator("html")).not.toHaveAttribute("data-rivals-motion");
+  await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "refreshed");
   await appearance(page);
-  await expect(set(page)).not.toBeChecked();
-  await set(page).check();
+  await expect(set(page)).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "refreshed");
   await nav(page).locator("[data-tab=home]").click();
   await nav(page).locator("[data-tab=collection]").click();
@@ -59,6 +58,10 @@ test("Beta starts Classic, opts in, persists, and returns to Classic", async ({ 
   await expect(page.locator("html")).not.toHaveAttribute("data-rivals-motion");
   await page.reload();
   await expect(page.locator("html")).not.toHaveAttribute("data-rivals-motion");
+  await appearance(page);
+  await expect(set(page)).not.toBeChecked();
+  await set(page).check();
+  await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "refreshed");
 });
 
 test("Main cannot enable the stored Beta opt-in", async ({ page }) => {
@@ -69,7 +72,7 @@ test("Main cannot enable the stored Beta opt-in", async ({ page }) => {
 });
 
 test("Refreshed honors the actual system setting despite a Classic override", async ({ page }) => {
-  await seed(page, { enabled: true, reduce: true });
+  await seed(page, { reduce: true });
   await expect(page.locator("html")).toHaveAttribute("data-rivals-motion", "reduced");
   await appearance(page);
   await expect(set(page)).toBeChecked();
