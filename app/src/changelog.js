@@ -4,6 +4,7 @@
 // Each item is one card: "Short feature title: One or two short sentences."
 // Group related changes under one title; use separate cards only for unrelated work.
 export const changelog = [
+  { version: "3.3.0", items: ["Friend Battle Team Preview: Show up to six Pokémon in friend rooms and invites, then privately choose three for Singles, Triples or Quads, or four for Doubles. Pick leads in the order you want them sent out.", "Competitive Builds: Builds, lineups and their Pokémon pickers show Lv. 50 for battle planning. Your Pokémon keep their actual levels."] },
   { version: "3.2.0", items: ["Day Care: Egg-move training checks every earlier evolution, so Snorlax can teach Azumarill Belly Drum. Moves that also unlock by level can be trained early. Hatch rules are unchanged.", "Rotom AI (Beta): A valid ChatGPT session now survives app updates and relaunches. Disconnect removes the saved session; expired or revoked access still needs a new sign-in."] },
   { version: "3.1.0", items: ["Day Care: See which moves the current pair can pass and who receives them, without full Pokémon move lists on the overview."] },
   { version: "3.0.0", consolidatesSince: "2.12.0", items: [
