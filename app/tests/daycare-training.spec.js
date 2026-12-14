@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-test("phone: fill neutral slots, review both Pokémon and find a deferred move in Tutor", async ({ page }) => {
+test("phone: fill neutral slots, review both Pokémon and find a deferred move in Tutor", async ({ page }, testInfo) => {
   const { store } = setup();
   const save = JSON.parse(store.getItem(GUEST_KEY));
   const p = save.player;
@@ -15,6 +15,7 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await page.addInitScript(({key, save}) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
     localStorage.setItem("rivals.mode","guest");
+    localStorage.setItem("rivals.appearance","dark");
     localStorage.setItem("rivals.menuPreview.v1","1");
     localStorage.setItem("rivals.whats-changed.v1","999.9.9");
     localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["eggs","daycare","pokemon","research","quests","journal"]));
@@ -48,7 +49,9 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await expect(currentMoves).toHaveCount(0);
   await expect(eligible).toHaveCount(0);
   await expect(pair.getByRole("region",{name:"Known egg moves"})).toHaveCount(0);
-  await expect(pair.getByText("2 new moves to review")).toBeVisible();
+  const transfers = pair.getByRole("region",{name:"Moves this pair can pass"});
+  await expect(transfers.getByRole("listitem")).toHaveText(["Eevee → BulbasaurCurse", "Bulbasaur → EeveeCharm"]);
+  await pair.screenshot({path:testInfo.outputPath("day-care-move-preview.png")});
   await expect(pair.getByText("Vine Whip")).toHaveCount(0);
   await expect(pair.getByText("Not compatible")).toBeVisible();
   await expect(pair.getByRole("button",{name:/Collect egg/})).toHaveCount(0);
@@ -61,6 +64,7 @@ test("phone: fill neutral slots, review both Pokémon and find a deferred move i
   await expect(review).toHaveCount(0);
   await expect(currentMoves).toHaveCount(0);
   await expect(eligible).toHaveCount(0);
+  await expect(transfers).toHaveCount(0);
   await expect(pair.getByText("No new egg moves to share")).toBeVisible();
   await expect(pair.getByRole("button",{name:"Review training"})).toHaveCount(0);
   const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).player,GUEST_KEY);

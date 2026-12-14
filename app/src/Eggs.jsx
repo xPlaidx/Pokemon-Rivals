@@ -410,9 +410,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
             {complete && <>
               <div className="daycare-compatibility">
                 <small><strong>Eggs:</strong> {species ? `Compatible${training ? " · paused" : ""}` : "Not compatible"}</small>
-                <small><strong>Move training:</strong> {offers.length
-                  ? `${offers.length} new ${offers.length === 1 ? "move" : "moves"} to review`
-                  : "No new egg moves to share"}</small>
+                {!offers.length && <small><strong>Move training:</strong> No new egg moves to share</small>}
               </div>
               {species && <div className="daycare-modes" role="radiogroup" aria-label={`Day Care activity for pair ${i + 1}`}>
                 {[["breed", "Breed eggs"], ["training", "Train moves"]].map(([mode, label]) => (
@@ -427,6 +425,20 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
                 ))}
               </div>}
             </>}
+            {offers.length > 0 && <section className="daycare-transfer-preview" aria-label="Moves this pair can pass">
+              <strong>Moves this pair can pass</strong>
+              <ul role="list">{[[x, y], [y, x]].map(([recipient, donor]) => {
+                const moves = offers.filter(offer => offer.id === recipient.id);
+                if (!moves.length) return null;
+                const label = mon => daycareName(x) === daycareName(y)
+                  ? `${daycareName(mon)} (Slot ${mon.id === x.id ? 1 : 2})` : daycareName(mon);
+                return <li key={recipient.id}>
+                  <small><b>{label(donor)}</b> → <b>{label(recipient)}</b></small>
+                  <span>{moves.map(offer => catalog.moves[offer.move].name).join(", ")}</span>
+                </li>;
+              })}</ul>
+              {!training && <small>Switch to Train moves to pass these.</small>}
+            </section>}
             {training && offers.length > 0 && <button type="button" className="btn primary daycare-egg" disabled={busy} onClick={() => setReviewPair(i)}>Review training</button>}
             {waiting.length > 0 && (
               <button type="button" className={`btn ${training ? "secondary" : "primary"} daycare-egg`} disabled={busy} onClick={() => onCollect(i)}>
