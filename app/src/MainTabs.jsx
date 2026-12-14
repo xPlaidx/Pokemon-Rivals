@@ -2,6 +2,7 @@ import { haptic } from "./haptics";
 import { sound } from "./polish";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./art";
+import { refreshedMotionReduced, useRefreshedMotion } from "./refreshed-motion";
 
 export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, live = {}, onLongPress = {} }) {
   const longPressed = useRef(false);
@@ -10,6 +11,7 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
   const gesture = useRef(null);
   const spring = useRef({ x: null, velocity: 0, frame: 0 });
   const [preview, setPreview] = useState(null);
+  const refresh = useRefreshedMotion() && screen !== "battle";
   useLayoutEffect(() => {
     const state = spring.current;
     // `snap`: the bar itself is resizing (scroll shrink), so the highlight follows it exactly.
@@ -31,11 +33,25 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
       if (
         snap === true ||
         state.x === null ||
+        refreshedMotionReduced() ||
         matchMedia("(prefers-reduced-motion: reduce)").matches
       ) {
         state.x = x;
         state.velocity = 0;
         paint();
+        return;
+      }
+      if (refresh) {
+        const from = state.x, started = performance.now();
+        const glide = (now) => {
+          if (refreshedMotionReduced()) { state.x = x; state.velocity = 0; paint(); return; }
+          const t = Math.min(1, (now - started) / 300);
+          state.x = from + (x - from) * (1 - (1 - t) ** 3);
+          state.velocity = 0;
+          paint();
+          if (t < 1) state.frame = requestAnimationFrame(glide);
+        };
+        state.frame = requestAnimationFrame(glide);
         return;
       }
       let last = performance.now();
@@ -61,7 +77,7 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
       resize.disconnect();
       cancelAnimationFrame(state.frame);
     };
-  }, [active, preview]);
+  }, [active, preview, refresh]);
   const tabAt = (x, y) =>
     document.elementFromPoint(x, y)?.closest("[data-tab]")?.dataset.tab;
   return (

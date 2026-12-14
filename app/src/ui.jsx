@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 const flushSync = (fn) => ReactDOM.flushSync ? ReactDOM.flushSync(fn) : fn();
 import { Icon } from "./art";
 import { haptic } from "./haptics";
+import { refreshedMotion, refreshedMotionReduced } from "./refreshed-motion";
 
 export function BackButton({ onClick, label = "Back", ...props }) {
   return (
@@ -303,6 +304,8 @@ export function SwipePage({
     // finishing must not skip a level.
     let lastCommit = 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const canRefresh = () => !node.closest(".page-battle, .has-battle") && refreshedMotion();
+    const reduceGesture = () => reduced.matches || (!node.closest(".page-battle, .has-battle") && refreshedMotionReduced());
     const destinationSnapshot = () => {
       // A page nested inside the main page (Journal, Lab, Bag...) has no
       // history of its own on its first screen; the screen it came from is
@@ -322,7 +325,7 @@ export function SwipePage({
     const scrolledHome = (snap) => snap?.key === "home" && snap.scroll > 0;
     const showPeek = () => {
       const snap = destinationSnapshot();
-      if (peek || !snap || snap.key === history.current.key || scrolledHome(snap) || reduced.matches)
+      if (peek || !snap || snap.key === history.current.key || scrolledHome(snap) || reduceGesture())
         return;
       peek = buildPeek(snap);
       const left = node.getBoundingClientRect().left - offset;
@@ -352,12 +355,12 @@ export function SwipePage({
       if (peek) {
         const w = node.clientWidth || 1;
         const p = Math.min(1, value / w);
-        const shift = -0.3 * w * (1 - p);
+        const shift = -(canRefresh() ? .10 : .30) * w * (1 - p);
         peek.style.transform = `translate3d(${shift}px,0,0)`;
         // Only the strip the page has slid away from shows the previous
         // screen; everything else stays the page's own background.
         peek.style.clipPath = `inset(0 ${Math.max(0, window.innerWidth - (peekLeft + value - shift))}px 0 0)`;
-        peek.lastChild.style.opacity = String(0.3 * (1 - p));
+        peek.lastChild.style.opacity = String((canRefresh() ? .16 : .30) * (1 - p));
       }
       if (!value && !drag) hidePeek();
     };
@@ -367,7 +370,7 @@ export function SwipePage({
       settling = true;
       const startTime = performance.now();
       const displacement = offset - target;
-      const rate = 19;
+      const rate = canRefresh() ? 25 : 19;
       const initialVelocity = velocity * 1000;
       function step(now) {
         const t = (now - startTime) / 1000;
@@ -593,7 +596,7 @@ export function SwipePage({
       drag.samples = drag.samples.filter(
         (sample) => event.timeStamp - sample.t <= 90,
       );
-      if (!reduced.matches && !paintFrame) {
+      if (!reduceGesture() && !paintFrame) {
         paintFrame = requestAnimationFrame(() => {
           paintFrame = 0;
           if (drag?.moved) paint(drag.dx);
@@ -620,7 +623,8 @@ export function SwipePage({
         current.dx + Math.max(0, velocity) * 150 >=
           Math.min(110, current.width * 0.28);
       suppressClick.current = true;
-      if (reduced.matches) {
+      if (reduceGesture()) {
+        paint(0);
         if (commit) backFromSwipe();
         return;
       }

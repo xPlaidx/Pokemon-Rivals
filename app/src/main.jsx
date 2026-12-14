@@ -48,6 +48,7 @@ import { newHuntSession, recordHuntBattle, huntRewardBaseline } from "./hunt-ses
 import { eggReceivedNotice } from "./egg-notice.js";
 import { idleCompletionNotice } from "./idle-notice.js";
 import { motionFull, setMotionFull } from "./motion";
+import { refreshedMotion, setRefreshedMotion, subscribeToRefreshedMotion, syncRefreshedMotion, useRefreshedMotionOptIn } from "./refreshed-motion";
 import { installFitTitles } from "./fit-titles";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import MoveManager, { MoveLearnerPage, MovesPanel } from "./MoveManager";
@@ -177,6 +178,7 @@ import "./atlas.css";
 import "./popups.css";
 import "./search-fields.css";
 import "./objectives.css";
+import "./refreshed-motion.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import StorageBoard from "./StorageBoard";
 import ErrorBoundary from "./ErrorBoundary";
@@ -837,6 +839,12 @@ function App() {
   // instead of jumping to the top.
   const scrollMemory = useRef({});
   const pageNow = useRef(page);
+  const mainSurface = useRef(null);
+  const surfaceMotion = useRef(null);
+  const pendingSurfaceMotion = useRef(null);
+  useEffect(() => subscribeToRefreshedMotion(() => {
+    if (!refreshedMotion()) surfaceMotion.current?.cancel();
+  }), []);
   const catchFanfareTimer = useRef(null);
   const battleTabDeparture = useRef(0);
   function scheduleCatchFanfare(departure) {
@@ -857,6 +865,13 @@ function App() {
     // A queued scroll event can arrive after the next page has changed the
     // document height. Save the outgoing position before React swaps pages.
     if (target !== current) {
+      pendingSurfaceMotion.current = null;
+      if (refreshedMotion() && p && current !== "battle" && target !== "battle" &&
+          !backing.current && !opts.back && !document.documentElement.hasAttribute("data-push-transition")) {
+        const tabOrder = ["home", "collection", "items", "explore", "friends"];
+        const tabFrom = tabOrder.indexOf(current), tabTo = tabOrder.indexOf(target);
+        pendingSurfaceMotion.current = { target, direction: opts.tab && tabFrom >= 0 && tabTo >= 0 && tabTo < tabFrom ? -1 : 1 };
+      }
       pendingTradeOpen.current = null;
       scrollMemory.current[current] = window.scrollY;
       // Leaving any page fades out whatever battle music or catch fanfare is still going (after a win or a catch the app
@@ -887,6 +902,20 @@ function App() {
     );
     restoreScroll.current = false;
   }, [page, collectionMode]);
+  useLayoutEffect(() => {
+    surfaceMotion.current?.cancel();
+    const intended = pendingSurfaceMotion.current;
+    pendingSurfaceMotion.current = null;
+    const node = mainSurface.current;
+    if (refreshedMotion() && intended?.target === page && node?.animate) {
+      // Animate the incoming content only. No screenshot/cloning, no focus or
+      // input lock, and the actual route/scroll restoration happens immediately.
+      const a = node.animate([{ opacity: .90, translate: `${intended.direction * 10}px 0` }, { opacity: 1, translate: "0 0" }],
+        { duration: 200, easing: "cubic-bezier(.2,.72,.24,1)" });
+      surfaceMotion.current = a;
+      return () => a.cancel();
+    }
+  }, [page]);
   const topbar = useRef(null);
   useEffect(() => {
     const el = topbar.current;
@@ -961,6 +990,8 @@ function App() {
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   const appUpdate = useAppUpdate({ hold: huntHatchBreak || changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
+  const freshMotionOptIn = useRefreshedMotionOptIn();
+  useLayoutEffect(syncRefreshedMotion, [appUpdate.channel]);
   const menuPreview = useMenuPreview(appUpdate.channel);
   // Report only the signed-in account's selected branch; an older server can silently decline.
   const branchReportQueue = useRef(Promise.resolve());
@@ -3337,6 +3368,7 @@ function App() {
         </header>
         <SwipePage
           as="main"
+          forwardedRef={mainSurface}
           gestureKey={page === "builds" ? buildsGesture(buildsDeep, "friends", !!buildsStartView).gestureKey : page}
           backKey={
             page === "builds" ? buildsGesture(buildsDeep, "friends", !!buildsStartView).backKey
@@ -5396,6 +5428,10 @@ function App() {
                     <ColorOptions colors={colors} onChange={setColors} />
                     <ToggleRow label="Liquid Glass" checked={liquidGlass} onChange={setLiquidGlass} />
                   </Section>
+                  {appUpdate.channel === "beta" && <Section title="Motion" hint="Refreshed Motion respects iOS Reduce Motion. Battles keep their original format.">
+                    <ToggleRow label="Refreshed Motion" hint="Turn off to return to Classic" checked={freshMotionOptIn}
+                      onChange={(on) => { if (!setRefreshedMotion(on)) notify("Couldn’t save your motion setting.", true); }} />
+                  </Section>}
                   <SpriteStyleCard />
                   <Section title="Display">
                     <ToggleRow label="Dynamic Island Pokémon" hint="Your lead Pokémon in the Island" checked={islandPet} onChange={setIslandPet} />

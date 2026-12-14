@@ -14,7 +14,7 @@ const mark = () => {
 mark();
 // Refreshed Motion always honors the real device setting, even when the
 // legacy Classic animation override is enabled.
-const nativeMatchMedia = typeof window !== "undefined" && window.matchMedia?.bind(window);
+const nativeMatchMedia = typeof window === "undefined" ? undefined : window.matchMedia?.bind(window);
 export const deviceMotionPreference = () => nativeMatchMedia?.("(prefers-reduced-motion: reduce)");
 if (typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.__rivalsMotionPatched) {
   window.__rivalsMotionPatched = true;
