@@ -1091,12 +1091,103 @@ struct PlanStream {
     }
 }
 
-enum PlanProbe {
-    struct Connection {
-        let access: String
-        let model: String
-        let expiry: Date
+// Rotom session storage (native only; no token is returned to WKWebView).
+struct RotomPlanSession: Codable {
+    let access: String
+    let model: String
+    let expiry: Date
+
+    func isUsable(at now: Date = Date()) -> Bool {
+        !access.isEmpty && !model.isEmpty && expiry.timeIntervalSince1970.isFinite && expiry > now
     }
+}
+
+struct RotomSessionVault {
+    struct Store {
+        let read: (String) throws -> Data?
+        let write: (String, Data) throws -> Void
+        let remove: (String) throws -> Void
+    }
+
+    let store: Store
+    private static let service = "dev.rivals.prototype.rotom.chatgpt-session.v1"
+
+    private func account(_ profile: String) -> String {
+        Data(SHA256.hash(data: Data(profile.utf8))).base64EncodedString()
+    }
+
+    func restore(for profile: String, at now: Date = Date()) throws -> RotomPlanSession? {
+        let key = account(profile)
+        guard let bytes = try store.read(key) else { return nil }
+        if let session = try? JSONDecoder().decode(RotomPlanSession.self, from: bytes), session.isUsable(at: now) {
+            return session
+        }
+        try store.remove(key)
+        return nil
+    }
+
+    func save(_ session: RotomPlanSession, for profile: String, at now: Date = Date()) throws {
+        guard session.isUsable(at: now) else { throw ProbeFailure("Your ChatGPT session expired. Connect again.") }
+        try store.write(account(profile), JSONEncoder().encode(session))
+    }
+
+    func remove(for profile: String) throws {
+        try store.remove(account(profile))
+    }
+
+    static var keychain: RotomSessionVault {
+        func query(_ account: String) -> [String: Any] {
+            [kSecClass as String: kSecClassGenericPassword,
+             kSecAttrService as String: service,
+             kSecAttrAccount as String: account,
+             kSecAttrSynchronizable as String: false]
+        }
+        func failure(_ status: OSStatus) -> ProbeFailure {
+            if status == errSecInteractionNotAllowed {
+                return ProbeFailure("Unlock your iPhone to access your saved ChatGPT connection.")
+            }
+            return ProbeFailure("Rivals couldn’t access your ChatGPT connection in Keychain. Try again.")
+        }
+        return RotomSessionVault(store: Store(
+            read: { account in
+                var request = query(account)
+                request[kSecReturnData as String] = true
+                request[kSecMatchLimit as String] = kSecMatchLimitOne
+                var result: CFTypeRef?
+                let status = SecItemCopyMatching(request as CFDictionary, &result)
+                if status == errSecItemNotFound { return nil }
+                guard status == errSecSuccess, let data = result as? Data else { throw failure(status) }
+                return data
+            },
+            write: { account, data in
+                let key = query(account)
+                let update = [kSecValueData as String: data]
+                let result = SecItemUpdate(key as CFDictionary, update as CFDictionary)
+                if result == errSecSuccess { return }
+                guard result == errSecItemNotFound else { throw failure(result) }
+                var item = key
+                item[kSecValueData as String] = data
+                item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+                let added = SecItemAdd(item as CFDictionary, nil)
+                if added == errSecSuccess { return }
+                if added == errSecDuplicateItem {
+                    let retried = SecItemUpdate(key as CFDictionary, update as CFDictionary)
+                    guard retried == errSecSuccess else { throw failure(retried) }
+                    return
+                }
+                throw failure(added)
+            },
+            remove: { account in
+                let result = SecItemDelete(query(account) as CFDictionary)
+                guard result == errSecSuccess || result == errSecItemNotFound else { throw failure(result) }
+            }
+        ))
+    }
+}
+// End Rotom session storage.
+
+enum PlanProbe {
+    typealias Connection = RotomPlanSession
     private static func makeSession() -> URLSession {
         let setup = URLSessionConfiguration.ephemeral
         setup.timeoutIntervalForRequest = 35
@@ -1124,7 +1215,8 @@ enum PlanProbe {
         guard granted.contains("chatgpt.tokens.use.direct"), granted.contains("resource.invoke"),
               (token["token_type"] as? String)?.lowercased() == "bearer",
               let identity = token["id_token"] as? String, let access = token["access_token"] as? String,
-              !access.isEmpty, let expiresIn = token["expires_in"] as? Double, expiresIn > 30 else { throw ProbeFailure("The account didn’t grant ChatGPT plan access.") }
+              !access.isEmpty, let expiresIn = token["expires_in"] as? Double, expiresIn.isFinite, expiresIn > 30 else { throw ProbeFailure("The account didn’t grant ChatGPT plan access.") }
+        let expiry = Date().addingTimeInterval(expiresIn - 20)
         try await checkID(identity, nonce: attempt.nonce, audience: clientID, session: session)
 
         var models = URLRequest(url: URL(string: "https://api.openai.com/v1/models")!)
@@ -1137,11 +1229,11 @@ enum PlanProbe {
         guard let model = listed.first(where: { $0.localizedCaseInsensitiveContains("mini") }) ?? listed.first
         else { throw ProbeFailure("No model was available for this local test.") }
 
-        return Connection(access: access, model: model, expiry: Date().addingTimeInterval(expiresIn - 20))
+        return Connection(access: access, model: model, expiry: expiry)
     }
 
     static func ask(_ connection: Connection, prompt: String, previous: [[String: String]]) async throws -> String {
-        guard Date() < connection.expiry else { throw ProbeFailure("Your ChatGPT session expired. Connect again.") }
+        guard connection.isUsable() else { throw ProbeFailure("Your ChatGPT session expired. Connect again.", reconnect: true) }
         let session = makeSession()
         defer { session.invalidateAndCancel() }
         var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!)
@@ -1254,14 +1346,18 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
     private var asking = false
     private var askTask: Task<Void, Never>?
     private var gameProfile: String?
+    private let sessionVault = RotomSessionVault.keychain
+    private var rejectedProfiles: Set<String> = []
 
     func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
-        guard let profile = body["profile"] as? String, (1...128).contains(profile.utf8.count),
+        guard let profile = body["profile"] as? String, (7...128).contains(profile.utf8.count),
+              (profile.hasPrefix("local:") && profile.utf8.count > 6)
+                || (profile.hasPrefix("online:") && profile.utf8.count > 7),
               let action = body["action"] as? String else {
             reply(nil, "Choose a Rivals profile before connecting ChatGPT."); return
         }
         // A ChatGPT grant belongs only to this installation and the Rivals profile
-        // that connected it. The profile key is never sent to OpenAI or persisted.
+        // that connected it. The profile key is never sent to OpenAI; the local vault indexes by its digest.
         if profile != gameProfile {
             guard action == "status" || action == "connect" else {
                 reply(nil, "Connect ChatGPT for this Rivals profile."); return
@@ -1271,14 +1367,21 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
             connection = nil
             gameProfile = profile
         }
-        let connected = connection.map { $0.expiry > Date() } ?? false
-        if !connected { connection = nil }
+        if connection?.isUsable() == false { connection = nil }
+        if connection == nil, !running, !rejectedProfiles.contains(profile), action == "status" || action == "connect" {
+            do { connection = try sessionVault.restore(for: profile) }
+            catch { reply(nil, error.localizedDescription); return }
+        }
+        let connected = connection != nil
         switch action {
         case "status":
             reply(["connected": connected], nil)
         case "disconnect":
             guard !asking, !running else { reply(nil, "Please wait for the current request."); return }
+            do { try sessionVault.remove(for: profile) }
+            catch { reply(nil, error.localizedDescription); return }
             connection = nil
+            rejectedProfiles.remove(profile)
             reply(["connected": false], nil)
         case "connect":
             guard !running, !asking else { reply(nil, "Please wait for the current request."); return }
@@ -1308,7 +1411,11 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
                     try Task.checkCancellation()
                     reply(["reply": result], nil)
                 } catch {
-                    if !Task.isCancelled, gameProfile == profile, (error as? ProbeFailure)?.reconnect == true { self.connection = nil }
+                    if !Task.isCancelled, gameProfile == profile, (error as? ProbeFailure)?.reconnect == true {
+                        self.connection = nil
+                        self.rejectedProfiles.insert(profile)
+                        try? self.sessionVault.remove(for: profile)
+                    }
                     reply(nil, Task.isCancelled ? "Stopped." : ((error as? ProbeFailure)?.message ?? "The on-device ChatGPT request didn’t finish."))
                 }
             }
@@ -1394,7 +1501,9 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
                 self.inference = Task {
                     do {
                         let result = try await PlanProbe.connect(attempt: attempt, code: credential.code, clientID: credential.clientID)
-                        guard !Task.isCancelled, current == self.generation else { return }
+                        guard !Task.isCancelled, current == self.generation, let profile = self.gameProfile else { return }
+                        try self.sessionVault.save(result, for: profile)
+                        self.rejectedProfiles.remove(profile)
                         self.connection = result
                         self.finish(nil)
                     } catch {
