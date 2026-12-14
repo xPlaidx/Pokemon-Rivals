@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { ItemIcon } from "./item-art";
 import { refreshedMotion, refreshedMotionReduced, subscribeToRefreshedMotion } from "./refreshed-motion";
 import "./confirmed-feedback.css";
 
@@ -32,7 +33,7 @@ export const receiptOrigin = button => refreshedMotion() ? button.getBoundingCli
 
 // Paint a decorative token relative to the updated count. Stay in its own
 // surface (including native dialogs), never in a global, input-catching portal.
-export function ReceiptTransfer({ from, children }) {
+export function ReceiptTransfer({ from, children, variant }) {
   const token = useRef(null);
   useLayoutEffect(() => {
     const node = token.current;
@@ -45,7 +46,7 @@ export function ReceiptTransfer({ from, children }) {
     node.style.setProperty("--from-y", dy + "px");
     node.dataset.travel = "true";
   }, [from]);
-  return from && <span className="receipt-transfer" ref={token} aria-hidden="true">{children}</span>;
+  return from && <span className={`receipt-transfer${variant ? ` receipt-${variant}` : ""}`} ref={token} aria-hidden="true">{children}</span>;
 }
 
 // After closing the Bag sheet the actual row owns the displayed count.
@@ -67,15 +68,19 @@ export function BagCountTransfer({ receipt }) {
     node.style.setProperty("--from-x", (startX - x) + "px");
     node.style.setProperty("--from-y", (startY - y) + "px");
     node.dataset.travel = "true";
-    const arrival = count.animate?.(
-      [{ color: "var(--accent)", transform: "scale(1.15)" }, { color: "inherit", transform: "none" }],
-      { duration: 185, delay: 430, easing: "ease-out" }
-    );
+    const landing = count.closest(".compact-item-meta");
+    const arrival = landing?.animate?.([
+      { boxShadow: "0 0 0 0 #9de8f49c" },
+      { boxShadow: "0 0 0 5px #9de8f400", offset: .75 },
+      { boxShadow: "0 0 0 7px #9de8f400" },
+    ], { duration: 300, delay: 390, easing: "ease-out" });
+    const cancel = () => { delete node.dataset.travel; arrival?.cancel(); };
+    window.addEventListener("resize", cancel);
     const unsub = subscribeToRefreshedMotion(() => { if (!refreshedMotion()) arrival?.cancel(); });
-    return () => { arrival?.cancel(); unsub(); };
+    return () => { window.removeEventListener("resize", cancel); arrival?.cancel(); unsub(); };
   }, [receipt]);
   if (!receipt.from || !refreshedMotion()) return null;
-  return createPortal(<span ref={token} className="receipt-transfer bag-count-flight" aria-hidden="true">+{receipt.quantity}</span>, document.body);
+  return createPortal(<span ref={token} className="receipt-transfer bag-count-flight" aria-hidden="true"><ItemIcon id={receipt.item} size={20} /> <span>+{receipt.quantity}</span></span>, document.body);
 }
 
 // The stored and accessible balance is never delayed. Only the visible number
@@ -91,10 +96,10 @@ function FrontierCount({ balance, award }) {
   const start = Math.max(0, balance - award);
   const [value, setValue] = useState(start);
   useLayoutEffect(() => {
-    const begins = performance.now() + 420;
+    const begins = performance.now() + 520;
     let frame;
     const tick = now => {
-      const fraction = Math.max(0, Math.min(1, (now - begins) / 290));
+      const fraction = Math.max(0, Math.min(1, (now - begins) / 330));
       setValue(Math.floor(start + (balance - start) * (1 - (1 - fraction) ** 2)));
       if (fraction < 1) frame = requestAnimationFrame(tick);
     };

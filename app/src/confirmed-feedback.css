@@ -72,7 +72,6 @@
 @media (prefers-reduced-motion: no-preference) {
   :root[data-rivals-motion="refreshed"] {
     .receipt-transfer[data-travel] { animation: receipt-travel 480ms ease-in-out both; }
-    .frontier-rewards .receipt-anchor { animation: receipt-arrive 410ms 360ms ease-out; }
     .trade-receipt, .daycare-saved { animation: receipt-enter 220ms ease-out both; }
     .daycare-transfer-token { display: block; animation: receipt-transfer-move 540ms ease-in-out both; }
     .daycare-transfer-token[data-to="a"] { animation-direction: reverse; }
@@ -115,23 +114,69 @@
   left: var(--to-x);
   top: var(--to-y);
   z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  background: #172f46;
+  border-color: #a4edf6;
+  color: #d5f9fb;
+  box-shadow: 0 3px 14px #020a15a6;
 }
 .frontier-count-up { position: relative; white-space: nowrap; }
 .frontier-reward-glint { display: none; }
 :root[data-rivals-motion="refreshed"] .bag-count-flight[data-travel] {
-  animation: receipt-travel 480ms ease-in-out both;
+  animation: bag-purchase-arc 490ms linear both;
+}
+/* The two reward paths intentionally differ: a small cyan item chip arcs
+   sideways, while a larger gold BP chip lifts and contracts into the wallet. */
+@keyframes bag-purchase-arc {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--from-x), var(--from-y)) scale(.91); }
+  13% { opacity: 1; }
+  40% { transform: translate(-50%, -50%) translate(calc(var(--from-x) * .57), calc(var(--from-y) * .57 - 26px)); }
+  70% { transform: translate(-50%, -50%) translate(calc(var(--from-x) * .22), calc(var(--from-y) * .23 - 21px)) scale(.94); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.67); }
+}
+:root[data-rivals-motion="refreshed"] .receipt-frontier[data-travel] {
+  color: #422205;
+  border-color: #ffeac1;
+  background: linear-gradient(#fff0ae, #ffbc4b);
+  box-shadow: 0 0 22px #f9b65a83, inset 0 1px 0 #fff5d8;
+  padding: 7px 12px;
+  font-size: 1rem;
+  font-weight: 840;
+  animation: frontier-reward-lift 635ms linear both;
+}
+@keyframes frontier-reward-lift {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--from-x), var(--from-y)) scale(1.13); }
+  11%, 80% { opacity: 1; }
+  40% { transform: translate(-50%, -50%) translate(calc(var(--from-x) * .46), calc(var(--from-y) * .74 - 7px)) scale(1); }
+  75% { transform: translate(-50%, -50%) translate(calc(var(--from-x) * .13), calc(var(--from-y) * .30 - 10px)) scale(.78); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.54); }
+}
+:root[data-rivals-motion="refreshed"] .frontier-rewards .frontier-facility-bp:has(.frontier-count-up) {
+  animation: frontier-wallet-landing 510ms 530ms ease-out both;
 }
 :root[data-rivals-motion="refreshed"] .frontier-reward-glint {
   position: absolute;
   display: block;
   pointer-events: none;
-  inset: -.6em -.55em;
-  border-radius: .35em;
-  box-shadow: 0 0 12px #ffd07f99, inset 0 0 9px #ffe5a66b;
+  inset: -.47em -.55em;
+  border-radius: .42em;
+  background: linear-gradient(116deg, transparent 23%, #ffcf6750 43%, #fffae7a0 50%, #ffcf6744 55%, transparent 74%);
+  background-size: 300% 100%;
+  box-shadow: 0 0 14px #ffd07f70, inset 0 0 9px #ffe5a633;
   opacity: 0;
-  animation: riv-bp-glint 390ms 430ms ease-out both;
+  animation: riv-bp-glint 400ms 550ms ease-out both;
+}
+@keyframes frontier-wallet-landing {
+  from { box-shadow: 0 0 0 0 transparent; }
+  26% { background: #493419; border-color: #f7d28c; color: #fff0b9; box-shadow: 0 0 0 3px #ffda8d58, 0 0 13px #ffb85555; scale: 1.08; }
+  to { box-shadow: 0 0 0 7px transparent; scale: 1; }
 }
 @keyframes riv-bp-glint {
+  from { opacity: 0; background-position: 100% 50%; }
   28% { opacity: 1; }
-  to { opacity: 0; }
+  to { opacity: 0; background-position: 0% 50%; }
 }

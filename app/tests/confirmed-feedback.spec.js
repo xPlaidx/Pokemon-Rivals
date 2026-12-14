@@ -57,8 +57,11 @@ for (const motion of ["classic", "refreshed", "reduced"]) test(`Bag receipt and 
   await click(shop, /^Buy 2 now/);
   await expect(shop.locator(".bag-trade-header")).toContainText("×7 owned");
   await expect(shop.locator(".trade-receipt")).toHaveCount(motion === "classic" ? 0 : 1);
-  await expect(shop.locator(".receipt-transfer")).toHaveCount(motion === "refreshed" ? 1 : 0);
-  if (motion === "refreshed") await expect(shop.locator(".receipt-transfer")).toHaveCSS("animation-name", "receipt-travel");
+  await expect(shop.locator(".receipt-transfer")).toHaveCount(0);
+  if (motion !== "classic") {
+    await expect(shop.locator(".bag-buy-stamp")).toHaveText("2 added");
+    await expect(shop.locator(".bag-buy-stamp")).toHaveCSS("animation-name", motion === "refreshed" ? "bag-confirm-stamp" : "none");
+  }
   const after = await shop.getByRole("button", { name: /^Buy 1 now/ }).evaluate(position);
   expect(after).toEqual(before);
   await page.screenshot({ path: info.outputPath("bag.png") });
@@ -70,6 +73,8 @@ for (const motion of ["classic", "refreshed", "reduced"]) test(`Bag receipt and 
   if (motion === "refreshed") {
     await expect(flight).toHaveAttribute("data-travel", "true");
     await expect(flight).toHaveText("+3");
+    await expect(flight).toHaveCSS("animation-name", "bag-purchase-arc");
+    await expect(flight.locator("img")).toHaveCount(1);
     await expect(flight).toHaveCSS("pointer-events", "none");
   } else await expect(flight).toHaveCount(0);
   await page.reload();
@@ -129,6 +134,7 @@ test("confirmed BP goes to the wallet immediately and never consumes the battle 
   await click(page, "Claim 15 BP");
   await expect(page.getByLabel("45 Battle Points")).toBeVisible();
   await expect(page.locator(".receipt-transfer")).toHaveText("+15 BP");
+  await expect(page.locator(".receipt-frontier")).toHaveCSS("animation-name", "frontier-reward-lift");
   await expect(page.locator(".frontier-count-up")).toHaveAttribute("data-counting", "true");
   await expect(page.locator(".frontier-reward-glint")).toHaveCSS("animation-name", "riv-bp-glint");
   await expect(page.locator(".frontier-count-up")).toHaveText("45 BP");
@@ -155,4 +161,16 @@ for (const motion of ["classic", "refreshed", "reduced"]) test(`Builds forward p
   expect(await page.evaluate(() => window.pushes)).toEqual(motion === "refreshed" ? ["forward"] : []);
   await click(page, /Back to Battles/i);
   await expect(page.getByRole("heading", { name: "Battles", exact: true })).toBeVisible();
+});
+
+test("Reduced Motion keeps confirmed Frontier BP readable without a flight or glint", async ({ page }) => {
+  const read = await open(page, { motion: "reduced", simulated: true });
+  await click(nav(page), /^Battles/);
+  await click(page, /Explore the Frontier/);
+  await click(page, /Goals & achievements/i);
+  await click(page, "Claim 15 BP");
+  await expect(page.getByLabel("45 Battle Points")).toContainText("45 BP");
+  await expect(page.locator(".frontier-goals-notice")).toContainText("Claimed 15 BP");
+  await expect(page.locator(".receipt-frontier, .frontier-reward-glint")).toHaveCount(0);
+  expect((await read()).tower).toMatchObject({ bp: 45, daily: { bp: 120 } });
 });

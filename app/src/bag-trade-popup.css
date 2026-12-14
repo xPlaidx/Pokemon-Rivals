@@ -23,3 +23,36 @@ html body .bag-trade-header h2 { margin: 0; font-size: 1.12rem; }
 html body .bag-trade-tabs .btn { min-height: 44px; margin: 0; }
 .bag-trade-content > p { margin: 8px 0; font-size: .82rem; }
 .bag-trade-content .mart-preview-purchase { margin-block: 10px 0; }
+
+.bag-buy-action { position: relative; isolation: isolate; }
+.bag-buy-action .bag-buy-stamp {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  margin: 0;
+  font-size: inherit;
+  gap: .4em;
+  align-items: center;
+  justify-content: center;
+  color: #102e22;
+  background: linear-gradient(#b7f7d7, #82e6b6);
+}
+.bag-buy-action[data-confirmed] .bag-buy-price { visibility: hidden; }
+.bag-stamp-check { width: 1.3em; height: 1.3em; flex: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.bag-trade-popup[data-reward-dismissing] { pointer-events: none; }
+.bag-trade-popup[data-reward-dismissing]::backdrop { animation: bag-sheet-backdrop 190ms ease-out both; }
+html[data-rivals-motion="refreshed"] .bag-buy-action .bag-buy-stamp {
+  animation: bag-confirm-stamp 235ms cubic-bezier(.2,.72,.25,1) both;
+}
+html[data-rivals-motion="refreshed"] .bag-buy-stamp path {
+  stroke-dasharray: 1;
+  animation: bag-confirm-check 180ms 30ms ease-out both;
+}
+@keyframes bag-sheet-backdrop { to { opacity: 0; } }
+@keyframes bag-confirm-stamp {
+  from { opacity: 0; transform: scale(.95); box-shadow: 0 0 0 0 #86e7b878; }
+  42% { opacity: 1; }
+  to { opacity: 1; transform: none; box-shadow: 0 0 0 6px #86e7b800; }
+}
+@keyframes bag-confirm-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -68,7 +68,7 @@ export function FrontierRewardsPage({ player, busy, onBack, onClaim }) {
         <h1 className="page-title" id="frontier-rewards-title"><Icon name="star" size={23} /> Frontier Rewards</h1>
         <span className={`status-chip frontier-facility-bp${receipt ? " receipt-anchor" : ""}`} aria-label={`${balance} Battle Points`}>
           <FrontierBalance balance={balance} receipt={receipt} />
-          {receipt && <ReceiptTransfer key={receipt.key} from={receipt.from}>+{receipt.bp} BP</ReceiptTransfer>}
+          {receipt && <ReceiptTransfer key={receipt.key} from={receipt.from} variant="frontier">+{receipt.bp} BP</ReceiptTransfer>}
         </span>
       </header>
       <div className="panel frontier-card frontier-rewards-summary">
