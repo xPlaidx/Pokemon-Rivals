@@ -14,16 +14,13 @@ for (const level of [48, 50]) {
     await page.addInitScript(({data, key}) => {
       localStorage.setItem('rivals.mode', 'guest');
       localStorage.setItem(key, JSON.stringify(data));
-      localStorage.setItem('rivals.whats-changed.v1', '2.11.0');
+      // Test the Goals card, not a historical What's Changed release count.
+      localStorage.setItem('rivals.whats-changed.v1', '999.9.9');
       localStorage.setItem('rivals.tipsSeen.v1', JSON.stringify(['pokemon','research','oak-lab','journal','quests']));
       localStorage.setItem('rivals.homeLayout.v1', JSON.stringify({order:['goals'],hidden:[],added:[],sizes:{goals:'full'}}));
     }, {data,key:GUEST_KEY});
     await page.goto('/');
     await expect(page.locator('.opening-animation')).toHaveCount(0);
-    const changed = page.getByRole('dialog', { name: "What's changed" });
-    await expect(changed.locator('.rn-version')).toHaveCount(1);
-    await expect(changed).toContainText('Completed goals no longer fill the preview');
-    await changed.getByRole('button', { name: "Close what's changed" }).click();
     const card = page.getByRole('region', { name: 'Goals', exact: true });
     await expect(card).not.toContainText('350/350');
     if (level === 48) {

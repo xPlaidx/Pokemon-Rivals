@@ -383,7 +383,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
     return c ? (
       <div className="daycare-slot" data-filled="true"
         data-received={didSave(pairs[index], index) && receipt.choices.some(choice => choice.id === id) || undefined}>
-        <button type="button" className="daycare-slot-pokemon" disabled={busy}
+        <button type="button" className="daycare-slot-pokemon" data-daycare-slot-target={`${index}-${side}`} disabled={busy}
           aria-label={`Replace ${daycareName(c)} in ${role}`} onClick={() => onPick(index, side, c.id)}>
           <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
           <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
@@ -395,7 +395,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
         </button>
       </div>
     ) : (
-      <button type="button" className="daycare-slot" data-filled="false" disabled={busy} onClick={() => onPick(index, side)}>
+      <button type="button" className="daycare-slot" data-filled="false" data-daycare-slot-target={`${index}-${side}`} disabled={busy} onClick={() => onPick(index, side)}>
         <small className="daycare-role">{role}</small>
         <span className="daycare-plus">+</span>
         <small>Add Pokémon</small>

@@ -80,3 +80,22 @@ test("Refreshed swipe peeks, cancels, and commits one back step", async ({ page 
   await expect(page.locator(".screen-name")).toHaveText("list");
   await expect(page.getByLabel("backs")).toHaveText("1");
 });
+
+test("rotating during a non-battle back swipe drops the peek without taking a back step", async ({ page }) => {
+  await open(page, SIZES[1]);
+  const cdp = await page.context().newCDPSession(page);
+  const pane = page.locator("main.short-page");
+  try {
+    const x = 16, y = SIZES[1].height - 115;
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+    for (const dx of [16,34,54]) {
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx,y}]});
+      await page.waitForTimeout(24);
+    }
+    await expect.poll(() => pane.evaluate(el => el.style.transform)).toContain("translate3d");
+    await page.setViewportSize({width:852,height:393});
+    await expect.poll(() => pane.evaluate(el => el.style.transform)).toBe("");
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(page.getByLabel("backs")).toHaveText("0");
+  } finally { await cdp.detach(); }
+});

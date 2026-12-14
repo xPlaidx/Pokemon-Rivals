@@ -1,10 +1,11 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ITEMS } from "../shared/items.js";
 import { itemUsable } from "../shared/region-content.js";
 import { speciesLabel } from "../shared/game-data.js";
 import { ItemIcon } from "./item-art";
 import { Icon } from "./art";
+import { useAnchoredPicker } from "./surface-motion";
 import { filterHeldItems } from "./held-item-filter.js";
 
 // The held items in the bag that a Pokémon can be given, A to Z.
@@ -30,6 +31,10 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
   const all = bagHeldItems(p).filter(([id]) => id !== mon.heldItem);
   const [query, setQuery] = useState("");
   const searchId = useId();
+  const panel = useRef(null), dismiss = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useAnchoredPicker(panel, dismiss);
   const items = filterHeldItems(all, query);
   const name = mon.nickname || speciesLabel(mon.species);
   const choose = async (item) => {
@@ -49,7 +54,7 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
     fit();
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
-    const key = (e) => e.key === "Escape" && onClose();
+    const key = (e) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", key);
     return () => {
       vv?.removeEventListener("resize", fit);
@@ -58,12 +63,12 @@ export default function HeldItemSheet({ player: p, mon, busy, onEquip, onClose }
       root.style.removeProperty("--held-vh");
       root.style.removeProperty("--held-vtop");
     };
-  }, [onClose]);
+  }, []);
   // Closes with the X, Close, a tap outside or choosing an item (Take back keeps it open). There is no swipe down.
   return createPortal(
     <div className="modal-backdrop incubator-sheet-backdrop held-item-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
-        <button type="button" className="icon-button egg-sheet-x" onClick={onClose} aria-label="Close top">
+      <div ref={panel} data-refreshed-arrival="local" className="panel modal incubator-sheet held-item-sheet" role="dialog" aria-modal="true" aria-label={`Held item for ${name}`}>
+        <button ref={dismiss} type="button" className="icon-button egg-sheet-x" onClick={onClose} aria-label="Close top">
           <Icon name="close" />
         </button>
         <h3>{name}’s held item</h3>

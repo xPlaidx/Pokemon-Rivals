@@ -11,6 +11,7 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
   const gesture = useRef(null);
   const spring = useRef({ x: null, velocity: 0, frame: 0 });
   const [preview, setPreview] = useState(null);
+  const [lensReset, resetLens] = useState(0);
   const refresh = useRefreshedMotion() && screen !== "battle";
   useLayoutEffect(() => {
     const state = spring.current;
@@ -77,7 +78,26 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
       resize.disconnect();
       cancelAnimationFrame(state.frame);
     };
-  }, [active, preview, refresh]);
+  }, [active, preview, refresh, lensReset]);
+  const cancelGesture = () => {
+    const previous = gesture.current;
+    if (!previous) return;
+    clearTimeout(previous.timer);
+    gesture.current = null;
+    setPreview(null);
+    if (previous.moving && screen !== "battle") resetLens(value => value + 1);
+  };
+  useEffect(() => {
+    if (screen === "battle") return;
+    window.addEventListener("resize", cancelGesture);
+    document.addEventListener("visibilitychange", cancelGesture);
+    return () => {
+      clearTimeout(gesture.current?.timer);
+      gesture.current = null;
+      window.removeEventListener("resize", cancelGesture);
+      document.removeEventListener("visibilitychange", cancelGesture);
+    };
+  }, [screen]);
   const tabAt = (x, y) =>
     document.elementFromPoint(x, y)?.closest("[data-tab]")?.dataset.tab;
   return (
@@ -150,19 +170,14 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
         gesture.current = null;
         setPreview(null);
         if (g.moving) {
+          if (screen !== "battle") resetLens(value => value + 1);
           sound("tab");
           onSelect(tabAt(e.clientX, e.clientY) || g.tab);
         }
       }}
-      onPointerCancel={() => {
-        clearTimeout(gesture.current?.timer);
-        gesture.current = null;
-        setPreview(null);
-      }}
+      onPointerCancel={cancelGesture}
       onLostPointerCapture={(e) => {
-        if (e.target !== e.currentTarget) return;
-        gesture.current = null;
-        setPreview(null);
+        if (e.target === e.currentTarget) cancelGesture();
       }}
     >
       <span className="tab-lens" ref={lens} aria-hidden="true" />

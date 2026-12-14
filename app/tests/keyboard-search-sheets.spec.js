@@ -56,6 +56,7 @@ for (const size of SIZES) {
       b.innerHTML = '<div class="panel modal" role="dialog" aria-label="Probe" style="max-height:90dvh;overflow:auto"><input type="search" aria-label="q"><div style="height:2000px">rows</div></div>';
       document.body.appendChild(b);
     });
+    await page.getByRole("searchbox", { name: "q" }).focus();
     await page.waitForTimeout(300);
     await fakeKeyboard(page, true); await page.waitForTimeout(300);
     const d = await page.getByRole('dialog', { name: 'Probe' }).boundingBox();

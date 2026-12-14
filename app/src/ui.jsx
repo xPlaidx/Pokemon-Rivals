@@ -3,7 +3,8 @@ import ReactDOM from "react-dom";
 const flushSync = (fn) => ReactDOM.flushSync ? ReactDOM.flushSync(fn) : fn();
 import { Icon } from "./art";
 import { haptic } from "./haptics";
-import { refreshedMotion, refreshedMotionReduced } from "./refreshed-motion";
+import { refreshedMotion, refreshedMotionReduced, subscribeToRefreshedMotion } from "./refreshed-motion";
+import { editingText, keyboardIsUp } from "./surface-motion";
 
 export function BackButton({ onClick, label = "Back", ...props }) {
   return (
@@ -304,7 +305,8 @@ export function SwipePage({
     // finishing must not skip a level.
     let lastCommit = 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const canRefresh = () => !node.closest(".page-battle, .has-battle") && refreshedMotion();
+    const nonBattle = () => !node.closest(".page-battle, .has-battle");
+    const canRefresh = () => nonBattle() && refreshedMotion();
     const reduceGesture = () => reduced.matches || (!node.closest(".page-battle, .has-battle") && refreshedMotionReduced());
     const destinationSnapshot = () => {
       // A page nested inside the main page (Journal, Lab, Bag...) has no
@@ -545,6 +547,8 @@ export function SwipePage({
       if (
         transition ||
         exitFrame ||
+        (nonBattle() && (keyboardIsUp() || editingText() ||
+          (!!event.target.closest("dialog[open],[role='dialog']") && !swipeFullScreen))) ||
         (inside !== node && !edgeStart) ||
         event.target.closest(
           "input,select,textarea,[data-storage-zone],[data-gesture-lock]",
@@ -677,8 +681,39 @@ export function SwipePage({
         listener,
         { passive: type !== "touchmove" },
       );
+    // A resized or backgrounded viewport cannot continue an old finger path.
+    // Drop the peek and the transform, not scroll position or the current page.
+    const interrupt = () => {
+      if (!nonBattle()) return;
+      transition?.skipTransition();
+      if (!drag && !settling && !exitFrame && !offset) return;
+      const pointer = drag?.id;
+      if (drag?.moved) suppressClick.current = true;
+      drag = null;
+      settling = false;
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(exitFrame);
+      cancelAnimationFrame(paintFrame);
+      frame = exitFrame = paintFrame = 0;
+      paint(0);
+      if (typeof pointer === "number" && node.hasPointerCapture?.(pointer)) node.releasePointerCapture(pointer);
+    };
+    const interruptForKeyboard = () => { if (editingText() || keyboardIsUp()) interrupt(); };
+    const onVisibility = () => { if (document.hidden) interrupt(); };
+    const unsubscribe = subscribeToRefreshedMotion(() => { if (reduceGesture() || !refreshedMotion()) interrupt(); });
+    reduced.addEventListener("change", interrupt);
+    window.addEventListener("resize", interrupt);
+    document.addEventListener("focusin", interruptForKeyboard);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.visualViewport?.addEventListener("resize", interruptForKeyboard);
     pages.push(node);
     return () => {
+      unsubscribe();
+      reduced.removeEventListener("change", interrupt);
+      window.removeEventListener("resize", interrupt);
+      document.removeEventListener("focusin", interruptForKeyboard);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.visualViewport?.removeEventListener("resize", interruptForKeyboard);
       pages.splice(pages.indexOf(node), 1);
       for (const [type, listener] of Object.entries(listeners))
         (touchTypes.includes(type) ? document : node).removeEventListener(

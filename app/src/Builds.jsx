@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useAnchoredPicker } from "./surface-motion";
 import { refreshedMotion } from "./refreshed-motion";
 import "./motion-controls.css";
 import { Sprite, FitSprite, Icon } from "./art";
@@ -262,8 +263,9 @@ function DiscardBar({ onKeep, onDiscard }) {
 
 // A sheet. Every sheet has its X in the upper right (the standard pins it instead of adding a second one) and a tap outside
 // closes it. An editor passes `cancel` so its X and tap-outside ask about unsaved edits first.
-function Modal({ title, eyebrow, onClose, cancel, children, footer, editTrigger }) {
-  const dismiss = useRef(null);
+function Modal({ title, eyebrow, onClose, cancel, children, footer, editTrigger, searchable = false }) {
+  const dismiss = useRef(null), panel = useRef(null);
+  useAnchoredPicker(panel, dismiss, searchable && !editTrigger);
   useLayoutEffect(() => {
     if (!editTrigger) return;
     // The menu lives in the native top layer. Hand off immediately without
@@ -300,7 +302,7 @@ function Modal({ title, eyebrow, onClose, cancel, children, footer, editTrigger 
   }, []);
   return createPortal(
     <div className="catch-summary-backdrop builds-backdrop" data-build-handoff={editTrigger ? "" : undefined} onClick={close}>
-      <div className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div ref={panel} data-refreshed-arrival={searchable ? "local" : undefined} className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
           <button ref={dismiss} type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={close}><Icon name="close" /></button>
@@ -372,7 +374,7 @@ function PokemonPick({ player: p, busy, onClose, onPick, onPickBuild, taken = []
 // A searchable list sheet: used for held items and moves.
 function ListSheet({ title, eyebrow, onClose, query, setQuery, placeholder, children, footer }) {
   return (
-    <Modal title={title} eyebrow={eyebrow} onClose={onClose} footer={footer}>
+    <Modal searchable title={title} eyebrow={eyebrow} onClose={onClose} footer={footer}>
       <label className="build-name ct-sheet-search">
         <span className="small muted">Search</span>
         <input type="search" value={query} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />

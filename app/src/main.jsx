@@ -93,6 +93,7 @@ import SettingsHome from "./SettingsHome";
 import { Section, Row, SelectRow, ToggleRow, ActionRow } from "./settings-ui";
 import Welcome from "./Welcome";
 import { PopupStandard } from "./popup-standard";
+import { editingText, keyboardIsUp } from "./surface-motion";
 import { Celebration, Celebrate, CountUp, CountText, SpringOverscroll, BattleShutter, PopupScrollLock } from "./premium";
 import { sound as uiSound, hapticPattern, uiSoundsEnabled, setUiSoundsEnabled } from "./polish";
 import TrainerCard from "./TrainerCard";
@@ -856,9 +857,23 @@ function App() {
   const mainSurface = useRef(null);
   const surfaceMotion = useRef(null);
   const pendingSurfaceMotion = useRef(null);
-  useEffect(() => subscribeToRefreshedMotion(() => {
-    if (!refreshedMotion()) surfaceMotion.current?.cancel();
-  }), []);
+  useEffect(() => {
+    const cancel = () => surfaceMotion.current?.cancel();
+    const pauseForEditor = () => { if (keyboardIsUp() || editingText()) cancel(); };
+    const pauseWhenHidden = () => { if (document.hidden) cancel(); };
+    const unsubscribe = subscribeToRefreshedMotion(() => { if (!refreshedMotion()) cancel(); });
+    window.addEventListener("resize", cancel);
+    document.addEventListener("focusin", pauseForEditor);
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    window.visualViewport?.addEventListener("resize", pauseForEditor);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("resize", cancel);
+      document.removeEventListener("focusin", pauseForEditor);
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+      window.visualViewport?.removeEventListener("resize", pauseForEditor);
+    };
+  }, []);
   const catchFanfareTimer = useRef(null);
   const battleTabDeparture = useRef(0);
   function scheduleCatchFanfare(departure) {
@@ -881,7 +896,8 @@ function App() {
     if (target !== current) {
       pendingSurfaceMotion.current = null;
       if (refreshedMotion() && p && current !== "battle" && target !== "battle" &&
-          !backing.current && !opts.back && !document.documentElement.hasAttribute("data-push-transition")) {
+          !backing.current && !opts.back && !keyboardIsUp() && !editingText() &&
+          !document.documentElement.hasAttribute("data-push-transition")) {
         const tabOrder = ["home", "collection", "items", "explore", "friends"];
         const tabFrom = tabOrder.indexOf(current), tabTo = tabOrder.indexOf(target);
         pendingSurfaceMotion.current = { target, direction: opts.tab && tabFrom >= 0 && tabTo >= 0 && tabTo < tabFrom ? -1 : 1 };
@@ -965,6 +981,26 @@ function App() {
   const [daycarePair, setDaycarePair] = useState(0);
   const [daycareSide, setDaycareSide] = useState(null);
   const [daycareReplacing, setDaycareReplacing] = useState(null);
+  const daycareFocusOnReturn = useRef(null);
+  const returnFromDaycarePicker = () => {
+    daycareFocusOnReturn.current = `${daycarePair}-${daycareSide}`;
+    goBack("daycare");
+  };
+  useLayoutEffect(() => {
+    if (page !== "daycare" || !daycareFocusOnReturn.current) return;
+    const selector = `[data-daycare-slot-target="${daycareFocusOnReturn.current}"]`;
+    const frame = requestAnimationFrame(() => {
+      const slot = mainSurface.current?.querySelector(selector);
+      if (slot && !slot.disabled) {
+        daycareFocusOnReturn.current = null;
+        slot.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [page, busy]);
+  useEffect(() => {
+    if (page !== "daycare" && page !== "daycare-pick") daycareFocusOnReturn.current = null;
+  }, [page]);
   const [crashTest, setCrashTest] = useState(false);
   const [goalFocus, setGoalFocus] = useState(null);
   // The Poké Mart: the page it was opened from (Back returns there) and the section it opens on.
@@ -3136,7 +3172,7 @@ function App() {
     goals: () => setPage("home"),
     eggs: () => setPage("collection"),
     daycare: () => setPage("eggs"),
-    "daycare-pick": () => setPage("daycare"),
+    "daycare-pick": returnFromDaycarePicker,
     ...(pendingGift
       ? {
           collection: () => {
@@ -3684,7 +3720,7 @@ function App() {
                   replacingId={daycareReplacing}
                   onEmpty={(id) => run(async () => {
                     setP(await api("daycare/withdraw", { id }));
-                    setPage("daycare");
+                    returnFromDaycarePicker();
                   })}
                   busy={busy}
                   back={pageBack}
@@ -3694,7 +3730,7 @@ function App() {
                       setP(await api(daycareReplacing ? "daycare/swap" : "daycare/deposit", {
                         id, pair: daycarePair, slot: daycareSide, ...(daycareReplacing ? { expected:daycareReplacing } : {}),
                       }));
-                      setPage("daycare");
+                      returnFromDaycarePicker();
                     })
                   }
                 />

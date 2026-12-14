@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { editingText, panelArrival, watchMotionTriggers } from "./surface-motion";
 
 // The one standard every popup, sheet and dialog follows (docs/POPUPS-AUDIT.md):
 //  1. Sized to its content, never taller than ~85% of the screen (see popups.css).
@@ -93,6 +94,8 @@ function sync(backdrop) {
 export function PopupStandard() {
   useEffect(() => {
     const seen = new WeakSet();
+    const stopTracking = watchMotionTriggers();
+    const retryTimers = new Set();
     const resize = new ResizeObserver((entries) => entries.forEach((e) => sync(e.target.parentElement)));
     let frame = 0;
     const scan = () => {
@@ -102,6 +105,9 @@ export function PopupStandard() {
         if (panel && !seen.has(panel)) {
           seen.add(panel);
           resize.observe(panel);
+          if (panel.getAttribute("data-refreshed-arrival") !== "local" && !panel.closest("[data-build-handoff],[data-popup-standard='off']")) {
+            panelArrival(panel);
+          }
         }
         sync(backdrop);
       });
@@ -118,13 +124,15 @@ export function PopupStandard() {
     const root = document.documentElement;
     // Only a focused text field can bring the keyboard up, and a pinch-zoom also shrinks the visual viewport, so both are
     // checked; otherwise a zoomed or half-dismissed page left every popup squeezed into a corner.
-    const typing = () => {
-      const a = document.activeElement;
-      return !!a && (a.isContentEditable || (a.matches?.("textarea, select") ?? false) || (a.matches?.("input") && !/^(button|checkbox|radio|submit|reset|range|file|color|image)$/i.test(a.type)));
-    };
+    let keyboard = false;
     const fit = () => {
       const h = vv ? vv.height : innerHeight;
-      if (vv && innerHeight - h > 120 && (vv.scale || 1) < 1.05 && typing()) {
+      const shrunk = vv && innerHeight - h > 120 && (vv.scale || 1) < 1.05;
+      // Focus often drops before the keyboard animates down. Keep the last
+      // fit until the viewport expands so a tap on a search result doesn't
+      // move the row before its click is delivered.
+      keyboard = !!shrunk && (editingText() || keyboard);
+      if (keyboard) {
         root.dataset.keyboard = "up";
         root.style.setProperty("--kb-vh", `${Math.round(h)}px`);
         root.style.setProperty("--kb-top", `${Math.round(vv.offsetTop)}px`);
@@ -134,8 +142,15 @@ export function PopupStandard() {
         root.style.removeProperty("--kb-top");
       }
     };
-    // iOS can skip the viewport event when the keyboard goes away, so also re-check as focus moves.
-    const refit = () => { fit(); setTimeout(fit, 120); setTimeout(fit, 400); };
+    const refit = () => {
+      for (const timer of retryTimers) clearTimeout(timer);
+      retryTimers.clear();
+      fit();
+      for (const delay of [120, 400]) {
+        const timer = setTimeout(() => { retryTimers.delete(timer); fit(); }, delay);
+        retryTimers.add(timer);
+      }
+    };
     fit();
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
@@ -144,6 +159,8 @@ export function PopupStandard() {
     addEventListener("orientationchange", refit);
     scan();
     return () => {
+      stopTracking();
+      for (const timer of retryTimers) clearTimeout(timer);
       vv?.removeEventListener("resize", fit);
       vv?.removeEventListener("scroll", fit);
       removeEventListener("focusin", refit);
