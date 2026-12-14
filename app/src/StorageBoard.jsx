@@ -10,7 +10,9 @@ import CollectionFilters, {
 import FavoriteMark from "./FavoriteMark";
 import { ITEMS } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRefreshedMotion } from "./refreshed-motion";
+import "./motion-controls.css";
 import { createPortal } from "react-dom";
 import { Sprite, Icon, ShinyMark } from "./art";
 import { awayIds } from "../shared/condition.js";
@@ -20,6 +22,15 @@ import { sameParty } from "../shared/battle-safe.js";
 import { ivTotal, MAX_IV_TOTAL } from "../shared/collection-sort.js";
 import { AppSelect, SwipePage } from "./ui";
 import CollectionCompare from "./CollectionCompare";
+// Preview and release must agree, including when the party is locked and
+// when the player is viewing a sorted list rather than physical box slots.
+function transferPlan(p, id, zone, index, bySpecies, partyLocked) {
+  if (bySpecies && zone === "box" && !p.teamIds.includes(id)) return null;
+  const plan = planStorageDrop(p, id, zone, index);
+  if (partyLocked && !sameParty(p, plan.ids)) throw Error("Your party can't change during a battle.");
+  return plan;
+}
+
 export default function StorageBoard({
   player: p,
   selected,
@@ -59,6 +70,9 @@ export default function StorageBoard({
     ghost = useRef(null),
     position = useRef({ x: 0, y: 0 }),
     suppressClick = useRef(0);
+  const refreshed = useRefreshedMotion();
+  const landing = useRef(null);
+  const selectedSlot = useRef(null);
   const slots = storageSlots(p);
   const pokemon = (id) => p.party.find((c) => c.id === id);
   // Species sorting is a view only: boxed Pokémon A to Z in pages of BOX_SIZE. The saved layout (slots) is untouched, so Default
@@ -75,6 +89,37 @@ export default function StorageBoard({
       : Math.ceil(slots.length / BOX_SIZE),
     currentBox = Math.min(box, boxCount - 1);
   const chosen = pokemon(selected);
+  const zone = over?.zone, index = over?.index;
+  // Only recompute when crossing slots, never for each pixel of the drag.
+  const preview = useMemo(() => {
+    if (!refreshed || !dragged || !zone) return null;
+    try {
+      const plan = transferPlan(p, dragged.id, zone, index, bySpecies, partyLocked);
+      if (!plan) return null;
+      const target = (zone === "party" ? plan.ids : plan.boxSlots).indexOf(dragged.id);
+      if (target < 0 || (zone === "party" ? p.teamIds : slots)[target] === dragged.id) return null;
+      return { zone, index: target };
+    } catch {
+      return null; // An invalid target still reports the original error on release.
+    }
+  }, [refreshed, dragged, zone, index, bySpecies, partyLocked, p]);
+  useLayoutEffect(() => {
+    const drop = landing.current;
+    landing.current = null;
+    const tile = selectedSlot.current;
+    // Animate the real tile only, not a copy or a speculative new party.
+    // A refused transfer, canceled drag or off-screen slot has no landing.
+    if (!refreshed || !drop || !tile || selected !== drop.id) return;
+    const destination = drop.zone === "party" ? p.teamIds : slots;
+    if (destination[drop.index] !== selected) return;
+    tile.dataset.storageLanding = "";
+    const clear = () => delete tile.dataset.storageLanding;
+    tile.addEventListener("animationend", clear, { once: true });
+    return () => {
+      tile.removeEventListener("animationend", clear);
+      clear();
+    };
+  }, [dragged, selected, refreshed]);
   const away = awayIds(p);
   const visibleSlots = bySpecies
     ? filters.active && !pagedFavorites
@@ -208,11 +253,11 @@ export default function StorageBoard({
     finish();
   }
   function transfer(c, zone, index = null) {
-    // In the Species view a box slot is not a real slot, so moving a boxed Pokémon around inside it does nothing.
-    if (bySpecies && zone === "box" && !p.teamIds.includes(c.id)) return;
     try {
-      const plan = planStorageDrop(p, c.id, zone, index);
-      if (partyLocked && !sameParty(p, plan.ids)) throw Error("Your party can't change during a battle.");
+      const plan = transferPlan(p, c.id, zone, index, bySpecies, partyLocked);
+      if (!plan) return;
+      if (preview && over.zone === zone && over.index === index)
+        landing.current = { id: c.id, ...preview };
       onTransfer(plan, c.species);
     } catch (error) {
       onError(error.message, true);
@@ -259,12 +304,13 @@ export default function StorageBoard({
     };
   }
   function targetClass(zone, index) {
+    if (refreshed) return preview?.zone === zone && preview.index === index ? " drop-target" : "";
     return over?.zone === zone && (over.index === index || index === undefined)
       ? " drop-target"
       : "";
   }
   return (
-    <div className={`storage-board${selecting ? " is-selecting" : ""}`}>
+    <div className={`storage-board storage-transfer${selecting ? " is-selecting" : ""}`}>
       <CollectionFilters filters={filters} onChange={() => onSelect(null)} sortable />
       {filters.active && !matching.length && <CollectionEmpty />}
       <section
@@ -278,6 +324,7 @@ export default function StorageBoard({
             return c ? (
               <button
                 key={i}
+                ref={refreshed && selected === c.id ? selectedSlot : null}
                 {...handlers(c)}
                 disabled={busy || !filters.matches(c)}
                 data-storage-zone="party"
@@ -421,6 +468,7 @@ export default function StorageBoard({
             return c ? (
               <button
                 key={index}
+                ref={refreshed && selected === c.id ? selectedSlot : null}
                 {...handlers(c)}
                 disabled={busy}
                 className={`box-slot ${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!selecting && selected === c.id ? "selected" : ""}${selecting && picked.has(c.id) ? " batch-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
@@ -602,7 +650,12 @@ export default function StorageBoard({
       {dragged &&
         createPortal(
           <div ref={ghost} className="storage-drag-ghost" aria-hidden="true">
-            <Sprite species={dragged.species} form={dragged.form} gender={dragged.gender} shiny={dragged.shiny} size={68} />
+            {refreshed ? (
+              <div className="storage-lift" data-target={preview ? "" : undefined}>
+                <Sprite species={dragged.species} form={dragged.form} gender={dragged.gender} shiny={dragged.shiny} size={52} />
+                <small>Lv. {dragged.level}</small>
+              </div>
+            ) : <Sprite species={dragged.species} form={dragged.form} gender={dragged.gender} shiny={dragged.shiny} size={68} />}
           </div>,
           document.body,
         )}

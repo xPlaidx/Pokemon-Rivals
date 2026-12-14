@@ -1,0 +1,94 @@
+/* Keep native dialog positioning, pointer capture and drag coordinates intact.
+   The motion is on the visual children, never the hit targets for a drop. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-rivals-motion="refreshed"] .ct-build-action-panel[open] {
+    transform-origin: var(--ct-build-origin, center);
+    animation: ct-menu-arrive 210ms cubic-bezier(.18,.8,.25,1) backwards;
+  }
+  :root[data-rivals-motion="refreshed"] .ct-build-action-panel[open]::backdrop {
+    animation: ct-menu-dim 135ms ease-out backwards;
+  }
+  :root[data-rivals-motion="refreshed"] .ct-build-action-panel > button:enabled:active {
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  }
+  :root[data-rivals-motion="refreshed"] .builds-backdrop[data-build-handoff] {
+    animation: ct-menu-dim 160ms ease-out backwards;
+  }
+  :root[data-rivals-motion="refreshed"] .builds-backdrop[data-build-handoff] > .builds-modal {
+    animation: ct-edit-arrive 260ms cubic-bezier(.18,.84,.22,1) backwards;
+  }
+  /* A visual cue for a stationary hold. Never defer a tap or require a hold. */
+  :root[data-rivals-motion="refreshed"] .storage-transfer:not(.is-selecting) button[data-storage-zone]:enabled:active:not(.dragging-source)::after {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    inset: 1px;
+    border-radius: inherit;
+    border: 2px solid var(--accent);
+    animation: storage-hold 290ms ease-out 65ms backwards;
+  }
+  :root[data-rivals-motion="refreshed"] .storage-drag-ghost .storage-lift {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    box-sizing: border-box;
+    width: 52px;
+    height: 64px;
+    margin: 2px auto;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--surface) 90%, var(--accent));
+    color: var(--text);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 7px 17px #0005;
+    transform: translateY(-9px) scale(1.14) rotate(-2deg);
+    transition: transform 135ms ease-out;
+    animation: storage-lift 190ms cubic-bezier(.2,.85,.28,1.2) backwards;
+  }
+  :root[data-rivals-motion="refreshed"] .storage-lift > small {
+    font-size: .68rem;
+    line-height: 1;
+    font-weight: 600;
+  }
+  :root[data-rivals-motion="refreshed"] .storage-lift[data-target] {
+    transform: translateY(-16px) scale(1.1);
+  }
+  :root[data-rivals-motion="refreshed"] .storage-transfer [data-storage-index].drop-target {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: storage-target 150ms ease-out;
+  }
+  :root[data-rivals-motion="refreshed"] .storage-transfer [data-storage-landing] > .sprite {
+    animation: storage-land 205ms ease-out;
+  }
+}
+/* Short landscape uses the existing centered dialog. On rotation, discard
+   any in-flight anchored transform rather than carry it to the new layout. */
+@media (prefers-reduced-motion: no-preference) and (max-height: 500px) {
+  :root[data-rivals-motion="refreshed"] .ct-build-action-panel[open] {
+    transform-origin: center;
+    animation: ct-menu-dim 120ms ease-out backwards;
+  }
+}
+@keyframes ct-menu-dim { from { opacity: 0; } }
+@keyframes ct-menu-arrive {
+  from { opacity: 0; transform: scale(.77); }
+  64% { opacity: 1; transform: scale(1.018); }
+  to { transform: none; }
+}
+@keyframes ct-edit-arrive {
+  from { opacity: 0; transform: translate(6%, -2%) scale(.88); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes storage-hold {
+  from { opacity: 0; transform: scale(.78); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes storage-lift { from { transform: scale(.92); } }
+@keyframes storage-target { from { outline-offset: -4px; } }
+@keyframes storage-land {
+  from { transform: translateY(-20px) scale(1.12); }
+  72% { transform: translateY(2px) scale(.97); }
+  to { transform: none; }
+}

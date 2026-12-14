@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { refreshedMotion } from "./refreshed-motion";
+import "./motion-controls.css";
 import { Sprite, FitSprite, Icon } from "./art";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
@@ -260,7 +262,22 @@ function DiscardBar({ onKeep, onDiscard }) {
 
 // A sheet. Every sheet has its X in the upper right (the standard pins it instead of adding a second one) and a tap outside
 // closes it. An editor passes `cancel` so its X and tap-outside ask about unsaved edits first.
-function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
+function Modal({ title, eyebrow, onClose, cancel, children, footer, editTrigger }) {
+  const dismiss = useRef(null);
+  useLayoutEffect(() => {
+    if (!editTrigger) return;
+    // The menu lives in the native top layer. Hand off immediately without
+    // focusing the text field (which would also bring up the keyboard).
+    dismiss.current?.focus({ preventScroll: true });
+    return () => {
+      // PopupScrollLock removes inert in a MutationObserver after unmount.
+      // Don't steal focus if another sheet opened or the user moved on.
+      requestAnimationFrame(() => {
+        if (editTrigger.isConnected && document.activeElement === document.body)
+          editTrigger.focus({ preventScroll: true });
+      });
+    };
+  }, [editTrigger]);
   const close = cancel || onClose;
   useBackLayer(close);
   // Fit the sheet to what is really visible, so the keyboard never covers the search box or the list.
@@ -282,11 +299,11 @@ function Modal({ title, eyebrow, onClose, cancel, children, footer }) {
     };
   }, []);
   return createPortal(
-    <div className="catch-summary-backdrop builds-backdrop" onClick={close}>
+    <div className="catch-summary-backdrop builds-backdrop" data-build-handoff={editTrigger ? "" : undefined} onClick={close}>
       <div className="panel catch-summary battle-setup tower-setup builds-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
-          <button type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={close}><Icon name="close" /></button>
+          <button ref={dismiss} type="button" className="icon-button" aria-label={`Close ${title.toLowerCase()}`} onClick={close}><Icon name="close" /></button>
         </div>
         <h2>{title}</h2>
         <div className="tower-setup-scroll">{children}</div>
@@ -439,7 +456,7 @@ function PokemonHero({ c, children }) {
   );
 }
 
-function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
+function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave, editTrigger }) {
   const c = p.party.find((x) => x.id === (build?.pokemonId || pokemonId));
   const [name, setName] = useState(build?.name || "");
   const [item, setItem] = useState(build?.item || "");
@@ -462,7 +479,7 @@ function BuildEditor({ player: p, build, pokemonId, busy, onClose, onSave }) {
     setSheet(null);
   };
   return (
-    <Modal title={build ? "Edit build" : "New build"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} cancel={guard.requestClose}
+    <Modal editTrigger={editTrigger} title={build ? "Edit build" : "New build"} eyebrow={nameOf(c).toUpperCase()} onClose={onClose} cancel={guard.requestClose}
       footer={<>
         {guard.asking && <DiscardBar onKeep={() => guard.setAsking(false)} onDiscard={onClose} />}
         {problem && <p className="small frontier-problem" role="status">{problem}</p>}
@@ -721,7 +738,11 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
       const above = rect.top - 5 - height;
       const visible = rect.top >= top && rect.bottom <= bottom;
       const y = below + height <= bottom - 8 ? below : above >= top + 8 ? above : null;
-      dialog.style.setProperty("--ct-build-anchor", visible && y !== null
+      const anchored = visible && y !== null;
+      dialog.style.setProperty("--ct-build-origin", anchored
+        ? `calc(100% - ${rect.width / 2}px) ${y === below ? "top" : "bottom"}`
+        : "center");
+      dialog.style.setProperty("--ct-build-anchor", anchored
         ? `${y}px ${innerWidth - rect.right}px auto auto`
         : "");
     };
@@ -739,10 +760,11 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
     if (menu) panel.current.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [menu]);
   const action = (fn, focus = false) => { close(focus); fn(); };
+  const editFromMenu = () => onEdit(refreshedMotion() ? trigger.current : null);
   return (
     <article className="ct-card ct-build-card" style={{ "--tint": tintOf(c) }} aria-label={`Build ${b.name}`}>
       <header className="ct-build-head">
-        <button type="button" className="ct-build-identity" aria-label={`Edit ${b.name}`} disabled={busy} onClick={onEdit}>
+        <button type="button" className="ct-build-identity" aria-label={`Edit ${b.name}`} disabled={busy} onClick={() => onEdit()}>
           <FitSprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={50} pad={3} />
           <span className="ct-build-copy">
             <span className="ct-build-name" role="heading" aria-level={3}>{b.name}</span>
@@ -767,7 +789,7 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
               <button type="button" className="ct-build-danger" disabled={busy} onClick={() => action(onDelete)}>Delete build</button>
             </> : <>
               {onAsk && <button type="button" disabled={busy} onClick={() => action(onAsk)}><Icon name="chat" size={17} />Rotom AI</button>}
-              <button type="button" disabled={busy} onClick={() => action(onEdit)}><Icon name="pencil" size={17} />Edit</button>
+              <button type="button" disabled={busy} onClick={() => action(editFromMenu)}><Icon name="pencil" size={17} />Edit</button>
               <button type="button" disabled={busy} onClick={() => action(onCopy, true)}><Icon name="copy" size={17} />Duplicate</button>
               <button type="button" className="ct-build-danger" disabled={busy} onClick={() => setMenu("confirm")}><Icon name="trash" size={17} />Delete</button>
             </>}
@@ -846,14 +868,14 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
           {onSavePlan && rotomNative() && <AskAICard kind="build" disabled={busy} onClick={() => setPlanner({kind:"build"})} />}
           <button type="button" className="ct-add ct-add-wide" disabled={busy || !p.party.length} onClick={() => setChoosing(true)}><Icon name="plus" size={20} /> New build</button>
           {builds.length ? builds.map((b) => (
-            <BuildCard key={b.id} build={b} pokemon={mon(b.pokemonId)} busy={busy} onEdit={() => setEditing({ build: b })} onDelete={() => onDeleteBuild(b.id)}
+            <BuildCard key={b.id} build={b} pokemon={mon(b.pokemonId)} busy={busy} onEdit={(editTrigger) => setEditing({ build: b, editTrigger })} onDelete={() => onDeleteBuild(b.id)}
               onAsk={onSavePlan && canUpdatePlan && rotomNative() ? () => setPlanner({kind:"build",preset:b}) : undefined}
               onCopy={() => onSaveBuild({ pokemonId: b.pokemonId, name: `${b.name.slice(0, 14)} copy`, item: b.item, moves: [...b.moves] })} />
           )) : <p className="muted small ct-empty">No builds yet. Pick a Pokémon, choose its held item and up to four moves.</p>}
         </>
       )}
       {choosing && <PokemonPick player={p} busy={busy} onClose={() => setChoosing(false)} onPick={(id) => { setChoosing(false); setEditing({ pokemonId: id }); }} />}
-      {editing && <BuildEditor player={p} build={editing.build} pokemonId={editing.pokemonId} busy={busy} onClose={() => setEditing(null)} onSave={async (b) => { setEditing(null); await onSaveBuild(b); }} />}
+      {editing && <BuildEditor player={p} editTrigger={editing.editTrigger} build={editing.build} pokemonId={editing.pokemonId} busy={busy} onClose={() => setEditing(null)} onSave={async (b) => { setEditing(null); await onSaveBuild(b); }} />}
       {team && <TeamEditor player={p} team={team.team} busy={busy} onClose={() => setTeam(null)} onSave={async (t) => { setTeam(null); await onSaveTeam(t); }} />}
     </section>
   );
