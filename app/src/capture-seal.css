@@ -7,7 +7,7 @@
   animation: scene-arrive 570ms cubic-bezier(.2,.76,.29,1) both;
 }
 .capture-seal :is(.seal-dial, .seal-core, .seal-cover, .seal-blade, .seal-latch-ring, .seal-sparks, .seal-button) {
-  transform-box: view-box;
+  transform-box: fill-box;
   transform-origin: center;
 }
 .seal-dial { animation: seal-dial-in 660ms ease-out both; }

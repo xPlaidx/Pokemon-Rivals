@@ -168,13 +168,28 @@ test("Capture Seal mirrors shell and sword motion on the same beat", async ({ pa
     };
     return [0, 130, 285, 407, 477, 550, 710].map(ms => {
       players.forEach(animation => { animation.currentTime = ms; });
+      const { x, y, width, height } = logo.getBoundingClientRect();
+      const logoCenter = { x: x + width / 2, y: y + height / 2 };
+      const pivots = [".seal-core", ".seal-latch-ring", ".seal-sparks", ".seal-blade-left", ".seal-blade-right"].map(selector => {
+        const el = logo.querySelector(selector);
+        const { x, y } = new DOMPoint(0, 0).matrixTransform(el.getScreenCTM());
+        return { x, y };
+      });
       return [
         read(logo), read(logo.querySelector(".seal-cover-top")), read(logo.querySelector(".seal-cover-bottom")),
-        read(logo.querySelector(".seal-blade-left")), read(logo.querySelector(".seal-blade-right")),
+        read(logo.querySelector(".seal-blade-left")), read(logo.querySelector(".seal-blade-right")), { logoCenter, pivots },
       ];
     });
   });
-  for (const [logo, top, bottom, left, right] of frames) {
+  for (const [logo, top, bottom, left, right, { logoCenter, pivots }] of frames) {
+    const [core, ring, sparks, leftPivot, rightPivot] = pivots;
+    for (const pivot of [core, ring, sparks]) {
+      expect(pivot.x).toBeCloseTo(logoCenter.x, 1);
+      expect(pivot.y).toBeCloseTo(logoCenter.y, 1);
+    }
+    expect((leftPivot.x + rightPivot.x) / 2).toBeCloseTo(logoCenter.x, 1);
+    expect(leftPivot.y).toBeCloseTo(logoCenter.y, 1);
+    expect(rightPivot.y).toBeCloseTo(logoCenter.y, 1);
     expect(logo.e).toBeCloseTo(0);
     expect(logo.f).toBeCloseTo(0);
     expect(top.f).toBeCloseTo(-bottom.f);

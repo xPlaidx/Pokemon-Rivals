@@ -40,8 +40,15 @@ export default function CaptureSeal() {
       <circle r="22" fill="none" stroke="#a6dce4" strokeWidth="1.4"/>
       <circle className="seal-button" r="8" fill="#f6e9d7" stroke="#9ed5e3" strokeWidth="1"/>
       <g className="seal-swords" fill="url(#capture-steel)" stroke="#1a425a" strokeWidth=".85" strokeLinejoin="round">
-        <g className="seal-blade seal-blade-left"><path transform="rotate(-42)" d={blade}/></g>
-        <g className="seal-blade seal-blade-right"><path transform="rotate(42)" d={blade}/></g>
+        {/* A centered geometry box gives both blades the same pivot, independent of their silhouettes. */}
+        <g className="seal-blade seal-blade-left">
+          <rect x="-22" y="-22" width="44" height="44" fill="none" stroke="none"/>
+          <path transform="rotate(-42)" d={blade}/>
+        </g>
+        <g className="seal-blade seal-blade-right">
+          <rect x="-22" y="-22" width="44" height="44" fill="none" stroke="none"/>
+          <path transform="rotate(42)" d={blade}/>
+        </g>
       </g>
     </g>
     <g className="seal-sparks" fill="none" stroke="#d7fbff" strokeWidth="1.35" strokeLinecap="round">
