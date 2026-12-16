@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="Pokémon Rivals app icon">
+  <img src="docs/images/icon.png" width="128" alt="Rivals app icon: a Poké Ball over crossed blue blades">
 </p>
 
 <h1 align="center">Pokémon Rivals</h1>
@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-2f7fb8"></a>
-  <img alt="Status: private beta" src="https://img.shields.io/badge/status-private%20beta-yellow">
-  <img alt="Platform: iOS 15+" src="https://img.shields.io/badge/platform-iOS%2015%2B-blue">
+  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-275775"></a>
+  <img alt="Status: private beta" src="https://img.shields.io/badge/status-private%20beta-19354d">
+  <img alt="Platform: iOS 15+" src="https://img.shields.io/badge/platform-iOS%2015%2B-2f6a89">
   <img alt="Fan project, not for sale" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
 
 > **Private beta.** Pokémon Rivals is an unofficial fan project in active development. It is shared privately with testers and is not on the App Store. Features, numbers and screens change from build to build. See [Credits & legal](docs/CREDITS.md).
 
 <p align="center">
-  <img src="docs/images/01-home.jpg" width="190" alt="Home tab with Party, Research, Journal and Goals cards">
+  <img src="docs/images/rivals-home.png" width="190" alt="The Rivals navy-and-cyan Home tab on an example trainer save">
   <img src="docs/images/03-expeditions.jpg" width="190" alt="Expeditions tab with the four regions">
   <img src="docs/images/05-battle.jpg" width="190" alt="A wild battle">
   <img src="docs/images/24-quads.jpg" width="190" alt="A Quads (2v2) friend battle">
@@ -47,7 +47,7 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 - **Poké Mart and money.** Earn ₽ from trainers and sell items, then buy balls, potions, TMs, berries and more as research projects and badges unlock them.
 - **Safari Zone.** A short active run with a step and ball limit, hidden finds and a Warden who rewards what you catch, in Kanto, Johto, Hoenn and Sinnoh's Great Marsh.
 - **Your Home, your way.** Customize Home lets you drag cards into any order and make them Full or Half width, with optional Eggs, Pokédex mosaic, Shiny hunt and Friends cards.
-- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Ocean (default) and nine other colour themes, 16 background colours, app icons that also show on phone notifications, 120 Hz on ProMotion iPhones, landscape layouts, consistent popups and automatic backups.
+- **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Rivals navy and cyan, with other selectable colour themes, 16 background colours, app icons that also show on phone notifications, 120 Hz on ProMotion iPhones, landscape layouts, consistent popups and automatic backups.
 
 <p align="center">
   <img src="docs/images/02-party.jpg" width="130" alt="Party">
