@@ -1,13 +1,12 @@
 # Installation
 
-Pokémon Rivals is not on the App Store or TestFlight. It is distributed as an **`.ipa` file** attached to each [release](https://github.com/xPlaidx/Pokemon-Rivals/releases), and installed ("sideloaded") on your own device.
+Pokémon Rivals is not on the App Store or TestFlight. Current signed builds are shared through a **private Safari installer**. The project owner can also provide a signed **`.ipa` file** for manual installation. GitHub is public but its release listings may not include the current iOS build.
 
 ## Requirements
 
 - iPhone or iPad running **iOS / iPadOS 15 or later**.
-- About **100 MB** of free space (the download is about 33 MB).
-- A Mac or Windows PC for installing, unless you use SideStore.
-- Access to this private repository (ask the project owner to invite you).
+- Enough storage for the download and install.
+- The owner-provided installer link, install code, and access to its network. A computer is only needed for the manual installation option.
 - **Your device registered with the project** (step 1 below). Release IPAs only install on registered devices.
 
 ## How the IPA is signed
@@ -34,13 +33,13 @@ Connect the iPhone by USB, unlock it, and tap **Trust This Computer** if prompte
 
 1. In the Apple Developer account, open **Certificates, Identifiers & Profiles → Devices** and register the UDID.
 2. Add the device to the **Pokemon Rivals** provisioning profile (edit the profile, tick the new device, save and regenerate it). ([Apple's Ad Hoc profile guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/))
-3. Export a **fresh `.ipa`** from Xcode with that profile (method **Ad Hoc**), then attach it to the release. An IPA built before a device was added will not install on that device.
+3. Export a **fresh `.ipa`** from Xcode with that profile (method **Ad Hoc**), then publish it to the private installer. An IPA built before a device was added will not install on that device.
 
 ## Step 2 (easiest): Install from Safari on your iPhone
 
 Once your device is in the build's profile (Step 1) and the project owner has published the build:
 
-1. Open the install page the owner gave you (for example `https://edith.tailfa5a02.ts.net:10000/install`) in **Safari**. The host is reachable only while **Tailscale** is connected on your phone.
+1. Open the install page the owner gave you in **Safari**. The host is reachable only while **Tailscale** is connected on your phone.
 2. Enter the **install code** the owner gave you and tap **Get Rivals**, then **Install Rivals**, then **Install** when iOS asks.
 3. If prompted, turn on **Settings → Privacy & Security → Developer Mode**, restart, and confirm.
 4. Open **Rivals** from the Home Screen.
@@ -74,7 +73,7 @@ For registered devices: open **Apple Configurator**, select the device, choose *
 These apps re-sign the IPA with **your own Apple ID** and keep it refreshed. They are third-party tools; follow their own setup guides. Push notifications (friend requests and challenges while the app is closed) do not work with this method.
 
 1. Install **SideStore** (<https://sidestore.io>) or **AltStore** (<https://altstore.io>) and sign in with your Apple ID.
-2. Download the `.ipa` from the release to your iPhone (Safari → Files).
+2. Ask the project owner for an appropriate `.ipa` and save it to Files.
 3. In SideStore/AltStore, open **My Apps**, tap **+**, and choose the IPA.
 4. On first launch iOS may ask you to trust the developer: **Settings → General → VPN & Device Management**, then tap your Apple ID and **Trust**.
 
@@ -89,15 +88,15 @@ The option appears once you have attempted a sideload or connected the device to
 
 ## Updating
 
-Each build has a new version number (for example Beta 2.0.5). To update:
+Open **Settings → App updates → Check for Updates**. To update manually:
 
-1. Download the newer IPA from the [releases](https://github.com/xPlaidx/Pokemon-Rivals/releases).
+1. Get the newer signed IPA from the project owner.
 2. Install it **over the existing app** with the same method (Sideloadly, Normal Install). **Do not delete the app first**: deleting removes your on-device save. Installing over it keeps your progress.
 3. After an update, the app shows a **What's Changed** popup.
 
 The app also checks for new builds when you open it and every 10 minutes while it is open. When one is published you see **Update available** (and a notification if **Settings → Notifications → New app versions** is on). Tap it to open the install page the project owner set up, enter the install code they gave you, and install over the existing app.
 
-Your version is shown at the bottom of **Settings** ("Pokémon Rivals · Beta 2.0.5").
+Your version is shown at the bottom of **Settings** (for example, 3.7.0 on Main).
 
 ## Protect your save
 

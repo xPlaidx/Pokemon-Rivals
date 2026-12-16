@@ -1,5 +1,14 @@
 ## Version 2.10.0 (379) · Main and Beta · December 11, 2026
 
+## 3.7.0 • Trainer Legacy
+
+- **Hall of Fame:** View regional League wins and the exact team saved for new clears. Older clears show only what was recorded.
+- **Pokémon Memories:** See catch, hatch, evolution and League milestones from a Pokémon’s details.
+- **Champion Ribbons:** Winning Pokémon earn a cosmetic ribbon that opens their Hall of Fame entry.
+- **Adventure Log:** Browse the combined trainer history, with representative sprites and filters for region and event type.
+- **Appearance:** The navy-and-icy-blue Rivals theme is the default for fresh installs. Existing selections are preserved.
+
+
 - **Hunts:** Claim banked rewards when the hunt ends. Pokémon EXP and catches still count immediately. Long hunt summaries load in batches, and a failed throw no longer looks like a catch.
 - **Legendary Catches:** Every successful catch now adds that Pokémon to your Collection, even if you already own one.
 - **Friends & Trades:** Show friends up to three Pokémon you’re looking for. The message header stays below the status bar, and opening an existing trade no longer flashes.
