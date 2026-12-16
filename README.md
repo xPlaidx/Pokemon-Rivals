@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xPlaidx/Pokemon-Rivals/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-275775"></a>
+  <a href="#get-the-app"><img alt="Install Pokémon Rivals" src="https://img.shields.io/badge/install-private%20iOS%20build-275775"></a>
   <img alt="Status: private beta" src="https://img.shields.io/badge/status-private%20beta-19354d">
   <img alt="Platform: iOS 15+" src="https://img.shields.io/badge/platform-iOS%2015%2B-2f6a89">
   <img alt="Fan project, not for sale" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
@@ -36,6 +36,7 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 - **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups. Sinnoh uses Gen 4 rules and Platinum's text box.
 - **Four regions, 493 species.** Kanto, Johto, Hoenn and Sinnoh unlock in sequence, with 54, 63, 76 and 84 destinations respectively (Sinnoh's come from Platinum), source encounter tables, daily swarms and visitors, shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
 - **Trainers, Gyms and rivals.** Eight Gyms per region, regional rivals, Elite Four and Champions, the Sevii Islands after the Kanto Champion, and Team Galactic's story battles in Sinnoh.
+- **Trainer Legacy.** Open Trainer ID for the Hall of Fame and Adventure Log. New League victories save the winning team. Pokémon have personal Memories and can earn Champion Ribbons that link back to their Hall of Fame entry.
 - **Battle Frontier.** Platinum's Battle Tower, Battle Factory (rent three Pokémon) and Battle Hall, with streaks, bosses and Battle Points to spend in the BP shop.
 - **Builds.** Save a held item and up to four moves for a Pokémon, group builds into teams, and use them in the Frontier and friend battles without changing the Pokémon itself.
 - **Friend battles, your way.** Add friends, then fight them in **Singles** (3 Pokémon), **Doubles** (4 Pokémon, two at a time), **Triples** (a three-trainer free-for-all) or **Quads** (2v2 with a partner). Simulator accounts can play Doubles, Triples and Quads offline against trainer AIs. Friend battles are just for fun and pay no rewards.
@@ -50,7 +51,7 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 - **Polish.** Haptics, interface sounds, confetti for big moments, springy animations, a Dynamic Island companion, Rivals navy and cyan, with other selectable colour themes, 16 background colours, app icons that also show on phone notifications, 120 Hz on ProMotion iPhones, landscape layouts, consistent popups and automatic backups.
 
 <p align="center">
-  <img src="docs/images/02-party.jpg" width="130" alt="Party">
+  <img src="docs/images/rivals-hall-of-fame.png" width="130" alt="Hall of Fame showing the team for a sample Johto League win">
   <img src="docs/images/16-pokemon-detail.jpg" width="130" alt="A Pokémon's details">
   <img src="docs/images/18-move-learner.jpg" width="130" alt="Move Learner">
   <img src="docs/images/10-idle-expedition.jpg" width="130" alt="Idle expedition plan">
@@ -66,9 +67,9 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 
 ## Get the app
 
-1. Send the project owner your iPhone's **UDID** privately (the [installation guide](docs/INSTALLATION.md#step-1-get-your-device-id-udid-and-send-it-to-the-owner) shows how to find it). The IPA only installs on registered devices.
-2. Open the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and download the `.ipa` file.
-3. Install it with **Sideloadly → Advanced Options → Normal Install**. See the [installation guide](docs/INSTALLATION.md) for every step and other methods. Once it is installed, the app tells you when a new build is available.
+1. Send the project owner your iPhone’s **UDID** privately. The [installation guide](docs/INSTALLATION.md#step-1-get-your-device-id-udid-and-send-it-to-the-owner) shows how to find it.
+2. After your device is registered, open the private install link the owner gives you in **Safari** and follow the install prompts.
+3. Already playing? Go to **Settings → App updates → Check for Updates**. Install over the existing app to keep your local progress.
 
 Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your device, with automatic backups you can keep in iCloud Drive or Files.
 
@@ -92,8 +93,8 @@ In the app, go to **Settings → Help → Feedback** to email a message with scr
 
 | | |
 | --- | --- |
-| Current version | See the [latest release](https://github.com/xPlaidx/Pokemon-Rivals/releases/latest) and the [changelog](CHANGELOG.md) |
-| Stage | Beta. Main and Beta share the 2.0.x version line: Beta builds go first, and a Main release is a verified Beta build promoted unchanged |
+| Current iOS Main build | **3.7.0 (448), Trainer Legacy.** Distributed through the private installer. See the [changelog](CHANGELOG.md) for release history. |
+| Stage | Private testing. Main is the stable channel for registered devices; Beta receives changes first. |
 | Regions | Kanto, Johto, Hoenn and Sinnoh (Gen 4 rules and Platinum data) playable with sequential unlocks. Hoenn event-only encounters remain deferred |
 | Platforms | iOS and iPadOS 15+ |
 
@@ -103,9 +104,9 @@ The app, the game server and the shared rules are in the [`app/`](app) folder. S
 
 ## Disclaimer
 
-Pokémon Rivals is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of their respective owners. The bundled artwork and audio are third-party material and are **not** covered by any open-source license. See [Credits & legal](docs/CREDITS.md). Because of this, this repository is private and release files are for invited testers only.
+Pokémon Rivals is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of their respective owners. The bundled artwork and audio are third-party material and are **not** covered by any open-source license. See [Credits & legal](docs/CREDITS.md). The repository is public. Current signed builds and installer access are for invited testers only.
 
-### Gemini build assistant (Beta pilot)
+### Historical developer note: Gemini pilot (not current setup)
 
 The Gemini endpoint is disabled unless `RIVALS_GEMINI_FREE_TIER_API_KEY` is present on the Rivals server and the authenticated player’s trainer ID is in the comma-separated `RIVALS_GEMINI_PILOT_TRAINER_IDS` allowlist. An active Beta access code is also required. Do not enable it without first confirming that the pilot is eligible under the [Gemini API terms](https://ai.google.dev/gemini-api/terms), including the developer-use, age and location restrictions. If eligible, use an API key from a dedicated, unbilled Google AI Studio project. Keep it in the server environment or in a server-owned mode-0600 `.gemini-pilot.json` in the persistent data directory with `apiKey` and a single `trainerId`. Never put it in the iOS app or repository. The app cannot verify the billing tier of a key. There is no paid fallback or automatic retry.
 
