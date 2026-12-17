@@ -35,7 +35,7 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 | **Home** | Your overview, with a time-of-day greeting. Cards for Battle Requests (when a friend wants to battle), the Up Next / Getting started guide, Party, Research, Journal, Goals, Shiny hunt, Bag and, if you add them, Eggs, Pokédex and Friends. A green dot on a card means something new has opened. The header shows Daily and Weekly quest rings (tap one for the Journal). Tap the trainer avatar for your **Trainer ID** card, or press and hold it to open **Customize Home** (see below). |
 | **Pokémon** | **Party** (six Pokémon), **Collection** (everything you've caught, in boxes) and **Pokédex** (seen and caught, habitats and details, one dex per region). Each card shows live HP and how long until it has recovered (see [HP, PP and healing](#hp-pp-and-healing)). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items, Builds and evolution info. The egg circle at the top opens **Eggs** and the **Day Care**. |
 | **Items** | The **Bag** and the **Poké Mart**, with your ₽ and ticket count at the top (see [Items](#items) and [Money and the Poké Mart](#money-and-the-poké-mart)). |
-| **Expeditions** | The world map. Pick a region, then a location to explore, battle trainers, or send an idle expedition. |
+| **Expeditions** | Pick a region, then a destination to explore, battle trainers, or send an idle expedition. |
 | **Battles** | The **Battle Frontier**, your **Builds**, and your rivals and friends, where you start a battle in any of the friend battle modes. The gear at the top opens **Settings**; you can also press and hold this tab. A battle in progress shows here and can be resumed. |
 
 At the top of the Items, Expeditions and Battles tabs you'll see your **ticket count**. Tap it to buy more at the Poké Mart.
@@ -89,7 +89,7 @@ Losing a wild or trainer battle costs nothing extra, but your Pokémon stay as h
 
 ## Expeditions
 
-Open the **Expeditions** tab and choose a region. Kanto is open from the start; Johto, Hoenn and Sinnoh unlock in order as you beat the previous region's Champion.
+Open the **Expeditions** tab and choose a region. Kanto is open from the start; Johto, Hoenn and Sinnoh unlock in order as you beat the previous region's Champion. Route artwork can follow the time of day. Find seasonal challenges and rewards in Home → **World Events**. Tap its header to collapse it, or move or hide it in Customize Home.
 
 <img src="images/04-location.jpg" width="220" align="right" alt="A location page">
 
@@ -223,7 +223,7 @@ Ultra Balls, Expedition tickets, Rare Candy and rare healing items come from har
 
 ## Eggs
 
-Tap the **egg circle** at the top right of the **My Pokémon** tab to open the Eggs page. An egg hatches with **real time in an incubator** (even with the game closed) plus **your wins**: every wild catch or defeat while it is in there, idle expeditions included, takes a slice off. So you can wait, grind, or mix the two. You start with 1 incubator; Oak's *Second incubator* and *Third incubator* projects add more. You can hold any number of eggs, and they do not need to be in your team.
+Tap the **egg circle** at the top right of the **My Pokémon** tab to open the Eggs page. An egg hatches with **real time in an incubator** (even with the game closed) plus **activity**: wild catches and defeats, including on idle expeditions, take a slice off. Each completed Tower, Factory or Hall battle adds one wild catch worth of progress, win or lose. Leaving early doesn’t count. So you can wait, grind, or mix the two. You start with 1 incubator; Oak's *Second incubator* and *Third incubator* projects add more. You can hold any number of eggs, and they do not need to be in your team.
 
 | Rarity | Wins that would hatch it alone | Hatchling |
 | --- | --- | --- |
@@ -378,9 +378,11 @@ Guest and Simulated play is fully offline, and a fresh install works with no ser
 
 ### Friend battles
 
-<img src="images/23-battle-modes.jpg" width="200" align="right" alt="Choosing a battle mode">
+<img src="images/rivals-battle-rooms.png" width="200" align="right" alt="Battle Rooms and Battle Stats">
 
-Friend battles are just for fun: they pay no tickets, EXP, items or money, only your record against that friend. Tap a friend's **Battle** (on the **Battles** tab), choose a mode, then pick your team from your **Party** or your whole **Collection**. Your Pokémon are scaled to Lv. 50, and your **Builds** can be used. Choices are hidden until the turn plays out.
+Open **Battles → Battle Rooms**, or challenge a friend directly. Each trainer builds a preview roster of six from Party, Collection, saved Builds or a saved Team. Preview reveals species and forms, not moves or items. After preview, each trainer privately chooses the lineup and leads for the format. Pokémon battle at Lv. 50.
+
+Choose **Best of three** in Singles or Doubles. First to two wins takes the series. Keep your six and privately pick a lineup and lead for each game. Finished friend battles offer a rematch when everyone accepts. Open **Battle Stats** below Battle Rooms to see your games and series by format, then tap a friend’s name for your head-to-head record. Friend battles don't award game currency, tickets, items or EXP.
 
 | Mode | Teams | How it plays |
 | --- | --- | --- |
@@ -395,4 +397,4 @@ In rooms with several people, a turn that sits for two minutes is played by a tr
 
 <br clear="right">
 
-Account creation and the server address setting are still being finished, so guest play is the recommended way to test today.
+Friend rooms and persistent friend-battle records require a signed-in account. Guest play supports local features.

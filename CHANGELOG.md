@@ -1,3 +1,11 @@
+## 3.8.0 • Living World & Rivals
+
+- **Friend battles:** Pick a six-Pokémon preview roster from Party, Box, Builds or Teams. Rematch from the results or play best-of-three Singles and Doubles.
+- **Battle Stats & Rivalries:** Browse game and series records by format and see a friend’s head-to-head record.
+- **Living World:** Seasonal catch challenges, themed rewards and announcements, customizable World Events on Home, and optional time-of-day lighting.
+- **Egg hatching:** Each completed Frontier battle adds one wild catch worth of progress to incubating eggs.
+- **Expeditions & Training:** Targeted hunts keep their target when it’s unavailable. Batch vitamins stop at the EV cap.
+
 ## Version 2.10.0 (379) · Main and Beta · December 11, 2026
 
 ## 3.7.0 • Trainer Legacy

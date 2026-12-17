@@ -39,10 +39,11 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 - **Trainer Legacy.** Open Trainer ID for the Hall of Fame and Adventure Log. New League victories save the winning team. Pokémon have personal Memories and can earn Champion Ribbons that link back to their Hall of Fame entry.
 - **Battle Frontier.** Platinum's Battle Tower, Battle Factory (rent three Pokémon) and Battle Hall, with streaks, bosses and Battle Points to spend in the BP shop.
 - **Builds.** Save a held item and up to four moves for a Pokémon, group builds into teams, and use them in the Frontier and friend battles without changing the Pokémon itself.
-- **Friend battles, your way.** Add friends, then fight them in **Singles** (3 Pokémon), **Doubles** (4 Pokémon, two at a time), **Triples** (a three-trainer free-for-all) or **Quads** (2v2 with a partner). Simulator accounts can play Doubles, Triples and Quads offline against trainer AIs. Friend battles are just for fun and pay no rewards.
+- **Friend battles and rivalries.** Build a six-Pokémon preview roster from Party, Box, saved Builds or a saved Team, then privately select your lineup. Play Singles, Doubles, Triples or Quads. Singles and Doubles can be best of three. Rematch from the results, or open Battle Stats and a friend's head-to-head record.
+- **Living World.** Browse regions by destination, see optional time-of-day lighting, and catch featured Pokémon for seasonal rewards. Collapse, move or hide the World Events card on Home.
 - **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
 - **Idle expeditions.** Pick an Expedition Party of up to 6 Pokémon from your whole collection, choose which balls to bring and send them away for 4 hours (3 or 2 with Rydel's Acro and Mach Bikes). Pokémon whose types suit the place earn bonus EXP and perks.
-- **Eggs and the Day Care.** Incubators hatch eggs with real time and your wins. After Oak's Day Care research, parents can train, hold items and leave eggs, with IVs passed down like the games.
+- **Eggs and the Day Care.** Incubators hatch eggs with real time, wild catches and defeats, and completed Tower, Factory and Hall battles. After Oak's Day Care research, parents can train, hold items and leave eggs, with IVs passed down like the games.
 - **Move Learner.** Teach level-up moves, TMs and HMs from one popup, pick from a dropdown of learnable moves and reorder your battle menu.
 - **Goals, Journal and research.** Collapsible **Goals** sections with long chains and milestones, daily and weekly Journal objectives, legendary investigations, and Professor Oak's Lab, where research points fund projects that stock the Poké Mart and unlock the Day Care, bikes, TMs and more.
 - **Poké Mart and money.** Earn ₽ from trainers and sell items, then buy balls, potions, TMs, berries and more as research projects and badges unlock them.
@@ -57,7 +58,7 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
   <img src="docs/images/10-idle-expedition.jpg" width="130" alt="Idle expedition plan">
   <img src="docs/images/14-goals.jpg" width="130" alt="Goals">
   <img src="docs/images/12-oaks-lab.jpg" width="130" alt="Professor Oak's Lab">
-  <img src="docs/images/22-battles.jpg" width="130" alt="Battles tab">
+  <img src="docs/images/rivals-battle-rooms.png" width="130" alt="Battle Rooms with Best of three selected and Battle Stats below">
   <img src="docs/images/25-builds.jpg" width="130" alt="Builds">
   <img src="docs/images/20-day-care.jpg" width="130" alt="Day Care">
   <img src="docs/images/21-poke-mart.jpg" width="130" alt="Poké Mart">
