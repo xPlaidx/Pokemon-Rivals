@@ -16,6 +16,8 @@ What is planned for Pokémon Rivals. This is a living list: ideas move around, a
 
 ## Recently shipped
 
+- **World Tournament and Frontier expansion** (4.0.0): Regional solo cups, the World Championship and private Friends brackets; Battle Castle, Battle Arcade and the Frontier Passport; special opponent introductions and adaptive Champion music.
+
 - **Competitive Teams and popups** (2.0.6, Beta): redesigned Competitive Teams and Builds with richer cards and tap-to-build editors, Collection or Competitive team source in the Battle Tower, Battle Hall and friend battles, and one Close control per popup.
 - **Back swipe, objectives look and berries** (2.0.9, Beta): back swipe works from anywhere on screen, location groups remember open or closed, Goals, Journal and Research share one look, EV berries can be used several at a time, and Gen 4 Pokémon evolve before Sinnoh.
 - **Build sheet, update popup and Move Learner polish** (2.0.11, Beta): build sheets scroll by touch, Edit build and Builds/Teams cards are tidier, the update popup and zoom no longer cut popups off, and Moves it can learn shows full move info.
