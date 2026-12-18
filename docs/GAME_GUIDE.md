@@ -3,7 +3,7 @@
 How to play Pokémon Rivals. Numbers below are accurate for the current beta and may change while the game is balanced. The in-app **Welcome tour** (Settings → Help → Welcome tour) gives a short version of this page.
 
 **Contents**
-[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Safari Zone](#safari-zone) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Battle Frontier](#battle-frontier) · [Builds](#builds) · [Level caps](#level-caps) · [Money and the Poké Mart](#money-and-the-poké-mart) · [Poké Balls](#poké-balls) · [Eggs](#eggs) · [Day Care](#day-care) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
+[Getting started](#getting-started) · [The five tabs](#the-five-tabs) · [Battles](#battles) · [Catching](#catching-pokémon) · [Expeditions](#expeditions) · [Safari Zone](#safari-zone) · [Idle expeditions](#idle-expeditions) · [Tickets](#tickets) · [Trainers, Gyms and the rival](#trainers-gyms-and-your-rival) · [Battle Frontier](#battle-frontier) · [World Tournament](#world-tournament) · [Builds](#builds) · [Level caps](#level-caps) · [Money and the Poké Mart](#money-and-the-poké-mart) · [Poké Balls](#poké-balls) · [Eggs](#eggs) · [Day Care](#day-care) · [Research](#research-the-journal-and-professor-oaks-lab) · [Shiny chain](#shiny-chain) · [Growing your team](#growing-your-team) · [HP, PP and healing](#hp-pp-and-healing) · [Items](#items) · [Settings](#settings) · [Backups](#backups) · [Accounts](#accounts-and-online-play)
 
 ---
 
@@ -36,7 +36,7 @@ You pick a starter: **Bulbasaur**, **Charmander** or **Squirtle**. New players a
 | **Pokémon** | **Party** (six Pokémon), **Collection** (everything you've caught, in boxes) and **Pokédex** (seen and caught, habitats and details, one dex per region). Each card shows live HP and how long until it has recovered (see [HP, PP and healing](#hp-pp-and-healing)). Drag cards to reorder your team. Tap a Pokémon for stats, moves, held items, Builds and evolution info. The egg circle at the top opens **Eggs** and the **Day Care**. |
 | **Items** | The **Bag** and the **Poké Mart**, with your ₽ and ticket count at the top (see [Items](#items) and [Money and the Poké Mart](#money-and-the-poké-mart)). |
 | **Expeditions** | Pick a region, then a destination to explore, battle trainers, or send an idle expedition. |
-| **Battles** | The **Battle Frontier**, your **Builds**, and your rivals and friends, where you start a battle in any of the friend battle modes. The gear at the top opens **Settings**; you can also press and hold this tab. A battle in progress shows here and can be resumed. |
+| **Battles** | The **Battle Frontier**, the **World Tournament**, your **Builds**, and your rivals and friends, where you start a battle in any of the friend battle modes. The gear at the top opens **Settings**; you can also press and hold this tab. A battle in progress shows here and can be resumed. |
 
 At the top of the Items, Expeditions and Battles tabs you'll see your **ticket count**. Tap it to buy more at the Poké Mart.
 
@@ -188,8 +188,22 @@ The **Battle Frontier** is at the top of the **Battles** tab. It opens when you 
 | **Battle Tower** | Bring 3 of your own Pokémon (no repeated species or held items). Win 7 battles in a row to finish a round, with a full heal between battles and a Frontier Brain at the end of the longer streaks. |
 | **Battle Factory** | Rent 3 of 6 Pokémon, then swap one after each win. |
 | **Battle Hall** | Bring one Pokémon and pick the type of the next challenger. |
+| **Battle Castle** | Bring three. HP, PP, and status carry between battles. Spend Castle Points from wins on recovery, scouting, or a one-battle item loan. |
+| **Battle Arcade** | Bring three. Stop the board to set the opening weather before choosing a lead, or use the still-board option. |
 
-You earn BP for wins and finished rounds, up to a daily limit. After the limit, Tower wins pay ₽ instead. Spend BP in the **BP shop**: Bottle Caps, Nature Mints, Ability Pills, the EV Reset Band, the Punching Bag, Macho Brace and the competitive berries. Tap an item in the shop to read what it does. The result card shows your BP, round progress and your best streak.
+You earn BP for wins and finished rounds, up to a daily limit. After the limit, Tower wins pay ₽ instead. Spend BP in the **BP shop**: Bottle Caps, Nature Mints, Ability Pills, the EV Reset Band, the Punching Bag, Macho Brace and the competitive berries. Tap an item in the shop to read what it does. The result card separates your total BP from what you earned this battle. Tap **Passport** inside Battle Frontier to find the ten facility stamps and the exact wins needed to earn them. An active run has its Retire button inside its facility card.
+
+<br clear="right">
+
+## World Tournament
+
+<img src="images/rivals-world-tournament.png" width="200" align="right" alt="Johto Cup expanded in the World Tournament list, with opponents, rewards, and Enter cup">
+
+Open **World Tournament** below Battle Frontier in the **Battles** tab. Each region’s League victory unlocks its solo cup. Win all four cups to qualify for the World Championship. Tap a cup to expand its matchups, first-clear rewards, and repeat-clear BP in place.
+
+Solo cups are **Lv. 50 Singles** with three Pokémon. Your team heals between matches, and you cannot use Bag items. First regional clears earn a Trainer ID title and ribbons for your team; the first Championship win earns the World Champion title and records the winning team in the Hall of Fame. Repeat clears earn up to **5 BP per regional cup** or **12 BP for the Championship**, subject to the shared daily BP limit.
+
+Use **Friends** to host a private four-seat bracket. Invite one to three friends; CPU trainers fill remaining seats. Friend brackets record results but do not award BP.
 
 <br clear="right">
 

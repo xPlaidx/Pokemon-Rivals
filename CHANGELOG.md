@@ -1,3 +1,9 @@
+## 4.0.0 · World Tournament & Frontier Expansion
+
+- **World Tournament:** Clear the four regional cups to unlock the World Championship, or host a private bracket with up to three friends. Solo victories can earn titles, team ribbons, a Hall of Fame entry, and repeat-clear BP.
+- **Battle Frontier:** Try Castle, where HP and PP carry between battles, and Arcade, where you set the opening weather before picking your lead. Track all ten facility stamps in the Frontier Passport.
+- **Battle Presentation:** Champions, Frontier Brains, and friends get special intros. Champion music builds on the final opposing Pokémon, and results make BP earned and series scores easier to read.
+
 ## 3.8.0 • Living World & Rivals
 
 - **Friend battles:** Pick a six-Pokémon preview roster from Party, Box, Builds or Teams. Rematch from the results or play best-of-three Singles and Doubles.

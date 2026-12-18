@@ -33,17 +33,20 @@ The app has five tabs: **Home**, **Pokémon** (Party, Collection and Pokédex, p
 
 ## Highlights
 
-- **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups. Sinnoh uses Gen 4 rules and Platinum's text box.
+**Latest private release: 4.0.0.** The World Tournament, an expanded Battle Frontier, and new battle presentation are now available on the standard install channel. Existing players can update from **Check for Updates**.
+
+- **Cartridge-style battles.** Gen III battle screen, info boxes, sprites, cries and music, driven by the Pokémon Showdown battle simulator, with one result card for rewards, EXP and level-ups. Sinnoh uses Gen 4 rules and Platinum's text box. Champions, Frontier Brains and friends receive special intros, and Champion music changes on the final opposing Pokémon.
 - **Four regions, 493 species.** Kanto, Johto, Hoenn and Sinnoh unlock in sequence, with 54, 63, 76 and 84 destinations respectively (Sinnoh's come from Platinum), source encounter tables, daily swarms and visitors, shiny hunting (a shiny chain and the Shiny Charm), evolutions, EXP Share, Rare Candy and held items.
 - **Trainers, Gyms and rivals.** Eight Gyms per region, regional rivals, Elite Four and Champions, the Sevii Islands after the Kanto Champion, and Team Galactic's story battles in Sinnoh.
 - **Trainer Legacy.** Open Trainer ID for the Hall of Fame and Adventure Log. New League victories save the winning team. Pokémon have personal Memories and can earn Champion Ribbons that link back to their Hall of Fame entry.
-- **Battle Frontier.** Platinum's Battle Tower, Battle Factory (rent three Pokémon) and Battle Hall, with streaks, bosses and Battle Points to spend in the BP shop.
+- **Battle Frontier.** Build streaks in Tower, Factory, Hall, Castle and Arcade. Castle carries HP and PP between battles; Arcade sets the opening weather before you choose your lead. The Frontier Passport tracks ten facility stamps. Spend earned BP in the BP shop.
+- **World Tournament.** Clear the four regional cups to unlock the World Championship, or host a private bracket for two to four friends including the host. CPUs fill empty seats. First solo clears can earn titles, ribbons and a Hall of Fame entry.
 - **Builds.** Save a held item and up to four moves for a Pokémon, group builds into teams, and use them in the Frontier and friend battles without changing the Pokémon itself.
 - **Friend battles and rivalries.** Build a six-Pokémon preview roster from Party, Box, saved Builds or a saved Team, then privately select your lineup. Play Singles, Doubles, Triples or Quads. Singles and Doubles can be best of three. Rematch from the results, or open Battle Stats and a friend's head-to-head record.
 - **Living World.** Browse regions by destination, see optional time-of-day lighting, and catch featured Pokémon for seasonal rewards. Collapse, move or hide the World Events card on Home.
 - **Free active play with lasting HP.** Wild encounters cost nothing and Poké Balls are the limit on catching. Pokémon keep the HP, PP and status a battle leaves them and recover over 30 minutes, with potions, drinks and a Pokémon Center Voucher to speed it up.
 - **Idle expeditions.** Pick an Expedition Party of up to 6 Pokémon from your whole collection, choose which balls to bring and send them away for 4 hours (3 or 2 with Rydel's Acro and Mach Bikes). Pokémon whose types suit the place earn bonus EXP and perks.
-- **Eggs and the Day Care.** Incubators hatch eggs with real time, wild catches and defeats, and completed Tower, Factory and Hall battles. After Oak's Day Care research, parents can train, hold items and leave eggs, with IVs passed down like the games.
+- **Eggs and the Day Care.** Incubators hatch eggs with real time, wild catches and defeats, and completed Battle Frontier battles. After Oak's Day Care research, parents can train, hold items and leave eggs, with IVs passed down like the games.
 - **Move Learner.** Teach level-up moves, TMs and HMs from one popup, pick from a dropdown of learnable moves and reorder your battle menu.
 - **Goals, Journal and research.** Collapsible **Goals** sections with long chains and milestones, daily and weekly Journal objectives, legendary investigations, and Professor Oak's Lab, where research points fund projects that stock the Poké Mart and unlock the Day Care, bikes, TMs and more.
 - **Poké Mart and money.** Earn ₽ from trainers and sell items, then buy balls, potions, TMs, berries and more as research projects and badges unlock them.
@@ -78,7 +81,7 @@ Requires iOS 15 or later (iPhone and iPad). Your progress is stored on your devi
 
 | Guide | What's in it |
 | --- | --- |
-| [Game guide](docs/GAME_GUIDE.md) | How to play: every tab, battles and friend battle modes, catching, expeditions, the Day Care, the Battle Frontier, Builds, research and settings |
+| [Game guide](docs/GAME_GUIDE.md) | How to play: every tab, battles and friend battle modes, catching, expeditions, the Day Care, the Battle Frontier, World Tournament, Builds, research and settings |
 | [Installation](docs/INSTALLATION.md) | Installing and updating the IPA, finding your device ID, backups, troubleshooting |
 | [FAQ](docs/FAQ.md) | Quick answers to common questions |
 | [Changelog](CHANGELOG.md) | What changed in every build |
