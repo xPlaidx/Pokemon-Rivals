@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Icon, Sprite } from "./art";
+import { Icon, Sprite, ShinyMark } from "./art";
 import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import { FRIEND_TEAM_SIZE } from "../shared/friend-battle.js";
 import { useFeedbackEnabled } from "./ConfirmedFeedback";
@@ -7,8 +7,8 @@ import "./battle-rooms.css";
 
 export function RoomRoster({ roster, label }) {
   return <div className="battle-public-roster" role="group" aria-label={label}>
-    {roster.map(({ species, form }, i) =>
-      <span key={i} title={species}><Sprite species={species} form={form} size={28} /><small>{species}</small></span>)}
+    {roster.map(({ species, form, shiny }, i) =>
+      <span key={i} title={shiny ? `Shiny ${species}` : species}><Sprite species={species} form={form} shiny={!!shiny} size={28} /><small>{species}{shiny && <> <ShinyMark /></>}</small></span>)}
   </div>;
 }
 

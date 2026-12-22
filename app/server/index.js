@@ -2482,7 +2482,7 @@ const lobbyView = (r, p) => {
         ...(previews ? {
           submitted: !!ai || !!name && !!previews[name],
           joinable: !joined && index > 0 && lobbySeatFor(r, p.name, index),
-          ...(revealed && name && previews[name] ? { roster: previews[name].map(({ species, form }) => ({ species, form })) } : {}),
+          ...(revealed && name && previews[name] ? { roster: previews[name].map(({ species, form, shiny }) => ({ species, form, ...(shiny ? { shiny: true } : {}) })) } : {}),
         } : {}),
       };
     }),
