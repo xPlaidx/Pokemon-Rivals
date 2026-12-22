@@ -19,7 +19,7 @@ export function checkRoomPreview(player, ids, format) {
       !ids.every(id => typeof id === "string" && pool.some(mon => mon.id === id)))
     throw Error(`Choose ${count} different available Pokémon from your collection.`);
   return ids.map(id => {
-    const { species, form } = pool.find(mon => mon.id === id);
-    return { id, species, ...(Number.isInteger(form) ? { form } : {}) };
+    const { species, form, shiny } = pool.find(mon => mon.id === id);
+    return { id, species, ...(Number.isInteger(form) ? { form } : {}), ...(shiny ? { shiny: true } : {}) };
   });
 }

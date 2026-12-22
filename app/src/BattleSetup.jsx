@@ -6,7 +6,7 @@ import { RoomRoster } from "./BattleRooms";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import { createPortal } from "react-dom";
 import { roomPreviewCount } from "../shared/battle-rooms.js";
-import { Icon, Sprite } from "./art";
+import { Icon, Sprite, ShinyMark } from "./art";
 
 // Choose a public roster or private lineup from the player’s party and boxes.
 export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {}, roomPhase, allowedRoster = [], opponentRosters = [] }) {
@@ -102,10 +102,10 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
                 if (!c) return null;
                 const pos = picked.indexOf(id);
                 return <button key={id} type="button" className="btn secondary" aria-pressed={pos >= 0}
-                    aria-label={`${c.nickname || c.species}${pos >= 0 ? `, lineup slot ${pos + 1}` : ""}`}
+                    aria-label={`${c.shiny ? "Shiny " : ""}${c.nickname || c.species}${pos >= 0 ? `, lineup slot ${pos + 1}` : ""}`}
                     disabled={busy || (pos < 0 && picked.length >= size.max)} onClick={() => toggle(id)}>
                   <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={44} />
-                  <span>{c.nickname || c.species}</span>
+                  <span>{c.nickname || c.species}{c.shiny && <> <ShinyMark /></>}</span>
                   {pos >= 0 && <small>Slot {pos + 1}</small>}
                 </button>;
               })}
