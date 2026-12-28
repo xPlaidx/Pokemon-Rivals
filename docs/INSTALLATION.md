@@ -2,7 +2,7 @@
 
 **Current private channels (Dec 28, 2026):** Main 5.5.0 (567), Beta 5.5.4 (574). The shared server is 5.5.4 (573). Ask the project owner for the correct private install link; no installer credentials or signed packages are supplied on this documentation page.
 
-Pokémon Rivals is not on the App Store or TestFlight. Current signed builds are shared through a **private Safari installer**. The project owner can also provide a signed **`.ipa` file** for manual installation. GitHub is public but its release listings may not include the current iOS build.
+Pokémon Rivals is not on the App Store or TestFlight. Current signed builds are shared through a **private Safari installer**. The project owner can also provide a signed **`.ipa` file** for manual installation. GitHub lists current versions and release notes only; signed installation packages are never attached to public releases.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ Connect the iPhone by USB, unlock it, and tap **Trust This Computer** if prompte
 
 Once your device is in the build's profile (Step 1) and the project owner has published the build:
 
-1. Open the install page the owner gave you in **Safari**. The host is reachable only while **Tailscale** is connected on your phone.
+1. Open the install page the owner gave you in **Safari**. Use the private access instructions supplied by the maintainer.
 2. Enter the **install code** the owner gave you and tap **Get Rivals**, then **Install Rivals**, then **Install** when iOS asks.
 3. If prompted, turn on **Settings → Privacy & Security → Developer Mode**, restart, and confirm.
 4. Open **Rivals** from the Home Screen.
@@ -115,7 +115,7 @@ To restore on a new install: **Settings → Backup → Restore**, choose a backu
 | --- | --- |
 | "Unable to install" or "integrity could not be verified" | Your phone isn't in this build's profile. Send the owner your UDID (Step 1) and install the fresh IPA they send, or use SideStore/AltStore to re-sign it. A build made before you were added will not install. |
 | The app opens, then stops opening after about a week | You re-signed it with a free Apple ID (7-day limit). Refresh it in SideStore/AltStore, or install the Ad Hoc IPA with Normal Install instead. |
-| Installing again fails after the owner added you | You have an old IPA. Download the newest one from the releases. |
+| Installing again fails after the owner added you | You have an old IPA. Request the newest signed build from the maintainer or private installer. |
 | No notification when someone sends a friend request | Push needs the Ad Hoc IPA installed with **Normal Install**, **Settings → Notifications** on, iOS notifications allowed for Rivals, and the game server set up for push (see [Development](DEVELOPMENT.md)). |
 | "Untrusted Developer" | **Settings → General → VPN & Device Management → your Apple ID → Trust**. |
 | "Developer Mode required" | Turn it on (see above) and restart. |
