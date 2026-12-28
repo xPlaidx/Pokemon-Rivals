@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.5.0" src="https://img.shields.io/badge/Main-5.5.0-275775">
-  <img alt="Beta 5.5.4" src="https://img.shields.io/badge/Beta-5.5.4-4b81a5">
+  <img alt="Beta 5.5.5" src="https://img.shields.io/badge/Beta-5.5.5-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -54,15 +54,15 @@ Classic pixel-art battlefields, animated attacks, trainer and legendary introduc
 
 **[View the complete screenshot gallery →](docs/SHOWCASE.md)**
 
-All gallery images are real captures from the current Beta 5.5.4 build 574 using synthetic accounts and saves. They do not contain private player profiles or conversations.
+Gallery captures are from Beta 5.5.4 (unchanged screens) and Beta 5.5.5 (updated Messages), using synthetic accounts and saves. They do not contain private player profiles or conversations.
 
 ## Current releases
 
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.5.0** | 567 | Stable private release |
-| Beta | **5.5.4** | 574 | Latest private test release |
-| Shared game server | 5.5.4 | 573 | Active |
+| Beta | **5.5.5** | 576 | Latest private test release |
+| Shared game server | 5.5.5 | 575 | Active |
 
 Updated December 28, 2026. Beta-specific features are labeled above and detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
 

@@ -275,8 +275,15 @@ export function beginFactoryBattle(p, live = false, swap = null) {
   return run;
 }
 function factoryAi(run) {
-  if (factoryBrain(run.wins)) return SMART;
+  const brain=factoryBrain(run.wins);
   const round = factoryRound(run.wins);
+  if (formatOf(run)==="doubles") {
+    if (brain==="gold") return SMART;
+    if (brain==="silver") return BASIC | AI.TRY_TO_FAINT | AI.DOUBLES_LEARNING;
+    if (round<2) return AI.DOUBLES_LEARNING;
+    if (round<4) return BASIC | AI.DOUBLES_LEARNING;
+  }
+  if (brain) return SMART;
   return round < 2 ? 0 : round < 4 ? BASIC : SMART;
 }
 export function factoryBattleSetup(run) {

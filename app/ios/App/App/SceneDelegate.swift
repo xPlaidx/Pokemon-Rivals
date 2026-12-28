@@ -709,6 +709,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
     #endif
     private let appleIntelligence = RivalsAppleIntelligence()
     private let rotomViewport = RotomKeyboardViewport()
+    private let messageEditor = RivalsMessageEditor()
     private let audio = RivalsAudio()
     private let backup = RivalsBackup()
     private let mail = RivalsMail()
@@ -734,6 +735,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame else { return }
+        if message.name == "rivalsMessageEditor" {
+            guard let web = message.webView, web === rivalsBridge?.webView,
+                  let payload = message.body as? [String: Any] else { return }
+            messageEditor.handle(payload, web: web)
+            return
+        }
         if message.name == "rivalsPet" {
             let payload = message.body as? [String: Any]
             DispatchQueue.main.async { [weak self] in
@@ -928,6 +935,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         bridge.loadViewIfNeeded()
         // Capacitor installs its own notification delegate while loading; ours must come after it.
         UNUserNotificationCenter.current().delegate = RivalsNotifier.shared
+        bridge.webView?.configuration.userContentController.add(self, name: "rivalsMessageEditor")
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsHaptic")
         bridge.webView?.configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rivalsAppIcon")
         bridge.webView?.configuration.userContentController.add(self, name: "rivalsPet")
@@ -966,16 +974,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         if (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? Bool) == false { return }
         let hidden = notification.name == UIResponder.keyboardDidHideNotification
         var open = false
+        var visibleHeight = web.bounds.height
         if !hidden, let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
             let keyboard = window.screen.coordinateSpace.convert(frame, to: window)
             let bounds = window.bounds
             open = keyboard.maxY >= bounds.maxY - 8 && keyboard.width >= bounds.width * 0.7 &&
                 keyboard.intersection(bounds).height > 40
+            if open { visibleHeight = max(1, web.bounds.height - web.convert(keyboard, from: window).intersection(web.bounds).height) }
         }
         // Ignore close predictions until the system animation has finished.
         if !open && !hidden && notification.name != UIResponder.keyboardDidChangeFrameNotification { return }
         let state = open ? "up" : "down"
-        web.evaluateJavaScript("document.documentElement.dataset.rivalsNativeKeyboard='\(state)';window.dispatchEvent(new Event('rivals:native-keyboard'));")
+        let height = Int(visibleHeight.rounded(.down))
+        web.evaluateJavaScript("document.documentElement.dataset.rivalsNativeKeyboardHeight='\(height)';document.documentElement.dataset.rivalsNativeKeyboard='\(state)';window.dispatchEvent(new Event('rivals:native-keyboard'));")
     }
 
     // A tapped widget opens rivals://open/<screen>, which goes the same way as a tapped notification.
@@ -986,6 +997,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
 
     func sceneWillResignActive(_ scene: UIScene) {
         audio.stopAll()
+        messageEditor.close()
         // UIKit will report a new keyboard frame if it returns on activation.
         rivalsBridge?.webView?.evaluateJavaScript("delete document.documentElement.dataset.rivalsNativeKeyboard;window.dispatchEvent(new Event('rivals:native-keyboard'));")
     }
@@ -1663,6 +1675,119 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
     }
 }
 #endif
+
+// Use a genuine UIKit text view for Messages, not WKWebView's form-field
+// responder (which inserts the previous/next/Done accessory bar). The OS
+// supplies its own keyboard, rounded corners, predictions and dictation.
+@MainActor
+final class RivalsMessageEditor: NSObject, UITextViewDelegate {
+    private weak var web: WKWebView?
+    private var editor: UITextView?
+    private var id: String?
+    private var maximum = 1000
+    private var multiline = true
+
+    private func event(_ type: String, text: String? = nil, id: String, web: WKWebView) {
+        var payload: [String: Any] = ["type": type, "id": id]
+        if let text { payload["text"] = text }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload),
+              let json = String(data: data, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:message-editor',{detail:\(json)}));")
+    }
+
+    func close(notify: Bool = true) {
+        let field = editor, old = id, target = web
+        editor = nil; id = nil; web = nil
+        field?.delegate = nil
+        field?.resignFirstResponder()
+        field?.removeFromSuperview()
+        if let old, let target {
+            target.evaluateJavaScript("delete document.documentElement.dataset.rivalsMessageEditor;")
+            if notify { event("closed", id: old, web: target) }
+        }
+    }
+
+    func handle(_ payload: [String: Any], web: WKWebView) {
+        guard let token = payload["id"] as? String, token.count <= 80,
+              let action = payload["action"] as? String else { return }
+        if action == "open" {
+            close()
+            guard let parent = web.superview, web.window?.isKeyWindow == true else {
+                event("failed", id: token, web: web); return
+            }
+            let field = UITextView(frame: .zero)
+            self.web = web; self.id = token; self.editor = field
+            maximum = min(1000, max(1, payload["maxLength"] as? Int ?? 1000))
+            multiline = payload["multiline"] as? Bool ?? true
+            field.text = String((payload["text"] as? String ?? "").prefix(maximum))
+            field.delegate = self
+            field.backgroundColor = .clear
+            field.textContainer.lineFragmentPadding = 0
+            field.textContainer.widthTracksTextView = true
+            field.autocorrectionType = .yes
+            field.spellCheckingType = .yes
+            field.autocapitalizationType = multiline ? .sentences : .none
+            field.returnKeyType = multiline ? .default : .done
+            field.keyboardType = .default
+            field.keyboardAppearance = payload["dark"] as? Bool == true ? .dark : .light
+            field.inputAccessoryView = nil
+            field.accessibilityLabel = multiline ? "Message" : "Text entry"
+            field.isScrollEnabled = true
+            parent.addSubview(field)
+            layout(payload, web: web, field: field)
+            web.evaluateJavaScript("document.documentElement.dataset.rivalsMessageEditor='active';")
+            guard field.becomeFirstResponder() else {
+                close(notify: false); event("failed", id: token, web: web); return
+            }
+        } else if token == id, let field = editor {
+            switch action {
+            case "layout": layout(payload, web: web, field: field)
+            case "value":
+                if field.text == payload["expected"] as? String,
+                   let text = payload["text"] as? String { field.text = String(text.prefix(maximum)) }
+            case "close": close()
+            default: break
+            }
+        }
+    }
+    private func layout(_ payload: [String: Any], web: WKWebView, field: UITextView) {
+        guard let parent = web.superview,
+              let x = payload["x"] as? Double, let y = payload["y"] as? Double,
+              let width = payload["width"] as? Double, let height = payload["height"] as? Double,
+              let viewport = payload["viewportWidth"] as? Double, viewport > 0,
+              [x,y,width,height,viewport].allSatisfy({ $0.isFinite }), width>0, height>0 else { return }
+        let scale = web.bounds.width / CGFloat(viewport)
+        let rect = CGRect(x: CGFloat(x)*scale,y: CGFloat(y)*scale,width: CGFloat(width)*scale,height: CGFloat(height)*scale)
+        field.frame = web.convert(rect, to: parent)
+        let fontSize = CGFloat(payload["fontSize"] as? Double ?? 16)*scale
+        field.font = .systemFont(ofSize: min(32,max(12,fontSize)))
+        let padding = payload["padding"] as? [Double] ?? [10,12,10,12]
+        if padding.count == 4 {
+            field.textContainerInset = UIEdgeInsets(top: CGFloat(padding[0])*scale,left: CGFloat(padding[3])*scale,bottom: CGFloat(padding[2])*scale,right: CGFloat(padding[1])*scale)
+        }
+        if let color = payload["color"] as? String {
+            let values = color.split(whereSeparator: { !($0.isNumber || $0 == ".") }).compactMap { Double($0) }
+            if values.count >= 3 {
+                field.textColor = UIColor(red: CGFloat(values[0]/255),green: CGFloat(values[1]/255),blue: CGFloat(values[2]/255),alpha: 1)
+            }
+        }
+    }
+    func textViewDidChange(_ textView: UITextView) {
+        guard textView === editor, let id, let web else { return }
+        // Do not interrupt composing characters from an IME.
+        if textView.markedTextRange == nil && textView.text.count > maximum {
+            textView.text = String(textView.text.prefix(maximum))
+        }
+        event("text", text: textView.text, id: id, web: web)
+    }
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        if !multiline && text == "\n" { close(); return false }
+        return true
+    }
+    func textViewDidEndEditing(_ textView: UITextView) {
+        if textView === editor { close() }
+    }
+}
 
 // While the full-screen planner is open, only its transcript should scroll.
 // UIKit's keyboard focus may pan the outer WKWebView even when CSS locks the document.

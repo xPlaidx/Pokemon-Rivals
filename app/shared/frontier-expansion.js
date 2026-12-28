@@ -5,7 +5,7 @@ import { authoredDoublesTeam } from "./frontier-doubles-rosters.js";
 import { recordRibbonBattle } from "./ribbon-progress.js";
 import {
   BATTLES_PER_ROUND, BP_PER_ROUND, BP_PER_WIN, TOWER_ENVIRONMENT, TOWER_TEAM_SIZE, TOWER_TICKETS,
-  applyTowerState, grantBattlePoints, rng, towerOf, towerOpponent, towerOpen, towerPlayerTeam,
+  applyTowerState, grantBattlePoints, rng, towerOf, towerOpponent, towerOpen, towerPlayerTeam, balanceFrontierDoublesTeam, frontierDoublesAi,
 } from "./battle-tower.js";
 import { pickBuilds } from "./builds.js";
 import { recordItemUse } from "./item-usage.js";
@@ -74,6 +74,7 @@ const opponent = (run, facility) => {
   if (generatedBattle === 35 || generatedBattle === 70) generatedBattle++;
   const next = towerOpponent({ id:run.id, seed: (run.seed ^ salt) >>> 0, format:formatOf(run), doublesRosterVersion:run.doublesRosterVersion, doublesDeckBattle:battle }, generatedBattle, facility);
   if(symbol && formatOf(run)==="doubles") next.team=authoredDoublesTeam(rng((run.seed^salt)>>>0),10,symbol,facility);
+  if (formatOf(run)==="doubles") next.team=balanceFrontierDoublesTeam(next.team,battle,symbol,facility);
   const trainer = symbol ? { id: `${facility}-brain-${symbol}`, ...MASTERS[facility] } : { ...next.trainer, id: `${facility}-${battle}` };
   return { battle, team: next.team, trainer };
 };
@@ -167,7 +168,7 @@ export function openExpansionBattle(p, facility, { live = false, arg = {}, toSet
   if(doubles)run.leads=leads;
   return {
     next, playerTeam, opponentName: next.trainer.name, format:formatOf(run),
-    ai: trainerAiFlags({ kind: WINS_FOR_PRINT[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
+    ai: doubles ? frontierDoublesAi(next.battle,WINS_FOR_PRINT[next.battle]) : trainerAiFlags({ kind: WINS_FOR_PRINT[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
     environment: { ...TOWER_ENVIRONMENT, location: EXPANSION_NAMES[facility], methodName: EXPANSION_NAMES[facility] },
     condition: facility === "arcade" ? ARCADE_TILES[run.tile] : null,
     init: b => {

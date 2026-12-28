@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SwipePage } from "./ui";
+import { useMessageScreenSwipe } from "./message-screen-swipe";
+import { useMessageNativeEditor } from "./message-native-editor";
+import { fitMessageViewport, messageEditor } from "./message-screen-viewport";
 import { Icon } from "./art";
 import { FriendAvatar } from "./Friends";
 import "./friend-messaging.css";
@@ -53,6 +55,10 @@ export default function FriendMessages({
   const sendInFlight = useRef(false);
   const preserveScroll = useRef(null);
   const composer = useRef(null);
+  const sheet = useRef(null), surface = useRef(null);
+  const closing = useRef(false), closeTimer = useRef(0);
+  const closeNow = useRef(onClose);
+  closeNow.current = onClose;
   const actionError = error || loadError;
   const updateDraft = (value) => {
     drafts.current.set(friend, value);
@@ -218,12 +224,47 @@ export default function FriendMessages({
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [creating]);
-  const goBack = () => {
-    if (creating) { setCreating(false); setError(""); return; }
-    if (friend && !directOnly) { setLeaving(false); setFriend(""); return; }
-    onClose();
+  }, [friend, creating]);
+  const nativeEditor = useMessageNativeEditor(sheet, {message:{value:draft,change:value=>onDraft(value),maxLength:1000}, search:{value:search,change:setSearch,maxLength:250}, group:{value:groupName,change:setGroupName,maxLength:80}});
+  const blurEditor = () => {
+    const native = nativeEditor.dismiss();
+    const editor = messageEditor(sheet.current);
+    editor?.blur();
+    return !!editor || native;
   };
+  // Keep the opaque cover alive through the native keyboard's dismissal.
+  // A quick tap with no software keyboard closes immediately.
+  const afterKeyboard = (action) => {
+    if (closing.current) return;
+    const focused = blurEditor();
+    const root = document.documentElement;
+    const needsSettle = focused || sheet.current?.dataset.chatKeyboard === "true" ||
+      root.dataset.rivalsNativeKeyboard === "up";
+    if (!needsSettle) { action(); return; }
+    closing.current = true;
+    if (sheet.current) sheet.current.dataset.chatClosing = "";
+    const started = performance.now();
+    const finishWhenClear = () => {
+      const elapsed = performance.now() - started;
+      const keyboard = root.dataset.rivalsNativeKeyboard === "up" ||
+        (root.dataset.rivalsNativeKeyboard !== "down" && sheet.current?.dataset.chatKeyboard === "true");
+      if ((!keyboard && elapsed >= 40) || elapsed > 620) {
+        closing.current = false;
+        if (sheet.current) delete sheet.current.dataset.chatClosing;
+        action();
+      } else closeTimer.current = window.setTimeout(finishWhenClear, 40);
+    };
+    finishWhenClear();
+  };
+  const closeScreen = () => afterKeyboard(() => closeNow.current());
+  const goBack = () => {
+    if (closing.current) return;
+    if (creating) { const back=()=>{setCreating(false);setError("");}; if(nativeEditor.active)afterKeyboard(back);else{blurEditor();back();} return; }
+    if (friend && !directOnly) { const back=()=>{setLeaving(false);setFriend("");}; if(nativeEditor.active)afterKeyboard(back);else{blurEditor();back();} return; }
+    closeScreen();
+  };
+  const screenKey = creating ? "compose" : friend || "inbox";
+  const suppressSwipeClick = useMessageScreenSwipe(surface, sheet, screenKey, goBack);
   useEffect(() => {
     const close = (e) => e.key === "Escape" && goBack();
     window.addEventListener("keydown", close);
@@ -347,6 +388,7 @@ export default function FriendMessages({
         ...old.filter((g) => g.id !== result.group.id),
         result.group,
       ]);
+      blurEditor();
       setFriend(`group:${result.group.id}`);
       setCreating(false);
       setGroupName("");
@@ -366,6 +408,7 @@ export default function FriendMessages({
     try {
       await apiNow.current("groups/leave", { group: groupId });
       setGroups((old) => old.filter((g) => g.id !== groupId));
+      blurEditor();
       setFriend("");
       setLeaving(false);
       onRead?.();
@@ -375,7 +418,6 @@ export default function FriendMessages({
       setBusy(false);
     }
   };
-  const sheet = useRef(null);
   // WKWebView can pan the visual viewport when it focuses a field without resizing the layout viewport.
   // Keep this portal in the visible bounds, independent of the generic popup machinery.
   useLayoutEffect(() => {
@@ -383,14 +425,31 @@ export default function FriendMessages({
     const vv = window.visualViewport;
     let frame = 0;
     let retries = [];
+    let lastWidth = 0, baselineHeight = 0, previouslyOpen = false;
     const fit = () => {
       frame = 0;
-      if (!el) return;
-      const h = Math.round(vv?.height || window.innerHeight);
-      const top = Math.max(0, Math.round(vv?.offsetTop || 0));
-      el.style.setProperty("--chat-visible-height", `${h}px`);
-      el.style.setProperty("--chat-visible-top", `${top}px`);
-      el.dataset.chatCompact = h < 560 ? "true" : "false";
+      if (!el?.isConnected) return;
+      const root = document.documentElement;
+      const layoutHeight = Math.max(window.innerHeight, root.clientHeight);
+      const width = root.clientWidth;
+      const nativeState = root.dataset.rivalsNativeKeyboard, editing = !!messageEditor(el);
+      if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; }
+      else if (!editing && nativeState !== "up" && Math.abs((vv?.height || layoutHeight)-layoutHeight) < 40)
+        baselineHeight = layoutHeight;
+      else baselineHeight = Math.max(layoutHeight, baselineHeight);
+      const bounds = fitMessageViewport({
+        layoutHeight, baselineHeight, visualHeight: vv?.height, visualTop: vv?.offsetTop,
+        nativeState, nativeVisibleHeight: root.dataset.rivalsMessageEditor === "active" || el.dataset.chatNativeEditor === "true" ? Number(root.dataset.rivalsNativeKeyboardHeight) : undefined, editing, previouslyOpen,
+      });
+      previouslyOpen = bounds.keyboard;
+      el.style.setProperty("--chat-cover-height", `${bounds.cover}px`);
+      el.style.setProperty("--chat-visible-height", `${bounds.height}px`);
+      el.style.setProperty("--chat-visible-top", `${bounds.top}px`);
+      el.dataset.chatKeyboard = String(bounds.keyboard);
+      el.dataset.chatCompact = String(bounds.height < 560);
+      el.dataset.chatNativeEditor = String(root.dataset.rivalsMessageEditor === "active" || (el.dataset.chatNativeEditor === "true" && bounds.keyboard));
+      requestAnimationFrame(nativeEditor.layout);
+      if (list.current && bottom.current) list.current.scrollTop = list.current.scrollHeight;
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(fit);
@@ -406,6 +465,7 @@ export default function FriendMessages({
     vv?.addEventListener("scroll", queue);
     window.addEventListener("resize", queue);
     window.addEventListener("scroll", queue);
+    window.addEventListener("rivals:native-keyboard", settle);
     el?.addEventListener("focusin", settle);
     el?.addEventListener("focusout", settle);
     return () => {
@@ -413,10 +473,13 @@ export default function FriendMessages({
       vv?.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       window.removeEventListener("scroll", queue);
+      window.removeEventListener("rivals:native-keyboard", settle);
       el?.removeEventListener("focusin", settle);
       el?.removeEventListener("focusout", settle);
       retries.forEach(clearTimeout);
       cancelAnimationFrame(frame);
+      clearTimeout(closeTimer.current);
+      messageEditor(el)?.blur();
     };
   }, []);
   const dateLabel = (time) => {
@@ -435,24 +498,44 @@ export default function FriendMessages({
     : `${row.last.sender === me ? "You: " : row.group ? row.last.sender + ": " : ""}${row.last.text}`
     : row.group ? row.members?.join(", ") || "Group conversation" : "Start a conversation";
   const filteredChats = chatRows.filter(row => !search.trim() || (row.name+" "+preview(row)).toLowerCase().includes(search.trim().toLowerCase()));
-  const openChat = key => { setLeaving(false); setFriend(key); setSearch(""); };
+  const openChat = key => { blurEditor(); setLeaving(false); setFriend(key); setSearch(""); };
   const currentFriend= friends.find(f=>f.name===friend);
   const unreadTotal=chatRows.reduce((n,row)=>n+(row.unread||0),0);
+  const renderInbox = peek => <>
+            <label className="messages-search"><Icon name="search" size={19}/><input {...(!peek?nativeEditor.props("search"):{})} type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search" aria-label="Search conversations"/></label>
+            <div className="message-inbox-list" aria-label="Conversations">
+              {filteredChats.map(row=><button type="button" key={row.key} className={`message-inbox-row ${row.unread ? "unread":""}`} aria-label={`Open conversation with ${row.name}${row.unread ? `, ${row.unread} unread`:""}`} onClick={peek?undefined:()=>openChat(row.key)}>
+                {row.group ? <span className="message-group-avatar"><Icon name="friends" size={24}/></span> : <FriendAvatar name={row.name} avatar={row.avatar} size={49}/>}
+                <span className="message-inbox-copy"><strong>{row.name}</strong><span>{preview(row)}</span></span>
+                <span className="message-inbox-meta"><time>{dateLabel(row.last?.sentAt || row.updatedAt)}</time>
+                  {row.unread>0 ? <span className="message-inbox-unread" aria-hidden="true">{row.unread>99?"99+":row.unread}</span> : <Icon name="chevron" size={16}/>}
+                </span>
+              </button>)}
+              {!filteredChats.length && <div className="message-inbox-empty">
+                <Icon name="chat" size={30}/>
+                <strong>{search ? "No matching conversations" : inboxReady ? "No conversations yet" : "Loading conversations…"}</strong>
+                <p className="muted">{search ? "Try another name or message." : inboxReady ? "Add a friend to start a conversation." : "Checking for messages."}</p>
+              </div>}
+            </div>
+  </>;
   return createPortal(
     <div
       ref={sheet}
       className="modal-backdrop message-sheet messages-screen"
       data-popup-standard="off"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      data-swipe-full-screen=""
+      onClickCapture={suppressSwipeClick}
     >
-      <SwipePage
+      {(friend || creating) && !directOnly && <section className="panel modal friend-messages message-inbox-peek" aria-hidden="true" inert={true}>
+        <header className="message-topbar message-inbox-header"><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div></header>
+        {renderInbox(true)}
+      </section>}
+      <section
+        key={screenKey}
+        ref={surface}
         className="panel modal friend-messages"
-        back={goBack}
-        gestureKey={creating ? "compose" : friend || "inbox"}
-        depth={creating ? 2 : friend ? 1 : 0}
-        edgeOnly
-        swipeFullScreen
-        internalBack
+        data-swipe-full-screen=""
+        data-message-local-navigation=""
         role="dialog"
         aria-modal="true"
         aria-labelledby="friend-messages-title"
@@ -472,12 +555,12 @@ export default function FriendMessages({
           <div className="message-header-actions">
             {!directOnly && !creating && !friend && <button type="button" className="icon-button" aria-label="New group" title="New group"
               disabled={busy || !groupsReady || !friends.length}
-              onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>
+              onClick={() => { blurEditor(); setCreating(true); setToolsOpen(false); setError(""); }}>
               <Icon name="friends" size={21} />
             </button>}
             {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"
               aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}>•••</button>}
-            <button type="button" className="icon-button" onClick={onClose} aria-label="Close messages"><Icon name="close" size={19} /></button>
+            <button type="button" className="icon-button" onClick={closeScreen} aria-label="Close messages"><Icon name="close" size={19} /></button>
           </div>
         </header>
         {!creating && toolsOpen && (
@@ -505,6 +588,7 @@ export default function FriendMessages({
             <label>
               Group name
               <input
+                {...nativeEditor.props("group")}
                 aria-label="Group name"
                 value={groupName}
                 maxLength={80}
@@ -550,7 +634,7 @@ export default function FriendMessages({
                 type="button"
                 className="btn secondary"
                 disabled={busy}
-                onClick={() => setCreating(false)}
+                onClick={goBack}
               >
                 Cancel
               </button>
@@ -558,21 +642,7 @@ export default function FriendMessages({
           </form>
         ) : !friend ? (
           <>
-            <label className="messages-search"><Icon name="search" size={19}/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search" aria-label="Search conversations"/></label>
-            <div className="message-inbox-list" aria-label="Conversations">
-              {filteredChats.map(row=><button type="button" key={row.key} className={`message-inbox-row ${row.unread ? "unread":""}`} aria-label={`Open conversation with ${row.name}${row.unread ? `, ${row.unread} unread`:""}`} onClick={()=>openChat(row.key)}>
-                {row.group ? <span className="message-group-avatar"><Icon name="friends" size={24}/></span> : <FriendAvatar name={row.name} avatar={row.avatar} size={49}/>}
-                <span className="message-inbox-copy"><strong>{row.name}</strong><span>{preview(row)}</span></span>
-                <span className="message-inbox-meta"><time>{dateLabel(row.last?.sentAt || row.updatedAt)}</time>
-                  {row.unread>0 ? <span className="message-inbox-unread" aria-hidden="true">{row.unread>99?"99+":row.unread}</span> : <Icon name="chevron" size={16}/>}
-                </span>
-              </button>)}
-              {!filteredChats.length && <div className="message-inbox-empty">
-                <Icon name="chat" size={30}/>
-                <strong>{search ? "No matching conversations" : inboxReady ? "No conversations yet" : "Loading conversations…"}</strong>
-                <p className="muted">{search ? "Try another name or message." : inboxReady ? "Add a friend to start a conversation." : "Checking for messages."}</p>
-              </div>}
-            </div>
+            {renderInbox(false)}
           </>
         ) : (
           <>
@@ -659,12 +729,12 @@ export default function FriendMessages({
                         </p>
                       )}
                       {!r.deleted && !mine && r.kind === "battle" && onChallenge && (
-                        <button type="button" className="btn primary" onClick={() => onChallenge(r.sender)}>
+                        <button type="button" className="btn primary" onClick={() => { blurEditor(); onChallenge(r.sender); }}>
                           Battle {r.sender}
                         </button>
                       )}
                       {!r.deleted && !mine && r.kind === "trade" && onTrade && (
-                        <button type="button" className="btn primary" onClick={() => onTrade(r.sender)}>
+                        <button type="button" className="btn primary" onClick={() => { blurEditor(); onTrade(r.sender); }}>
                           Trade with {r.sender}
                         </button>
                       )}
@@ -721,6 +791,7 @@ export default function FriendMessages({
               <button type="button" className="icon-button message-replies-toggle" aria-label="Quick replies"
                 aria-expanded={repliesOpen} disabled={!friend || busy} onClick={() => setRepliesOpen(!repliesOpen)}><Icon name="plus" size={18} /></button>
               <textarea
+                {...nativeEditor.props("message")}
                 ref={composer}
                 value={draft}
                 disabled={!friend}
@@ -740,7 +811,7 @@ export default function FriendMessages({
           </>
         )}
         {creating && error && <p role="alert">{error}</p>}
-      </SwipePage>
+      </section>
     </div>,
     document.body,
   );

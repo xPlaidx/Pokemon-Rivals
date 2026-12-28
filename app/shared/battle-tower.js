@@ -133,6 +133,27 @@ export function softenTowerDoublesMon(mon) {
   const scale = stats => Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,Math.floor(v*TOWER_DOUBLES_TRAINING_SCALE)]));
   return {...mon, ivs:scale(mon.ivs), evs:scale(mon.evs)};
 }
+// Apply only to generated Frontier opponents, never a player's team or an exact
+// community copy. Keep the prior Tower-only 3% trim, then phase in EV investment.
+const DOUBLES_EV_BY_ROUND = [.35,.45,.55,.65,.75,.80,.85,.88,.90,.92];
+const EARLY_POWER_ITEMS = new Set(["lifeorb","focussash","choiceband","choicespecs","choicescarf","expertbelt"]);
+export function balanceFrontierDoublesTeam(team, battle, brain = null, facility = "tower") {
+  const old = facility === "tower" ? team.map(softenTowerDoublesMon) : team;
+  if (brain === "gold") return old;
+  const evScale = brain === "silver" ? .35 : DOUBLES_EV_BY_ROUND[tierOf(battle)-1];
+  return old.map(mon => ({
+    ...mon,
+    evs: Object.fromEntries(Object.entries(mon.evs).map(([k,v])=>[k,Math.floor(v*evScale)])),
+    ivs: brain === "silver" ? Object.fromEntries(Object.entries(mon.ivs).map(([k,v])=>[k,Math.min(15,v)])) : mon.ivs,
+    item: (battle<=28 || brain==="silver") && EARLY_POWER_ITEMS.has((mon.item||"").toLowerCase().replace(/[^a-z0-9]/g,"")) ? "" : mon.item,
+  }));
+}
+export function frontierDoublesAi(battle, brain = null) {
+  const full = trainerAiFlags({kind:brain?"champion":"elite"}) | AI.TOWER_MATCHUP | AI.DOUBLES_PARTNER;
+  if (brain==="gold" || (!brain && battle>=29)) return full;
+  if (brain==="silver") return AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY | AI.DOUBLES_PARTNER | AI.DOUBLES_LEARNING;
+  return AI.CHECK_BAD_MOVE | AI.DOUBLES_PARTNER | (battle>=15?AI.TRY_TO_FAINT:0) | (battle>=22?AI.CHECK_VIABILITY:0);
+}
 const TRAINERS = [
   ["cooltrainer_m", "Ace Trainer"], ["cooltrainer_f", "Ace Trainer"], ["gentleman", "Gentleman"], ["black_belt", "Black Belt"],
   ["psychic_m", "Psychic"], ["bird_keeper", "Bird Keeper"], ["hiker", "Hiker"], ["sailor", "Sailor"], ["medium", "Medium"],
@@ -170,7 +191,7 @@ export function towerOpponent(run, battle, facility = "tower") {
     const cycle = Math.floor(position / DOUBLES_ROSTER_COUNT);
     const deckIndex = legacy || brain ? null : doublesDeckIndex(rng((run.seed ^ Math.imul(cycle + 1,0x6be6b299)) >>> 0),position);
     const team = authoredDoublesTeam(rand,tier,brain,"tower",deckIndex,legacy);
-    return {team:facility === "tower" ? team.map(softenTowerDoublesMon) : team,trainer:{id:brain ? `tower-brain-${brain}` : `tower-${battle}`,name:label,pic}};
+    return {team:facility === "tower" ? balanceFrontierDoublesTeam(team,battle,brain,facility) : team,trainer:{id:brain ? `tower-brain-${brain}` : `tower-${battle}`,name:label,pic}};
   }
   const names = brain ? BRAIN[brain].map(([n]) => n) : [];
   if (!brain) {
@@ -279,7 +300,7 @@ export function towerBattleSetup(p, run, toSet) {
     playerTeam: towerPlayerTeam(p, run, toSet),
     opponentName: next.trainer.name,
     format: formatOf(run),
-    ai: trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
+    ai: formatOf(run)==="doubles" ? frontierDoublesAi(next.battle,BRAIN_BATTLES[next.battle]) : trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
   };
 }
 // `live` says whether this engine still has the streak's battle open (a restarted server has none, so the battle restarts).

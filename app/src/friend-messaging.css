@@ -205,3 +205,45 @@ html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off
     width:min(100%,680px); margin-inline:auto; box-sizing:border-box;
   }
 }
+
+/* Keyboard-safe full-screen portal: the opaque cover never shrinks or pans.
+   Only the live chat surface tracks the visible keyboard viewport. */
+html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off"] {
+  position:fixed;
+  inset:0 0 auto;
+  height:var(--chat-cover-height,100vh);
+  height:max(100lvh,var(--chat-cover-height,100vh));
+  background:var(--bg,#111c2b);
+  isolation:isolate;
+  touch-action:pan-y;
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off"] .panel.modal.friend-messages {
+  position:absolute;
+  inset:var(--chat-visible-top,0px) 0 auto;
+  height:var(--chat-visible-height,100dvh);
+  width:100%;
+  min-height:0;
+  max-height:none;
+  margin:0;
+  touch-action:pan-y;
+}
+.messages-screen[data-chat-closing] .friend-messages { pointer-events:none; }
+
+/* Native UIKit text runs above the real field, not a simulated keyboard.
+   Its field remains in flow so text, send button and transcript stay aligned. */
+.messages-screen [data-native-editing="true"] { -webkit-text-fill-color:transparent; caret-color:transparent; }
+.messages-screen [data-native-editing="true"]::placeholder { -webkit-text-fill-color:var(--muted); }
+.messages-screen .message-inbox-peek { pointer-events:none; z-index:0; visibility:hidden; }
+.messages-screen[data-chat-dragging="true"] .message-inbox-peek { visibility:visible; }
+.messages-screen .friend-messages:not(.message-inbox-peek) { z-index:1; background:var(--bg,#111c2b); }
+/* A full-screen navigation route is not a spring-in modal. The global
+   sheet-in keyframe animated opacity and transform on every keyed route,
+   overriding the interactive swipe and briefly showing both screens. */
+html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off"],
+html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off"] .panel.modal.friend-messages {
+  animation:none !important;
+  opacity:1 !important;
+  background:var(--bg,#111c2b);
+}
