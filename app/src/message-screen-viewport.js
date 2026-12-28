@@ -19,3 +19,14 @@ export function fitMessageViewport({ layoutHeight, baselineHeight = layoutHeight
   const top = keyboard ? Math.max(0, Math.min(Math.round(visualTop || 0), cover - height)) : 0;
   return { cover, top, height: Math.max(1, height), keyboard };
 }
+
+// A native "down" notification alone does not mean that the WebKit visual
+// viewport has finished panning. Keep the outgoing page mounted, then wait
+// for the native responder *and* the viewport to be clear before revealing
+// the untouched destination (especially its sticky Home header).
+export function messageKeyboardSettled({ nativeState, nativeEditor, domEditor, layoutHeight, restingHeight, visualHeight, visualTop=0, tolerance=8 }) {
+  if (nativeState === "up" || nativeEditor || domEditor) return false;
+  const full = Math.max(layoutHeight || 0, restingHeight || 0);
+  const visible = Number.isFinite(visualHeight) && visualHeight > 0 ? visualHeight : layoutHeight;
+  return visible >= full - tolerance && Math.abs(visualTop || 0) <= tolerance;
+}

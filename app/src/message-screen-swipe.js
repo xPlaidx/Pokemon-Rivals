@@ -17,10 +17,12 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const reset = animate => {
       clearTimeout(restore);
       for(const target of [node,cover]){
-        target.style.transition = animate && !reduced.matches && target.style.transform ? "transform 140ms ease-out" : "";
+        target.style.transition = animate && !reduced.matches && (target.style.transform||target.style.clipPath) ? "transform 140ms ease-out, clip-path 140ms ease-out" : "";
         target.style.transform = "";
+        // animate to an explicit unclipped value before clearing it.
+        target.style.clipPath = animate && target.style.clipPath ? "inset(0 0 0 0)" : "";
       }
-      const clear=()=>{node.style.transition="";cover.style.transition="";delete cover.dataset.chatDragging;};
+      const clear=()=>{node.style.transition="";cover.style.transition="";cover.style.clipPath="";delete cover.dataset.chatDragging;};
       if(animate) restore=setTimeout(clear,160);else clear();
     };
     const cancel = (animate = false) => {
@@ -54,12 +56,17 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       // A software keyboard may independently pan the viewport. Keep its
       // content pinned to that viewport rather than translating a live editor.
       const keyboard = node.closest("[data-chat-keyboard='true']") ||
-        document.documentElement.dataset.rivalsNativeKeyboard === "up";
+        document.documentElement.dataset.rivalsNativeKeyboard === "up" ||
+        document.documentElement.dataset.rivalsMessageEditor === "active";
       if (!keyboard && !reduced.matches) {
         cover.dataset.chatDragging="true";
-        const target=cover.querySelector(".message-inbox-peek")?node:cover;
-        target.style.transform = `translate3d(${Math.min(drag.width, drag.dx)}px,0,0)`;
-        drag.target=target;
+        const offset=Math.min(drag.width,drag.dx);
+        // Keep the fixed portal at the layout viewport origin, even when
+        // revealing Home. Transform only the moving child; clip the fixed
+        // cover so the live, untransformed destination remains visible.
+        node.style.transform=`translate3d(${offset}px,0,0)`;
+        if(!cover.querySelector(".message-inbox-peek"))cover.style.clipPath=`inset(0 0 0 ${offset}px)`;
+        drag.target=node;
       }
     };
     const end = (id, released) => {
@@ -92,6 +99,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
         if(target&&!reduced.matches){
           target.style.transition="transform 145ms ease-out";
           target.style.transform=`translate3d(${width}px,0,0)`;
+          if(cover.style.clipPath){cover.style.transition="clip-path 145ms ease-out";cover.style.clipPath=`inset(0 0 0 ${width}px)`;}
           commitTimer=setTimeout(finish,150);
         }else finish();
       }

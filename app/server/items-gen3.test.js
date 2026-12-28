@@ -101,12 +101,12 @@ test("status heals cure only their condition; PP Up and PP Max raise max PP", ()
   assert.throws(() => healOutsideBattle(p, { item: "ppup", id: "a", move: "tackle" }, null), /can't go any higher/);
 });
 
-test("Pokérus (Emerald): rare infection, spreads to neighbours, doubles EVs for good", () => {
+test("Pokérus (Rivals): rare infection, spreads to neighbours, doubles EVs for good", () => {
   const mon = (id) => ({ id, species: "Pidgey", level: 5, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } });
   const p = { party: [mon("a"), mon("b"), mon("c")], teamIds: ["a", "b", "c"] };
   let n = 0;
   // infect: the odds roll hits (0), pick the middle Pokémon (1), 1 day (0); spread roll hits (0)
-  const rolls = [0, 1, 0, 0];
+  const rolls = [0, 1, 0, 0, 0, 0];
   const caught = afterBattlePokerus(p, (max) => rolls[n++] % max, 0);
   assert.ok(caught.includes("b"));
   assert.ok(p.party[0].pokerus && p.party[2].pokerus, "it spread to both neighbours");

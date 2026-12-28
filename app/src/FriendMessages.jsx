@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMessageScreenSwipe } from "./message-screen-swipe";
 import { useMessageNativeEditor } from "./message-native-editor";
-import { fitMessageViewport, messageEditor } from "./message-screen-viewport";
+import { fitMessageViewport, messageEditor, messageKeyboardSettled } from "./message-screen-viewport";
 import { Icon } from "./art";
 import { FriendAvatar } from "./Friends";
 import "./friend-messaging.css";
@@ -57,6 +57,7 @@ export default function FriendMessages({
   const composer = useRef(null);
   const sheet = useRef(null), surface = useRef(null);
   const closing = useRef(false), closeTimer = useRef(0);
+  const restingViewport = useRef({width:0,height:0,scrollX:0,scrollY:0});
   const closeNow = useRef(onClose);
   closeNow.current = onClose;
   const actionError = error || loadError;
@@ -237,30 +238,47 @@ export default function FriendMessages({
   const afterKeyboard = (action) => {
     if (closing.current) return;
     const focused = blurEditor();
-    const root = document.documentElement;
-    const needsSettle = focused || sheet.current?.dataset.chatKeyboard === "true" ||
-      root.dataset.rivalsNativeKeyboard === "up";
-    if (!needsSettle) { action(); return; }
+    const root = document.documentElement, vv = window.visualViewport;
+    const settled = () => messageKeyboardSettled({
+      nativeState:root.dataset.rivalsNativeKeyboard,
+      nativeEditor:nativeEditor.pending() || root.dataset.rivalsMessageEditor === "active",
+      domEditor:!!messageEditor(sheet.current), layoutHeight:Math.max(window.innerHeight,root.clientHeight),
+      restingHeight:restingViewport.current.height, visualHeight:vv?.height, visualTop:vv?.offsetTop,
+    });
+    const restorePosition = () => {
+      const resting=restingViewport.current;
+      if(window.scrollY!==resting.scrollY||window.scrollX!==resting.scrollX)
+        window.scrollTo({top:resting.scrollY,left:resting.scrollX,behavior:"instant"});
+    };
+    if (!focused && settled()) { restorePosition();action();return; }
     closing.current = true;
     if (sheet.current) sheet.current.dataset.chatClosing = "";
     const started = performance.now();
+    let clearAt = 0;
     const finishWhenClear = () => {
-      const elapsed = performance.now() - started;
-      const keyboard = root.dataset.rivalsNativeKeyboard === "up" ||
-        (root.dataset.rivalsNativeKeyboard !== "down" && sheet.current?.dataset.chatKeyboard === "true");
-      if ((!keyboard && elapsed >= 40) || elapsed > 620) {
-        closing.current = false;
-        if (sheet.current) delete sheet.current.dataset.chatClosing;
-        action();
-      } else closeTimer.current = window.setTimeout(finishWhenClear, 40);
+      if(!sheet.current?.isConnected)return;
+      const now=performance.now();
+      if(settled()){
+        // Restore the pre-Messages document position while still completely
+        // covered, then require two stable frames (not a stale native down).
+        restorePosition();
+        if(!clearAt)clearAt=now;
+        if(now-clearAt>=48){
+          closing.current=false;delete sheet.current.dataset.chatClosing;action();return;
+        }
+      }else clearAt=0;
+      // A stalled native keyboard must not reveal a broken underlying screen.
+      // Unlock the current page instead, so the user can retry Back/Close.
+      if(now-started>1800){closing.current=false;delete sheet.current.dataset.chatClosing;return;}
+      closeTimer.current=window.setTimeout(finishWhenClear,24);
     };
     finishWhenClear();
   };
   const closeScreen = () => afterKeyboard(() => closeNow.current());
   const goBack = () => {
     if (closing.current) return;
-    if (creating) { const back=()=>{setCreating(false);setError("");}; if(nativeEditor.active)afterKeyboard(back);else{blurEditor();back();} return; }
-    if (friend && !directOnly) { const back=()=>{setLeaving(false);setFriend("");}; if(nativeEditor.active)afterKeyboard(back);else{blurEditor();back();} return; }
+    if (creating) { afterKeyboard(()=>{setCreating(false);setError("");});return; }
+    if (friend && !directOnly) { afterKeyboard(()=>{setLeaving(false);setFriend("");});return; }
     closeScreen();
   };
   const screenKey = creating ? "compose" : friend || "inbox";
@@ -431,6 +449,7 @@ export default function FriendMessages({
       if (!el?.isConnected) return;
       const root = document.documentElement;
       const layoutHeight = Math.max(window.innerHeight, root.clientHeight);
+      if(restingViewport.current.width!==root.clientWidth){restingViewport.current={width:root.clientWidth,height:layoutHeight,scrollX:window.scrollX,scrollY:window.scrollY};}
       const width = root.clientWidth;
       const nativeState = root.dataset.rivalsNativeKeyboard, editing = !!messageEditor(el);
       if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; }
@@ -466,6 +485,7 @@ export default function FriendMessages({
     window.addEventListener("resize", queue);
     window.addEventListener("scroll", queue);
     window.addEventListener("rivals:native-keyboard", settle);
+    window.addEventListener("rivals:message-editor-state", settle);
     el?.addEventListener("focusin", settle);
     el?.addEventListener("focusout", settle);
     return () => {
@@ -474,6 +494,7 @@ export default function FriendMessages({
       window.removeEventListener("resize", queue);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("rivals:native-keyboard", settle);
+      window.removeEventListener("rivals:message-editor-state", settle);
       el?.removeEventListener("focusin", settle);
       el?.removeEventListener("focusout", settle);
       retries.forEach(clearTimeout);
@@ -498,7 +519,7 @@ export default function FriendMessages({
     : `${row.last.sender === me ? "You: " : row.group ? row.last.sender + ": " : ""}${row.last.text}`
     : row.group ? row.members?.join(", ") || "Group conversation" : "Start a conversation";
   const filteredChats = chatRows.filter(row => !search.trim() || (row.name+" "+preview(row)).toLowerCase().includes(search.trim().toLowerCase()));
-  const openChat = key => { blurEditor(); setLeaving(false); setFriend(key); setSearch(""); };
+  const openChat = key => afterKeyboard(()=>{setLeaving(false);setFriend(key);setSearch("");});
   const currentFriend= friends.find(f=>f.name===friend);
   const unreadTotal=chatRows.reduce((n,row)=>n+(row.unread||0),0);
   const renderInbox = peek => <>
@@ -555,7 +576,7 @@ export default function FriendMessages({
           <div className="message-header-actions">
             {!directOnly && !creating && !friend && <button type="button" className="icon-button" aria-label="New group" title="New group"
               disabled={busy || !groupsReady || !friends.length}
-              onClick={() => { blurEditor(); setCreating(true); setToolsOpen(false); setError(""); }}>
+              onClick={() => afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");})}>
               <Icon name="friends" size={21} />
             </button>}
             {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"

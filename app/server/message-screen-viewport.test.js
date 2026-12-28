@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitMessageViewport } from "../src/message-screen-viewport.js";
+import { fitMessageViewport, messageKeyboardSettled } from "../src/message-screen-viewport.js";
 test("message cover spans layout viewport while content follows panned keyboard",()=>{
   assert.deepEqual(fitMessageViewport({layoutHeight:852,baselineHeight:852,visualHeight:331,visualTop:74,nativeState:"up",editing:true}),{cover:852,top:74,height:331,keyboard:true});
   assert.deepEqual(fitMessageViewport({layoutHeight:393,baselineHeight:393,visualHeight:210,visualTop:37,nativeState:"up",editing:true}),{cover:393,top:37,height:210,keyboard:true});
@@ -17,4 +17,14 @@ test("native UIKit responder supplies visible height even when WKWebView stays f
  const bounds=fitMessageViewport({layoutHeight:852,baselineHeight:852,visualHeight:852,nativeVisibleHeight:460,nativeState:"up"});
  assert.deepEqual(bounds,{cover:852,top:0,height:460,keyboard:true});
  assert.deepEqual(fitMessageViewport({layoutHeight:852,visualHeight:852,nativeVisibleHeight:460,nativeState:"down"}),{cover:852,top:0,height:852,keyboard:false});
+});
+
+test("native down does not reveal the destination until viewport and editor settle",()=>{
+ const full={layoutHeight:852,restingHeight:852,visualHeight:852,visualTop:0,nativeState:"down"};
+ assert.equal(messageKeyboardSettled({...full,visualHeight:460,visualTop:60}),false);
+ assert.equal(messageKeyboardSettled({...full,nativeEditor:true}),false);
+ assert.equal(messageKeyboardSettled({...full,nativeState:"up"}),false);
+ assert.equal(messageKeyboardSettled({...full,visualTop:20}),false);
+ assert.equal(messageKeyboardSettled(full),true);
+ assert.equal(messageKeyboardSettled({...full,nativeState:undefined,domEditor:true}),false);
 });

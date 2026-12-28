@@ -5,10 +5,23 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | 5.5.0 | 567 |
-| Beta | **5.5.5** | **576** |
-| Shared game server | 5.5.5 | 575 |
+| Beta | **5.5.6** | **578** |
+| Shared game server | 5.5.6 | 577 |
 
-The public repository documents privately distributed releases. Main remains 5.5.0; the current Beta is 5.5.5; unchanged screens are illustrated by 5.5.4 captures. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+The public repository documents privately distributed releases. Main remains 5.5.0; the current Beta is 5.5.6; unchanged screens are illustrated by 5.5.4 captures. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+
+## 5.5.6 · Beta · build 578 · Trainer ID, Messages and Pokérus
+
+**Messages (app):** First tap opens the genuine iOS keyboard. Swiping back with the keyboard open dismisses it and restores the real inbox; a second swipe returns to the same Home scroll position without shifting the permanent header. Seasonal announcements wait until Messages closes. Drafts remain intact.
+
+**Trainer ID (app):** A collectible trainer profile emphasizes portrait, title, level, achievements, Pokédex, badges and shiny collection. Hall of Fame, Trophy Room and Adventure Log are immediately accessible. Progress, preferences, account details and cosmetic purchases are organized in collapsible groups; Customize is centered at the bottom. Existing cosmetics and unlocks remain.
+
+**Pokérus (app + server):** Newly infected Pokémon have their own 1–4 local-midnight countdown. Boxed Pokémon cannot transmit infection but continue counting down. Players can rotate freshly infected Pokémon through their party to sustain the chain, and cured Pokémon permanently retain double battle EVs. Separate idle expedition teams spread only among themselves. The detail screen shows only its active/cured status pill; Memories and collection icons remain. Existing spontaneous infection rate is unchanged.
+
+52 combined server/unit tests and 19 browser checks verified, including one test-fixture retry. An actual iOS 27 simulator XCTest confirmed the one-tap native keyboard and both back swipes. Main app remains 5.5.0 (build 567), shared server 5.5.6 (build 577) is active. No further restart required.
+
+
+<p align="center"><img src="images/latest-5.5.6/Messages-Keyboard.png" width="193" alt="Native iOS keyboard"><img src="images/latest-5.5.6/Trainer-ID.png" width="193" alt="Trainer ID showcase"><img src="images/latest-5.5.6/Pokerus.png" width="193" alt="Pokérus status pill"></p>
 
 ## 5.5.5 · Beta · build 576 · Frontier Doubles and native Messages
 

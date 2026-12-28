@@ -915,9 +915,10 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
     for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);
     if (conditions[c.id]?.hp <= 0) adjustFriendship(live, "faintSmall");
   }
-  // Pokérus: one roll per idle battle for the expedition team (Emerald rolls after every battle).
+  // Pokérus: one roll per idle battle for the separate expedition team.
+  // Use the actual return time so a late claim cannot extend an infection.
   for (let i = 0; i < summary.encounters.length; i++)
-    afterBattlePokerus(draft, lootRand, Number.isFinite(now) ? now : Date.now(), team.map((c) => c.id));
+    afterBattlePokerus(draft, lootRand, summary.endedAt, team.map((c) => c.id));
   for (const c of team) {
     const live = draft.party.find((mon) => mon.id === c.id);
     if (!live) continue;

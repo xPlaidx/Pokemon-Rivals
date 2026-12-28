@@ -4,7 +4,7 @@ import {GUEST_KEY} from "../src/guest.js";
 const now=Date.UTC(2026,11,14,12);
 test("actual collection, Pokémon detail and memories distinguish active and cured Pokérus",async ({page})=>{
  if(process.env.POKERUS_NARROW)await page.setViewportSize({width:320,height:700});
- const snap=(name)=>page.screenshot({path:"../"+(process.env.POKERUS_NARROW?"narrow-":"")+name+".png"});
+ const snap=(name)=>page.screenshot({path:"../qa/"+(process.env.POKERUS_NARROW?"narrow-":"")+name+".png"});
  const {store}=setup(),d=JSON.parse(store.getItem(GUEST_KEY)),p=d.player;
  p.currentRegion="kanto"; p.regionsOpen=["johto","hoenn"];p.regionChampions=[];p.trainerBattles.rival.done=[];
  p.party=p.party.slice(0,5).map((c,i)=>({...c,species:["Charmander","Pidgey","Rattata","Bulbasaur","Squirtle"][i],nickname:null,level:20}));
@@ -19,7 +19,7 @@ test("actual collection, Pokémon detail and memories distinguish active and cur
  await page.addInitScript(({d})=>{
  localStorage.setItem("rivals.mode","guest");
  if(!localStorage.getItem("rivals.guest.v1"))localStorage.setItem("rivals.guest.v1",JSON.stringify(d));
- localStorage.setItem("rivals.whats-changed.v1","5.5.1");
+ localStorage.setItem("rivals.whats-changed.v1","5.5.6");
  localStorage.setItem("rivals.motion","reduced");
  localStorage.setItem("rivals.appearance","dark");
  localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","gym","trainers","research","journal","quests","idle","oak-lab","daycare"]));
@@ -38,7 +38,7 @@ test("actual collection, Pokémon detail and memories distinguish active and cur
  await page.locator(".box-grid button").filter({has:page.locator("[data-pokerus='active']")}).click();
  await page.locator(".storage-selection").click();
  await expect(page.locator(".pokerus-pill[data-pokerus='active']")).toContainText("Pokérus · Active");
- await expect(page.locator(".pokerus-detail-status > small")).toContainText("Permanent 2× EV gains");
+ await expect(page.locator(".pokerus-detail-status > small")).toHaveCount(0);
  await snap("active-pokerus");
  await page.getByRole("button",{name:"Memories",exact:true}).click();
  await expect(page.getByText("Contracted Pokérus",{exact:true})).toBeVisible();
@@ -50,6 +50,7 @@ test("actual collection, Pokémon detail and memories distinguish active and cur
  await expect(nav).toBeVisible();
  await nav.getByRole("button",{name:/^Pokémon/}).click();
  await page.getByRole("tab",{name:"Collection",exact:true}).click();
+ await expect(page.locator(".box-grid .pokerus-slot-mark[data-pokerus='active']")).toHaveCount(0);
  await page.locator(".box-grid button").filter({has:page.locator("[data-pokerus='cured']")}).first().click();
  await page.locator(".storage-selection").click();
  await expect(page.locator(".pokerus-pill[data-pokerus='cured']")).toContainText("Pokérus · Cured");

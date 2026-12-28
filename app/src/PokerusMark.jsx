@@ -20,7 +20,7 @@ export function PokerusMark({mon,now,compact=false,slot=false,detail=false}) {
   if(!h)return null;
   const label=pokerusLabel(mon,now);
   if(compact)return <span className={`pokerus-mark${slot?" pokerus-slot-mark":""}`} data-pokerus={h.state} role="img" aria-label={label} title={label}><PokerusGlyph state={h.state} size={slot?12:15}/></span>;
-  if(detail)return <div className="pokerus-detail-status"><span className="pokerus-pill" data-pokerus={h.state} aria-label={label}><PokerusGlyph state={h.state}/><strong>Pokérus · {short[h.state]}</strong></span><small>Permanent 2× EV gains</small></div>;
+  if(detail)return <div className="pokerus-detail-status"><span className="pokerus-pill" data-pokerus={h.state} aria-label={label}><PokerusGlyph state={h.state}/><strong>Pokérus · {short[h.state]}</strong></span></div>;
   return <span className="pokerus-pill" data-pokerus={h.state} aria-label={label}><PokerusGlyph state={h.state}/><strong>Pokérus · {short[h.state]}</strong><small>2× EVs</small></span>;
 }
 export function PokerusLegend() {

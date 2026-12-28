@@ -34,11 +34,13 @@ for(const [width,height,scheme] of [[320,568,"light"],[393,852,"dark"],[852,393,
     }
     await johto.click();
     await expect(johto).toHaveAttribute("aria-selected","true");
+    await root.locator(".trainer-profile-data > summary").click();
     const rival=card.getByRole("button",{name:/change your rival's name/});
     await rival.click();
     await card.getByRole("textbox",{name:"Rival name"}).fill("Cancel this");
     await page.keyboard.press("Escape");
     if(!process.env.VISUAL_BASELINE) await expect(rival).toBeFocused();
+    await root.locator(".trainer-profile-data > summary").click();
     for(const feature of ["Hall of Fame","Adventure Log"]){
       await card.getByRole("button",{name:feature,exact:true}).click();
       await expect(card.getByRole("heading",{name:feature,exact:true})).toBeVisible();

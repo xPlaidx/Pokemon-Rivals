@@ -247,3 +247,10 @@ html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off
   opacity:1 !important;
   background:var(--bg,#111c2b);
 }
+
+/* The global popup lock used to make body a new overflow/sticky container.
+   That moved the permanent Home header while the live Home was uncovered.
+   The root remains scroll locked and the full-screen portal owns touch input;
+   leave body in its ordinary scroll geometry for the whole gesture. */
+html[data-popup]:has(.messages-screen) body { overflow: visible; }
+.messages-screen [data-native-message-editor] { touch-action: manipulation; }

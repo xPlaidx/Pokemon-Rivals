@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 const bridge = () => window.webkit?.messageHandlers?.rivalsMessageEditor;
-const emit = body => { try { bridge()?.postMessage(body); } catch {} };
+const emit = body => { try { bridge()?.postMessage(body); return true; } catch { return false; } };
 const geometry = el => {
   const r=el.getBoundingClientRect(), s=getComputedStyle(el);
   const rgb=(s.color.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
@@ -16,42 +16,50 @@ const geometry = el => {
 export function useMessageNativeEditor(sheet, fields) {
   const [active,setActive]=useState("");
   const [failed,setFailed]=useState(false);
-  const session=useRef(null), fieldsRef=useRef(fields);
+  const session=useRef(null), fieldsRef=useRef(fields), touch=useRef(null);
   fieldsRef.current=fields;
   const supported=!!bridge()&&!failed;
   const dismiss=()=>{
-    if(!session.current)return false;
-    emit({action:"close",id:session.current.id});
-    session.current=null;setActive("");
+    const current=session.current;
+    if(!current)return false;
+    if(!current.closing){current.closing=true;emit({action:"close",id:current.id});}
     return true;
   };
   const layout=()=>{
     const current=session.current,el=current?.el;
-    if(!current||!el?.isConnected)return;
+    if(!current||current.closing||!el?.isConnected)return;
     const bounds=geometry(el), signature=JSON.stringify(bounds);
     if(signature===current.geometry)return;
     current.geometry=signature;
     emit({action:"layout",id:current.id,...bounds});
   };
   const open=(key,el)=>{
-    if(!supported||el.disabled)return;
-    if(session.current?.el===el)return;
+    if(!supported||el.disabled||sheet.current?.hasAttribute("data-chat-closing"))return;
+    if(session.current?.el===el&&!session.current.closing)return;
     dismiss();
+    // A browser focus left on a read-only control can reclaim the WKWebView
+    // responder just after we attach the native field. Never focus it first.
+    if(document.activeElement===el)el.blur();
     const id=crypto.randomUUID(), field=fieldsRef.current[key];
     const bounds=geometry(el);
-    session.current={id,key,el,last:field.value,geometry:JSON.stringify(bounds)};
+    session.current={id,key,el,last:field.value,geometry:JSON.stringify(bounds),closing:false};
+    if(!emit({action:"open",id,text:field.value,maxLength:field.maxLength,multiline:key==="message",...bounds})){
+      session.current=null;setFailed(true);return;
+    }
     setActive(key);
-    emit({action:"open",id,text:field.value,maxLength:field.maxLength,multiline:key==="message",...bounds});
+    window.dispatchEvent(new Event("rivals:message-editor-state"));
   };
   useLayoutEffect(()=>{
     const onNative=e=>{
       const current=session.current,d=e.detail;
       if(!current||d?.id!==current.id)return;
-      if(d.type==="text"&&typeof d.text==="string"){
+      if((d.type==="text"||d.type==="closed")&&typeof d.text==="string"&&d.text!==current.last){
         current.last=d.text;fieldsRef.current[current.key]?.change(d.text);
-      }else if(d.type==="closed"||d.type==="failed"){
+      }
+      if(d.type==="closed"||d.type==="failed"){
         session.current=null;setActive("");
         if(d.type==="failed")setFailed(true);
+        window.dispatchEvent(new Event("rivals:message-editor-state"));
       }
     };
     const update=()=>requestAnimationFrame(layout);
@@ -74,7 +82,7 @@ export function useMessageNativeEditor(sheet, fields) {
     };
   },[]);
   useLayoutEffect(()=>{
-    const c=session.current;if(!c)return;
+    const c=session.current;if(!c||c.closing)return;
     if(!c.el.isConnected){dismiss();return;}
     const value=fields[c.key]?.value;
     if(typeof value==="string"&&value!==c.last){
@@ -86,9 +94,19 @@ export function useMessageNativeEditor(sheet, fields) {
     readOnly:true,
     "data-native-message-editor":key,
     "data-native-editing":active===key?"true":undefined,
-    onPointerDown:e=>e.preventDefault(),
-    onClick:e=>open(key,e.currentTarget),
+    // On iOS the readonly text field may swallow the synthetic click or move
+    // WebKit's focus after that click. Open on the completed touch itself;
+    // prevent the subsequent compatibility mouse/focus event. A drag does
+    // not open the editor, and mouse/keyboard/assistive click still works.
+    onTouchStart:e=>{const p=e.touches[0];touch.current=e.touches.length===1?{x:p.clientX,y:p.clientY,id:p.identifier,el:e.currentTarget}:null;},
+    onTouchMove:e=>{const t=touch.current,p=[...e.touches].find(p=>p.identifier===t?.id);if(!p||Math.hypot(p.clientX-t.x,p.clientY-t.y)>12)touch.current=null;},
+    onTouchCancel:()=>{touch.current=null;},
+    onTouchEnd:e=>{const t=touch.current,p=[...e.changedTouches].find(p=>p.identifier===t?.id);touch.current=null;
+      if(!t||t.el!==e.currentTarget||!p||Math.hypot(p.clientX-t.x,p.clientY-t.y)>12)return;
+      e.preventDefault();open(key,e.currentTarget);},
+    onPointerDown:e=>{if(e.pointerType!=="touch")e.preventDefault();},
+    onClick:e=>{e.preventDefault();open(key,e.currentTarget);},
     onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key,e.currentTarget);}},
   }:{};
-  return {props,dismiss,active,supported,layout};
+  return {props,dismiss,active,supported,layout,pending:()=>!!session.current};
 }

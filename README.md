@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.5.0" src="https://img.shields.io/badge/Main-5.5.0-275775">
-  <img alt="Beta 5.5.5" src="https://img.shields.io/badge/Beta-5.5.5-4b81a5">
+  <img alt="Beta 5.5.6" src="https://img.shields.io/badge/Beta-5.5.6-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -49,20 +49,20 @@ Classic pixel-art battlefields, animated attacks, trainer and legendary introduc
   <img src="docs/images/latest-5.5.4/Frontier.png" width="190" alt="Battle Frontier facilities">
   <img src="docs/images/latest-5.5.4/training.png" width="190" alt="Expedition Focus training">
   <img src="docs/images/latest-5.5.4/Research.png" width="190" alt="Oak's research projects">
-  <img src="docs/images/latest-5.5.4/Trainer-Legacy.png" width="190" alt="Hall of Fame">
+  <img src="docs/images/latest-5.5.6/Trainer-ID.png" width="190" alt="Redesigned collectible Trainer ID">
 </p>
 
 **[View the complete screenshot gallery →](docs/SHOWCASE.md)**
 
-Gallery captures are from Beta 5.5.4 (unchanged screens) and Beta 5.5.5 (updated Messages), using synthetic accounts and saves. They do not contain private player profiles or conversations.
+Gallery captures include unchanged Beta 5.5.4 gameplay screens, Beta 5.5.5 swipe preview and Beta 5.5.6 native Messages, Trainer ID and Pokérus details, using synthetic accounts and saves. They do not contain private player profiles or conversations.
 
 ## Current releases
 
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.5.0** | 567 | Stable private release |
-| Beta | **5.5.5** | 576 | Latest private test release |
-| Shared game server | 5.5.5 | 575 | Active |
+| Beta | **5.5.6** | 578 | Latest private test release |
+| Shared game server | 5.5.6 | 577 | Active |
 
 Updated December 28, 2026. Beta-specific features are labeled above and detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
 

@@ -3,12 +3,12 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 const qa=process.env.RIVALS_MESSAGES_QA;
 const nav=page=>page.getByRole("navigation",{name:"Main navigation"});
-async function enter(page) {
+async function enter(page,home=false) {
  const {store,client}=setup(), save=JSON.parse(store.getItem(GUEST_KEY)),p=save.player;
  Object.assign(p,{name:"PreviewTrainer",trainerId:"qa-message-swipe",currentRegion:"kanto",regionsOpen:["johto"],regionChampions:["kanto"],teamIds:p.party.slice(0,6).map(c=>c.id),balls:50,great:80,ultra:90,tower:{bp:57,best:29,symbols:{},run:null}});
  p.trainerBattles.rival.done=["champion"];p.party.forEach(c=>c.heldItem=null);
  store.setItem(GUEST_KEY,JSON.stringify(save));
- const state=client.api("tower/start",{ids:p.teamIds.slice(0,3),format:"singles"});
+ const state=home?{player:client.api("me"),battle:null}:client.api("tower/start",{ids:p.teamIds.slice(0,3),format:"singles"});
  await page.clock.setFixedTime(new Date("2026-12-15T15:00:00Z"));
  await page.emulateMedia({colorScheme:"dark",reducedMotion:"no-preference"});
  await page.addInitScript(()=>{
@@ -16,6 +16,7 @@ async function enter(page) {
    localStorage.setItem("rivals.token.server","");
    localStorage.setItem("rivals.whats-changed.v1","999.9.9");
    localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","journal","quests","research","friends","daycare","gym","trainers","idle"]));
+   localStorage.setItem("rivals.homeLayout.v1",JSON.stringify({order:["world-events","ready","next","party","idle","messages","research","journal","goals"],added:["messages"],hidden:[]}));
    const vv=new EventTarget();
    window.chatMock={height:null,top:0};
    Object.defineProperties(vv,{
@@ -44,6 +45,7 @@ async function enter(page) {
  await page.goto("/");
  await expect(nav(page)).toBeVisible();
  await expect(page.locator(".opening-animation")).toHaveCount(0);
+ if(home){await expect(page.locator(".page-home .topbar")).toBeVisible();return {writes,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};}
  await page.evaluate(()=>window.dispatchEvent(new Event("rivals:open-battle")));
  await expect(page.locator(".battle-layout")).toBeVisible();
  const move=page.locator(".battle-move").first();
@@ -107,7 +109,7 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  // Keyboard stays simulated up for the whole swipe; it is dismissed by blur,
  // with an opaque cover throughout delayed native dismissal.
  await edge(page,top,160);
- await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await expect(compose).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>document.activeElement?.matches("input,textarea"))).toBe(false);
  await checkCover(page,dialog,keyboardHeight,top,height);
  await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
@@ -115,8 +117,11 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  if(qa)await page.screenshot({path:`${qa}/swipe-inbox-${width}.png`,scale:"css",animations:"disabled"});
  // Native reports down before WKWebView has corrected its old bounds.
  await keyboard(page,keyboardHeight,top,"down");
- await checkCover(page,dialog,height,0,height);
+ await page.waitForTimeout(150);
+ await expect(compose).toBeVisible();
  await keyboard(page,null,0,"down");
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await checkCover(page,dialog,height,0,height);
  if(qa)await page.screenshot({path:`${qa}/restored-inbox-${width}.png`,scale:"css",animations:"disabled"});
  await openChat(dialog);
  await expect(compose).toHaveValue("Draft retained");
@@ -164,9 +169,9 @@ test("native UIKit editor receives the real draft, keeps focus through Send, and
  });
  const {dialog}=await enter(page);await openChat(dialog);
  const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
- await compose.click();
+ await compose.tap();
  await expect(compose).toHaveAttribute("data-native-editing","true");
- await expect.poll(()=>page.evaluate(()=>window.nativeCalls.some(x=>x.action==="open"&&x.multiline))).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="open"&&x.multiline).length)).toBe(1);
  await page.evaluate(()=>{
   document.documentElement.dataset.rivalsNativeKeyboardHeight="460";
   document.documentElement.dataset.rivalsNativeKeyboard="up";
@@ -200,4 +205,48 @@ test("native UIKit editor receives the real draft, keeps focus through Send, and
  await page.mouse.up();
  await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
  await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+});
+
+
+test("scrolled Home header stays put when Messages clips away, then unlocks",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ const button=page.locator(".home-messages");await button.scrollIntoViewIfNeeded();
+ const header=page.locator(".page-home .topbar");
+ await expect(header).toBeVisible();
+ const before=await header.boundingBox(),scroll=await page.evaluate(()=>scrollY);
+ await button.tap();await expect(dialog).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.hasAttribute("data-popup"))).toBe(true);
+ await page.mouse.move(5,80);await page.mouse.down();await page.mouse.move(140,80,{steps:5});
+ const mid=await header.boundingBox();
+ expect(Math.abs(mid.y-before.y)).toBeLessThanOrEqual(1);expect(Math.abs(mid.width-before.width)).toBeLessThanOrEqual(1);
+ const geometry=await page.locator(".messages-screen").evaluate(el=>({x:el.getBoundingClientRect().x,transform:getComputedStyle(el).transform,clip:getComputedStyle(el).clipPath}));
+ expect(geometry.x).toBe(0);expect(geometry.transform).toBe("none");expect(geometry.clip).toContain("inset");
+ if(qa)await page.screenshot({path:`${qa}/home-back-swipe.png`,scale:"css"});
+ await page.mouse.up();await expect(dialog).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.hasAttribute("data-popup"))).toBe(false);
+ let after=await header.boundingBox();expect(Math.abs(after.y-before.y)).toBeLessThanOrEqual(1);expect(Math.abs(after.width-before.width)).toBeLessThanOrEqual(1);
+ expect(await page.evaluate(()=>scrollY)).toBe(scroll);
+ await expect(header).not.toHaveAttribute("inert","");
+ if(qa)await page.screenshot({path:`${qa}/home-header-restored.png`,scale:"css"});
+});
+
+
+test("a seasonal Home announcement waits until Messages closes and still appears",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ await page.locator(".home-messages").tap();await expect(dialog).toBeVisible();await openChat(dialog);
+ // Winter Festival begins on Dec 18. Move the synthetic clock across the
+ // event boundary *while* Messages is open, then let Home's notice delay run.
+ await page.clock.setFixedTime(new Date("2026-12-19T15:00:00Z"));
+ await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+ await expect(page.locator(".world-events")).toContainText("Winter Festival");
+ await page.waitForTimeout(700);
+ await expect(page.locator("dialog.world-event-announcement[open]")).toHaveCount(0);
+ await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toBeVisible();
+ await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ const notice=page.locator("dialog.world-event-announcement[open]");
+ await expect(notice.getByRole("heading",{name:"Winter Festival"})).toBeVisible();
+ await notice.getByRole("button",{name:"Got it"}).click();await expect(notice).toHaveCount(0);
 });

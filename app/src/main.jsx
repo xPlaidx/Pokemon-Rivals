@@ -4495,7 +4495,7 @@ function App() {
                   welcomeBack={welcomeBack}
                   holidayEvents={guest || p.simulated || online.livingWorld >= 2}
                   eventsOwner={collectionOwner}
-                  eventsNoticeBlocked={!!(christmasModal || changedOpen || appUpdate.prompt || giftDelivery || rewards.length || confirm ||
+                  eventsNoticeBlocked={!!(messageWith !== null || christmasModal || changedOpen || appUpdate.prompt || giftDelivery || rewards.length || confirm ||
                     detailPanel || trainerCardOpen || cosmeticsOpen || setup || growth || catchSummary || showFinale ||
                     regionReveal || (offeredRegion && offerLater !== offeredRegion) || stepsAskOpen ||
                     splitDue || gen4NoticeDue(p) || p.encounter || (activeBattle && !activeBattle.ended))}

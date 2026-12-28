@@ -1698,17 +1698,20 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
     func close(notify: Bool = true) {
         let field = editor, old = id, target = web
         editor = nil; id = nil; web = nil
+        // UIKit may commit an IME composition when it relinquishes focus.
+        // Deliver that final text before JS navigates away from the draft.
         field?.delegate = nil
         field?.resignFirstResponder()
+        let finalText = field.map { String($0.text.prefix(maximum)) }
         field?.removeFromSuperview()
         if let old, let target {
-            target.evaluateJavaScript("delete document.documentElement.dataset.rivalsMessageEditor;")
-            if notify { event("closed", id: old, web: target) }
+            target.evaluateJavaScript("if(document.documentElement.dataset.rivalsMessageEditorId===\(String(reflecting:old))){delete document.documentElement.dataset.rivalsMessageEditor;delete document.documentElement.dataset.rivalsMessageEditorId;}")
+            if notify { event("closed", text: finalText, id: old, web: target) }
         }
     }
 
     func handle(_ payload: [String: Any], web: WKWebView) {
-        guard let token = payload["id"] as? String, token.count <= 80,
+        guard let token = payload["id"] as? String, UUID(uuidString: token) != nil,
               let action = payload["action"] as? String else { return }
         if action == "open" {
             close()
@@ -1735,9 +1738,17 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             field.isScrollEnabled = true
             parent.addSubview(field)
             layout(payload, web: web, field: field)
-            web.evaluateJavaScript("document.documentElement.dataset.rivalsMessageEditor='active';")
-            guard field.becomeFirstResponder() else {
-                close(notify: false); event("failed", id: token, web: web); return
+            web.evaluateJavaScript("document.documentElement.dataset.rivalsMessageEditor='active';document.documentElement.dataset.rivalsMessageEditorId=\(String(reflecting:token));")
+            // The completed WebKit touch may still be unwinding its responder
+            // transaction. Attach first, then request UIKit first responder on
+            // the next main-queue turn rather than competing with that touch.
+            DispatchQueue.main.async { [weak self, weak field, weak web] in
+                guard let self, let field, let web, self.editor === field, self.id == token else { return }
+                if field.becomeFirstResponder() {
+                    self.event("opened", id: token, web: web)
+                } else {
+                    self.close(notify: false); self.event("failed", id: token, web: web)
+                }
             }
         } else if token == id, let field = editor {
             switch action {
