@@ -1,6 +1,17 @@
 # Pokémon Rivals changelog
 
-**Live December 28, 2026: Main 5.5.0 (567) · Beta 5.5.5 (576) · shared server 5.5.5 (575).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 28, 2026: Main 5.5.0 (567) · Beta 5.5.6 (578) · shared server 5.5.6 (577).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## 5.5.6 · Beta · build 578 · Trainer ID, Messages and Pokérus
+
+**Messages (app):** First tap opens the genuine iOS keyboard. Swiping back with the keyboard open dismisses it and restores the real inbox; a second swipe returns to the same Home scroll position without shifting the permanent header. Seasonal announcements wait until Messages closes. Drafts remain intact.
+
+**Trainer ID (app):** A collectible trainer profile emphasizes portrait, title, level, achievements, Pokédex, badges and shiny collection. Hall of Fame, Trophy Room and Adventure Log are immediately accessible. Progress, preferences, account details and cosmetic purchases are organized in collapsible groups; Customize is centered at the bottom. Existing cosmetics and unlocks remain.
+
+**Pokérus (app + server):** Newly infected Pokémon have their own 1–4 local-midnight countdown. Boxed Pokémon cannot transmit infection but continue counting down. Players can rotate freshly infected Pokémon through their party to sustain the chain, and cured Pokémon permanently retain double battle EVs. Separate idle expedition teams spread only among themselves. The detail screen shows only its active/cured status pill; Memories and collection icons remain. Existing spontaneous infection rate is unchanged.
+
+52 combined server/unit tests and 19 browser checks verified, including one test-fixture retry. An actual iOS 27 simulator XCTest confirmed the one-tap native keyboard and both back swipes. Main app remains 5.5.0 (build 567), shared server 5.5.6 (build 577) is active. No further restart required.
+
 
 ## 5.5.5 · Beta · build 576 · Frontier Doubles and native Messages
 
