@@ -23,6 +23,8 @@ for (const width of [320, 393]) {
     player.teamIds = [lead.id];
     player.boxSlots = Array.from({ length: 30 }, (_, i) => boxed[i]?.id ?? null);
     await page.setViewportSize({ width, height: 852 });
+    await page.clock.setFixedTime(Date.UTC(2026,11,14,12));
+
     await page.route("**/api/**", (r) => r.abort());
     await page.addInitScript(({ key, data, version }) => {
       localStorage.setItem("rivals.mode", "guest");

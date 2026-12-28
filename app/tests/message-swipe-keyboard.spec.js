@@ -1,0 +1,252 @@
+import { test, expect } from "@playwright/test";
+import { setup } from "../server/test-support/hoenn-journey.js";
+import { GUEST_KEY } from "../src/guest.js";
+const qa=process.env.RIVALS_MESSAGES_QA;
+const nav=page=>page.getByRole("navigation",{name:"Main navigation"});
+async function enter(page,home=false) {
+ const {store,client}=setup(), save=JSON.parse(store.getItem(GUEST_KEY)),p=save.player;
+ Object.assign(p,{name:"PreviewTrainer",trainerId:"qa-message-swipe",currentRegion:"kanto",regionsOpen:["johto"],regionChampions:["kanto"],teamIds:p.party.slice(0,6).map(c=>c.id),balls:50,great:80,ultra:90,tower:{bp:57,best:29,symbols:{},run:null}});
+ p.trainerBattles.rival.done=["champion"];p.party.forEach(c=>c.heldItem=null);
+ store.setItem(GUEST_KEY,JSON.stringify(save));
+ const state=home?{player:client.api("me"),battle:null}:client.api("tower/start",{ids:p.teamIds.slice(0,3),format:"singles"});
+ await page.clock.setFixedTime(new Date("2026-12-15T15:00:00Z"));
+ await page.emulateMedia({colorScheme:"dark",reducedMotion:"no-preference"});
+ await page.addInitScript(()=>{
+   localStorage.setItem("rivals.token","qa-message-swipe");
+   localStorage.setItem("rivals.token.server","");
+   localStorage.setItem("rivals.whats-changed.v1","999.9.9");
+   localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","journal","quests","research","friends","daycare","gym","trainers","idle"]));
+   localStorage.setItem("rivals.homeLayout.v1",JSON.stringify({order:["world-events","ready","next","party","idle","messages","research","journal","goals"],added:["messages"],hidden:[]}));
+   const vv=new EventTarget();
+   window.chatMock={height:null,top:0};
+   Object.defineProperties(vv,{
+     height:{get:()=>window.chatMock.height??window.innerHeight},
+     width:{get:()=>window.innerWidth},
+     offsetTop:{get:()=>window.chatMock.top},offsetLeft:{get:()=>0},
+     scale:{get:()=>1},
+     pageTop:{get:()=>window.scrollY+window.chatMock.top},
+   });
+   Object.defineProperty(window,"visualViewport",{value:vv,configurable:true});
+ });
+ const messages=Array.from({length:36},(_,i)=>({id:i+1,sender:i%2?"PreviewTrainer":"Trainer Friend",text:"Practice conversation "+(i+1),sentAt:Date.now()+i*1000}));
+ const writes=[];
+ await page.route("**/api/**",route=>{
+   const req=route.request(),endpoint=new URL(req.url()).pathname.slice(5);
+   if(req.method()==="POST") writes.push(endpoint);
+   const data={health:{ok:true,apiVersion:1,battleRoomPreview:1,friendRivalries:1,frontierExpansion:1,frontierSeasons:1,parallelIdleVersion:1,idleSpecialBallsVersion:1,messagesInbox:1},
+     me:state.player,battle:state.battle??null,rooms:[],"battle-rooms":[],
+     friends:{friends:[{name:"Trainer Friend",online:true},{name:"Second Friend",online:false}],incoming:[],outgoing:[],loaded:true},
+     alerts:{requests:[],outgoing:[],friends:[],challenges:[],messages:[{friend:"Trainer Friend",count:2,lastId:36}],groupMessages:[]},
+     "messages/inbox":{direct:[{name:"Trainer Friend",unread:2,last:messages.at(-1)}],groups:[],mutes:[]},
+     "messages/send":{message:{id:37,sender:"PreviewTrainer",text:req.method()==="POST"?req.postDataJSON()?.text:"",sentAt:Date.now()}},
+     messages:{messages,hasOlder:false,typing:false},"messages/mutes":{mutes:[]},"messages/read":{},groups:{groups:[]},trades:{trades:[]},"rivals/stats":{}};
+   return route.fulfill({json:Object.hasOwn(data,endpoint)?data[endpoint]:{}});
+ });
+ await page.goto("/");
+ await expect(nav(page)).toBeVisible();
+ await expect(page.locator(".opening-animation")).toHaveCount(0);
+ if(home){await expect(page.locator(".page-home .topbar")).toBeVisible();return {writes,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};}
+ await page.evaluate(()=>window.dispatchEvent(new Event("rivals:open-battle")));
+ await expect(page.locator(".battle-layout")).toBeVisible();
+ const move=page.locator(".battle-move").first();
+ await expect(move).toHaveAttribute("aria-disabled","false");
+ const moveLabel=await move.getAttribute("aria-label");
+ await page.locator(".battle-heading-actions").getByRole("button",{name:/^Messages/}).click();
+ return {writes,move,moveLabel,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};
+}
+async function keyboard(page,height,top,state="up") {
+ await page.evaluate(({height,top,state})=>{
+   window.chatMock.height=height;window.chatMock.top=top;
+   document.documentElement.dataset.rivalsNativeKeyboard=state;
+   window.dispatchEvent(new Event("rivals:native-keyboard"));
+   window.visualViewport.dispatchEvent(new Event("resize"));
+   window.visualViewport.dispatchEvent(new Event("scroll"));
+ },{height,top,state});
+}
+async function openChat(dialog) {
+ await dialog.getByRole("button",{name:/Open conversation with Trainer Friend/}).click();
+ await expect(dialog.getByText("Practice conversation 36",{exact:true})).toBeVisible();
+}
+async function checkCover(page,dialog,height,top,full) {
+ await expect.poll(async()=>Math.round((await dialog.boundingBox())?.y??-1)).toBe(top);
+ await expect.poll(async()=>Math.round((await dialog.boundingBox())?.height??-1)).toBe(height);
+ const geometry=await page.evaluate(({height,top,full})=>{
+   const outer=document.querySelector(".messages-screen"),r=outer.getBoundingClientRect();
+   const gap=document.elementFromPoint(8,Math.min(full-3,top+height+15));
+   return {cover:r.top<=0&&r.bottom>=full-1,gap:outer.contains(gap),background:getComputedStyle(outer).backgroundColor!=="rgba(0, 0, 0, 0)"};
+ },{height,top,full});
+ expect(geometry).toEqual({cover:true,gap:true,background:true});
+}
+async function edge(page,top,distance) {
+ await page.mouse.move(5,top+70);await page.mouse.down();await page.mouse.move(5+distance,top+70,{steps:6});await page.mouse.up();
+}
+async function touchEdge(page,top,distance,cancel=false) {
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:5,y:top+70}]});
+ for(let i=1;i<=5;i++) await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:5+distance*i/5,y:top+70}]});
+ await cdp.send("Input.dispatchTouchEvent",{type:cancel?"touchCancel":"touchEnd",touchPoints:[]});
+ await cdp.detach();
+
+}
+for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardHeight:336,top:76},{width:852,height:393,keyboardHeight:192,top:30}]) test(`message keyboard cover, edge commit and cancel ${width}×${height}`,async({page})=>{
+ await page.setViewportSize({width,height});
+ const {writes,move,moveLabel,dialog}=await enter(page);
+ await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ await compose.fill("Draft retained");
+ await compose.focus();
+ await keyboard(page,keyboardHeight,top);
+ await checkCover(page,dialog,keyboardHeight,top,height);
+ const list=dialog.getByRole("log",{name:"Conversation"});
+ await expect.poll(()=>list.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThan(3);
+ const send=await dialog.getByRole("button",{name:"Send",exact:true}).boundingBox();
+ expect(send.y+send.height).toBeLessThanOrEqual(top+keyboardHeight);
+ if(qa)await page.screenshot({path:`${qa}/keyboard-${width}.png`,scale:"css",animations:"disabled"});
+ // A real short/cancelled touch never goes back or leaves a transform.
+ await touchEdge(page,top,60,true);
+ await expect(compose).toBeVisible();
+ await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+ // Keyboard stays simulated up for the whole swipe; it is dismissed by blur,
+ // with an opaque cover throughout delayed native dismissal.
+ await edge(page,top,160);
+ await expect(compose).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.activeElement?.matches("input,textarea"))).toBe(false);
+ await checkCover(page,dialog,keyboardHeight,top,height);
+ await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+ await expect(page.locator(".swipe-peek")).toHaveCount(0);
+ if(qa)await page.screenshot({path:`${qa}/swipe-inbox-${width}.png`,scale:"css",animations:"disabled"});
+ // Native reports down before WKWebView has corrected its old bounds.
+ await keyboard(page,keyboardHeight,top,"down");
+ await page.waitForTimeout(150);
+ await expect(compose).toBeVisible();
+ await keyboard(page,null,0,"down");
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await checkCover(page,dialog,height,0,height);
+ if(qa)await page.screenshot({path:`${qa}/restored-inbox-${width}.png`,scale:"css",animations:"disabled"});
+ await openChat(dialog);
+ await expect(compose).toHaveValue("Draft retained");
+ await expect(compose).not.toBeFocused();
+ // Normal button back then a real committed touch swipe with no keyboard.
+ await dialog.getByRole("button",{name:"Back to conversations"}).click();
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await openChat(dialog);
+ await touchEdge(page,0,170);
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+ // A focused close retains the opaque cover until native says down.
+ await openChat(dialog);
+ await compose.focus();
+ await keyboard(page,keyboardHeight,top,"up");
+ await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await expect(dialog).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.activeElement?.matches("input,textarea"))).toBe(false);
+ await keyboard(page,null,0,"down");
+ await expect(dialog).toHaveCount(0);
+ await expect(move).toHaveAttribute("aria-label",moveLabel);
+ // A second full-screen edge gesture on the inbox returns to the still-live
+ // battle and may not propagate through to underlying move/navigation buttons.
+ await page.locator(".battle-heading-actions").getByRole("button",{name:/^Messages/}).click();
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await touchEdge(page,0,170);
+ await expect(dialog).toHaveCount(0);
+ await expect(move).toHaveAttribute("aria-label",moveLabel);
+ expect(writes.filter(path=>/^(battle|tower\/move|tower\/next|expedition|flee)$/.test(path))).toEqual([]);
+});
+
+test("native UIKit editor receives the real draft, keeps focus through Send, and waits for the keyboard on swipe",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ await page.addInitScript(()=>{
+  window.nativeCalls=[];window.webkit={messageHandlers:{rivalsMessageEditor:{postMessage(body){
+   window.nativeCalls.push(body);
+   if(body.action==="open"){
+    window.nativeEditorId=body.id;document.documentElement.dataset.rivalsMessageEditor="active";
+   }
+   if(body.action==="close"){
+    delete document.documentElement.dataset.rivalsMessageEditor;
+    window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:body.id,type:"closed"}}));
+   }
+  }}}};
+ });
+ const {dialog}=await enter(page);await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ await compose.tap();
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="open"&&x.multiline).length)).toBe(1);
+ await page.evaluate(()=>{
+  document.documentElement.dataset.rivalsNativeKeyboardHeight="460";
+  document.documentElement.dataset.rivalsNativeKeyboard="up";
+  window.dispatchEvent(new Event("rivals:native-keyboard"));
+  window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:window.nativeEditorId,type:"text",text:"Native draft retained"}}));
+ });
+ await expect(compose).toHaveValue("Native draft retained");
+ await dialog.getByRole("button",{name:"Send",exact:true}).click();
+ await expect(compose).toHaveValue("");
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.some(x=>x.action==="value"&&x.text===""))).toBe(true);
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:window.nativeEditorId,type:"text",text:"Native draft retained"}})));
+ await expect(compose).toHaveValue("Native draft retained");
+ await checkCover(page,dialog,460,0,852);
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="layout").at(-1)?.y||0)).toBeGreaterThan(300);
+ await edge(page,0,170);
+ await expect(compose).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.some(x=>x.action==="close"))).toBe(true);
+ await keyboard(page,null,0,"down");
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await checkCover(page,dialog,852,0,852);
+ await openChat(dialog);
+ await expect(compose).toHaveValue("Native draft retained");
+ // No keyboard: swipe shows the actual inbox, never an empty underlay.
+ await page.mouse.move(5,70);await page.mouse.down();await page.mouse.move(105,70,{steps:6});
+ await expect(page.locator(".message-inbox-peek")).toHaveCSS("visibility","visible");
+ await expect.poll(async()=>Math.round((await dialog.boundingBox()).x)).toBe(100);
+ await expect(dialog).toHaveCSS("opacity","1");
+ await expect(dialog).toHaveCSS("animation-name","none");
+ if(qa)await page.screenshot({path:`${qa}/interactive-back-swipe.png`,scale:"css"});
+ await page.mouse.up();
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
+});
+
+
+test("scrolled Home header stays put when Messages clips away, then unlocks",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ const button=page.locator(".home-messages");await button.scrollIntoViewIfNeeded();
+ const header=page.locator(".page-home .topbar");
+ await expect(header).toBeVisible();
+ const before=await header.boundingBox(),scroll=await page.evaluate(()=>scrollY);
+ await button.tap();await expect(dialog).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.hasAttribute("data-popup"))).toBe(true);
+ await page.mouse.move(5,80);await page.mouse.down();await page.mouse.move(140,80,{steps:5});
+ const mid=await header.boundingBox();
+ expect(Math.abs(mid.y-before.y)).toBeLessThanOrEqual(1);expect(Math.abs(mid.width-before.width)).toBeLessThanOrEqual(1);
+ const geometry=await page.locator(".messages-screen").evaluate(el=>({x:el.getBoundingClientRect().x,transform:getComputedStyle(el).transform,clip:getComputedStyle(el).clipPath}));
+ expect(geometry.x).toBe(0);expect(geometry.transform).toBe("none");expect(geometry.clip).toContain("inset");
+ if(qa)await page.screenshot({path:`${qa}/home-back-swipe.png`,scale:"css"});
+ await page.mouse.up();await expect(dialog).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.hasAttribute("data-popup"))).toBe(false);
+ let after=await header.boundingBox();expect(Math.abs(after.y-before.y)).toBeLessThanOrEqual(1);expect(Math.abs(after.width-before.width)).toBeLessThanOrEqual(1);
+ expect(await page.evaluate(()=>scrollY)).toBe(scroll);
+ await expect(header).not.toHaveAttribute("inert","");
+ if(qa)await page.screenshot({path:`${qa}/home-header-restored.png`,scale:"css"});
+});
+
+
+test("a seasonal Home announcement waits until Messages closes and still appears",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ await page.locator(".home-messages").tap();await expect(dialog).toBeVisible();await openChat(dialog);
+ // Winter Festival begins on Dec 18. Move the synthetic clock across the
+ // event boundary *while* Messages is open, then let Home's notice delay run.
+ await page.clock.setFixedTime(new Date("2026-12-19T15:00:00Z"));
+ await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+ await expect(page.locator(".world-events")).toContainText("Winter Festival");
+ await page.waitForTimeout(700);
+ await expect(page.locator("dialog.world-event-announcement[open]")).toHaveCount(0);
+ await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toBeVisible();
+ await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ const notice=page.locator("dialog.world-event-announcement[open]");
+ await expect(notice.getByRole("heading",{name:"Winter Festival"})).toBeVisible();
+ await notice.getByRole("button",{name:"Got it"}).click();await expect(notice).toHaveCount(0);
+});

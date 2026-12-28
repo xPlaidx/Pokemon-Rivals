@@ -1,10 +1,11 @@
+import { validateFocus,focusShinyChance,applyFocusIVs,settleFocus } from "./expedition-focus.js";
 import { assertIdleTier, idleTierHours, earnEliteCache, eliteCacheFor, idleTierCatchChance } from "./elite-expeditions.js";
 import { ballMultiplier, caughtSpeciesBefore } from "./balls.js";
 import { validateIdleSpecialBalls, chooseIdleBall, countIdleSpecialBalls } from "./idle-balls.js";
 import { isDarkFor } from "./dark-place.js";
 import { STACK_MAX } from "./stack.js";
 import { creditOverflow } from "./rewards.js";
-import { idleSessions, idleReservationIds, idleAwayIds, removeIdleSession, idleBallReservation } from "./idle-sessions.js";
+import { idleSessions, idleReservationIds, idleAwayIds, competitiveRunIds, removeIdleSession, idleBallReservation } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { recordRibbonExpedition } from "./ribbon-progress.js";
 import { recordLegacyPokemon } from "./trainer-legacy.js";
@@ -236,11 +237,14 @@ export function startIdle(
     if (ids.some(id => idleReservationIds(p).has(id))) throw Error("A chosen Pokémon is already on an idle expedition.");
     if (ids.some(id => daycareIds(p).includes(id))) throw Error("A chosen Pokémon is at the Day Care.");
     chosen = ids.map((id) => p.party.find((c) => c.id === id));
-  } else chosen = inParty; // an older app sends no team: everyone goes and nobody is locked away
+  } else chosen = inParty; // Older apps send no team; their entire team is reserved until return.
   if (!chosen.length) throw Error("Choose at least one Pokémon to send.");
   if (chosen.length > IDLE_PARTY_MAX) throw Error(`An Expedition Party has at most ${IDLE_PARTY_MAX} Pokémon.`);
   if (picked && inParty.length > 1 && inParty.every((c) => idleAwayIds(p).has(c.id) || chosen.some((x) => x.id === c.id))) throw Error("Keep at least one Pokémon home to play with.");
+  const locked=competitiveRunIds(p);
+  if(chosen.some(c=>locked.has(c.id)))throw Error("A chosen Pokémon is registered in an ongoing competitive run. Finish or retire that run first.");
   const team = chosen.map(copy);
+  const focus = validateFocus(p, body, team);
   // A ride: one Torkoal Coal, spent now, shortens the expedition (see bike.js) without reducing encounters.
   const bike = body.bike ? currentBike(p) : null;
   if (body.bike && !bike) throw Error("Finish Rydel’s Cycle Works at Oak’s lab to get a bike.");
@@ -293,6 +297,7 @@ export function startIdle(
       itemFindDenominator: 2,
       moneyMultiplier: IDLE_MONEY_MULTIPLIER,
       wages: true,
+      ...(focus ? {focus} : {}),
     },
     region: body.region,
     method: body.method || area.defaultMethod,
@@ -424,6 +429,7 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
   const count = encounterTimes.length;
   const catchAttempts = s.rules?.catchAttempts ?? 1;
   const bonus = s.bonus || NO_BONUS;
+  const focusRand = randomSource(s.seed ^ 0x9f14b23d);
   const rand = randomSource(s.seed),
     team = s.team;
   // Pokémon above the region's level cap fight at the cap and earn no EXP (see level-scale.js).
@@ -520,12 +526,13 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
       species,
       level: found.level,
       xp: 0,
-      shiny: rollShiny(shinyChanceFor(chain, species), rand),
+      shiny: rollShiny(focusShinyChance(shinyChanceFor(chain, species), s.rules?.focus), rand),
       ...randomTraits(species, rand),
       moveIds: wildMoves(species, found.level),
     };
     setPlaceForm(wild, found.map);
     applyFieldTraits(wild, field, rand);
+    applyFocusIVs(wild, s.rules?.focus, focusRand);
     const memberIds = Object.fromEntries(
       healthy.map((c, i) => [`Slot${i + 1}`, c.id]),
     );
@@ -908,9 +915,10 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
     for (let i = 0; i < Math.floor(summary.encounters.length / 4); i++) adjustFriendship(live, "walking", lootRand);
     if (conditions[c.id]?.hp <= 0) adjustFriendship(live, "faintSmall");
   }
-  // Pokérus: one roll per idle battle for the expedition team (Emerald rolls after every battle).
+  // Pokérus: one roll per idle battle for the separate expedition team.
+  // Use the actual return time so a late claim cannot extend an infection.
   for (let i = 0; i < summary.encounters.length; i++)
-    afterBattlePokerus(draft, lootRand, Number.isFinite(now) ? now : Date.now(), team.map((c) => c.id));
+    afterBattlePokerus(draft, lootRand, summary.endedAt, team.map((c) => c.id));
   for (const c of team) {
     const live = draft.party.find((mon) => mon.id === c.id);
     if (!live) continue;
@@ -980,6 +988,7 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
     level: c.level,
     ...conditions[c.id],
   }));
+  settleFocus(draft, s, summary, now, reason, focusRand);
   earnEliteCache(draft, s, summary, now, reason);
   // Keep a record of finished expeditions for Expedition History (newest first).
   const record = JSON.parse(JSON.stringify(summary));

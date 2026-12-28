@@ -1,6 +1,20 @@
 # Pokémon Rivals changelog
 
-**Live December 28, 2026: Main 5.5.0 (567) · Beta 5.5.6 (578) · shared server 5.5.6 (577).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 28, 2026: Main 5.6.0 (579) · Beta 5.6.0 (580) · shared server 5.5.6 (577).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Rivals 5.6.0 — Main and Beta
+
+**Main build 579 · Beta build 580 · shared server build 577.** The latest tested Beta is promoted to Main, and Beta receives the same marketing version with its own signed build. No server restart is required.
+
+- **Expedition Focus:** Optional Training, Wildlife and Resource Focus for Standard, Elite and Master trips after Sinnoh Champion; earned EVs and candies, shiny/IV/egg bonuses, RP, money and supplies scale with tier.
+- **Competitive fairness:** Idle Pokémon remain reserved across all battle modes; fewer friend-derived Tower opponents retain exact saved builds; ranked Seasons use generated opponents only. Frontier Doubles progression and Silver Brains are more approachable while Gold, Singles, rewards and rental sets remain unchanged.
+- **Messages:** Searchable friend/group inbox, unread counts and optional Home shortcut, in-battle access, native iOS keyboard on first tap and smoother back swipes. Seasonal notices wait until the Messages screen is closed.
+- **Trainer ID:** Collectible trainer showcase with achievements, collection and badge summaries, quick legacy links, collapsible detail and cosmetic controls, centered Customize.
+- **Pokérus:** Active infections expire after 1–4 local midnights everywhere, including storage; active neighboring battle-party members can spread it and new carriers receive their own countdown. Permanent double EVs and Memories remain. Status pill no longer has extra description.
+- **Interface polish:** Consistent collection corner marks, Journal readiness badges, smoother next-battle transitions, accurate What's New illustrations.
+
+The release uses the verified 5.5.6 gameplay runtime unchanged; both packages independently signed and verified. Twelve promotion-specific browser checks passed, including the full illustrated update on three screen sizes, with the previous Beta's 52 server/unit checks and 19 UI checks plus real iOS simulator QA retained.
+
 
 ## 5.5.6 · Beta · build 578 · Trainer ID, Messages and Pokérus
 

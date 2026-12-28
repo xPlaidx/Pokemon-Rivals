@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredFactoryRentals, authoredFactoryOpponent, doublesTeamSignature, doublesLeadSignature } from "./frontier-doubles-rosters.js";
@@ -155,6 +155,7 @@ export function facilityEntryProblem(p, facility, ids, now = Date.now(), ranked 
     if (daycareIds(p).includes(c.id)) return "That Pokémon is at the Day Care.";
     if (NO_TOWER.has(c.species.toLowerCase().replace(/[^a-z0-9]/g, ""))) return `${c.species} may not enter the Battle Hall.`;
     if (campPokemonId(p) === c.id) return "That Pokémon is at the training camp.";
+    if (idleReservationIds(p).has(c.id)) return "That Pokémon is away on an idle expedition.";
   }
   if (!ranked && !p.simulated && !frontierFreeToday(p, facility, now) && !(p.tickets >= FRONTIER_TICKETS)) return `You need ${FRONTIER_TICKETS} expedition ticket for another run today.`;
   return null;
@@ -274,8 +275,15 @@ export function beginFactoryBattle(p, live = false, swap = null) {
   return run;
 }
 function factoryAi(run) {
-  if (factoryBrain(run.wins)) return SMART;
+  const brain=factoryBrain(run.wins);
   const round = factoryRound(run.wins);
+  if (formatOf(run)==="doubles") {
+    if (brain==="gold") return SMART;
+    if (brain==="silver") return BASIC | AI.TRY_TO_FAINT | AI.DOUBLES_LEARNING;
+    if (round<2) return AI.DOUBLES_LEARNING;
+    if (round<4) return BASIC | AI.DOUBLES_LEARNING;
+  }
+  if (brain) return SMART;
   return round < 2 ? 0 : round < 4 ? BASIC : SMART;
 }
 export function factoryBattleSetup(run) {
@@ -377,6 +385,7 @@ export function startHallRun(p, ids, seed, now = Date.now(), builds = null, rank
   return h.run;
 }
 const hallPlayer = (p, run) => {
+  if(idleReservationIds(p).has(run.team[0].id))throw Error("Your Battle Hall Pokémon is away. Bring it home before continuing.");
   if(run.season?.ranked && run.seasonMon) return structuredClone(run.seasonMon);
   const c = p.party.find((x) => x.id === run.team[0].id);
   if (!c) throw Error("Your Battle Hall Pokémon is no longer in your collection.");

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Beta 5.5.6 · build 578** — latest native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens from earlier Beta builds, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.0 · build 580** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -88,3 +88,9 @@ Actual browser-tested interactive swipe and restored inbox using synthetic test 
 Actual current app with synthetic test accounts. Messages keyboard and restored Home are real iOS simulator captures; Trainer ID and Pokémon detail are real compiled browser captures.
 
 <p align="center"><img src="images/latest-5.5.6/Trainer-ID.png" width="190" alt="Trainer ID showcase"><img src="images/latest-5.5.6/Messages-Keyboard.png" width="190" alt="Native keyboard after one tap"><img src="images/latest-5.5.6/Messages-Home.png" width="190" alt="Home header after swipe back"><img src="images/latest-5.5.6/Pokerus.png" width="190" alt="Pokérus active status pill"></p>
+
+## Main 5.6.0 consolidated release
+
+Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
+
+<p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>

@@ -1,0 +1,97 @@
+/* Trainer ID — a collectible profile, with secondary information outside the card.
+   All styles are scoped to the live Trainer ID root; friend cards and child pages are untouched. */
+.trainer-id-root .trainer-showcase-grid,
+.trainer-id-root .trainer-showcase-profile,
+.trainer-id-root .trainer-showcase-journey,
+.trainer-id-root .trainer-showcase-details { display:grid; align-content:start; min-width:0; gap:12px; }
+.trainer-id-root .trainer-showcase-profile { gap:9px; }
+.trainer-id-root .trainer-card-hero { margin:0; border-radius:20px; border:1px solid color-mix(in srgb,var(--card-tint,var(--accent)) 62%,#fff3); background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--card-tint,var(--accent)) 38%,#152330),transparent 70%),linear-gradient(145deg,#23334a,#101924); box-shadow:inset 0 1px 0 #ffffff26,0 7px 16px #0002; }
+.trainer-id-root .trainer-card-hero.has-scene::after { background:linear-gradient(105deg,#0a1016ec 10%,#1018209a 65%,#0a101645),linear-gradient(0deg,#0b1420f2 0%,transparent 60%); }
+.trainer-id-root .trainer-card-hero .trainer-card-scene { background-size:cover; background-position:center; }
+.trainer-id-root .trainer-card-hero .trainer-card-hero-body { display:grid; gap:13px; padding:14px; color:#f5f8ff; }
+.trainer-showcase-kicker { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:650; font-size:.66rem; letter-spacing:.14em; color:#c9dce8; }
+.trainer-showcase-level { font-size:.83rem; letter-spacing:0; color:#f8fbff; font-weight:800; border:1px solid #ffffff4a; background:#122237b0; border-radius:100px; padding:4px 11px; white-space:nowrap; }
+.trainer-showcase-identity { display:flex; gap:14px; align-items:center; min-width:0; }
+.trainer-id-root .trainer-card-hero .trainer-card-avatar { width:clamp(64px,22vw,90px); height:clamp(64px,22vw,90px); border-radius:18px; background:linear-gradient(150deg,#ffffff26,#091220b3); box-shadow:inset 0 0 0 1px #ffffff33,0 5px 12px #0005; }
+.trainer-id-root .trainer-card-hero .trainer-card-avatar .trainer-portrait { width:100%;height:100%; }
+.trainer-id-root .trainer-card-hero .trainer-card-id-text { min-width:0; gap:4px; }
+.trainer-id-root .trainer-card-hero .trainer-card-name { font-size:clamp(1.45rem,6.6vw,2rem); font-weight:800; letter-spacing:-.025em; line-height:1.08; text-transform:none; opacity:1; color:#fff; overflow-wrap:anywhere; }
+.trainer-showcase-rank { color:#ffe5a6; font-size:.96rem; font-weight:700; line-height:1.18; }
+.trainer-showcase-hunter { display:flex; gap:4px; align-items:center; color:#dce8fa; font-size:.76rem; line-height:1.2; }
+.trainer-showcase-xp { display:grid; gap:5px; }
+.trainer-id-root .trainer-card-hero .trainer-xp { background:none; border:0; box-shadow:none; margin:0; padding:0; color:#dce8f3; font-size:.72rem; font-weight:550; line-height:1.3; }
+.trainer-showcase-xp-track { height:4px; overflow:hidden; border-radius:99px; background:#ffffff31; }
+.trainer-showcase-xp-track > span { height:100%; display:block; background:color-mix(in srgb,var(--card-tint,var(--accent)) 65%,#ffffff); border-radius:inherit; }
+.trainer-showcase-pin-shelf { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(70px,30%),1fr)); gap:9px 5px; align-items:start; padding:10px 0 0; border-top:1px solid #ffffff33; }
+.trainer-showcase-pin-shelf .trainer-card-pin { width:100%; min-width:0; gap:4px; }
+.trainer-id-root .trainer-showcase-pin-shelf .trainer-card-pin small { font-size:.65rem; color:#f2f6ff; line-height:1.15; text-align:center; overflow-wrap:anywhere; text-shadow:0 1px 2px #000; }
+html body .trainer-id-root .trainer-showcase-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0; border-radius:14px; border:1px solid var(--line); background:var(--well); overflow:hidden; }
+html body .trainer-id-root .trainer-showcase-stats > div { background:transparent; border:0; border-radius:0; padding:11px 3px; text-align:center; gap:5px; align-content:center; min-width:0; }
+html body .trainer-id-root .trainer-showcase-stats > div+div { border-inline-start:1px solid var(--line); }
+.trainer-id-root .trainer-showcase-stats dt { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:3px 4px; font-size:.7rem; letter-spacing:0; text-transform:none; color:var(--muted); font-weight:600; line-height:1.15; }
+.trainer-id-root .trainer-showcase-stats dt svg { flex:none; }
+.trainer-id-root .trainer-showcase-stats dd { font-size:clamp(.9rem,4.4vw,1.2rem); font-weight:800; font-variant-numeric:tabular-nums; text-align:center; line-height:1.05; color:var(--text); white-space:nowrap; }
+.trainer-id-root .trainer-showcase-footer { display:flex; justify-content:center; margin:10px 0 5px; }
+html body .trainer-id-root .trainer-showcase-footer .trainer-card-customize { margin:0; width:auto; min-width:148px; min-height:44px; padding:0 20px; }
+.trainer-id-root .trainer-showcase-journey .trainer-badges { margin:0; padding:12px 10px 4px; border:1px solid var(--line); }
+.trainer-id-root .trainer-showcase-journey .trainer-badges .badge-page h3 { font-size:.78rem; letter-spacing:0; text-transform:none; font-weight:700; color:var(--text); }
+.trainer-id-root .trainer-showcase-journey .region-badge-icons { justify-content:space-between; }
+.trainer-id-root .trainer-showcase-heading { margin:0 0 2px; padding:0 2px; font-size:.8rem; text-transform:uppercase; font-weight:700; letter-spacing:.09em; text-align:left; color:var(--muted); }
+.trainer-id-root .trainer-showcase-legacy .trainer-legacy-links { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:8px 0 0; }
+html body .trainer-id-root .trainer-showcase-legacy .held-item-link { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:80px; gap:7px; text-align:center; width:100%; padding:9px 3px; min-width:0; border-radius:14px; border:1px solid var(--line); background:var(--well); box-shadow:none; }
+.trainer-id-root .trainer-showcase-legacy .held-item-link > svg:first-child { color:var(--accent); flex:none; width:25px; height:25px; }
+.trainer-id-root .trainer-showcase-legacy .held-item-link > svg:last-child,
+.trainer-id-root .trainer-showcase-legacy .held-item-link small { display:none; }
+.trainer-id-root .trainer-showcase-legacy .held-item-link span { display:block; min-width:0; }
+.trainer-id-root .trainer-showcase-legacy .held-item-link strong { font-size:.77rem; line-height:1.15; overflow-wrap:anywhere; font-weight:650; }
+.trainer-id-root .trainer-showcase-details { margin:17px 0 8px; gap:6px; }
+.trainer-id-root .trainer-showcase-details .trainer-collapsible { margin:0; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--well) 72%,transparent); }
+.trainer-id-root .trainer-showcase-details .trainer-collapsible > summary { min-height:44px; font-size:.84rem; letter-spacing:0; text-transform:none; color:var(--text); }
+.trainer-id-root .trainer-showcase-details .trainer-collapsible > summary small { color:var(--muted); }
+.trainer-id-root .trainer-showcase-details .trainer-profile-data dl.values-facts { margin:0; padding:0 10px 10px; }
+.trainer-id-root .trainer-showcase-details .trainer-profile-data dl.values-facts > div { min-width:0; overflow-wrap:anywhere; }
+.trainer-id-root .trainer-showcase-details .tournament-titles li { display:flex; gap:6px; align-items:center; padding:7px 0; }
+.trainer-id-root .trainer-showcase-details .tournament-titles li svg { flex:none; color:var(--accent); }
+.trainer-id-root .trainer-showcase-details .trainer-premium-cosmetics { border-radius:12px; }
+@media (max-width:360px) {
+ .trainer-id-root .trainer-card-hero .trainer-card-hero-body { padding:10px; gap:10px; }
+ .trainer-showcase-identity { gap:10px; }
+ .trainer-id-root .trainer-showcase-stats dt { flex-direction:column; }
+ .trainer-id-root .trainer-showcase-legacy .held-item-link strong { font-size:.72rem; }
+}
+@media (orientation:landscape) and (min-width:700px) {
+ html body .catch-summary-backdrop > .trainer-card-popup[data-trainer-panel] { width:min(730px,100%); }
+ .trainer-id-root .trainer-showcase-grid { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; gap:14px; }
+ .trainer-id-root .trainer-card-hero .trainer-card-avatar { width:72px; height:72px; }
+ .trainer-id-root .trainer-card-hero .trainer-card-name { font-size:1.8rem; }
+ .trainer-id-root .trainer-showcase-details { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+ .trainer-id-root .trainer-showcase-details > h3 { grid-column:1/-1; }
+}
+/* The Emerald scene files are atlases, not photographs: only their first
+   112px battle backdrop is shown, feathered into the lower card surface. */
+html body .trainer-id-root .trainer-card-hero {
+  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--card-tint,var(--accent)) 34%,#14243a),transparent 72%),linear-gradient(150deg,#23364b,#101c2b);
+}
+.trainer-id-root .trainer-card-hero .trainer-card-scene { inset:0 0 auto; width:100%; height:auto; aspect-ratio:256/112; background-size:100% auto; background-position:top left; mask-image:linear-gradient(#000 66%,transparent); }
+.trainer-id-root .trainer-card-hero.has-scene::after { background:linear-gradient(100deg,#0a1016ba 10%,#10182059 75%,#0a101645); }
+.trainer-showcase-pin-shelf { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 7px; }
+.trainer-showcase-pin-shelf .trainer-card-pin { display:flex; justify-content:flex-start; align-items:center; text-align:left; gap:5px; min-height:34px; }
+.trainer-id-root .trainer-showcase-pin-shelf .trainer-card-pin small { text-align:left; line-height:1.14; font-size:.64rem; }
+html body .trainer-id-root dl.trainer-showcase-stats > div { border-radius:0 !important; background:transparent !important; border:0 !important; }
+html body .trainer-id-root dl.trainer-showcase-stats > div+div { border-inline-start:1px solid var(--line) !important; }
+
+@media (max-width:360px) {
+ .trainer-showcase-pin-shelf .trainer-card-pin { display:grid; justify-items:center; gap:3px; }
+ .trainer-id-root .trainer-showcase-pin-shelf .trainer-card-pin small { text-align:center; }
+}
+.trainer-id-root :is(.trainer-showcase-profile,.trainer-showcase-journey) { grid-template-columns:minmax(0,1fr); }
+.trainer-id-root .trainer-showcase-journey > *, .trainer-id-root .trainer-showcase-journey .badge-pages { min-width:0; max-width:100%; }
+.trainer-id-root .trainer-card-hero.has-scene::after { background:linear-gradient(100deg,#0a1016db 8%,#1018209e 75%,#0a101677),linear-gradient(180deg,#0a10164f,transparent 48%); }
+@media (orientation:landscape) and (min-width:700px) {
+ html body .catch-summary-backdrop > .trainer-card-popup[data-trainer-panel] { width:min(730px,100%) !important; max-width:min(730px,100%) !important; }
+}
+
+/* Scene text always sits on the same deliberately dark identity artwork,
+   even when the surrounding app and equipped card style are light. */
+html body .trainer-id-root .trainer-showcase-profile .trainer-card-hero.has-scene::after { background:linear-gradient(105deg,#0c1725e0 4%,#0b1723ad 80%,#0b1723a0),linear-gradient(180deg,#0003,transparent 42%); }
+html[data-theme="light"] body .trainer-id-root .trainer-showcase-profile .trainer-card-hero .trainer-showcase-pin-shelf .trainer-card-pin small { color:#f2f6ff !important; }

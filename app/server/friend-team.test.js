@@ -11,9 +11,9 @@ test("Singles and Triples need exactly three Pokémon and Doubles exactly four",
   for (const style of ["singles", "ffa"]) assert.deepEqual(FRIEND_TEAM_SIZE[style], { min: 3, max: 3 });
   assert.deepEqual(FRIEND_TEAM_SIZE.doubles, { min: 4, max: 4 });
 });
-test("the party pool is the party in order including idle Pokémon; the collection pool adds the boxes", () => {
-  assert.deepEqual(friendPool(player(), "party").map((c) => c.id), ["a", "b", "c", "d", "f"]);
-  assert.deepEqual(friendPool(player(), "collection").map((c) => c.id), ["a", "b", "c", "d", "e", "f"]);
+test("the party pool is the party in order excluding idle Pokémon; the collection pool adds the boxes", () => {
+  assert.deepEqual(friendPool(player(), "party").map((c) => c.id), ["a", "b", "c", "f"]);
+  assert.deepEqual(friendPool(player(), "collection").map((c) => c.id), ["a", "b", "c", "e", "f"]);
   assert.throws(() => friendPool(player(), "elsewhere"));
 });
 test("a team must be exactly three different Pokémon from the chosen source", () => {
@@ -26,7 +26,7 @@ test("a team must be exactly three different Pokémon from the chosen source", (
   assert.throws(() => checkFriendTeam(p, ["a", "a", "b", "c"], "doubles"), /exactly 4/);
   assert.throws(() => checkFriendTeam(p, ["a", "b", "c", "e"], "singles", "collection"), /exactly 3/);
   assert.throws(() => checkFriendTeam(p, ["a", "b", "e"], "singles", "party"), /party/);
-  assert.deepEqual(checkFriendTeam(p, ["a", "b", "d"], "singles", "collection"), ["a", "b", "d"], "idle Pokémon can fight competitively");
+  assert.throws(()=>checkFriendTeam(p, ["a", "b", "d"], "singles", "collection"), /away on an idle expedition/);
   assert.throws(() => checkFriendTeam(p, undefined, "singles"), /3 Pokémon/);
 });
 test("the picker keeps picks that are still in the new list and fills up to three", () => {

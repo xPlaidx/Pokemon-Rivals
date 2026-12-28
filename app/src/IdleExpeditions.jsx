@@ -1,9 +1,11 @@
+import { ExpeditionFocus, ExpeditionFocusStatus } from "./ExpeditionFocus";
+import { focusUnlocked } from "../shared/expedition-focus.js";
 import { IdleTierSelector, EliteCache } from "./EliteExpedition";
 import { eliteChampion, eliteUnlocked, eliteDestination, eliteTier, eliteCacheFor, idleTierHours, hoursLabel } from "../shared/elite-expeditions.js";
 import "./research-contracts.css";
 import { SPECIAL_BALLS } from "../shared/balls.js";
 import { prepareIdleDefaults, IDLE_BALL_NAMES, idleBallAvailable } from "./idle-defaults";
-import { idleSessions, idleReservationIds, idleAwayIds } from "../shared/idle-sessions.js";
+import { idleSessions, idleReservationIds, idleAwayIds, competitiveRunIds } from "../shared/idle-sessions.js";
 import { daycareIds } from "../shared/daycare.js";
 import { conditionLater } from "../shared/condition.js";
 import { PokemonValues } from "./pokemon-values";
@@ -102,6 +104,8 @@ export default function IdleExpeditions({
 }) {
   const [open, setOpen] = useState(null),
     [tier, setTier] = useState("normal"),
+    [focus, setFocus] = useState("standard"),
+    [focusTargets,setFocusTargets] = useState({}),
     [result, setResult] = useState(null),
     [inspected, setInspected] = useState(null),
     [now, setNow] = useState(Date.now()),
@@ -125,6 +129,7 @@ export default function IdleExpeditions({
   const session = active.find(s=>s.id===selectedSession) || (selectedSession === summary?.id || ready ? null : active[0]);
   const selectable = [...(ready ? [summary] : []), ...active];
   const reserved = idleReservationIds(p);
+  const competitiveLocked=new Set([...competitiveRunIds(p),...(p.competitiveReservedIds||[])]);
   const away = idleAwayIds(p);
   const homeRequired = squad.length > 1 && squad.every(c => away.has(c.id) || sent.includes(c.id));
   const plannedId =
@@ -132,6 +137,8 @@ export default function IdleExpeditions({
   const canShowTiers = !!p.eliteExpeditionsVersion && eliteDestination(plannedId);
   const selectedTier = canShowTiers && eliteUnlocked(p) ? tier : "normal";
   const tierInfo = eliteTier(selectedTier);
+  const canFocus = p.expeditionFocusVersion >= 1 && eliteChampion(p);
+  const selectedFocus = canFocus && focusUnlocked(p) ? focus : "standard";
   const scanner=p.researchContractsVersion===1?p.researchContracts?.pendingScanner:null;
   const matchingScanner=scanner&&scanner.area===plannedId&&scanner.method===(startRegion?.method||areaFor(plannedId)?.defaultMethod)?scanner:null;
   const location = (id) => { const area=areaFor(id); const region=area?.region || "kanto"; return `${region.charAt(0).toUpperCase()+region.slice(1)}: ${area?.name || id}`; };
@@ -149,6 +156,8 @@ export default function IdleExpeditions({
       // Nobody is chosen ahead of time: the player picks the expedition party.
       setSent([]);
       setTier("normal");
+      setFocus("standard");
+      setFocusTargets({});
       setPicking(false);
       setSource("party");
       const defaults = prepareIdleDefaults(p);
@@ -516,8 +525,8 @@ export default function IdleExpeditions({
                     selected={sent}
                     favored={bonus.favored}
                     expeditionBonuses
-                    canPick={(c) => sent.includes(c.id) || (!reserved.has(c.id) && !daycareIds(p).includes(c.id) && (conditionLater(c.condition, Date.now())?.hp ?? 1) > 0)}
-                    note={c => reserved.has(c.id) ? "On an expedition" : daycareIds(p).includes(c.id) ? "At Day Care" : null}
+                    canPick={(c) => sent.includes(c.id) || (!reserved.has(c.id) && !competitiveLocked.has(c.id) && !daycareIds(p).includes(c.id) && (conditionLater(c.condition, Date.now())?.hp ?? 1) > 0)}
+                    note={c => reserved.has(c.id) ? "On an expedition" : competitiveLocked.has(c.id) ? "Registered for competitive play" : daycareIds(p).includes(c.id) ? "At Day Care" : null}
                     busy={busy}
                     onToggle={(id) => setSent(now => now.includes(id) ? now.filter(x => x !== id) : now.length >= IDLE_PARTY_MAX ? now : [...now, id])}
                   />
@@ -536,6 +545,7 @@ export default function IdleExpeditions({
                     </span>
                   </header>
                   {canShowTiers && (eliteUnlocked(p) ? <IdleTierSelector p={p} tier={selectedTier} onChange={setTier} bike={ride && bike}/> : <p className="fine-print">{eliteChampion(p) ? "Fund Elite Expeditions at Oak’s Lab (10,000 RP) to unlock Elite and Master." : "Elite and Master expeditions unlock after becoming Sinnoh Champion and completing the Elite Expeditions research project."}</p>)}
+                  {canFocus && (focusUnlocked(p) ? <ExpeditionFocus p={p} tier={selectedTier} goers={goers} focus={selectedFocus} onChange={setFocus} targets={focusTargets} onTargets={setFocusTargets}/> : <p className="fine-print">Fund Expedition Specialization at Oak’s Lab (12,000 RP) to unlock Expedition Focus.</p>)}
                   <p className="ix-what">
                     Your Pokémon battle wild Pokémon and try to catch them with the balls you pack. Encounters are 3–6 minutes apart on foot and faster by bike.
                     Come back to see what they found.
@@ -611,7 +621,7 @@ export default function IdleExpeditions({
                       p.tickets < tierInfo.tickets ||
                       sent.length < 1 ||
                       (homeRequired) ||
-                      sent.length > IDLE_PARTY_MAX
+                      sent.length > IDLE_PARTY_MAX || sent.some(id=>competitiveLocked.has(id))
                     }
                     onClick={() => {
                       onStart({
@@ -624,6 +634,7 @@ export default function IdleExpeditions({
                         ...(Object.keys(specialBalls).length ? {specialBalls} : {}),
                         ...(ride && bike ? { bike: true } : {}),
                         team: sent,
+                        ...(selectedFocus!=="standard"?{focus:{kind:selectedFocus,...(selectedFocus==="training"?{targets:Object.fromEntries(sent.map(id=>[id,Object.hasOwn(focusTargets,id)?focusTargets[id]:"spe"]))}: {})}}:{}),
                         parallel: true,
                       });
                     }}
@@ -734,6 +745,7 @@ export default function IdleExpeditions({
                   {locationTitle}
                   {!session && p.eliteExpeditionsVersion && summary.idleTier && <EliteCache key={summary.id} p={p} record={cache} summary={summary} now={now} busy={busy} onClaim={summary.acknowledged ? undefined : onClaimCache} />}
                   {metrics}
+                  <ExpeditionFocusStatus session={session} summary={session?null:summary} player={p}/>
                   {session && (
                     <p className="fine-print idle-away">
                       Away: {(session.away ? session.team.filter((c) => session.away.includes(c.id)) : session.team).map((c) => c.nickname || speciesLabel(c.species)).join(", ")}

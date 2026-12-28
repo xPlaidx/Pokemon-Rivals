@@ -37,6 +37,18 @@ export function createMessageStore(db) {
       for (const m of messages) if (reactions[m.id]) m.reactions = reactions[m.id];
       return { messages, hasOlder, typing: this.isTyping(friend, me) };
     },
+    inbox(me, friends) {
+      const unread = new Map(this.unread(me, friends).map(r => [r.friend, r.count]));
+      // Two indexed lookups per accepted friend; no history or reaction payload.
+      const latest = db.prepare(`SELECT ${cols} FROM friend_messages WHERE sender=? AND recipient=? ORDER BY id DESC LIMIT 1`);
+      return friends.map(name => {
+        const outgoing = latest.get(me, name), incoming = latest.get(name, me);
+        const row = !incoming || (outgoing && outgoing.id > incoming.id) ? outgoing : incoming;
+        const last = row ? shape(row) : null;
+        if (last) last.text = [...last.text].slice(0, 140).join("");
+        return { name, unread: unread.get(name) || 0, last };
+      });
+    },
     send(me, friend, text, clientId, now = Date.now(), kind = "text") {
       if (kind !== "text") {
         if (!INVITE_TEXT[kind]) throw Error("Unknown message type.");

@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 export const FRIEND_BATTLE_LEVEL = 50;
 
@@ -20,8 +20,15 @@ export const FRIEND_TEAM_SIZE = { singles: { min: 3, max: 3 }, doubles: { min: 4
 // Where a trainer picks their team from: the party (up to 6) or the whole collection (party and boxes).
 export const FRIEND_TEAM_SOURCES = ["party", "collection"];
 
-// Competitive battles use copies: idle expeditions reserve the real Pokémon, not the battle copy.
-export const competitiveUnavailable = (p, id) => campPokemonId(p) === id || daycareIds(p).includes(id);
+// A real Pokémon reserved by either idle expedition is unavailable to all
+// battle formats, even though competitive matches use isolated battle copies.
+export const competitiveUnavailableReason = (p,id) => campPokemonId(p) === id ? "At Training Camp" : daycareIds(p).includes(id) ? "At the Day Care" : idleReservationIds(p).has(id) ? "Away on expedition" : "";
+export const competitiveUnavailable = (p,id)=>!!competitiveUnavailableReason(p,id);
+export function assertCompetitiveAvailable(p,ids){
+ const unavailable=ids.find(id=>competitiveUnavailable(p,id));
+ if(unavailable!==undefined)throw Error(competitiveUnavailableReason(p,unavailable)==="Away on expedition"?"A chosen Pokémon is away on an idle expedition. Bring it home first.":`A chosen Pokémon is unavailable: ${competitiveUnavailableReason(p,unavailable)}.`);
+}
+
 // The Pokémon a trainer may choose from for a friend battle, in the order they are listed.
 export function friendPool(p, source = "party") {
   if (!FRIEND_TEAM_SOURCES.includes(source)) throw Error("Choose your party or your collection.");
@@ -35,6 +42,7 @@ export function checkFriendTeam(p, ids, style = "singles", source = "party") {
   if (!Array.isArray(ids)) throw Error(`Pick ${size.min} Pokémon for your team.`);
   const chosen = [...new Set(ids.map(String))];
   if (chosen.length < size.min || chosen.length > size.max) throw Error(`${style === "doubles" ? "Doubles" : style === "ffa" ? "Triples" : "Singles"} battles need exactly ${size.min} Pokémon (you picked ${chosen.length}). Update the app if you can't pick ${size.min}.`);
+  assertCompetitiveAvailable(p,chosen);
   const pool = friendPool(p, source);
   if (!chosen.every((id) => pool.some((c) => c.id === id)))
     throw Error(source === "collection" ? "Choose Pokémon from your collection." : "Choose Pokémon from your party.");

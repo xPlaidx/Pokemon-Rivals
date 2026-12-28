@@ -1,5 +1,4 @@
-import { competitiveUnavailable } from "../shared/friend-battle.js";
-import { daycareIds } from "../shared/daycare.js";
+import { competitiveUnavailable, competitiveUnavailableReason } from "../shared/friend-battle.js";
 import { currentBuildTraining, applyBuildTraining, EV_KEYS } from "../shared/build-training.js";
 import TrainedBuildPreview from "./TrainedBuildPreview.jsx";
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -140,7 +139,6 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
   const teams = liveTeams(p);
   const list = [...liveBuilds(p)].sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const mon = (id) => p.party.find((c) => c.id === id);
-  const daycare = new Set(daycareIds(p));
   const eligible = (c) => !competitiveUnavailable(p, c.id) && canPick(c);
   // Review only private friend lineups. Keep the selected lineup, builds and item
   // overrides untouched until the trainer accepts the eligible subset.
@@ -213,12 +211,13 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
               const c = mon(b.pokemonId);
               const at = picked.indexOf(c.id);
               const on = at >= 0 && builds[c.id] === b.id;
+              const reason = competitiveUnavailableReason(p,c.id);
               const blocked = !eligible(c) || (!picked.includes(c.id) && picked.length >= max && max > 1);
               return (
-                <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(c) }} aria-label={`${b.name}, ${nameOf(c)}${daycare.has(c.id) ? ", at the Day Care" : on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
+                <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(c) }} aria-label={`${b.name}, ${nameOf(c)}${reason ? ", "+reason : on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
                   <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
                   <strong>{b.name}</strong>
-                  <small>{nameOf(c)} · {daycare.has(c.id) ? "Day Care" : BUILD_LEVEL_LABEL.replace(" ", "\u00a0")}</small>
+                  <small>{nameOf(c)} · {reason || BUILD_LEVEL_LABEL.replace(" ", "\u00a0")}</small>
                   <ItemLine item={b.item} />
                   {on && <span className="team-picked-order" aria-hidden="true">{at + 1}</span>}
                 </button>

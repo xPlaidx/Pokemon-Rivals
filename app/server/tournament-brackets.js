@@ -81,6 +81,9 @@ export function createTournamentBrackets({ load, save, clock = Date.now, uuid = 
     if (finalists.every(seat=>seat.cpu)) progress(b,final,finalists[0],p);
   }
   return {
+    reservedIds(name) {
+      return [...new Set([...brackets.values()].filter(b=>!b.result && time()-b.touched<=TIMEOUT && b.names.includes(name) && semiStatus(b,name)!=="lost").flatMap(b=>(b.teams.get(name)||[]).map(m=>m.id)))];
+    },
     list(p) {
       prune();
       return [...brackets.values()].filter(b=>b.names.includes(p.name) &&

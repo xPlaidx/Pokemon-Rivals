@@ -1,7 +1,7 @@
 import { draftOf } from "./view-cache.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import TabDot from "./TabDot";
-import { QUEST_SPECIES } from "./quest-ready";
+import { QUEST_SPECIES, readyLegendaryInvestigations } from "./quest-ready";
 import { SwipePage } from "./ui";
 import { ObjectiveHeader, ObjIntro, ObjEmpty, ProgressOverview, ProgressTabs, ProgressSearch, ProgressSection } from "./Objectives";
 import React, { useEffect, useRef, useState } from "react";
@@ -185,13 +185,7 @@ export default function ResearchJournal({
     weekly: questGoals(p, "weekly").filter(
       (g) => g.value >= g.target && !q.weekly.claimed.includes(g.id),
     ).length,
-    legendary: legendaryQuestsFor(p).filter(
-      (l) =>
-        q.legends[l.id].discovered &&
-        q.legends[l.id].firstClaimed &&
-        !hasCaughtLegend(p, l.id) &&
-        !permitStatus(p, l.id),
-    ).length,
+    legendary: readyLegendaryInvestigations(player).length,
   };
   // Everything Claim All will collect (legendary challenges are separate).
   // A chain can have several steps ready at once (they are claimed in order).

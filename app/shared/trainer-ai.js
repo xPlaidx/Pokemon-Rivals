@@ -12,6 +12,7 @@ export const AI = {
   HP_AWARE: 1 << 8,
   TOWER_MATCHUP: 1 << 9,
   DOUBLES_PARTNER: 1 << 10,
+  DOUBLES_LEARNING: 1 << 11, // Frontier-specific: allow reasonable, less optimized joint decisions
 };
 const BASIC = AI.CHECK_BAD_MOVE,
   SMART = AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY;
@@ -588,6 +589,7 @@ const allyImmune = (b,m,move) => {
 const speed=m=>m?.getStat("spe")||0;
 function competitiveDoublesPlan(b,flags,rand) {
  const req=b.p2.activeRequest;
+ const learning=!!(flags & AI.DOUBLES_LEARNING);
  const foes=b.p1.active.map((m,i)=>({m,i})).filter(({m})=>m&&!m.fainted&&m.hp>0);
  const alive=m=>m&&!m.fainted&&m.hp>0;
  const active=b.p2.active;
@@ -629,6 +631,7 @@ function competitiveDoublesPlan(b,flags,rand) {
    return candidates.length?candidates:[{choice:"move 1",score:100,slot}];
  };
  const left=options(0),right=options(1);let best=[],top=-Infinity;
+ const alternatives=[];
  for(const one of left)for(const two of right){
    let score=one.score+two.score;
    for(const [pick,partner] of [[one,two],[two,one]]){
@@ -642,7 +645,9 @@ function competitiveDoublesPlan(b,flags,rand) {
    if(["raindance","sunnyday"].includes(one.move?.id)&&["raindance","sunnyday"].includes(two.move?.id))score-=40;
    if(one.target===two.target&&one.move&&two.move&&AIMED_AT_ONE.has(one.move.target)&&AIMED_AT_ONE.has(two.move.target)&&isDamaging(one.move)&&isDamaging(two.move)&&Math.max(one.damage,two.damage)>=b.p1.active[one.target]?.hp)score-=12;
    if(score>top){top=score;best=[];}if(score===top)best.push([one,two]);
+   if(learning)alternatives.push({score,pair:[one,two]});
  }
+ if(learning)best=alternatives.filter(entry=>entry.score>=top-8).map(entry=>entry.pair);
  return {choice:(best[rand(best.length)]||[left[0],right[0]]).map(p=>p.choice).join(", "),itemSlots:[]};
 }
 export function planDoublesTurn(b, flags = 0, rand = (n) => b.random(n)) {

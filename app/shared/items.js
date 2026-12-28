@@ -814,7 +814,9 @@ export const ITEMS = {
 // is reached.
 export const SPECIAL_ORDER_PERMIT = "specialorderpermit";
 export const ELITE_EXPEDITIONS_PROJECT = "eliteexpeditions";
+export const EXPEDITION_FOCUS_PROJECT = "expeditionfocus";
 export const PROJECTS = [
+  { id: EXPEDITION_FOCUS_PROJECT, name: "Expedition Specialization", cost: 12000, sinnohChampion: true, optionalEndgame: true, dex: 0, icon: "ticket", text: "Choose Training, Wildlife or Resource Focus for idle expeditions. Specialty bonuses scale with your expedition tier at no extra ticket cost." },
   { id: ELITE_EXPEDITIONS_PROJECT, name: "Elite Expeditions", cost: 10000, sinnohChampion: true, optionalEndgame: true, dex: 0, icon: "ticket", text: "Unlock Elite and Master expedition tiers at eligible postgame destinations. Longer trips give more encounters, boosted catch rates and a choice of completion cache rewards." },
   { id: "parallelidle", name: "Parallel expeditions", cost: 10000, champion: true, dex: 0, icon: "ticket", text: "Run two idle expeditions at once with separate teams. Each uses its own ticket, balls and optional bike fuel." },
   { id: SPECIAL_ORDER_PERMIT, name: "Special Order Permit", cost: 10000, champion: true, dex: 0, icon: "ticket", text: "Spend Expedition Tickets on daily bundles in the Pokémart." },
@@ -1207,7 +1209,7 @@ export const PROJECTS = [
 // The projects a player can see: Johto's only once Johto is open.
 const ticketPurchaseRetired = (p) => p?.martOrderPolicy === 1 || p?.retiredItemsVersion === 1;
 export const projectsFor = (p) =>
-  PROJECTS.filter((g) => (g.id !== "logistics" || !ticketPurchaseRetired(p)) && (g.id !== SPECIAL_ORDER_PERMIT || p?.specialOrdersVersion >= 1) && (g.id !== ELITE_EXPEDITIONS_PROJECT || p?.eliteExpeditionsVersion >= 1 && regionChampion(p,"sinnoh")) && (!g.region || regionOpen(p, g.region)) && (!g.needsCharm || (p?.items?.shinycharm || 0) > 0));
+  PROJECTS.filter((g) => (g.id !== "logistics" || !ticketPurchaseRetired(p)) && (g.id !== SPECIAL_ORDER_PERMIT || p?.specialOrdersVersion >= 1) && (g.id !== ELITE_EXPEDITIONS_PROJECT || p?.eliteExpeditionsVersion >= 1 && regionChampion(p,"sinnoh")) && (g.id !== EXPEDITION_FOCUS_PROJECT || p?.expeditionFocusVersion >= 1 && regionChampion(p,"sinnoh")) && (!g.region || regionOpen(p, g.region)) && (!g.needsCharm || (p?.items?.shinycharm || 0) > 0));
 // Projects are shown in tracks, in the order they open.
 export const PROJECT_TRACKS = [
   {id:"hoenn",name:"Hoenn research",ids:HOENN_PROJECTS.map(g=>g.id)},
@@ -1215,7 +1217,7 @@ export const PROJECT_TRACKS = [
   {
     id: "supplies",
     name: "Supplies and balls",
-    ids: ["supplies", "ultra", "fieldkit", "center", "vsseeker", "logistics", "orchard", "revival", "parallelidle", ELITE_EXPEDITIONS_PROJECT, SPECIAL_ORDER_PERMIT],
+    ids: ["supplies", "ultra", "fieldkit", "center", "vsseeker", "logistics", "orchard", "revival", "parallelidle", ELITE_EXPEDITIONS_PROJECT, EXPEDITION_FOCUS_PROJECT, SPECIAL_ORDER_PERMIT],
   },
   { id: "bikes", name: "Rydel’s bikes", ids: ["cycleworks", "acrotuning"] },
   {

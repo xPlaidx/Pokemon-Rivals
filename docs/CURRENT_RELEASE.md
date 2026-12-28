@@ -4,11 +4,27 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | 5.5.0 | 567 |
-| Beta | **5.5.6** | **578** |
+| Main | **5.6.0** | **579** |
+| Beta | **5.6.0** | **580** |
 | Shared game server | 5.5.6 | 577 |
 
-The public repository documents privately distributed releases. Main remains 5.5.0; the current Beta is 5.5.6; unchanged screens are illustrated by 5.5.4 captures. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+The public repository documents privately distributed releases. Both Main and Beta now have the same 5.6.0 gameplay and UI features. Shared server 5.5.6 is unchanged. The prior Beta descriptions below are historical; their changes are now included in Main.
+
+## Rivals 5.6.0 — Main and Beta
+
+**Main build 579 · Beta build 580 · shared server build 577.** The latest tested Beta is promoted to Main, and Beta receives the same marketing version with its own signed build. No server restart is required.
+
+- **Expedition Focus:** Optional Training, Wildlife and Resource Focus for Standard, Elite and Master trips after Sinnoh Champion; earned EVs and candies, shiny/IV/egg bonuses, RP, money and supplies scale with tier.
+- **Competitive fairness:** Idle Pokémon remain reserved across all battle modes; fewer friend-derived Tower opponents retain exact saved builds; ranked Seasons use generated opponents only. Frontier Doubles progression and Silver Brains are more approachable while Gold, Singles, rewards and rental sets remain unchanged.
+- **Messages:** Searchable friend/group inbox, unread counts and optional Home shortcut, in-battle access, native iOS keyboard on first tap and smoother back swipes. Seasonal notices wait until the Messages screen is closed.
+- **Trainer ID:** Collectible trainer showcase with achievements, collection and badge summaries, quick legacy links, collapsible detail and cosmetic controls, centered Customize.
+- **Pokérus:** Active infections expire after 1–4 local midnights everywhere, including storage; active neighboring battle-party members can spread it and new carriers receive their own countdown. Permanent double EVs and Memories remain. Status pill no longer has extra description.
+- **Interface polish:** Consistent collection corner marks, Journal readiness badges, smoother next-battle transitions, accurate What's New illustrations.
+
+The release uses the verified 5.5.6 gameplay runtime unchanged; both packages independently signed and verified. Twelve promotion-specific browser checks passed, including the full illustrated update on three screen sizes, with the previous Beta's 52 server/unit checks and 19 UI checks plus real iOS simulator QA retained.
+
+
+<p align="center"><img src="images/latest-5.6.0/Trainer-ID.png" width="193" alt="Trainer ID"><img src="images/latest-5.6.0/Messages.png" width="193" alt="Native Messages"><img src="images/latest-5.6.0/Pokerus.png" width="193" alt="Pokérus rotation"></p>
 
 ## 5.5.6 · Beta · build 578 · Trainer ID, Messages and Pokérus
 
@@ -90,7 +106,7 @@ Favorite, shiny, Pokérus and held-item indicators sit behind the sprite in thei
 <img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="193" alt="Battle Tower portrait">
 </p>
 
-## Main 5.5.0 — Stable channel
+## Main 5.5.0 — Previous stable channel
 
 Main includes the previous Frontier expansion, Seasons schedule, Hyper Training economy, Elite/Master expeditions, expanded goals and Research Exchange, organized Journal, competitive builds and teams, cinematic spectator mode, battle intro and berry timing improvements, Safari continuous search, faster reward claims, and recovery for stranded Hunt encounters. Main 5.5.0 specifically fixes Hunt summary recovery and next-battle handoffs. The additional Beta app changes above have not yet been promoted.
 

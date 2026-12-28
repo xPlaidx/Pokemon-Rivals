@@ -1,3 +1,4 @@
+import { competitiveUnavailableReason } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import { useCollectionBox } from "./collection-position";
 import CollectionFilters, { useCollectionFilters, CollectionEmpty, sortedList, isListSort } from "./CollectionFilters";
@@ -13,7 +14,8 @@ import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 // The Collection screen as a team chooser: the party across the top, the boxes under it, a short preview of the Pokémon you
 // touch, and the same search, favorites and sort controls. It is generic: any number of picks (`max`), any battle format.
 // A tap picks (or drops) a Pokémon and previews it. `canPick(c)` marks who is unavailable (e.g. away on an expedition).
-export default function TeamPicker({ player: p, selected, max, onToggle, canPick = () => true, note, busy = false, levelNote }) {
+export default function TeamPicker({ player: p, selected, max, onToggle, canPick: allowed = () => true, note, busy = false, levelNote }) {
+  const canPick=c=>!competitiveUnavailableReason(p,c.id)&&allowed(c);
   const [box, setBox] = useCollectionBox(p);
   const [previewId, setPreviewId] = useState(null);
   const filters = useCollectionFilters();
@@ -27,7 +29,7 @@ export default function TeamPicker({ player: p, selected, max, onToggle, canPick
   const boxes = Math.max(1, slots.length / BOX_SIZE);
   const current = Math.min(box, boxes - 1);
   const full = selected.length >= max;
-  const reasonOf = (c) => (!canPick(c) ? note?.(c) || "Unavailable" : null);
+  const reasonOf = (c) => (!canPick(c) ? competitiveUnavailableReason(p,c.id) || note?.(c) || "Unavailable" : null);
   const tap = (c) => {
     setPreviewId(c.id);
     // A full team still lets you look at the others; only picking more is blocked.

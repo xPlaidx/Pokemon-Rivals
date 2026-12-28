@@ -3,7 +3,7 @@ import { authoredTournamentDoubles,doublesWorldLineups } from "./frontier-double
 import { recordRibbonBattle } from "./ribbon-progress.js";
 import { grantBattlePoints, towerPlayerTeam } from "./battle-tower.js";
 import { effectiveItem, pickBuilds } from "./builds.js";
-import { checkFriendTeam, friendBattleSet, friendPool } from "./friend-battle.js";
+import { checkFriendTeam, friendBattleSet, friendPool, assertCompetitiveAvailable } from "./friend-battle.js";
 import { regionChampion } from "./region-content.js";
 import { displayName, partyFor, trainerDef } from "./trainers.js";
 import { AI, trainerAiFlags } from "./trainer-ai.js";
@@ -48,6 +48,7 @@ function worldRegistration(p, ids) {
     throw Error("Register six different Pokémon for Worlds.");
   }
   const picked = ids.map(String);
+  assertCompetitiveAvailable(p,picked);
   const pool = new Set(friendPool(p,"collection").map(mon => mon.id));
   if (!picked.every(id => pool.has(id))) throw Error("Choose available Pokémon from your collection.");
   return picked;
@@ -92,6 +93,7 @@ export function worldMatchPreview(p, run = p.tournament?.run) {
   return { match:run.wins, trainer, roster:roster.map(set => ({ species:set.species })) };
 }
 export function cupBattleSetup(p, run, toSet, selection) {
+  assertCompetitiveAvailable(p,run.team.map(m=>m.id));
   const trainer = tournamentOpponents(p, run.cup)[run.wins];
   if (!trainer) throw Error("This bracket is over.");
   if (run.rules !== TOURNAMENT_COMPETITIVE_RULES) {

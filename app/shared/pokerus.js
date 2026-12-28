@@ -1,5 +1,5 @@
 import { bump } from "./research-extra.js";
-// Pokérus, Emerald's rules (pokeemerald src/pokemon.c; FireRed has it switched off). After a battle a
+// Pokérus, party-only Generation IV-style spread with Rivals infection rotation. After a battle a
 // random party Pokémon can catch it; it lasts 1-4 days, and after each battle there is a 1 in 3 chance it
 // spreads to the party Pokémon next to the infected one. A Pokémon that has had it gains double EVs for
 // good, even once it's cured.
@@ -8,18 +8,18 @@ import { bump } from "./research-extra.js";
 // cartridge, so it's 1 in 4,096: still rare, about five times the cartridge rate.
 import { logMoment } from "./timeline.js";
 export const POKERUS_ODDS = 4096;
-const DAY = 24 * 3600 * 1000;
+import { pokerusExpiry, pokerusHomeIds } from "./pokerus-clock.js";
 export const hasHadPokerus = (c) => !!c?.pokerus;
 export const pokerusActive = (c, now = Date.now()) => !!c?.pokerus && now < c.pokerus.until;
 // Call after each battle with the team's ids in party order. Returns the ids newly infected.
-export function afterBattlePokerus(p, rand, now = Date.now(), ids = p.teamIds || []) {
+export function afterBattlePokerus(p, rand, now = Date.now(), ids = pokerusHomeIds(p)) {
   const team = ids.map((id) => p.party.find((c) => c.id === id)).filter(Boolean);
   const caught = [];
   if (team.length && rand(POKERUS_ODDS) === 0) {
     const c = team[rand(team.length)];
     if (!hasHadPokerus(c)) {
       const days = 1 + rand(4);
-      c.pokerus = { since: now, until: now + days * DAY };
+      c.pokerus = { since: now, until: pokerusExpiry(p,now,days) };
       caught.push(c.id);
     }
   }
@@ -30,7 +30,9 @@ export function afterBattlePokerus(p, rand, now = Date.now(), ids = p.teamIds ||
       for (const j of [i - 1, i + 1]) {
         const n = team[j];
         if (n && !hasHadPokerus(n)) {
-          n.pokerus = { since: now, until: c.pokerus.until };
+          // A newly infected recipient rolls its own duration so rotating
+          // newly infected Pokémon can sustain the chain. Boxing never pauses it.
+          n.pokerus = { since: now, until: pokerusExpiry(p,now,1+rand(4)) };
           caught.push(n.id);
           if (j === i + 1) i++; // as in Emerald, the one it just spread to doesn't spread again this time
         }

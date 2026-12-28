@@ -1,4 +1,4 @@
-import { competitiveUnavailable } from "../shared/friend-battle.js";
+import { competitiveUnavailable, competitiveUnavailableReason } from "../shared/friend-battle.js";
 import { FrontierFormat,TeamLeadLabels } from "./FrontierFormat";
 import { formatOf,formatTeamSize } from "../shared/frontier-formats.js";
 import { cupClears } from "../shared/world-tournament.js";
@@ -124,11 +124,11 @@ function WorldLineupPicker({ player, run, preview, busy, onClose, onPlay }) {
           const unavailable = competitiveUnavailable(player, mon.id);
           return <button key={mon.id} type="button" aria-pressed={i >= 0} aria-label={i >= 0 && i < (doubles?2:1) ? `${label}, lead` : i > 0 ? `${label}, slot ${i+1}` : label} disabled={busy || unavailable || (i < 0 && ids.length === size)} onClick={()=>setIds(old=>old.includes(mon.id) ? old.filter(id=>id !== mon.id) : [...old,mon.id].slice(0,size))}>
             {i >= 0 && <span className="world-lineup-order" aria-hidden="true">{i < (doubles?2:1) ? "Lead" : i+1}</span>}
-            <Sprite species={mon.species} shiny={mon.shiny} form={mon.form} gender={mon.gender} size={34}/><span>{label}</span>
+            <Sprite species={mon.species} shiny={mon.shiny} form={mon.form} gender={mon.gender} size={34}/><span>{label}</span>{unavailable&&<small>{competitiveUnavailableReason(player,mon.id)}</small>}
           </button>;
         })}</div>
       </div>
-      <div className="tower-setup-footer"><button className="btn primary" disabled={busy || selection.length !== size} onClick={()=>onPlay("tournament/solo/next",{ runId:run.id, match:preview.match, ids })}>Start match</button></div>
+      <div className="tower-setup-footer"><button className="btn primary" disabled={busy || selection.length !== size || run.team.some(m=>competitiveUnavailable(player,m.id))} onClick={()=>onPlay("tournament/solo/next",{ runId:run.id, match:preview.match, ids })}>Start match</button></div>
     </div>
   </div>,document.body);
 }

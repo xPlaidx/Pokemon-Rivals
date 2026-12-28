@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam, DOUBLES_ROSTER_COUNT, doublesDeckIndex } from "./frontier-doubles-rosters.js";
@@ -133,6 +133,27 @@ export function softenTowerDoublesMon(mon) {
   const scale = stats => Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,Math.floor(v*TOWER_DOUBLES_TRAINING_SCALE)]));
   return {...mon, ivs:scale(mon.ivs), evs:scale(mon.evs)};
 }
+// Apply only to generated Frontier opponents, never a player's team or an exact
+// community copy. Keep the prior Tower-only 3% trim, then phase in EV investment.
+const DOUBLES_EV_BY_ROUND = [.35,.45,.55,.65,.75,.80,.85,.88,.90,.92];
+const EARLY_POWER_ITEMS = new Set(["lifeorb","focussash","choiceband","choicespecs","choicescarf","expertbelt"]);
+export function balanceFrontierDoublesTeam(team, battle, brain = null, facility = "tower") {
+  const old = facility === "tower" ? team.map(softenTowerDoublesMon) : team;
+  if (brain === "gold") return old;
+  const evScale = brain === "silver" ? .35 : DOUBLES_EV_BY_ROUND[tierOf(battle)-1];
+  return old.map(mon => ({
+    ...mon,
+    evs: Object.fromEntries(Object.entries(mon.evs).map(([k,v])=>[k,Math.floor(v*evScale)])),
+    ivs: brain === "silver" ? Object.fromEntries(Object.entries(mon.ivs).map(([k,v])=>[k,Math.min(15,v)])) : mon.ivs,
+    item: (battle<=28 || brain==="silver") && EARLY_POWER_ITEMS.has((mon.item||"").toLowerCase().replace(/[^a-z0-9]/g,"")) ? "" : mon.item,
+  }));
+}
+export function frontierDoublesAi(battle, brain = null) {
+  const full = trainerAiFlags({kind:brain?"champion":"elite"}) | AI.TOWER_MATCHUP | AI.DOUBLES_PARTNER;
+  if (brain==="gold" || (!brain && battle>=29)) return full;
+  if (brain==="silver") return AI.CHECK_BAD_MOVE | AI.TRY_TO_FAINT | AI.CHECK_VIABILITY | AI.DOUBLES_PARTNER | AI.DOUBLES_LEARNING;
+  return AI.CHECK_BAD_MOVE | AI.DOUBLES_PARTNER | (battle>=15?AI.TRY_TO_FAINT:0) | (battle>=22?AI.CHECK_VIABILITY:0);
+}
 const TRAINERS = [
   ["cooltrainer_m", "Ace Trainer"], ["cooltrainer_f", "Ace Trainer"], ["gentleman", "Gentleman"], ["black_belt", "Black Belt"],
   ["psychic_m", "Psychic"], ["bird_keeper", "Bird Keeper"], ["hiker", "Hiker"], ["sailor", "Sailor"], ["medium", "Medium"],
@@ -170,7 +191,7 @@ export function towerOpponent(run, battle, facility = "tower") {
     const cycle = Math.floor(position / DOUBLES_ROSTER_COUNT);
     const deckIndex = legacy || brain ? null : doublesDeckIndex(rng((run.seed ^ Math.imul(cycle + 1,0x6be6b299)) >>> 0),position);
     const team = authoredDoublesTeam(rand,tier,brain,"tower",deckIndex,legacy);
-    return {team:facility === "tower" ? team.map(softenTowerDoublesMon) : team,trainer:{id:brain ? `tower-brain-${brain}` : `tower-${battle}`,name:label,pic}};
+    return {team:facility === "tower" ? balanceFrontierDoublesTeam(team,battle,brain,facility) : team,trainer:{id:brain ? `tower-brain-${brain}` : `tower-${battle}`,name:label,pic}};
   }
   const names = brain ? BRAIN[brain].map(([n]) => n) : [];
   if (!brain) {
@@ -225,6 +246,7 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null, forma
   const held = team.map((c) => effectiveItem(p, c, builds?.[c.id])).filter(Boolean);
   if (new Set(held).size < held.length) return "No two Pokémon may hold the same item.";
   if (team.some(c => campPokemonId(p) === c.id)) return "A chosen Pokémon is at the training camp.";
+  if (team.some(c => idleReservationIds(p).has(c.id))) return "A chosen Pokémon is away on an idle expedition.";
   if (!ranked && !p.simulated && !towerFreeToday(p, now) && !(p.tickets >= TOWER_TICKETS)) return `You need ${TOWER_TICKETS} expedition ticket for another run today.`;
   return null;
 }
@@ -249,6 +271,7 @@ export const towerNext = (run) => ({ battle: run.wins + 1, round: towerRound(run
 
 // Your side: your own Pokémon, scaled to Lv. 50, carrying what they had left from the last battle.
 export function towerPlayerTeam(p, run, toSet) {
+  if(run.team.some(m=>idleReservationIds(p).has(m.id)))throw Error("A registered Pokémon is away on an expedition or at Training Camp. Bring it home before continuing.");
   if (run.season?.ranked && run.seasonSets) return structuredClone(run.seasonSets);
   return run.team.map((m) => friendBattleSet(toSet(applyBuild(p, p.party.find((c) => c.id === m.id), m.build))));
 }
@@ -277,7 +300,7 @@ export function towerBattleSetup(p, run, toSet) {
     playerTeam: towerPlayerTeam(p, run, toSet),
     opponentName: next.trainer.name,
     format: formatOf(run),
-    ai: trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
+    ai: formatOf(run)==="doubles" ? frontierDoublesAi(next.battle,BRAIN_BATTLES[next.battle]) : trainerAiFlags({ kind: BRAIN_BATTLES[next.battle] ? "champion" : "elite" }) | AI.TOWER_MATCHUP,
   };
 }
 // `live` says whether this engine still has the streak's battle open (a restarted server has none, so the battle restarts).
@@ -285,6 +308,7 @@ export function beginTowerBattle(p, live = false) {
   const tower = towerOf(p), run = tower.run;
   if (!run) throw Error("Start a streak first.");
   if (run.phase === "battle" && live) throw Error("Finish your current battle first.");
+  if(run.team.some(m=>idleReservationIds(p).has(m.id)))throw Error("A registered Pokémon is away on an expedition or at Training Camp. Bring it home before continuing.");
   const record = formatRecord(tower,formatOf(run));
   record.floorLegacyBest ??= record.highestFloor == null ? (record.best || 0) : 0;
   record.highestFloor = Math.max(record.highestFloor || 0, run.wins + 1);

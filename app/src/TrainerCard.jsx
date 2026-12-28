@@ -11,13 +11,14 @@ import { pinDef } from "../shared/trainer-pins.js";
 import { trainerUnlocks } from "../shared/trainer-unlocks.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon, TrainerPortrait, BadgeIcon } from "./art";
+import "./trainer-id-showcase.css";
 import { captureTrainerCardPeek, SwipePage } from "./ui";
 import { usePagerSwipe } from "./use-pager-swipe";
 import { refreshedMotionReduced } from "./refreshed-motion";
 import { PROJECTS, projectReady } from "../shared/items.js";
 import { regionBadges, regionBadgeCount } from "../shared/region-progress.js";
 import { eggLuck, incubatorGrade, INCUBATOR_GRADES, shinyIncubatorOwned, SHINY_INCUBATOR_CHANCE } from "../shared/eggs.js";
-import { regionOpen } from "../shared/region-content.js";
+import { regionOpen, regionChampion } from "../shared/region-content.js";
 import { charmMultiplier } from "../shared/trainer-actions.js";
 import { grandChampion } from "../shared/trainers.js";
 import { shinyChance, SHINY_CEILING, MAX_SHINY_CHARMS } from "../shared/trainer-actions.js";
@@ -28,6 +29,14 @@ import { trainerLevel, trainerThreshold, trainerLevelCap } from "../shared/train
 export default function TrainerCard({ p, guest, onRename, onClose, onSettings, onCustomize, returnCard, covered, busy, premiumBlocked, onPremiumService }) {
   const look = equippedCosmetics(p);
   const dex = trainerPokedex(p);
+  const level = trainerLevel(p), cap = trainerLevelCap(p), xp = p.trainer?.xp || 0;
+  const xpProgress = level >= cap ? 100 : Math.max(0, Math.min(100, (xp - trainerThreshold(level)) / (trainerThreshold(level + 1) - trainerThreshold(level)) * 100));
+  const legacy = readTrainerLegacy(p);
+  const isChampion = grandChampion(p), hunterTitle = shinyHunterTitle(p), shinyUnlocked = shinyDexUnlocked(p);
+  const lastChampion = ["sinnoh", "hoenn", "johto", "kanto"].find(r => regionChampion(p,r));
+  const rank = isChampion ? "Grand Champion" : lastChampion ? `${lastChampion[0].toUpperCase()+lastChampion.slice(1)} Champion` : "Pokémon Trainer";
+  const unlocks = trainerUnlocks(p).filter((u) => !u.unlocked);
+  const tournamentTitles = Object.values(p.trainerLegacy?.tournamentTitles || {});
   const box = useRef();
   const rootScroll = useRef();
   const heading = useRef();
@@ -71,6 +80,8 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
   };
   // Badges: one page per opened region, swiped sideways.
   const badgeRegions = ["kanto", "johto", "hoenn", "sinnoh"].filter((r) => regionOpen(p, r) && regionBadges(r).length);
+  const badgeCount = badgeRegions.reduce((n,r) => n+regionBadgeCount(p,r),0);
+  const badgeTotal = badgeRegions.reduce((n,r) => n+regionBadges(r).length,0);
   const badges = useRef();
   const [badgePage, setBadgePage] = useState(0);
   usePagerSwipe(badges, [badgeRegions.length]);
@@ -151,49 +162,38 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
           <div className="trainer-id-layer trainer-id-card-layer" data-trainer-layer="0" data-active={!depth} inert={!!depth || undefined} aria-hidden={depth ? true : undefined} data-card-style={look.style} data-premium-card={premiumEquipped(p,"platinum-card")?"platinum":undefined}>
             {renderHeader(null, !depth)}
             <div ref={rootScroll} className="trainer-id-scroll trainer-id-root" data-swipe-scroll>
-          <div className={`trainer-card-hero${look.background !== "none" ? " has-scene" : ""}`}>
-            {look.background !== "none" && (
-              <div className="trainer-card-scene" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
-            )}
-            <div className="trainer-card-hero-body">
-              <span className="trainer-card-avatar" aria-label="Your trainer picture">
-                <TrainerPortrait size={72} />
-              </span>
-              <div className="trainer-card-id-text">
-                <span className="trainer-card-name">{p.name}</span>
-                <h2>Trainer Lv. {trainerLevel(p)}</h2>
-                <span className="trainer-xp">
-                  EXP {(p.trainer?.xp || 0).toLocaleString()}
-                  {trainerLevel(p) < trainerLevelCap(p)
-                    ? ` / ${trainerThreshold(trainerLevel(p) + 1).toLocaleString()}`
-                    : ` · Level cap (Lv. ${trainerLevelCap(p)})`}
-                </span>
+          <div className="trainer-showcase-grid">
+            <section className="trainer-showcase-profile" aria-label="Trainer showcase">
+              <div className={`trainer-card-hero${look.background !== "none" ? " has-scene" : ""}`}>
+                {look.background !== "none" && (
+                  <div className="trainer-card-scene" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}emerald/battle/${look.background}.png")` }} aria-hidden="true" />
+                )}
+                <div className="trainer-card-hero-body">
+                  <div className="trainer-showcase-kicker"><span>TRAINER PROFILE</span><span className="trainer-showcase-level">Lv. {level}</span></div>
+                  <div className="trainer-showcase-identity">
+                    <span className="trainer-card-avatar" aria-label="Your trainer picture"><TrainerPortrait size={96} /></span>
+                    <div className="trainer-card-id-text">
+                      <h2 className="trainer-card-name">{p.name}</h2>
+                      <span className="trainer-showcase-rank">{rank}</span>
+                      {hunterTitle && <span className="trainer-showcase-hunter"><Icon name="shiny" size={15}/>{hunterTitle}</span>}
+                    </div>
+                  </div>
+                  <div className="trainer-showcase-xp">
+                    <span className="trainer-xp">{level >= cap ? `EXP ${xp.toLocaleString()} · Level cap (Lv. ${cap})` : `EXP ${xp.toLocaleString()} / ${trainerThreshold(level + 1).toLocaleString()}`}</span>
+                    <div className="trainer-showcase-xp-track" role="progressbar" aria-label="Trainer level progress" aria-valuenow={Math.round(xpProgress)} aria-valuemin={0} aria-valuemax={100}><span style={{width:`${xpProgress}%`}} /></div>
+                  </div>
+                  {look.pins.length > 0 && <div className="trainer-showcase-pin-shelf" aria-label="Seals">
+                    {look.pins.map(id => { const pin=pinDef(id); return pin && <span key={id} className="trainer-card-pin"><PinBadge pin={pin} size={30}/><small>{pin.name}</small></span>; })}
+                  </div>}
+                </div>
               </div>
-            </div>
-          </div>
-          {look.pins.length > 0 && (
-            <div className="trainer-card-pins" aria-label="Seals">
-              {look.pins.map((id) => {
-                const pin = pinDef(id);
-                return pin ? (
-                  <span key={id} className="trainer-card-pin">
-                    <PinBadge pin={pin} size={44} />
-                    <small>{pin.name}</small>
-                  </span>
-                ) : null;
-              })}
-            </div>
-          )}
-          {(grandChampion(p) || shinyHunterTitle(p)) && (
-            <div className="trainer-titles">
-              {grandChampion(p) && <span className="trainer-grand-title">Grand Champion</span>}
-              {shinyHunterTitle(p) && (
-                <span className="trainer-grand-title shiny-hunter">
-                  <Icon name="shiny" size={13} /> {shinyHunterTitle(p)}
-                </span>
-              )}
-            </div>
-          )}
+              <dl className="values-facts trainer-showcase-stats" aria-label="Career highlights">
+                <div><dt><Icon name="ball" size={15}/>Pokédex</dt><dd>{dex.caught} / {dex.total}</dd></div>
+                <div><dt><Icon name="shield" size={15}/>Badges</dt><dd>{badgeCount} / {badgeTotal}</dd></div>
+                {shinyUnlocked ? <div><dt><Icon name="shiny" size={15}/>Shiny Dex</dt><dd>{shinyTotal(p)}</dd></div> : <div><dt><LegacyIcon type="hall" size={15}/>League wins</dt><dd>{legacy.hall.length}</dd></div>}
+              </dl>
+            </section>
+            <div className="trainer-showcase-journey">
           {badgeRegions.length > 0 && (
             <section className="trainer-badges" aria-label="Badges">
               <div
@@ -222,21 +222,28 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               )}
             </section>
           )}
-          <div className="trainer-legacy-links">
-            <LegacyLink type="hall" caption={(() => { const n=readTrainerLegacy(p).hall.length; return n ? `${n} League ${n===1?"clear":"clears"}` : "Winning teams"; })()} onClick={e=>openChild({type:"hall"}, e.currentTarget)} />
-            <LegacyLink type="adventure" caption="Your milestones and trainer history" onClick={e=>openChild({type:"adventure"}, e.currentTarget)} />
-            <TrophyRoomLink onClick={e=>openChild({type:"trophies"}, e.currentTarget)}/>
+          <section className="trainer-showcase-legacy" aria-label="Trainer legacy">
+            <h3 className="trainer-showcase-heading">Your legacy</h3>
+            <div className="trainer-legacy-links">
+              <LegacyLink type="hall" caption={legacy.hall.length ? `${legacy.hall.length} League ${legacy.hall.length===1?"clear":"clears"}` : "Winning teams"} onClick={e=>openChild({type:"hall"}, e.currentTarget)} />
+              <TrophyRoomLink onClick={e=>openChild({type:"trophies"}, e.currentTarget)}/>
+              <LegacyLink type="adventure" caption="Milestones" onClick={e=>openChild({type:"adventure"}, e.currentTarget)} />
+            </div>
+          </section>
           </div>
-          <PremiumServices player={p} cosmeticsOnly busy={busy} blocked={premiumBlocked} onAction={onPremiumService}/>
-          <dl className="values-facts">
-            <div>
-              <dt>Trainer name</dt>
-              <dd>{p.name}</dd>
-            </div>
-            <div>
-              <dt>Trainer Level</dt>
-              <dd>{trainerLevel(p)} / {trainerLevelCap(p)}</dd>
-            </div>
+          </div>
+          <section className="trainer-showcase-details" aria-label="Trainer records and settings">
+            <h3 className="trainer-showcase-heading">Progress & preferences</h3>
+            <TrainerFrontierStats player={p} />
+            {tournamentTitles.length > 0 && (
+              <details className="trainer-collapsible tournament-titles" aria-label="Tournament titles">
+                <summary>Tournament titles · {tournamentTitles.length}</summary>
+                <ul>{tournamentTitles.map(record => <li key={record.title}><Icon name="star" size={16} /> {record.title}</li>)}</ul>
+              </details>
+            )}
+            <details className="trainer-collapsible trainer-profile-data">
+              <summary>Trainer details</summary>
+              <dl className="values-facts">
             <div className="rival-name-row">
               <dt>Rival name</dt>
               <dd>
@@ -264,10 +271,7 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
                 )}
               </dd>
             </div>
-            <div>
-              <dt>Pokédex</dt>
-              <dd>{dex.caught} / {dex.total}</dd>
-            </div>
+            <div><dt>Trainer Level</dt><dd>{level} / {cap}</dd></div>
             <div>
               <dt>Account type</dt>
               <dd>
@@ -282,36 +286,13 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               <dt>Progress saved</dt>
               <dd>{guest ? "On this device" : "Game server"}</dd>
             </div>
+            {shinyUnlocked && <div><dt>Shiny odds</dt><dd>1 in {Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p))).toLocaleString()}</dd></div>}
           </dl>
-          {shinyDexUnlocked(p) && (() => {
-            const odds = Math.round(1 / Math.min(SHINY_CEILING, shinyChance(0) * charmMultiplier(p)));
-            return (
-              <div className="trainer-shiny">
-                <h3><Icon name="shiny" size={16} /> Shiny</h3>
-                <dl className="trainer-shiny-grid">
-                  <div>
-                    <dt>Shiny odds</dt>
-                    <dd>1 in {odds.toLocaleString()}</dd>
-                  </div>
-                  <div>
-                    <dt>Shiny Dex</dt>
-                    <dd>{shinyTotal(p)} species</dd>
-                  </div>
-                </dl>
-              </div>
-            );
-          })()}
-          {Object.keys(p.trainerLegacy?.tournamentTitles || {}).length > 0 && (
-            <section className="panel tournament-titles" aria-label="Tournament titles">
-              <h3>Tournament titles</h3>
-              <ul>{Object.values(p.trainerLegacy.tournamentTitles).map(record => <li key={record.title}><Icon name="star" size={16} /> {record.title}</li>)}</ul>
-            </section>
-          )}
-          <TrainerFrontierStats player={p} />
-          {trainerUnlocks(p).some((u) => !u.unlocked) && (
+          </details>
+          {unlocks.length > 0 && (
             <details className="trainer-collapsible trainer-unlocks" aria-label="Upcoming Trainer unlocks">
-              <summary>Upcoming unlocks · {trainerUnlocks(p).filter((u) => !u.unlocked).length}</summary>
-              <ul>{trainerUnlocks(p).filter((u) => !u.unlocked).map((unlock) => (
+              <summary>Upcoming unlocks · {unlocks.length}</summary>
+              <ul>{unlocks.map((unlock) => (
                 <li key={unlock.id}><strong>{unlock.name}</strong><span>{unlock.requirement}</span><small>{unlock.progress}</small></li>
               ))}</ul>
             </details>
@@ -348,11 +329,9 @@ export default function TrainerCard({ p, guest, onRename, onClose, onSettings, o
               </details>
             );
           })()}
-          {onCustomize && (
-            <button type="button" className="btn secondary trainer-card-customize" onClick={onCustomize}>
-              <Icon name="palette" size={18} /> Customize
-            </button>
-          )}
+          <PremiumServices player={p} cosmeticsOnly busy={busy} blocked={premiumBlocked} onAction={onPremiumService}/>
+          </section>
+          {onCustomize && <div className="trainer-showcase-footer"><button type="button" className="btn secondary trainer-card-customize" onClick={onCustomize}><Icon name="palette" size={18}/> Customize</button></div>}
         </div>
           </div>
           {history.map((view,i)=><div key={`${i}:${view.type}:${view.clearId || view.pokemonId || ""}`}

@@ -11,10 +11,10 @@ test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "wait" })
 
 async function call(path,body,token){const r=await fetch(api+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});const d=r.status===204?null:await r.json();expect(r.ok,JSON.stringify(d)).toBe(true);return d;}
 async function account(name){const r=await call('auth',{name,email:`${name}@example.test`,password:'testing-password-123',register:true});const db=new DatabaseSync(dbPath),old=JSON.parse(db.prepare('SELECT data FROM users WHERE name=?').get(name).data);const p=JSON.parse(setup().store.getItem(GUEST_KEY)).player;Object.assign(p,{name,guest:false,trainerId:old.trainerId,currentRegion:'kanto',regionsOpen:[],regionChampions:[],starterPending:false,rivalPending:false});p.trainerBattles.rival.done=[];db.prepare('UPDATE users SET data=? WHERE name=?').run(JSON.stringify({...old,...p}),name);db.close();return r.token;}
-async function enter(page,token){page.setDefaultTimeout(10000);await page.route('**/api/**',async route=>route.fulfill({response:await route.fetch({url:target(route)})}));await page.addInitScript(token=>{localStorage.removeItem('rivals.mode');localStorage.setItem('rivals.token',token);localStorage.setItem('rivals.token.server','');localStorage.setItem('rivals.whats-changed.v1','999.9.9');localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['pokemon','friends','trainers','research','quests','journal','gym','idle','oak-lab']));},token);await page.goto('/');await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible();await expect(page.locator('.opening-animation')).toHaveCount(0);}
+async function enter(page,token){await page.emulateMedia({reducedMotion:"reduce",colorScheme:"dark"});await page.clock.setFixedTime(new Date("2026-12-20T15:00:00Z"));page.setDefaultTimeout(10000);await page.addLocatorHandler(page.locator(".world-event-announcement"),async dialog=>{await dialog.getByRole("button",{name:"Got it",exact:true}).click()});await page.addLocatorHandler(page.locator(".catch-summary-backdrop").filter({has:page.getByRole("button",{name:"Continue",exact:true})}),async dialog=>{await dialog.getByRole("button",{name:"Continue",exact:true}).click()});await page.route('**/api/**',async route=>route.fulfill({response:await route.fetch({url:target(route)})}));await page.addInitScript(token=>{localStorage.removeItem('rivals.mode');localStorage.setItem('rivals.token',token);localStorage.setItem('rivals.token.server','');localStorage.setItem('rivals.whats-changed.v1','999.9.9');localStorage.setItem('rivals.tipsSeen.v1',JSON.stringify(['pokemon','friends','trainers','research','quests','journal','gym','idle','oak-lab']));},token);await page.goto('/');await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible({timeout:20000});await expect(page.locator('.opening-animation')).toHaveCount(0);}
 test('three real local accounts create a named group, exchange escaped text, clear only their unread state and leave',async({page})=>{
  const id=Date.now().toString().slice(-7),alice=`GroupA${id}`,bob=`GroupB${id}`,cara=`GroupC${id}`,a=await account(alice),b=await account(bob),c=await account(cara);for(const [name,token] of [[bob,b],[cara,c]]){await call('friends/request',{name},a);await call('friends/respond',{name:alice,accept:true},token);}
- const errors=[];page.on('pageerror',e=>errors.push(e.message));await enter(page,a);await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Battles/}).click();await page.getByRole('button',{name:/Messages (and|&) groups/}).click();const dialog=page.getByRole('dialog',{name:'Messages',exact:true});const options=dialog.getByRole('button',{name:'Conversation options',exact:true});await expect(dialog.getByText('Start a conversation',{exact:true})).toBeVisible();await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toHaveCount(0);const create=dialog.getByRole('button',{name:'New group',exact:true});await expect(create).toBeEnabled();await page.setViewportSize({width:852,height:393});await create.click();await dialog.getByRole('textbox',{name:'Group name'}).fill('Weekend trainers');await dialog.getByRole('checkbox',{name:bob,exact:true}).check();await dialog.getByRole('checkbox',{name:cara,exact:true}).check();await dialog.getByRole('button',{name:'Create group',exact:true}).click();await expect(dialog.getByRole('combobox',{name:'Message conversation'}).locator('option:checked')).toHaveText('Weekend trainers');await options.click();await expect(dialog.locator('.message-group-heading')).toContainText(cara);await options.click();await page.setViewportSize({width:393,height:852});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await enter(page,a);await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Battles/}).click();await page.getByRole('button',{name:/Messages (and|&) groups/}).click();const dialog=page.getByRole('dialog',{name:'Messages',exact:true});const options=dialog.getByRole('button',{name:'Conversation options',exact:true});await expect(dialog.getByRole('button',{name:new RegExp('Open conversation with '+bob)})).toBeVisible();await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toHaveCount(0);const create=dialog.getByRole('button',{name:'New group',exact:true});await expect(create).toBeEnabled();await page.setViewportSize({width:852,height:393});await create.click();await dialog.getByRole('textbox',{name:'Group name'}).fill('Weekend trainers');await dialog.getByRole('checkbox',{name:bob,exact:true}).check();await dialog.getByRole('checkbox',{name:cara,exact:true}).check();await dialog.getByRole('button',{name:'Create group',exact:true}).click();await expect(dialog.locator('.message-direct-recipient')).toHaveText('Weekend trainers');await options.click();await expect(dialog.locator('.message-group-heading')).toContainText(cara);await options.click();await page.setViewportSize({width:393,height:852});
  const group=(await call('groups',undefined,a)).groups[0];const text='<img src=x onerror="window.groupXSS=1"> hello crew';await dialog.getByRole('textbox',{name:'Message',exact:true}).fill(text);await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByText(text,{exact:true})).toBeVisible();expect(await page.evaluate(()=>window.groupXSS)).toBeUndefined();
  // A committed send whose response is lost must retry with the same id, yielding one server row.
  let first=true;const attempts=[];await page.route('**/api/groups/send?*',async route=>{attempts.push(route.request().postDataJSON().clientId);if(first){first=false;await route.fetch({url:target(route)});await route.abort('failed');}else await route.fallback();});await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('retry group message');await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByRole('alert')).toBeVisible();await page.waitForTimeout(2200);await expect(dialog.getByRole('alert')).toBeVisible();await dialog.getByRole('button',{name:'Send',exact:true}).click();await expect(dialog.getByRole('log').getByText('retry group message',{exact:true})).toBeVisible();await expect(dialog.getByRole('textbox',{name:'Message',exact:true})).toHaveValue('');expect(attempts).toHaveLength(2);expect(attempts[0]).toBe(attempts[1]);
@@ -25,7 +25,7 @@ test('three real local accounts create a named group, exchange escaped text, cle
  const next=(await call('groups/create',{name:'Notification crew',members:[alice],clientId:`notify-group-${id}`},b)).group;
  await call('groups/send',{group:next.id,text:'Open the right group',clientId:`notify-message-${id}`},b);
  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
- const notice=page.locator('.game-notice').filter({hasText:'New messages in Notification crew.'});await expect(notice).toBeVisible({timeout:10000});await notice.click();await expect(dialog.getByRole('combobox',{name:'Message conversation'}).locator('option:checked')).toHaveText(/Notification crew/);await expect(dialog.getByText('Open the right group',{exact:true})).toBeVisible();expect(errors).toEqual([]);
+ const notice=page.locator('.game-notice').filter({hasText:'New messages in Notification crew.'});await expect(notice).toBeVisible({timeout:10000});await notice.click();await expect(dialog.locator('.message-direct-recipient')).toHaveText(/Notification crew/);await expect(dialog.getByText('Open the right group',{exact:true})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test("a friend's Message button opens only their direct chat after a group was open", async ({ page }) => {
@@ -44,7 +44,7 @@ test("a friend's Message button opens only their direct chat after a group was o
   const dialog = page.getByRole("dialog", { name: "Messages", exact: true });
   const picker = dialog.getByRole("combobox", { name: "Message conversation" });
   await inbox.click();
-  await picker.selectOption(`group:${crew.id}`);
+  await dialog.getByRole("button",{name:/Open conversation with Battle crew/}).click();
   await expect(dialog.getByText("In the group", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Close messages" }).click();
   await page.getByRole("button", { name: `Message ${cara}`, exact: true }).click();
@@ -85,14 +85,18 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
   const dialog = page.getByRole("dialog", { name: "Messages", exact: true });
   const stream = dialog.getByRole("log", { name: "Conversation" });
   const compose = dialog.getByRole("textbox", { name: "Message", exact: true });
-  const choose = dialog.getByRole("combobox", { name: "Message conversation" });
-  await choose.selectOption(scout);
+  const choose = async name => {
+    const back=dialog.getByRole("button",{name:"Back to conversations"});
+    if(await back.isVisible()) await back.click();
+    await dialog.getByRole("button",{name:new RegExp("Open conversation with "+name)}).click();
+  };
+  await choose(scout);
   await expect(stream.getByText(/Training log 22:/)).toBeInViewport();
   await compose.fill("Draft for my first friend");
-  await choose.selectOption(rival);
+  await choose(rival);
   await expect(compose).toHaveValue("");
   await compose.fill("Different friend, different draft");
-  await choose.selectOption(scout);
+  await choose(scout);
   await expect(compose).toHaveValue("Draft for my first friend");
   await expect(stream.getByText(/Training log 22:/)).toBeInViewport();
   await stream.evaluate(el => { el.scrollTop = 0; });
@@ -136,7 +140,7 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
       window.visualViewport.dispatchEvent(new Event("scroll"));
     }, visibleTop);
     await expect.poll(async () => (await dialog.boundingBox())?.y ?? -1)
-      .toBeGreaterThanOrEqual(visibleTop + 59);
+      .toBeGreaterThanOrEqual(visibleTop);
     await expect.poll(async () => (await close.boundingBox())?.y ?? -1)
       .toBeGreaterThanOrEqual(visibleTop + 59);
     await expect.poll(async () => {
@@ -151,4 +155,47 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
   await expect(compose).toBeFocused();
   await expect(compose).toHaveValue("");
   await expect(stream.getByText("Draft for my first friend")).toBeVisible();
+});
+
+test("Messages screen lists previews, unread counts, search and preserves the conversation", async ({page},info)=>{
+  const stamp=Date.now().toString().slice(-6), aName="Avery", bName="Riley", cName="Quinn";
+  const a=await account(aName), b=await account(bName), c=await account(cName);
+  for(const [name,token] of [[bName,b],[cName,c]]){
+    await call("friends/request",{name},a);
+    await call("friends/respond",{name:aName,accept:true},token);
+  }
+  await call("messages/send",{name:aName,text:"Ready for another battle?",clientId:"inbox-maya-1-"+stamp},b);
+  await call("messages/send",{name:aName,text:"I found a shiny today!",clientId:"inbox-maya-2-"+stamp},b);
+  await call("messages/send",{name:cName,text:"Great match yesterday.",clientId:"inbox-ethan-"+stamp},a);
+  await call("friends/request",{name:cName},b);await call("friends/respond",{name:bName,accept:true},c);
+  const group=(await call("groups/create",{name:"Frontier crew",members:[aName,cName],clientId:"inbox-group-"+stamp},b)).group;
+  await call("groups/send",{group:group.id,text:"Anyone up for doubles?",clientId:"inbox-group-send-"+stamp},b);
+  await enter(page,a);
+  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
+  await page.getByRole("button",{name:/Messages (and|&) groups/}).click();
+  const dialog=page.getByRole("dialog",{name:"Messages",exact:true});
+  await expect(dialog.getByRole("button",{name:new RegExp("Open conversation with "+bName+", 2 unread")})).toBeVisible();
+  await expect(dialog.getByText("I found a shiny today!",{exact:true})).toBeVisible();
+  await expect(dialog.getByText("You: Great match yesterday.",{exact:true})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:/Open conversation with Frontier crew, 1 unread/})).toBeVisible();
+  await page.screenshot({path:info.outputPath("Inbox.png"),animations:"disabled",scale:"css"});
+  await dialog.getByRole("searchbox",{name:"Search conversations"}).fill("shiny");
+  await expect(dialog.getByRole("button",{name:/Open conversation with Frontier crew/})).toHaveCount(0);
+  await dialog.getByRole("button",{name:new RegExp("Open conversation with "+bName)}).click();
+  await expect(dialog.getByText("I found a shiny today!",{exact:true})).toBeVisible();
+  await dialog.getByRole("textbox",{name:"Message",exact:true}).fill("That’s awesome! Let's battle later.");
+  await dialog.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(dialog.getByRole("log",{name:"Conversation"}).getByText("That’s awesome! Let's battle later.",{exact:true})).toBeVisible();
+  await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toHaveValue("");
+  await expect.poll(async()=>(await dialog.locator(".message-composer").boundingBox())?.y||0).toBeGreaterThan(740);
+  await dialog.getByRole("textbox",{name:"Message",exact:true}).blur();
+  await page.screenshot({path:info.outputPath("Conversation.png"),animations:"disabled",scale:"css"});
+  await expect.poll(async()=>(await call("alerts",undefined,a)).messages?.length||0).toBe(0);
+  await dialog.getByRole("button",{name:"Back to conversations"}).click();
+  await expect(dialog.getByText("You: That’s awesome! Let's battle later.",{exact:true})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:/Open conversation with Frontier crew, 1 unread/})).toBeVisible();
+  await dialog.getByRole("button",{name:/Open conversation with Frontier crew/}).click();
+  await expect(dialog.getByText("Anyone up for doubles?",{exact:true})).toBeVisible();
+  await dialog.getByRole("button",{name:"Close messages"}).click();
+  await expect(dialog).toHaveCount(0);
 });

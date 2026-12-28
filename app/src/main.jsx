@@ -696,6 +696,9 @@ function App() {
     [huntShutter, setHuntShutter] = useState("idle"),
     huntShutterCloseAt = useRef(null),
     huntShutterTimer = useRef(0),
+    huntShutterOwner = useRef(0),
+    huntPreviousStage = useRef(null),
+    huntRevealWaiting = useRef(false),
     [huntHatchBreak, setHuntHatchBreak] = useState(false),
     [huntHatchError, setHuntHatchError] = useState(""),
     huntHatchHeld = useRef(false),
@@ -830,29 +833,52 @@ function App() {
     if (finishedHuntSummary && p?.encounter) resumeHuntBeforePayout(finishedHuntSummary, p);
   }, [finishedHuntSummary, p?.encounter?.id, p?.trainerId]);
   const liveBattleRef = useRef(false);
-  useEffect(() => () => clearTimeout(huntShutterTimer.current), []);
+  useEffect(() => () => { huntShutterOwner.current++; clearTimeout(huntShutterTimer.current); }, []);
   function closeHuntField() {
     if (huntShutterCloseAt.current !== null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     clearTimeout(huntShutterTimer.current);
+    huntShutterOwner.current++;
+    huntRevealWaiting.current = false;
+    huntPreviousStage.current = battleEntryStage();
     huntShutterCloseAt.current = performance.now();
     setHuntShutter("close");
+  }
+  function revealHuntWhenDrawn() {
+    if (huntShutterCloseAt.current === null || huntRevealWaiting.current) return;
+    huntRevealWaiting.current = true;
+    const owner = huntShutterOwner.current;
+    const previous = huntPreviousStage.current;
+    // The intro starts before Phaser's first rendered frame. Reopening then
+    // flashes the empty stage. Wait for the fresh canvas, not the intro flag.
+    waitForBattleEntry(previous || battleEntryStage()).then(() => {
+      if (huntShutterOwner.current === owner) openHuntField();
+    });
   }
   function openHuntField() {
     const started = huntShutterCloseAt.current;
     if (started === null) return;
+    const owner = huntShutterOwner.current;
     huntShutterCloseAt.current = null;
+    huntRevealWaiting.current = false;
+    huntPreviousStage.current = null;
     clearTimeout(huntShutterTimer.current);
     const reveal = () => {
+      if (huntShutterOwner.current !== owner) return;
       setHuntShutter("open");
-      huntShutterTimer.current = setTimeout(() => setHuntShutter("idle"), HUNT_SHUTTER_MS);
+      huntShutterTimer.current = setTimeout(() => {
+        if (huntShutterOwner.current === owner) setHuntShutter("idle");
+      }, HUNT_SHUTTER_MS);
     };
     const remaining = HUNT_SHUTTER_MS - (performance.now() - started);
     if (remaining > 0) huntShutterTimer.current = setTimeout(reveal, remaining);
     else reveal();
   }
   function resetHuntField() {
+    huntShutterOwner.current++;
     clearTimeout(huntShutterTimer.current);
     huntShutterCloseAt.current = null;
+    huntPreviousStage.current = null;
+    huntRevealWaiting.current = false;
     setHuntShutter("idle");
   }
   function beginHuntBattle(areaId, before) {
@@ -1295,12 +1321,12 @@ function App() {
   // Never freeze that manual receipt just because the finished battle has ended.
   const manualWildResult = !growth?.hunt && (!!battleResult || (activeBattle?.ended && resultShown.current && !huntHandoff && !huntRetry && !huntSummary));
   const holdHuntControls = inWildHunt && (busy || presenting || (activeBattle.ended && !manualWildResult) || !!growth?.hunt || !!huntRetry ||
-    !!huntSummary || huntHandoff === "loading" || (huntHandoff === "opening" && battleIntro));
+    !!huntSummary || huntHandoff === "loading" || (huntHandoff === "opening" && (battleIntro || huntShutter !== "idle")));
   useLayoutEffect(() => {
     if (page !== "battle") resetHuntField();
-    else if (huntHandoff === "opening" && !battleIntro) openHuntField();
+    else if (huntHandoff === "opening") revealHuntWhenDrawn();
     if (huntHandoff === "opening" && (page !== "battle" || !holdHuntControls)) setHuntHandoff(null);
-  }, [page, huntHandoff, battleIntro, holdHuntControls]);
+  }, [page, huntHandoff, battleIntro, huntShutter, holdHuntControls]);
   const showSoloBreakdown = !presenting && activeBattle?.ended && activeBattle.kind !== "wild" &&
     !normalizedFriendBattle && (showFrontierResult || (battleResult && (battleResult.showingRewards || !growth?.stats?.length)));
   // Fix the pace for friend battles, including the simulated friend formats, without changing saved settings.
@@ -1315,6 +1341,17 @@ function App() {
   // Part of the battle screen's key, so a screen is never carried over to another battle.
   const battleSerial = useRef(FIRST_SERIAL);
   battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
+  // Ordinary wild encounters share the outer cartridge viewport and shutter.
+  // Only its keyed SingleBattle changes. Previously the keyed intro wrapper
+  // also remounted the shutter, replaying the closing animation on every hunt.
+  // Capture the cue type once per battle so a legendary's title sequence
+  // never changes identity when its first turn or capture completes.
+  const introIdentity = `cue:${wildBattleSequence}:${battleSerial.current.serial}:${currentRoom?.id || ""}`;
+  const introScreen = useRef(null);
+  if (activeBattle && introScreen.current?.identity !== introIdentity) {
+    introScreen.current = { identity: introIdentity, key: activeBattle.kind === "wild" && !normalizedFriendBattle && !p?.encounter?.legendaryQuest ? "cue:ordinary-wild" : introIdentity };
+  }
+  const introScreenKey = introScreen.current?.key || introIdentity;
   const appUpdate = useAppUpdate({ hold: huntHatchBreak || changedOpen || (page === "battle" && !!activeBattle && !activeBattle.ended) });
   const freshMotionOptIn = useRefreshedMotionOptIn();
   useLayoutEffect(syncRefreshedMotion, [appUpdate.channel]);
@@ -2766,13 +2803,13 @@ function App() {
     friend
       ? (alerts.messages || []).filter((r) => r.friend === friend).reduce((n, r) => n + (r.count || 0), 0)
       : [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n, r) => n + (r.count || 0), 0);
-  // In a friend battle the Messages button takes the place of the catch / item shortcuts. It is always there, also while waiting.
+  // Friend battles retain their own chat shortcut; solo/Frontier battles open the inbox from the heading without replacing the catch/item shortcuts.
   function renderBattleMessages(compact = false) {
     if (guest || p.simulated) return null;
-    const friend = battleFriend();
+    const friend = friendBattle ? battleFriend() : "";
     const count = unreadMessages(friend);
     return (
-      <div className={compact ? "battle-landscape-messages" : "battle-quick-actions battle-messages-slot"}>
+      <div className={compact ? `battle-landscape-messages${!friendBattle ? " battle-solo-messages" : ""}` : "battle-quick-actions battle-messages-slot"}>
         <button type="button" className={compact ? "btn icon-button battle-message-button" : "btn secondary battle-message-button"} aria-label={count ? `Messages, ${count} unread` : "Messages"} onClick={() => setMessageWith(friend)}>
           {compact ? <Icon name="mail" size={19} /> : <span>Messages</span>}
           {count > 0 && <span className="message-count-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
@@ -4458,7 +4495,7 @@ function App() {
                   welcomeBack={welcomeBack}
                   holidayEvents={guest || p.simulated || online.livingWorld >= 2}
                   eventsOwner={collectionOwner}
-                  eventsNoticeBlocked={!!(christmasModal || changedOpen || appUpdate.prompt || giftDelivery || rewards.length || confirm ||
+                  eventsNoticeBlocked={!!(messageWith !== null || christmasModal || changedOpen || appUpdate.prompt || giftDelivery || rewards.length || confirm ||
                     detailPanel || trainerCardOpen || cosmeticsOpen || setup || growth || catchSummary || showFinale ||
                     regionReveal || (offeredRegion && offerLater !== offeredRegion) || stepsAskOpen ||
                     splitDue || gen4NoticeDue(p) || p.encounter || (activeBattle && !activeBattle.ended))}
@@ -4470,6 +4507,8 @@ function App() {
                     setPage("eggs");
                   }}
                   onFriends={() => setPage("friends")}
+                  onMessages={!guest && !p.simulated ? () => setMessageWith("") : null}
+                  unreadMessages={unreadMessages()}
                   friends={p.simulated ? [{ name: TEST_TRAINER, avatar: "red", online: true }] : friendsData.friends}
                   friendActivity={p.simulated ? p.friendActivity : alerts.friendActivity}
                   onDeclineBattle={(c) => {
@@ -5378,7 +5417,7 @@ function App() {
                     <div className="battle-heading-actions">
                       <div className="battle-utility-row">
                         {!activeBattle?.tournament && !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${facilityOf(battle || activeBattle) === "tower" ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${p.tower?.bp || 0} Battle Points`}>{facilityOf(battle || activeBattle) === "tower" ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {p.tower?.bp || 0} BP</span>}
-                        {friendBattle && renderBattleMessages(true)}
+                        {activeBattle && renderBattleMessages(true)}
                         {renderFieldTools()}
                       </div>
                       {activeBattle?.kind === "wild" && !normalizedFriendBattle && (holdHuntControls ||
@@ -5414,7 +5453,7 @@ function App() {
                   ) : (
                     <div className={`battle-layout${["ffa", "quads"].includes(activeBattle.format) ? " wide-battle" : ""}`}>
                       <BattleIntroPresentation
-                        key={`cue:${wildBattleSequence}:${battleSerial.current.serial}:${currentRoom?.id || ""}`}
+                        key={introScreenKey}
                         presentation={specialBattleIntro}
                         start={battleIntro}
                         motion={freshMotionOptIn}
@@ -6560,7 +6599,8 @@ function App() {
             screen={page}
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + [...(alerts.messages || []), ...(alerts.groupMessages || [])].reduce((n,r) => n+r.count,0) }}
+            numberedBadges={{ friends: guest || p.simulated ? 0 : unreadMessages() }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>

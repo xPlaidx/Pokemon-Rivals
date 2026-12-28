@@ -2,8 +2,14 @@
 // The second slot is optional; once the first returns the second is promoted.
 export const idleSessions = p => [p?.idleExpedition, p?.idleSecond].filter(Boolean);
 export const campPokemonId = p => p?.premiumServices?.camp?.pokemonId || null;
-export const idleReservationIds = p => new Set([...idleSessions(p).flatMap(s => [...(s.team || []).map(c => c.id), ...(s.away || [])]), ...(campPokemonId(p) ? [campPokemonId(p)] : [])]);
-export const idleAwayIds = p => new Set([...idleSessions(p).flatMap(s => s.away || []), ...(campPokemonId(p) ? [campPokemonId(p)] : [])]);
+export const idleReservationIds = p => new Set([...idleSessions(p).flatMap(s => [...(s.team || []).map(c => c.id), ...(s.away || []), ...(s.ids || [])]), ...(campPokemonId(p) ? [campPokemonId(p)] : [])]);
+// The entire sent team is unavailable while away, including older saves that
+// had a team snapshot but no explicit away list.
+export const idleAwayIds = idleReservationIds;
+// Owned Pokémon registered in a persisted competitive streak/roster cannot
+// be sent away midway through that streak. Factory rentals are not owned.
+export const competitiveRunIds = p => new Set([p?.tower?.run, p?.tower?.castle?.run, p?.tower?.arcade?.run, p?.tower?.hall?.run, p?.tournament?.run].filter(Boolean).flatMap(run=>(run.team||[]).map(m=>m.id).filter(Boolean)));
+
 export const idleBallReservation = (p, field) => idleSessions(p).reduce((n,s) => {
   const count = ["balls","great","ultra"].includes(field) ? s[field] : s.specialBalls?.[field];
   return n + (Number.isSafeInteger(count) && count > 0 ? count : 0);

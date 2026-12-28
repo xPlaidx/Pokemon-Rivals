@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 
-test("Main 5.4.0 opens all six release illustrations", async ({ page }) => {
-  const version = "5.5.0";
+test("Beta 5.5.4 opens all five messaging and Journal illustrations", async ({ page }) => {
+  const version = "5.5.4";
   const { store } = setup();
   const data = JSON.parse(store.getItem(GUEST_KEY));
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
@@ -15,13 +15,13 @@ test("Main 5.4.0 opens all six release illustrations", async ({ page }) => {
       "rivals.tipsSeen.v1": JSON.stringify(["items", "journal", "research", "pokemon", "quests"])
     });
     localStorage.setItem(key, JSON.stringify(data));
-  }, { key: GUEST_KEY, data, seen: "5.4.0" });
+  }, { key: GUEST_KEY, data, seen: "5.5.3" });
   await page.clock.setFixedTime(new Date("2026-12-20T15:00:00Z"));
   await page.goto("/");
   const dialog = page.getByRole("dialog", { name: "What's changed" });
   await dialog.getByRole("button", { name: "See what changed", exact: true }).click();
   const stage = dialog.locator(".release-tour-stage");
-  for (const [i, id] of ["hunt","payout","handoff"].entries()) {
+  for (const [i, id] of ["messages-inbox","messages-chat","messages-battle","messages-home","journal-ready-legend"].entries()) {
     if (i) await dialog.getByRole("button", { name: /Next/ }).click();
     await expect(stage).toHaveAttribute("data-demo", id);
     await expect.poll(() => stage.locator("img").evaluateAll((images, v) =>

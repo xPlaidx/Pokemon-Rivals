@@ -1,7 +1,7 @@
 import { allSpeciesResearch, allAreaMastery } from "../shared/field-research.js";
 import { ROD_QUESTS, areaQuestsAt } from "../shared/area-quests.js";
 import { oakRequestViews } from "../shared/oak-requests.js";
-import { chainViews, questGoals } from "../shared/research-quests.js";
+import { chainViews, questGoals, legendaryQuestsFor, hasCaughtLegend, permitStatus, ensureResearch } from "../shared/research-quests.js";
 import { draftOf, perPlayer } from "./view-cache.js";
 
 export const QUEST_SPECIES = {
@@ -272,3 +272,18 @@ export const shownReadyGoals = (p) => (p?.quests ? perPlayer(p, "readyGoals", ()
 export const shownReadyLongTermGoals = (p) => (p ? perPlayer(p, "readyLongTermGoals", () => longTermOf(draftOf(p))) : []);
 export const shownReadyResearchField = (p) => (p ? perPlayer(p, "readyResearchField", () => readyResearchField(p)) : []);
 export const shownReadyOakRequests = (p) => (p ? perPlayer(p, "readyOakRequests", () => oakRequestsOf(draftOf(p), Date.now())) : []);
+
+
+/** New legendary investigations whose permit research is complete. Caught
+ * legendaries remain rematchable, but do not permanently mark Home as ready. */
+export function readyLegendaryInvestigations(p, now = Date.now()) {
+  if (!p?.quests) return [];
+  return perPlayer(p, "readyLegendaryInvestigations", () => {
+    const copy = draftOf(p, now), q = ensureResearch(copy, now);
+    return legendaryQuestsFor(copy).filter(({ id }) =>
+      q.legends[id]?.discovered &&
+      q.legends[id]?.firstClaimed &&
+      !hasCaughtLegend(copy, id) &&
+      !permitStatus(copy, id, now));
+  }, now);
+}
