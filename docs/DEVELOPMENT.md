@@ -4,9 +4,9 @@ How Pokémon Rivals is built. The public app tree is synchronized to the corresp
 
 ## Source in this repository
 
-- `app/` holds one project: the React/Vite app and its iOS shell (`src/`, `ios/`, `public/`), the Node server (`server/`), the shared rules (`shared/`), tests and scripts. The snapshot under `app/` is copied from the working folder on the developer's Mac by `scripts/sync-to-github.sh`, which never pushes by itself.
+- `app/` holds one project: the React/Vite app and its iOS shell (`src/`, `ios/`, `public/`), the Node server (`server/`), the shared rules (`shared/`), tests and scripts. The public snapshot is prepared independently from the release source with deployment configuration and personal information removed.
 - Not included: `node_modules/`, build output (`dist/`, the iOS build and archives), server data (`server/data/`, the SQLite database), `.env` files, screenshots and scratch work.
-- To run it: `cd app && npm ci && npm run dev` (app), `npm start` (server, set `RIVALS_DATA_DIR`), `npm test`. See `app/README.md` and `app/.env.example`.
+- To run it: `cd app && npm ci && npm run dev` (app), `npm start` (server, set `RIVALS_DATA_DIR`), `npm test`. See [public source notes](../app/PUBLIC_SOURCE.md) and `app/.env.example`.
 
 
 ## Stack
@@ -35,7 +35,7 @@ How Pokémon Rivals is built. The public app tree is synchronized to the corresp
 | `shared/` | Rules and data shared by the app and server |
 | `server/` | Express API, SQLite storage, unit and API tests |
 | `ios/` | Capacitor iOS project and Swift code |
-| `public/` | Bundled sprites, audio and map art |
+| `public/` | Screened sprites and map art (audio excluded) |
 | `scripts/` | Asset and data importers, host script for the server |
 | `tests/` | Playwright UI tests |
 
@@ -73,7 +73,7 @@ The current live pair is Main 5.5.0 (567) and Beta 5.5.4 (574), with shared serv
    `export-options.plist` uses `<key>method</key><string>ad-hoc</string>`, the team ID and `signingStyle` automatic (or `manual` with the profile name `Pokemon Rivals`, the distribution certificate's SHA-1 as `signingCertificate` and the bundle ID `dev.rivals.prototype` in `provisioningProfiles`). Friends install the result with Sideloadly's **Normal Install**, which keeps this signature.
 
 5. Verify: version and build in `Info.plist`, `codesign --verify --deep --strict`, and compare the app's web files with `dist/`.
-6. Publish a GitHub release (a tag such as `v2.0.5-beta.327`) with the IPA attached and the changelog as the notes.
+6. Publish signed IPAs only through the private installer. Public GitHub release entries are text-only release notes tied to screened source commits. Never attach signed IPAs, provisioning profiles or credentials to a public release.
 
 ## Running locally
 
@@ -97,12 +97,12 @@ npm run test:ui    # Playwright UI tests
 
 ### Over-the-air installs and update notices
 
-`scripts/publish-ota.mjs` publishes a signed Ad Hoc IPA to the server so friends can install and update from Safari, and the app's update check reads the latest published build. Signing stays on the owner's Mac; the server only stores the IPA, a manifest and release notes. See [`app/docs/OTA_INSTALL.md`](../app/docs/OTA_INSTALL.md) (runbook) and [`app/docs/UPDATES.md`](../app/docs/UPDATES.md).
+The game supports an optional private install service. The maintainer operates it separately from this public repository. Deployment runbooks, private host configuration, credentials, signing assets, device identifiers and release packages are maintained privately. Public copies should use their own environment and signing configuration.
 
-### Push notifications (friend requests and challenges)
+### Push notifications
 
-The server can send real push notifications through Apple's push service. Create an APNs auth key in the Apple Developer account, save it as `.apns-key.p8` in the server's data folder, and set `RIVALS_APNS_KEY_ID`, `RIVALS_APNS_TEAM_ID` and `RIVALS_APNS_ENV`. **Ad Hoc and TestFlight builds use Apple's production push service, so set `RIVALS_APNS_ENV=production`** (`sandbox` is only for builds run straight from Xcode). `/api/health` reports `"push": true` when it is configured. Step by step: [`app/docs/PUSH_SETUP.md`](../app/docs/PUSH_SETUP.md).
+Push notification delivery requires an independently configured Apple Developer team, signing and APNs credentials. Keep all keys and live configuration private; see the server's generic configuration interface.
 
 ## Reporting problems
 
-Use **Settings → Feedback** in the app or the [issue templates](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose).
+Use **Settings → Feedback** in the app or the [issue tracker](https://github.com/xPlaidx/Pokemon-Rivals/issues/new/choose).
