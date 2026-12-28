@@ -1,0 +1,33 @@
+.town-map-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:18px;border:1px solid var(--line);background:var(--well);margin-block:10px}
+.town-map-switch button{min-height:44px;border:0;background:none;color:var(--muted);border-radius:13px;font-weight:750}
+.town-map-switch button[aria-pressed=true]{background:var(--panel);color:var(--accent)}
+.town-map-card{display:grid;gap:10px;padding:14px;margin-block:10px}
+.town-map-card h2,.town-map-card p{margin:0}
+.town-map-card h2{font-size:1.12rem}
+.town-map-card small{font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--accent)}
+.town-map-heading,.town-map-find{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.town-map-heading span{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:4px 8px}
+.town-map-art{position:relative;width:min(100%,400px);margin-inline:auto}
+.town-map-art img{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:7px}
+.town-map-art button{position:absolute;translate:-50% -50%;width:22px;height:22px;background:none;border:0;padding:0;display:grid;place-items:center}
+.town-map-art button::after{content:"";width:8px;height:8px;background:#142334;border:1.5px solid #f5fdff;border-radius:50%;box-shadow:0 0 0 1px #142334}
+.town-map-art button[aria-pressed=true]::after{width:14px;height:14px;background:#68e8f7;box-shadow:0 0 0 2px #142334,0 0 8px #97f3ff}
+.town-map-art button[aria-pressed=true]{z-index:1;pointer-events:none}
+.town-map-art button:focus-visible{z-index:2}
+.town-map-find{font-size:.8rem;color:var(--muted)}
+.town-map-find select{min-height:44px;max-width:100%;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:10px;padding:6px}
+
+.town-map-switch { gap:8px; padding:0; border:0; background:none; }
+.town-map-switch button { display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--well); color:var(--text); }
+.town-map-switch button[aria-pressed=true] { border:2px solid var(--accent); background:var(--panel); color:var(--text); }
+.town-map-check { color:var(--accent); }
+.town-map-switch button:active, .town-map-zoom button:active { scale:.97; }
+.town-map-art { overflow:hidden; border-radius:7px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.town-map-plane { position:absolute; inset:0; transform-origin:0 0; }
+.town-map-plane img { pointer-events:none; }
+.town-map-zoom { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.town-map-zoom span { margin-inline-end:auto; color:var(--muted); font-size:.75rem; }
+.town-map-zoom button { min-height:44px; min-width:44px; padding:0 8px; border:1px solid var(--line); border-radius:11px; background:var(--well); color:var(--text); font-weight:750; }
+.town-map-zoom button:disabled { opacity:.52; }
+.town-map-art { overflow:clip; }
+.town-map-plane button { scale:var(--pin-scale,1); }

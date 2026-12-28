@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { addTrainedEVs, availableBuildTraining, trainedEVs, EV_KEYS } from "../shared/build-training.js";
+import { saveBuild, applyBuild, pickBuilds } from "../shared/builds.js";
+import { useGrowthItem, useVitamin } from "../shared/items.js";
+import { awardEVs } from "../shared/individuals.js";
+const owned = (id="a")=>({id,species:"Heracross",level:50,ability:"Swarm",abilitySlot:0,nature:"Jolly",evs:{atk:252,spe:252,spd:4},ivs:{hp:24},ppUps:{closecombat:3},moveIds:["closecombat"]});
+test("six independently capped banks never inflate the ordinary battle spread",()=>{
+ const c=owned();
+ for(const k of EV_KEYS) for(let i=0;i<26;i++) addTrainedEVs(c,k,10);
+ assert.deepEqual(Object.values(trainedEVs(c)),Array(6).fill(252));
+ assert.equal(Object.values(c.evs).reduce((s,v)=>s+v,0),510);
+ assert.equal(c.evs.atk,252);
+});
+test("build training belongs to one individual, validates input and only changes the battle copy",()=>{
+ const c=owned(), other=owned("b");
+ const p={party:[c,other],items:{abilitypill:1,naturemint:1}};
+ useGrowthItem(p,c.id,"abilitypill");useGrowthItem(p,c.id,"naturemint",1,"Adamant");
+ for (const k of EV_KEYS) addTrainedEVs(c,k,252);
+ assert.deepEqual(availableBuildTraining(c).abilities,["Guts","Swarm"]);
+ assert.deepEqual(availableBuildTraining(c).natures,["Adamant","Jolly"]);
+ const training={ability:"Swarm",nature:"Jolly",evs:{hp:252,atk:252,def:6,spa:0,spd:0,spe:0}};
+ const b=saveBuild(p,{pokemonId:c.id,moves:["closecombat"],training});
+ const copy=applyBuild(p,c,b.id);
+ assert.deepEqual(copy.evs,training.evs);
+ assert.equal(copy.ability,"Swarm");assert.equal(copy.nature,"Jolly");
+ assert.equal(copy.ppUps.closecombat,3);assert.equal(copy.ivs.hp,24);
+ assert.equal(c.nature,"Adamant");assert.equal(c.evs.spe,252);
+ assert.throws(()=>saveBuild(p,{pokemonId:other.id,moves:["closecombat"],training}),/trained/);
+ assert.throws(()=>saveBuild(p,{pokemonId:c.id,moves:["closecombat"],training:{...training,evs:{...training.evs,spe:1}}}),/510/);
+ assert.throws(()=>saveBuild(p,{pokemonId:c.id,moves:["closecombat"],training:{...training,ability:"Huge Power"}}),/ability/);
+ assert.throws(()=>pickBuilds(p,[other.id],{[other.id]:b.id}),/no longer exists/);
+ const imported=saveBuild(p,{pokemonId:c.id,moves:["closecombat"]});
+ assert.equal(imported.training,undefined);
+ assert.equal(applyBuild(p,c,imported.id).evs.spe,252);
+});
+test("vitamins and battle gains fill the bank even if active EVs are full",()=>{
+ const c=owned();c.evs={hp:6,atk:252,spe:252};
+ const p={party:[c]};
+ assert.equal(useVitamin(c,"zinc"),10);
+ awardEVs(p,"Rattata",[c.id]);
+ assert.equal(trainedEVs(c).spd,10);
+ assert.deepEqual(c.evs,{hp:6,atk:252,def:0,spa:0,spd:0,spe:252});
+});

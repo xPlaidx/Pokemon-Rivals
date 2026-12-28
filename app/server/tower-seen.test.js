@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {captureTowerLineups,recordTowerSeen,seenTowerFriend,forgetTowerSeen,namedBuildKey,namedTeamKey} from "./tower-seen.js";
+const sets=Array.from({length:3},(_,i)=>({rivalsId:"mon"+i,species:"Pikachu",name:"Pika"+i,moves:["thunderbolt"],item:"Leftovers",ability:"Static",nature:"Timid",ivs:{spe:31},evs:{spa:252,spe:252}}));
+const builds=sets.map((s,i)=>({id:"build"+i,pokemonId:s.rivalsId,name:"Build"+i,moves:["thunderbolt"]}));
+const owner={name:"Friend",party:sets.map(s=>({id:s.rivalsId,species:s.species,nickname:s.name,ability:s.ability,nature:s.nature,evs:s.evs,ivs:s.ivs,moveIds:s.moves})),builds,buildTeams:[{name:"Electric team",slots:builds.map(b=>({pokemonId:b.pokemonId,buildId:b.id}))}]};
+test("ledger captures saved labels at start, ignores rentals, instant forfeits and unplayed rooms",()=>{
+ const p={name:"Me",friends:["Friend","Partner"]};
+ const r={mode:"owned",names:["Me","Friend"],builds:{Friend:Object.fromEntries(builds.map(b=>[b.pokemonId,b.id]))},battle:{ended:false,turn:1}};
+ captureTowerLineups(r,r.names,[sets,sets],name=>name==="Friend"?owner:null);
+ const receipt=structuredClone(r.towerSeenLineups[0]);
+ assert.deepEqual(receipt.builds,builds.map(namedBuildKey));
+ assert.deepEqual(receipt.teams,[namedTeamKey(owner.buildTeams[0])]);
+ assert.equal(recordTowerSeen(p,r,["Friend"]),false);
+ r.battle.ended=true;assert.equal(recordTowerSeen(p,r,["Friend"]),false);
+ r.battle.turn=2;r.mode="rental";assert.equal(recordTowerSeen(p,r,["Friend"]),false);
+ r.mode="owned";assert.equal(recordTowerSeen(p,r,["Friend"]),true);
+ assert.deepEqual(seenTowerFriend(p,"Friend").builds,receipt.builds);
+ assert.deepEqual(seenTowerFriend(p,"Friend").teams,receipt.teams);
+ const changed={...builds[0],moves:["quickattack"],item:"choicescarf"};assert.equal(namedBuildKey(changed),namedBuildKey(builds[0]));
+ assert.notEqual(namedBuildKey({...changed,name:"New"}),namedBuildKey(builds[0]));
+ assert.notEqual(namedBuildKey({...changed,pokemonId:"other"}),namedBuildKey(builds[0]));
+ assert.equal(namedTeamKey({...owner.buildTeams[0],slots:[]}),namedTeamKey(owner.buildTeams[0]));
+ assert.equal(seenTowerFriend(p,"Partner"),null);
+ recordTowerSeen(p,r,["Friend"]);assert.equal(seenTowerFriend(p,"Friend").teams.length,1);
+ p.friends=[];assert.equal(seenTowerFriend(p,"Friend"),null);
+ assert.equal(forgetTowerSeen(p,"Friend"),true);assert.equal(p.towerSeenPrivate.length,0);
+});
+test("ambiguity in larger saved teams never unlocks unrelated names",()=>{
+ const other=structuredClone(owner);other.buildTeams.push({...other.buildTeams[0],name:"Other team"});
+ const room={mode:"owned",names:["Friend"],builds:{Friend:Object.fromEntries(builds.map(b=>[b.pokemonId,b.id]))}};
+ captureTowerLineups(room,["Friend"],[sets],()=>other);
+ assert.deepEqual(room.towerSeenLineups[0].teams,[]);
+ assert.equal(room.towerSeenLineups[0].builds.length,3);
+});

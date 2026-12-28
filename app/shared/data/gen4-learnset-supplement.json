@@ -1,0 +1,4145 @@
+{
+  "source": "https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv",
+  "versionGroups": {
+    "8": "diamond-pearl",
+    "9": "platinum",
+    "10": "heartgold-soulsilver"
+  },
+  "sha256": {
+    "pokemon_moves.csv": "24e0ace4ae8841e8879864b11247a5ad7058f34898b53f89df541284fc0847df",
+    "pokemon.csv": "eb8a7f59134bf3763a0f3072a7794cb097413e6f6027c380a92dd8d63082ab80",
+    "moves.csv": "bda125c910e66d1117e7c9547f981aa137d9fb70fe1cba417d8c85590618d7eb",
+    "version_groups.csv": "28da8d89d8eb4966941f81a9e62b3990510ed4d76dd774158246551a8e7707a7"
+  },
+  "notice": "Additive standard level, egg, machine and tutor compatibility; earlier alternate levels are available in Move Learner. No event distributions, special form moves or item-conditioned egg moves are treated as ordinary moves.",
+  "species": {
+    "abomasnow": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "abra": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "absol": {
+      "egg": [
+        "megahorn"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "aerodactyl": {
+      "tutor": [
+        "headbutt",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "aggron": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "aipom": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "alakazam": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "altaria": {
+      "tutor": [
+        "dracometeor",
+        "healbell",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "ambipom": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "ampharos": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "anorith": {
+      "egg": [
+        "curse"
+      ],
+      "tutor": [
+        "headbutt",
+        "stringshot"
+      ]
+    },
+    "arbok": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "arcanine": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "arceus": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "tailwind"
+      ]
+    },
+    "ariados": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "armaldo": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick",
+        "stringshot"
+      ]
+    },
+    "aron": {
+      "egg": [
+        "headsmash"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "articuno": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "azelf": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "azumarill": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "azurill": {
+      "egg": [
+        "bodyslam"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "bagon": {
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "baltoy": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "banette": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "barboach": {
+      "egg": [
+        "dragondance"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "bastiodon": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "bayleef": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "worryseed"
+      ]
+    },
+    "beautifly": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "beedrill": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "beldum": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "bellossom": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "bellsprout": {
+      "egg": [
+        "weatherball"
+      ],
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "bibarel": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "bidoof": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "blastoise": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "hydrocannon"
+      ],
+      "level": {
+        "hydropump": 53,
+        "raindance": 46
+      }
+    },
+    "blaziken": {
+      "tutor": [
+        "blastburn",
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "blissey": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "bonsly": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "breloom": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "bronzong": {
+      "tutor": [
+        "block",
+        "gravity"
+      ]
+    },
+    "bronzor": {
+      "tutor": [
+        "gravity"
+      ]
+    },
+    "budew": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "buizel": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "bulbasaur": {
+      "egg": [
+        "powerwhip",
+        "sludge"
+      ],
+      "tutor": [
+        "headbutt",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "buneary": {
+      "egg": [
+        "flail"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "lowkick",
+        "magiccoat"
+      ]
+    },
+    "burmy": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "butterfree": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "cacnea": {
+      "egg": [
+        "nastyplot"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "cacturne": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "camerupt": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "carnivine": {
+      "tutor": [
+        "bugbite",
+        "worryseed"
+      ]
+    },
+    "carvanha": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "superfang"
+      ]
+    },
+    "cascoon": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "castform": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "caterpie": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "celebi": {
+      "tutor": [
+        "healbell",
+        "magiccoat",
+        "worryseed"
+      ]
+    },
+    "chansey": {
+      "egg": [
+        "mudbomb"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "charizard": {
+      "tutor": [
+        "blastburn",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "charmander": {
+      "egg": [
+        "counter"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "charmeleon": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "chatot": {
+      "tutor": [
+        "roleplay",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "cherrim": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "cherubi": {
+      "egg": [
+        "weatherball"
+      ],
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "chikorita": {
+      "egg": [
+        "bodyslam"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "worryseed"
+      ]
+    },
+    "chimchar": {
+      "egg": [
+        "assist"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "chimecho": {
+      "tutor": [
+        "gravity",
+        "healbell",
+        "magiccoat"
+      ]
+    },
+    "chinchou": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "healbell"
+      ]
+    },
+    "chingling": {
+      "tutor": [
+        "gravity",
+        "healbell",
+        "magiccoat"
+      ]
+    },
+    "clamperl": {
+      "egg": [
+        "muddywater"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "claydol": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "clefable": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "clefairy": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "cleffa": {
+      "egg": [
+        "aromatherapy"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "cloyster": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "combee": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "combusken": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "corphish": {
+      "egg": [
+        "dragondance"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "corsola": {
+      "egg": [
+        "curse"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "cradily": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "painsplit",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "cranidos": {
+      "egg": [
+        "curse"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "crawdaunt": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "cresselia": {
+      "tutor": [
+        "gravity",
+        "magiccoat"
+      ]
+    },
+    "croagunk": {
+      "egg": [
+        "counter"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay",
+        "superfang"
+      ]
+    },
+    "crobat": {
+      "tutor": [
+        "skyattack",
+        "superfang",
+        "tailwind"
+      ]
+    },
+    "croconaw": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ],
+      "level": {
+        "aquatail": 42,
+        "hydropump": 51,
+        "superpower": 48,
+        "thrash": 24
+      }
+    },
+    "cubone": {
+      "egg": [
+        "detect"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "cyndaquil": {
+      "egg": [
+        "extrasensory"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "darkrai": {
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "embargo": 75,
+        "nightshade": 1,
+        "pursuit": 29
+      }
+    },
+    "delcatty": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "delibird": {
+      "egg": [
+        "fakeout"
+      ],
+      "tutor": [
+        "headbutt",
+        "skyattack"
+      ]
+    },
+    "deoxys": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "dewgong": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "dialga": {
+      "tutor": [
+        "dracometeor",
+        "gravity",
+        "headbutt"
+      ],
+      "level": {
+        "ancientpower": 10,
+        "aurasphere": 37,
+        "dragonclaw": 28,
+        "earthpower": 33,
+        "flashcannon": 42,
+        "metalburst": 24,
+        "metalclaw": 6,
+        "powergem": 19,
+        "slash": 15
+      }
+    },
+    "diglett": {
+      "egg": [
+        "reversal"
+      ]
+    },
+    "dodrio": {
+      "tutor": [
+        "skyattack"
+      ]
+    },
+    "donphan": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "dragonair": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "dragonite": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "drapion": {
+      "tutor": [
+        "bugbite",
+        "headbutt"
+      ],
+      "level": {
+        "pinmissile": 1
+      }
+    },
+    "dratini": {
+      "egg": [
+        "extremespeed"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "drifblim": {
+      "tutor": [
+        "magiccoat",
+        "painsplit",
+        "tailwind"
+      ]
+    },
+    "drifloon": {
+      "egg": [
+        "weatherball"
+      ],
+      "tutor": [
+        "magiccoat",
+        "painsplit",
+        "tailwind"
+      ]
+    },
+    "drowzee": {
+      "egg": [
+        "guardswap"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "dunsparce": {
+      "egg": [
+        "agility"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "dusclops": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "dusknoir": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "duskull": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "dustox": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "eevee": {
+      "egg": [
+        "detect"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "ekans": {
+      "egg": [
+        "switcheroo"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "electabuzz": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "electivire": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "electrike": {
+      "egg": [
+        "switcheroo"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "electrode": {
+      "tutor": [
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "elekid": {
+      "egg": [
+        "feint"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "empoleon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "hydrocannon"
+      ],
+      "level": {
+        "swagger": 19
+      }
+    },
+    "entei": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "espeon": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat"
+      ]
+    },
+    "exeggcute": {
+      "egg": [
+        "powerswap"
+      ],
+      "tutor": [
+        "gravity",
+        "worryseed"
+      ]
+    },
+    "exeggutor": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "worryseed"
+      ]
+    },
+    "exploud": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "farfetchd": {
+      "egg": [
+        "leafblade"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "falseswipe": 43
+      }
+    },
+    "fearow": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "feebas": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "feraligatr": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "hydrocannon",
+        "lowkick"
+      ],
+      "level": {
+        "aquatail": 50,
+        "hydropump": 63,
+        "superpower": 58,
+        "thrash": 24
+      }
+    },
+    "finneon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "flaaffy": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "flareon": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "floatzel": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "flygon": {
+      "tutor": [
+        "bugbite",
+        "dracometeor",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "forretress": {
+      "tutor": [
+        "block",
+        "bugbite",
+        "gravity",
+        "headbutt",
+        "painsplit",
+        "stringshot"
+      ],
+      "level": {
+        "bide": 17,
+        "doubleedge": 50,
+        "explosion": 33,
+        "gyroball": 45,
+        "irondefense": 38,
+        "magnetrise": 57,
+        "naturalgift": 20,
+        "payback": 28,
+        "rapidspin": 12,
+        "spikes": 23,
+        "takedown": 1,
+        "zapcannon": 62
+      }
+    },
+    "froslass": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "furret": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "gabite": {
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "gallade": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "garchomp": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "gardevoir": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "gastly": {
+      "egg": [
+        "disable"
+      ],
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "gastrodon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "painsplit",
+        "stringshot"
+      ]
+    },
+    "gengar": {
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "geodude": {
+      "egg": [
+        "curse"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "gible": {
+      "egg": [
+        "mudshot"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "girafarig": {
+      "egg": [
+        "razorwind"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "giratina": {
+      "tutor": [
+        "dracometeor",
+        "gravity",
+        "headbutt",
+        "painsplit"
+      ],
+      "level": {
+        "ancientpower": 10,
+        "aurasphere": 37,
+        "destinybond": 24,
+        "dragonclaw": 28,
+        "earthpower": 33,
+        "ominouswind": 6,
+        "shadowclaw": 42,
+        "shadowsneak": 19,
+        "slash": 15
+      }
+    },
+    "glaceon": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "glalie": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "glameow": {
+      "egg": [
+        "flail"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "gligar": {
+      "egg": [
+        "powertrick"
+      ],
+      "tutor": [
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "gliscor": {
+      "tutor": [
+        "headbutt",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "gloom": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "golbat": {
+      "tutor": [
+        "superfang",
+        "tailwind"
+      ]
+    },
+    "goldeen": {
+      "egg": [
+        "bodyslam"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "golduck": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "golem": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "gorebyss": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "granbull": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "lowkick",
+        "superfang"
+      ]
+    },
+    "graveler": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "grimer": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "grotle": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "groudon": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ],
+      "level": {
+        "earthpower": 65,
+        "eruption": 50,
+        "hammerarm": 20,
+        "lavaplume": 15,
+        "rest": 30
+      }
+    },
+    "grovyle": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "worryseed"
+      ]
+    },
+    "growlithe": {
+      "egg": [
+        "morningsun"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "grumpig": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "gulpin": {
+      "tutor": [
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "gyarados": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "happiny": {
+      "egg": [
+        "mudbomb"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "hariyama": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "haunter": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "heatran": {
+      "tutor": [
+        "bugbite",
+        "headbutt"
+      ]
+    },
+    "heracross": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "hippopotas": {
+      "egg": [
+        "revenge"
+      ],
+      "machine": [
+        "dig"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "dig": 19
+      }
+    },
+    "hippowdon": {
+      "machine": [
+        "dig"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "dig": 19
+      }
+    },
+    "hitmonchan": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "hitmonlee": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "hitmontop": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "honchkrow": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "hooh": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ],
+      "level": {
+        "bravebird": 15,
+        "extrasensory": 23,
+        "gust": 9,
+        "punishment": 50,
+        "sacredfire": 43,
+        "sunnyday": 29,
+        "weatherball": 1
+      }
+    },
+    "hoothoot": {
+      "tutor": [
+        "magiccoat",
+        "tailwind"
+      ]
+    },
+    "hoppip": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "horsea": {
+      "egg": [
+        "muddywater",
+        "razorwind"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "houndoom": {
+      "tutor": [
+        "headbutt",
+        "roleplay",
+        "superfang"
+      ]
+    },
+    "houndour": {
+      "egg": [
+        "feint"
+      ],
+      "tutor": [
+        "headbutt",
+        "roleplay",
+        "superfang"
+      ]
+    },
+    "huntail": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "superfang"
+      ]
+    },
+    "hypno": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "igglybuff": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "illumise": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "infernape": {
+      "tutor": [
+        "blastburn",
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "ivysaur": {
+      "tutor": [
+        "headbutt",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "jigglypuff": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "jirachi": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "jolteon": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "jumpluff": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "jynx": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "kabuto": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "kabutops": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "kadabra": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "kakuna": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "kangaskhan": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "kecleon": {
+      "egg": [
+        "recover"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "roleplay"
+      ],
+      "level": {
+        "psybeam": 15,
+        "shadowsneak": 20,
+        "slash": 25
+      }
+    },
+    "kingdra": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "kingler": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "kirlia": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "koffing": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "krabby": {
+      "egg": [
+        "agility"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "kricketot": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "kricketune": {
+      "machine": [
+        "taunt"
+      ],
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ],
+      "level": {
+        "bugbuzz": 34,
+        "perishsong": 38,
+        "screech": 30,
+        "xscissor": 26
+      }
+    },
+    "kyogre": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ],
+      "level": {
+        "aquaring": 30,
+        "aquatail": 65,
+        "bodyslam": 15,
+        "muddywater": 20,
+        "waterspout": 50
+      }
+    },
+    "lairon": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "lanturn": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "healbell"
+      ]
+    },
+    "lapras": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "larvitar": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "latias": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "magiccoat",
+        "roleplay",
+        "tailwind"
+      ]
+    },
+    "latios": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "magiccoat",
+        "tailwind"
+      ]
+    },
+    "leafeon": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "worryseed"
+      ]
+    },
+    "ledian": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "ledyba": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "lickilicky": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "lickitung": {
+      "egg": [
+        "muddywater"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "lileep": {
+      "egg": [
+        "curse"
+      ],
+      "tutor": [
+        "painsplit",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "linoone": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "lombre": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "hydropump": 43,
+        "uproar": 35,
+        "zenheadbutt": 27
+      }
+    },
+    "lopunny": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "lowkick",
+        "magiccoat"
+      ]
+    },
+    "lotad": {
+      "egg": [
+        "counter"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "energyball": 43,
+        "raindance": 35,
+        "zenheadbutt": 27
+      }
+    },
+    "loudred": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "lucario": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "ludicolo": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "lugia": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "skyattack",
+        "tailwind"
+      ],
+      "level": {
+        "aeroblast": 43,
+        "dragonrush": 15,
+        "extrasensory": 23,
+        "gust": 9,
+        "punishment": 50,
+        "raindance": 29,
+        "weatherball": 1
+      }
+    },
+    "lumineon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "lunatone": {
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "luvdisc": {
+      "egg": [
+        "aquajet"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "luxio": {
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "bite": 13,
+        "crunch": 33
+      }
+    },
+    "luxray": {
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "bite": 13,
+        "crunch": 35
+      }
+    },
+    "machamp": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "machoke": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "machop": {
+      "egg": [
+        "powertrick"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "magby": {
+      "egg": [
+        "bellydrum"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "magcargo": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "magmar": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "magmortar": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "magnemite": {
+      "tutor": [
+        "gravity",
+        "magiccoat"
+      ]
+    },
+    "magneton": {
+      "tutor": [
+        "gravity",
+        "magiccoat"
+      ]
+    },
+    "magnezone": {
+      "tutor": [
+        "gravity",
+        "magiccoat"
+      ]
+    },
+    "makuhita": {
+      "egg": [
+        "feint"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "mamoswine": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "manaphy": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "healbell"
+      ]
+    },
+    "manectric": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "mankey": {
+      "egg": [
+        "encore"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "mantine": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "mantyke": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "mareep": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "marill": {
+      "egg": [
+        "bodyslam"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "marowak": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "marshtomp": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "masquerain": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "mawile": {
+      "egg": [
+        "guardswap"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "superfang"
+      ]
+    },
+    "medicham": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "meditite": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "meganium": {
+      "tutor": [
+        "frenzyplant",
+        "headbutt",
+        "magiccoat",
+        "worryseed"
+      ]
+    },
+    "meowth": {
+      "egg": [
+        "tailwhip"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "mesprit": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "metagross": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt"
+      ]
+    },
+    "metang": {
+      "tutor": [
+        "gravity",
+        "headbutt"
+      ]
+    },
+    "metapod": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "mew": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "bugbite",
+        "gravity",
+        "headbutt",
+        "healbell",
+        "lowkick",
+        "magiccoat",
+        "painsplit",
+        "roleplay",
+        "skyattack",
+        "stringshot",
+        "superfang",
+        "tailwind",
+        "worryseed"
+      ]
+    },
+    "mewtwo": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "mightyena": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "milotic": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "magiccoat"
+      ]
+    },
+    "miltank": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "mimejr": {
+      "egg": [
+        "nastyplot"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "minun": {
+      "egg": [
+        "discharge"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "misdreavus": {
+      "egg": [
+        "nastyplot"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "mismagius": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "moltres": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "monferno": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "mothim": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "mrmime": {
+      "egg": [
+        "nastyplot"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "mudkip": {
+      "egg": [
+        "sludge",
+        "yawn"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "muk": {
+      "tutor": [
+        "block",
+        "painsplit"
+      ]
+    },
+    "munchlax": {
+      "egg": [
+        "counter"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "murkrow": {
+      "egg": [
+        "bravebird"
+      ],
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "natu": {
+      "tutor": [
+        "magiccoat",
+        "painsplit",
+        "tailwind"
+      ]
+    },
+    "nidoking": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nidoqueen": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nidoranf": {
+      "egg": [
+        "skullbash"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nidoranm": {
+      "egg": [
+        "headsmash"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nidorina": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nidorino": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "nincada": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "ninetales": {
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "ninjask": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "noctowl": {
+      "tutor": [
+        "magiccoat",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "nosepass": {
+      "egg": [
+        "headsmash"
+      ],
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "painsplit"
+      ],
+      "level": {
+        "discharge": 49,
+        "earthpower": 73,
+        "lockon": 67,
+        "stoneedge": 55,
+        "zapcannon": 61
+      }
+    },
+    "numel": {
+      "egg": [
+        "spitup",
+        "stockpile",
+        "swallow"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "nuzleaf": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "worryseed"
+      ]
+    },
+    "octillery": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "stringshot"
+      ]
+    },
+    "oddish": {
+      "egg": [
+        "teeterdance"
+      ],
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "omanyte": {
+      "egg": [
+        "muddywater"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "omastar": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "onix": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ],
+      "level": {
+        "doubleedge": 46,
+        "irontail": 38,
+        "sandtomb": 41,
+        "stoneedge": 49
+      }
+    },
+    "pachirisu": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "palkia": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "gravity",
+        "headbutt"
+      ],
+      "level": {
+        "ancientpower": 10,
+        "aquatail": 24,
+        "aurasphere": 37,
+        "dragonclaw": 28,
+        "earthpower": 33,
+        "hydropump": 42,
+        "powergem": 19,
+        "slash": 15,
+        "waterpulse": 6
+      }
+    },
+    "paras": {
+      "egg": [
+        "agility"
+      ],
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "parasect": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "pelipper": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "persian": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "phanpy": {
+      "egg": [
+        "headsmash"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "phione": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "healbell"
+      ]
+    },
+    "pichu": {
+      "egg": [
+        "flail"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "pidgeot": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "pidgeotto": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "pidgey": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "pikachu": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "piloswine": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "pineco": {
+      "egg": [
+        "powertrick"
+      ],
+      "tutor": [
+        "bugbite",
+        "gravity",
+        "headbutt",
+        "painsplit",
+        "stringshot"
+      ],
+      "level": {
+        "bide": 17,
+        "doubleedge": 42,
+        "explosion": 31,
+        "gyroball": 39,
+        "irondefense": 34,
+        "naturalgift": 20,
+        "payback": 28,
+        "rapidspin": 12,
+        "spikes": 23,
+        "takedown": 9
+      }
+    },
+    "pinsir": {
+      "tutor": [
+        "headbutt",
+        "stringshot"
+      ]
+    },
+    "piplup": {
+      "egg": [
+        "featherdance"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "bide": 18
+      }
+    },
+    "plusle": {
+      "egg": [
+        "discharge"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "politoed": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "poliwag": {
+      "egg": [
+        "encore"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "poliwhirl": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "poliwrath": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "ponyta": {
+      "egg": [
+        "morningsun"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "poochyena": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "porygon": {
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "porygon2": {
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "porygonz": {
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "primeape": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "prinplup": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "bide": 19
+      }
+    },
+    "probopass": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt",
+        "magiccoat",
+        "painsplit"
+      ],
+      "level": {
+        "discharge": 49,
+        "earthpower": 73,
+        "lockon": 67,
+        "stoneedge": 55,
+        "zapcannon": 61
+      }
+    },
+    "psyduck": {
+      "egg": [
+        "encore"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "pupitar": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "purugly": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "quagsire": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "quilava": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "qwilfish": {
+      "egg": [
+        "aquajet"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "raichu": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "raikou": {
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "thunder": 71
+      }
+    },
+    "ralts": {
+      "egg": [
+        "encore"
+      ],
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "rampardos": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "rapidash": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "raticate": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "rattata": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "rayquaza": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "dracometeor",
+        "headbutt",
+        "tailwind"
+      ],
+      "level": {
+        "airslash": 35,
+        "crunch": 15,
+        "hypervoice": 20,
+        "outrage": 50,
+        "rest": 30
+      }
+    },
+    "regice": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt"
+      ]
+    },
+    "regigigas": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt"
+      ],
+      "level": {
+        "megapunch": 1,
+        "stomp": 1,
+        "superpower": 25
+      }
+    },
+    "regirock": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt"
+      ]
+    },
+    "registeel": {
+      "tutor": [
+        "block",
+        "gravity",
+        "headbutt"
+      ]
+    },
+    "relicanth": {
+      "egg": [
+        "muddywater"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "remoraid": {
+      "egg": [
+        "waterspout"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "stringshot"
+      ]
+    },
+    "rhydon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "rhyhorn": {
+      "egg": [
+        "skullbash"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "rhyperior": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "riolu": {
+      "egg": [
+        "followme"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "roselia": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "roserade": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "rotom": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "sableye": {
+      "egg": [
+        "feint"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "lowkick",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "salamence": {
+      "tutor": [
+        "dracometeor",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "sandshrew": {
+      "egg": [
+        "mudshot"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "sandslash": {
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "sceptile": {
+      "tutor": [
+        "frenzyplant",
+        "headbutt",
+        "lowkick",
+        "worryseed"
+      ]
+    },
+    "scizor": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "scyther": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "seadra": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "seaking": {
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "sealeo": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "seedot": {
+      "egg": [
+        "powerswap"
+      ],
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "seel": {
+      "egg": [
+        "spitup",
+        "stockpile",
+        "swallow"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "sentret": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "seviper": {
+      "egg": [
+        "switcheroo"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "sharpedo": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "superfang"
+      ]
+    },
+    "shaymin": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ],
+      "level": {
+        "defensecurl": 1,
+        "grasswhistle": 82,
+        "luckychant": 91
+      }
+    },
+    "shedinja": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "shelgon": {
+      "tutor": [
+        "dracometeor",
+        "headbutt"
+      ]
+    },
+    "shellder": {
+      "egg": [
+        "rockblast"
+      ],
+      "machine": [
+        "whirlpool"
+      ]
+    },
+    "shellos": {
+      "egg": [
+        "sludge",
+        "trumpcard"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "stringshot"
+      ]
+    },
+    "shieldon": {
+      "egg": [
+        "counter"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "shiftry": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "tailwind",
+        "worryseed"
+      ]
+    },
+    "shinx": {
+      "egg": [
+        "nightslash"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "bite": 13,
+        "crunch": 29
+      }
+    },
+    "shroomish": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "shuckle": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "stringshot"
+      ]
+    },
+    "shuppet": {
+      "tutor": [
+        "headbutt",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "silcoon": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "skarmory": {
+      "egg": [
+        "guardswap"
+      ],
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ],
+      "level": {
+        "spikes": 27
+      }
+    },
+    "skiploom": {
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "skitty": {
+      "egg": [
+        "mudbomb"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ],
+      "level": {
+        "assist": 18,
+        "attract": 4,
+        "captivate": 42,
+        "charm": 22,
+        "copycat": 11,
+        "covet": 32,
+        "doubleedge": 39,
+        "feintattack": 25,
+        "healbell": 36,
+        "sing": 8,
+        "wakeupslap": 29
+      }
+    },
+    "skorupi": {
+      "tutor": [
+        "bugbite",
+        "headbutt"
+      ]
+    },
+    "skuntank": {
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "memento": 41,
+        "nightslash": 31,
+        "toxic": 20
+      }
+    },
+    "slaking": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "slakoth": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "slowbro": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "slowking": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "slowpoke": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "slugma": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "smoochum": {
+      "egg": [
+        "nastyplot"
+      ],
+      "tutor": [
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "sneasel": {
+      "egg": [
+        "assist"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "snorlax": {
+      "egg": [
+        "counter"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "snorunt": {
+      "egg": [
+        "weatherball"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "snover": {
+      "egg": [
+        "skullbash"
+      ],
+      "tutor": [
+        "headbutt",
+        "roleplay",
+        "worryseed"
+      ]
+    },
+    "snubbull": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "lowkick",
+        "superfang"
+      ]
+    },
+    "solrock": {
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "spearow": {
+      "egg": [
+        "featherdance"
+      ],
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "spheal": {
+      "egg": [
+        "aquaring"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "spinarak": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "spinda": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "spiritomb": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "spoink": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "squirtle": {
+      "egg": [
+        "waterspout"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "hydropump": 37,
+        "raindance": 34
+      }
+    },
+    "stantler": {
+      "egg": [
+        "megahorn"
+      ],
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "roleplay"
+      ]
+    },
+    "staraptor": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "staravia": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "starly": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "starmie": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "staryu": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "gravity",
+        "magiccoat",
+        "painsplit"
+      ]
+    },
+    "steelix": {
+      "tutor": [
+        "block",
+        "headbutt"
+      ],
+      "level": {
+        "crunch": 41,
+        "doubleedge": 46,
+        "irontail": 38,
+        "stoneedge": 49
+      }
+    },
+    "stunky": {
+      "egg": [
+        "haze"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "memento": 37,
+        "nightslash": 31,
+        "toxic": 20
+      }
+    },
+    "sudowoodo": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "suicune": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "sunflora": {
+      "tutor": [
+        "earthpower",
+        "worryseed"
+      ]
+    },
+    "sunkern": {
+      "tutor": [
+        "earthpower",
+        "worryseed"
+      ]
+    },
+    "surskit": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "swablu": {
+      "egg": [
+        "powerswap"
+      ],
+      "tutor": [
+        "healbell",
+        "tailwind"
+      ]
+    },
+    "swalot": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "painsplit"
+      ]
+    },
+    "swampert": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "hydrocannon",
+        "lowkick"
+      ]
+    },
+    "swellow": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "swinub": {
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "taillow": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "tangela": {
+      "egg": [
+        "powerswap"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "worryseed"
+      ]
+    },
+    "tangrowth": {
+      "tutor": [
+        "block",
+        "headbutt",
+        "painsplit",
+        "worryseed"
+      ]
+    },
+    "tauros": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "roleplay"
+      ]
+    },
+    "teddiursa": {
+      "egg": [
+        "bellydrum"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "tentacool": {
+      "egg": [
+        "muddywater"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "magiccoat"
+      ]
+    },
+    "tentacruel": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "magiccoat"
+      ]
+    },
+    "togekiss": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "togepi": {
+      "egg": [
+        "extrasensory"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat"
+      ]
+    },
+    "togetic": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "tailwind"
+      ]
+    },
+    "torchic": {
+      "egg": [
+        "featherdance"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "torkoal": {
+      "egg": [
+        "skullbash"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "torterra": {
+      "tutor": [
+        "block",
+        "frenzyplant",
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "totodile": {
+      "egg": [
+        "aquajet"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ],
+      "level": {
+        "aquatail": 36,
+        "hydropump": 43,
+        "superpower": 41,
+        "thrash": 22
+      }
+    },
+    "toxicroak": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay",
+        "superfang"
+      ]
+    },
+    "trapinch": {
+      "egg": [
+        "mudshot"
+      ],
+      "tutor": [
+        "bugbite",
+        "headbutt"
+      ]
+    },
+    "treecko": {
+      "egg": [
+        "razorwind"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "worryseed"
+      ]
+    },
+    "tropius": {
+      "egg": [
+        "dragondance"
+      ],
+      "tutor": [
+        "headbutt",
+        "tailwind",
+        "worryseed"
+      ]
+    },
+    "turtwig": {
+      "egg": [
+        "spitup",
+        "stockpile",
+        "swallow"
+      ],
+      "tutor": [
+        "headbutt",
+        "worryseed"
+      ]
+    },
+    "typhlosion": {
+      "tutor": [
+        "blastburn",
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "tyranitar": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "tyrogue": {
+      "tutor": [
+        "headbutt",
+        "lowkick",
+        "roleplay"
+      ]
+    },
+    "umbreon": {
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "ursaring": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "uxie": {
+      "tutor": [
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "roleplay"
+      ]
+    },
+    "vaporeon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "healbell"
+      ]
+    },
+    "venomoth": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "venonat": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "venusaur": {
+      "tutor": [
+        "block",
+        "frenzyplant",
+        "headbutt",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "vespiquen": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "vibrava": {
+      "tutor": [
+        "bugbite",
+        "dracometeor",
+        "headbutt",
+        "tailwind"
+      ]
+    },
+    "victreebel": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "vigoroth": {
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "vileplume": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "volbeat": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "voltorb": {
+      "tutor": [
+        "headbutt",
+        "magiccoat"
+      ]
+    },
+    "vulpix": {
+      "egg": [
+        "powerswap"
+      ],
+      "tutor": [
+        "headbutt",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "wailmer": {
+      "egg": [
+        "aquaring"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "wailord": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt"
+      ]
+    },
+    "walrein": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "block",
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "wartortle": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ],
+      "level": {
+        "hydropump": 44,
+        "raindance": 40
+      }
+    },
+    "weavile": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "weedle": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "weepinbell": {
+      "tutor": [
+        "worryseed"
+      ]
+    },
+    "weezing": {
+      "tutor": [
+        "painsplit"
+      ]
+    },
+    "whiscash": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "whismur": {
+      "egg": [
+        "hammerarm"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "wigglytuff": {
+      "tutor": [
+        "gravity",
+        "headbutt",
+        "healbell",
+        "magiccoat",
+        "painsplit",
+        "roleplay"
+      ]
+    },
+    "wingull": {
+      "tutor": [
+        "tailwind"
+      ]
+    },
+    "wooper": {
+      "egg": [
+        "recover"
+      ],
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt"
+      ]
+    },
+    "wormadam": {
+      "tutor": [
+        "bugbite",
+        "stringshot",
+        "worryseed"
+      ]
+    },
+    "wurmple": {
+      "tutor": [
+        "bugbite",
+        "stringshot"
+      ]
+    },
+    "xatu": {
+      "tutor": [
+        "magiccoat",
+        "painsplit",
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "yanma": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "stringshot",
+        "tailwind"
+      ]
+    },
+    "yanmega": {
+      "tutor": [
+        "bugbite",
+        "headbutt",
+        "stringshot",
+        "tailwind"
+      ],
+      "level": {
+        "airslash": 49,
+        "bugbuzz": 54,
+        "screech": 43,
+        "slash": 38,
+        "uturn": 46
+      }
+    },
+    "zangoose": {
+      "egg": [
+        "disable"
+      ],
+      "tutor": [
+        "headbutt",
+        "lowkick"
+      ]
+    },
+    "zapdos": {
+      "tutor": [
+        "skyattack",
+        "tailwind"
+      ]
+    },
+    "zigzagoon": {
+      "machine": [
+        "whirlpool"
+      ],
+      "tutor": [
+        "headbutt",
+        "superfang"
+      ]
+    },
+    "zubat": {
+      "tutor": [
+        "superfang",
+        "tailwind"
+      ]
+    }
+  },
+  "forms": {
+    "rotom": {
+      "1": {
+        "tutor": [
+          "painsplit"
+        ]
+      },
+      "2": {
+        "tutor": [
+          "painsplit"
+        ]
+      },
+      "3": {
+        "tutor": [
+          "painsplit"
+        ]
+      },
+      "4": {
+        "tutor": [
+          "painsplit"
+        ]
+      },
+      "5": {
+        "tutor": [
+          "painsplit"
+        ]
+      }
+    },
+    "giratina": {
+      "1": {
+        "tutor": [
+          "dracometeor",
+          "gravity",
+          "headbutt",
+          "magiccoat",
+          "tailwind"
+        ],
+        "level": {
+          "ancientpower": 10,
+          "aurasphere": 37,
+          "destinybond": 24,
+          "dragonclaw": 28,
+          "earthpower": 33,
+          "ominouswind": 6,
+          "shadowclaw": 42,
+          "shadowsneak": 19,
+          "slash": 15
+        }
+      }
+    },
+    "shaymin": {
+      "1": {
+        "tutor": [
+          "headbutt",
+          "tailwind",
+          "worryseed"
+        ]
+      }
+    },
+    "wormadam": {
+      "1": {
+        "tutor": [
+          "bugbite",
+          "stringshot"
+        ]
+      },
+      "2": {
+        "tutor": [
+          "bugbite",
+          "stringshot"
+        ]
+      }
+    }
+  },
+  "lightBallEggs": {
+    "pichu": [
+      "volttackle"
+    ]
+  }
+}

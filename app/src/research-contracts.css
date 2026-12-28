@@ -1,0 +1,57 @@
+.research-contracts {display:grid;gap:10px}
+.rc-overview,.rc-offer,.rc-pending,.rc-locked {margin:0;padding:12px 14px;border-radius:16px;display:grid;gap:8px}
+.rc-overview h2,.rc-locked h2 {font-size:1rem;line-height:1.25;margin:0 0 4px}
+.rc-overview p,.rc-locked p,.rc-offer>p,.rc-pending>p {font-size:.79rem;line-height:1.38;color:var(--muted);margin:0}
+.rc-wallet {display:flex;align-items:center;gap:7px;padding-top:9px;border-top:1px solid var(--line);color:var(--accent);font-size:.96rem;font-variant-numeric:tabular-nums}
+.rc-title {display:flex;align-items:center;gap:10px;min-width:0}
+.rc-title>div {flex:1;min-width:0}
+.rc-title h3 {font-size:.94rem;line-height:1.2;margin:0 0 4px}
+.rc-title p {margin:0;font-size:.73rem;color:var(--muted);line-height:1.25}
+.rc-art {display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--well);color:var(--accent)}
+.rc-limit {font-size:.69rem;font-weight:700;white-space:nowrap;align-self:flex-start;padding:4px 7px;border-radius:999px;border:1px solid var(--line);background:var(--well);color:var(--muted)}
+.rc-limit.rc-active {color:var(--accent)}
+.rc-section-title {font-size:.95rem;margin:4px 2px 0}
+.rc-price {display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;width:auto;flex:none;white-space:nowrap;padding:6px 9px;font-size:.81rem}
+.rc-foot {margin:0 3px;line-height:1.4}
+.rc-lock-row {display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:.82rem}
+.rc-lock-row>span {flex:1}
+.rc-lock-row strong {white-space:nowrap;color:var(--muted);font-size:.72rem}
+.rc-lock-row>svg {color:var(--accent);flex:none}
+.rc-completed summary {list-style:none;cursor:pointer}
+.rc-completed summary::-webkit-details-marker {display:none}
+.rc-completed[open] summary>svg:last-child {transform:rotate(90deg)}
+.rc-sheet {overflow:auto;max-height:min(90dvh,720px)}
+.rc-sheet .rc-target-label {font-size:.81rem;color:var(--muted)}
+.rc-sheet .rc-family-list {display:grid;gap:3px;max-height:144px;overflow:auto}
+.rc-sheet .rc-family-list>button {min-height:44px}
+.rc-sheet .rc-family-list>button>span {min-width:0;display:grid;text-align:left}
+.rc-sheet .rc-family-list small {font-size:.7rem;color:var(--muted)}
+.rc-sheet .buy-confirm-item {align-items:center}
+.rc-sheet .buy-confirm-item h2 {font-size:1.03rem;line-height:1.2}
+@media(max-width:360px){.rc-title {gap:7px}.rc-art{width:38px;height:38px}.rc-title h3{font-size:.88rem}.rc-limit{font-size:.64rem;padding:3px 6px}}
+
+@media(max-width:360px){.rc-price{gap:2px;padding:6px;font-size:.73rem}.rc-price svg{width:12px}.rc-offer{padding:10px 12px}}
+/* A five-tab Research bar uses the same compact pill scale as other objective tabs. */
+.objective-redesign .objectives-lab-redesign>.progress-tabs {gap:4px}
+.objective-redesign .objectives-lab-redesign>.progress-tabs button {font-size:.72rem;padding:6px 2px;min-width:0}
+@media(max-width:350px){.objective-redesign .objectives-lab-redesign>.progress-tabs {gap:3px}.objective-redesign .objectives-lab-redesign>.progress-tabs button {font-size:.64rem;gap:2px;padding-inline:1px}.objective-redesign .objectives-lab-redesign>.progress-tabs .progress-tab-count{font-size:.58rem;padding:1px 3px}}
+/* Completed contracts archive follows the Research cards, not the separate Goals screen. */
+.research-exchange .rc-completed {display:grid;gap:8px;margin:6px 0 0}
+.research-exchange .goals-completed-toggle {display:flex;align-items:center;gap:8px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:var(--well);color:var(--muted);box-shadow:none;text-align:left;font-size:.83rem;font-weight:700}
+.research-exchange .goals-completed-toggle>span {flex:1;color:var(--text)}
+.research-exchange .goals-completed-toggle>small {padding:2px 7px;font-size:.73rem;line-height:1.3;border-radius:999px;background:var(--panel,var(--surface));border:1px solid var(--line)}
+.research-exchange .goals-completed-list {display:grid;gap:6px;padding:8px 2px 0}
+.research-exchange .goals-completed-row {display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--surface));opacity:.8;min-height:48px}
+.research-exchange .goals-completed-row>div{display:grid;gap:3px;flex:1;min-width:0}
+.research-exchange .goals-completed-row strong{font-size:.88rem;line-height:1.2}
+.research-exchange .goals-completed-row small{font-size:.75rem;line-height:1.3;color:var(--muted)}
+.research-exchange .goals-completed-row>svg{color:var(--accent);flex:none}
+.rc-scanner-pill-row{display:flex;justify-content:center;margin:1px 0 4px}
+.rc-scanner-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--well));color:var(--accent);font-size:.72rem;font-weight:700;line-height:1.25;white-space:normal;text-align:center}
+.rc-scanner-pill svg{flex:none}
+
+.objective-redesign .research-exchange-contracts .rc-intro {margin:0 2px;color:var(--muted);font-size:.8rem;line-height:1.35}
+.objective-redesign .research-exchange-contracts .rc-price {min-width:0;flex:none;width:auto;max-width:118px;padding-inline:8px;white-space:nowrap}
+
+.research-exchange-list li.rc-exchange-pending,.research-exchange-list li.rc-exchange-history{display:block;padding:0;border:none;background:transparent}
+.research-exchange-list .rc-pending{background:var(--well);border:1px solid var(--line)}

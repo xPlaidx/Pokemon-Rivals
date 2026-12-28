@@ -1,0 +1,29 @@
+/* Use a stable, centered slot; fitted item art centers the actual opaque
+   sprite pixels instead of the larger padded original canvas. */
+html body .reward-chip { align-items:center; }
+html body .reward-chip-icon {
+  display:grid;place-items:center;
+  width:24px;height:24px;min-width:24px;
+  line-height:0;flex:none;position:relative;
+}
+html body .reward-chip:has(> .reward-chip-icon:only-child) {
+  padding-inline:6px;justify-content:center;
+}
+.reward-chip-icon > :is(.fitted-item-icon,.egg-art,.incubator-art,svg,.shiny-egg-chip) {
+  display:grid;place-items:center;margin:0;
+}
+html body .reward-chip-icon .egg-art {
+  width:20px!important;height:20px!important;position:relative;
+  margin:0;display:block;
+}
+html body .reward-chip-icon .egg-art > img {
+  position:absolute;inset:0;display:block;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+html body .reward-chip-icon .incubator-art {
+  width:20px!important;height:20px!important;position:relative;
+}
+.reward-chip-icon .incubator-art > svg {width:100%;height:100%;display:block;}
+.reward-chip-icon .shiny-egg-chip > svg {right:-2px;top:-2px;}
+.reward-chip-icon .money-glyph {line-height:1;display:block;text-align:center;}

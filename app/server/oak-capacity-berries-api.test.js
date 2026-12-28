@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {once} from 'node:events';
+import {setup} from './test-support/hoenn-journey.js';
+import {GUEST_KEY} from '../src/guest.js';
+import {PROJECTS} from '../shared/items.js';
+import {catalog} from '../shared/game-data.js';
+import {ticketCapacity} from '../shared/ticket-capacity.js';
+test('account capacity and berries enforce server progress, stock, targets and restart persistence',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'rivals-capacity-'));let child,base,token;
+ const stop=async()=>{if(child&&child.exitCode===null){child.kill();await once(child,'exit')}};
+ const start=async()=>{
+ child=spawn(process.execPath,['server/index.js'],{env:{...process.env,NODE_ENV:'test',PORT:'0',RIVALS_HOST:'127.0.0.1',RIVALS_DATA_DIR:dir,RIVALS_TEST_REGISTRATION:'1',RIVALS_TRUSTED_PROXY_IPS:''},stdio:['ignore','pipe','pipe']});
+ base=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Startup timeout')),15000);child.once('error',reject);child.once('exit',code=>{clearTimeout(timer);reject(Error(`Exited ${code}`))});child.stdout.on('data',data=>{const m=String(data).match(/127\.0\.0\.1:(\d+)/);if(m){clearTimeout(timer);resolve(`http://127.0.0.1:${m[1]}/api/`)}})});
+ };
+ t.after(async()=>{await stop();await rm(dir,{recursive:true,force:true})});await start();
+ const call=async(path,body)=>{const r=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});return{status:r.status,data:await r.json()}};
+ const ok=async(path,body)=>{const r=await call(path,body);assert.equal(r.status,200,`${path}: ${JSON.stringify(r.data)}`);return r.data};
+ token=(await ok('auth',{name:'CapacityQA',email:'capacity@example.test',password:'testing-password-123',register:true})).token;
+ const edit=change=>{const db=new DatabaseSync(join(dir,'game.sqlite'));const p=JSON.parse(db.prepare('SELECT data FROM users WHERE name=?').get('CapacityQA').data);change(p);db.prepare('UPDATE users SET data=? WHERE name=?').run(JSON.stringify(p),'CapacityQA');db.close()};
+ const fixture=JSON.parse(setup().store.getItem(GUEST_KEY)).player;
+ edit(p=>Object.assign(p,fixture,{name:'CapacityQA',tickets:10,money:99999,areaQuests:{version:2,claimed:{},ticketRuns:[],catches:[],baitCatches:[],superCatches:[],legacyRods:[]},pokedex:{seen:Object.keys(catalog.pokemon),caught:Object.keys(catalog.pokemon)}}));
+ assert.equal((await call('area-quests/claim',{id:'ticket-capacity-1',runs:15,capacity:999})).status,400);
+ edit(p=>{p.areaQuests.ticketRuns=Array.from({length:15},(_,i)=>`real-run-${i}`);p.oak.projects=Object.fromEntries(PROJECTS.map(g=>[g.id,g.cost]));p.oak.bonuses=Object.fromEntries(PROJECTS.map(g=>[g.id,true]));p.party[0].evs={atk:100};p.party[1].evs={atk:200};p.items.kelpsyberry=2;});
+ let r=await ok('area-quests/claim',{id:'ticket-capacity-1',capacity:999});assert.equal(ticketCapacity(r.player),15);assert.equal(r.player.tickets,10);
+ assert.equal((await call('area-quests/claim',{id:'ticket-capacity-1'})).status,400);
+ await ok('mart/buy',{item:'ticket',quantity:1});assert.equal((await ok('me')).tickets,11);
+ let p=await ok('me');const first=p.party[0].id,other=p.party[1].id;
+ await ok('items/candy',{id:first,item:'kelpsyberry',quantity:1});p=await ok('me');assert.equal(p.party.find(c=>c.id===first).evs.atk,90);assert.equal(p.party.find(c=>c.id===other).evs.atk,200);assert.equal(p.items.kelpsyberry,1);
+ assert.equal((await call('items/candy',{id:first,item:'kelpsyberry',quantity:999})).status,400);assert.equal((await ok('me')).items.kelpsyberry,1);
+ await stop();await start();p=await ok('me');assert.equal(ticketCapacity(p),15);assert.equal(p.party.find(c=>c.id===first).evs.atk,90);assert.equal(p.items.kelpsyberry,1);
+});

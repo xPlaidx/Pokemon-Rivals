@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {battleRoomFixture} from "./test-support/battle-room-fixture.js";
+import {forcedSeed} from "./test-support/slaking-forced-fixture.js";
+for(const hostFirst of [true,false])test(`double KO plus opposing KO, ${hostFirst?"host":"opponent"} replacement submitted first`,async t=>{
+ const {ok,names}=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){forcedSeed(p,i);if(i!==0)Object.assign(p.party[0],{species:"Metagross",moveIds:["explosion"],heldItem:"choiceband"});}});
+ const room=await ok("battle-rooms",{format:"doubles"},0,201),path="battle-rooms/"+room.id;
+ await ok(path+"/join",{seat:1},1);
+ for(let i=0;i<2;i++)await ok(path+"/ready",{team:Array.from({length:4},(_,j)=>names[i]+"-"+j),source:"collection"},i);
+ const view=async i=>(await ok("rooms",undefined,i)).find(r=>r.id===room.id).battle;
+ for(let i=0;i<2;i++)await ok(`rooms/${room.id}/move`,{choice:"move 1, move 1"},i);
+ assert.deepEqual((await view(0)).request.forceSwitch,[true,true]);assert.deepEqual((await view(1)).request.forceSwitch,[true,false]);
+ const replacements=["switch 3, switch 4","switch 3, pass"];
+ const first=hostFirst?0:1,second=1-first;
+ const interim=await ok(`rooms/${room.id}/move`,{choice:replacements[first]},first);
+ assert.equal(interim.battle.waiting,true);
+ await ok(`rooms/${room.id}/move`,{choice:replacements[second]},second);
+ const b=await view(0);assert.deepEqual(b.selfActive.map(m=>m.species),["Slaking","Snorlax"]);
+ assert.ok(b.request.active&&!b.waiting);assert.ok((await view(1)).request.active);
+});

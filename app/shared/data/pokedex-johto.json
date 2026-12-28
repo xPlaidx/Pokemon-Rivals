@@ -1,0 +1,490 @@
+{
+  "entries": {
+    "chikorita": {
+      "category": "Leaf",
+      "description": "It waves its leaf around to keep foes  at bay. However, a sweet fragrance also  wafts from the leaf, creating a friendly  atmosphere that becalms the battlers.",
+      "pokemonScale": 512,
+      "trainerScale": 256
+    },
+    "bayleef": {
+      "category": "Leaf",
+      "description": "A BAYLEEF's neck is ringed by curled-up  leaves. Inside each leaf is a small tree  shoot. The fragrance of this shoot  makes people peppy.",
+      "pokemonScale": 296,
+      "trainerScale": 256
+    },
+    "meganium": {
+      "category": "Herb",
+      "description": "The fragrance of a MEGANIUM's flower  soothes and calms emotions. In battle,  it gives off more of its becalming scent  to blunt the foe's fighting spirit.",
+      "pokemonScale": 256,
+      "trainerScale": 277
+    },
+    "cyndaquil": {
+      "category": "Fire Mouse",
+      "description": "It flares flames from its back to protect  itself. The fire burns vigorously if the  Pokémon is angry. When it is tired,  it sputters with incomplete combustion.",
+      "pokemonScale": 539,
+      "trainerScale": 256
+    },
+    "quilava": {
+      "category": "Volcano",
+      "description": "It intimidates foes with intense gusts of  flames and superheated air. Its quick  nimbleness lets it dodge attacks even  while scorching an enemy.",
+      "pokemonScale": 329,
+      "trainerScale": 256
+    },
+    "typhlosion": {
+      "category": "Volcano",
+      "description": "It can hide behind a shimmering heat haze  that it creates using its intense flames.  TYPHLOSION create blazing explosive  blasts that burn everything to cinders.",
+      "pokemonScale": 256,
+      "trainerScale": 268
+    },
+    "totodile": {
+      "category": "Big Jaw",
+      "description": "Despite its small body, TOTODILE's jaws  are very powerful. While it may think it is  just playfully nipping, its bite has enough  strength to cause serious injury.",
+      "pokemonScale": 487,
+      "trainerScale": 256
+    },
+    "croconaw": {
+      "category": "Big Jaw",
+      "description": "Once its jaws clamp down on its foe, it will  absolutely not let go. Because the tips of  its fangs are forked back like fishhooks,  they become irremovably embedded.",
+      "pokemonScale": 378,
+      "trainerScale": 256
+    },
+    "feraligatr": {
+      "category": "Big Jaw",
+      "description": "It opens its huge mouth to intimidate  enemies. In battle, it runs using its thick  and powerful hind legs to charge the  foe with incredible speed.",
+      "pokemonScale": 256,
+      "trainerScale": 342
+    },
+    "togepi": {
+      "category": "Spike Ball",
+      "description": "As its energy, it uses the feelings of  compassion and pleasure exuded by  people and Pokémon. It stores up happy  feelings in its shell, then shares them out.",
+      "pokemonScale": 507,
+      "trainerScale": 256
+    },
+    "togetic": {
+      "category": "Happiness",
+      "description": "It is said to be a Pokémon that brings good  fortune. When it spots someone who is pure  of heart, a TOGETIC appears and shares its  happiness with that person.",
+      "pokemonScale": 424,
+      "trainerScale": 256
+    },
+    "ampharos": {
+      "category": "Light",
+      "description": "It gives off so much light that it can be  seen even from space. People in the old  days used its light to send signals back  and forth with others far away.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "marill": {
+      "category": "Aqua Mouse",
+      "description": "Its body is covered with water-repellent  fur. Because of the fur, it can swim  through water at high speed without being  slowed by the water's resistance.",
+      "pokemonScale": 476,
+      "trainerScale": 256
+    },
+    "azumarill": {
+      "category": "Aqua Rabbit",
+      "description": "It lives in water virtually all day long.  Its body color and pattern act as  camouflage that makes it tough for  enemies to spot in water.",
+      "pokemonScale": 448,
+      "trainerScale": 256
+    },
+    "jumpluff": {
+      "category": "Cottonweed",
+      "description": "JUMPLUFF ride warm southern winds to  cross the sea and fly to foreign lands.  This Pokémon lands when it encounters  cold air while it is floating.",
+      "pokemonScale": 418,
+      "trainerScale": 256
+    },
+    "snubbull": {
+      "category": "Fairy",
+      "description": "By baring its fangs and making a scary  face, it sends smaller Pokémon scurrying  in terror. The SNUBBULL does seem a  little sad at making its foes flee.",
+      "pokemonScale": 465,
+      "trainerScale": 256
+    },
+    "granbull": {
+      "category": "Fairy",
+      "description": "It has a particularly well-developed lower  jaw. The huge fangs are heavy, causing  it to tilt its head. Unless it is startled, it  will not try to bite.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "noctowl": {
+      "category": "Owl",
+      "description": "It unfailingly catches prey in darkness.  NOCTOWL owe their success to superior  vision that allows them to see in minimal  light, and to their supple and silent wings.",
+      "pokemonScale": 278,
+      "trainerScale": 256
+    },
+    "ariados": {
+      "category": "Long Leg",
+      "description": "Its feet are tipped with tiny hooked claws  that enable it to scuttle on ceilings and  vertical walls. It constricts its foe with  thin and strong silk webbing.",
+      "pokemonScale": 316,
+      "trainerScale": 256
+    },
+    "qwilfish": {
+      "category": "Balloon",
+      "description": "A QWILFISH uses the pressure of water  it swallows to shoot toxic quills all at  once from all over its body. It finds  swimming to be somewhat challenging.",
+      "pokemonScale": 430,
+      "trainerScale": 256
+    },
+    "magcargo": {
+      "category": "Lava",
+      "description": "The shell on its back is made of hardened  magma. Tens of thousands of years spent  living in volcanic craters have turned  MAGCARGO's bodies into magma.",
+      "pokemonScale": 332,
+      "trainerScale": 256
+    },
+    "corsola": {
+      "category": "Coral",
+      "description": "CORSOLA live in warm southern seas.  If the sea becomes polluted, the beautiful  coral stalks become discolored and crumble  away in tatters.",
+      "pokemonScale": 410,
+      "trainerScale": 256
+    },
+    "mantine": {
+      "category": "Kite",
+      "description": "On sunny days, schools of MANTINE can be  seen elegantly leaping over the waves.  It is not bothered by the REMORAID that  hitches rides.",
+      "pokemonScale": 256,
+      "trainerScale": 342
+    },
+    "raikou": {
+      "category": "Thunder",
+      "description": "RAIKOU embodies the speed of lightning.  Its roars send shock waves shuddering  through the air and ground as if  lightning bolts were crashing down.",
+      "pokemonScale": 256,
+      "trainerScale": 345
+    },
+    "entei": {
+      "category": "Volcano",
+      "description": "ENTEI embodies the passion of magma.  It is thought to have been born in the  eruption of a volcano. It blasts fire that  consumes all that it touches.",
+      "pokemonScale": 259,
+      "trainerScale": 345
+    },
+    "suicune": {
+      "category": "Aurora",
+      "description": "SUICUNE embodies the compassion of  a pure spring of water. It runs across  the land with gliding elegance. It has the  power to purify dirty water.",
+      "pokemonScale": 269,
+      "trainerScale": 345
+    },
+    "sentret": {
+      "category": "Scout",
+      "description": "They take turns standing guard when it  is time to sleep. The sentry awakens the  others if it senses danger. If one becomes  separated, it turns sleepless with fear.",
+      "pokemonScale": 439,
+      "trainerScale": 256
+    },
+    "furret": {
+      "category": "Long Body",
+      "description": "A FURRET has a very slim build. When under  attack, it can squirm through narrow  spaces and get away. In spite of its short  limbs, it is very nimble and fleet.",
+      "pokemonScale": 346,
+      "trainerScale": 256
+    },
+    "hoothoot": {
+      "category": "Owl",
+      "description": "It has an internal organ that senses  the earth's rotation. Using this special  organ, a HOOTHOOT begins hooting at  precisely the same time every day.",
+      "pokemonScale": 380,
+      "trainerScale": 256
+    },
+    "ledyba": {
+      "category": "Five Star",
+      "description": "LEDYBA communicate using a fluid that  they secrete from where the legs join the  body. They are said to convey feelings to  others by altering the fluid's scent.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "ledian": {
+      "category": "Five Star",
+      "description": "It is said that in lands with clean air,  where the stars fill the sky, there live  many LEDIAN. For good reason, they use  the light of the stars as energy.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "spinarak": {
+      "category": "String Spit",
+      "description": "The web it spins can be considered its  second nervous system. It is said that a  SPINARAK determines its prey by the tiny  vibrations it feels through the web.",
+      "pokemonScale": 414,
+      "trainerScale": 256
+    },
+    "chinchou": {
+      "category": "Angler",
+      "description": "When it senses danger, it discharges  positive and negative electricity from its  two antennae. It lives in depths beyond  sunlight's reach.",
+      "pokemonScale": 424,
+      "trainerScale": 256
+    },
+    "lanturn": {
+      "category": "Light",
+      "description": "The light-emitting orbs on its back are  very bright. They are formed from a part of  its dorsal fin. This Pokémon illuminates  the inky darkness of deep seas.",
+      "pokemonScale": 269,
+      "trainerScale": 256
+    },
+    "natu": {
+      "category": "Tiny Bird",
+      "description": "It runs up short trees that grow on the  savanna to peck at new shoots.  A NATU's eyes look as if they are  always observing something.",
+      "pokemonScale": 610,
+      "trainerScale": 256
+    },
+    "xatu": {
+      "category": "Mystic",
+      "description": "It has the enigmatic power of foreseeing  the future. Some people in different lands  have long believed that XATU are  emissaries from another world.",
+      "pokemonScale": 256,
+      "trainerScale": 318
+    },
+    "mareep": {
+      "category": "Wool",
+      "description": "Its fluffy wool rubs together and builds  a static charge. The more energy is  charged, the more brightly the lightbulb  at the tip of its tail glows.",
+      "pokemonScale": 379,
+      "trainerScale": 256
+    },
+    "flaaffy": {
+      "category": "Wool",
+      "description": "Its fleece quality changes to generate  strong static electricity with a small  amount of wool. The bare, slick parts of its  hide are shielded against electricity.",
+      "pokemonScale": 372,
+      "trainerScale": 256
+    },
+    "sudowoodo": {
+      "category": "Imitation",
+      "description": "It mimics a tree to avoid being attacked  by enemies. But since its forelegs  remain green throughout the year, it is  easily identified as a fake in the winter.",
+      "pokemonScale": 305,
+      "trainerScale": 256
+    },
+    "hoppip": {
+      "category": "Cottonweed",
+      "description": "This Pokémon drifts and floats with the  wind. If it senses the approach of strong  winds, a HOPPIP links leaves with others  to prepare against being blown away.",
+      "pokemonScale": 562,
+      "trainerScale": 256
+    },
+    "skiploom": {
+      "category": "Cottonweed",
+      "description": "It blossoms when the temperature rises  above 64 degrees F. Because its flower's  blooming changes with the temperature,  it is sometimes used as a thermometer.",
+      "pokemonScale": 387,
+      "trainerScale": 256
+    },
+    "aipom": {
+      "category": "Long Tail",
+      "description": "Its tail ends with a dexterous, handlike  appendage. However, because it uses the  tail so much, AIPOM's real hands have  become rather clumsy.",
+      "pokemonScale": 363,
+      "trainerScale": 256
+    },
+    "sunkern": {
+      "category": "Seed",
+      "description": "SUNKERN try to minimize movement to  conserve the nutrients they have stored  in their bodies for evolution. They will  not eat, subsisting only on morning dew.",
+      "pokemonScale": 541,
+      "trainerScale": 256
+    },
+    "sunflora": {
+      "category": "Sun",
+      "description": "SUNFLORA convert solar energy into  nutrition. They are highly active in the  warm daytime but suddenly stop moving as  soon as the sun sets.",
+      "pokemonScale": 444,
+      "trainerScale": 256
+    },
+    "yanma": {
+      "category": "Clear Wing",
+      "description": "It can see 360 degrees without moving  its eyes. It is a great flier capable of  making sudden stops and turning midair to  quickly chase down targeted prey.",
+      "pokemonScale": 274,
+      "trainerScale": 256
+    },
+    "wooper": {
+      "category": "Water Fish",
+      "description": "WOOPER usually live in water but come  out onto land seeking food occasionally.  On land, they coat their bodies with a  gooey, toxic film.",
+      "pokemonScale": 479,
+      "trainerScale": 256
+    },
+    "quagsire": {
+      "category": "Water Fish",
+      "description": "A QUAGSIRE hunts by leaving its mouth wide  open in water and waiting for its prey to  blunder in. Because it doesn't move, it  does not get very hungry.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "murkrow": {
+      "category": "Darkness",
+      "description": "MURKROW were feared as the alleged  bearers of ill fortune. It shows strong  interest in anything that sparkles. It will  even try to steal rings from women.",
+      "pokemonScale": 401,
+      "trainerScale": 256
+    },
+    "misdreavus": {
+      "category": "Screech",
+      "description": "A MISDREAVUS frightens people with a  creepy, sobbing cry. It apparently uses  its red spheres to absorb the fear of foes  as its nutrition.",
+      "pokemonScale": 407,
+      "trainerScale": 256
+    },
+    "unown": {
+      "category": "Symbol",
+      "description": "This Pokémon is shaped like ancient text  characters. Although research is ongoing,  it is a mystery as to which came first,  the ancient writings or the various UNOWN.",
+      "pokemonScale": 411,
+      "trainerScale": 256
+    },
+    "wobbuffet": {
+      "category": "Patient",
+      "description": "Usually docile, a WOBBUFFET strikes back  ferociously if its black tail is attacked.  It makes its lair in caves where it waits  for nightfall.",
+      "pokemonScale": 274,
+      "trainerScale": 256
+    },
+    "girafarig": {
+      "category": "Long Neck",
+      "description": "A GIRAFARIG is an herbivore--it eats  grass and tree shoots. While it is eating,  its tail makes chewing and swallowing  motions as if it were also eating.",
+      "pokemonScale": 281,
+      "trainerScale": 256
+    },
+    "pineco": {
+      "category": "Bagworm",
+      "description": "A PINECO hangs from a tree branch and  waits for prey. While eating, if it is  disturbed by someone shaking its tree, it  falls on the ground and suddenly explodes.",
+      "pokemonScale": 445,
+      "trainerScale": 256
+    },
+    "forretress": {
+      "category": "Bagworm",
+      "description": "It keeps itself inside its steel shell.  The shell is opened when it is catching  prey, but it is so quick that the shell's  inside cannot be seen.",
+      "pokemonScale": 293,
+      "trainerScale": 256
+    },
+    "dunsparce": {
+      "category": "Land Snake",
+      "description": "Its drill-tipped tail is used to burrow into  the ground backwards. This Pokémon is  known to make its nest in complex shapes  deep under the ground.",
+      "pokemonScale": 316,
+      "trainerScale": 256
+    },
+    "gligar": {
+      "category": "Flyscorpion",
+      "description": "It glides without making a single sound.  It grasps the face of its foe using its  hind and large front claws, then stabs  with its poison barb.",
+      "pokemonScale": 350,
+      "trainerScale": 256
+    },
+    "shuckle": {
+      "category": "Mold",
+      "description": "A SHUCKLE hides under rocks, keeping its  body concealed inside its shell while  eating stored berries. The berries mix with  its body fluids to become a juice.",
+      "pokemonScale": 485,
+      "trainerScale": 256
+    },
+    "heracross": {
+      "category": "Single Horn",
+      "description": "They gather in forests seeking the sweet  sap of trees. It is completely clad in a  steel-hard shell. It is proud of its horn,  which it uses to fling foes.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "sneasel": {
+      "category": "Sharp Claw",
+      "description": "A SNEASEL scales trees by punching its  hooked claws into the bark. It seeks out  unguarded nests and steals eggs for food  while the parents are away.",
+      "pokemonScale": 413,
+      "trainerScale": 256
+    },
+    "teddiursa": {
+      "category": "Little Bear",
+      "description": "It licks its palms that are sweetened by  being soaked in honey. A TEDDIURSA makes  its own honey by blending fruits and pollen  collected by BEEDRILL.",
+      "pokemonScale": 455,
+      "trainerScale": 256
+    },
+    "ursaring": {
+      "category": "Hibernator",
+      "description": "In forests, it is said that there are many  streams and towering trees where an  URSARING gathers food. It walks through  its forest collecting food every day.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "slugma": {
+      "category": "Lava",
+      "description": "It is a species of Pokémon that lives in  volcanic areas. If its body cools, its skin  hardens and immobilizes it. To avoid that,  it sleeps near magma.",
+      "pokemonScale": 329,
+      "trainerScale": 256
+    },
+    "swinub": {
+      "category": "Pig",
+      "description": "It roots for food by rubbing its snout  against the ground. Its favorite food is a  mushroom that grows under dried grass.  It occasionally roots out hot springs.",
+      "pokemonScale": 324,
+      "trainerScale": 256
+    },
+    "piloswine": {
+      "category": "Swine",
+      "description": "A PILOSWINE is covered by a thick coat  of long hair for enduring freezing cold.  It uses its tusks to dig up food that has  been buried under ice.",
+      "pokemonScale": 306,
+      "trainerScale": 256
+    },
+    "remoraid": {
+      "category": "Jet",
+      "description": "A REMORAID uses its abdominal muscles  to forcefully expel swallowed water, then  shoot down flying prey. When evolution  approaches, it travels down rivers.",
+      "pokemonScale": 316,
+      "trainerScale": 256
+    },
+    "octillery": {
+      "category": "Jet",
+      "description": "It ensnares its foe with its suction-  cupped tentacles before delivering the  finishing blow. If the foe turns out to be  too strong, it spews ink to escape.",
+      "pokemonScale": 296,
+      "trainerScale": 256
+    },
+    "delibird": {
+      "category": "Delivery",
+      "description": "It carries food bundled up in its tail.  There was a famous explorer who  managed to scale Mt. Everest thanks  to a DELIBIRD sharing its food.",
+      "pokemonScale": 293,
+      "trainerScale": 256
+    },
+    "skarmory": {
+      "category": "Armor Bird",
+      "description": "A Pokémon that has a body and wings of  steel. People in the past used feathers  fallen from SKARMORY to make swords and  knives.",
+      "pokemonScale": 256,
+      "trainerScale": 271
+    },
+    "houndour": {
+      "category": "Dark",
+      "description": "HOUNDOUR communicate with each other  using a variety of cries to corner their  prey. This Pokémon's remarkable teamwork  is simply unparalleled.",
+      "pokemonScale": 393,
+      "trainerScale": 256
+    },
+    "houndoom": {
+      "category": "Dark",
+      "description": "In a HOUNDOOM pack, the one with its horns  raked sharply back serves a leadership  role. They choose their leader by fighting  among themselves.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "phanpy": {
+      "category": "Long Nose",
+      "description": "PHANPY's big ears serve as broad fans.  When it becomes hot, it flaps the ears  busily to cool down. Even the young are  very strong.",
+      "pokemonScale": 465,
+      "trainerScale": 256
+    },
+    "donphan": {
+      "category": "Armor",
+      "description": "A DONPHAN is so strong it can easily haul  a dump truck. Its hide has toughened to a  rock-hard state. An ordinary sort of  attack won't even leave a scratch.",
+      "pokemonScale": 313,
+      "trainerScale": 256
+    },
+    "stantler": {
+      "category": "Big Horn",
+      "description": "STANTLER's magnificent antlers were  once traded at high prices as works of art.  As a result, this Pokémon was hunted  close to extinction.",
+      "pokemonScale": 256,
+      "trainerScale": 256
+    },
+    "smeargle": {
+      "category": "Painter",
+      "description": "A SMEARGLE marks its territory using a  fluid that leaks out from the tip of its  tail. About 5,000 different marks left by  this Pokémon have been found.",
+      "pokemonScale": 287,
+      "trainerScale": 256
+    },
+    "miltank": {
+      "category": "Milk Cow",
+      "description": "It gives over five gallons of milk daily.  Its sweet milk is enjoyed by children and  grown-ups alike. People who can't drink  milk turn it into yogurt and eat it instead.",
+      "pokemonScale": 280,
+      "trainerScale": 256
+    },
+    "larvitar": {
+      "category": "Rock Skin",
+      "description": "A LARVITAR is born deep under the ground.  It must eat its way through the soil above  and reach the surface for it to see its  parents' faces.",
+      "pokemonScale": 472,
+      "trainerScale": 256
+    },
+    "pupitar": {
+      "category": "Hard Shell",
+      "description": "A PUPITAR creates a gas inside its body  that it ejects under compression to propel  itself like a jet. Its body can withstand  a collision with solid steel.",
+      "pokemonScale": 292,
+      "trainerScale": 256
+    },
+    "tyranitar": {
+      "category": "Armor",
+      "description": "A TYRANITAR is so overwhelmingly powerful,  it can bring down a whole mountain to make  its nest. It roams in mountains seeking  new opponents to fight.",
+      "pokemonScale": 256,
+      "trainerScale": 345
+    },
+    "lugia": {
+      "category": "Diving",
+      "description": "LUGIA is so powerful even a light  fluttering of its wings can blow apart  houses. As a result, it chooses to live out  of sight deep under the sea.",
+      "pokemonScale": 256,
+      "trainerScale": 721
+    },
+    "hooh": {
+      "category": "Rainbow",
+      "description": "Its feathers--which glow in seven colors  depending on the angle at which they are  struck by light--are thought to bring joy.  It is said to live at the foot of a rainbow.",
+      "pokemonScale": 256,
+      "trainerScale": 610
+    },
+    "celebi": {
+      "category": "Time Travel",
+      "description": "This Pokémon came from the future by  crossing over time. It is thought that so  long as CELEBI appears, a bright and  shining future awaits us.",
+      "pokemonScale": 393,
+      "trainerScale": 256
+    }
+  }
+}

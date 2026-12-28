@@ -1,0 +1,49 @@
+/* Dense lists start outside the battle screen; never style Battle Bag or its target picker. */
+#main[data-compact-interface="true"]:is(.screen-items, .screen-mart) :is(.bag-menu-preview, .mart-menu-preview) .compact-item-summary {
+  min-block-size: 44px;
+  padding-block: 4px;
+}
+#main[data-compact-interface="true"]:is(.screen-items, .screen-mart) :is(.bag-menu-preview, .mart-menu-preview) .compact-item-icon {
+  block-size: 30px;
+}
+/* Some accounts still use the legacy lists. Keep their item descriptions and actions. */
+#main[data-compact-interface="true"].screen-items .items-bag:not(.bag-menu-preview) .inventory-list .inventory-item,
+#main[data-compact-interface="true"].screen-mart .poke-mart:not(.mart-menu-preview) .mart-item {
+  padding-block: 5px;
+}
+#main[data-compact-interface="true"].screen-items .items-bag:not(.bag-menu-preview) .inventory-list .inventory-item .btn {
+  min-block-size: 44px;
+}
+#main[data-compact-interface="true"].screen-explore .kanto-locations,
+#main[data-compact-interface="true"].screen-explore .kanto-locations .kanto-chapter {
+  gap: 6px;
+}
+#main[data-compact-interface="true"].screen-explore .kanto-location {
+  min-block-size: 44px;
+  padding-block: 6px;
+  gap: 9px;
+}
+#main[data-compact-interface="true"].screen-explore .kanto-location > .location-avatar {
+  inline-size: 36px;
+  block-size: 36px;
+  flex-basis: 36px;
+  border-radius: 10px;
+}
+/* Explicit optional copy only. Do not hide gameplay text, item effects, lock reasons,
+   progress, empty-state guidance, warnings, or any settings toggle explanations. */
+#main[data-hide-extra-descriptions="true"].screen-account .settings-item-text > small,
+#main[data-hide-extra-descriptions="true"].screen-explore .swarm-banner small,
+#main[data-hide-extra-descriptions="true"].screen-explore [data-extra-description="true"]:not(.region-card-footer),
+#main[data-hide-extra-descriptions="true"].screen-items .bag-restock-entry > div > p {
+  display: none;
+}
+#main[data-hide-extra-descriptions="true"].screen-items #bag-pin-hint {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

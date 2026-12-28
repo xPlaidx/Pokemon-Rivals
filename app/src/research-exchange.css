@@ -1,0 +1,71 @@
+.research-exchange {min-width:0}
+.research-exchange-balance {display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--well);margin-bottom:9px}
+.research-exchange-balance svg {color:var(--accent)}
+.research-exchange-balance strong {font-variant-numeric:tabular-nums;white-space:nowrap}
+.research-exchange-balance small {margin-left:auto;color:var(--muted)}
+.research-exchange-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.85rem;gap:4px; margin-bottom:10px}
+.research-exchange-tabs button {min-height:42px;padding:5px}
+.research-exchange-list {list-style:none;display:grid;gap:7px;padding:0;margin:0}
+.research-exchange-list li {min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--well)}
+.research-exchange-mark,.research-exchange-scene {display:grid;place-items:center;width:38px;height:38px;border-radius:9px;color:var(--accent);background:var(--surface);overflow:hidden}
+.research-exchange-scene {background-size:cover;background-position:center;image-rendering:pixelated;border:1px solid var(--line)}
+.research-exchange-copy {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.research-exchange-copy small {color:var(--muted);font-size:.72rem;line-height:1.2}
+.research-exchange-list .btn {min-height:44px;white-space:nowrap;font-size:.82rem;padding-inline:8px}
+.research-exchange-copy .rarity-pill {justify-self:start;max-width:100%;white-space:nowrap}
+.research-exchange-locked {display:flex;gap:10px;padding:10px;align-items:center}
+.research-exchange-locked>svg {flex:none;color:var(--muted)}
+.research-exchange-locked p {margin:3px 0 0}
+.research-exchange-sheet select {display:block;width:100%;padding:12px 8px;margin:7px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--text);min-height:44px;font:inherit}
+/* Keep the exchange inside Oak's Lab on narrow phones rather than letting
+   the generic horizontal segmented control impose its intrinsic width. */
+html body .research-exchange .research-exchange-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0}
+html body .research-exchange .research-exchange-tabs > button {min-width:0;width:100%;font-size:.82rem;white-space:normal;padding-inline:4px}
+.research-exchange > * {min-width:0}
+.research-exchange-balance small {min-width:0;text-align:right}
+@media (max-width:360px) {
+ .research-exchange-list li {grid-template-columns:32px minmax(0,1fr) auto;gap:5px;padding:7px}
+ .research-exchange-mark,.research-exchange-scene {width:30px;height:30px}
+ .research-exchange-list .btn {font-size:.76rem;padding-inline:6px}
+ .research-exchange-balance {padding:8px;gap:5px}
+}
+.research-exchange-bp {color:#f3ce7f}
+.research-family-picker {min-width:0;margin:10px 0 12px}
+.research-family-picker label {display:block;font-weight:600;margin-bottom:7px}
+.research-family-picker input {display:block;width:100%;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--text);font:inherit}
+.research-family-list {max-height:min(240px,32vh);overflow:auto;overscroll-behavior:contain;display:grid;gap:4px;padding:1px}
+.research-family-list button {border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--text);padding:5px 9px;display:grid;grid-template-columns:38px minmax(0,1fr) 25px;align-items:center;gap:9px;text-align:left;min-height:50px}
+.research-family-list button.selected {border-color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent)}
+.research-family-list button span:not(.family-candy-sprite) {display:grid;min-width:0;gap:2px}
+.research-family-list button small {font-size:.75rem;color:var(--muted)}
+.research-family-selected {display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--well);color:var(--accent);margin:8px 0}
+/* Fit every thumbnail in a four-pixel inset, including narrow phones. */
+.research-exchange-mark {position:relative}
+.research-exchange-mark > :is(.egg-art,.incubator-art) {
+  position:absolute;inset:4px;width:auto!important;height:auto!important;
+  min-width:0;min-height:0;margin:0;
+}
+html body .research-exchange-mark .egg-art > img {
+  display:block;position:absolute;inset:0;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+/* The small accelerator is a static icon; the actual game incubators still animate. */
+.research-exchange-mark > .incubator-art > svg {
+  width:100%!important;height:100%!important;display:block;
+}
+.research-exchange-mark .incubator-egg {
+  position:absolute;left:50%;right:auto;top:45%;
+  width:46%;height:46%;transform:translate(-50%,-50%);
+  animation:none!important;
+}
+.research-exchange-mark .incubator-egg::after {display:none}
+.research-exchange-mark .incubator-egg > .egg-art {
+  position:absolute;inset:0;width:100%!important;height:100%!important;
+  animation:none!important;
+}
+
+/* Keep the visual slot chooser separate from the balance panel, matching
+   the confirmation sheet's existing 12px section spacing. */
+.research-incubator-picker {display:grid;gap:6px;min-width:0;margin:0 0 12px}
+.research-incubator-picker + p {margin:0 0 12px}

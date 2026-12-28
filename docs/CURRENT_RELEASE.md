@@ -1,0 +1,79 @@
+# Current release — December 28, 2026
+
+| Channel | Version | Build |
+| --- | --- | --- |
+| Main | 5.5.0 | 567 |
+| Beta | **5.5.4** | **574** |
+| Shared game server | 5.5.4 | 573 |
+
+The public repository documents privately distributed releases. Main remains 5.5.0; the following screenshots and Beta features correspond to 5.5.4. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+
+## Beta 5.5.4 — Messages and readiness
+
+- **Messages:** Search conversations with friends and groups, view the latest message and time, and see unread counts. The dedicated full-screen conversation uses game-themed bubbles, grouped dates, a pinned composer, and the existing reactions, quick replies, drafts and mute controls.
+- **Battle access:** Open the envelope during a solo or Frontier battle, in portrait or landscape. Closing Messages returns to the same fight without a battle action.
+- **Unread counts:** Battles tab and message buttons display unread counts. A separate social indicator remains for other notifications. Add the optional Messages Home card in Customize Home.
+- **Journal:** The Home card counts ready uncaught legendary investigations and claimable quest rewards; caught rematches do not create a persistent ready badge.
+- **What's New:** Align highlights with calibrated release screenshots; older uncalibrated images no longer show guessed rectangles.
+- **Expedition Focus:** Removed the “Postgame” wording; eligibility and rewards are unchanged.
+
+<p align="center">
+<img src="images/latest-5.5.4/Messages-Inbox.png" width="193" alt="Inbox with search, message previews and unread badges">
+<img src="images/latest-5.5.4/Messages-Conversation.png" width="193" alt="Full-screen chat">
+<img src="images/latest-5.5.4/Messages-Home.png" width="193" alt="Optional Messages Home card">
+<img src="images/latest-5.5.4/Journal-Ready-Badge.png" width="193" alt="Journal readiness badge">
+</p>
+
+## Beta 5.5.3 — Expedition Focus and Frontier balance
+
+Complete **Expedition Specialization** for 12,000 RP after becoming Sinnoh Champion. Choose one optional focus for an idle expedition, at no additional ticket cost:
+
+| Focus | Standard | Elite | Master |
+| --- | --- | --- | --- |
+| Training, per Pokémon | +32 EVs, 4 family candies | +48 EVs, 6 family candies | +64 EVs, 8 family candies |
+| Shiny pursuit | 2× odds | 3× | 4× |
+| IV specimens | 1 perfect IV | 2 | 3 |
+| Egg search | 25% bonus Rare Egg | 50% | 100% |
+| Research | +600 RP | +1,200 RP | +2,000 RP |
+| Money | +₽25,000 | +₽50,000 | +₽80,000 |
+| Field supplies | 8 Rare Candies; 10% Silver Bottle Cap | 14; 20% | 22; 35% |
+
+Training selects one stat for every expedition Pokémon. Pokérus doubles extra earned EVs, within existing limits. Shiny pursuit and perfect IV effects apply per encounter; shiny odds remain subject to the existing 1-in-25 cap. Training, egg and resource completion bonuses require a full trip with at least 16, 24 or 36 encounters, respectively. Existing tier rewards and catch mechanics remain intact.
+
+<p align="center">
+<img src="images/latest-5.5.4/training.png" width="193" alt="Individual training stat selection">
+<img src="images/latest-5.5.4/wildlife.png" width="193" alt="Wildlife focus">
+<img src="images/latest-5.5.4/resources.png" width="193" alt="Field supply focus">
+</p>
+
+**Tournament fairness:** Ordinary Tower opponents target 85% generated NPCs, 10% community builds, and 5% visiting friend AI when eligible. Ranked Seasons exclude friend-derived opponents. A legal friend-derived build retains its exact moves, IVs, EVs, ability, nature, item and appearance at the standard Tower level 50 regardless of difficulty.
+
+**Idle reservations:** Pokémon assigned to either active trip cannot participate in other battles, including competitive and friend battles. Saved builds remain intact and can be used when the Pokémon returns.
+
+<p align="center">
+<img src="images/latest-5.5.4/away-builds.png" width="340" alt="Two away builds disabled while a third remains selectable">
+<img src="images/latest-5.5.4/away-pokemon.png" width="340" alt="Away Pokémon with disabled Add to team button">
+</p>
+
+## Beta 5.5.1 — Collection and Hunt transition
+
+Favorite, shiny, Pokérus and held-item indicators sit behind the sprite in their respective corners, above level and IV totals. The next-battle transition holds the field until the new arena is ready.
+
+<p align="center">
+<img src="images/latest-5.5.4/Collection-indicators.png" width="193" alt="Collection tile indicators">
+<img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="193" alt="Battle Tower portrait">
+</p>
+
+## Main 5.5.0 — Stable channel
+
+Main includes the previous Frontier expansion, Seasons schedule, Hyper Training economy, Elite/Master expeditions, expanded goals and Research Exchange, organized Journal, competitive builds and teams, cinematic spectator mode, battle intro and berry timing improvements, Safari continuous search, faster reward claims, and recovery for stranded Hunt encounters. Main 5.5.0 specifically fixes Hunt summary recovery and next-battle handoffs. The additional Beta app changes above have not yet been promoted.
+
+The first ranked Frontier Season starts January 1, 2027. Each scheduled monthly season offers up to 300 BP from season goals in addition to regular battle rewards, with rotating additional rewards. Ranked entry is daily; ordinary Frontier progress remains separate.
+
+## Testing and distribution
+
+Latest Beta passed 23 targeted server/unit checks and 21 compiled browser checks, including chat delivery, unread status, private group membership, keyboard viewport changes, returning to battles, expeditions and illustration alignment. Physical device playtesting continues. A swipe-back/keyboard transition glitch on iOS was reported after this release; it is under investigation.
+
+All screenshots use synthetic test data. Update through **Settings → App updates** or the private install link supplied to your registered device. No signed IPA, personal save, credentials or private installer URL are provided here.
+
+[Full changelog](../CHANGELOG.md) · [Game guide](GAME_GUIDE.md) · [Installation](INSTALLATION.md)

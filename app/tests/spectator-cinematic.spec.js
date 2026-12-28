@@ -1,0 +1,81 @@
+import {test,expect} from "@playwright/test";
+import {Battle} from "@pkmn/sim";
+import {spectatorBattle} from "../shared/spectator-battle.js";
+const mon=(species,name,moves,shiny=false)=>({species,name,level:50,moves,ability:"No Ability",nature:"Hardy",gender:"M",shiny,evs:{hp:0,atk:0,def:0,spa:252,spd:0,spe:252},ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31}});
+function snapshots(doubles=false){
+ const b=new Battle({formatid:doubles?"gen4doublescustomgame":"gen4customgame"});
+ b.setPlayer("p1",{name:"Avery",team:[mon("Manectric","Spark",["discharge","protect"]),...(doubles?[mon("Jolteon","Static",["thunderbolt","protect"],true)]:[])]});
+ b.setPlayer("p2",{name:"Riley",team:[mon("Gyarados","Red Rider",["splash","protect"],true),...(doubles?[mon("Skarmory","Skelly",["splash","protect"])]:[])]});
+ b.p1.active[0].hp=Math.floor(b.p1.active[0].maxhp*.8);
+ b.p2.active.forEach(p=>p.hp=12);
+ const read=()=>spectatorBattle(b,["Avery","Riley"],{Avery:"brendan",Riley:"red"});
+ const start=read();
+ b.choose("p1",doubles?"move 1, move 1 2":"move 1");
+ b.choose("p2",doubles?"move 1, move 1":"move 1");
+ if(!b.ended)b.win("p1");
+ return {start,end:read()};
+}
+for(const doubles of [false,true]){
+ test(`${doubles?"doubles":"singles"} spectator stays at 1×, switches presentation without restarting, and waits for final result`,async({page},info)=>{
+  const {start,end}=snapshots(doubles);let errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.addInitScript(({start})=>{window.spectatorSnapshot=start;localStorage.setItem("rivals.game-preferences.v1",JSON.stringify({battleSpeed:3,textSpeed:"instant",muteByDefault:true}));localStorage.setItem("rivals.spectator-mode.v1","classic");localStorage.setItem("rivals.appearance","dark");},{start});
+  await page.goto("/tests/fixtures/spectator-cinematic.html");
+  await page.getByRole("button",{name:"Watch",exact:true}).click();
+  const v=page.getByRole("dialog",{name:"Watch friend battle"});
+  await expect(v.getByText("1×",{exact:true})).toBeVisible();
+  const arena=v.locator(".battle-canvas");await expect(arena).toHaveAttribute("data-playback-speed","1");
+  await expect(arena).toHaveAttribute("data-ready","true",{timeout:20000});
+  await arena.evaluate(el=>{el.dataset.testIdentity="same-arena"});
+  await page.screenshot({path:info.outputPath("classic.png"),animations:"disabled",scale:"css"});
+  await v.getByRole("button",{name:"Cinematic",exact:true}).click();
+  await expect(v.getByRole("group",{name:"Spectator viewing mode"}).getByRole("button",{name:"Cinematic"})).toHaveAttribute("aria-pressed","true");
+  await expect(v.getByLabel("Live trainer scoreboard")).toBeVisible();
+  await expect(v.getByLabel("Neutral stadium battlefield")).toBeVisible();
+  await expect(v.getByLabel("Switch spectator viewpoint")).toHaveCount(0);
+  await expect(v.locator(".film-fighter[data-side=left]")).toHaveCount(doubles?2:1);
+  await expect(v.locator(".film-fighter[data-side=right]")).toHaveCount(doubles?2:1);
+  await expect(v.locator(".broadcast-side").first()).toContainText("Avery");
+  await expect(v.locator(".broadcast-caption-line strong")).toHaveText("Waiting for the trainers…");
+  // Changing the viewer's preference during playback must not speed it up.
+  await page.evaluate(()=>{localStorage.setItem("rivals.game-preferences.v1",JSON.stringify({battleSpeed:.5,textSpeed:"instant"}));window.dispatchEvent(new Event("rivals:preferences"))});
+  await expect(arena).toHaveAttribute("data-playback-speed","1");
+  await expect(arena).toHaveAttribute("data-test-identity","same-arena");
+  await page.screenshot({path:info.outputPath("cinematic.png"),animations:"disabled",scale:"css"});
+  await page.setViewportSize({width:852,height:393});
+  await page.waitForTimeout(500);
+  await expect(v.locator(".broadcast-scoreboard")).toBeVisible();
+  const subtitle=await v.locator(".broadcast-caption").boundingBox();
+  expect(subtitle.y+subtitle.height).toBeLessThanOrEqual(393);
+  await page.screenshot({path:info.outputPath("cinematic-landscape.png"),animations:"disabled",scale:"css"});
+  await page.setViewportSize({width:393,height:852});
+  await page.waitForTimeout(500);
+  await v.getByRole("button",{name:"Classic",exact:true}).click();
+  await v.getByRole("button",{name:"Watch from Riley's side"}).click();
+  await expect(v.getByRole("button",{name:"Watch from Riley's side"})).toHaveAttribute("aria-pressed","true");
+  await expect(arena).toHaveAttribute("data-ready","true",{timeout:20000});
+  await v.getByRole("button",{name:"Cinematic",exact:true}).click();
+  await expect(v.locator(".broadcast-side").first()).toContainText("Avery");
+  await expect(v.getByLabel("Switch spectator viewpoint")).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await page.evaluate(end=>window.spectatorSnapshot=end,end);
+  await expect(v.getByText("Playing final turn",{exact:true})).toBeVisible({timeout:7000});
+  await expect(v.getByLabel("Battle result")).toHaveCount(0);
+  await expect(v.locator(".film-stage[data-shot=left]")).toBeVisible({timeout:15000});
+  await page.waitForTimeout(300);
+  await page.screenshot({path:info.outputPath("action.png"),scale:"css"});
+  await expect(v.getByLabel("Battle result")).toBeVisible({timeout:45000});
+  await expect(v.getByLabel("Battle result").getByRole("heading",{name:"Avery",exact:true})).toBeVisible();
+  await page.screenshot({path:info.outputPath("winner.png"),animations:"disabled",scale:"css"});
+  await v.getByRole("button",{name:"Final battlefield"}).click();
+  await expect(v.getByLabel("Live battlefield")).toBeVisible();
+  await v.getByRole("button",{name:"View result"}).click();await expect(v.getByLabel("Battle result")).toBeVisible();
+  await v.getByRole("button",{name:"Done",exact:true}).click();await expect(v).toHaveCount(0);
+  expect(errors).toEqual([]);
+ });
+}
+test("completed draw reveals no winner",async({page})=>{
+ const {end}=snapshots();end.winner=null;end.presentation.winner=null;
+ await page.addInitScript(end=>{window.spectatorSnapshot=end;localStorage.setItem("rivals.spectator-mode.v1","classic")},end);
+ await page.goto("/tests/fixtures/spectator-cinematic.html");await page.getByRole("button",{name:"Watch",exact:true}).click();
+ const result=page.getByLabel("Battle result");await expect(result.getByRole("heading",{name:"Draw"})).toBeVisible({timeout:20000});await expect(result.getByText("Neither trainer won.")).toBeVisible();
+});

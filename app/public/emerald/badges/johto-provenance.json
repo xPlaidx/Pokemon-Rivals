@@ -1,0 +1,71 @@
+{
+ "source": "https://github.com/PokemonHnS-Development/pokemonHnS",
+ "commit": "751823abaf677020bcd72c45fe3e7cb2b8a576e4",
+ "sheet": "graphics/trainer_card/badges.png (top row)",
+ "files": [
+  {
+   "file": "zephyr.png",
+   "sha256": "d1a080267f9e1d6dae359d85055c5d757cb074a3557657418815755b6f5998a5"
+  },
+  {
+   "file": "zephyr-locked.png",
+   "sha256": "71b070ad538308610934396d57b28a2a8952df0fe766d8af38c3941e092cd37c"
+  },
+  {
+   "file": "hive.png",
+   "sha256": "f6773ce7ddd90ced67afd3f9657733586084270aea654fc06f0c01552a59206e"
+  },
+  {
+   "file": "hive-locked.png",
+   "sha256": "3b226a280320b5274fad7cffb3f7d6ee980e7fb338d113cbdf01b95560a4b8fc"
+  },
+  {
+   "file": "plain.png",
+   "sha256": "757b9bd8a5878c9f8c8d52919e4e5e95164c68864c32f1011f6fd91e012839c8"
+  },
+  {
+   "file": "plain-locked.png",
+   "sha256": "dbc01e5f4c7d0df33854af38f6b6ca69fd3a5b2b34ef7cc93d085bf505293901"
+  },
+  {
+   "file": "fog.png",
+   "sha256": "35336dd4789f6f488ec74f034274e3d635d4f132d4831842b1599239da2ad1d3"
+  },
+  {
+   "file": "fog-locked.png",
+   "sha256": "02a03144bc58fc6b500ab45d566dfe5d6a616a2a4c05f626b37e5927b326f47d"
+  },
+  {
+   "file": "storm.png",
+   "sha256": "e62157953e51521cea69fc894e1578f1f84a12824505244377e2c8ce43e36097"
+  },
+  {
+   "file": "storm-locked.png",
+   "sha256": "b9bdc3f44d9f2bae314bfd83fa100c9758966ea27d0f2a8a7805cf043ca41445"
+  },
+  {
+   "file": "mineral.png",
+   "sha256": "f94b15473a02e01196ee2eabf35e46b1b4fe806459e46e78a655b5690de27b1a"
+  },
+  {
+   "file": "mineral-locked.png",
+   "sha256": "479d5f105c0fd1b699e5908242f4be4d692521b91ffc71839f03fde4b9304f05"
+  },
+  {
+   "file": "glacier.png",
+   "sha256": "2438a36fc03c1e943ba6f403203ec3bb8a85663b7299d25246093b36697dbc1c"
+  },
+  {
+   "file": "glacier-locked.png",
+   "sha256": "970e57c8b773751220762311d0e4ad4dd957e6ad758250465a8a14304cc36dad"
+  },
+  {
+   "file": "rising.png",
+   "sha256": "9bf88abdd4b536e8ef3bb37ef40b6010f5753781b3d2ba52f7a2d5ff99fa04f2"
+  },
+  {
+   "file": "rising-locked.png",
+   "sha256": "0bbd21678d6487ee2dc7098b9e0d251f1d0d364978a8e69eed5e3b0035a42288"
+  }
+ ]
+}

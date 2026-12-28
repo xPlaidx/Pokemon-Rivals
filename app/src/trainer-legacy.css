@@ -1,0 +1,59 @@
+.trainer-legacy-page .legacy-panels{display:grid;gap:12px;padding-bottom:18px}
+.trainer-legacy-page .legacy-panels>.panel{margin:0;padding:14px;min-width:0}
+.trainer-legacy-page h2{font-size:1.1rem;margin:0 0 4px}
+.trainer-legacy-page p{font-size:.86rem;color:var(--muted);margin:0;line-height:1.4}
+.legacy-mon,.legacy-feature{display:flex;align-items:center;gap:12px}
+.legacy-feature{margin-bottom:8px}
+.legacy-eyebrow,.trainer-legacy-page h2.legacy-eyebrow{display:block;color:var(--accent);font-weight:750;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;margin:0 0 5px}
+.legacy-glyph{display:grid;place-items:center;width:34px;height:34px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--accent);flex:none}
+.legacy-feature>.legacy-glyph{width:42px;height:42px;color:#efd092}
+.legacy-snapshot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.legacy-slot{display:grid;justify-items:center;background:var(--surface);border:1px solid var(--line);padding:7px 3px;border-radius:12px;text-align:center;min-width:0}
+.legacy-slot strong{font-size:.78rem;max-width:100%;overflow-wrap:anywhere}
+.legacy-slot small,.legacy-event small{font-size:.72rem;color:var(--muted)}
+.legacy-title-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.legacy-title-row>span{font-size:.7rem;padding:3px 7px;border:1px solid var(--line);color:var(--accent);border-radius:100px;white-space:nowrap}
+.legacy-events{list-style:none;padding:0;margin:0}
+.legacy-events li+li{border-top:1px solid var(--line)}
+.legacy-event{display:grid;grid-template-columns:34px minmax(0,1fr) 15px;align-items:center;text-align:left;gap:9px;width:100%;min-height:48px;padding:9px 0;color:var(--text);background:none;border:0}
+button.legacy-event{cursor:pointer}
+.legacy-event strong,.legacy-event small,.legacy-event time{display:block}
+.legacy-event time{font-size:.68rem;color:var(--accent);margin-top:2px}
+.legacy-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trainer-legacy-links{display:grid;gap:8px;margin:10px 0}
+.trainer-legacy-links .held-item-link{width:100%;margin:0;text-align:left}
+.trainer-legacy-links small{display:block;color:var(--muted)}
+.detail-links-legacy{grid-auto-rows:1fr}
+
+.legacy-reference-sprite { display:grid; place-items:center; }
+.legacy-reference-sprite span { display:grid; }
+.legacy-glyph > .sprite, .legacy-reference-sprite { justify-self:center; }
+
+.legacy-glyph > .trainer-portrait { width: 30px; height: 30px; }
+
+/* Each Pokémon has one earned display and one compact, optional goals list. */
+.ribbon-case-list { list-style:none; padding:0; margin:8px 0 0; }
+.ribbon-case-list > li + li { border-block-start:1px solid var(--line); }
+.ribbon-case-row { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; align-items:start; padding:10px 0; }
+.ribbon-case-list > li:last-child > .ribbon-case-row:last-child, .ribbon-case-list > .ribbon-case-row:last-child { padding-bottom:0; }
+.ribbon-case-text { min-width:0; overflow-wrap:anywhere; }
+.ribbon-case h3 { color:var(--text); font-size:.94rem; line-height:1.18; margin:0 0 3px; }
+.trainer-legacy-page .ribbon-case-text p { font-size:.8rem; }
+.ribbon-case-text > small { display:block; color:var(--muted); margin-top:4px; font-size:.72rem; }
+.ribbon-case-medal { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; color:var(--ribbon-ink,#efd092); background:color-mix(in srgb,var(--ribbon-ink,#efd092) 18%,var(--surface)); border:1px solid color-mix(in srgb,var(--ribbon-ink,#efd092) 45%,var(--line)); }
+.ribbon-case-medal[data-tone="green"] { --ribbon-ink:#79d3ad; }
+.ribbon-case-medal[data-tone="rose"] { --ribbon-ink:#f3add0; }
+.ribbon-case-medal[data-tone="amber"] { --ribbon-ink:#f4b693; }
+.ribbon-case-medal[data-tone="blue"] { --ribbon-ink:#8dccf4; }
+.ribbon-case-medal[data-tone="violet"] { --ribbon-ink:#cbb4f9; }
+.ribbon-goals .ribbon-case-medal { color:var(--muted); background:var(--surface); border-color:var(--line); }
+.trainer-legacy-page .ribbon-goals { padding-block:6px 8px; }
+.trainer-legacy-page .ribbon-goals h2 { margin:0; }
+.ribbon-goals-toggle,.ribbon-case-link { display:flex; align-items:center; gap:8px; background:none; border:0; padding:0; width:100%; min-height:44px; text-align:start; color:var(--text); font:inherit; }
+.ribbon-goals-toggle > small { margin-inline-start:auto; color:var(--accent); font-size:.72rem; white-space:nowrap; }
+.ribbon-goals-toggle[aria-expanded="true"] > svg { transform:rotate(90deg); }
+.ribbon-case-link { justify-content:space-between; color:var(--accent); font-size:.8rem; padding-inline-start:50px; }
+.ribbon-goals ol:not([hidden]) { border-block-start:1px solid var(--line); margin-top:0; }
+.ribbon-goal-track { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.72rem; margin-top:6px; }
+.ribbon-goal-track progress { accent-color:var(--accent); flex:1; width:0; height:8px; }
+@media (prefers-color-scheme:light) { .ribbon-case-medal { color:var(--text); } }

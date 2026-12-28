@@ -1,0 +1,61 @@
+.welcome-back-card.panel {
+  display: block;
+  padding: 13px 14px;
+  border-color: color-mix(in srgb, var(--accent) 23%, var(--line));
+}
+.welcome-back-card .wb-head,
+.welcome-back-card button.wb-summary,
+.welcome-back-card button.wb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.welcome-back-card .wb-head { min-height: 44px; margin-bottom: 5px; }
+.welcome-back-card.wb-collapsed .wb-head { margin-bottom: 0; }
+.wb-copy { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; overflow-wrap: anywhere; }
+.wb-copy strong { font-size: 1rem; line-height: 1.18; }
+.wb-copy small { font-size: .78rem; color: var(--muted); line-height: 1.3; }
+.wb-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.wb-tile-egg { background: color-mix(in srgb, #8875c4 24%, transparent); color: light-dark(#67499c,#c5b8f7); }
+.wb-tile-gift { background: color-mix(in srgb, #d0a44a 20%, transparent); color: light-dark(#76520b,#efca7a); }
+.wb-chevron { flex: none; color: var(--muted); }
+.welcome-back-card .wb-close { width: 44px; height: 44px; flex: 0 0 44px; }
+.welcome-back-card button.wb-summary,
+.welcome-back-card button.wb-row,
+.welcome-back-card button.wb-more {
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+.welcome-back-card button.wb-summary { flex: 1; min-height: 44px; padding: 0; }
+.welcome-back-card button.wb-row { min-height: 50px; width: 100%; padding: 8px 0; border-top: 1px solid var(--line); text-align: left; }
+.welcome-back-card .wb-row .wb-copy strong { font-size: .9rem; }
+.welcome-back-card button.wb-priority {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.welcome-back-card button.wb-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  width: 100%;
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 700;
+  text-align: left;
+}

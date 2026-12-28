@@ -1,0 +1,23 @@
+.dex-tabs button {
+  min-width: 0;
+}
+.dex-where h2 { font-size: 1rem; margin: 0 0 12px; }
+.dex-where p { margin: 0; }
+.dex-where section { margin-block: 18px 0; }
+.dex-where h3 { margin: 0 0 6px; }
+.dex-where ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dex-where .dex-location-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 13px;
+}
+.dex-location-row span { min-width: 0; }
+.dex-location-row strong, .dex-location-row small { display: block; overflow-wrap: anywhere; }
+.dex-where .dex-location-row small { margin-top: 3px; color: var(--muted); opacity: 1; }
+.dex-research-location { margin-top: 14px; }
+.dex-research-location p { margin-top: 5px; }

@@ -1,0 +1,26 @@
+{
+  "note": "Swarm species by region. Each day one species swarms one route the player has opened; chance and picks are Rivals' own design (see shared/swarms.js).",
+  "regions": {
+    "kanto": [
+      { "species": "Mankey", "methods": ["land"] },
+      { "species": "Growlithe", "methods": ["land"] },
+      { "species": "Doduo", "methods": ["land"] },
+      { "species": "Ponyta", "methods": ["land"] }
+    ],
+    "johto": [
+      { "species": "Ralts", "methods": ["land"] },
+      { "species": "Swablu", "methods": ["land"] },
+      { "species": "Whiscash", "methods": ["good-rod", "super-rod"] }
+    ],
+    "hoenn": [
+      { "species": "Skitty", "methods": ["land"] },
+      { "species": "Taillow", "methods": ["land"] },
+      { "species": "Surskit", "methods": ["surf"] }
+    ],
+    "sinnoh": [
+      { "species": "Pachirisu", "methods": ["land"] },
+      { "species": "Buneary", "methods": ["land"] },
+      { "species": "Shinx", "methods": ["land"] }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "notice": "Third-party Pokémon Platinum artwork; source availability does not grant Pokémon rights.",
+  "source": "https://github.com/pret/pokeplatinum/tree/016c9ff9eccc6ba438c44bc84b89d6f7520abf79",
+  "output": "The original 256×192 regular Town Map top screen, without runtime text, cursors, or save-dependent hidden-location overlays. Layer order, 16-color palette banks and horizontal/vertical flips preserved. Regular Town Map removes the Fly arrow as specified by graphics.c. Pins use original map blocks and the exact defs.h grid conversion; a route with multiple cells uses one of those cells.",
+  "inputs": {
+    "res/graphics/town_map/top_screen_map.pal": "6eae6fa5120f8f9ffcfcd120c0f977911d06fc28aee6f316e261c7701c7e7dd0",
+    "res/graphics/town_map/top_screen_map_tiles.png": "cfa19547517b949aab1fc5d5e877a4dfd7465f10ad8941cb9f5ab0761049fa04",
+    "res/graphics/town_map/top_screen_region_bg_tilemap.NSCR": "26af74a56282a624737843092adb9d2990b9bec782244c80f4e28060f8dda8d3",
+    "res/graphics/town_map/top_screen_region_map_tilemap.NSCR": "31f640ffe0453b9b437812e41b4cb85ff8e0db20f5788e35d488bcfa08e6bf2d",
+    "res/town_map/town_map_data.json": "b5f6792e7993afa57df3d5b86c0af57488d23642576c4a224ba401bd762ba6b8",
+    "include/applications/town_map/defs.h": "d867ed6badecb5cf3f55f9492ed483859883c4656e11be6671d65f4ec4d13e75",
+    "src/applications/town_map/graphics.c": "b442013aaf8fa777c07620ae66c627384704f29bc9dacddf5cb3b646341f2ce8"
+  },
+  "sha256": {
+    "sinnoh.png": "1eddc77a9bb8233df2bf48a4cc2543429d0f4e5024e664ace650aa12d79ba8a8",
+    "sinnoh-map.json": "496192b371b9fd3a46e498b316aae2192e6a351bf5343c822200e71422305fd2"
+  }
+}

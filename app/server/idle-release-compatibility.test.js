@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {Battle,Dex} from "@pkmn/sim";
+import {setup} from "./test-support/hoenn-journey.js";
+import {GUEST_KEY} from "../src/guest.js";
+import {startIdle,settleIdle,idleView,IDLE_DURATION,acknowledgeIdle} from "../shared/idle.js";
+import {startIdle as oldStart,settleIdle as oldSettle} from "../../../5.1.0-b549-beta/app/shared/idle.js";
+const engine={Battle,dex:Dex.mod("gen4")},now=Date.UTC(2026,11,25,18);
+test("a trip actually started on 5.1.0 survives 5.1.1 with the same outcome",()=>{
+ const {store}=setup(),p=JSON.parse(store.getItem(GUEST_KEY)).player;
+ Object.assign(p,{currentRegion:"kanto",research:15000,balls:100,great:100,ultra:0,tickets:7,regionChampions:["kanto"],oak:{projects:{parallelidle:10000}},items:{escaperope:2}});
+ oldStart(p,{region:"forest",method:"land",team:["qa-0"],balls:10,great:3,ultra:0},now,"legacy-real",31,engine.dex);
+ const upgraded=JSON.parse(JSON.stringify(p)),control=structuredClone(upgraded);
+ assert.equal(idleView(upgraded,engine,now+60000).id,"legacy-real");
+ assert.throws(()=>startIdle(upgraded,{region:"forest",method:"land",team:["qa-0"],parallel:true,balls:1},now+60000),/already on/);
+ assert.deepEqual(upgraded,control);
+ oldSettle(control,engine,now+IDLE_DURATION);
+ assert.equal(settleIdle(upgraded,engine,now+IDLE_DURATION),true);
+ for(const key of ["balls","great","ultra","tickets","money","research"])assert.equal(upgraded[key],control[key],key);
+ for(const key of ["id","caught","encounters","ballsUsed"])assert.deepEqual(upgraded.idleSummary[key],control.idleSummary[key],key);
+ assert.equal(upgraded.idleSummary.id,"legacy-real");
+ const settled=structuredClone(upgraded);assert.equal(settleIdle(upgraded,engine,now+IDLE_DURATION),false);
+ assert.deepEqual(upgraded,settled);acknowledgeIdle(upgraded,"legacy-real");assert.equal(upgraded.idleSummary.acknowledged,true);
+});

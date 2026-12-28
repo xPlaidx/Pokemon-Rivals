@@ -1,0 +1,160 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "repository": "https://github.com/pret/pokeemerald",
+  "notice": "Levels are Emerald. Fixed quest approaches and gates are Rivals adaptations. No TV choice, roaming, cave movement, Regi puzzles or event-only encounters are emulated.",
+  "sources": [
+    {
+      "path": "data/maps/DesertRuins/scripts.inc",
+      "sha256": "a3a76bef70ff7f2e8beebc846147e352e3804b3227d170b7178daa0bbd96e8d2"
+    },
+    {
+      "path": "data/maps/IslandCave/scripts.inc",
+      "sha256": "b7af45e85d2511cf89e20a305055675b7d9aed177ef6d52e58cd782be1cf6252"
+    },
+    {
+      "path": "data/maps/AncientTomb/scripts.inc",
+      "sha256": "11a07e6354da8a8f94f19363463e0a74fececfd696c224485dae6167e69efc8e"
+    },
+    {
+      "path": "src/roamer.c",
+      "sha256": "8e0dd640c34fc921c02a957351b3e1f6fbdcd877328f9c92601c042327b80b2d"
+    },
+    {
+      "path": "data/maps/TerraCave_End/scripts.inc",
+      "sha256": "dc14a75e16b3435db276f479a02997f49aa961143ab2d2676936bf315a6b3b60"
+    },
+    {
+      "path": "data/maps/MarineCave_End/scripts.inc",
+      "sha256": "047259ba597c6d83266be3f9b6eb660e608e81b90f6769e1d711e3a4ca4b5ae4"
+    },
+    {
+      "path": "data/maps/SkyPillar_Top/scripts.inc",
+      "sha256": "1a92c58dec06482a342189e4f273d0120642bb5de1ff225ac5a48061ac436b65"
+    }
+  ],
+  "quests": [
+    {
+      "id": "regirock",
+      "species": "Regirock",
+      "region": "hoenn",
+      "title": "The Desert Seal",
+      "area": "hoenn-route-111",
+      "location": "Desert Ruins · Route 111",
+      "level": 40,
+      "minBadges": 7,
+      "types": [
+        "Rock"
+      ],
+      "requiresChampion": false,
+      "source": "data/maps/DesertRuins/scripts.inc"
+    },
+    {
+      "id": "regice",
+      "species": "Regice",
+      "region": "hoenn",
+      "title": "The Island Seal",
+      "area": "hoenn-route-105",
+      "location": "Island Cave · Route 105",
+      "level": 40,
+      "minBadges": 7,
+      "types": [
+        "Ice"
+      ],
+      "requiresChampion": false,
+      "source": "data/maps/IslandCave/scripts.inc"
+    },
+    {
+      "id": "registeel",
+      "species": "Registeel",
+      "region": "hoenn",
+      "title": "The Ancient Seal",
+      "area": "hoenn-route-120",
+      "location": "Ancient Tomb · Route 120",
+      "level": 40,
+      "minBadges": 7,
+      "types": [
+        "Steel"
+      ],
+      "requiresChampion": false,
+      "source": "data/maps/AncientTomb/scripts.inc"
+    },
+    {
+      "id": "latias",
+      "species": "Latias",
+      "region": "hoenn",
+      "title": "A Red Streak Across Hoenn",
+      "area": "hoenn-route-110",
+      "location": "Route 110",
+      "level": 40,
+      "minBadges": 8,
+      "types": [
+        "Dragon",
+        "Psychic"
+      ],
+      "requiresChampion": true,
+      "source": "src/roamer.c"
+    },
+    {
+      "id": "latios",
+      "species": "Latios",
+      "region": "hoenn",
+      "title": "A Blue Streak Across Hoenn",
+      "area": "hoenn-route-118",
+      "location": "Route 118",
+      "level": 40,
+      "minBadges": 8,
+      "types": [
+        "Dragon",
+        "Psychic"
+      ],
+      "requiresChampion": true,
+      "source": "src/roamer.c"
+    },
+    {
+      "id": "groudon",
+      "species": "Groudon",
+      "region": "hoenn",
+      "title": "Land Beneath the Heat",
+      "area": "hoenn-route-116",
+      "location": "Terra Cave · Route 116",
+      "level": 70,
+      "minBadges": 8,
+      "types": [
+        "Ground"
+      ],
+      "requiresChampion": true,
+      "source": "data/maps/TerraCave_End/scripts.inc"
+    },
+    {
+      "id": "kyogre",
+      "species": "Kyogre",
+      "region": "hoenn",
+      "title": "Rain Over the Sea",
+      "area": "hoenn-route-127",
+      "location": "Marine Cave · Route 127",
+      "level": 70,
+      "minBadges": 8,
+      "types": [
+        "Water"
+      ],
+      "requiresChampion": true,
+      "source": "data/maps/MarineCave_End/scripts.inc"
+    },
+    {
+      "id": "rayquaza",
+      "species": "Rayquaza",
+      "region": "hoenn",
+      "title": "The Sky Above Hoenn",
+      "area": "hoenn-sky-pillar",
+      "location": "Sky Pillar",
+      "level": 70,
+      "minBadges": 8,
+      "types": [
+        "Dragon",
+        "Flying"
+      ],
+      "requiresChampion": false,
+      "source": "data/maps/SkyPillar_Top/scripts.inc"
+    }
+  ]
+}

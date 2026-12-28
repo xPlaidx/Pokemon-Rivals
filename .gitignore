@@ -1,0 +1,24 @@
+# Do not publish real server settings, build artifacts or player data
+.env
+.env.*
+!.env.example
+*.ipa
+*.mobileprovision
+*.p12
+*.p8
+*.pem
+*.key
+*.sqlite*
+*.db
+*.log
+*.zip
+.DS_Store
+node_modules/
+dist/
+build/
+DerivedData/
+xcuserdata/
+server-data/
+app/server/data/
+app/ios/App/App/public/
+app/ios/App/export-options.plist

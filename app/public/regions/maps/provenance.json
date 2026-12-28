@@ -1,0 +1,45 @@
+{
+  "notice": "Third-party Pok\u00e9mon artwork from pinned pret decomp assets; not licensed original project art.",
+  "regions": {
+    "kanto": {
+      "edition": "FireRed",
+      "sources": [
+        {
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/region_map/region_map.png",
+          "sha256": "7c402c5461d5547191cbfefb279727964e19c6dd60d33f5b0bb052ea20545184"
+        },
+        {
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/region_map/kanto.bin",
+          "sha256": "c9f38c5d52099958c18efe737a45ba04ce8101b0eb349e9d2243bf8324d82b49"
+        },
+        {
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/region_map/region_map_layout_kanto.h",
+          "sha256": "62b8f2e60891a97cb44bb16f52c2a1fb45be5f2caff5f0db86dd36dbe3b5c194"
+        }
+      ],
+      "sha256": "3c23785270268df6b5ef4e9f79b1dc5377532f55fb45fdca58252a91c6d5ab66"
+    },
+    "hoenn": {
+      "edition": "Emerald",
+      "sources": [
+        {
+          "url": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/graphics/pokenav/region_map/map.png",
+          "sha256": "c297c624313f1421c0ed5e4dd460b61720da00adeaac25a799dad94ce24051ab"
+        },
+        {
+          "url": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/graphics/pokenav/region_map/map.bin",
+          "sha256": "dcf3d464dad11083ece52687184c89ab069c108340ecf5540eb0f14c6d8c8096"
+        },
+        {
+          "url": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/region_map/region_map_layout.h",
+          "sha256": "591ec8ca686916d53fa531044905c33c5158a7d21c5464290e9a985a01eef894"
+        },
+        {
+          "url": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/graphics/pokenav/region_map/map.pal",
+          "sha256": "0a6136b38937c87d39e732709d854333f2c63df0dfd21880d861487d79e03686"
+        }
+      ],
+      "sha256": "cff69f9bf34946fb222891b0876d04afe88f331ed71481df3d75d350fd12a21e"
+    }
+  }
+}

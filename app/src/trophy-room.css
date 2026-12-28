@@ -1,0 +1,44 @@
+.trainer-legacy-page .trophy-room { --trophy-gold: #efd092; }
+.trainer-legacy-page .trophy-room>.trophy-hero {
+  background: linear-gradient(125deg,color-mix(in srgb,var(--trophy-gold) 12%, var(--surface)),var(--surface) 72%);
+  border-color: color-mix(in srgb,var(--trophy-gold) 37%,var(--line));
+}
+.trophy-hero-copy { display:flex;align-items:center;gap:12px; }
+.trophy-hero-copy>svg { flex:none;color:var(--trophy-gold); }
+.trophy-hero-copy .legacy-eyebrow { color:color-mix(in srgb,var(--trophy-gold) 38%,var(--text)); }
+.trainer-legacy-page .trophy-hero h2 { margin:0; }
+.trophy-totals { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0 0; }
+.trophy-totals>div { display:flex;flex-direction:column-reverse;align-items:center;padding:6px 2px;background:var(--well,var(--surface));border:1px solid var(--line);border-radius:11px; }
+.trophy-totals dt,.trophy-row small,.trophy-badge-label small { color:var(--muted);font-size:.75rem; }
+.trophy-totals dd { font-size:1.08rem;font-weight:750;margin:0; }
+.trophy-shelf { --trophy-tone:var(--accent); }
+.trophy-shelf[data-tone="violet"] { --trophy-tone:#cbb7f5; }
+.trophy-shelf[data-tone="gold"] { --trophy-tone:var(--trophy-gold); }
+.trophy-shelf-heading { display:flex;align-items:center;gap:9px;margin-bottom:7px;min-width:0; }
+.trainer-legacy-page .trophy-shelf-heading h2 { margin:0; }
+.trophy-mark { display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--trophy-tone) 13%, var(--surface));border:1px solid var(--line);color:color-mix(in srgb,var(--trophy-tone) 57%, var(--text)); }
+.trophy-list,.trophy-badge-groups,.trophy-badge-icons { list-style:none;padding:0;margin:0; }
+.trophy-list>li+li,.trophy-badge-groups>li+li { border-top:1px solid var(--line); }
+.trophy-row { display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:44px;padding:5px 2px;border:none;background:transparent;color:var(--text);text-align:left; }
+.trophy-row-icon { display:grid;place-items:center;color:color-mix(in srgb,var(--trophy-tone) 57%,var(--text)); }
+.trophy-row strong,.trophy-row small { display:block; }
+.trophy-row strong,.trophy-badge-label strong { font-size:.9rem; }
+.trophy-row small { line-height:1.35; }
+.trophy-badge-groups>li { padding:7px 0; }
+.trophy-badge-label { display:flex;justify-content:space-between;align-items:center;gap:6px; }
+.trophy-badge-icons { display:flex;flex-wrap:wrap;gap:4px;margin-top:5px; }
+.trophy-badge-icons>li { display:grid;place-items:center;width:31px;height:31px;background:var(--well,var(--surface));border-radius:7px; }
+.trophy-foil,.trophy-team { display:flex;gap:5px;flex-wrap:wrap;align-items:center; }
+.trophy-foil>span { display:grid;place-items:center;padding:4px;border:1px solid var(--line);border-radius:7px;color:color-mix(in srgb,#cbd8eb 53%,var(--text)); }
+.trophy-foil>span[data-metal="gold"] { color:color-mix(in srgb,var(--trophy-gold) 57%, var(--text)); }
+.trophy-team { margin-top:9px; }
+.trophy-team>span { display:grid;place-items:center;background:var(--well,var(--surface));border-radius:8px;width:39px;height:39px; }
+.trophy-hall-link { display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 9px;margin-top:8px;background:var(--well,var(--surface));color:var(--text);font:inherit;font-size:.85rem;font-weight:650;border:1px solid var(--line);border-radius:11px;text-align:left; }
+.trophy-record-value { font-size:.89rem;font-variant-numeric:tabular-nums;font-weight:750;color:var(--accent); }
+.trainer-legacy-page .trophy-room[data-premium-theme="hall-of-legends"]{--trophy-gold:#f7d488}
+.trainer-legacy-page .trophy-room[data-premium-theme="hall-of-legends"]>.panel{background:linear-gradient(145deg,color-mix(in srgb,#8674c8 17%,var(--surface)),var(--surface));border-color:color-mix(in srgb,#f7d488 48%,var(--line))}
+.trainer-legacy-page .trophy-room[data-premium-theme="hall-of-legends"]>.trophy-hero{background:linear-gradient(135deg,color-mix(in srgb,#f7d488 20%,var(--surface)),color-mix(in srgb,#8674c8 21%,var(--surface)));border-color:#d7b875}
+.premium-gallery-count{color:var(--muted);font-size:.8rem;margin:0 0 9px}
+.premium-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.premium-gallery-grid>div{display:grid;justify-items:center;gap:4px;padding:7px 4px;border:1px solid var(--line);background:var(--well);border-radius:10px;min-width:0}
+.premium-gallery-grid small{font-size:.72rem;overflow-wrap:anywhere;text-align:center}

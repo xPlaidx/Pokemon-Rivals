@@ -1,0 +1,10 @@
+# Public source snapshot — Main 5.5.0 (build 567)
+
+Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
+
+- App, server, shared rules, tests, project configuration and publicly reviewed static image assets are synchronized from the release source. Private server origin and feedback email are configurable through environment variables rather than embedded here.
+- The public copy uses example addresses and synthetic test names. Configure VITE_API_URL and VITE_FEEDBACK_EMAIL for your own deployment.
+- Owner-only provisioning/export options, administrative/deployment scripts, signed IPAs, local saves, SQLite databases, codes, credentials, and build output are excluded. Configure your own signing team, private infrastructure and environment before building.
+- Existing media remain subject to their rights holders. This clean repository excludes audio recordings and signed installation artifacts. Historical release screenshots that could not be cleared for privacy are omitted; current release gallery screenshots are synthetic and available in the documentation.
+- The signed, private app and its shared server are verified in the owner's release workflow; the public snapshot is not a reproduction of provisioning profiles or a deployable private installation package.
+- [Current release information](../docs/CURRENT_RELEASE.md) · [Changelog](../CHANGELOG.md).

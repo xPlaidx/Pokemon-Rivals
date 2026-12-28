@@ -1,0 +1,84 @@
+{
+  "notice": "Rivals uses the opening emblem; Classic restores the original Emerald Poké Ball icon. Third-party Pokémon artwork; preserve SPRITE-NOTICES.md.",
+  "icons": [
+    {
+      "id": "classic",
+      "source": "public/emerald/items/poke_ball.png",
+      "sourceSha256": "3149112056b1d560b3e1012d6dd94cd837d23bb110562c936b0669fcdcaa6c4e",
+      "sha256": "f3b208152f5818c5f24b635fec1c9e2215876154331012b52202897a677edaed"
+    },
+    {
+      "id": "rivals",
+      "source": "src/capture-seal.svg",
+      "sourceSha256": "7e88e0589926f234245c4216c9a43b2b6b3ac24cfee8ba55a41d4e32ce076de0",
+      "sha256": "15c951ada0bddb2e65c62a4627df5512f75c8b8356d330b026dc857374a3d7df"
+    },
+    {
+      "id": "great-ball",
+      "source": "public/emerald/items/great_ball.png",
+      "sourceSha256": "331418c7701a5eb822c6a9aa91165287d4f2fedc3ae172ed2b62884af7af31fd",
+      "sha256": "4dd0ce105a85ba0e41f146ffaaf61dd8b440df7e7c931922210743e1b1ea3818"
+    },
+    {
+      "id": "ultra-ball",
+      "source": "public/emerald/inventory/ultra_ball.png",
+      "sourceSha256": "cdd73292f4678cf93a3d2bb24d53dbad6e9b94b67c24ee636ccf3259610af113",
+      "sha256": "add65e1b5a8700982bf17b3085e999e4f0447754d6c5b1ef3454c797f6c2caa4"
+    },
+    {
+      "id": "premier-ball",
+      "source": "public/emerald/inventory/premier_ball.png",
+      "sourceSha256": "af948b55b9ea6434baec5b08617c5c8d588fa2f4ef7e1cd3239f06e9527e994e",
+      "sha256": "1ff1c04863fc4bf06e74e768dd8d4476284e15edf31811a6611309957d65fef7"
+    },
+    {
+      "id": "master-ball",
+      "source": "public/emerald/inventory/master_ball.png",
+      "sourceSha256": "edcdd2826480e78c655299a3991a030a55f8c99f07fc12df24d4f3557889356e",
+      "sha256": "d768af045219476f9d2ad599df68ffeaa000770a568d17931b47a494ccf0176c"
+    },
+    {
+      "id": "safari-ball",
+      "source": "public/emerald/inventory/safari_ball.png",
+      "sourceSha256": "92283a98559e39fb525aedb0b04d9acd3dc0a97417ab7e4eb7a3b13e6430a5e9",
+      "sha256": "f0a3a6e1d18fb8600fe21f59de1cf3a1a77b286d9812597d5391c0aedcf4dca0"
+    },
+    {
+      "id": "thunder-stone",
+      "source": "public/emerald/inventory/thunder_stone.png",
+      "sourceSha256": "0a7152715ed049501fe995db1a5d2576424f5b3940c91ed61eb64e776f1956f9",
+      "sha256": "4b4de908c21b70e5a625691b0d5279a116e6063d3ebd5d8855a29991a5318ea2"
+    },
+    {
+      "id": "bulbasaur",
+      "source": "public/sprites/gen3/bulbasaur.png",
+      "sourceSha256": "a0d3059166452550af22aa56e848a0681b511dea2ce3ba4fb09f1334f4e22e7e",
+      "sha256": "99ee74efdc5dce910e03171889d6c032e6b4299e70911b81cceaadaa421b0ba0"
+    },
+    {
+      "id": "charmander",
+      "source": "public/sprites/gen3/charmander.png",
+      "sourceSha256": "7ded62500c263452e4bbdd6caeeb3caedc8b28896636ad288411b67706180f37",
+      "sha256": "e019fce401313b4db608162839d0dd73da6d435a551033e3e6ed6eed85ec24d5"
+    },
+    {
+      "id": "squirtle",
+      "source": "public/sprites/gen3/squirtle.png",
+      "sourceSha256": "889685233dc4c756e01812464778a9ff141cc16e720f7ac7d38f7ed871cccee5",
+      "sha256": "60fe24fb9e4bc51e0d4b2d77af8645ea16cb97f22b6c31f481aeaf15f2684d71"
+    },
+    {
+      "id": "pikachu",
+      "source": "public/sprites/gen3/pikachu.png",
+      "sourceSha256": "9fe9913eb5b10f11c53fae6e89c0f83b57978e3c76572b6dc756d014e52cbb3a",
+      "sha256": "ed74802cebd8ebd11a2c0c1dbecf45e654a139309f9170326d371e62510875d2"
+    },
+    {
+      "id": "rivals-horizon",
+      "source": "Original Rivals geometry: scripts/build-custom-icons.mjs",
+      "revision": 2,
+      "sha256": "38aa337c5e20f6eed4e5cc3724c8ceeed6036f35cd442554550beac926ff02e8"
+    }
+  ],
+  "customNotice": "Rivals Horizon is an original geometric app mark, not Pokémon game artwork."
+}

@@ -1,0 +1,760 @@
+{
+  "source": "Pinned installed @pkmn/sim Gen III species data; same gender rules used by the battle engine.",
+  "species": {
+    "bulbasaur": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "ivysaur": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "venusaur": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "charmander": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "charmeleon": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "charizard": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "squirtle": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "wartortle": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "blastoise": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "butterfree": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "beedrill": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "pidgeot": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "pikachu": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "raichu": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "nidoqueen": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "nidoking": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "clefairy": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "clefable": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "jigglypuff": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "wigglytuff": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "vileplume": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "poliwrath": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "alakazam": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "victreebel": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "golem": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "mrmime": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "articuno": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "zapdos": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "moltres": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "hitmonlee": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "hitmonchan": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "arbok": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "dugtrio": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "farfetchd": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "dodrio": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "gengar": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "electrode": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "exeggutor": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "koffing": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "weezing": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "caterpie": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "metapod": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "weedle": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "kakuna": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "pidgey": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "pidgeotto": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "rattata": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "raticate": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "spearow": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "fearow": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "ekans": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "sandshrew": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "sandslash": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "nidoranf": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "nidorina": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "nidoranm": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "nidorino": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "vulpix": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "ninetales": {
+      "gender": null,
+      "female": 0.75,
+      "male": 0.25
+    },
+    "zubat": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "golbat": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "oddish": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "gloom": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "paras": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "parasect": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "venonat": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "venomoth": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "diglett": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "meowth": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "persian": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "psyduck": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "golduck": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "mankey": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "primeape": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "growlithe": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "arcanine": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "poliwag": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "poliwhirl": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "abra": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "kadabra": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "machop": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "machoke": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "machamp": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "bellsprout": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "weepinbell": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "tentacool": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "tentacruel": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "geodude": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "graveler": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "ponyta": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "rapidash": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "slowpoke": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "slowbro": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "magnemite": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "magneton": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "doduo": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "seel": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "dewgong": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "grimer": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "muk": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "shellder": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "cloyster": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "gastly": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "haunter": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "onix": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "drowzee": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "hypno": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "krabby": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "kingler": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "voltorb": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "exeggcute": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "cubone": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "marowak": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "lickitung": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "rhyhorn": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "rhydon": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "chansey": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "tangela": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "kangaskhan": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "horsea": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "seadra": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "goldeen": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "seaking": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "staryu": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "starmie": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "scyther": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "jynx": {
+      "gender": "F",
+      "female": 1,
+      "male": 0
+    },
+    "electabuzz": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "magmar": {
+      "gender": null,
+      "female": 0.25,
+      "male": 0.75
+    },
+    "pinsir": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "tauros": {
+      "gender": "M",
+      "female": 0,
+      "male": 1
+    },
+    "magikarp": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "gyarados": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "lapras": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "ditto": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "eevee": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "vaporeon": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "jolteon": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "flareon": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "porygon": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "omanyte": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "omastar": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "kabuto": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "kabutops": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "aerodactyl": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "snorlax": {
+      "gender": null,
+      "female": 0.125,
+      "male": 0.875
+    },
+    "dratini": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "dragonair": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "dragonite": {
+      "gender": null,
+      "female": 0.5,
+      "male": 0.5
+    },
+    "mewtwo": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    },
+    "mew": {
+      "gender": "N",
+      "female": 0,
+      "male": 0
+    }
+  }
+}

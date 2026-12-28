@@ -1,0 +1,226 @@
+/* Goals, Journal and Research share one pattern: page header, intro line, section headings, quest cards, empty state. */
+.objectives-page { display: grid; gap: 14px; align-content: start; }
+.objectives-page > * { margin-block: 0; }
+
+/* Header: back, title, then the status pill / Claim All on the right */
+.objectives-page .obj-head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.objectives-page .obj-head .page-title { margin: 0; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 1.5rem; }
+.objectives-page .obj-head-end { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.objectives-page .obj-head-end:empty { display: none; }
+.objectives-page .obj-head .journal-claim-all { margin: 0; min-height: 44px; padding-inline: 16px; }
+.obj-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); font-size: .9rem; font-weight: 700; margin: 0 !important; }
+
+/* Intro line under the header */
+.objectives-page .obj-intro { display: flex; align-items: center; gap: 10px; margin: -4px 0 0; padding: 0 2px; color: var(--muted); font-size: .88rem; line-height: 1.4; text-align: left; }
+.objectives-page .obj-intro > span { flex: 1; min-width: 0; }
+.objectives-page .obj-intro .oak-portrait { flex: none; width: 40px; height: 40px; image-rendering: pixelated; object-fit: contain; }
+.objectives-page .obj-intro .icon-button, .objectives-page .obj-intro .info-button { flex: none; }
+
+/* Segmented control (Journal) spans the page like the other sections */
+.objectives-page > .segmented { width: 100%; }
+
+/* Journal tabs should sit between the explanatory line and the first objective, without added gutters. */
+.research-journal.objectives-page { row-gap: 8px; }
+.app .research-journal.objectives-page > .obj-head.subpage-heading { min-height: 44px; margin-block: 0; }
+.research-journal.objectives-page .obj-intro { margin-block: 0; }
+.research-journal.objectives-page > .segmented { margin-block: 0; }
+.research-journal.objectives-page .journal-chain-info {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+
+/* Sections: a heading row with a hairline, content below. Same whether it folds or not. */
+.objectives-page .obj-section { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; align-content: start; }
+.objectives-page .obj-section > .quest-card, .objectives-page .obj-section > .lab-project { margin: 0; }
+.objectives-page .obj-section-head,
+.objectives-page .obj-section > .lab-fold-head { margin: 0; display: flex; align-items: center; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid var(--line); font-size: 1.05rem; font-weight: 800; line-height: 1.2; text-align: left; }
+.objectives-page .obj-section-head > span { flex: 1; min-width: 0; }
+.objectives-page .obj-section > .lab-fold-head > button { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; color: inherit; font: inherit; text-align: left; }
+.objectives-page .obj-section > .lab-fold-head > button > span:not(.new-quest-badge) { flex: 1; min-width: 0; }
+.objectives-page .obj-section > .lab-fold-head > button svg { flex: none; color: var(--muted); transition: transform .2s ease; }
+.objectives-page .obj-section > .lab-fold-head > button[aria-expanded="false"] svg { transform: rotate(0deg); }
+.objectives-page .obj-section > .lab-fold-head > button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.objectives-page .obj-section-head > small,
+.objectives-page .obj-section > .lab-fold-head small { flex: none; margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); color: var(--muted); font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.objectives-page .obj-note { margin: -4px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.4; text-align: left; }
+/* Sections inside a section (Research tracks) step down one size */
+.objectives-page .obj-section .obj-section { margin: 4px 0 0; }
+.objectives-page .obj-section .obj-section > .lab-fold-head { font-size: .96rem; font-weight: 700; border-bottom: 0; padding-bottom: 0; }
+.objectives-page .obj-section .obj-section > .lab-fold-head small { font-weight: 600; }
+
+/* Cards: one quest-card look, whether it is a goal, an objective, a legend or a research project */
+.objectives-page .quest-card { margin: 0; }
+.objectives-page .lab-project { gap: 12px; padding: 16px; border-radius: 20px; }
+.objectives-page .lab-project-head { display: flex; gap: 12px; align-items: center; }
+.objectives-page .lab-project-head > div { min-width: 0; display: grid; gap: 4px; text-align: left; }
+.objectives-page .lab-project-title h4 { margin: 0; font-size: 1.08rem; line-height: 1.2; }
+.objectives-page .lab-project p { margin: 0; text-align: left; }
+.objectives-page .lab-next-count { color: var(--muted); font-size: .84rem; }
+.objectives-page .lab-project .lab-contributions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.objectives-page .lab-project .lab-contributions .btn { min-width: 0; padding-inline: 4px; }
+.objectives-page .legendary-research { gap: 12px; padding: 16px; }
+.objectives-page .legendary-research .legendary-heading { display: flex; align-items: center; gap: 12px; margin: 0; }
+.objectives-page .legendary-research .legendary-heading h2 { margin: 0; font-size: 1.08rem; text-align: left; }
+.objectives-page .legendary-research .research-objective { display: grid; gap: 8px; margin: 0; }
+.objectives-page .legendary-research .research-objective > div:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; color: var(--muted); text-align: left; }
+.objectives-page .legendary-research .research-objective strong { color: var(--text); }
+.objectives-page .legendary-research > .btn, .objectives-page .quest-card > .btn { width: 100%; margin: 0; }
+.objectives-page .legend-info { margin: 0; }
+.objectives-page .fossil-revival, .objectives-page .researched-tms, .objectives-page .lab-completed { padding: 0; }
+.objectives-page .lab-locked { border-radius: 14px; }
+
+/* Empty state */
+.obj-empty { display: grid; justify-items: center; gap: 6px; padding: 24px 16px; text-align: center; border-radius: 20px; border: 1px dashed var(--line); background: color-mix(in srgb, var(--well) 70%, transparent); }
+.obj-empty-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, var(--well)); color: var(--accent); }
+.obj-empty strong { font-size: 1rem; }
+.obj-empty p { margin: 0; color: var(--muted); font-size: .86rem; }
+
+@media (max-width: 340px) {
+  .objectives-page .obj-head { gap: 8px; }
+  .objectives-page .obj-head .page-title { font-size: 1.3rem; }
+  .objectives-page .quest-card, .objectives-page .lab-project { padding: 14px; }
+}
+.objectives-page .fossil-revival p, .objectives-page .fossil-revival .muted { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.4; text-align: left; }
+.objectives-page .legendary-heading .quest-art .sprite { transform: none; max-width: none; }
+
+/* Unified Objectives workspace: compact controls and cards, using the current theme. */
+.objectives-page.objective-redesign {gap:10px;align-content:start}
+.objective-redesign .obj-head {min-height:44px;gap:8px}
+.objective-redesign .obj-head .page-title {font-size:1.48rem}
+.objective-redesign .progress-overview {display:grid;gap:0;background:var(--panel,var(--surface));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.objective-redesign .progress-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 0 11px;text-align:center;align-items:center}
+.objective-redesign .progress-metrics>div {display:grid;justify-items:center;gap:3px;padding:0 4px;min-width:0}
+.objective-redesign .progress-metrics>div+div {border-left:1px solid var(--line)}
+.objective-redesign .progress-metrics strong {font-size:1.38rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.objective-redesign .progress-metrics [data-accent="true"] strong {color:var(--accent)}
+.objective-redesign .progress-metrics small {font-size:.69rem;color:var(--muted);white-space:normal;line-height:1.15;font-weight:600}
+.objective-redesign .progress-overview-note {display:flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:6px 10px;border-top:1px solid var(--line);font-size:.73rem;color:var(--muted);text-align:center}
+.objective-redesign .progress-overview-note .icon-button,.objective-redesign .progress-overview-note .info-button {width:30px;height:30px;min-width:30px;min-height:30px;padding:0}
+.objective-redesign .progress-tabs {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;width:100%;margin:0;padding:0}
+.objective-redesign .progress-tabs button {padding:7px 2px;min-height:42px;font-size:.78rem;display:flex;align-items:center;justify-content:center;gap:3px;position:relative;white-space:nowrap}
+.objective-redesign .progress-tab-count {font-size:.67rem;font-variant-numeric:tabular-nums;background:var(--accent);color:var(--accent-ink,#102232);padding:1px 4px;border-radius:20px;line-height:1.3}
+.objective-redesign .progress-tabs button.active .progress-tab-count {background:color-mix(in srgb,var(--text) 14%,transparent);color:inherit}
+.objective-redesign .progress-search-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+.objective-redesign .progress-search {display:flex;align-items:center;gap:6px;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--well);color:var(--muted);min-width:0}
+.objective-redesign .progress-search input {background:none!important;border:0!important;box-shadow:none!important;flex:1;width:0;min-width:0;padding:0;min-height:40px;margin:0;font-size:16px;color:var(--text)}
+.objective-redesign .progress-search input::-webkit-search-cancel-button {display:none}
+.objective-redesign .progress-search button {border:none;background:transparent;color:var(--muted);padding:0 4px;font-size:1.2rem;min-height:32px}
+.objective-redesign .progress-search-row select {margin:0;min-height:42px;padding:0 10px;max-width:145px;font-size:.84rem}
+.objective-redesign .obj-section {gap:8px;margin:0}
+.objective-redesign .obj-section>.lab-fold-head {padding:0;border:none}
+html body .objective-redesign :is(.lab-fold-head) > button,html body .objective-redesign.goals-page .lab-fold-head>button {min-height:44px;background:var(--well);border:1px solid var(--line);border-radius:14px;padding:0 11px;box-shadow:none}
+.objective-redesign .obj-section-head {padding:4px 0;border:0;font-size:1rem}
+.objective-redesign .quest-card,.objective-redesign .lab-project,.objective-redesign .legendary-research {padding:12px;gap:8px;border-radius:16px;margin:0}
+.objective-redesign .quest-card[data-ready="true"] {box-shadow:none;border-color:var(--accent)}
+.objective-redesign .quest-head {gap:9px}
+.objective-redesign .quest-art {width:46px;height:46px;border-radius:12px;overflow:hidden}
+.objective-redesign .quest-art .sprite,.objective-redesign .quest-art .fit-sprite {max-width:46px;max-height:46px}
+.objective-redesign .quest-titles h2,.objective-redesign .lab-project-title h4,.objective-redesign .legendary-heading h2 {font-size:1rem;line-height:1.15}
+.objective-redesign .quest-task {font-size:.82rem;line-height:1.25}
+.objective-redesign .quest-count {background:none;border:none;padding:0;font-size:.78rem;font-variant-numeric:tabular-nums}
+.objective-redesign .quest-count b {font-size:1rem}
+.objective-redesign .quest-extra {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.objective-redesign .progress-stage-label {font-size:.72rem;color:var(--muted);font-weight:600}
+.objective-redesign .quest-extra .chain-steps {margin:0;gap:3px}
+.objective-redesign .quest-bar {height:7px}
+.objective-redesign .quest-reward {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.objective-redesign .quest-reward-label {font-size:.65rem;letter-spacing:.05em}
+.objective-redesign .reward-chips {flex:1;gap:4px;min-width:0}
+.objective-redesign .reward-chip {min-height:28px;font-size:.78rem;padding:2px 8px 2px 5px}
+.objective-redesign .quest-card>.btn {min-height:40px;padding:6px 12px;font-size:.83rem;justify-self:end;width:auto;min-width:132px}
+.objective-redesign .quest-card>.claim-ready {width:100%;min-height:40px}
+.objective-redesign .quest-card.has-new-chip {padding-top:12px}
+.objective-redesign .quest-card .card-new-chip {position:static;justify-self:start;font-size:.67rem;padding:2px 7px}
+.objective-redesign .objectives-lab-redesign {display:grid;gap:10px;align-content:start}
+.objective-redesign .lab-project-head {gap:8px}
+.objective-redesign .lab-next-count {display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums;font-size:.78rem}
+.objective-redesign .lab-contributions .btn {min-height:39px;font-size:.83rem}
+.objective-redesign .compact-project h4 {font-size:1rem;margin:0}
+.objective-redesign .legend-region {color:var(--muted);font-size:.74rem}
+.objective-redesign .progress-claimed {border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--well)}
+.objective-redesign .progress-claimed summary {cursor:pointer;min-height:44px;padding:12px 0;font-size:.84rem;font-weight:700}
+.objective-redesign .progress-claimed summary b {float:right;color:var(--muted)}
+.objective-redesign .progress-claimed .quest-card {margin-bottom:8px}
+.objective-redesign .quest-done {opacity:.68}
+.objective-redesign .quest-done .quest-head>svg {color:var(--accent)}
+@media(max-width:350px){.objective-redesign .progress-tabs button {font-size:.71rem}.objective-redesign .progress-metrics small {font-size:.65rem}.objective-redesign .progress-search-row select{max-width:112px;font-size:.76rem}.objective-redesign .obj-head .page-title{font-size:1.3rem}.objective-redesign .obj-head .journal-claim-all{padding-inline:8px;font-size:.76rem}}
+.objective-redesign .progress-new-dot {position:absolute;right:4px;top:4px;width:6px;height:6px;background:#34c759;border-radius:50%}
+.objective-redesign .quest-art > img {max-width:42px;max-height:42px;object-fit:contain}
+.objective-redesign .progress-search-row select {appearance:none;-webkit-appearance:none;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23a7bed1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center/16px 16px;border:1px solid var(--line);border-radius:14px;padding:0 29px 0 11px;color:var(--text);font-weight:600}
+.progress-inline-new {display:none}
+.objective-redesign .quest-card .card-new-chip {display:none}
+.objective-redesign .quest-titles h2 {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.objective-redesign .progress-inline-new {display:inline-flex;font-size:.57rem;padding:2px 5px;position:static;line-height:1}
+.objective-redesign .progress-project-detail {padding:0;border-radius:14px;margin:0;overflow:hidden}
+.objective-redesign .progress-project-detail summary {display:flex;align-items:center;gap:9px;padding:9px 11px;cursor:pointer;list-style:none}
+.objective-redesign .progress-project-detail summary::-webkit-details-marker {display:none}
+.objective-redesign .progress-project-detail summary>svg {color:var(--muted);flex:none}
+.objective-redesign .progress-project-detail[open] summary>svg {transform:rotate(90deg)}
+.objective-redesign .progress-project-title {display:grid;gap:2px;flex:1;min-width:0;font-size:.88rem}
+.objective-redesign .progress-project-title small {color:var(--muted);font-size:.76rem}
+.objective-redesign .progress-project-detail .lab-project {border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.objective-redesign .progress-project-detail .lab-project-head .lab-project-title,.objective-redesign .progress-project-detail .lab-project-head>img {display:none}
+.objective-redesign .progress-project-detail .lab-project-head {display:block}
+.objective-redesign .area-quests {display:grid;gap:8px;margin:0}
+.objective-redesign .area-quests>.area-quest {margin:0;padding:12px;gap:6px;border-radius:16px}
+.objective-redesign .field-summary {margin:0;padding:12px;border-radius:16px}
+.objective-redesign .research-exchange-balance {display:none}
+
+/* Follow-up: Goals headings should read as section labels, not reward cards. */
+html body .goals-page.objective-redesign .obj-section.lab-fold {gap:10px;margin:0 0 3px}
+html body .goals-page.objective-redesign .obj-section>.lab-fold-head {padding:0;border-bottom:1px solid var(--line);border-radius:0;background:none;margin:0 0 2px}
+html body .goals-page.objective-redesign .obj-section>.lab-fold-head>button {
+  min-height:44px;padding:0 2px;background:transparent;border:0;border-radius:0;box-shadow:none;gap:8px;color:var(--text)
+}
+html body .goals-page.objective-redesign .obj-section>.lab-fold-head>button>svg {order:3;color:var(--accent);flex:none}
+html body .goals-page.objective-redesign .obj-section>.lab-fold-head>button>small {order:2}
+html body .goals-page.objective-redesign .obj-section>.lab-fold-head>button>span:not(.new-quest-badge) {font-weight:800;flex:1}
+.goals-page.objective-redesign .goals-milestones {gap:8px}
+.goals-page.objective-redesign .goals-milestone {background:var(--panel,var(--surface));padding:12px 14px;border-radius:14px}
+.goals-page.objective-redesign .goals-milestone[data-done="false"] {opacity:1}
+.goals-page.objective-redesign .goals-milestone[data-done="false"] .goals-milestone-mark {color:var(--muted)}
+html body .goals-page.objective-redesign .progress-section {gap:10px}
+html body .goals-page.objective-redesign .progress-section .field-summary {
+  box-sizing:border-box;min-height:76px;margin:0;padding:14px 16px;border-radius:16px;gap:12px;align-items:center
+}
+html body .goals-page.objective-redesign .field-summary+.field-summary {margin-top:0}
+.goals-page.objective-redesign .field-summary h3 {margin:0 0 5px;font-size:1rem;line-height:1.2}
+.goals-page.objective-redesign .field-summary p {margin:0;line-height:1.42;font-size:.81rem}
+.goals-page.objective-redesign .field-summary .btn {flex:none}
+.goals-page.objective-redesign .progress-section + .lab-fold {margin-top:4px}
+
+/* Journal alone: center in-card actions and move the shiny chain to a compact header pill. */
+.research-journal.objective-redesign .quest-card>.btn {justify-self:center}
+.research-journal.objective-redesign .journal-reset-countdown {white-space:nowrap;font-variant-numeric:tabular-nums}
+.research-journal.objective-redesign .journal-reset-countdown strong {color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+.research-journal.objective-redesign .legendary-heading {align-items:flex-start;gap:9px}
+.research-journal.objective-redesign .legendary-name {flex:1;min-width:0;align-self:center;overflow-wrap:anywhere}
+.research-journal.objective-redesign .legendary-chain-pill {display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;flex:none;margin:0;padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--well);font-size:.68rem;line-height:1.2;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.research-journal.objective-redesign .legendary-chain-pill {font-size:.62rem;padding:5px 6px}}
+
+/* A small independent archive at the bottom of each Goals category. */
+.goals-page.objective-redesign .goals-completed-fold {display:grid;gap:8px;margin:6px 0 0}
+.goals-page.objective-redesign .goals-completed-toggle {display:flex;align-items:center;gap:8px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:var(--well);color:var(--muted);box-shadow:none;text-align:left;font-size:.83rem;font-weight:700}
+.goals-page.objective-redesign .goals-completed-toggle>span {flex:1;color:var(--text)}
+.goals-page.objective-redesign .goals-completed-toggle>small {padding:2px 7px;font-size:.73rem;line-height:1.3;border-radius:999px;background:var(--panel,var(--surface));border:1px solid var(--line)}
+.goals-page.objective-redesign .goals-completed-toggle[aria-expanded="true"] .goals-completed-chevron {transform:rotate(90deg)}
+.goals-page.objective-redesign .goals-completed-list {display:grid;gap:6px;padding:0 2px}
+.goals-page.objective-redesign .goals-completed-list h4 {margin:8px 2px 0;color:var(--muted);font-size:.75rem}
+.goals-page.objective-redesign .goals-completed-row {display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--surface));opacity:.75;min-height:48px}
+.goals-page.objective-redesign .goals-completed-row>div {display:grid;gap:3px;flex:1;min-width:0}
+.goals-page.objective-redesign .goals-completed-row strong {font-size:.88rem;line-height:1.2}
+.goals-page.objective-redesign .goals-completed-row small {font-size:.75rem;color:var(--muted);line-height:1.3}
+.goals-page.objective-redesign .goals-completed-row>svg {color:var(--accent);flex:none}
+.goals-page.objective-redesign .completed-goal-art {display:grid;place-items:center;width:36px;height:36px;flex:none}
+.goals-page.objective-redesign .goals-completed-list>p {margin:4px 10px 8px}
+
+/* High lifetime totals must not make a goal's title overflow. */
+.objective-redesign .quest-card[data-large-goal="true"] .quest-count {padding:0;font-size:.75rem}
+.objective-redesign .quest-card[data-large-goal="true"] .quest-count b {font-size:1rem}
+@media(max-width:350px){.objective-redesign .quest-card[data-large-goal="true"] .quest-count {font-size:.69rem}}

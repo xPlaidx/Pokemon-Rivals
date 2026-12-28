@@ -1,0 +1,20 @@
+.context-empty {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.context-empty-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.context-empty-copy > p {
+  margin: 4px 0 0;
+}
+.context-empty-actions {
+  display: grid;
+  gap: 8px;
+}
+.context-empty-actions > .btn {
+  min-height: 44px;
+}

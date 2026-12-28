@@ -1,0 +1,137 @@
+{
+  "repository": "https://github.com/pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Original Emerald sprite indices and palettes. Locked badges use the original silhouettes. Third-party Pok\u00e9mon IP.",
+  "inputs": [
+    {
+      "path": "graphics/trainers/palettes/may.pal",
+      "sha256": "84b95ba167630b11e61b06ef6f5a8dc8e525efd3d23a482fba134635358f6a09",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/trainers/palettes/may.pal"
+    },
+    {
+      "path": "graphics/trainers/front_pics/may.png",
+      "sha256": "90f6eac48b6a0b287e615d2d754804c3ff1484a1114a9656c59ef40661a5675c",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/trainers/front_pics/may.png"
+    },
+    {
+      "path": "graphics/trainers/back_pics/may.png",
+      "sha256": "6979eab3e7acefa0fd9a3a81acb977cfd339f24f7ed59e11ab9a647e161f54f9",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/trainers/back_pics/may.png"
+    },
+    {
+      "path": "graphics/trainer_card/badges.png",
+      "sha256": "ed73005fdd0a259d548537da077bc3fa0a4967e5ccc19e8cee9e06a3d39a24e0",
+      "url": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/trainer_card/badges.png"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "emerald/avatars/may-portrait.png",
+      "width": 64,
+      "height": 64,
+      "sha256": "6dc587032b5e9cc290af65150a1a3ef9d5c91b632e2428fbd5be99a98d42201b"
+    },
+    {
+      "path": "emerald/avatars/may-sendout.png",
+      "width": 64,
+      "height": 256,
+      "sha256": "43287bc38c66649a11c437c92724be61dacf2e9681456b5d72d42e0393f41c60"
+    },
+    {
+      "path": "emerald/badges/stone.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "58890d0db71c535afd57102fbcc468b21fe1105d84407b73a9ef8aef5b173a90"
+    },
+    {
+      "path": "emerald/badges/stone-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "446b4ca473b3a25e128f879a5a050b732897558fdf9ae567baeecc36efbda1fc"
+    },
+    {
+      "path": "emerald/badges/knuckle.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "50cd2c9e49f939711d78812ac8c5c927453698448ec8dcd91f0c7686fd045662"
+    },
+    {
+      "path": "emerald/badges/knuckle-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "c675e6d6dde89d7797c11e8c53691c0408fb96599d3d0713a49c9db2aafdb047"
+    },
+    {
+      "path": "emerald/badges/dynamo.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "26e7b83c193aed18b83402a58621da51b5e2a1ead0863f54829e2e032952ff84"
+    },
+    {
+      "path": "emerald/badges/dynamo-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "30b244272c5c3ef99273f140e77122be14f519477835b19981c5bc76e8bea276"
+    },
+    {
+      "path": "emerald/badges/heat.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "989b9aa4f9474e0e519b9c4faa0841d2006da63c66fdf98f8789ea88cd4cda3e"
+    },
+    {
+      "path": "emerald/badges/heat-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "eceeb7754932f532de577a620f6ee04c45fbbdb854a234e0d0756aef66b096d8"
+    },
+    {
+      "path": "emerald/badges/balance.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "86be09d12cb4a07aea65ea583788ce63e7cd3e31712d60c086cf5c35c7438ce2"
+    },
+    {
+      "path": "emerald/badges/balance-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "170fa0d26fc324c00ea11203e62d57045c020d9c178da21d1041546abb1c6002"
+    },
+    {
+      "path": "emerald/badges/feather.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "55f6d35a41b393fe0effd7b3f29bbd47c4b620376f746cecebaa67f5678c07cb"
+    },
+    {
+      "path": "emerald/badges/feather-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "166bf85537f068696a64c6f3d6291df5363ee9effadf93a1cf6972872fec3511"
+    },
+    {
+      "path": "emerald/badges/mind.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "b382c03f1ff20a4e71517573fe7705eae09307394adedd81ea8ae8584d845433"
+    },
+    {
+      "path": "emerald/badges/mind-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "fde25603e30bd4ade4be94c726d47a2943a5785326654b59f9b8d6d1f90b753c"
+    },
+    {
+      "path": "emerald/badges/rain.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "97d57ac6c53edfefe1659e84945f3faa34cb252e076898f22ebb28e280f70c59"
+    },
+    {
+      "path": "emerald/badges/rain-locked.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "862ebe3f60ee3dda52b80607b199e39070c25c9832ceaf77fc9714f04f36fab9"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+.friend-preview-builds{display:grid;gap:8px;border:1px solid var(--line);border-radius:15px;background:var(--well);padding:10px;min-width:0}
+.friend-preview-builds>strong{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 4px}
+.friend-preview-builds>strong small{font-size:.75rem;color:var(--muted)}
+.friend-preview-build{display:grid;gap:4px;min-width:0;padding:7px 4px;border-top:1px solid var(--line)}
+.friend-preview-build>span{display:flex;gap:6px;align-items:center;min-width:0}
+.friend-preview-build>span b,.friend-preview-build .ct-chip span{overflow-wrap:anywhere}
+.friend-preview-build>.ct-chooser{margin-left:39px;display:flex;flex-wrap:wrap;gap:4px}
+.friend-preview-build>small{margin-left:39px;color:var(--muted)}
+.battle-private-lineup .friend-locked-build,.battle-private-lineup .friend-locked-item{display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;max-width:100%;overflow-wrap:anywhere;font-size:.7rem;color:var(--muted)}
+.battle-private-lineup .friend-locked-build{color:var(--accent);font-weight:700}
+/* Keep the six choices compact, including those with no saved preset. */
+.friend-preview-build{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);align-items:center;padding:5px 3px;gap:6px}
+.friend-preview-build>span{font-size:.82rem}
+.friend-preview-build>span .sprite{flex:none;width:28px;height:28px}
+.friend-preview-build>.ct-chooser{margin-left:0;justify-content:flex-end}
+.friend-preview-build>.ct-chooser .ct-chip{padding:5px 8px;min-height:36px;font-size:.72rem;gap:3px}
+.friend-preview-build>.ct-chooser .ct-chip span:last-child{white-space:normal;text-align:center}
+.friend-preview-build>small{margin:0;text-align:right;padding-right:8px}
+.team-setup .battle-private-lineup>.btn{border-radius:12px!important;padding:7px 3px!important;gap:3px;align-content:start;min-height:89px}
+.team-setup .battle-private-lineup>.btn .sprite{max-width:36px;max-height:36px}
+.team-setup .battle-private-lineup>.btn[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--well))}
+.team-setup .battle-private-lineup .friend-locked-build{font-size:.67rem;line-height:1.15}
+.team-setup .battle-private-lineup .friend-locked-item{font-size:.62rem;line-height:1.15}
+.team-setup .battle-private-lineup .friend-locked-build svg{flex:none}
+.team-setup .battle-items{border:1px solid var(--line);border-radius:15px;background:var(--well);padding:10px;margin:0;gap:5px;min-width:0}
+.team-setup .battle-item-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:8px}
+.team-setup .battle-item-name{font-size:.82rem;font-weight:650;overflow-wrap:anywhere}
+.team-setup .battle-items select{max-width:none;width:100%;min-height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:.78rem;padding:5px 8px;overflow:hidden;text-overflow:ellipsis}

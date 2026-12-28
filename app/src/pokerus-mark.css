@@ -1,0 +1,24 @@
+[data-pokerus="active"] { --pokerus-accent: #c88aef; }
+[data-pokerus="cured"],[data-pokerus="past"] { --pokerus-accent: #a4b3c8; }
+.pokerus-mark { color: var(--pokerus-accent); display:inline-flex; align-items:center; vertical-align:middle; line-height:1; flex:none; }
+.pokerus-mark svg { display:block; }
+.pokerus-slot-mark { position:absolute; top:20px; right:3px; z-index:2; pointer-events:none; background:var(--well); border-radius:50%; padding:1px; }
+.pokerus-pill { display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; width:fit-content; color:var(--pokerus-accent); background:color-mix(in srgb,var(--pokerus-accent) 12%,var(--well)); border:1px solid color-mix(in srgb,var(--pokerus-accent) 48%,var(--line)); border-radius:999px; padding:3px 7px; font-size:.7rem; margin:5px 0 0; line-height:1.2; flex-wrap:wrap; }
+.pokerus-pill svg { flex:none; }
+.pokerus-pill strong { font-weight:700; white-space:nowrap; }
+.pokerus-pill small { border-left:1px solid currentColor; padding-left:5px; color:var(--text); font-size:.64rem; white-space:nowrap; }
+.pokerus-legend { display:flex; align-items:center; gap:9px; flex-wrap:wrap; font-size:.65rem; color:var(--muted); margin:4px 0 1px; }
+.pokerus-legend [data-pokerus] { color:var(--pokerus-accent); display:inline-flex; align-items:center; gap:3px; }
+.legacy-mon .pokerus-pill { margin-top:5px; }
+.legacy-glyph.pokerus-legacy-glyph { color:var(--pokerus-accent); }
+:root[data-theme="light"] [data-pokerus="active"],html[data-mode="light"] [data-pokerus="active"] { --pokerus-accent:#8652af; }
+:root[data-theme="light"] [data-pokerus="cured"],:root[data-theme="light"] [data-pokerus="past"],html[data-mode="light"] [data-pokerus="cured"],html[data-mode="light"] [data-pokerus="past"] { --pokerus-accent:#48617b; }
+
+.pokerus-detail-status { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+.pokerus-detail-status > small { color:var(--muted); font-size:.64rem; line-height:1.2; }
+@media (max-width:360px) {
+  .pokerus-detail-status .pokerus-pill { font-size:.58rem; padding:3px 5px; gap:3px; flex-wrap:nowrap; }
+  .pokerus-detail-status .pokerus-pill svg { width:12px; height:12px; }
+  .pokerus-detail-status .pokerus-pill strong { white-space:normal; }
+  .pokerus-detail-status > small { font-size:.58rem; }
+}

@@ -1,0 +1,118 @@
+{
+  "entries": {
+    "pichu": {
+      "category": "Tiny Mouse",
+      "description": "It is still inept at retaining electricity.  When it is startled, it discharges power  accidentally. It gets better at holding  power as it grows older.",
+      "pokemonScale": 508,
+      "trainerScale": 256
+    },
+    "cleffa": {
+      "category": "Star Shape",
+      "description": "On nights with many shooting stars,  CLEFFA can be seen dancing in a ring.  They dance until daybreak, when they  quench their thirst with the morning dew.",
+      "pokemonScale": 462,
+      "trainerScale": 256
+    },
+    "igglybuff": {
+      "category": "Balloon",
+      "description": "Its soft and pliable body is very bouncy.  When it sings continuously with all its  might, its body steadily turns a deepening  pink color.",
+      "pokemonScale": 457,
+      "trainerScale": 256
+    },
+    "tyrogue": {
+      "category": "Scuffle",
+      "description": "TYROGUE become stressed out if they do  not get to train every day. When raising  this Pokémon, the TRAINER must establish  a regular training schedule.",
+      "pokemonScale": 292,
+      "trainerScale": 256
+    },
+    "smoochum": {
+      "category": "Kiss",
+      "description": "It actively runs about, but also falls  often. Whenever it falls, it will check its  reflection on a lake's surface to make  sure its face hasn't become dirty.",
+      "pokemonScale": 440,
+      "trainerScale": 256
+    },
+    "elekid": {
+      "category": "Electric",
+      "description": "If it touches metal and discharges the  electricity it has stored in its body, an  ELEKID begins swinging its arms in circles  to recharge itself.",
+      "pokemonScale": 363,
+      "trainerScale": 256
+    },
+    "magby": {
+      "category": "Live Coal",
+      "description": "If a MAGBY is spouting yellow flames from  its mouth, it is in good health. When it is  fatigued, black smoke will be mixed in with  the flames.",
+      "pokemonScale": 284,
+      "trainerScale": 256
+    },
+    "crobat": {
+      "category": "Bat",
+      "description": "Over the course of evolution, its hind legs  turned into wings. By alternately resting  its front and rear wings, it can fly all day  without having to stop.",
+      "pokemonScale": 256,
+      "trainerScale": 281
+    },
+    "espeon": {
+      "category": "Sun",
+      "description": "An ESPEON is extremely loyal to any  TRAINER it considers to be worthy. It is  said to have developed precognitive  powers to protect its TRAINER from harm.",
+      "pokemonScale": 363,
+      "trainerScale": 256
+    },
+    "umbreon": {
+      "category": "Moonlight",
+      "description": "UMBREON evolved from exposure to the  moon's energy pulses. It lurks in darkness  and waits for its foes to move. The rings  on its body glow when it leaps to attack.",
+      "pokemonScale": 317,
+      "trainerScale": 256
+    },
+    "steelix": {
+      "category": "Iron Snake",
+      "description": "STEELIX live even further underground  than ONIX. This Pokémon is known to dig  toward the earth's core, reaching a depth  of over six-tenths of a mile underground.",
+      "pokemonScale": 256,
+      "trainerScale": 516
+    },
+    "scizor": {
+      "category": "Pincer",
+      "description": "A SCIZOR has a body with the hardness of  steel. It is not easily fazed by ordinary  sorts of attacks. It flaps its wings to  regulate its body temperature.",
+      "pokemonScale": 278,
+      "trainerScale": 256
+    },
+    "kingdra": {
+      "category": "Dragon",
+      "description": "It sleeps quietly, deep on the seafloor.  When it comes up to the surface, it  creates a huge whirlpool that can swallow  even ships.",
+      "pokemonScale": 256,
+      "trainerScale": 287
+    },
+    "blissey": {
+      "category": "Happiness",
+      "description": "If it senses sadness with its fluffy fur,  a BLISSEY will rush over to the sad person,  however far away, to share an egg of  happiness that brings a smile to any face.",
+      "pokemonScale": 256,
+      "trainerScale": 310
+    },
+    "porygon2": {
+      "category": "Virtual",
+      "description": "It was created by humans using the power  of science. It has been given artificial  intelligence that enables it to learn new  gestures and emotions on its own.",
+      "pokemonScale": 320,
+      "trainerScale": 256
+    },
+    "bellossom": {
+      "category": "Flower",
+      "description": "Its flower petals deepen in color through  exposure to sunlight. When cloudy weather  persists, it does a dance that is thought  to be a ritual for summoning the sun.",
+      "pokemonScale": 472,
+      "trainerScale": 256
+    },
+    "politoed": {
+      "category": "Frog",
+      "description": "The curled hair on its head proves its  status as a king. It is said that the  longer and curlier the hair, the more  respect it earns from its peers.",
+      "pokemonScale": 289,
+      "trainerScale": 256
+    },
+    "slowking": {
+      "category": "Royal",
+      "description": "It undertakes research every day to  solve the mysteries of the world.  However, it apparently forgets everything  if the SHELLDER on its head comes off.",
+      "pokemonScale": 256,
+      "trainerScale": 309
+    },
+    "hitmontop": {
+      "category": "Handstand",
+      "description": "Its technique of kicking while spinning is  a remarkable mix of both offense and  defense. HITMONTOP travel faster  spinning than they do walking.",
+      "pokemonScale": 256,
+      "trainerScale": 257
+    }
+  }
+}

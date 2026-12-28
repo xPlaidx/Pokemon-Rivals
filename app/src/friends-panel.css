@@ -1,0 +1,118 @@
+html body .friends-panel .friends-heading {
+  justify-content: space-between;
+  gap: 6px;
+}
+.friends-heading .friends-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.friends-collapse > svg { flex: none; color: var(--muted); }
+.friends-collapse:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.friends-heading .friends-online i { flex: none; }
+.friends-heading .friends-heading-actions { display: flex; flex: none; align-items: center; gap: 5px; }
+html body .friends-panel .friends-heading-actions > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.friends-heading-actions > .btn svg { flex: none; }
+@media (max-width: 360px) {
+  html body .friends-panel .friends-online { padding-inline: 7px; }
+  .friends-heading-actions .friends-wishlist-button svg { display: none; }
+}
+.battles-heading .battles-messages-button { position: relative; }
+.battles-messages-button .message-count-badge { position: absolute; top: -3px; right: -3px; margin: 0; }
+@media (max-width: 360px) {
+  .battles-heading { gap: 6px; }
+  .battles-heading-actions { gap: 4px; }
+  .battles-heading h1 svg { display: none; }
+}
+.friends-body:not([hidden]) { display: grid; gap: 12px; }
+html body .friends-panel .friends-body .friend-list > .friend-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px 2px;
+}
+html body .friends-panel .friends-body .friend-list .friend-open {
+  min-height: 44px;
+  gap: 8px;
+}
+.friends-body .friend-open .friend-avatar { flex: 0 0 auto; }
+.friends-body .friend-open .friend-name { grid-template-columns: minmax(0, 1fr); width: 100%; }
+.friends-body .friend-open .presence i { flex: none; }
+.friends-body .friend-open :is(.presence > span, .record-line) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .friends-panel .friend-list .friend-quick-actions {
+  grid-auto-flow: column;
+  grid-auto-columns: 44px;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+html body .friends-panel .friend-list .friend-quick-actions > .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+@media (max-width: 360px) {
+  .friends-body .friend-open .friend-avatar { max-width: 32px; max-height: 32px; }
+  html body .friends-body .friend-open .friend-name :is(.record-line, .presence) { font-size: .68rem; }
+}
+
+.trade-wishlist-own { display: grid; justify-items: start; gap: 6px; }
+.trade-wishlist-own > .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.friend-trade-wants { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.friend-trade-wants > small, .trade-wishlist-selection > small { color: var(--muted); }
+.trade-wishlist-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.trade-wishlist-chip, .trade-wishlist-picks .btn {
+  display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 7px 0 3px; min-height: 29px; font-size: .76rem;
+}
+html body .trade-wishlist-dialog { color: var(--text); margin: auto; width: min(410px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 14px; overflow: auto; }
+.trade-wishlist-dialog::backdrop { background: #05060799; backdrop-filter: blur(4px); }
+.trade-wishlist-dialog form { margin: 0; display: grid; gap: 9px; }
+.trade-wishlist-dialog h2, .trade-wishlist-dialog p { margin: 0; }
+.trade-wishlist-dialog input { width: 100%; min-height: 44px; box-sizing: border-box; font-size: 16px; }
+.trade-wishlist-selection { display: grid; gap: 4px; }
+.trade-wishlist-slots, .trade-wishlist-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+html body .trade-wishlist-dialog .trade-wishlist-tile {
+  min-height: 61px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-width: 0; padding: 3px 4px; text-align: center; margin: 0; font-size: .76rem;
+  overflow-wrap: anywhere;
+}
+.trade-wishlist-slots .trade-wishlist-tile > span:first-child { min-height: 38px; display: grid; place-items: center; }
+.trade-wishlist-slots .trade-wishlist-tile[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.trade-wishlist-browser { display: grid; gap: 6px; min-width: 0; }
+.trade-wishlist-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, auto) 44px; gap: 4px; }
+.trade-wishlist-filters select { min-width: 0; width: 100%; min-height: 44px; font-size: .78rem; padding-inline: 6px; }
+.trade-wishlist-filters .icon-button { width: 44px; height: 44px; }
+.trade-wishlist-results { max-height: min(36dvh, 275px); overflow: auto; padding: 1px 7px 1px 1px; }
+.trade-wishlist-more { grid-column: 1 / -1; }
+.trade-wishlist-remove { justify-self: center; min-height: 44px; }
+@media (max-width: 350px) {
+  .trade-wishlist-filters { grid-template-columns: minmax(0, 1fr) 44px; }
+  .trade-wishlist-filters select:first-child { grid-column: 1 / -1; }
+}
+
+.battle-items { display: grid; gap: 6px; margin: 8px 0; }
+.battle-items p { margin: 0; }
+.battle-items select { max-width: 60%; min-width: 0; }

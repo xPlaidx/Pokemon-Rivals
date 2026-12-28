@@ -1,0 +1,91 @@
+.poke-mart .mart-special-orders,
+.items-bag .bag-restock-entry {
+  margin-block: 0 8px;
+  padding: 0;
+  overflow: clip;
+}
+.mart-special-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  text-align: start;
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mart-special-header > strong { font-size: 14px; line-height: 1.25; min-width: 0; }
+.mart-special-header > svg { color: var(--accent); flex: none; }
+.mart-special-header:focus-visible {
+  outline-offset: -3px;
+}
+.mart-special-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.mart-special-caret {
+  color: var(--accent);
+  display: flex;
+  transform: rotate(90deg);
+}
+.mart-special-header[aria-expanded="true"] .mart-special-caret { transform: rotate(-90deg); }
+.mart-special-content {
+  padding: 0 0.75rem 0.65rem;
+}
+.mart-special-content ul {
+  display: grid;
+  gap: 0.36rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.mart-special-content li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.34rem 0.45rem;
+  gap: 0.45rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.mart-special-item {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+  overflow-wrap: anywhere;
+}
+.mart-special-item strong { font-size: 0.94rem; }
+.mart-special-item small, .mart-special-content > p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.mart-special-content > p { margin: 0.45rem 0 0; }
+.mart-special-content .mart-special-buy {
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  white-space: nowrap;
+}
+
+.mart-special-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: .4rem;
+  row-gap: .12rem;
+}
+.mart-special-content li[data-rarity="rare"] {
+  background: color-mix(in srgb, #a47ace 14%, var(--well));
+  outline: 1px solid color-mix(in srgb, #a47ace 50%, transparent);
+  outline-offset: -1px;
+}
+
+@media(max-width: 340px) { .mart-special-header { gap: 5px; padding-inline: 9px; } .mart-special-count { font-size: 11px; } }
+
+.mart-special-reset strong { font-variant-numeric: tabular-nums; color: var(--text); }

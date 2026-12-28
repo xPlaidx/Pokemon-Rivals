@@ -1,0 +1,35 @@
+/* Keep the type and PP row intact; base stats are plain text, not pills. */
+.battle-move-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 6px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: .625rem;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.battle-move-figures > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+  letter-spacing: .025em;
+}
+.battle-move-figures > span + span {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 6px;
+}
+.battle-move-figures b {
+  color: var(--text);
+  font-size: .75rem;
+  letter-spacing: normal;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .battle-move-figures { gap: 2px 4px; font-size: .5625rem; }
+  .battle-move-figures > span + span { padding-inline-start: 4px; }
+  .battle-move-figures b { font-size: .625rem; }
+}

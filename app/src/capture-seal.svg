@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="scene-emblem capture-seal" aria-hidden="true" focusable="false" viewBox="-82 -82 164 164">
+  <defs>
+    <linearGradient id="capture-shell" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffbf9d"/>
+      <stop offset=".25" stop-color="#e85c61"/>
+      <stop offset="1" stop-color="#792744"/>
+    </linearGradient>
+    <linearGradient id="capture-ivory" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff3d8"/>
+      <stop offset="1" stop-color="#a9bbcc"/>
+    </linearGradient>
+  </defs>
+  <g transform="scale(1.08)" opacity=".77">
+    <g class="seal-dial" fill="none">
+      <circle r="68" stroke="#86c8dfa0" stroke-width="1.1" stroke-dasharray=".8 7.34"/>
+      <circle r="63" stroke="#80bac5" stroke-opacity=".24" stroke-width="1"/>
+      <path d="M-60-22A64 64 0 0 1-22-60 M22-60A64 64 0 0 1 60-22 M60 22A64 64 0 0 1 22 60 M-22 60A64 64 0 0 1-60 22" stroke="#a7e5f2" stroke-opacity=".64" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M0-73v6 M73 0h-6 M0 73v-6 M-73 0h6" stroke="#c1f3fb" stroke-opacity=".68" stroke-width="1.25"/>
+    </g>
+  </g>
+  <g class="seal-swords">
+    <g class="seal-blade seal-blade-left">
+      <rect x="-102" y="-102" width="204" height="204" fill="none" stroke="none"/>
+      <g transform="rotate(-43) scale(1.62)">
+        <path d="M0-61 5-50 3.5 32.5 11 32.5 11 37.5 3.5 38.5 3.5 50.5 6 53.5 3 57.5H-3L-6 53.5-3.5 50.5V38.5L-11 37.5V32.5H-3.5L-5-50Z" fill="#8eddf7" stroke="#17425f" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M0-50V30.5" stroke="#f7ffff" stroke-opacity=".65" stroke-width="1.2"/>
+      </g>
+    </g>
+    <g class="seal-blade seal-blade-right">
+      <rect x="-102" y="-102" width="204" height="204" fill="none" stroke="none"/>
+      <g transform="rotate(43) scale(1.62)">
+        <path d="M0-61 5-50 3.5 32.5 11 32.5 11 37.5 3.5 38.5 3.5 50.5 6 53.5 3 57.5H-3L-6 53.5-3.5 50.5V38.5L-11 37.5V32.5H-3.5L-5-50Z" fill="#8eddf7" stroke="#17425f" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M0-50V30.5" stroke="#f7ffff" stroke-opacity=".65" stroke-width="1.2"/>
+      </g>
+    </g>
+  </g>
+  <g transform="scale(.94)">
+    <g class="seal-cover seal-cover-top">
+      <path d="M-49 0a49 49 0 0 1 98 0Z" fill="url(#capture-shell)" stroke="#121d31" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g class="seal-cover seal-cover-bottom">
+      <path d="M-49 0a49 49 0 0 0 98 0Z" fill="url(#capture-ivory)" stroke="#121d31" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g class="crest-button">
+    <circle r="14" fill="#111d31"/>
+    <circle r="11" fill="url(#capture-ivory)" stroke="#a2dae3" stroke-width="1.25"/>
+    <circle r="8" fill="none" stroke="#586e80" stroke-width=".9"/>
+  </g>
+  <circle class="crest-pulse" data-intro-only="true" r="14" fill="none" stroke="#b1f7ff" stroke-width="1.3"/>
+</svg>

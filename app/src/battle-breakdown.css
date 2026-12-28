@@ -1,0 +1,71 @@
+.breakdown-card.panel { min-width: 0; display: block; padding: 0; margin: 0; flex: none; overflow: hidden; text-align: left; }
+.breakdown-card button { font: inherit; color: inherit; cursor: pointer; }
+.breakdown-card button:focus-visible, .breakdown-card select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.breakdown-trigger {
+  display: grid; grid-template-columns: 34px minmax(0,1fr) 18px; align-items: center;
+  gap: 9px; text-align: left; border: 0; padding: 11px 12px; width: 100%; background: none; min-height: 56px;
+}
+.breakdown-icon { background: color-mix(in srgb,var(--accent) 15%,var(--well)); color: var(--accent); border-radius: 10px; display: grid; place-items: center; height: 34px; }
+.breakdown-trigger-copy strong { display: block; font-size: .98rem; line-height: 1.15; }
+.breakdown-trigger-copy small, .breakdown-mvp small, .breakdown-muted { display: block; color: var(--muted); font-size: .74rem; line-height: 1.22; margin-top: 3px; }
+.breakdown-caret { color: var(--muted); display: grid; place-items: center; transform: rotate(90deg); }
+.breakdown-trigger[aria-expanded="true"] .breakdown-caret { transform: rotate(-90deg); }
+.breakdown-body { padding: 0 11px 12px; display: grid; gap: 8px; }
+.breakdown-body[hidden] { display: none; }
+.breakdown-mvp { display: grid; align-items: center; grid-template-columns: 42px minmax(0,1fr) auto; gap: 8px; padding: 7px 9px; background: color-mix(in srgb,#ffd77f 10%,var(--well)); border: 1px solid color-mix(in srgb,#ffd77f 34%,transparent); border-radius: 13px; }
+.breakdown-mvp strong, .breakdown-detail strong { display: block; line-height: 1.15; overflow-wrap: anywhere; }
+.breakdown-mvp-badge { font-size: .68rem; letter-spacing: .055em; font-weight: 850; color: var(--text); }
+.breakdown-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin: 0; }
+.breakdown-stats div { background: var(--well); border-radius: 8px; padding: 6px 7px; }
+.breakdown-stats dt { color: var(--muted); margin: 0; font-size: .67rem; }
+.breakdown-stats dd { margin: 1px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.breakdown-subhead { font-size: .76rem; color: var(--muted); font-weight: 780; margin: 0 0 6px; }
+.breakdown-team { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.breakdown-team button { padding: 5px 3px; display: grid; justify-items: center; align-content: center; background: var(--well); border: 1px solid var(--line); border-radius: 11px; min-height: 49px; min-width: 0; }
+.breakdown-team button span:last-child { max-width: 100%; font-size: .72rem; font-weight: 740; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.breakdown-detail { background: color-mix(in srgb,var(--accent) 6%,var(--well)); border: 1px solid var(--line); border-radius: 12px; padding: 9px; display: grid; gap: 7px; }
+.breakdown-moves, .breakdown-contributors { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; min-width: 0; }
+.breakdown-moves li { border-top: 1px solid var(--line); padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.breakdown-moves li strong { font-size: .76rem; }
+.breakdown-moves li small { font-size: .68rem; color: var(--muted); }
+.breakdown-moves li > span { font-size: .67rem; color: var(--accent); text-align: right; }
+.breakdown-games { background: var(--well); border: 1px solid var(--line); padding: 3px 5px 3px 7px; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.breakdown-games > span { color: var(--muted); flex: 1; font-size: .68rem; text-transform: uppercase; font-weight: 780; letter-spacing: .045em; line-height: 1.12; }
+.breakdown-card :is(.breakdown-games,.breakdown-tabs) button { min-height: 44px; border: 1px solid transparent; border-radius: 8px; padding: 2px 7px; background: none; font-size: .74rem; font-weight: 750; }
+.breakdown-card button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb,var(--accent) 13%,var(--well)); }
+.breakdown-tabs, .breakdown-trainers, .breakdown-lineups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.breakdown-lineups { align-items: start; }
+.breakdown-trainers > div { background: var(--well); border-radius: 9px; padding: 6px 7px; border-inline-start: 2px solid var(--accent); min-width: 0; }
+.breakdown-trainers > div + div { border-inline-start-color: #eab782; }
+.breakdown-trainers strong, .breakdown-trainers small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.breakdown-trainers strong { font-size: .8rem; }
+.breakdown-trainers small { font-size: .67rem; color: var(--muted); margin-top: 1px; }
+.breakdown-compare { font-variant-numeric: tabular-nums; border-collapse: collapse; width: 100%; table-layout: fixed; text-align: center; }
+.breakdown-compare col:nth-child(2) { width: 44%; }
+.breakdown-compare thead th { padding: 0; height: 0; line-height: 0; }
+.breakdown-compare tbody > tr + tr { border-top: 1px solid var(--line); }
+.breakdown-compare th { padding: 4px 1px; color: var(--muted); font-size: .72rem; font-weight: 700; }
+.breakdown-compare td { font-size: .81rem; font-weight: 800; padding: 4px 1px; }
+.breakdown-leading-value { display: inline-block; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); line-height: 1.2; }
+.breakdown-contributors button { width: 100%; padding: 5px 4px; display: grid; grid-template-columns: 29px minmax(0,1fr); gap: 4px; min-height: 44px; align-items: center; background: var(--well); border: 1px solid transparent; border-radius: 8px; text-align: left; }
+.breakdown-contributors button strong { display: block; font-size: .73rem; overflow-wrap: anywhere; }
+.breakdown-contributors button small { display: block; color: var(--muted); font-size: .67rem; line-height: 1.16; }
+.breakdown-note { color: var(--muted); font-size: .7rem; line-height: 1.22; margin: 0; }
+.breakdown-opponent { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; justify-content: space-between; color: var(--muted); font-size: .75rem; }
+.breakdown-opponent select { color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 8px; min-height: 44px; max-width: 100%; padding: 4px; }
+
+/* Match the existing breakdown card; items are the main event, moves are a short second line. */
+.recap-opponent h4 { margin: 2px 2px 9px; font-size:.88rem; font-weight:770; overflow-wrap:anywhere; }
+.recap-lineup,.recap-move-pills { list-style:none; margin:0; padding:0; }
+.recap-lineup { display:grid; gap:6px; }
+.recap-mon { padding:7px 8px; background:var(--well); border:1px solid var(--line); border-radius:11px; }
+.recap-mon-head { display:grid; grid-template-columns:34px minmax(0,1fr) minmax(0,1.05fr); gap:6px; align-items:center; }
+.recap-mon-head strong,.recap-item { overflow-wrap:anywhere; }
+.recap-mon-head strong { font-size:.79rem; }
+.recap-item { display:grid; justify-items:end; text-align:right; }
+.recap-item small { color:var(--muted); font-size:.65rem; }
+.recap-item > span { display:flex; align-items:center; justify-content:end; gap:4px; font-size:.75rem; font-weight:760; }
+.recap-item img { flex:none; }
+.recap-move-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.recap-move-pills li { background:color-mix(in srgb,var(--accent) 9%,var(--well)); border:1px solid var(--line); border-radius:999px; padding:2px 6px; font-size:.67rem; color:var(--text); overflow-wrap:anywhere; }
+.recap-no-moves { font-size:.67rem; color:var(--muted); margin:4px 0 0; }

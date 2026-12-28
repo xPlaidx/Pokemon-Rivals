@@ -1,0 +1,32 @@
+.pokemon-detail-values .evolution-checklist > .evolution-checklist-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+
+  gap: 8px;
+  padding: 7px 10px 8px;
+  min-width: 0;
+}
+.pokemon-detail-values .evolution-checklist > .evolution-checklist-item:has(> .evolution-action) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.evolution-checklist-item .evolution-copy { display: grid; gap: 1px; min-width: 0; }
+.evolution-checklist-item .evolution-copy small { color: var(--muted); line-height: 1.2; }
+.evolution-checklist-item .evolution-action {
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: .75rem;
+  font-size: .88rem;
+  white-space: nowrap;
+}
+.evolution-alternatives {
+  display: flex; align-items: center; gap: 7px; min-height: 44px; width: 100%;
+  text-align: start; color: var(--text); font: inherit;
+  background: none; border: 0; padding: 0 6px; cursor: pointer;
+}
+.evolution-alternatives:focus-visible { outline: 2px solid var(--accent); }
+.evolution-checklist-item .evolution-copy strong { display: flex; align-items: center; gap: 6px; }
+
+.evolution-checklist-item .evolution-copy strong { overflow-wrap: anywhere; }
+.evolution-checklist-item .evolution-registered { flex: none; }

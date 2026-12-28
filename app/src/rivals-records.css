@@ -1,0 +1,71 @@
+.rivals-records, .rivals-record-panel, .rivals-recent, .rivals-stats-card, .rivals-rematch { display: grid; gap: 10px; min-width: 0; }
+.battle-rooms + .rivals-stats-card { margin-block-start: 12px; }
+.rivals-stats-open { width: 100%; min-height: 52px; display: grid; grid-template-columns: 24px minmax(0,1fr) 18px; gap: 10px; align-items: center; text-align: left; background: none; border: 0; padding: 0; color: var(--text); }
+.rivals-stats-open > span { display: grid; gap: 2px; }
+.rivals-stats-open strong { font-size: 1.08rem; }
+.rivals-stats-open svg, .rivals-outcome[data-outcome=win] { color: var(--accent); }
+.rivals-stats-open small, .rivals-series small, .rivals-recent small { color: var(--muted); }
+.rivals-series, .rivals-opponent, .rivals-recent header, .rivals-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rivals-series { background: var(--well); border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; }
+.rivals-series-label { display: grid; gap: 2px; }
+.rivals-series-score { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.rivals-series-score b { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+.rivals-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.rivals-actions .btn { flex: 1 0 auto; }
+.rivals-actions .btn, .rivals-opponent .btn, .rivals-segment button, .rivals-filter select { min-height: 44px; margin: 0; }
+.rivals-rematch p, .rivals-records p, .rivals-records h2 { margin: 0; }
+.rivals-rematch { padding-block: 4px; }
+.rivals-record-panel { gap: 12px; }
+.rivals-totals { padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.rivals-totals > div { display: grid; gap: 5px; padding: 10px; background: var(--well); border: 1px solid var(--line); border-radius: 12px; }
+.rivals-totals dt { color: var(--muted); font-size: .8rem; }
+.rivals-totals dd { margin: 0; font-weight: 750; color: var(--accent); }
+.rivals-recent ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.rivals-recent li { border-top: 1px solid var(--line); padding: 9px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rivals-result-info { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.rivals-opponents { color: var(--muted); font-size: .85rem; }
+.rivals-opponents button { border: 0; background: none; padding: 0; min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.rivals-outcome { font-weight: 750; }
+.rivals-records h2 { font-size: 1.1rem; }
+.rivals-filter select { width: auto; max-width: 100%; }
+@media(max-width: 350px) { .rivals-totals > div { padding: 7px; } }
+.rivals-match-length { justify-self: center; }
+.rivals-match-length button { min-height: 44px; }
+.rivals-record-page > .subpage-heading { margin-bottom: 10px; }
+.rivals-filter > strong { color: var(--text); font-size: .9rem; }
+.rivals-filter select { border: 1px solid var(--line); border-radius: 12px; background: var(--well); padding: 0 10px; font: inherit; color: var(--text); }
+.rivals-match-length { display: inline-grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: min(100%, 270px); margin-inline: auto; }
+
+/* Only the finished friend series is a result card; previews and between-game controls stay compact. */
+.rivals-rematch .rivals-series-final {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  text-align: center;
+  padding: 12px;
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+  background: linear-gradient(130deg, color-mix(in srgb, var(--accent) 13%, var(--well)), var(--well));
+}
+.rivals-series-final .rivals-series-label { overflow-wrap: anywhere; }
+.rivals-series-final .rivals-series-label strong { font-size: 1.13rem; }
+.rivals-series-final .rivals-series-label small {
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.rivals-series-final .rivals-series-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.rivals-series-final .rivals-series-score small { font-size: .75rem; overflow-wrap: anywhere; }
+.rivals-series-final .rivals-series-score b { font-size: 1.7rem; line-height: 1.2; }
+.rivals-rematch-final .rivals-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rivals-rematch-final .rivals-actions .btn:last-child:not(:only-child) {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border-color: transparent;
+  box-shadow: none;
+}

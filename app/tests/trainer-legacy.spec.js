@@ -1,0 +1,46 @@
+import {test, expect} from "@playwright/test";
+import {setup} from "../server/test-support/hoenn-journey.js";
+import {GUEST_KEY} from "../src/guest.js";
+import {recordLegacyClear, recordLegacyPokemon} from "../shared/trainer-legacy.js";
+test("Trainer Legacy entry points, exact button sizing, and linked pages", async ({page})=>{
+  await page.clock.setFixedTime(new Date("2026-12-17T14:18:00-06:00"));
+  await page.setViewportSize({width:393,height:852});
+  await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
+  const {store}=setup(),data=JSON.parse(store.getItem(GUEST_KEY)),p=data.player;
+  p.regionsOpen=["johto","hoenn"];p.party[1].nickname="Drift";
+  recordLegacyPokemon(p,"catch",p.party[1],{region:"johto",label:"dragons-den"},Date.UTC(2026,11,8));
+  recordLegacyClear(p,"johto",p.party,Date.UTC(2026,11,15));
+  await page.route("**/api/**",route=>route.abort());
+  await page.addInitScript(({key,data})=>{
+    localStorage.setItem(key,JSON.stringify(data));
+    localStorage.setItem("rivals.mode","guest");
+    localStorage.setItem("rivals.whats-changed.v1","999.0.0");
+  },{key:GUEST_KEY,data});
+  await page.goto("/");
+  await page.getByRole("button",{name:/Trainer ID\. Press/}).click();
+  await page.getByRole("button",{name:"Hall of Fame",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Johto Champion",exact:true}).first()).toBeVisible();
+  await expect(page.getByText("Team not recorded for this clear.").first()).toBeVisible();
+  if (process.env.RIVALS_CAPTURE_MAIN_HALL)
+    await page.screenshot({path:process.env.RIVALS_CAPTURE_MAIN_HALL, animations:"disabled"});
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"Adventure Log",exact:true}).click();
+  await expect(page.getByRole("button",{name:/Became Johto Champion Open your winning team/})).toBeVisible();
+  await page.getByRole("combobox",{name:"Region",exact:true}).selectOption("johto");
+  await page.getByRole("button",{name:/Became Johto Champion Open your winning team/}).click();
+  await expect(page.getByRole("heading",{name:"Johto Champion",exact:true}).first()).toBeVisible();
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"Close Trainer ID"}).click();
+  await page.getByRole("button",{name:/Drift, level/}).click();
+  const dimensions=await page.locator(".detail-links-legacy .held-item-link").evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
+  expect(dimensions).toHaveLength(4);
+  expect(dimensions.every(([w,h])=>Math.abs(w-dimensions[0][0])<=1&&h===dimensions[0][1])).toBe(true);
+  await page.screenshot({path:test.info().outputPath("legacy-button-parity.png")});
+  await page.getByRole("button",{name:"Memories",exact:true}).click();
+  await expect(page.getByText("Entered the Hall of Fame")).toBeVisible();
+  await expect(page.getByText(/Caught Dragonite/)).toBeVisible();
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"Ribbons",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Johto Champion Ribbon",exact:true})).toBeVisible();
+});

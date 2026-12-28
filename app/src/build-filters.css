@@ -1,0 +1,19 @@
+/* Use the Collection search treatment in one compact row. */
+.build-filter-bar { display:grid; gap:8px; min-width:0; margin:0; }
+.build-search-row.collection-filters { margin:0; min-width:0; }
+.build-search-row .build-search { flex:1; min-width:0; }
+.build-search-row .app-select-field { flex:0 0 clamp(112px,36%,150px); min-width:0; margin:0; }
+.build-search-row .app-select-control { min-width:0; width:100%; }
+.build-search-row select { width:100%; min-width:0; min-height:44px; }
+.build-filter-summary { display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0; }
+.build-filter-summary .build-filter-reset { min-height:36px; padding:4px 12px; width:auto; margin:0; font-size:.8rem; }
+.build-filter-summary small { text-align:end; font-variant-numeric:tabular-nums; }
+.desktop-build-search-row.collection-filters { width:auto; flex:0 1 auto; }
+.desktop-build-search-row .app-select-field { flex:0 0 135px; }
+.desktop-build-search-row select { min-height:39px; }
+.desktop-build-filters .build-filter-summary { justify-content:flex-end; }
+.lab-competitive-search.build-search { min-width:0; }
+.lab-competitive-search.build-search input { flex:1; min-width:0; }
+.build-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance:none; display:none; }
+.desktop-build-search-row .lab-competitive-search { box-sizing:border-box; min-height:44px; height:44px; padding:0 10px; }
+.desktop-build-search-row .lab-competitive-search input { box-sizing:border-box; min-height:0; height:100%; margin:0; padding:0; }

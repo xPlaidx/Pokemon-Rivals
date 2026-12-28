@@ -1,0 +1,7420 @@
+{
+  "provenance": {
+    "revision": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+    "inputs": {
+      "src/data/trainers.h": "d5742b3218d74592404cbd5cfe51a35b7ad13b169e035f5cf779e24297dd8aa1",
+      "src/data/trainer_parties.h": "cedc9bd12f4a004a888e45bd62cef5d965c6ce382fea60f55aa6f05f091cb932",
+      "src/data/text/species_names.h": "73e87117c98828423b7fc15565bd2a839a0671665fb7c1c1b26264d7d7a8912f",
+      "charmap.txt": "e70b91cf9341d7c78239b14bd14e8f67be675d4f1b65d270fdb13d9a413c68d4",
+      "src/battle_main.c": "ee79b86ff0f681ab783b363135fd84d050e7123bea2a77c5530f2c7ddc8b8408",
+      "src/pokemon.c": "3607b9aca9c3c02b3d0bbe0117fe00ac8a4f4baeca2161fdf19c56156f3434dd"
+    },
+    "trainerAttributes": "CreateNPCTrainerParty in battle_main.c and CreateBoxMon in pokemon.c; original fixed IVs, zero EVs and personality-derived nature/gender/ability. Tate/Liza retain their source personality while battles use Rivals singles."
+  },
+  "gyms": [
+    {
+      "id": "rustboro-gym",
+      "class": "Gym Leader",
+      "name": "Roxanne",
+      "party": [
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "tackle",
+            "defense_curl",
+            "rock_throw",
+            "rock_tomb"
+          ],
+          "personality": 705656,
+          "nature": "Docile",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "tackle",
+            "defensecurl",
+            "rockthrow",
+            "rocktomb"
+          ]
+        },
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "tackle",
+            "defense_curl",
+            "rock_throw",
+            "rock_tomb"
+          ],
+          "personality": 1411192,
+          "nature": "Quiet",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "tackle",
+            "defensecurl",
+            "rockthrow",
+            "rocktomb"
+          ]
+        },
+        {
+          "species": "Nosepass",
+          "level": 15,
+          "item": "oran_berry",
+          "moves": [
+            "block",
+            "harden",
+            "tackle",
+            "rock_tomb"
+          ],
+          "personality": 2176376,
+          "nature": "Lonely",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Sturdy",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "block",
+            "harden",
+            "tackle",
+            "rocktomb"
+          ],
+          "heldItem": "oranberry"
+        }
+      ],
+      "area": "rustboro-gym",
+      "badge": "stone",
+      "badgeName": "Stone Badge",
+      "number": 1,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_roxanne",
+      "sourcePic": "leader_roxanne",
+      "items": [
+        "potion",
+        "potion"
+      ]
+    },
+    {
+      "id": "dewford-gym",
+      "class": "Gym Leader",
+      "name": "Brawly",
+      "party": [
+        {
+          "species": "Machop",
+          "level": 16,
+          "moves": [
+            "karate_chop",
+            "low_kick",
+            "seismic_toss",
+            "bulk_up"
+          ],
+          "personality": 606600,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Guts",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "karatechop",
+            "lowkick",
+            "seismictoss",
+            "bulkup"
+          ]
+        },
+        {
+          "species": "Meditite",
+          "level": 16,
+          "moves": [
+            "focus_punch",
+            "light_screen",
+            "reflect",
+            "bulk_up"
+          ],
+          "personality": 1315720,
+          "nature": "Calm",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pure Power",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "focuspunch",
+            "lightscreen",
+            "reflect",
+            "bulkup"
+          ]
+        },
+        {
+          "species": "Makuhita",
+          "level": 19,
+          "item": "sitrus_berry",
+          "moves": [
+            "arm_thrust",
+            "vital_throw",
+            "reversal",
+            "bulk_up"
+          ],
+          "personality": 2024584,
+          "nature": "Lax",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "armthrust",
+            "vitalthrow",
+            "reversal",
+            "bulkup"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "dewford-gym",
+      "badge": "knuckle",
+      "badgeName": "Knuckle Badge",
+      "number": 2,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_brawly",
+      "sourcePic": "leader_brawly",
+      "items": [
+        "superpotion",
+        "superpotion"
+      ]
+    },
+    {
+      "id": "mauville-gym",
+      "class": "Gym Leader",
+      "name": "Wattson",
+      "party": [
+        {
+          "species": "Voltorb",
+          "level": 20,
+          "moves": [
+            "rollout",
+            "spark",
+            "self_destruct",
+            "shock_wave"
+          ],
+          "personality": 722056,
+          "nature": "Docile",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Soundproof",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "rollout",
+            "spark",
+            "selfdestruct",
+            "shockwave"
+          ]
+        },
+        {
+          "species": "Electrike",
+          "level": 20,
+          "moves": [
+            "shock_wave",
+            "leer",
+            "quick_attack",
+            "howl"
+          ],
+          "personality": 1535112,
+          "nature": "Serious",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Static",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shockwave",
+            "leer",
+            "quickattack",
+            "howl"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 22,
+          "moves": [
+            "supersonic",
+            "shock_wave",
+            "thunder_wave",
+            "sonic_boom"
+          ],
+          "personality": 2300808,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Magnet Pull",
+          "ivs": {
+            "hp": 26,
+            "atk": 26,
+            "def": 26,
+            "spa": 26,
+            "spd": 26,
+            "spe": 26
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "supersonic",
+            "shockwave",
+            "thunderwave",
+            "sonicboom"
+          ]
+        },
+        {
+          "species": "Manectric",
+          "level": 24,
+          "item": "sitrus_berry",
+          "moves": [
+            "quick_attack",
+            "thunder_wave",
+            "shock_wave",
+            "howl"
+          ],
+          "personality": 3113352,
+          "nature": "Brave",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Static",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "quickattack",
+            "thunderwave",
+            "shockwave",
+            "howl"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "mauville-gym",
+      "badge": "dynamo",
+      "badgeName": "Dynamo Badge",
+      "number": 3,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_wattson",
+      "sourcePic": "leader_wattson",
+      "items": [
+        "superpotion",
+        "superpotion"
+      ]
+    },
+    {
+      "id": "lavaridge-gym",
+      "class": "Gym Leader",
+      "name": "Flannery",
+      "party": [
+        {
+          "species": "Numel",
+          "level": 24,
+          "moves": [
+            "overheat",
+            "take_down",
+            "magnitude",
+            "sunny_day"
+          ],
+          "personality": 660088,
+          "nature": "Jolly",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "overheat",
+            "takedown",
+            "magnitude",
+            "sunnyday"
+          ]
+        },
+        {
+          "species": "Slugma",
+          "level": 24,
+          "moves": [
+            "overheat",
+            "smog",
+            "light_screen",
+            "sunny_day"
+          ],
+          "personality": 1369720,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Magma Armor",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "overheat",
+            "smog",
+            "lightscreen",
+            "sunnyday"
+          ]
+        },
+        {
+          "species": "Camerupt",
+          "level": 26,
+          "moves": [
+            "overheat",
+            "tackle",
+            "sunny_day",
+            "attract"
+          ],
+          "personality": 2180728,
+          "nature": "Adamant",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Magma Armor",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "overheat",
+            "tackle",
+            "sunnyday",
+            "attract"
+          ]
+        },
+        {
+          "species": "Torkoal",
+          "level": 29,
+          "item": "white_herb",
+          "moves": [
+            "overheat",
+            "sunny_day",
+            "body_slam",
+            "attract"
+          ],
+          "personality": 2942840,
+          "nature": "Modest",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "White Smoke",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "overheat",
+            "sunnyday",
+            "bodyslam",
+            "attract"
+          ],
+          "heldItem": "whiteherb"
+        }
+      ],
+      "area": "lavaridge-gym",
+      "badge": "heat",
+      "badgeName": "Heat Badge",
+      "number": 4,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_flannery",
+      "sourcePic": "leader_flannery",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "petalburg-gym",
+      "class": "Gym Leader",
+      "name": "Norman",
+      "party": [
+        {
+          "species": "Spinda",
+          "level": 27,
+          "moves": [
+            "teeter_dance",
+            "psybeam",
+            "facade",
+            "encore"
+          ],
+          "personality": 606856,
+          "nature": "Docile",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Own Tempo",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "teeterdance",
+            "psybeam",
+            "facade",
+            "encore"
+          ]
+        },
+        {
+          "species": "Vigoroth",
+          "level": 27,
+          "moves": [
+            "slash",
+            "facade",
+            "encore",
+            "faint_attack"
+          ],
+          "personality": 1321864,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Vital Spirit",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "slash",
+            "facade",
+            "encore",
+            "feintattack"
+          ]
+        },
+        {
+          "species": "Linoone",
+          "level": 29,
+          "moves": [
+            "slash",
+            "belly_drum",
+            "facade",
+            "headbutt"
+          ],
+          "personality": 1981576,
+          "nature": "Lonely",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pickup",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "slash",
+            "bellydrum",
+            "facade",
+            "headbutt"
+          ]
+        },
+        {
+          "species": "Slaking",
+          "level": 31,
+          "item": "sitrus_berry",
+          "moves": [
+            "counter",
+            "yawn",
+            "facade",
+            "faint_attack"
+          ],
+          "personality": 2638472,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Truant",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "counter",
+            "yawn",
+            "facade",
+            "feintattack"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "petalburg-gym",
+      "badge": "balance",
+      "badgeName": "Balance Badge",
+      "number": 5,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_norman",
+      "sourcePic": "leader_norman",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "fortree-gym",
+      "class": "Gym Leader",
+      "name": "Winona",
+      "party": [
+        {
+          "species": "Swablu",
+          "level": 29,
+          "moves": [
+            "perish_song",
+            "mirror_move",
+            "safeguard",
+            "aerial_ace"
+          ],
+          "personality": 610936,
+          "nature": "Hasty",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "perishsong",
+            "mirrormove",
+            "safeguard",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Tropius",
+          "level": 29,
+          "moves": [
+            "sunny_day",
+            "aerial_ace",
+            "solar_beam",
+            "synthesis"
+          ],
+          "personality": 1279608,
+          "nature": "Impish",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "sunnyday",
+            "aerialace",
+            "solarbeam",
+            "synthesis"
+          ]
+        },
+        {
+          "species": "Pelipper",
+          "level": 30,
+          "moves": [
+            "water_gun",
+            "supersonic",
+            "protect",
+            "aerial_ace"
+          ],
+          "personality": 1990520,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 25,
+            "atk": 25,
+            "def": 25,
+            "spa": 25,
+            "spd": 25,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "watergun",
+            "supersonic",
+            "protect",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Skarmory",
+          "level": 31,
+          "moves": [
+            "sand_attack",
+            "fury_attack",
+            "steel_wing",
+            "aerial_ace"
+          ],
+          "personality": 2707320,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 26,
+            "atk": 26,
+            "def": 26,
+            "spa": 26,
+            "spd": 26,
+            "spe": 26
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "sandattack",
+            "furyattack",
+            "steelwing",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 33,
+          "item": "oran_berry",
+          "moves": [
+            "earthquake",
+            "dragon_breath",
+            "dragon_dance",
+            "aerial_ace"
+          ],
+          "personality": 3361656,
+          "nature": "Docile",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "earthquake",
+            "dragonbreath",
+            "dragondance",
+            "aerialace"
+          ],
+          "heldItem": "oranberry"
+        }
+      ],
+      "area": "fortree-gym",
+      "badge": "feather",
+      "badgeName": "Feather Badge",
+      "number": 6,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_winona",
+      "sourcePic": "leader_winona",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "mossdeep-gym",
+      "class": "Gym Leader",
+      "name": "Tate & Liza",
+      "double": true,
+      "party": [
+        {
+          "species": "Claydol",
+          "level": 41,
+          "moves": [
+            "earthquake",
+            "ancient_power",
+            "psychic",
+            "light_screen"
+          ],
+          "personality": 768384,
+          "nature": "Lax",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "earthquake",
+            "ancientpower",
+            "psychic",
+            "lightscreen"
+          ]
+        },
+        {
+          "species": "Xatu",
+          "level": 41,
+          "moves": [
+            "psychic",
+            "sunny_day",
+            "confuse_ray",
+            "calm_mind"
+          ],
+          "personality": 1392256,
+          "nature": "Docile",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "psychic",
+            "sunnyday",
+            "confuseray",
+            "calmmind"
+          ]
+        },
+        {
+          "species": "Lunatone",
+          "level": 42,
+          "item": "sitrus_berry",
+          "moves": [
+            "light_screen",
+            "psychic",
+            "hypnosis",
+            "calm_mind"
+          ],
+          "personality": 2215808,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "lightscreen",
+            "psychic",
+            "hypnosis",
+            "calmmind"
+          ],
+          "heldItem": "sitrusberry"
+        },
+        {
+          "species": "Solrock",
+          "level": 42,
+          "item": "sitrus_berry",
+          "moves": [
+            "sunny_day",
+            "solar_beam",
+            "psychic",
+            "flamethrower"
+          ],
+          "personality": 2989440,
+          "nature": "Modest",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "sunnyday",
+            "solarbeam",
+            "psychic",
+            "flamethrower"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "area": "mossdeep-gym",
+      "badge": "mind",
+      "badgeName": "Mind Badge",
+      "number": 7,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_tate_and_liza",
+      "sourcePic": "leader_tate_and_liza",
+      "items": [
+        "hyperpotion",
+        "hyperpotion",
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    },
+    {
+      "id": "sootopolis-gym",
+      "class": "Gym Leader",
+      "name": "Juan",
+      "party": [
+        {
+          "species": "Luvdisc",
+          "level": 41,
+          "moves": [
+            "water_pulse",
+            "attract",
+            "sweet_kiss",
+            "flail"
+          ],
+          "personality": 558728,
+          "nature": "Adamant",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "waterpulse",
+            "attract",
+            "sweetkiss",
+            "flail"
+          ]
+        },
+        {
+          "species": "Whiscash",
+          "level": 41,
+          "moves": [
+            "rain_dance",
+            "water_pulse",
+            "amnesia",
+            "earthquake"
+          ],
+          "personality": 1164936,
+          "nature": "Hasty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "raindance",
+            "waterpulse",
+            "amnesia",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Sealeo",
+          "level": 43,
+          "moves": [
+            "encore",
+            "body_slam",
+            "aurora_beam",
+            "water_pulse"
+          ],
+          "personality": 1667464,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "encore",
+            "bodyslam",
+            "aurorabeam",
+            "waterpulse"
+          ]
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 43,
+          "moves": [
+            "water_pulse",
+            "crabhammer",
+            "taunt",
+            "leer"
+          ],
+          "personality": 2325128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Hyper Cutter",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "waterpulse",
+            "crabhammer",
+            "taunt",
+            "leer"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 46,
+          "item": "chesto_berry",
+          "moves": [
+            "water_pulse",
+            "double_team",
+            "ice_beam",
+            "rest"
+          ],
+          "personality": 2877064,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "waterpulse",
+            "doubleteam",
+            "icebeam",
+            "rest"
+          ],
+          "heldItem": "chestoberry"
+        }
+      ],
+      "area": "sootopolis-gym",
+      "badge": "rain",
+      "badgeName": "Rain Badge",
+      "number": 8,
+      "region": "hoenn",
+      "kind": "gym",
+      "pic": "hoenn_leader_juan",
+      "sourcePic": "leader_juan",
+      "items": [
+        "hyperpotion",
+        "hyperpotion"
+      ]
+    }
+  ],
+  "gymTrainers": {
+    "rustboro-gym": [
+      {
+        "id": "hoenn-josh",
+        "class": "Youngster",
+        "name": "Josh",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 10,
+            "moves": [
+              "tackle"
+            ],
+            "personality": 552840,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "tackle"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-tommy",
+        "class": "Youngster",
+        "name": "Tommy",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": [],
+            "personality": 609160,
+            "nature": "Timid",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 13,
+              "atk": 13,
+              "def": 13,
+              "spa": 13,
+              "spd": 13,
+              "spe": 13
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": [],
+            "personality": 1218184,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-marc",
+        "class": "Hiker",
+        "name": "Marc",
+        "party": [
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": [],
+            "personality": 548488,
+            "nature": "Jolly",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Geodude",
+            "level": 8,
+            "moves": [],
+            "personality": 1096840,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Rock Head",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hiker",
+        "sourcePic": "hiker",
+        "items": []
+      }
+    ],
+    "dewford-gym": [
+      {
+        "id": "hoenn-takao",
+        "class": "Black Belt",
+        "name": "Takao",
+        "party": [
+          {
+            "species": "Machop",
+            "level": 13,
+            "moves": [],
+            "personality": 550536,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_black_belt",
+        "sourcePic": "black_belt",
+        "items": []
+      },
+      {
+        "id": "hoenn-jocelyn",
+        "class": "Battle Girl",
+        "name": "Jocelyn",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": [],
+            "personality": 757624,
+            "nature": "Quirky",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 15,
+              "atk": 15,
+              "def": 15,
+              "spa": 15,
+              "spd": 15,
+              "spe": 15
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-laura",
+        "class": "Battle Girl",
+        "name": "Laura",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": [],
+            "personality": 654456,
+            "nature": "Docile",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-brenden",
+        "class": "Sailor",
+        "name": "Brenden",
+        "party": [
+          {
+            "species": "Machop",
+            "level": 13,
+            "moves": [],
+            "personality": 649352,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_sailor",
+        "sourcePic": "sailor",
+        "items": []
+      },
+      {
+        "id": "hoenn-cristian",
+        "class": "Black Belt",
+        "name": "Cristian",
+        "party": [
+          {
+            "species": "Makuhita",
+            "level": 13,
+            "moves": [],
+            "personality": 807304,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_black_belt",
+        "sourcePic": "black_belt",
+        "items": []
+      },
+      {
+        "id": "hoenn-lilith",
+        "class": "Battle Girl",
+        "name": "Lilith",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 13,
+            "moves": [],
+            "personality": 706424,
+            "nature": "Quirky",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      }
+    ],
+    "mauville-gym": [
+      {
+        "id": "hoenn-kirk",
+        "class": "Guitarist",
+        "name": "Kirk",
+        "party": [
+          {
+            "species": "Electrike",
+            "level": 17,
+            "moves": [
+              "quick_attack",
+              "thunder_wave",
+              "spark",
+              "leer"
+            ],
+            "personality": 654216,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Static",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "quickattack",
+              "thunderwave",
+              "spark",
+              "leer"
+            ]
+          },
+          {
+            "species": "Voltorb",
+            "level": 17,
+            "moves": [
+              "charge",
+              "shock_wave",
+              "screech"
+            ],
+            "personality": 1217160,
+            "nature": "Timid",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Soundproof",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "charge",
+              "shockwave",
+              "screech"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_guitarist",
+        "sourcePic": "guitarist",
+        "items": []
+      },
+      {
+        "id": "hoenn-shawn",
+        "class": "Guitarist",
+        "name": "Shawn",
+        "party": [
+          {
+            "species": "Voltorb",
+            "level": 17,
+            "moves": [],
+            "personality": 614792,
+            "nature": "Quiet",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Soundproof",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Magnemite",
+            "level": 17,
+            "moves": [],
+            "personality": 1320328,
+            "nature": "Adamant",
+            "gender": "N",
+            "abilitySlot": 0,
+            "ability": "Magnet Pull",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_guitarist",
+        "sourcePic": "guitarist",
+        "items": []
+      },
+      {
+        "id": "hoenn-ben",
+        "class": "Youngster",
+        "name": "Ben",
+        "party": [
+          {
+            "species": "Zigzagoon",
+            "level": 17,
+            "moves": [
+              "headbutt",
+              "sand_attack",
+              "growl",
+              "thunderbolt"
+            ],
+            "personality": 607624,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Pickup",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "headbutt",
+              "sandattack",
+              "growl",
+              "thunderbolt"
+            ]
+          },
+          {
+            "species": "Gulpin",
+            "level": 17,
+            "moves": [
+              "amnesia",
+              "sludge",
+              "yawn",
+              "pound"
+            ],
+            "personality": 1061768,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Liquid Ooze",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "amnesia",
+              "sludge",
+              "yawn",
+              "pound"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_youngster",
+        "sourcePic": "youngster",
+        "items": []
+      },
+      {
+        "id": "hoenn-vivian",
+        "class": "Battle Girl",
+        "name": "Vivian",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 17,
+            "moves": [
+              "bide",
+              "detect",
+              "confusion",
+              "thunder_punch"
+            ],
+            "personality": 708216,
+            "nature": "Mild",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "bide",
+              "detect",
+              "confusion",
+              "thunderpunch"
+            ]
+          },
+          {
+            "species": "Meditite",
+            "level": 17,
+            "moves": [
+              "thunder_punch",
+              "detect",
+              "confusion",
+              "meditate"
+            ],
+            "personality": 1416312,
+            "nature": "Serious",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "thunderpunch",
+              "detect",
+              "confusion",
+              "meditate"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-angelo",
+        "class": "Bug Maniac",
+        "name": "Angelo",
+        "party": [
+          {
+            "species": "Illumise",
+            "level": 17,
+            "moves": [
+              "shock_wave",
+              "quick_attack",
+              "charm"
+            ],
+            "personality": 706184,
+            "nature": "Lax",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "shockwave",
+              "quickattack",
+              "charm"
+            ]
+          },
+          {
+            "species": "Volbeat",
+            "level": 17,
+            "moves": [
+              "shock_wave",
+              "quick_attack",
+              "confuse_ray"
+            ],
+            "personality": 1358728,
+            "nature": "Adamant",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Illuminate",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "shockwave",
+              "quickattack",
+              "confuseray"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bug_maniac",
+        "sourcePic": "bug_maniac",
+        "items": []
+      }
+    ],
+    "lavaridge-gym": [
+      {
+        "id": "hoenn-cole",
+        "class": "Kindler",
+        "name": "Cole",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": [],
+            "personality": 454280,
+            "nature": "Bold",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-axle",
+        "class": "Kindler",
+        "name": "Axle",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": [],
+            "personality": 456072,
+            "nature": "Sassy",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-keegan",
+        "class": "Kindler",
+        "name": "Keegan",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 23,
+            "moves": [],
+            "personality": 601224,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 14,
+              "atk": 14,
+              "def": 14,
+              "spa": 14,
+              "spd": 14,
+              "spe": 14
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-danielle",
+        "class": "Battle Girl",
+        "name": "Danielle",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 23,
+            "moves": [
+              "bide",
+              "detect",
+              "confusion",
+              "fire_punch"
+            ],
+            "personality": 799608,
+            "nature": "Impish",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "bide",
+              "detect",
+              "confusion",
+              "firepunch"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_battle_girl",
+        "sourcePic": "battle_girl",
+        "items": []
+      },
+      {
+        "id": "hoenn-gerald",
+        "class": "Cooltrainer",
+        "name": "Gerald",
+        "party": [
+          {
+            "species": "Kecleon",
+            "level": 23,
+            "moves": [
+              "flamethrower",
+              "fury_swipes",
+              "faint_attack",
+              "bind"
+            ],
+            "personality": 647816,
+            "nature": "Mild",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Color Change",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "flamethrower",
+              "furyswipes",
+              "feintattack",
+              "bind"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-jace",
+        "class": "Kindler",
+        "name": "Jace",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 23,
+            "moves": [],
+            "personality": 499848,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-jeff",
+        "class": "Kindler",
+        "name": "Jeff",
+        "party": [
+          {
+            "species": "Slugma",
+            "level": 22,
+            "moves": [],
+            "personality": 501896,
+            "nature": "Gentle",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 22,
+            "moves": [],
+            "personality": 1003656,
+            "nature": "Docile",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_kindler",
+        "sourcePic": "kindler",
+        "items": []
+      },
+      {
+        "id": "hoenn-eli",
+        "class": "Hiker",
+        "name": "Eli",
+        "party": [
+          {
+            "species": "Numel",
+            "level": 23,
+            "moves": [],
+            "personality": 404360,
+            "nature": "Timid",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Oblivious",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hiker",
+        "sourcePic": "hiker",
+        "items": []
+      }
+    ],
+    "petalburg-gym": [
+      {
+        "id": "hoenn-randall",
+        "class": "Cooltrainer",
+        "name": "Randall",
+        "party": [
+          {
+            "species": "Swellow",
+            "level": 26,
+            "moves": [
+              "quick_attack",
+              "agility",
+              "wing_attack"
+            ],
+            "personality": 710536,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "quickattack",
+              "agility",
+              "wingattack"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-parker",
+        "class": "Cooltrainer",
+        "name": "Parker",
+        "party": [
+          {
+            "species": "Spinda",
+            "level": 26,
+            "moves": [
+              "teeter_dance",
+              "dizzy_punch",
+              "focus_punch"
+            ],
+            "personality": 605320,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Own Tempo",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "teeterdance",
+              "dizzypunch",
+              "focuspunch"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-george",
+        "class": "Cooltrainer",
+        "name": "George",
+        "party": [
+          {
+            "species": "Slakoth",
+            "level": 26,
+            "item": "sitrus_berry",
+            "moves": [
+              "slack_off",
+              "counter",
+              "shadow_ball"
+            ],
+            "personality": 655752,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Truant",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "slackoff",
+              "counter",
+              "shadowball"
+            ],
+            "heldItem": "sitrusberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-berke",
+        "class": "Cooltrainer",
+        "name": "Berke",
+        "party": [
+          {
+            "species": "Vigoroth",
+            "level": 26,
+            "moves": [
+              "focus_energy",
+              "slash"
+            ],
+            "personality": 658824,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Vital Spirit",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "focusenergy",
+              "slash"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_m",
+        "sourcePic": "cooltrainer_m",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-mary",
+        "class": "Cooltrainer",
+        "name": "Mary",
+        "party": [
+          {
+            "species": "Delcatty",
+            "level": 26,
+            "moves": [
+              "faint_attack",
+              "shock_wave"
+            ],
+            "personality": 609144,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Cute Charm",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "feintattack",
+              "shockwave"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-alexia",
+        "class": "Cooltrainer",
+        "name": "Alexia",
+        "party": [
+          {
+            "species": "Wigglytuff",
+            "level": 26,
+            "moves": [
+              "defense_curl",
+              "double_edge",
+              "shadow_ball"
+            ],
+            "personality": 810104,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Cute Charm",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "defensecurl",
+              "doubleedge",
+              "shadowball"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      },
+      {
+        "id": "hoenn-jody",
+        "class": "Cooltrainer",
+        "name": "Jody",
+        "party": [
+          {
+            "species": "Zangoose",
+            "level": 26,
+            "moves": [
+              "swords_dance",
+              "slash"
+            ],
+            "personality": 611448,
+            "nature": "Careful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Immunity",
+            "ivs": {
+              "hp": 31,
+              "atk": 31,
+              "def": 31,
+              "spa": 31,
+              "spd": 31,
+              "spe": 31
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "swordsdance",
+              "slash"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_cooltrainer_f",
+        "sourcePic": "cooltrainer_f",
+        "items": [
+          "hyperpotion"
+        ]
+      }
+    ],
+    "fortree-gym": [
+      {
+        "id": "hoenn-jared",
+        "class": "Bird Keeper",
+        "name": "Jared",
+        "party": [
+          {
+            "species": "Doduo",
+            "level": 27,
+            "moves": [],
+            "personality": 501128,
+            "nature": "Adamant",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Run Away",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Skarmory",
+            "level": 27,
+            "moves": [],
+            "personality": 1160584,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Tropius",
+            "level": 27,
+            "moves": [],
+            "personality": 1771912,
+            "nature": "Serious",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-edwardo",
+        "class": "Bird Keeper",
+        "name": "Edwardo",
+        "party": [
+          {
+            "species": "Doduo",
+            "level": 29,
+            "moves": [],
+            "personality": 604552,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Run Away",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Pelipper",
+            "level": 29,
+            "moves": [],
+            "personality": 1361544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-flint",
+        "class": "Camper",
+        "name": "Flint",
+        "party": [
+          {
+            "species": "Swellow",
+            "level": 29,
+            "moves": [],
+            "personality": 615048,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Guts",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Xatu",
+            "level": 29,
+            "moves": [],
+            "personality": 1076104,
+            "nature": "Naughty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_camper",
+        "sourcePic": "camper",
+        "items": []
+      },
+      {
+        "id": "hoenn-ashley",
+        "class": "Picnicker",
+        "name": "Ashley",
+        "party": [
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": [],
+            "personality": 609400,
+            "nature": "Hardy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": [],
+            "personality": 1218680,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Swablu",
+            "level": 27,
+            "moves": [],
+            "personality": 1827960,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Natural Cure",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_picnicker",
+        "sourcePic": "picnicker",
+        "items": []
+      },
+      {
+        "id": "hoenn-humberto",
+        "class": "Bird Keeper",
+        "name": "Humberto",
+        "party": [
+          {
+            "species": "Skarmory",
+            "level": 30,
+            "moves": [],
+            "personality": 818824,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 30,
+              "atk": 30,
+              "def": 30,
+              "spa": 30,
+              "spd": 30,
+              "spe": 30
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      },
+      {
+        "id": "hoenn-darius",
+        "class": "Bird Keeper",
+        "name": "Darius",
+        "party": [
+          {
+            "species": "Tropius",
+            "level": 30,
+            "moves": [],
+            "personality": 667784,
+            "nature": "Lax",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_bird_keeper",
+        "sourcePic": "bird_keeper",
+        "items": []
+      }
+    ],
+    "mossdeep-gym": [
+      {
+        "id": "hoenn-preston",
+        "class": "Psychic",
+        "name": "Preston",
+        "party": [
+          {
+            "species": "Kirlia",
+            "level": 36,
+            "moves": [],
+            "personality": 661896,
+            "nature": "Gentle",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-virgil",
+        "class": "Psychic",
+        "name": "Virgil",
+        "party": [
+          {
+            "species": "Ralts",
+            "level": 36,
+            "moves": [],
+            "personality": 561544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-blake",
+        "class": "Psychic",
+        "name": "Blake",
+        "party": [
+          {
+            "species": "Girafarig",
+            "level": 36,
+            "moves": [],
+            "personality": 694152,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Inner Focus",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-hannah",
+        "class": "Psychic",
+        "name": "Hannah",
+        "party": [
+          {
+            "species": "Kirlia",
+            "level": 36,
+            "moves": [],
+            "personality": 598648,
+            "nature": "Careful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-samantha",
+        "class": "Psychic",
+        "name": "Samantha",
+        "party": [
+          {
+            "species": "Xatu",
+            "level": 36,
+            "moves": [],
+            "personality": 608120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-maura",
+        "class": "Psychic",
+        "name": "Maura",
+        "party": [
+          {
+            "species": "Kadabra",
+            "level": 36,
+            "moves": [],
+            "personality": 595064,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-sylvia",
+        "class": "Hex Maniac",
+        "name": "Sylvia",
+        "party": [
+          {
+            "species": "Meditite",
+            "level": 36,
+            "moves": [],
+            "personality": 711032,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Pure Power",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hex_maniac",
+        "sourcePic": "hex_maniac",
+        "items": []
+      },
+      {
+        "id": "hoenn-nate",
+        "class": "Gentleman",
+        "name": "Nate",
+        "party": [
+          {
+            "species": "Spoink",
+            "level": 36,
+            "moves": [],
+            "personality": 508040,
+            "nature": "Modest",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_gentleman",
+        "sourcePic": "gentleman",
+        "items": []
+      },
+      {
+        "id": "hoenn-macey",
+        "class": "Psychic",
+        "name": "Macey",
+        "party": [
+          {
+            "species": "Natu",
+            "level": 36,
+            "moves": [],
+            "personality": 455032,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_f",
+        "sourcePic": "psychic_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-clifford",
+        "class": "Gentleman",
+        "name": "Clifford",
+        "party": [
+          {
+            "species": "Girafarig",
+            "level": 36,
+            "moves": [],
+            "personality": 847752,
+            "nature": "Brave",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Inner Focus",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_gentleman",
+        "sourcePic": "gentleman",
+        "items": []
+      },
+      {
+        "id": "hoenn-nicholas",
+        "class": "Psychic",
+        "name": "Nicholas",
+        "party": [
+          {
+            "species": "Wobbuffet",
+            "level": 36,
+            "moves": [],
+            "personality": 855944,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Shadow Tag",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_psychic_m",
+        "sourcePic": "psychic_m",
+        "items": []
+      },
+      {
+        "id": "hoenn-kathleen",
+        "class": "Hex Maniac",
+        "name": "Kathleen",
+        "party": [
+          {
+            "species": "Kadabra",
+            "level": 36,
+            "moves": [],
+            "personality": 743544,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Synchronize",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_hex_maniac",
+        "sourcePic": "hex_maniac",
+        "items": []
+      }
+    ],
+    "sootopolis-gym": [
+      {
+        "id": "hoenn-andrea",
+        "class": "Lass",
+        "name": "Andrea",
+        "party": [
+          {
+            "species": "Luvdisc",
+            "level": 40,
+            "moves": [],
+            "personality": 653176,
+            "nature": "Lonely",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lass",
+        "sourcePic": "lass",
+        "items": []
+      },
+      {
+        "id": "hoenn-crissy",
+        "class": "Lass",
+        "name": "Crissy",
+        "party": [
+          {
+            "species": "Goldeen",
+            "level": 39,
+            "moves": [],
+            "personality": 658808,
+            "nature": "Impish",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Wailmer",
+            "level": 39,
+            "moves": [],
+            "personality": 1322360,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Water Veil",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lass",
+        "sourcePic": "lass",
+        "items": []
+      },
+      {
+        "id": "hoenn-brianna",
+        "class": "Lady",
+        "name": "Brianna",
+        "party": [
+          {
+            "species": "Seaking",
+            "level": 40,
+            "item": "nugget",
+            "moves": [],
+            "personality": 698744,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "heldItem": "nugget"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lady",
+        "sourcePic": "lady",
+        "items": [
+          "fullrestore"
+        ]
+      },
+      {
+        "id": "hoenn-connie",
+        "class": "Beauty",
+        "name": "Connie",
+        "party": [
+          {
+            "species": "Goldeen",
+            "level": 40,
+            "moves": [],
+            "personality": 650360,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-bridget",
+        "class": "Beauty",
+        "name": "Bridget",
+        "party": [
+          {
+            "species": "Azumarill",
+            "level": 40,
+            "moves": [],
+            "personality": 807544,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-olivia",
+        "class": "Beauty",
+        "name": "Olivia",
+        "party": [
+          {
+            "species": "Clamperl",
+            "level": 35,
+            "moves": [
+              "iron_defense",
+              "whirlpool",
+              "rain_dance",
+              "water_pulse"
+            ],
+            "personality": 704632,
+            "nature": "Relaxed",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Shell Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "irondefense",
+              "whirlpool",
+              "raindance",
+              "waterpulse"
+            ]
+          },
+          {
+            "species": "Corphish",
+            "level": 37,
+            "moves": [
+              "taunt",
+              "crabhammer",
+              "water_pulse"
+            ],
+            "personality": 1413240,
+            "nature": "Modest",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Hyper Cutter",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "taunt",
+              "crabhammer",
+              "waterpulse"
+            ]
+          },
+          {
+            "species": "Lombre",
+            "level": 39,
+            "moves": [
+              "uproar",
+              "fury_swipes",
+              "fake_out",
+              "water_pulse"
+            ],
+            "personality": 2018680,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "uproar",
+              "furyswipes",
+              "fakeout",
+              "waterpulse"
+            ]
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-tiffany",
+        "class": "Beauty",
+        "name": "Tiffany",
+        "party": [
+          {
+            "species": "Carvanha",
+            "level": 39,
+            "moves": [],
+            "personality": 752504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Rough Skin",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Sharpedo",
+            "level": 39,
+            "moves": [],
+            "personality": 1509496,
+            "nature": "Gentle",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Rough Skin",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_beauty",
+        "sourcePic": "beauty",
+        "items": []
+      },
+      {
+        "id": "hoenn-bethany",
+        "class": "Pokefan",
+        "name": "Bethany",
+        "party": [
+          {
+            "species": "Azurill",
+            "level": 35,
+            "item": "oran_berry",
+            "moves": [],
+            "personality": 711288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Marill",
+            "level": 37,
+            "item": "oran_berry",
+            "moves": [],
+            "personality": 1366136,
+            "nature": "Hasty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Azumarill",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [],
+            "personality": 2176120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Thick Fat",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "heldItem": "oranberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_pokefan_f",
+        "sourcePic": "pokefan_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-annika",
+        "class": "Pokefan",
+        "name": "Annika",
+        "party": [
+          {
+            "species": "Feebas",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [
+              "flail",
+              "water_pulse",
+              "return",
+              "attract"
+            ],
+            "personality": 594040,
+            "nature": "Modest",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "flail",
+              "waterpulse",
+              "return",
+              "attract"
+            ],
+            "heldItem": "oranberry"
+          },
+          {
+            "species": "Feebas",
+            "level": 39,
+            "item": "oran_berry",
+            "moves": [
+              "flail",
+              "water_pulse",
+              "return",
+              "attract"
+            ],
+            "personality": 1187960,
+            "nature": "Timid",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "flail",
+              "waterpulse",
+              "return",
+              "attract"
+            ],
+            "heldItem": "oranberry"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_pokefan_f",
+        "sourcePic": "pokefan_f",
+        "items": []
+      },
+      {
+        "id": "hoenn-daphne",
+        "class": "Lady",
+        "name": "Daphne",
+        "party": [
+          {
+            "species": "Luvdisc",
+            "level": 39,
+            "item": "nugget",
+            "moves": [
+              "attract",
+              "sweet_kiss",
+              "flail",
+              "water_pulse"
+            ],
+            "personality": 654456,
+            "nature": "Docile",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "attract",
+              "sweetkiss",
+              "flail",
+              "waterpulse"
+            ],
+            "heldItem": "nugget"
+          },
+          {
+            "species": "Luvdisc",
+            "level": 39,
+            "item": "nugget",
+            "moves": [
+              "attract",
+              "safeguard",
+              "take_down",
+              "water_pulse"
+            ],
+            "personality": 1308792,
+            "nature": "Quiet",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "moveIds": [
+              "attract",
+              "safeguard",
+              "takedown",
+              "waterpulse"
+            ],
+            "heldItem": "nugget"
+          }
+        ],
+        "region": "hoenn",
+        "kind": "gymtrainer",
+        "pic": "hoenn_lady",
+        "sourcePic": "lady",
+        "items": [
+          "fullrestore"
+        ]
+      }
+    ]
+  },
+  "rival": [
+    {
+      "id": "rival-hoenn-1",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Torchic",
+          "level": 5,
+          "moves": [],
+          "personality": 505720,
+          "nature": "Calm",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-103",
+      "minBadges": 0,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Torchic",
+            "level": 5,
+            "moves": [],
+            "personality": 505720,
+            "nature": "Calm",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Mudkip",
+            "level": 5,
+            "moves": [],
+            "personality": 457592,
+            "nature": "Quiet",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Treecko",
+            "level": 5,
+            "moves": [],
+            "personality": 505976,
+            "nature": "Lonely",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-2",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Lotad",
+          "level": 13,
+          "moves": [],
+          "personality": 404344,
+          "nature": "Rash",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 3,
+            "atk": 3,
+            "def": 3,
+            "spa": 3,
+            "spd": 3,
+            "spe": 3
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Torchic",
+          "level": 15,
+          "moves": [],
+          "personality": 909944,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-rustboro-city",
+      "minBadges": 0,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Lotad",
+            "level": 13,
+            "moves": [],
+            "personality": 404344,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Torchic",
+            "level": 15,
+            "moves": [],
+            "personality": 909944,
+            "nature": "Rash",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Torkoal",
+            "level": 13,
+            "moves": [],
+            "personality": 509816,
+            "nature": "Mild",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "White Smoke",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Mudkip",
+            "level": 15,
+            "moves": [],
+            "personality": 967288,
+            "nature": "Jolly",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Wingull",
+            "level": 13,
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 3,
+              "atk": 3,
+              "def": 3,
+              "spa": 3,
+              "spd": 3,
+              "spe": 3
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Treecko",
+            "level": 15,
+            "moves": [],
+            "personality": 1017208,
+            "nature": "Impish",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoenn-wally_mauville",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Ralts",
+          "level": 16,
+          "moves": [],
+          "personality": 512904,
+          "nature": "Naughty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 3,
+            "atk": 3,
+            "def": 3,
+            "spa": 3,
+            "spd": 3,
+            "spe": 3
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_wally",
+      "sourcePic": "wally",
+      "items": [],
+      "area": "hoenn-mauville-city",
+      "minBadges": 2
+    },
+    {
+      "id": "rival-hoenn-3",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Wingull",
+          "level": 18,
+          "moves": [],
+          "personality": 511352,
+          "nature": "Brave",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Lombre",
+          "level": 18,
+          "moves": [],
+          "personality": 966520,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 6,
+            "atk": 6,
+            "def": 6,
+            "spa": 6,
+            "spd": 6,
+            "spe": 6
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Combusken",
+          "level": 20,
+          "moves": [],
+          "personality": 1574264,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-110",
+      "minBadges": 2,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Wingull",
+            "level": 18,
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Lombre",
+            "level": 18,
+            "moves": [],
+            "personality": 966520,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Combusken",
+            "level": 20,
+            "moves": [],
+            "personality": 1574264,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Lombre",
+            "level": 18,
+            "moves": [],
+            "personality": 455288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 18,
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Marshtomp",
+            "level": 20,
+            "moves": [],
+            "personality": 1525368,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Wingull",
+            "level": 18,
+            "moves": [],
+            "personality": 511352,
+            "nature": "Brave",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 18,
+            "moves": [],
+            "personality": 968568,
+            "nature": "Bashful",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 6,
+              "atk": 6,
+              "def": 6,
+              "spa": 6,
+              "spd": 6,
+              "spe": 6
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Grovyle",
+            "level": 20,
+            "moves": [],
+            "personality": 1481336,
+            "nature": "Hasty",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-4",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Pelipper",
+          "level": 29,
+          "moves": [],
+          "personality": 558712,
+          "nature": "Serious",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Lombre",
+          "level": 29,
+          "moves": [],
+          "personality": 1013880,
+          "nature": "Bold",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Combusken",
+          "level": 31,
+          "moves": [],
+          "personality": 1621624,
+          "nature": "Quirky",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-route-119",
+      "minBadges": 5,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Pelipper",
+            "level": 29,
+            "moves": [],
+            "personality": 558712,
+            "nature": "Serious",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": [],
+            "personality": 1013880,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Combusken",
+            "level": 31,
+            "moves": [],
+            "personality": 1621624,
+            "nature": "Quirky",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": [],
+            "personality": 455288,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 29,
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Marshtomp",
+            "level": 31,
+            "moves": [],
+            "personality": 1525368,
+            "nature": "Bashful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Slugma",
+            "level": 29,
+            "moves": [],
+            "personality": 457336,
+            "nature": "Hasty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Lombre",
+            "level": 29,
+            "moves": [],
+            "personality": 912504,
+            "nature": "Naughty",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 12,
+              "atk": 12,
+              "def": 12,
+              "spa": 12,
+              "spd": 12,
+              "spe": 12
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Grovyle",
+            "level": 31,
+            "moves": [],
+            "personality": 1425272,
+            "nature": "Sassy",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rival-hoenn-5",
+      "class": "Rival",
+      "name": "May",
+      "party": [
+        {
+          "species": "Tropius",
+          "level": 31,
+          "moves": [],
+          "personality": 516472,
+          "nature": "Sassy",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Pelipper",
+          "level": 32,
+          "moves": [],
+          "personality": 1075064,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Ludicolo",
+          "level": 32,
+          "moves": [],
+          "personality": 1632120,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        },
+        {
+          "species": "Combusken",
+          "level": 34,
+          "moves": [],
+          "personality": 2239864,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Blaze",
+          "ivs": {
+            "hp": 24,
+            "atk": 24,
+            "def": 24,
+            "spa": 24,
+            "spd": 24,
+            "spe": 24
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_may",
+      "sourcePic": "may",
+      "items": [],
+      "area": "hoenn-lilycove-city",
+      "minBadges": 6,
+      "parties": {
+        "treecko": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Pelipper",
+            "level": 32,
+            "moves": [],
+            "personality": 1075064,
+            "nature": "Naive",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Ludicolo",
+            "level": 32,
+            "moves": [],
+            "personality": 1632120,
+            "nature": "Calm",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Combusken",
+            "level": 34,
+            "moves": [],
+            "personality": 2239864,
+            "nature": "Naive",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Blaze",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "torchic": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Ludicolo",
+            "level": 32,
+            "moves": [],
+            "personality": 1073528,
+            "nature": "Adamant",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Swift Swim",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 32,
+            "moves": [],
+            "personality": 1530744,
+            "nature": "Rash",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Marshtomp",
+            "level": 34,
+            "moves": [],
+            "personality": 2143608,
+            "nature": "Impish",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Torrent",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ],
+        "mudkip": [
+          {
+            "species": "Tropius",
+            "level": 31,
+            "moves": [],
+            "personality": 516472,
+            "nature": "Sassy",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Chlorophyll",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Slugma",
+            "level": 32,
+            "moves": [],
+            "personality": 973688,
+            "nature": "Jolly",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Magma Armor",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Pelipper",
+            "level": 32,
+            "moves": [],
+            "personality": 1532280,
+            "nature": "Bold",
+            "gender": "F",
+            "abilitySlot": 0,
+            "ability": "Keen Eye",
+            "ivs": {
+              "hp": 18,
+              "atk": 18,
+              "def": 18,
+              "spa": 18,
+              "spd": 18,
+              "spe": 18
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          },
+          {
+            "species": "Grovyle",
+            "level": 34,
+            "moves": [],
+            "personality": 2045048,
+            "nature": "Careful",
+            "gender": "M",
+            "abilitySlot": 0,
+            "ability": "Overgrow",
+            "ivs": {
+              "hp": 24,
+              "atk": 24,
+              "def": 24,
+              "spa": 24,
+              "spd": 24,
+              "spe": 24
+            },
+            "evs": {
+              "hp": 0,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoenn-wally_vr_1",
+      "class": "Rival",
+      "name": "Wally",
+      "party": [
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "aerial_ace",
+            "safeguard",
+            "dragon_breath",
+            "dragon_dance"
+          ],
+          "personality": 606088,
+          "nature": "Jolly",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "aerialace",
+            "safeguard",
+            "dragonbreath",
+            "dragondance"
+          ]
+        },
+        {
+          "species": "Delcatty",
+          "level": 43,
+          "moves": [
+            "sing",
+            "assist",
+            "charm",
+            "faint_attack"
+          ],
+          "personality": 1266824,
+          "nature": "Quirky",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Cute Charm",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "sing",
+            "assist",
+            "charm",
+            "feintattack"
+          ]
+        },
+        {
+          "species": "Roselia",
+          "level": 44,
+          "moves": [
+            "magical_leaf",
+            "leech_seed",
+            "giga_drain",
+            "toxic"
+          ],
+          "personality": 1877128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "magicalleaf",
+            "leechseed",
+            "gigadrain",
+            "toxic"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 41,
+          "moves": [
+            "supersonic",
+            "thunderbolt",
+            "tri_attack",
+            "screech"
+          ],
+          "personality": 2537608,
+          "nature": "Impish",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Magnet Pull",
+          "ivs": {
+            "hp": 18,
+            "atk": 18,
+            "def": 18,
+            "spa": 18,
+            "spd": 18,
+            "spe": 18
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "supersonic",
+            "thunderbolt",
+            "triattack",
+            "screech"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 45,
+          "moves": [
+            "double_team",
+            "calm_mind",
+            "psychic",
+            "future_sight"
+          ],
+          "personality": 3248264,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Synchronize",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "doubleteam",
+            "calmmind",
+            "psychic",
+            "futuresight"
+          ]
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_wally",
+      "sourcePic": "wally",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-victory-road",
+      "minBadges": 8
+    }
+  ],
+  "league": [
+    {
+      "id": "hoenn-sidney",
+      "class": "Elite Four",
+      "name": "Sidney",
+      "party": [
+        {
+          "species": "Mightyena",
+          "level": 46,
+          "moves": [
+            "roar",
+            "double_edge",
+            "sand_attack",
+            "crunch"
+          ],
+          "personality": 759944,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "roar",
+            "doubleedge",
+            "sandattack",
+            "crunch"
+          ]
+        },
+        {
+          "species": "Shiftry",
+          "level": 48,
+          "moves": [
+            "torment",
+            "double_team",
+            "swagger",
+            "extrasensory"
+          ],
+          "personality": 1425288,
+          "nature": "Jolly",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Chlorophyll",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "torment",
+            "doubleteam",
+            "swagger",
+            "extrasensory"
+          ]
+        },
+        {
+          "species": "Cacturne",
+          "level": 46,
+          "moves": [
+            "leech_seed",
+            "faint_attack",
+            "needle_arm",
+            "cotton_spore"
+          ],
+          "personality": 2133128,
+          "nature": "Adamant",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Sand Veil",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "leechseed",
+            "feintattack",
+            "needlearm",
+            "cottonspore"
+          ]
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 48,
+          "moves": [
+            "surf",
+            "swords_dance",
+            "strength",
+            "facade"
+          ],
+          "personality": 2893704,
+          "nature": "Naughty",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Hyper Cutter",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "surf",
+            "swordsdance",
+            "strength",
+            "facade"
+          ]
+        },
+        {
+          "species": "Absol",
+          "level": 49,
+          "item": "sitrus_berry",
+          "moves": [
+            "aerial_ace",
+            "rock_slide",
+            "swords_dance",
+            "slash"
+          ],
+          "personality": 3449480,
+          "nature": "Bold",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "aerialace",
+            "rockslide",
+            "swordsdance",
+            "slash"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_sidney",
+      "sourcePic": "elite_four_sidney",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-phoebe",
+      "class": "Elite Four",
+      "name": "Phoebe",
+      "party": [
+        {
+          "species": "Dusclops",
+          "level": 48,
+          "moves": [
+            "shadow_punch",
+            "confuse_ray",
+            "curse",
+            "protect"
+          ],
+          "personality": 707704,
+          "nature": "Naughty",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowpunch",
+            "confuseray",
+            "curse",
+            "protect"
+          ]
+        },
+        {
+          "species": "Banette",
+          "level": 49,
+          "moves": [
+            "shadow_ball",
+            "grudge",
+            "will_o_wisp",
+            "faint_attack"
+          ],
+          "personality": 1356920,
+          "nature": "Calm",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Insomnia",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowball",
+            "grudge",
+            "willowisp",
+            "feintattack"
+          ]
+        },
+        {
+          "species": "Sableye",
+          "level": 50,
+          "moves": [
+            "shadow_ball",
+            "double_team",
+            "night_shade",
+            "faint_attack"
+          ],
+          "personality": 2006648,
+          "nature": "Careful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowball",
+            "doubleteam",
+            "nightshade",
+            "feintattack"
+          ]
+        },
+        {
+          "species": "Banette",
+          "level": 49,
+          "moves": [
+            "shadow_ball",
+            "psychic",
+            "thunderbolt",
+            "facade"
+          ],
+          "personality": 2655864,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Insomnia",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowball",
+            "psychic",
+            "thunderbolt",
+            "facade"
+          ]
+        },
+        {
+          "species": "Dusclops",
+          "level": 51,
+          "item": "sitrus_berry",
+          "moves": [
+            "shadow_ball",
+            "ice_beam",
+            "rock_slide",
+            "earthquake"
+          ],
+          "personality": 3363448,
+          "nature": "Careful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Pressure",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowball",
+            "icebeam",
+            "rockslide",
+            "earthquake"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_phoebe",
+      "sourcePic": "elite_four_phoebe",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-glacia",
+      "class": "Elite Four",
+      "name": "Glacia",
+      "party": [
+        {
+          "species": "Sealeo",
+          "level": 50,
+          "moves": [
+            "encore",
+            "body_slam",
+            "hail",
+            "ice_ball"
+          ],
+          "personality": 594552,
+          "nature": "Brave",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "encore",
+            "bodyslam",
+            "hail",
+            "iceball"
+          ]
+        },
+        {
+          "species": "Glalie",
+          "level": 50,
+          "moves": [
+            "light_screen",
+            "crunch",
+            "icy_wind",
+            "ice_beam"
+          ],
+          "personality": 1186168,
+          "nature": "Bashful",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Inner Focus",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "lightscreen",
+            "crunch",
+            "icywind",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Sealeo",
+          "level": 52,
+          "moves": [
+            "attract",
+            "double_edge",
+            "hail",
+            "blizzard"
+          ],
+          "personality": 1780600,
+          "nature": "Hardy",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "attract",
+            "doubleedge",
+            "hail",
+            "blizzard"
+          ]
+        },
+        {
+          "species": "Glalie",
+          "level": 52,
+          "moves": [
+            "shadow_ball",
+            "explosion",
+            "hail",
+            "ice_beam"
+          ],
+          "personality": 2372216,
+          "nature": "Mild",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Inner Focus",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "shadowball",
+            "explosion",
+            "hail",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Walrein",
+          "level": 53,
+          "item": "sitrus_berry",
+          "moves": [
+            "surf",
+            "body_slam",
+            "ice_beam",
+            "sheer_cold"
+          ],
+          "personality": 3020664,
+          "nature": "Naive",
+          "gender": "F",
+          "abilitySlot": 0,
+          "ability": "Thick Fat",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "surf",
+            "bodyslam",
+            "icebeam",
+            "sheercold"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_glacia",
+      "sourcePic": "elite_four_glacia",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "hoenn-drake",
+      "class": "Elite Four",
+      "name": "Drake",
+      "party": [
+        {
+          "species": "Shelgon",
+          "level": 52,
+          "moves": [
+            "rock_tomb",
+            "dragon_claw",
+            "protect",
+            "double_edge"
+          ],
+          "personality": 601992,
+          "nature": "Quiet",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Rock Head",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "rocktomb",
+            "dragonclaw",
+            "protect",
+            "doubleedge"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 54,
+          "moves": [
+            "double_edge",
+            "dragon_breath",
+            "dragon_dance",
+            "aerial_ace"
+          ],
+          "personality": 1199240,
+          "nature": "Modest",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Natural Cure",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "doubleedge",
+            "dragonbreath",
+            "dragondance",
+            "aerialace"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 53,
+          "moves": [
+            "smokescreen",
+            "dragon_dance",
+            "surf",
+            "body_slam"
+          ],
+          "personality": 1797000,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "smokescreen",
+            "dragondance",
+            "surf",
+            "bodyslam"
+          ]
+        },
+        {
+          "species": "Flygon",
+          "level": 53,
+          "moves": [
+            "flamethrower",
+            "crunch",
+            "dragon_breath",
+            "earthquake"
+          ],
+          "personality": 2350984,
+          "nature": "Lax",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 30,
+            "atk": 30,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "flamethrower",
+            "crunch",
+            "dragonbreath",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Salamence",
+          "level": 55,
+          "item": "sitrus_berry",
+          "moves": [
+            "flamethrower",
+            "dragon_claw",
+            "rock_slide",
+            "crunch"
+          ],
+          "personality": 3046280,
+          "nature": "Bold",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "flamethrower",
+            "dragonclaw",
+            "rockslide",
+            "crunch"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "elite",
+      "pic": "hoenn_elite_four_drake",
+      "sourcePic": "elite_four_drake",
+      "items": [
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    },
+    {
+      "id": "champion-hoenn",
+      "class": "Champion",
+      "name": "Wallace",
+      "party": [
+        {
+          "species": "Wailord",
+          "level": 57,
+          "moves": [
+            "rain_dance",
+            "water_spout",
+            "double_edge",
+            "blizzard"
+          ],
+          "personality": 702344,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Water Veil",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "raindance",
+            "waterspout",
+            "doubleedge",
+            "blizzard"
+          ]
+        },
+        {
+          "species": "Tentacruel",
+          "level": 55,
+          "moves": [
+            "toxic",
+            "hydro_pump",
+            "sludge_bomb",
+            "ice_beam"
+          ],
+          "personality": 1556872,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Clear Body",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "toxic",
+            "hydropump",
+            "sludgebomb",
+            "icebeam"
+          ]
+        },
+        {
+          "species": "Ludicolo",
+          "level": 56,
+          "moves": [
+            "giga_drain",
+            "surf",
+            "leech_seed",
+            "double_team"
+          ],
+          "personality": 2309000,
+          "nature": "Hardy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Swift Swim",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "gigadrain",
+            "surf",
+            "leechseed",
+            "doubleteam"
+          ]
+        },
+        {
+          "species": "Whiscash",
+          "level": 56,
+          "moves": [
+            "earthquake",
+            "surf",
+            "amnesia",
+            "hyper_beam"
+          ],
+          "personality": 3060872,
+          "nature": "Sassy",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Oblivious",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "earthquake",
+            "surf",
+            "amnesia",
+            "hyperbeam"
+          ]
+        },
+        {
+          "species": "Gyarados",
+          "level": 56,
+          "moves": [
+            "dragon_dance",
+            "earthquake",
+            "hyper_beam",
+            "surf"
+          ],
+          "personality": 3812744,
+          "nature": "Rash",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Intimidate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "dragondance",
+            "earthquake",
+            "hyperbeam",
+            "surf"
+          ]
+        },
+        {
+          "species": "Milotic",
+          "level": 58,
+          "item": "sitrus_berry",
+          "moves": [
+            "recover",
+            "surf",
+            "ice_beam",
+            "toxic"
+          ],
+          "personality": 4514696,
+          "nature": "Gentle",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Marvel Scale",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "recover",
+            "surf",
+            "icebeam",
+            "toxic"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "champion",
+      "pic": "hoenn_champion_wallace",
+      "sourcePic": "champion_wallace",
+      "items": [
+        "fullrestore",
+        "fullrestore",
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-pokemon-league",
+      "minBadges": 8
+    }
+  ],
+  "post": [
+    {
+      "id": "hoenn-steven",
+      "class": "Rival",
+      "name": "Steven",
+      "party": [
+        {
+          "species": "Skarmory",
+          "level": 77,
+          "moves": [
+            "toxic",
+            "aerial_ace",
+            "spikes",
+            "steel_wing"
+          ],
+          "personality": 719240,
+          "nature": "Modest",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Keen Eye",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "toxic",
+            "aerialace",
+            "spikes",
+            "steelwing"
+          ]
+        },
+        {
+          "species": "Claydol",
+          "level": 75,
+          "moves": [
+            "reflect",
+            "light_screen",
+            "ancient_power",
+            "earthquake"
+          ],
+          "personality": 1378440,
+          "nature": "Modest",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Levitate",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "reflect",
+            "lightscreen",
+            "ancientpower",
+            "earthquake"
+          ]
+        },
+        {
+          "species": "Aggron",
+          "level": 76,
+          "moves": [
+            "thunder",
+            "earthquake",
+            "solar_beam",
+            "dragon_claw"
+          ],
+          "personality": 1987464,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Sturdy",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "thunder",
+            "earthquake",
+            "solarbeam",
+            "dragonclaw"
+          ]
+        },
+        {
+          "species": "Cradily",
+          "level": 76,
+          "moves": [
+            "giga_drain",
+            "ancient_power",
+            "ingrain",
+            "confuse_ray"
+          ],
+          "personality": 2646664,
+          "nature": "Naive",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Suction Cups",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "gigadrain",
+            "ancientpower",
+            "ingrain",
+            "confuseray"
+          ]
+        },
+        {
+          "species": "Armaldo",
+          "level": 76,
+          "moves": [
+            "water_pulse",
+            "ancient_power",
+            "aerial_ace",
+            "slash"
+          ],
+          "personality": 3303816,
+          "nature": "Mild",
+          "gender": "M",
+          "abilitySlot": 0,
+          "ability": "Battle Armor",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "waterpulse",
+            "ancientpower",
+            "aerialace",
+            "slash"
+          ]
+        },
+        {
+          "species": "Metagross",
+          "level": 78,
+          "item": "sitrus_berry",
+          "moves": [
+            "earthquake",
+            "psychic",
+            "meteor_mash",
+            "shadow_ball"
+          ],
+          "personality": 4069768,
+          "nature": "Bashful",
+          "gender": "N",
+          "abilitySlot": 0,
+          "ability": "Clear Body",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 0,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "moveIds": [
+            "earthquake",
+            "psychic",
+            "meteormash",
+            "shadowball"
+          ],
+          "heldItem": "sitrusberry"
+        }
+      ],
+      "region": "hoenn",
+      "kind": "rival",
+      "pic": "hoenn_steven",
+      "sourcePic": "steven",
+      "items": [
+        "fullrestore",
+        "fullrestore",
+        "fullrestore",
+        "fullrestore"
+      ],
+      "area": "hoenn-meteor-falls",
+      "minBadges": 8
+    }
+  ]
+}

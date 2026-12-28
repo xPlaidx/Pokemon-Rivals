@@ -1,0 +1,15 @@
+.active-trait-heading {display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.active-trait-heading h2 {margin:0;}
+.active-trait-heading > .btn {flex:none; width:44px; min-height:44px; padding:8px;}
+.active-trait-hint,.active-trait-note {font-size:.84rem;color:var(--muted); margin:8px 0 12px;}
+.active-trait-options {display:grid;gap:8px;max-height:46dvh;overflow:auto;overscroll-behavior:contain;}
+.active-trait-choice {display:grid;gap:6px;text-align:left;background:var(--well);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--text);min-width:0;white-space:normal;}
+.active-trait-choice[aria-pressed=true] {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--well));}
+.active-trait-choice:disabled {opacity:.65;}
+.active-trait-choice-title {display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;}
+.active-trait-badge,.active-trait-lock {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:3px 8px;border-radius:999px;font-size:.7rem;}
+.active-trait-badge {background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);}
+.active-trait-lock {color:var(--muted);background:var(--surface);}
+.active-trait-description {display:flex;flex-wrap:wrap;gap:4px 10px;line-height:1.35;font-size:.82rem;}
+.active-trait-dialog p:last-of-type {margin-bottom:12px;}
+html body .lab-shell dialog.action-review-dialog.active-trait-dialog {width:min(520px,calc(100% - 40px));}

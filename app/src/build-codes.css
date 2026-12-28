@@ -1,0 +1,66 @@
+.ct-code-launch, .ct-code-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.ct-code-launch > .btn, .ct-code-buttons > .btn {
+  min-height: 44px;
+  border-radius: 16px;
+}
+.ct-code-panel { display: grid; gap: 12px; min-width: 0; }
+.ct-code-panel p { margin: 0; overflow-wrap: anywhere; }
+.ct-code-panel > .ct-item { justify-self: start; }
+.ct-code-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ct-code-summary div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.ct-code-summary small { color: var(--muted); }
+.ct-code-field { display: grid; gap: 5px; font-size: .88rem; font-weight: 650; min-width: 0; }
+.ct-code-field textarea, .ct-code-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ct-code-field textarea { resize: vertical; overflow-wrap: anywhere; }
+.ct-code-panel .ct-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.ct-code-panel .ct-pills > li {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ct-code-field, .ct-code-summary div { text-align: start; }
+.ct-code-card { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.ct-code-card > .ct-item { justify-self: start; }
+.ct-code-missing { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+.ct-code-missing > div:first-child { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.ct-code-missing small { color: var(--muted); }
+.ct-code-missing > button { min-height: 44px; }
+.ct-code-confirm { grid-column: 1 / -1; display: grid; gap: 8px; }
+.ct-code-toggle { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .85rem; }
+.ct-code-toggle input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.ct-code-evs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; text-align: center; }
+.ct-code-evs > div { padding: 6px 2px; background: var(--well); border-radius: 8px; }
+.ct-code-evs dt { font-size: .72rem; color: var(--muted); }
+.ct-code-evs dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; font-size: .85rem; }
+.ct-code-card, .ct-code-missing { text-align: start; }
+.ct-code-blank {
+  background: var(--well);
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  min-height: 24px;
+  display: grid;
+  place-items: center;
+}
+.ct-build-moves .ct-code-blank { min-height: 38px; text-align: center; }

@@ -1,0 +1,59 @@
+/* One palette regardless of the app theme. Text labels remain meaningful
+   when colors are hard to distinguish or system colors take over. */
+.rarity-pill {
+  display: inline-block;
+  justify-self: start;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: .12rem .42rem;
+  border: 1px solid var(--rarity-edge);
+  border-radius: 999px;
+  background: var(--rarity-fill);
+  color: var(--rarity-text);
+  font-size: .67rem;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rarity-pill[data-rarity="common"] {
+  --rarity-text: #a5edb4;
+  --rarity-fill: #183d2a;
+  --rarity-edge: #55a36b;
+}
+.rarity-pill[data-rarity="uncommon"] {
+  --rarity-text: #b1dcff;
+  --rarity-fill: #203953;
+  --rarity-edge: #659ec9;
+}
+.rarity-pill[data-rarity="rare"] {
+  --rarity-text: #e0c3ff;
+  --rarity-fill: #432c62;
+  --rarity-edge: #a47ace;
+}
+.rarity-pill:is([data-rarity="legendary"], [data-rarity="special"]) {
+  --rarity-text: #ffe089;
+  --rarity-fill: #4a391c;
+  --rarity-edge: #bc9651;
+}
+.egg-square-info > .rarity-pill,
+.safari-finds .rarity-pill { justify-self: center; }
+/* Egg rarity labels are complete words. Leave the shared wrapping rules
+   intact for rewards and other places where pill copy can be longer. */
+.incubator-slot { container-type: inline-size; }
+.incubator-slot > .rarity-pill,
+.egg-square-info > .rarity-pill {
+  place-self: center;
+  padding-inline: .23em;
+  font-size: .62rem;
+  inline-size: max-content;
+  white-space: nowrap;
+}
+.incubator-slot > .rarity-pill { font-size: min(.67rem, 14.8cqi); }
+.rarity-pill--hatch {
+  padding-inline: .7rem;
+  font-size: .72rem;
+  letter-spacing: .04em;
+}
+@media (forced-colors: active) {
+  .rarity-pill { border-color: currentColor; }
+}

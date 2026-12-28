@@ -1,0 +1,80 @@
+.release-tour-start.btn { display:flex; justify-content:center; align-items:center; gap:8px; min-height:44px; width:100%; }
+.release-tour-play { font-size:1.2em; line-height:1; }
+.release-tour {
+  --tour-space: calc(var(--popup-max-h, 85dvh) - 28px);
+  display:flex; flex-direction:column; min-height:0; max-height:var(--tour-space);
+  text-align:center; padding:6px 0 0;
+}
+.release-tour-body { min-height:0; overflow-y:auto; overscroll-behavior-y:contain; padding-inline:6px; }
+.release-tour-footer { flex:none; }
+.release-tour h2 { margin:6px 0; font-size:clamp(1.25rem,5.8vw,1.65rem); font-weight:850; letter-spacing:-.025em; }
+.release-tour h2:focus { outline:none; }
+.release-tour-copy { max-width:31ch; margin:0 auto 12px; color:var(--muted); font-size:.88rem; line-height:1.42; }
+.release-tour-progress { display:flex; justify-content:center; gap:clamp(2px, 1.25vw, 5px); margin:12px 0 8px; }
+.release-tour-progress span { width:13px; min-width:0; height:4px; border-radius:8px; background:var(--line); }
+.release-tour-progress .active { width:27px; background:var(--accent); }
+.release-tour-stage { position:relative; container-type:inline-size; isolation:isolate; width:min(100%,278px,max(112px,calc((var(--tour-space) - 250px) * var(--tour-image-ratio)))); aspect-ratio:278/353; margin:0 auto; overflow:hidden; border-radius:16px; border:1px solid var(--line); background:var(--well); }
+.release-tour-stage img { display:block; width:100%; height:auto; }
+.release-tour-capture, .release-tour-region img { position:absolute; top:0; left:0; }
+.release-tour-stage[data-demo="restock"] .release-tour-capture { top:0; }
+.release-tour-region { position:absolute; left:0; width:100%; overflow:hidden; }
+.release-tour-demo-header { inset:0 0 auto; height:21cqw; z-index:1; }
+.release-tour-demo-scroll { inset:21cqw 0 24cqw; }
+.release-tour-demo-scroll img { top:-22cqw; animation:tour-demo-scroll 3.6s cubic-bezier(.4,0,.25,1) both; }
+.release-tour-demo-footer { inset:auto 0 0; height:24cqw; z-index:1; }
+.release-tour-demo-footer img { top:auto; bottom:0; }
+.release-tour-spotlight { position:absolute; z-index:1; left:6%; right:6%; top:57%; height:26%; box-sizing:border-box; border:2px solid #a6eef3; border-radius:12px; box-shadow:0 0 16px #96edf475; animation:tour-spotlight 1.5s ease both; pointer-events:none; }
+
+.release-tour-label { position:absolute; z-index:2; right:8px; bottom:9px; padding:5px 8px; border-radius:999px; color:#eefcff; background:#111c2bee; font-size:.7rem; font-weight:750; }
+.release-tour-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.release-tour-controls .btn, .release-tour-notes.btn { min-height:44px; padding-block:6px; }
+.release-tour-notes.btn { margin:6px auto 0; background:transparent; border-color:transparent; box-shadow:none; color:var(--muted); }
+@keyframes tour-spotlight { 0% { opacity:0; } 44%, 100% { opacity:1; } }
+@keyframes tour-demo-scroll { 0%, 14% { transform:translateY(0); } 81%, 100% { transform:translateY(-76cqw); } }
+[data-reduce-motion="true"] .release-tour-stage img,
+[data-reduce-motion="true"] .release-tour-spotlight { animation:none; }
+
+.settings-release-tour { padding: 12px 14px; max-width: 460px; margin: 0 auto; }
+.settings-release-tour .release-tour { --tour-space: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 170px); }
+.whats-new-entry .release-tour-start { margin: 8px 0 12px; }
+.release-tour-stage[data-demo="crest"] .release-tour-capture { width: 82%; top: 12%; left: 9%; border-radius: 22%; }
+.release-tour-stage[data-demo="crest"] .release-tour-spotlight { left: 9%; right: 9%; top: 12%; height: 64.5%; border-radius: 20%; }
+/* Measured against the actual release captures. Keep the glow off nearby rows and labels. */
+.release-tour-stage[data-demo="candy"] .release-tour-spotlight { inset:56.5% 5% auto; height:14.5%; }
+.release-tour-stage[data-demo="restock"] .release-tour-spotlight { inset:31.5% 22% auto 62%; height:10.5%; }
+.release-tour-stage[data-demo="welcome-back"] .release-tour-spotlight { inset:15% 1% auto; height:39.5%; }
+.release-tour-stage[data-demo="collection-settings"] .release-tour-spotlight { inset:23.5% 0.7% auto; height:30%; }
+.release-tour-stage[data-demo="idle-filters"] .release-tour-spotlight { inset:19% 61% auto 2%; height:12.5%; }
+.release-tour-stage[data-demo="legacy-hall"] .release-tour-spotlight { inset:30.3% 4% auto; height:42.8%; }
+.release-tour-stage[data-demo="legacy-memories"] .release-tour-spotlight { inset:33.7% 2.4% auto; height:52%; }
+.release-tour-stage[data-demo="legacy-ribbons"] .release-tour-spotlight { inset:55% 3.7% auto; height:35.7%; }
+.release-tour-stage[data-demo="legacy-adventure"] .release-tour-spotlight { inset:25% 4.4% auto; height:21.3%; }
+.release-tour-stage[data-demo="legacy-history"] .release-tour-spotlight { inset:58.8% 3.9% auto; height:19.9%; }
+.release-tour-stage[data-demo="legacy-return"] .release-tour-spotlight { inset:55.1% 6% auto; height:34%; }
+.release-tour-stage[data-demo="timeline-return"] .release-tour-spotlight { inset:.5% auto auto 3.1%; width:13%; height:10.2%; border-radius:50%; }
+
+.release-tour-stage[data-demo="adventure-sprites"] .release-tour-spotlight { inset:33.4% auto auto 8.25%; width:10%; height:29.7%; }
+
+.release-tour-stage[data-demo="trainer-popup"] .release-tour-spotlight { inset:3.2% 7.3% auto; height:11.2%; }
+
+.release-tour-stage[data-demo="trainer-history-layout"] .release-tour-spotlight { inset:3% 5% auto; height:25%; }
+
+.release-tour-stage[data-demo="merged-adventure"] .release-tour-spotlight { inset:58.5% 10.5% auto; height:14%; }
+
+.release-tour-stage[data-demo="rivals-colors"] .release-tour-spotlight { inset:28% 4.4% auto; height:22%; }
+
+/* A calibrated step renders the capture and its highlight in the same pixel
+   coordinates. Keep the navigation label out of the image and off the feature. */
+.release-tour-stage[data-anchored] { aspect-ratio:auto; }
+.release-tour-coordinate-frame { display:block; position:relative; overflow:hidden; }
+.release-tour-coordinate-frame > img { position:absolute; inset:var(--tour-crop-top) 0 auto; }
+.release-tour-anchored-overlay { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+.release-tour-anchored-ring {
+  fill:none; stroke:#a6eef3; stroke-width:2; vector-effect:non-scaling-stroke;
+  filter:drop-shadow(0 0 5px #96edf488); animation:tour-spotlight 1s ease both;
+}
+.release-tour-stage[data-anchored] .release-tour-label {
+  position:static; display:block; border-radius:0; background:var(--surface); color:var(--text);
+  padding:5px 8px; border-top:1px solid var(--line);
+}
+[data-reduce-motion="true"] .release-tour-anchored-ring { animation:none; }

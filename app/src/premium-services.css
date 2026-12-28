@@ -1,0 +1,56 @@
+.premium-services .mart-special-header>svg{color:#e8c984;flex:none}
+.premium-content{display:grid;gap:9px;padding:0 11px 12px}
+.premium-content[hidden]{display:none}
+.premium-content>p{margin:1px 2px 4px}
+.premium-offers{display:grid;gap:5px}
+.premium-service-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;background:var(--well);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+.premium-service-art{display:grid;place-items:center;flex:none}
+.premium-service-copy{display:grid;gap:3px;min-width:0}
+.premium-service-copy>strong{font-size:.85rem;line-height:1.25}
+.premium-service-copy>small{font-size:.72rem;line-height:1.35;color:var(--muted)}
+.premium-service-copy .premium-service-owned{color:var(--accent);font-weight:700}
+.premium-service-row .btn{font-size:.75rem;padding:5px 9px;min-height:40px;font-weight:700;white-space:nowrap;max-width:105px}
+.premium-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#cfd8e6;background:color-mix(in srgb,#aabacc 12%,var(--surface));border:1px solid var(--line)}
+.premium-icon-hall-of-legends{color:#f1cf8d}
+.premium-camp-active{display:grid;gap:8px;padding:10px;border:1px solid var(--accent);border-radius:13px;margin:0}
+.premium-camp-active>div{display:flex;align-items:center;gap:8px}
+.premium-camp-active>div>span{display:grid;gap:3px;flex:1;min-width:0}
+.premium-camp-active small{color:var(--muted)}
+.premium-camp-active>p{margin:0}
+.premium-camp-clock{font-size:.72rem;color:var(--accent);font-variant-numeric:tabular-nums;max-width:98px;text-align:right}
+.premium-service-modal{display:grid;gap:10px}
+.premium-crate-items{display:grid;gap:7px}
+.premium-crate-items>div{display:flex;gap:8px;align-items:center;padding:8px;background:var(--well);border-radius:10px}
+.premium-crate-items>div>span{flex:1;display:grid;gap:2px}
+.premium-crate-items small{font-size:.72rem;color:var(--muted)}
+@media(max-width:350px){.premium-content{padding-inline:8px}.premium-service-row{grid-template-columns:30px minmax(0,1fr) auto;gap:5px;padding:8px 5px}.premium-service-art{width:30px;overflow:hidden}.premium-service-row .btn{font-size:.69rem;padding-inline:6px}.premium-service-copy>strong{font-size:.78rem}}
+.trainer-premium-cosmetics{margin:0;padding:0;text-align:start;overflow:clip}
+.trainer-premium-cosmetics .premium-content{padding:0 8px 10px}
+.trainer-premium-cosmetics .premium-service-row{padding:9px 7px}
+html body .modal-backdrop.trainer-premium-quote{z-index:300}
+html body .trainer-id-root .trainer-premium-cosmetics{padding:0}
+
+/* Same full-screen boxed Pokémon selector as the other Collection flows. */
+html body .camp-picker-backdrop{
+  position:fixed;inset:0;top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100dvh);
+  display:flex;align-items:stretch;justify-content:center;padding:0;z-index:1240;
+  background:var(--bg,#101926);backdrop-filter:none;overflow:hidden;
+}
+.camp-picker-page{box-sizing:border-box;width:100%;max-width:680px;height:100%;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:max(12px,var(--safe-top,0px)) 16px max(16px,var(--safe-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.camp-picker-heading{margin:0;flex:none}
+.camp-picker-intro{margin:0;flex:none}
+.camp-picker-intro p{margin:3px 0 0}
+.camp-picker-page .storage-board{min-width:0;margin:0}
+html body .camp-picker-page .idle-storage-picker .box-slot:not(.empty){height:76px;min-height:76px;padding:4px 1px;justify-content:center;gap:1px}
+html body .camp-picker-page .idle-storage-picker .box-slot:not(.empty)>.sprite{width:46px;height:46px;margin:0 auto;max-width:100%}
+html body .camp-picker-page .idle-storage-picker .box-slot.unavailable{opacity:.45}
+.premium-camp-target{display:flex;align-items:center;gap:8px;padding:9px;border-radius:13px;background:var(--well);border:1px solid var(--line);min-width:0}
+.premium-camp-target>.fit-sprite{flex:none}
+.premium-camp-target>span{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+.premium-camp-target small{color:var(--muted);font-size:.82rem}
+.premium-camp-target .btn{flex:none;min-height:44px;font-size:.82rem;padding:6px 12px}
+@media(orientation:landscape) and (max-height:500px){.camp-picker-page{max-width:none;padding-inline:max(18px,var(--safe-left,0px));gap:6px}.camp-picker-intro{padding:8px}}
+html body .camp-picker-page>.camp-picker-heading{top:0;margin:0;padding:0;box-shadow:none}
+html body .camp-picker-page>.camp-picker-intro{margin:0;padding:12px}
+html body .camp-picker-page .collection-filters{gap:6px;margin-bottom:10px}
+html body .camp-picker-page .collection-filters .app-select-field{flex:0 1 auto;min-width:0;max-width:40%}

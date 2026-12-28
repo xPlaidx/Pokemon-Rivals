@@ -1,0 +1,127 @@
+.world-events { display: grid; gap: 9px; min-width: 0; padding: 13px; }
+.world-events-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.world-events h2 { margin: 0; font-size: 1.12rem; line-height: 1.18; text-align: left; }
+.world-event-status { flex: none; border-radius: 99px; padding: 4px 8px; font-size: .72rem; font-weight: 750; color: var(--accent); border: 1px solid var(--line); background: var(--well); }
+.world-event-rows { display: grid; gap: 7px; }
+.world-event-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 17px; align-items: center; gap: 9px; min-height: 64px; border: 1px solid var(--line); border-radius: 13px; padding: 9px 10px; text-align: left; color: var(--text); background: var(--well); }
+.world-event-row:active { background: color-mix(in srgb, var(--accent) 17%, var(--well)); }
+.world-event-row strong, .world-event-row small { display: block; }
+.world-event-row strong { font-size: .95rem; }
+.world-event-row small, .world-events .world-event-meta, .world-event-route-item small { font-size: .75rem; line-height: 1.35; color: var(--muted); }
+.world-event-row > svg { color: var(--accent); }
+.world-event-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.world-event-scene { height: 104px; position: relative; overflow: hidden; border-radius: 14px; background: var(--well); }
+.world-event-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; image-rendering: pixelated; filter: brightness(.78) saturate(.78); }
+.world-event-scene span { position: absolute; left: 9px; bottom: 9px; background: #142334f5; color: #f6fbff; padding: 5px 9px; border-radius: 99px; font-size: .75rem; }
+.world-events p { margin: 0; line-height: 1.4; }
+.world-event-kicker { color: var(--accent); font-size: .68rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.world-event-actions { display: grid; gap: 7px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); }
+.world-events .btn { min-height: 44px; margin: 0; white-space: normal; }
+.world-events .world-events-more { justify-self: stretch; }
+.world-events-route { margin-block: 10px; }
+.world-event-route-item + .world-event-route-item { padding-top: 8px; border-top: 1px solid var(--line); }
+.world-event-route-item p { font-size: .85rem; color: var(--muted); }
+.world-events-toggle { width: 100%; min-height: 44px; display: grid; grid-template-columns: 22px minmax(0,1fr) auto; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 0; color: var(--text); font: inherit; font-weight: 750; }
+.world-events-toggle svg { color: var(--accent); }
+.world-events-trailing { display: flex; align-items: center; justify-content: end; gap: 8px; }
+.world-events-toggle[aria-expanded="true"] .world-events-disclosure { transform: rotate(90deg); }
+.world-event-list-body:not([hidden]) { display: grid; gap: 9px; }
+.world-event-announcement { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: min(calc(100% - 32px), 430px); max-height: calc(100dvh - 48px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid color-mix(in srgb, var(--event-accent) 48%, var(--event-color)); border-radius: 23px; background: var(--event-color); color: #f6f8ff; }
+.world-event-announcement::backdrop { background: #060b15bf; backdrop-filter: blur(6px); }
+.world-event-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; gap: 5px; padding: 20px 14px 17px; text-align: center; background: radial-gradient(ellipse at 50% 23%,color-mix(in srgb, var(--event-accent) 38%,var(--event-color)),var(--event-color) 78%); }
+.world-event-hero-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .36; }
+.world-event-hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 25%,var(--event-color)); }
+.world-event-hero h2 { color: #fff; margin: 0; font-size: clamp(1.5rem,6.5vw,1.9rem); line-height: 1.08; }
+.world-event-hero p { margin: 0; font-size: .8rem; color: #eef1fa; }
+.world-event-hero .world-event-announcement-kicker { font-size: .69rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; color: var(--event-accent); }
+.world-event-hero-mark { display: grid; place-items: center; width: 89px; height: 89px; margin: 0 0 6px; border: 1px solid color-mix(in srgb,var(--event-accent) 66%,transparent); border-radius: 50%; background: color-mix(in srgb,var(--event-color) 69%,transparent); box-shadow: 0 0 22px color-mix(in srgb,var(--event-accent) 33%,transparent); color: var(--event-accent); font-size: 3rem; line-height: 1; }
+.world-event-glyphs { position: absolute; inset: 0; pointer-events: none; color: var(--event-accent); }
+.world-event-glyphs i { position: absolute; font-size: 1.3rem; opacity: .75; font-style: normal; }
+.world-event-glyphs i:nth-child(1) { left: 16%; top: 16%; }
+.world-event-glyphs i:nth-child(2) { right: 18%; top: 23%; font-size: 1.05rem; }
+.world-event-glyphs i:nth-child(3) { left: 24%; top: 43%; font-size: .8rem; }
+.world-event-glyphs i:nth-child(4) { right: 23%; top: 46%; font-size: .75rem; }
+.world-event-glyphs i:nth-child(5) { right: 8%; top: 8%; font-size: .65rem; }
+.world-event-glyphs i:nth-child(6) { left: 9%; top: 32%; font-size: .72rem; }
+.world-event-announcement-body { padding: 4px 17px 17px; display: grid; gap: 13px; }
+.world-event-announcement-body p { margin: 0; color: #eff1fb; font-size: .9rem; line-height: 1.42; }
+.world-event-prize { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 13px; border: 1px solid color-mix(in srgb,var(--event-accent) 30%,transparent); background: color-mix(in srgb,var(--event-accent) 13%,var(--event-color)); }
+.world-event-prize small, .world-event-prize strong { display: block; }
+.world-event-prize small, .world-event-prize-money { color: var(--event-accent); }
+.world-event-prize-money { min-width: 30px; text-align: center; font-size: 1.35rem; font-weight: 800; }
+.world-event-announcement .btn { min-height: 44px; margin: 0; white-space: normal; }
+.world-event-announcement .btn.primary { background: var(--event-accent); color: #172034; border-color: transparent; }
+.world-event-announcement .btn.secondary { background: color-mix(in srgb,var(--event-accent) 14%,var(--event-color)); color: #fff; border-color: color-mix(in srgb,var(--event-accent) 35%,transparent); }
+
+.world-event-hero h2:focus { outline: none; }
+.world-event-announcement .btn { padding-inline: 9px; }
+
+.world-event-route-visitor { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 9px; }
+
+/* Match the Home Party/Up Next cards without changing the destination panels. */
+.adaptive-home .panel.world-events { padding: 10px 14px 12px; gap: 5px; }
+.adaptive-home .world-events :is(.world-event-rows, .world-event-list-body:not([hidden])) { gap: 5px; }
+.adaptive-home .world-events .world-event-row { min-height: 56px; padding: 6px 9px; }
+.adaptive-home .world-events .world-event-row strong { line-height: 1.2; }
+/* Let the header's touch area use the card's top inset, rather than adding to it. */
+.adaptive-home .panel.world-events > h2 { margin-block-start: -10px; }
+.adaptive-home .panel.world-events.is-collapsed { padding-block: 2px; }
+.adaptive-home .panel.world-events.is-collapsed > h2 { margin-block-start: 0; }
+.adaptive-home .world-events-toggle:focus-visible { outline-offset: -2px; }
+
+.world-event-route-item .world-event-swarm-note { margin-block-start: 5px; }
+
+/* Home rows only. Vertical scrolling, pinch and navigation taps remain native. */
+.world-event-swipe {
+  position: relative; isolation: isolate; overflow: clip; border-radius: 13px;
+  touch-action: pan-y pinch-zoom;
+}
+.world-event-swipe-slide { position: relative; transform: translate3d(var(--event-swipe-offset,0px),0,0); transition: transform 170ms cubic-bezier(.22,.65,.26,1); }
+.world-event-swipe-slide > .world-event-row { width: 100%; }
+.world-event-swipe[data-dragging] .world-event-swipe-slide { transition: none; }
+.world-event-dismiss {
+  position: absolute; inset: 0 0 0 auto; width: var(--event-swipe-action-width); min-height: 44px;
+  border: 0; border-radius: 13px; background: #843847; color: #fff; font: inherit; font-size: .82rem; font-weight: 750;
+  pointer-events: none;
+}
+.world-event-swipe[data-exposed] .world-event-dismiss, .world-event-dismiss:focus-visible { pointer-events: auto; }
+.world-event-dismiss:focus-visible { z-index: 2; outline: 2px solid #fff; outline-offset: -4px; }
+.world-event-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 8px 1px; }
+.world-event-undo-button {
+  flex: none; min-height: 44px; min-width: 48px; border: 0; border-radius: 11px;
+  padding: 0 8px; color: var(--accent); background: none; font: inherit; font-size: .82rem; font-weight: 750;
+}
+.world-event-undo-toast {
+  position: fixed; z-index: 500; inset-inline: 16px; margin-inline: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+  max-width: 385px; box-sizing: border-box; border: 1px solid var(--line);
+  border-radius: 15px; color: var(--text); background: var(--well);
+  padding-block: 1px; padding-inline: 12px 4px;
+  box-shadow: 0 4px 18px #0005;
+}
+.world-event-undo-toast p { margin: 0; font-size: .85rem; }
+:root[data-motion="off"] .world-event-swipe-slide { transition: none; }
+@media (prefers-reduced-motion: reduce) { .world-event-swipe-slide { transition: none; } }
+
+/* Route-only seasonal banner: a frosted scene with readable copy outside the art. */
+.world-events-route { display: grid; gap: 8px; }
+.world-event-winter {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) 90px;
+  overflow: hidden; min-width: 0; border: 1px solid #6495b2; border-radius: var(--radius, 20px);
+  background: linear-gradient(105deg, #17273e 30%, #25445e 100%); color: #f2faff;
+}
+.world-event-winter-copy { position: relative; z-index: 1; display: grid; gap: 3px; padding: 13px 0 13px 14px; }
+.world-event-winter-copy h2 { margin: 0; font-size: 1.12rem; line-height: 1.18; }
+.world-event-winter-copy p { margin: 0; color: #deedf8; font-size: .85rem; line-height: 1.35; }
+.world-event-winter-copy time { display: block; margin-top: 2px; color: #a9edff; font-size: .76rem; line-height: 1.35; font-weight: 750; font-variant-numeric: tabular-nums; }
+.world-event-winter-art { position: relative; display: grid; place-items: center; pointer-events: none; }
+.world-event-winter-art > img:first-child {
+  position: absolute; z-index: -1; inset: 0 0 0 auto; width: 155%; height: 100%; object-fit: cover;
+  mask-image: linear-gradient(to right, transparent, #000 70%); opacity: .44; image-rendering: pixelated;
+}
+.world-event-winter-flakes { position: absolute; inset: 0; color: #caefff; opacity: .75; }
+.world-event-winter-flakes span { position: absolute; line-height: 1; font-size: .8rem; }
+.world-event-winter-flakes span:nth-child(1) { top: 14%; right: 16%; }
+.world-event-winter-flakes span:nth-child(2) { top: 26%; left: 13%; font-size: .6rem; }
+.world-event-winter-flakes span:nth-child(3) { bottom: 12%; right: 12%; font-size: .55rem; }
+@media (max-width: 350px) { .world-event-winter { grid-template-columns: minmax(0, 1fr) 66px; } }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      try {
+        document.documentElement.dataset.glass =
+          localStorage.getItem("rivals.liquidGlass") === "off" ? "off" : "on";
+      } catch {
+        document.documentElement.dataset.glass = "on";
+      }
+    </script>
+    <script>
+      // Apply the player's look before the first paint, so the opening
+      // animation (and everything after it) already matches their choices.
+      const root = document.documentElement;
+      root.dataset.palette = "rivals";
+      try {
+        const mode = localStorage.getItem("rivals.appearance") || "system";
+        root.dataset.theme =
+          mode === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : mode;
+        // Rivals is the default; preserve every existing saved theme.
+        root.dataset.palette = localStorage.getItem("rivals.palette") || "rivals";
+        const tint = localStorage.getItem("rivals.tint");
+        if (tint) root.dataset.tint = tint;
+      } catch {}
+    </script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#142334" />
+    <meta
+      name="description"
+      content="Rivals: a private creature collecting and battling prototype."
+    />
+    <title>Rivals · Your next adventure</title>
+    <link rel="icon" href="%BASE_URL%app-icons/classic.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

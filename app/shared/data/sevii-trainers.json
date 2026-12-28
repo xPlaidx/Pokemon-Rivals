@@ -1,0 +1,2853 @@
+{
+ "notice": "Every trainer standing in the FireRed/LeafGreen Sevii Islands maps (One to Seven Island, their routes and dungeons), generated from pret/pokefirered with default level-up moves. They all stand in one location, \"sevii-islands\", and wait for the Kanto Champion.",
+ "sources": [
+  {
+   "file": "src/data/trainers.h",
+   "sha256": "b2105a3b1d1baec02d8f6a89f44bcdf6a05cbaac1d6d8872766eec49aa8555bc"
+  },
+  {
+   "file": "src/data/trainer_parties.h",
+   "sha256": "cb135d9cbdfc52c87066374d582506830a8c93561eab2033d847331c2de00299"
+  },
+  {
+   "file": "src/data/text/trainer_class_names.h",
+   "sha256": "726ed1aa994f23b46872e34ec3fd41810de57f0da2352fc7274068bdc80a4f41"
+  },
+  {
+   "file": "data/maps/map_groups.json",
+   "sha256": "ce296c9b54c8bb85cc35870b30a533ab017e72107fd40cf471224a42127af79a"
+  },
+  {
+   "file": "data/scripts/trainers.inc",
+   "sha256": "d145a6d45e4143e3b215fdff82de07b78fd361aa695855e4065c043ffba36945"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B4F/map.json",
+   "sha256": "8cb031bb0ce1b6f62c559395bd63e56053c2c99e7915417cc651eb43ad20450f"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B4F/scripts.inc",
+   "sha256": "1fe709024c4015736596e78a245746406bae3020179996f592c667cac8b1e78f"
+  },
+  {
+   "file": "data/maps/MtEmber_Exterior/map.json",
+   "sha256": "cb4a7e698ecf72390f25ba902d2a23028abed3071f51bf15070451eb63b07f6b"
+  },
+  {
+   "file": "data/maps/MtEmber_Exterior/scripts.inc",
+   "sha256": "66a571dd4ccf75e9b83705bee82829fe5de1c31fcb7a8418ba2556812006bd5f"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_1F/map.json",
+   "sha256": "130f2cce595bd0829be8a1e397f8618f3190cfc63fb1bc9182cd5f25362f56e6"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_1F/scripts.inc",
+   "sha256": "4204fd59d54ba4b55f0ac68d4de5c220abdb861827a3260be0e160a27ddaea95"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_2F/map.json",
+   "sha256": "c33f150677d445b5be9129f3054697b73b165bb3af76fe536e9efe1f50e3d91a"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_2F/scripts.inc",
+   "sha256": "17c39af87da7bd6e74749d67d5c8bc275db9748428211326918d98eae04e633f"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_3F/map.json",
+   "sha256": "a13f7604f8ad3b795a07b0110f8816d2e1dc8f168578d3e7d5eedd914f31b8d1"
+  },
+  {
+   "file": "data/maps/MtEmber_SummitPath_3F/scripts.inc",
+   "sha256": "a8c4565a1aa1acf2c2c4f40568abfec0b98b1dd7f56dbbfedeb7ea0aca33bda5"
+  },
+  {
+   "file": "data/maps/MtEmber_Summit/map.json",
+   "sha256": "6ceb4f240a2a8812d18ceb2169651c19d3a94a0d7d17a9eeda027a44e9002335"
+  },
+  {
+   "file": "data/maps/MtEmber_Summit/scripts.inc",
+   "sha256": "5c462d9eeb42d9ef65249511f80e62d8887181482942b5e05ea803e46a0b83f6"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B5F/map.json",
+   "sha256": "9bbc36756024cc9e1d5e39753e0e98d98c84b0959a115c378c3b1c2d9e7c8682"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B5F/scripts.inc",
+   "sha256": "d644c9147744f349171528784d91182f5f1a617fc6d0c535fac771eeec6daefc"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_1F/map.json",
+   "sha256": "5263ec6486246ff0b3d01ccbf73bb8e93c7aac3c2f4ed58285a5066ce13f3901"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_1F/scripts.inc",
+   "sha256": "c26c47521baf665f3de98b04dda529d569cd2f1e0bd4056d9b75a1b76f691559"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B1F/map.json",
+   "sha256": "72172498573e2db9fd099a56f6d2459bc66d4fb8496af247d334ee3b1d18662c"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B1F/scripts.inc",
+   "sha256": "109c377139f47732cd7c9ba9e65c7d50b1c502f7b6b466c8419852da18cfe92a"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B2F/map.json",
+   "sha256": "aaac153121a30ca95d16130d9e00f8127b4327510331a92610b759a26fb01342"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B2F/scripts.inc",
+   "sha256": "a4bc8ff4613c0f3c66210f9997193fe0fbe5e10400555916f8bf0d8e75093a7c"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B3F/map.json",
+   "sha256": "1e782bfcc8ef32db5db635f6163be68609969e56254927643a523e3bca0aa90f"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B3F/scripts.inc",
+   "sha256": "a51fb10ffc4d03ce837d05b0cc2ce5a539d61f455b50b86d0901ba65a8bcf9b4"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B1F_Stairs/map.json",
+   "sha256": "55267f4ad39f98c9193716e2b3d40b3fbcb91f2ce75d704cb91598257ac54520"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B1F_Stairs/scripts.inc",
+   "sha256": "e220495e4df8c3ff0cd0fa3f8985737aae11d385cce4164215c659ce6bc6382d"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B2F_Stairs/map.json",
+   "sha256": "ea4c54f50558700d45d73588994536e7a4c6c4403b7b47847bfb86e37eaa31dd"
+  },
+  {
+   "file": "data/maps/MtEmber_RubyPath_B2F_Stairs/scripts.inc",
+   "sha256": "877762eb750439c449ae7d6704aa3b2dcf0ec2b99aee4ac05cbe3b83bad475e4"
+  },
+  {
+   "file": "data/maps/ThreeIsland_BerryForest/map.json",
+   "sha256": "82bcf506a75b06f5662e6619877cd322c4001e06e71d779c8546130f90bee813"
+  },
+  {
+   "file": "data/maps/ThreeIsland_BerryForest/scripts.inc",
+   "sha256": "e716d5252078b670652939fe883fc8b6db45af0273e4183c82ee3939985a9342"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_Entrance/map.json",
+   "sha256": "5b3658a89b320938e4d7a0da8d37550d92e2461ce3134fa617edfd99f022157f"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_Entrance/scripts.inc",
+   "sha256": "3b86b1a14f73b1911b4805935d97922933b531a579122a00d65c8a876616ba91"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_1F/map.json",
+   "sha256": "6c9cdcdb338f317e623cad8e45b6a6e2a26fb51168d927bc6a2103e01ca14229"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_1F/scripts.inc",
+   "sha256": "bbd6ea036ca2baa41dfb33d0897403990a52dcf6c591eb33e5b73e4466140cc2"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_B1F/map.json",
+   "sha256": "31871f15ba5459dca8894203fd67499f9d4f9afa5d27b40f3f8353ea2848894a"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_B1F/scripts.inc",
+   "sha256": "5322c95f792bf6d5e100813a05dfa11e221544c4f491bb832340b7142bcfd17e"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_Back/map.json",
+   "sha256": "a61cd5b3426dcabec56b6a2d344e7c8657a8791d7f78422e85183039e80e0b65"
+  },
+  {
+   "file": "data/maps/FourIsland_IcefallCave_Back/scripts.inc",
+   "sha256": "e83b7285e7772152d7ef1c0660868244387be9669ea13c5d51a34d3dd95d5dd6"
+  },
+  {
+   "file": "data/maps/FiveIsland_RocketWarehouse/map.json",
+   "sha256": "cb7ace86537355b5c9c1a635a7304c1a3fabe751df1e2cb00d5efe323ec6bf66"
+  },
+  {
+   "file": "data/maps/FiveIsland_RocketWarehouse/scripts.inc",
+   "sha256": "b449c6890230455482311d27df2a70c2d818bcb067cf62fdf967da4e23f591f9"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_1F/map.json",
+   "sha256": "ee19b56c308a4fe22fbd005834ab8214dc8b5efc07a97a56bc29fd39be567f15"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_1F/scripts.inc",
+   "sha256": "373b94ca425aab08f196e3da11a57cb9ad81cd6129bec34b98aed84ae1e92bac"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B1F/map.json",
+   "sha256": "65c1ebf67e678833969ee645621f322888c9b4dd5164885d394c39b3602d7922"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B1F/scripts.inc",
+   "sha256": "34c59604f52ab15c584a5bec9d66aca193474506018cf4b21dbd27d4f0123dec"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B2F/map.json",
+   "sha256": "1cb4d333c387cecd2105fe378f8c072a7786b5615e00f3d7103479ed3dd6f01d"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B2F/scripts.inc",
+   "sha256": "bb4108f597f15099bfb4d47a595048ef298631e426a68ed4cecc0bc18172f958"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B3F/map.json",
+   "sha256": "2649a23c9d56a24b364c8ad2dd6de5bbae390700d15ca7fa877e6769114f39e0"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B3F/scripts.inc",
+   "sha256": "1360ebc10cf081c68504d47de14733eddb7ffaa98f9e85bd4ccbe784f4ab20f0"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B4F/map.json",
+   "sha256": "183bd20ff35ff02c743dc970308045df3b1921b934575b44e7dac1a06f70132c"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_B4F/scripts.inc",
+   "sha256": "387c18027dab82c385df51d2eddbf179eeb29f1ecd41cc6ca26a2c263e9dcf44"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_SapphireRoom/map.json",
+   "sha256": "c100375c360338e548f7dab6867e41ffd376465eb3a84a40d145bce4522ee104"
+  },
+  {
+   "file": "data/maps/SixIsland_DottedHole_SapphireRoom/scripts.inc",
+   "sha256": "20f5ed7586e571df91c869afb138a2c2cfc6f96f3604705bfd3a21ce0adfb100"
+  },
+  {
+   "file": "data/maps/SixIsland_PatternBush/map.json",
+   "sha256": "83cc057bf82baec1de948473105c5eb2bf6c7fe2bc93ff106b3bc72a4ad5cbf1"
+  },
+  {
+   "file": "data/maps/SixIsland_PatternBush/scripts.inc",
+   "sha256": "8b804e41edb4b46d75e2a87d4cc5ceb8df7c51adf9c3fffb33cae5b2337b3245"
+  },
+  {
+   "file": "data/maps/SixIsland_AlteringCave/map.json",
+   "sha256": "95caf7108769faed563f2f11cadae6967855319bbf71801ce3c75e1db4b57543"
+  },
+  {
+   "file": "data/maps/SixIsland_AlteringCave/scripts.inc",
+   "sha256": "134ec57ec8ef6fcd47d849402bcfe524c75a901f6561c646263dd31ab9bcacc9"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Entrance/map.json",
+   "sha256": "65fbe1ee3cb0d017779b57b8d08e293b524835bee39131ceb2043fd48a47623e"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Entrance/scripts.inc",
+   "sha256": "8ca8d8bafeee1db469db4285dbe6d8af0d8e1558077622dcb0996b39e379d999"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room1/map.json",
+   "sha256": "edd03d2eea81d146d82b81a4d7afbe7de6a9864cfe82d810801aaba0b2e2c22d"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room1/scripts.inc",
+   "sha256": "a01b7dfe97c7cd7c7738b0b9e9d413b264a3435e2417c6ead8072ea65efbe52d"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room2/map.json",
+   "sha256": "b7c45b12e2ef86f9c094aba47e533f5cb9648d83c700ff98ee788a53c339e432"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room2/scripts.inc",
+   "sha256": "f934667048bb8a2f69926722b195bea9b1646721d952e937da10c9193d5075b8"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room3/map.json",
+   "sha256": "a8aa0af080a0c6171d31cfed9370a54cb5effeaa6b42cf7ca7abe1fd69c471ce"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room3/scripts.inc",
+   "sha256": "4f4cbbdd15d1b2ead751c0ec9fae04a31f1748a7d531b86228a7b27f786ac62c"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room4/map.json",
+   "sha256": "838287c268f4d77d4397f3ee5a765e92b8d901972f7a20bf0659d51ced004bb7"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room4/scripts.inc",
+   "sha256": "7e1d0a376d64b2e850318584c14e13816b68436f3235b328dbefa8ad80c8f366"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room5/map.json",
+   "sha256": "5b9bab73e51c279a6731768583e6f52857432ca48e4224d7b15b4ff49c55e153"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room5/scripts.inc",
+   "sha256": "ca473afb2212eb295dd5ae7a1d92c43683842cfa7d4a475cfbea23e579e528ff"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room6/map.json",
+   "sha256": "385b09d0dbd7138ae1926bd254a99e73ec4977ad839530b664167f47a00624f5"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room6/scripts.inc",
+   "sha256": "b582bb08f92220209db1e4ace4208b630b539c331b358e2ce1b7f288f35a56fd"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room7/map.json",
+   "sha256": "8f6645c9c3ce9773b0a05261bc1f12011cf52eabddb51f7d1e28ec58b0ca01e0"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room7/scripts.inc",
+   "sha256": "04429d7aed05e5a04dcb10550d8e4793d58243ff32bb83fcee87a5b117633da6"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room8/map.json",
+   "sha256": "a998d7efc6eb3734a92de4097d6d1d090e2d8aa6fc8f1797fd66aaa315a43bc0"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room8/scripts.inc",
+   "sha256": "8a25da2d33e4f8971a7482b06278bf91c5f6eb13cdc3734e1500ff4047527b5c"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room9/map.json",
+   "sha256": "b033cbcf9d82ed5c7805e366eb07b9298767a45702ea91fc1c17a17f1811e271"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room9/scripts.inc",
+   "sha256": "068e843fecd41f16e9eb081948209f4cedadd19b62d9393b0993fa83135454a0"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room10/map.json",
+   "sha256": "518d49d72eba9bbc134d197e39dab073c1b8228bf7bb86cb535b76598b2d0c5e"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room10/scripts.inc",
+   "sha256": "e9ddcd2050cb9bc6e1f3204239611c5401645e0185cb215666cfce8acb2032db"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room11/map.json",
+   "sha256": "19400a4a8142ccc1354526c44a9a0a9fa9139bafcc7df3188f26081939a87938"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room11/scripts.inc",
+   "sha256": "5f5a6edd8ae3862a17d5359624867197d91387c6d34967cc2e4988d25dcf0fca"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room12/map.json",
+   "sha256": "c161986b8dbe24848fe075c9ad4264a3c2c5907358a1201277632e5375ca72c6"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room12/scripts.inc",
+   "sha256": "88d58092bf9e4af18d4600b224527249e25209b607f7532be9091001c5730987"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room13/map.json",
+   "sha256": "f5085393cc0a889fd47cabb990dc7f09614d037c62285717fc0047cab221bf5f"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room13/scripts.inc",
+   "sha256": "8356e6aa5655c5b9f10705f06cf0425e743cc8dc0fbcfe22761195e982d38f83"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room14/map.json",
+   "sha256": "21dde60606160f79a77e6abc7c450d6387c2c9a7db04332c1e661e36842e2782"
+  },
+  {
+   "file": "data/maps/FiveIsland_LostCave_Room14/scripts.inc",
+   "sha256": "ee942b465630998b9f46db240f0122a3c5db84a0d77130b07845704d84c9ed44"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_MoneanChamber/map.json",
+   "sha256": "e0da1a6943fc712059177e350189fe279bd35cd97604069d0812cf7d6449b319"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_MoneanChamber/scripts.inc",
+   "sha256": "3f1255dd52c8d3cb6a7e470205c39b2b33e6a10823112086cf1a43d5f9fc30db"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_LiptooChamber/map.json",
+   "sha256": "93a6d0e98585210a61b64b611fea006dc535ad09cb78734167c5765b0aa23498"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_LiptooChamber/scripts.inc",
+   "sha256": "999aaa378fbd5bbdd919fb51d6968e3b7a9d01670c47ba4e57c14d78547defa9"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_WeepthChamber/map.json",
+   "sha256": "e93ef3ee795980b774bd55fe3bfeffad63f83208bcfa5b2d67f71ba146c0c0bc"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_WeepthChamber/scripts.inc",
+   "sha256": "a7e65f5f3db3818aed65c6dbc557e8d063955eca4648e910592a56a17a0c7842"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_DilfordChamber/map.json",
+   "sha256": "89b4b806bd5d0096c9174a19825fc85a0c4006f7147f69fdf2483af5c156a3a7"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_DilfordChamber/scripts.inc",
+   "sha256": "9d58b4cab58df65f54f70bb5f2a367d0856f87325f58d51f84c9948bea431139"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_ScufibChamber/map.json",
+   "sha256": "4ec1ddf6a5f6b94348ddd6ab9b15b2b80a82572eb36addae91f2a36e1648194d"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_ScufibChamber/scripts.inc",
+   "sha256": "aef500ae89b7928b804cbeb46cf57bcffd4f5a86da1a6ec8ceaecf6d587f5e69"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_RixyChamber/map.json",
+   "sha256": "e7546e975e711ac67fc7c6c1471bf4b9577379d87e060c6f3cd82c0c25981f42"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_RixyChamber/scripts.inc",
+   "sha256": "adf67c02957dbd2e2d35911cbe787f2dda058c9819672fe64723d5fb6d055c74"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_ViapoisChamber/map.json",
+   "sha256": "2fbe60365cc4546dbfe182519d399c48f45abd34aa1fed19acfcd8668366a800"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins_ViapoisChamber/scripts.inc",
+   "sha256": "308c2a2d383d0ef68156d9bc6814773c854c849357f73f264f7293e3eea19b3c"
+  },
+  {
+   "file": "data/maps/ThreeIsland_DunsparceTunnel/map.json",
+   "sha256": "c3bfa01a33dfc4814dbb5883f1c0ea2cd33fcc5fb8ed3a7ada853eb35e49175f"
+  },
+  {
+   "file": "data/maps/ThreeIsland_DunsparceTunnel/scripts.inc",
+   "sha256": "a3c22afc0e8451c0a56f6c6b026996792d0a3f6bab9851e17dcfb506cbe6a728"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_TanobyKey/map.json",
+   "sha256": "9e12e1614810936bfe36410dee9c2c2ad3a411dfdd2d6940ddb6e30bc0b85e77"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_TanobyKey/scripts.inc",
+   "sha256": "b049d0009685686732941369e62a9c04d345d5325035e463c28505804b600e1b"
+  },
+  {
+   "file": "data/maps/OneIsland_KindleRoad_EmberSpa/map.json",
+   "sha256": "4e6691e997f864e96fc404e829e3e9adcab0a3a2070fd28b79b92a7b49070639"
+  },
+  {
+   "file": "data/maps/OneIsland_KindleRoad_EmberSpa/scripts.inc",
+   "sha256": "5d2a1c3146b26a0accc57a7b8574e59e9afc539dd43eab4ff2993e31a6051720"
+  },
+  {
+   "file": "data/maps/OneIsland/map.json",
+   "sha256": "8ff9c70f1ba28578f506945a1dbbedc783837f54cbd141b23dd19e2abbd50d3e"
+  },
+  {
+   "file": "data/maps/OneIsland/scripts.inc",
+   "sha256": "c9ebd8700a79b59c5a0a817a13a5df1c199748e853286c5ba1a8a77a002575f6"
+  },
+  {
+   "file": "data/maps/TwoIsland/map.json",
+   "sha256": "963a9c65a4db58d755f026e7c3247d58dabcd4904b04d214623d20373903b425"
+  },
+  {
+   "file": "data/maps/TwoIsland/scripts.inc",
+   "sha256": "e2fddf4e3e169d9ca8107fe93daeb3b48a82d6e40bdef10d54de50e1dc2558c4"
+  },
+  {
+   "file": "data/maps/ThreeIsland/map.json",
+   "sha256": "53971959e5e045ef2a2b36e6fc843767c1667d50daa92da859135c326e0eb47a"
+  },
+  {
+   "file": "data/maps/ThreeIsland/scripts.inc",
+   "sha256": "c3638f71aa947c752cc31d07dc789c4d487bca290c144de519cd988ed6355071"
+  },
+  {
+   "file": "data/maps/FourIsland/map.json",
+   "sha256": "236e8409df865ad947ada59080cd187e490993d53658b059dc8849d1af66231c"
+  },
+  {
+   "file": "data/maps/FourIsland/scripts.inc",
+   "sha256": "e9d41ce813c9c853df0ccd4d54dc03f3b0bd2a18f75645f32fa19785372d7e76"
+  },
+  {
+   "file": "data/maps/FiveIsland/map.json",
+   "sha256": "8106f7385487610f1fc217fd8f495dc0c21d1faef6457c7bbbf9cc7fe4792a25"
+  },
+  {
+   "file": "data/maps/FiveIsland/scripts.inc",
+   "sha256": "83e9d96d3e4e2038b117d389a5cc66d1d0ab7f048d38e677a77f3a65ff461ec0"
+  },
+  {
+   "file": "data/maps/SevenIsland/map.json",
+   "sha256": "6e1a696797b2eb99d46202279b2d5656713d6e2219eb2b78b203d22f49d4e753"
+  },
+  {
+   "file": "data/maps/SevenIsland/scripts.inc",
+   "sha256": "93577c3de7ef6fa248dc3be8b3c048679cee33cbae98094c70b685a63f9c4305"
+  },
+  {
+   "file": "data/maps/SixIsland/map.json",
+   "sha256": "529c8e7157496928ab1db34834b3bf72d588fb952c35d6c2960e614d4a326577"
+  },
+  {
+   "file": "data/maps/SixIsland/scripts.inc",
+   "sha256": "5dfd28f0fbad872ca4da6cbc4f7bdc348eec3f07d483a4e0d342a9209648c5f7"
+  },
+  {
+   "file": "data/maps/OneIsland_KindleRoad/map.json",
+   "sha256": "c9f58a1ee4ee4d12c53dd4f88a9579309a284adb9dbdf0dd782ec4dd9187aaef"
+  },
+  {
+   "file": "data/maps/OneIsland_KindleRoad/scripts.inc",
+   "sha256": "47ac1b834b424d36630ccef07c2d7818545f0864dc6b282bcb84910c18fbe849"
+  },
+  {
+   "file": "data/maps/OneIsland_TreasureBeach/map.json",
+   "sha256": "7d504de2807aa569e7d103a119b1ffa04e89a2cf1f98c801fdb4146bac90dfcb"
+  },
+  {
+   "file": "data/maps/OneIsland_TreasureBeach/scripts.inc",
+   "sha256": "871d15e0ebf3424dde5efbe2a3b791b0143f928155f1a23fa7ba08481d723c3d"
+  },
+  {
+   "file": "data/maps/TwoIsland_CapeBrink/map.json",
+   "sha256": "142bb4d30a7c6ef74b3dc1c8c8b5e9ae4f85fb06da806864f5e0afdc13bc6d9b"
+  },
+  {
+   "file": "data/maps/TwoIsland_CapeBrink/scripts.inc",
+   "sha256": "426e9e99b72d36fafcc318c25892429231009b30756c03cff72d36de04171543"
+  },
+  {
+   "file": "data/maps/ThreeIsland_BondBridge/map.json",
+   "sha256": "2435cc95506b51bef21e4bce5c333289248f357cd811177dbc167548d0733077"
+  },
+  {
+   "file": "data/maps/ThreeIsland_BondBridge/scripts.inc",
+   "sha256": "8e645f0982ea0012f237e39a48f889ad1c2b47e7c4cc9b83537bcdbb8f8b1017"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Port/map.json",
+   "sha256": "359792aac362e68915f6d1723e93d9c0716d19a4af2eb93ce4f133e20840a7bc"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Port/scripts.inc",
+   "sha256": "86c97db0d9139e3f47f3d56c590b5d0b5480968c136b3dba47a5f20b1b12e4eb"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_6/map.json",
+   "sha256": "ddc0cc47f96fa03438338bdd26f4ff68cad4d8e23b93d2da62f15ae3572bfe57"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_6/scripts.inc",
+   "sha256": "3b2564c6238fdd0e4940f21cbc881f0f1ac4fb1a8c9349194597a8251a352e45"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_7/map.json",
+   "sha256": "a699c06d4c797272503d0b43f4c5a027b6cd6ae71f3f9e2227f700062d265211"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_7/scripts.inc",
+   "sha256": "70c20fd34f0ca9a5f619e8b0854f017cff17bd815ce6283aa91deb0b60be1e30"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_8/map.json",
+   "sha256": "bedaacc0777ca40281352e7961433eca35b8254a04cacf9c3723d65fa7225598"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_8/scripts.inc",
+   "sha256": "b9edcc67eb9750e547fe1d0c567a6d87718204fc26e7b4a468013baf61fdf33d"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_9/map.json",
+   "sha256": "76b72026ea760129090e99ea8c90d616303e331d2dc82511fcce829f95bf5859"
+  },
+  {
+   "file": "data/maps/Prototype_SeviiIsle_9/scripts.inc",
+   "sha256": "563c9a6675fbdb57cd49d607bf5624964f3dc4f0dd2f74e117cbfcfb8a0a7371"
+  },
+  {
+   "file": "data/maps/FiveIsland_ResortGorgeous/map.json",
+   "sha256": "797f1dd5492923aa3219d1bc88b247f4c4d24fe22e00e3d340b0e808032f9cad"
+  },
+  {
+   "file": "data/maps/FiveIsland_ResortGorgeous/scripts.inc",
+   "sha256": "9b678994ecfe24c5503bfdb8e924c8e74847477cb7ce4b3dd305c30b007fabcd"
+  },
+  {
+   "file": "data/maps/FiveIsland_WaterLabyrinth/map.json",
+   "sha256": "20ae67f079fa62a7ffc171b81605d85b2a92be4ffe2b006c01536dbff019e29e"
+  },
+  {
+   "file": "data/maps/FiveIsland_WaterLabyrinth/scripts.inc",
+   "sha256": "305b587b2bc52325b9561b64ce6768e73911a1c6422c3c5c2c6fc8c5feafcb15"
+  },
+  {
+   "file": "data/maps/FiveIsland_Meadow/map.json",
+   "sha256": "d7481b444b2c3b73044297b7052a6b985cc2ba08a5b69642d39aa99d6c1edbef"
+  },
+  {
+   "file": "data/maps/FiveIsland_Meadow/scripts.inc",
+   "sha256": "f7d580566f280c0575d2107824849402bfe69ebe5d40db3d01e60cb8a70e89da"
+  },
+  {
+   "file": "data/maps/FiveIsland_MemorialPillar/map.json",
+   "sha256": "2efeb66afbe3b691e1c569f8e5edf345079c9241a3078c521467c21ea6123b56"
+  },
+  {
+   "file": "data/maps/FiveIsland_MemorialPillar/scripts.inc",
+   "sha256": "b5deaeaded7179de008adc49973afaf6d8d065f0729ec5539eb8d82372746a10"
+  },
+  {
+   "file": "data/maps/SixIsland_OutcastIsland/map.json",
+   "sha256": "041c6fdcdc081977e6c4f56cd40aacedd2a97a6e88a4e081b26bc2b93a5e67f6"
+  },
+  {
+   "file": "data/maps/SixIsland_OutcastIsland/scripts.inc",
+   "sha256": "b963e067358a0f2c18b18ce8d10e282a59ae32c89561fa81cc0ea28a156f44e3"
+  },
+  {
+   "file": "data/maps/SixIsland_GreenPath/map.json",
+   "sha256": "74c54e0d7e6dac3e5609b357c0e0556e3e78ea4ca8326bd87d6edda481c3ea5e"
+  },
+  {
+   "file": "data/maps/SixIsland_GreenPath/scripts.inc",
+   "sha256": "f4efbcbe99457a7e9579b108f8dd89321182f7537bbde6fbf2bc6ab5f30d3b1c"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath/map.json",
+   "sha256": "62895d6be54c388631bdc3baa95953e096db5883009ac9c8b858653a053348ec"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath/scripts.inc",
+   "sha256": "dfe32359cfeed82b92ea0fbe18999d743f724006cdffe51996ec4eb7ced68479"
+  },
+  {
+   "file": "data/maps/SixIsland_RuinValley/map.json",
+   "sha256": "1b4a304ccd319f42af6e4695dffbdf668039d458da718759beff9aff6b53f3fe"
+  },
+  {
+   "file": "data/maps/SixIsland_RuinValley/scripts.inc",
+   "sha256": "b9b8908abec9c93265d2025c61f8ffc678bd3d1834381ca8634874efbfac6541"
+  },
+  {
+   "file": "data/maps/SevenIsland_TrainerTower/map.json",
+   "sha256": "52ee27d359d6cecbbae3d132c2237d0c32edda84cb02526e59035adfd91785cf"
+  },
+  {
+   "file": "data/maps/SevenIsland_TrainerTower/scripts.inc",
+   "sha256": "9fddf00c108dcba448c5ec29803b54e6533f49485c11d494827186f38a9ce822"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_Entrance/map.json",
+   "sha256": "af0fe182fc688fa760a4232e79447c89b917a48d18bb8f135bdeff3fcb6bfa4a"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_Entrance/scripts.inc",
+   "sha256": "6e737b5448a03909283dacbfa3c37fd136c6ddadcdbd665518922cf131635cae"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon/map.json",
+   "sha256": "005c881729aae7796aed49e6f6ccdbb9dbd11c82e7aaf13c5a66c618de33b5c7"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon/scripts.inc",
+   "sha256": "47118f14f00a3892c48de834c46f34f60bb4948ce9fa73ff050512d0c8718ce4"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins/map.json",
+   "sha256": "bb06dcdb276dac53d3c2c75b3fbc47f25352f393af98ae09d597f3af0a786a8e"
+  },
+  {
+   "file": "data/maps/SevenIsland_TanobyRuins/scripts.inc",
+   "sha256": "e6ab24b80c3c484efe15406e9cb4a51fe4e443ee5a7029726b8c0703c68a930d"
+  },
+  {
+   "file": "data/maps/SevenIsland_House_Room1/map.json",
+   "sha256": "10c8e8f868d66937ec7d46199785266277e34c2cad413aecceca775a86796b2a"
+  },
+  {
+   "file": "data/maps/SevenIsland_House_Room1/scripts.inc",
+   "sha256": "6a41336f1ccfb6784a3be281c5c8fc9b40226bba9e39c22b6a27a6a050d4bbcd"
+  },
+  {
+   "file": "data/maps/SevenIsland_House_Room2/map.json",
+   "sha256": "0cf7d14fa8f1aa6ff1d1bb94e908deb4d7b44e3456f05ad2bae96cdf746c61b5"
+  },
+  {
+   "file": "data/maps/SevenIsland_House_Room2/scripts.inc",
+   "sha256": "f921373f723cb03a6c3bf32211678fef1a8f88e2b0ca74c00a5cc70de0734704"
+  },
+  {
+   "file": "data/maps/SevenIsland_Mart/map.json",
+   "sha256": "89a477157903f57bdf2f013b2ac302a723514126e9aca706496bf4192a887742"
+  },
+  {
+   "file": "data/maps/SevenIsland_Mart/scripts.inc",
+   "sha256": "4ff054a406673e6b9c50fcd330c76994dd14b62d88113fbcc6c515ed85e28cd9"
+  },
+  {
+   "file": "data/maps/SevenIsland_PokemonCenter_1F/map.json",
+   "sha256": "03a128bde5242d9ca130614045dac1070366022ca64c767ea415302a2b41729c"
+  },
+  {
+   "file": "data/maps/SevenIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "5b6a75f2c85b7da72305ffbf321a02e7f94d5eaf937a3aebe74ef864466dcd36"
+  },
+  {
+   "file": "data/maps/SevenIsland_PokemonCenter_2F/map.json",
+   "sha256": "8ee8a1732b04dc2acaf22e5694cd793f9a405103357c4cadd02435f52901ac41"
+  },
+  {
+   "file": "data/maps/SevenIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "72948bed9a84d334da08124379dd836f5353affa7f31f1b16fa735adb57e9d73"
+  },
+  {
+   "file": "data/maps/SevenIsland_UnusedHouse/map.json",
+   "sha256": "ab6dcee9ab819d48db0886114214538e75f2940fb203c2b316dc66d98d82561b"
+  },
+  {
+   "file": "data/maps/SevenIsland_UnusedHouse/scripts.inc",
+   "sha256": "305ed25bef14812313124e269e2020d00904fd29c9c1ffb4028561dedf56c132"
+  },
+  {
+   "file": "data/maps/SevenIsland_Harbor/map.json",
+   "sha256": "bbc6c9cc6e8febbd47ddcec263f809bf6da35ca4b2f79c5a7f2abfaeafa7a75a"
+  },
+  {
+   "file": "data/maps/SevenIsland_Harbor/scripts.inc",
+   "sha256": "97f6a759b5ff346fbea7b2c42a0002e8522c63c34d3e9eca0cfeffb9863a7a08"
+  },
+  {
+   "file": "data/maps/OneIsland_PokemonCenter_1F/map.json",
+   "sha256": "effefc8d202379c06ea28868e52988c5af7406d8de85656fdcfc36a5dc05e5c3"
+  },
+  {
+   "file": "data/maps/OneIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "845a094b969d8d8fca4411a9626a25babf6d02aa3876fd1aa0bc67988b6efd70"
+  },
+  {
+   "file": "data/maps/OneIsland_PokemonCenter_2F/map.json",
+   "sha256": "73cc5da275f5d4aeaaef9b62f94d8f65c4495d87221f1891064f380ec17e830e"
+  },
+  {
+   "file": "data/maps/OneIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "ef14528622a0d7ca8f1a395eac92703009f397e474ec12334acfde98e98cf79c"
+  },
+  {
+   "file": "data/maps/OneIsland_House1/map.json",
+   "sha256": "edec7b400dd86becafa3d101bcf75d38d0c59b2078d58490c96b543cbce864cd"
+  },
+  {
+   "file": "data/maps/OneIsland_House1/scripts.inc",
+   "sha256": "3ff075da298aacce7ee31d889ca48cea51a56269ea81dd00d1789d42d13766ba"
+  },
+  {
+   "file": "data/maps/OneIsland_House2/map.json",
+   "sha256": "49185d2789dac05bfbb9efc3c1d23625bd0d8c18e92f27b423a094ddb061a7e8"
+  },
+  {
+   "file": "data/maps/OneIsland_House2/scripts.inc",
+   "sha256": "71c574469988111e12df2e127397a2f29514da4193cf19124c4d9204178cf947"
+  },
+  {
+   "file": "data/maps/OneIsland_Harbor/map.json",
+   "sha256": "3c60db2441b6819840b399541f6068aa2cbfc845a9087f2ace1c64f6a7d62e1d"
+  },
+  {
+   "file": "data/maps/OneIsland_Harbor/scripts.inc",
+   "sha256": "5979c33c1862f36d84577396f50968192bbc5cb89493dfb560f57017cd408faa"
+  },
+  {
+   "file": "data/maps/TwoIsland_JoyfulGameCorner/map.json",
+   "sha256": "4bafff44905e8165ddd940aad85e486deccd6592f0c7a7504efd703aa264ac21"
+  },
+  {
+   "file": "data/maps/TwoIsland_JoyfulGameCorner/scripts.inc",
+   "sha256": "854aa8b365a7b3675bd77f3d4afb189214e1f76b6da909528dc3721a56b3662f"
+  },
+  {
+   "file": "data/maps/TwoIsland_House/map.json",
+   "sha256": "e0b3d2dcc2983ccf260aca6ae3752c362361472476509cd84749a5d889180a0c"
+  },
+  {
+   "file": "data/maps/TwoIsland_House/scripts.inc",
+   "sha256": "90552c52f1096ad37ab30de988882a7477eb2d99f72d1e9c22c989927ad89157"
+  },
+  {
+   "file": "data/maps/TwoIsland_PokemonCenter_1F/map.json",
+   "sha256": "df51f0f92076c135ac754efb4f7ff256fe49a3831068d525eff3f0bd26261eab"
+  },
+  {
+   "file": "data/maps/TwoIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "13af0dd8915632ae2cfdc9dc1afdb364188d2e574264ba1b8fee2cd949e41379"
+  },
+  {
+   "file": "data/maps/TwoIsland_PokemonCenter_2F/map.json",
+   "sha256": "63aef8d7e72c5511532252231c460a9d52b48b838ab113d3fe6d19d7184cb264"
+  },
+  {
+   "file": "data/maps/TwoIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "331d42306ce122090c4ee36095b84736ed7c5e046d4d355b99f59dbdd47ed548"
+  },
+  {
+   "file": "data/maps/TwoIsland_Harbor/map.json",
+   "sha256": "b376ba407fbaa4633ccd43ec2135458438cddf93e2b7367f0a2ffbd26207a6d0"
+  },
+  {
+   "file": "data/maps/TwoIsland_Harbor/scripts.inc",
+   "sha256": "db25781ed1af7789a32826b5402d8c197de26dcb19dbf8e8552274ad195c23ac"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House1/map.json",
+   "sha256": "e3f089b1cfca1c10b0325b56be686d4ee3b04fe2a30038258492bed57cdd7dde"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House1/scripts.inc",
+   "sha256": "b52c85030bfed804170c6ba78a220256543034e8b01424ec584e708659046845"
+  },
+  {
+   "file": "data/maps/ThreeIsland_PokemonCenter_1F/map.json",
+   "sha256": "f972b206345a56a5ab1fe947304ec9459196b040a9b3361393eb81964f0e139b"
+  },
+  {
+   "file": "data/maps/ThreeIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "3028d648073274b5505a7ce0a8554fdc3651984789915269dd644df2137d57b7"
+  },
+  {
+   "file": "data/maps/ThreeIsland_PokemonCenter_2F/map.json",
+   "sha256": "e4e21338e234f1a1164490a6f32c3df75676999882c67f093aa1d8908a59ae1c"
+  },
+  {
+   "file": "data/maps/ThreeIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "87c8b94e2c4e8ae26abb9045f3bb37fce83c79ac49d1d89acd214270456aef27"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Mart/map.json",
+   "sha256": "3c23975a9970ae626f95f2f3af1bf0de218512203efc5c17aba3847a2cb5267a"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Mart/scripts.inc",
+   "sha256": "3d5ad7fc15eb6e3f879e875d36a7d461428f8f98811ad62322294d0bea38893d"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House2/map.json",
+   "sha256": "c37ea6d92ba60db57b9a07500f172eed89d2b46d7d4d4e819e19dfc96459e988"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House2/scripts.inc",
+   "sha256": "c32e2476dff0feabf7c2b74b2a8755043749a2a9911c634d1c340f29e3baa424"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House3/map.json",
+   "sha256": "5710d2e3c044d2444fd16283e014c1fe3287c93c7c26c44055b39899e6b324f3"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House3/scripts.inc",
+   "sha256": "a14bf7b86b54a087d05169962407538b6a986199a906c7772612f8aa8d27eceb"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House4/map.json",
+   "sha256": "25b81b7c3669ac31d7f30186b6bb2b09fc997a102e89cd92f924cfeeb031ed9b"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House4/scripts.inc",
+   "sha256": "ff7138c2f9de5c759d755b9fa5f613ddbd965346984d3fb3860254cb8c623e6a"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House5/map.json",
+   "sha256": "10bdcd6ed3d846c68d2940694120ef42881e8f2bc219fdad92b3d523834f5432"
+  },
+  {
+   "file": "data/maps/ThreeIsland_House5/scripts.inc",
+   "sha256": "754b2d14e8174b2ef8168f7e59efbb1893383eba9c85918c9130df6fb327759a"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonDayCare/map.json",
+   "sha256": "5d120ae7cf52664a3a73a5c161a5e369167e4488a308b5ec213844fa3c447488"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonDayCare/scripts.inc",
+   "sha256": "422d698fd61cc5283326504d2f180c2e3d7118a2ecb62b76e3b4491818fa4717"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonCenter_1F/map.json",
+   "sha256": "78816ca20850b3e2453a5e0a43330d8ff319ada212244a69352eb817158f351f"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "6782364292bc1ee241845232e113aabcd7028ff04fb6ca6102e68327bf69bf72"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonCenter_2F/map.json",
+   "sha256": "a6c65dc692e5abb3c47a153b3709a99493139efbb28346b049b4ab9a446ddf10"
+  },
+  {
+   "file": "data/maps/FourIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "e104a0f8d543fade5b4f82b6d48dd736cd59bb85797b07488bead7f2554e9f52"
+  },
+  {
+   "file": "data/maps/FourIsland_House1/map.json",
+   "sha256": "bff11d44276ff5ff99ee4fae2d03b724e0e92c38a5ac4c0682304bfab0722749"
+  },
+  {
+   "file": "data/maps/FourIsland_House1/scripts.inc",
+   "sha256": "3ace070d6b0f6a231625a273a85760ad0d65dc0e2e26ac8ff6894a8a0bcda878"
+  },
+  {
+   "file": "data/maps/FourIsland_LoreleisHouse/map.json",
+   "sha256": "ed06431ed7733f8d1ef612e22983fddd4b888675f879bb1120c5f8c9b29eace3"
+  },
+  {
+   "file": "data/maps/FourIsland_LoreleisHouse/scripts.inc",
+   "sha256": "f951d5b4ef9e7388480b36798fffcdf640cd965719640fa1426469138f99ab02"
+  },
+  {
+   "file": "data/maps/FourIsland_Harbor/map.json",
+   "sha256": "5d76e3d8af589e8855fd67eaf873797e8fde4f111fcdaf75f456e68634e96d0e"
+  },
+  {
+   "file": "data/maps/FourIsland_Harbor/scripts.inc",
+   "sha256": "6717495b6275d0c21bb92dcf5c6f5acd05da75e943ee5b2f3916761cd5cf2e0d"
+  },
+  {
+   "file": "data/maps/FourIsland_House2/map.json",
+   "sha256": "7f542dc56baa8342bf192e49c8a0ec9c551b75d53c754673707a2f5ac9e41f4d"
+  },
+  {
+   "file": "data/maps/FourIsland_House2/scripts.inc",
+   "sha256": "c781da00eadd8ca6996e5d211fc9b2689c1af2d95604fc0e045199b7642ef80b"
+  },
+  {
+   "file": "data/maps/FourIsland_Mart/map.json",
+   "sha256": "3741a7490a4a65781f6a66fd471c1e546daf2e91a09f2525b9785b254c8f8ba6"
+  },
+  {
+   "file": "data/maps/FourIsland_Mart/scripts.inc",
+   "sha256": "80edae5f1f9299b74933ac4f533f41d8bccae66bc3a09069e14b597ef295b733"
+  },
+  {
+   "file": "data/maps/FiveIsland_PokemonCenter_1F/map.json",
+   "sha256": "dc2b2f7728851bdfa73e36a238f07fb49c45afec2ecb2d1f370bef4951e8c0ab"
+  },
+  {
+   "file": "data/maps/FiveIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "76ced550e3c6272ac15be7c3a98fd9208b71fe872ff01ce26d7ace946037b400"
+  },
+  {
+   "file": "data/maps/FiveIsland_PokemonCenter_2F/map.json",
+   "sha256": "ecc7018b9afb3e22ebb9e257eb06aee6f1d257612ac102d9d4744822caa87196"
+  },
+  {
+   "file": "data/maps/FiveIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "91cda73f15a243d193be287eb447bcf543a4584f0e9ac6c2280eef2c89253e7b"
+  },
+  {
+   "file": "data/maps/FiveIsland_Harbor/map.json",
+   "sha256": "33d1487c7988bc90f0069a0ae058dd2fc65f5e68f1e72fd08f43ec356b9860a4"
+  },
+  {
+   "file": "data/maps/FiveIsland_Harbor/scripts.inc",
+   "sha256": "166e97ba11e1a684af5d3349f83ec13ddfe6e77e5bdd1d721c799f51dff63216"
+  },
+  {
+   "file": "data/maps/FiveIsland_House1/map.json",
+   "sha256": "22b587dd6a801fce8f5b957caaad0e9861e0edb3581adaad4d21a800044754b3"
+  },
+  {
+   "file": "data/maps/FiveIsland_House1/scripts.inc",
+   "sha256": "dc3cd3f5eaaab381b92168baa3c40e8b27f9bc87a961572855eec74fde07a5d5"
+  },
+  {
+   "file": "data/maps/FiveIsland_House2/map.json",
+   "sha256": "d5b13c1a887620e4cbf813457320d6a7fca42c5789647f07d0e96a7374acde0d"
+  },
+  {
+   "file": "data/maps/FiveIsland_House2/scripts.inc",
+   "sha256": "0560a1688631cb407f5745f4c3fd9b3017c586d189ff9902d9f98ded9050465b"
+  },
+  {
+   "file": "data/maps/SixIsland_PokemonCenter_1F/map.json",
+   "sha256": "22ba47a55c3431f6dc43124a53e1a112fc986e2cb8436e199bed32377d7d2ef6"
+  },
+  {
+   "file": "data/maps/SixIsland_PokemonCenter_1F/scripts.inc",
+   "sha256": "ffd9e0746c05366a663df2c5a439a8dbcb0669b421577dd7730a43600e942023"
+  },
+  {
+   "file": "data/maps/SixIsland_PokemonCenter_2F/map.json",
+   "sha256": "f30c356d27a5b3de4e4fc3536ac8d708a191d5f69a1767eee80bda0703da1202"
+  },
+  {
+   "file": "data/maps/SixIsland_PokemonCenter_2F/scripts.inc",
+   "sha256": "d343a0a35f932fe471387f4df89f27908fc3a4334d21f9838c400d99f4e5ea55"
+  },
+  {
+   "file": "data/maps/SixIsland_Harbor/map.json",
+   "sha256": "ec3b8f064ce3082b0d018b22d13e429058e7454fd1c4ef90e2ac5ed7d079dee8"
+  },
+  {
+   "file": "data/maps/SixIsland_Harbor/scripts.inc",
+   "sha256": "9053b82beefc4d05323825f2f04c224247f30ce2d9e9714a34664b9cb8734098"
+  },
+  {
+   "file": "data/maps/SixIsland_House/map.json",
+   "sha256": "6721b541bdd0da7869f54cbe157acf21ee79989344acdf4d7a8d60339744d1dc"
+  },
+  {
+   "file": "data/maps/SixIsland_House/scripts.inc",
+   "sha256": "8d77f03977c948adfab218f67a42e3008319a82c75e3d5cd7ba440786635c535"
+  },
+  {
+   "file": "data/maps/SixIsland_Mart/map.json",
+   "sha256": "2ea0515429e71c6bccd3050609b2fe316171e53b30229d5424c4efde4d96a9f7"
+  },
+  {
+   "file": "data/maps/SixIsland_Mart/scripts.inc",
+   "sha256": "a46cba7116d85e23cb27ad1810b06dfa7f62a3c83a7247d309158a34a6c6d996"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Harbor/map.json",
+   "sha256": "c5a7e683795248c49b4193d9010145e4552bc64ba4aa9a69c51bf5dfcc39449f"
+  },
+  {
+   "file": "data/maps/ThreeIsland_Harbor/scripts.inc",
+   "sha256": "02e41f69d4f9f17320102f596a472402314b470b69a08390dad9b1f9133b4c4e"
+  },
+  {
+   "file": "data/maps/FiveIsland_ResortGorgeous_House/map.json",
+   "sha256": "4f9af83d059c70cfe5071939918be4f205d22b8ebe5a22704e6c9dab01ffc9f5"
+  },
+  {
+   "file": "data/maps/FiveIsland_ResortGorgeous_House/scripts.inc",
+   "sha256": "270a088d03b09cef871bbf99a1ff4d266a54f1f7d77b3d7451f87c53ac679d88"
+  },
+  {
+   "file": "data/maps/TwoIsland_CapeBrink_House/map.json",
+   "sha256": "2961105089d406622ae875dfd3023582c6ae9aa9127e8890dc2947243b3a7511"
+  },
+  {
+   "file": "data/maps/TwoIsland_CapeBrink_House/scripts.inc",
+   "sha256": "559e27f2985f58bb7dcf6e54fe25a1fdfbb0385040bc8f14c33df45c5dec9dba"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath_House1/map.json",
+   "sha256": "28f5ef94427ffefd82d82359c212abb4ae8e615f6ea3fa0211c9ed82a0ac8711"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath_House1/scripts.inc",
+   "sha256": "63f5f84be6b7ea03ba9a1bf9c7e2f2849c5e9c3c57c173b3aec1c04130fc6c17"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath_House2/map.json",
+   "sha256": "3f1f9dc6a920ac07661d048488cc3b2424bcc85b4ce47a1cb1ed0be1fd4aa415"
+  },
+  {
+   "file": "data/maps/SixIsland_WaterPath_House2/scripts.inc",
+   "sha256": "ec93e2b5fdb04ccde02818d2aa5cc33a0ed008ef36a093cfe63505a069421262"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_House/map.json",
+   "sha256": "11229e2df34bd0a6c955ebd7dff600b914ba154ace3c1c18f1ad2ee8a985d028"
+  },
+  {
+   "file": "data/maps/SevenIsland_SevaultCanyon_House/scripts.inc",
+   "sha256": "79058dfe0c83a1d2a1da9a671d078f289239fdfbc1ee28fab318990d69f8c0cf"
+  }
+ ],
+ "areas": {
+  "sevii-islands": [
+   {
+    "id": "sevii-swimmer-female-tisha",
+    "name": "Tisha",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Kingler",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-male-finn",
+    "name": "Finn",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Starmie",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-bug-catcher-garret",
+    "name": "Garret",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Heracross",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-lass-joana",
+    "name": "Joana",
+    "class": "Lass",
+    "pic": "lass",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Snubbull",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-hiker-daryl",
+    "name": "Daryl",
+    "class": "Hiker",
+    "pic": "hiker",
+    "place": "Ruin Valley",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Sudowoodo",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-painter-celina",
+    "name": "Celina",
+    "class": "Painter",
+    "pic": "hoenn_pokefan_f",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Smeargle",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-painter-daisy",
+    "name": "Daisy",
+    "class": "Painter",
+    "pic": "hoenn_pokefan_f",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Smeargle",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-painter-edna",
+    "name": "Edna",
+    "class": "Painter",
+    "pic": "hoenn_pokefan_f",
+    "place": "Tanoby Ruins",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Smeargle",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-painter-rayna",
+    "name": "Rayna",
+    "class": "Painter",
+    "pic": "hoenn_pokefan_f",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Smeargle",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-breeder-bethany",
+    "name": "Bethany",
+    "class": "Pokémon Breeder",
+    "pic": "hoenn_pokemon_breeder_f",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Chansey",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-brandon",
+    "name": "Brandon",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Tanoby Ruins",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Onix",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-foster",
+    "name": "Foster",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Ruin Valley",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Golem",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-female-nicole",
+    "name": "Nicole",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Outcast Island",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Marill",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-male-samir",
+    "name": "Samir",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Gyarados",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-katelyn",
+    "name": "Katelyn",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_f",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Chansey",
+      "level": 52
+     }
+    ]
+   },
+   {
+    "id": "sevii-psychic-dario",
+    "name": "Dario",
+    "class": "Psychic",
+    "pic": "psychic_m",
+    "place": "Trainer Tower",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Girafarig",
+      "level": 52
+     }
+    ]
+   },
+   {
+    "id": "sevii-aroma-lady-nikki",
+    "name": "Nikki",
+    "class": "Aroma Lady",
+    "pic": "hoenn_aroma_lady",
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 37
+     },
+     {
+      "species": "Weepinbell",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-black-belt-hugh",
+    "name": "Hugh",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Machop",
+      "level": 37
+     },
+     {
+      "species": "Machoke",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-crush-girl-sharon",
+    "name": "Sharon",
+    "class": "Crush Girl",
+    "pic": "black_belt",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Mankey",
+      "level": 37
+     },
+     {
+      "species": "Primeape",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-female-maria",
+    "name": "Maria",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Seadra",
+      "level": 37
+     },
+     {
+      "species": "Seadra",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-twins-joy-meg",
+    "name": "Joy & Meg",
+    "class": "Twins",
+    "pic": "twins",
+    "double": true,
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 37
+     },
+     {
+      "species": "Clefairy",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-black-belt-shea",
+    "name": "Shea",
+    "class": "Black Belt",
+    "pic": "black_belt",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Machop",
+      "level": 38
+     },
+     {
+      "species": "Machoke",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-crush-girl-jocelyn",
+    "name": "Jocelyn",
+    "class": "Crush Girl",
+    "pic": "black_belt",
+    "place": "Mt. Ember",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hitmonchan",
+      "level": 38
+     },
+     {
+      "species": "Hitmonchan",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-crush-girl-tanya",
+    "name": "Tanya",
+    "class": "Crush Girl",
+    "pic": "black_belt",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hitmonlee",
+      "level": 38
+     },
+     {
+      "species": "Hitmonchan",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-logan",
+    "name": "Logan",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_m",
+    "place": "Mt. Ember",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Exeggcute",
+      "level": 37
+     },
+     {
+      "species": "Exeggutor",
+      "level": 40
+     }
+    ]
+   },
+   {
+    "id": "sevii-crush-kin-mik-kia",
+    "name": "Mik & Kia",
+    "class": "Crush Kin",
+    "pic": "black_belt",
+    "double": true,
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 39
+     },
+     {
+      "species": "Primeape",
+      "level": 39
+     }
+    ]
+   },
+   {
+    "id": "sevii-bird-keeper-chaz",
+    "name": "Chaz",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "place": "Memorial Pillar",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Spearow",
+      "level": 47
+     },
+     {
+      "species": "Fearow",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-bird-keeper-harold",
+    "name": "Harold",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "place": "Memorial Pillar",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hoothoot",
+      "level": 47
+     },
+     {
+      "species": "Noctowl",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-bird-keeper-milo",
+    "name": "Milo",
+    "class": "Bird Keeper",
+    "pic": "bird_keeper",
+    "place": "Memorial Pillar",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Pidgey",
+      "level": 47
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-bug-catcher-vance",
+    "name": "Vance",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Venonat",
+      "level": 48
+     },
+     {
+      "species": "Venomoth",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-youngster-cordell",
+    "name": "Cordell",
+    "class": "Youngster",
+    "pic": "youngster",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Farfetch’d",
+      "level": 48
+     },
+     {
+      "species": "Farfetch’d",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-youngster-destin",
+    "name": "Destin",
+    "class": "Youngster",
+    "pic": "youngster",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Raticate",
+      "level": 48
+     },
+     {
+      "species": "Pidgeotto",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-aroma-lady-rose",
+    "name": "Rose",
+    "class": "Aroma Lady",
+    "pic": "hoenn_aroma_lady",
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Sunkern",
+      "level": 49
+     },
+     {
+      "species": "Sunflora",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-fisherman-tylor",
+    "name": "Tylor",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "place": "Outcast Island",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Qwilfish",
+      "level": 49
+     },
+     {
+      "species": "Qwilfish",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-gentleman-clifford",
+    "name": "Clifford",
+    "class": "Gentleman",
+    "pic": "gentleman",
+    "place": "Tanoby Ruins",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Marowak",
+      "level": 49
+     },
+     {
+      "species": "Golduck",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-hiker-earl",
+    "name": "Earl",
+    "class": "Hiker",
+    "pic": "hiker",
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Onix",
+      "level": 49
+     },
+     {
+      "species": "Machoke",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-lady-jacki",
+    "name": "Jacki",
+    "class": "Lady",
+    "pic": "hoenn_lady",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hoppip",
+      "level": 48
+     },
+     {
+      "species": "Skiploom",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-pokemaniac-hector",
+    "name": "Hector",
+    "class": "Pokémaniac",
+    "pic": "pokemaniac",
+    "place": "Ruin Valley",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Rhyhorn",
+      "level": 49
+     },
+     {
+      "species": "Kangaskhan",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-larry",
+    "name": "Larry",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Ruin Valley",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Machoke",
+      "level": 49
+     },
+     {
+      "species": "Machoke",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-female-denise",
+    "name": "Denise",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Chinchou",
+      "level": 49
+     },
+     {
+      "species": "Lanturn",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-male-mymo",
+    "name": "Mymo",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "place": "Outcast Island",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Kingler",
+      "level": 49
+     },
+     {
+      "species": "Wartortle",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-42",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Houndour",
+      "level": 49
+     },
+     {
+      "species": "Houndour",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-48",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hypno",
+      "level": 49
+     },
+     {
+      "species": "Hypno",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-50",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Five Isle Meadow",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Koffing",
+      "level": 49
+     },
+     {
+      "species": "Weezing",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-camper-riley",
+    "name": "Riley",
+    "class": "Camper",
+    "pic": "camper",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Pinsir",
+      "level": 49
+     },
+     {
+      "species": "Heracross",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-aroma-lady-miah",
+    "name": "Miah",
+    "class": "Aroma Lady",
+    "pic": "hoenn_aroma_lady",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Bellossom",
+      "level": 50
+     },
+     {
+      "species": "Bellossom",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-sis-and-bro-ava-geb",
+    "name": "Ava & Geb",
+    "class": "Sis And Bro",
+    "pic": "swimmer_m",
+    "double": true,
+    "place": "Outcast Island",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 50
+     },
+     {
+      "species": "Starmie",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-twins-miu-mia",
+    "name": "Miu & Mia",
+    "class": "Twins",
+    "pic": "twins",
+    "double": true,
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 50
+     },
+     {
+      "species": "Pikachu",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-young-couple-eve-jon",
+    "name": "Eve & Jon",
+    "class": "Young Couple",
+    "pic": "hoenn_young_couple",
+    "double": true,
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Golduck",
+      "level": 50
+     },
+     {
+      "species": "Psyduck",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-madeline",
+    "name": "Madeline",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_f",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Gloom",
+      "level": 51
+     },
+     {
+      "species": "Vileplume",
+      "level": 51
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-nicolas",
+    "name": "Nicolas",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_m",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Weepinbell",
+      "level": 51
+     },
+     {
+      "species": "Victreebel",
+      "level": 51
+     }
+    ]
+   },
+   {
+    "id": "sevii-tuber-amira",
+    "name": "Amira",
+    "class": "Tuber",
+    "pic": "hoenn_tuber_f",
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Poliwag",
+      "level": 34
+     },
+     {
+      "species": "Poliwhirl",
+      "level": 35
+     },
+     {
+      "species": "Poliwag",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "sevii-cool-couple-lex-nya",
+    "name": "Lex & Nya",
+    "class": "Cool Couple",
+    "pic": "cooltrainer_m",
+    "double": true,
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Miltank",
+      "level": 52
+     },
+     {
+      "species": "Tauros",
+      "level": 52
+     }
+    ]
+   },
+   {
+    "id": "sevii-aroma-lady-violet",
+    "name": "Violet",
+    "class": "Aroma Lady",
+    "pic": "hoenn_aroma_lady",
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Bulbasaur",
+      "level": 36
+     },
+     {
+      "species": "Ivysaur",
+      "level": 36
+     },
+     {
+      "species": "Ivysaur",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "sevii-camper-bryce",
+    "name": "Bryce",
+    "class": "Camper",
+    "pic": "camper",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Nidorino",
+      "level": 36
+     },
+     {
+      "species": "Raticate",
+      "level": 36
+     },
+     {
+      "species": "Sandslash",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-female-abigail",
+    "name": "Abigail",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Psyduck",
+      "level": 35
+     },
+     {
+      "species": "Psyduck",
+      "level": 36
+     },
+     {
+      "species": "Golduck",
+      "level": 37
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-female-amara",
+    "name": "Amara",
+    "class": "Swimmer♀",
+    "pic": "swimmer_f",
+    "place": "Treasure Beach",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Seel",
+      "level": 36
+     },
+     {
+      "species": "Seel",
+      "level": 36
+     },
+     {
+      "species": "Dewgong",
+      "level": 36
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-male-garrett",
+    "name": "Garrett",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Shellder",
+      "level": 35
+     },
+     {
+      "species": "Cloyster",
+      "level": 35
+     },
+     {
+      "species": "Wartortle",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-beth",
+    "name": "Beth",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_f",
+    "place": "Mt. Ember",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Bellsprout",
+      "level": 38
+     },
+     {
+      "species": "Gloom",
+      "level": 38
+     },
+     {
+      "species": "Gloom",
+      "level": 38
+     }
+    ]
+   },
+   {
+    "id": "sevii-tuber-alexis",
+    "name": "Alexis",
+    "class": "Tuber",
+    "pic": "hoenn_tuber_f",
+    "place": "Bond Bridge",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Staryu",
+      "level": 34
+     },
+     {
+      "species": "Staryu",
+      "level": 34
+     },
+     {
+      "species": "Krabby",
+      "level": 34
+     },
+     {
+      "species": "Krabby",
+      "level": 34
+     }
+    ]
+   },
+   {
+    "id": "sevii-picnicker-claire",
+    "name": "Claire",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Meowth",
+      "level": 35
+     },
+     {
+      "species": "Meowth",
+      "level": 35
+     },
+     {
+      "species": "Pikachu",
+      "level": 35
+     },
+     {
+      "species": "Clefairy",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "sevii-youngster-nash",
+    "name": "Nash",
+    "class": "Youngster",
+    "pic": "youngster",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Weepinbell",
+      "level": 47
+     },
+     {
+      "species": "Weepinbell",
+      "level": 47
+     },
+     {
+      "species": "Victreebel",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-crush-girl-cyndy",
+    "name": "Cyndy",
+    "class": "Crush Girl",
+    "pic": "black_belt",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Primeape",
+      "level": 48
+     },
+     {
+      "species": "Hitmontop",
+      "level": 48
+     },
+     {
+      "species": "Machoke",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-lady-gillian",
+    "name": "Gillian",
+    "class": "Lady",
+    "pic": "hoenn_lady",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Mareep",
+      "level": 47
+     },
+     {
+      "species": "Mareep",
+      "level": 48
+     },
+     {
+      "species": "Flaaffy",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-breeder-alize",
+    "name": "Alize",
+    "class": "Pokémon Breeder",
+    "pic": "hoenn_pokemon_breeder_f",
+    "place": "Water Labyrinth",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Pikachu",
+      "level": 48
+     },
+     {
+      "species": "Clefairy",
+      "level": 48
+     },
+     {
+      "species": "Marill",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-breeder-allison",
+    "name": "Allison",
+    "class": "Pokémon Breeder",
+    "pic": "hoenn_pokemon_breeder_f",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Clefairy",
+      "level": 48
+     },
+     {
+      "species": "Clefairy",
+      "level": 48
+     },
+     {
+      "species": "Clefable",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-benjamin",
+    "name": "Benjamin",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Tanoby Ruins",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Geodude",
+      "level": 48
+     },
+     {
+      "species": "Graveler",
+      "level": 48
+     },
+     {
+      "species": "Graveler",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-lawson",
+    "name": "Lawson",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Lost Cave",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Onix",
+      "level": 47
+     },
+     {
+      "species": "Graveler",
+      "level": 48
+     },
+     {
+      "species": "Marowak",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-layton",
+    "name": "Layton",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Sandslash",
+      "level": 48
+     },
+     {
+      "species": "Onix",
+      "level": 48
+     },
+     {
+      "species": "Sandslash",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-ruin-maniac-stanly",
+    "name": "Stanly",
+    "class": "Ruin Maniac",
+    "pic": "hoenn_ruin_maniac",
+    "place": "Ruin Valley",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Graveler",
+      "level": 48
+     },
+     {
+      "species": "Onix",
+      "level": 48
+     },
+     {
+      "species": "Graveler",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-swimmer-male-toby",
+    "name": "Toby",
+    "class": "Swimmer♂",
+    "pic": "swimmer_m",
+    "place": "Resort Gorgeous",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Poliwhirl",
+      "level": 48
+     },
+     {
+      "species": "Tentacool",
+      "level": 48
+     },
+     {
+      "species": "Tentacruel",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-46",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Outcast Island",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Muk",
+      "level": 48
+     },
+     {
+      "species": "Golbat",
+      "level": 48
+     },
+     {
+      "species": "Raticate",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-47",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Machop",
+      "level": 48
+     },
+     {
+      "species": "Machop",
+      "level": 48
+     },
+     {
+      "species": "Machoke",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-49",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Five Isle Meadow",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Rattata",
+      "level": 48
+     },
+     {
+      "species": "Grimer",
+      "level": 48
+     },
+     {
+      "species": "Muk",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-grunt-51",
+    "name": "Grunt",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Five Isle Meadow",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Ekans",
+      "level": 48
+     },
+     {
+      "species": "Gloom",
+      "level": 48
+     },
+     {
+      "species": "Gloom",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-picnicker-marcy",
+    "name": "Marcy",
+    "class": "Picnicker",
+    "pic": "picnicker",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Paras",
+      "level": 48
+     },
+     {
+      "species": "Paras",
+      "level": 48
+     },
+     {
+      "species": "Parasect",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-psychic-jaclyn",
+    "name": "Jaclyn",
+    "class": "Psychic",
+    "pic": "hoenn_psychic_f",
+    "place": "Green Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Natu",
+      "level": 48
+     },
+     {
+      "species": "Slowbro",
+      "level": 48
+     },
+     {
+      "species": "Kadabra",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-psychic-laura",
+    "name": "Laura",
+    "class": "Psychic",
+    "pic": "hoenn_psychic_f",
+    "place": "Lost Cave",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Natu",
+      "level": 48
+     },
+     {
+      "species": "Natu",
+      "level": 48
+     },
+     {
+      "species": "Xatu",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-tamer-evan",
+    "name": "Evan",
+    "class": "Tamer",
+    "pic": "tamer",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Sandslash",
+      "level": 48
+     },
+     {
+      "species": "Lickitung",
+      "level": 48
+     },
+     {
+      "species": "Ursaring",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-psychic-rodette",
+    "name": "Rodette",
+    "class": "Psychic",
+    "pic": "hoenn_psychic_f",
+    "place": "Trainer Tower",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Natu",
+      "level": 48
+     },
+     {
+      "species": "Drowzee",
+      "level": 48
+     },
+     {
+      "species": "Hypno",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-pkmn-ranger-jackson",
+    "name": "Jackson",
+    "class": "Pokémon Ranger",
+    "pic": "hoenn_pokemon_ranger_m",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Tangela",
+      "level": 49
+     },
+     {
+      "species": "Exeggcute",
+      "level": 49
+     },
+     {
+      "species": "Exeggutor",
+      "level": 49
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-admin",
+    "name": "Admin",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Muk",
+      "level": 52
+     },
+     {
+      "species": "Arbok",
+      "level": 53
+     },
+     {
+      "species": "Vileplume",
+      "level": 54
+     }
+    ]
+   },
+   {
+    "id": "sevii-team-rocket-admin-2",
+    "name": "Admin",
+    "class": "Team Rocket",
+    "pic": "rocket_grunt_m",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Golbat",
+      "level": 53
+     },
+     {
+      "species": "Weezing",
+      "level": 54
+     },
+     {
+      "species": "Houndoom",
+      "level": 55
+     }
+    ]
+   },
+   {
+    "id": "sevii-fisherman-tommy",
+    "name": "Tommy",
+    "class": "Fisherman",
+    "pic": "fisherman",
+    "place": "Kindle Road",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Goldeen",
+      "level": 33
+     },
+     {
+      "species": "Goldeen",
+      "level": 33
+     },
+     {
+      "species": "Seaking",
+      "level": 35
+     },
+     {
+      "species": "Seaking",
+      "level": 35
+     },
+     {
+      "species": "Seaking",
+      "level": 35
+     }
+    ]
+   },
+   {
+    "id": "sevii-bug-catcher-jonah",
+    "name": "Jonah",
+    "class": "Bug Catcher",
+    "pic": "bug_catcher",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Yanma",
+      "level": 45
+     },
+     {
+      "species": "Beedrill",
+      "level": 45
+     },
+     {
+      "species": "Yanma",
+      "level": 46
+     },
+     {
+      "species": "Beedrill",
+      "level": 47
+     }
+    ]
+   },
+   {
+    "id": "sevii-juggler-edward",
+    "name": "Edward",
+    "class": "Juggler",
+    "pic": "juggler",
+    "place": "Water Path",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 46
+     },
+     {
+      "species": "Voltorb",
+      "level": 46
+     },
+     {
+      "species": "Electrode",
+      "level": 47
+     },
+     {
+      "species": "Mr. Mime",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-juggler-mason",
+    "name": "Mason",
+    "class": "Juggler",
+    "pic": "juggler",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 47
+     },
+     {
+      "species": "Pineco",
+      "level": 47
+     },
+     {
+      "species": "Voltorb",
+      "level": 47
+     },
+     {
+      "species": "Pineco",
+      "level": 47
+     }
+    ]
+   },
+   {
+    "id": "sevii-lass-dalia",
+    "name": "Dalia",
+    "class": "Lass",
+    "pic": "lass",
+    "place": "Pattern Bush",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Hoppip",
+      "level": 46
+     },
+     {
+      "species": "Hoppip",
+      "level": 47
+     },
+     {
+      "species": "Skiploom",
+      "level": 47
+     },
+     {
+      "species": "Skiploom",
+      "level": 48
+     }
+    ]
+   },
+   {
+    "id": "sevii-scientist-gideon",
+    "name": "Gideon",
+    "class": "Scientist",
+    "pic": "super_nerd",
+    "place": "Rocket Warehouse",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Voltorb",
+      "level": 46
+     },
+     {
+      "species": "Electrode",
+      "level": 46
+     },
+     {
+      "species": "Magnemite",
+      "level": 46
+     },
+     {
+      "species": "Magneton",
+      "level": 46
+     },
+     {
+      "species": "Porygon",
+      "level": 46
+     }
+    ]
+   },
+   {
+    "id": "sevii-cooltrainer-leroy",
+    "name": "Leroy",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_m",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Rhydon",
+      "level": 47
+     },
+     {
+      "species": "Slowbro",
+      "level": 48
+     },
+     {
+      "species": "Kangaskhan",
+      "level": 47
+     },
+     {
+      "species": "Machoke",
+      "level": 48
+     },
+     {
+      "species": "Ursaring",
+      "level": 50
+     }
+    ]
+   },
+   {
+    "id": "sevii-cooltrainer-michelle",
+    "name": "Michelle",
+    "class": "Cooltrainer",
+    "pic": "cooltrainer_f",
+    "place": "Sevault Canyon",
+    "requiresChampion": true,
+    "party": [
+     {
+      "species": "Persian",
+      "level": 47
+     },
+     {
+      "species": "Dewgong",
+      "level": 47
+     },
+     {
+      "species": "Ninetales",
+      "level": 48
+     },
+     {
+      "species": "Rapidash",
+      "level": 48
+     },
+     {
+      "species": "Girafarig",
+      "level": 50
+     }
+    ]
+   }
+  ]
+ }
+}

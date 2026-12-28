@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {battleRoomFixture} from "./test-support/battle-room-fixture.js";
+import {forcedSeed} from "./test-support/slaking-forced-fixture.js";
+for(const order of [[3,4],[4,3]])test(`real friend doubles forced double replacement: ${order.join(",")}`,async t=>{
+ const {ok,names}=await battleRoomFixture(fn=>t.after(fn),{seedPlayer:forcedSeed});
+ const room=await ok("battle-rooms",{format:"doubles",teamPreview:true},0,201),path="battle-rooms/"+room.id;
+ const roster=i=>Array.from({length:6},(_,j)=>names[i]+"-"+j);
+ await ok(path+"/preview",{roster:roster(0)},0);
+ await ok(path+"/join",{seat:1,teamPreview:true},1);
+ const ready=await ok(path+"/preview",{roster:roster(1)},1);
+ for(let i=0;i<2;i++)await ok(path+"/ready",{team:roster(i).slice(0,4),source:"collection",revision:ready.lobby.revision},i);
+ const view=async(i=0)=>(await ok("rooms",undefined,i)).find(r=>r.id===room.id).battle;
+ await ok(`rooms/${room.id}/move`,{choice:"move 1, move 1"},0);
+ await ok(`rooms/${room.id}/move`,{choice:"move 1, move 1"},1);
+ const fainted=await view();console.log("force",fainted.request.forceSwitch,"party",fainted.request.side.pokemon.map(m=>[m.details,m.condition]));
+ assert.deepEqual(fainted.request.forceSwitch,[true,true]);
+ const out=await ok(`rooms/${room.id}/move`,{choice:order.map(i=>"switch "+i).join(", ")},0);
+ const b=await view();console.log("new active",b.selfActive.map(m=>m?.species),"req",b.request?.active?.map(a=>a?.moves?.map(m=>m.id)));
+ assert.deepEqual(b.selfActive.map(m=>m.species),order.map(i=>i===3?"Slaking":"Snorlax"));
+ assert.ok(b.request.active); 
+ const slakingSlot=b.selfActive.findIndex(m=>m.species==="Slaking");
+ const choices=b.request.active.map((a,i)=>i===slakingSlot?"move 4":"move 1").join(", ");
+ await ok(`rooms/${room.id}/move`,{choice:choices},0);
+ await ok(`rooms/${room.id}/move`,{choice:"move 1, move 1"},1);
+ assert.ok((await view()).events.some(e=>e.kind==="move"&&e.move==="Slack Off"));
+});

@@ -1,0 +1,378 @@
+/* One look for every popup, sheet and dialog (docs/POPUPS-AUDIT.md, src/popup-standard.jsx). Loaded last on purpose. */
+:root { --popup-max-h: min(85dvh, calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px)); }
+
+/* 1. Size to the content, capped so a popup never fills the screen. */
+html body :is(.modal-backdrop, .catch-summary-backdrop, .reward-backdrop, .move-info-backdrop):not(.message-sheet) > :is(.panel, .modal, [role="dialog"]) {
+  max-height: var(--popup-max-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* Scrolling area inside a capped popup that sets its own height. */
+html body :is(.modal-backdrop, .catch-summary-backdrop, .reward-backdrop, .move-info-backdrop) .popup-panel [class*="-scroll"]:not(.popup-bar) { max-height: min(60dvh, 100%); }
+
+/* 4. A thin scrollbar that iOS keeps showing (the global rules hide every other scrollbar). */
+html body .popup-panel, html body .popup-panel :is([class*="-scroll"], [class*="-list"], [class*="picker"]) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  -ms-overflow-style: auto;
+}
+html body .popup-panel::-webkit-scrollbar, html body .popup-panel *::-webkit-scrollbar { display: block; width: 5px; height: 5px; }
+html body .popup-panel::-webkit-scrollbar-track, html body .popup-panel *::-webkit-scrollbar-track { background: transparent; margin: 14px 0; }
+html body .popup-panel::-webkit-scrollbar-thumb, html body .popup-panel *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text, #888) 38%, transparent);
+  border-radius: 99px;
+}
+
+/* 3. The popup's own close / continue control stays reachable in a popup that scrolls (pinned, never duplicated). */
+html body [data-popup-pin] { position: sticky; z-index: 5; }
+html body [data-popup-pin="top"] { top: calc(-1 * var(--popup-pin-pad, 0px)); }
+html body [data-popup-pin="bottom"] { bottom: calc(-1 * var(--popup-pin-pad, 0px)); }
+/* A row holding the control gets a backing so text does not show through it. A bare button is pinned as it is. */
+html body [data-popup-pin]:not([data-popup-pin-solo]) {
+  background: var(--popup-pin-bg, var(--sheet, var(--surface, #fff)));
+  margin-inline: calc(-1 * var(--popup-pin-x, 0px));
+  padding-inline: var(--popup-pin-x, 0px);
+}
+html body [data-popup-pin="top"]:not([data-popup-pin-solo]) { margin-top: calc(-1 * var(--popup-pin-pad, 0px)); padding-top: var(--popup-pin-pad, 0px); box-shadow: 0 1px 0 var(--line, #8883); }
+html body [data-popup-pin="bottom"]:not([data-popup-pin-solo]) { margin-bottom: calc(-1 * var(--popup-pin-pad, 0px)); padding-bottom: var(--popup-pin-pad, 0px); box-shadow: 0 -1px 0 var(--line, #8883); }
+
+/* Build and Competitive Teams sheets: follow the visible area so the on-screen keyboard never covers the search box (Builds.jsx Modal). */
+html body .catch-summary-backdrop.builds-backdrop { inset: auto; left: 0; right: 0; top: var(--builds-vtop, 0px); height: var(--builds-vh, 100dvh); box-sizing: border-box; padding-top: max(12px, var(--safe-top, 0px)); padding-bottom: 12px; }
+html body .catch-summary-backdrop.builds-backdrop > .builds-modal { max-height: calc(var(--builds-vh, 100dvh) - max(12px, var(--safe-top, 0px)) - 12px); display: flex; flex-direction: column; }
+html body .catch-summary-backdrop.builds-backdrop > .builds-modal .tower-setup-scroll { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+
+/* The X of a popup stays in its upper right corner while the popup scrolls (it used to be absolutely positioned, so it scrolled
+   away with the content). Sticky, with its row collapsed so nothing shifts. --popup-pad-top is the panel's top padding (set by
+   popup-standard.jsx) so the X starts exactly where it sticks. */
+html body .popup-panel > .rn-close { position: sticky; top: calc(12px - var(--popup-pad-top, 18px)); right: auto; z-index: 6; display: grid; place-items: center; width: 44px; height: 44px; margin: calc(12px - var(--popup-pad-top, 18px)) 0 -44px auto; }
+html body .popup-panel > .egg-sheet-x { position: sticky; top: calc(10px - var(--popup-pad-top, 16px)); right: auto; z-index: 6; margin: calc(10px - var(--popup-pad-top, 16px)) 0 -36px auto; justify-self: end; }
+html body .popup-panel > .egg-sheet-x + * { margin-top: calc(-1 * var(--popup-gap, 12px)) !important; }
+
+
+/* What's New uses one inset scroller; unlike generic popups its controls scroll with the notes. */
+html body .catch-summary-backdrop > .whats-changed.rn-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 12px;
+}
+.whats-changed-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 12px;
+  min-height: 0;
+  max-height: 100%;
+  padding: 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html body .whats-changed-scroll::-webkit-scrollbar { display: block; width: 5px; }
+html body .whats-changed-scroll::-webkit-scrollbar-track { background: transparent; margin-block: 4px; }
+html body .whats-changed-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text, #888) 38%, transparent);
+  border-radius: 99px;
+}
+.whats-changed-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.whats-changed-hero .rn-hero {
+  grid-area: 1 / 1;
+  padding-inline: 52px;
+}
+html body .whats-changed-hero > .rn-close {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  place-self: start end;
+  margin: 4px 6px 0 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.whats-changed-list { display: grid; gap: 14px; }
+.whats-changed-done { width: 100%; min-height: 48px; margin: 0; }
+
+/* Tower and Hall: one inset scroller below the close row; an overlay thumb never covers the controls. */
+html body .catch-summary-backdrop > .battle-setup.frontier-team-picker { overflow: hidden; }
+html body .frontier-team-picker > .catch-summary-heading {
+  flex: 0 0 auto;
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+html body .frontier-team-picker .catch-summary-heading .icon-button { min-width: 44px; min-height: 44px; }
+html body .catch-summary-backdrop > .frontier-team-picker .tower-setup-scroll {
+  max-height: none;
+  min-width: 0;
+  margin-inline-end: -10px;
+  padding: 0 12px 6px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: auto;
+}
+html body .frontier-team-picker .tower-setup-scroll::-webkit-scrollbar-track { margin-block: 5px; }
+.battle-item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.frontier-team-picker .battle-item-row.searchable .battle-item-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.75fr); gap:8px; text-align:left; }
+.frontier-team-picker .battle-item-name,.frontier-team-picker .battle-item-trigger > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.frontier-team-picker .battle-item-controls select { width:100%; max-width:100%; min-height:44px; }
+.frontier-team-picker :is(.battle-item-trigger,.battle-item-results > button) { background:var(--well); border:1px solid var(--line); color:var(--text); font:inherit; font-size:.88rem; min-height:44px; border-radius:10px; cursor:pointer; padding:6px 10px; text-align:left; }
+.frontier-team-picker .battle-item-trigger { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+.frontier-team-picker .battle-item-trigger > svg { flex:none; color:var(--muted); }
+.frontier-team-picker :is(.battle-item-trigger[aria-expanded="true"],.battle-item-results > button[aria-pressed="true"]) { border-color:var(--accent); }
+.frontier-team-picker .battle-item-picker { display:grid; gap:5px; margin-top:5px; padding:6px; border:1px solid var(--line); border-radius:12px; text-align:left; }
+.frontier-team-picker .battle-item-picker input { width:100%; min-height:44px; min-width:0; font-size:16px; }
+.frontier-team-picker .battle-item-results { display:grid; gap:3px; max-height:min(180px,33dvh); overflow-y:auto; padding-inline-end:5px; }
+.frontier-team-picker .battle-item-results > button { width:100%; }
+.frontier-team-picker :is(.battle-item-trigger,.battle-item-results > button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+
+/* The keyboard can leave very little room in short landscape. The header and
+   search remain usable; Start returns as soon as the keyboard closes. */
+html[data-keyboard="up"] body .catch-summary-backdrop:has(> .frontier-team-picker .battle-item-picker input) {
+  align-items: start;
+}
+html[data-keyboard="up"] body .frontier-team-picker:has(.battle-item-picker input) {
+  padding-block: 6px;
+  gap: 3px;
+}
+html[data-keyboard="up"] .frontier-team-picker:has(.battle-item-picker input) > .tower-setup-footer {
+  display: none;
+}
+html[data-keyboard="up"] .frontier-team-picker .battle-item-results {
+  max-height: clamp(44px, calc(var(--kb-vh, 100dvh) - 128px), 180px);
+}
+
+
+/* Actual header/body/footer rows. The button never occupies the results viewport. */
+html body :is(.modal-backdrop, .reward-backdrop) > [data-popup-layout="framed"] {
+  --popup-inset: clamp(14px, 5.4vw, 23px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+[data-popup-layout="framed"] > :is(header, .panel-heading, .framed-popup-footer) {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px var(--popup-inset);
+  background: color-mix(in srgb, var(--sheet) 72%, var(--surface));
+  z-index: 1;
+}
+[data-popup-layout="framed"] > :is(header, .panel-heading) { border-bottom: 1px solid var(--line); }
+[data-popup-layout="framed"] > .framed-popup-footer { border-top: 1px solid var(--line); }
+.framed-popup-footer > .btn { display: block; width: 100%; min-height: 48px; margin: 0; }
+.framed-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 10px var(--popup-inset) 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.framed-popup-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-height: 460px) {
+  [data-popup-layout="framed"] > :is(header, .panel-heading, .framed-popup-footer) { padding-block: 7px; }
+}
+
+
+/* Only these opted-in modals dismiss horizontally. The badge carousel keeps
+   its own horizontal gesture and an ordinary vertical drag still scrolls. */
+[data-swipe-modal-surface] { touch-action: pan-y; }
+html[data-no-stagger] .trainer-card-popup,
+html[data-no-stagger] [data-swipe-modal-surface]:has(> .trainer-card-popup) {
+  animation: none !important;
+}
+
+/* One stationary Trainer ID frame; only the current panel scrolls. The
+   hidden panels stay mounted, retaining their filters, scroll and focus. */
+html body .catch-summary-backdrop > .trainer-card-popup[data-trainer-panel] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(440px, 100%);
+  padding: 0;
+  height: var(--popup-max-h);
+  overscroll-behavior-x: none;
+}
+/* The general popup cap is for a nested list in a flowing dialog.
+   Trainer ID already bounds its framed layout, so its one scroll pane
+   gets the full space remaining below the header, not a second vh cap. */
+html body .catch-summary-backdrop > .trainer-card-popup.popup-panel[data-popup-layout="framed"] .trainer-id-layer > .trainer-id-scroll {
+  max-height: none;
+}
+.trainer-card-popup[data-popup-layout="framed"] .trainer-id-layer > .catch-summary-heading {
+  flex: none;
+  min-width: 0;
+}
+.trainer-id-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+}
+.trainer-id-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  visibility: hidden;
+}
+.trainer-id-layer[data-active="true"],
+.trainer-id-layer[data-trainer-underlay] { visibility: visible; }
+.trainer-id-history-layer { background: var(--surface); }
+.trainer-id-layer[data-trainer-outgoing] {
+  z-index: 2;
+  box-shadow: -8px 0 18px #0004;
+  will-change: transform;
+}
+.trainer-id-layer[data-trainer-underlay] { pointer-events: none; }
+.trainer-card-popup .trainer-child-title {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  margin: 0; font-size: clamp(1rem,5.1vw,1.35rem); line-height: 1.15;
+}
+.trainer-child-title svg { color: var(--accent); flex: none; }
+.trainer-child-title:focus { outline: none; }
+.trainer-card-popup .catch-summary-heading .trainer-card-back { margin-left: 0; }
+.trainer-id-scroll {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 3px 2px 5px;
+}
+.trainer-id-scroll[hidden] { display: none !important; }
+.trainer-id-child .legacy-panels > .panel { margin-inline: 0; }
+
+/* Keep both Adventure Log filters readable within the popup inset. */
+.trainer-id-child .legacy-filters .app-select-control select {
+  padding-inline: 11px 29px;
+  font-size: .84rem;
+}
+.trainer-id-child .legacy-filters .app-select-control > svg { right: 9px; }
+
+
+/* Keep Trainer ID's artwork within the same column as the rest of the card. */
+.trainer-id-root .trainer-card-hero { margin-inline: 0; }
+.trainer-id-root .trainer-card-name { overflow-wrap: anywhere; }
+.trainer-id-root .badge-dots { gap: 0; margin-top: 0; }
+.trainer-id-root .badge-dots button,
+.trainer-id-root .badge-dots button.active {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border-radius: 12px;
+}
+.trainer-id-root .badge-dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.trainer-id-root .badge-dots button.active::before { width: 18px; background: var(--accent); }
+
+/* A tinted card must still follow the app's light-mode text and surface colors. */
+html[data-theme="light"] body .trainer-card-popup[data-card-style]:not([data-card-style="classic"]) {
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--card-tint) 18%, transparent), transparent 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--card-tint) 16%, var(--surface)), var(--surface) 62%) !important;
+}
+html[data-theme="light"] body .trainer-card-popup[data-card-style]:not([data-card-style="classic"]) .eyebrow,
+html[data-theme="light"] body .trainer-card-popup[data-card-style]:not([data-card-style="classic"]) .values-facts dt,
+html[data-theme="light"] body .trainer-card-popup[data-card-style]:not([data-card-style="classic"]) .trainer-card-pin small {
+  color: var(--muted);
+}
+html[data-theme="light"] body .trainer-card-popup[data-card-style]:not([data-card-style="classic"]) :is(.values-facts > div, .trainer-card-pins, .trainer-badges) {
+  background: color-mix(in srgb, var(--card-tint) 9%, var(--well));
+}
+html[data-theme="light"] .trainer-id-root .trainer-shiny h3 { color: var(--accent); }
+
+/* Preview, label and action retain separate columns even on a narrow phone. */
+.cosmetics-shop .cosmetics-list li {
+  --cosmetic-preview: clamp(42px, 14vw, 56px);
+  grid-template-columns: var(--cosmetic-preview) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.cosmetics-shop .cosmetics-list li:has(.cosmetic-bg, .cosmetic-swatch.trainer-id) {
+  --cosmetic-preview: clamp(50px, 18vw, 84px);
+  grid-template-columns: var(--cosmetic-preview) minmax(0, 1fr) auto;
+}
+.cosmetics-shop .cosmetic-swatch { width: 100%; max-width: 100%; }
+.cosmetics-shop .cosmetic-name { min-width: 0; overflow-wrap: anywhere; }
+.cosmetics-shop .cosmetics-list li .btn { min-width: 58px; padding-inline: 10px; }
+@media (max-width: 360px) {
+  .trainer-id-root .trainer-card-hero-body { gap: 9px; padding-inline: 10px; }
+  .trainer-id-root .trainer-card-hero .trainer-card-avatar { width: 62px; height: 62px; }
+}
+.trainer-id-root .trainer-card-hero.has-scene::after {
+  background: linear-gradient(to top, #0a1016ee 0%, #0a1016ae 45%, #0a101654 100%);
+}
+
+.trainer-id-card-layer[data-card-style="crimson"] { --card-tint: #d04058; }
+.trainer-id-card-layer[data-card-style="ocean"] { --card-tint: #3a8fe0; }
+.trainer-id-card-layer[data-card-style="forest"] { --card-tint: #46b06a; }
+.trainer-id-card-layer[data-card-style="sunset"] { --card-tint: #f0903f; }
+.trainer-id-card-layer[data-card-style="silver"] { --card-tint: #c3cedd; }
+.trainer-id-card-layer[data-card-style="gold"] { --card-tint: #f0c445; }
+.trainer-id-card-layer:not([data-card-style="classic"]) {
+  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--card-tint) 38%, transparent), transparent 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--card-tint) 30%, #121a24), #121a24 62%, color-mix(in srgb, var(--card-tint) 16%, #121a24));
+}
+html[data-theme="light"] .trainer-id-card-layer:not([data-card-style="classic"]) {
+  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--card-tint) 18%, transparent), transparent 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--card-tint) 16%, var(--surface)), var(--surface) 62%);
+}
+
+.trainer-id-card-layer:not([data-card-style="classic"]) :is(.eyebrow, .values-facts dt) {
+  color: color-mix(in srgb, var(--card-tint) 78%, #fff);
+}
+.trainer-id-card-layer:not([data-card-style="classic"]) :is(.values-facts > div, .trainer-card-pins, .trainer-badges) {
+  background: color-mix(in srgb, var(--card-tint) 14%, #0e141c);
+  border: 1px solid color-mix(in srgb, var(--card-tint) 35%, transparent);
+}
+html[data-theme="light"] .trainer-id-card-layer:not([data-card-style="classic"]) :is(.eyebrow, .values-facts dt) {
+  color: var(--muted);
+}
+html[data-theme="light"] .trainer-id-card-layer:not([data-card-style="classic"]) :is(.values-facts > div, .trainer-card-pins, .trainer-badges) {
+  background: color-mix(in srgb, var(--card-tint) 9%, var(--well));
+}
+
+html body .trainer-card-popup[data-trainer-panel="root"][data-card-style]:not([data-card-style="classic"]) {
+  background-image: none !important;
+}
+html[data-theme="light"] body .trainer-card-popup[data-trainer-panel="root"][data-card-style]:not([data-card-style="classic"]) {
+  background: var(--surface) !important;
+}
+
+.shiny-safeguard .eyebrow.shiny-safeguard-eyebrow {
+  color: #ebd18c;
+}
+
+:root[data-theme="light"] .shiny-safeguard .eyebrow.shiny-safeguard-eyebrow {
+  color: #785619;
+}
+
+.shiny-safeguard-actions {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+/* Premium Platinum is a finish over the player's existing card design. */
+html body .trainer-card-popup[data-premium-card="platinum"]{border:2px solid #dae6f4;box-shadow:0 0 0 1px #70859d,0 0 25px #cadbf536}
+.trainer-id-card-layer[data-premium-card="platinum"] .trainer-card-hero{border:1px solid #bfcfdf;background:linear-gradient(145deg,color-mix(in srgb,#cbd8e8 19%,var(--surface)),var(--surface))}
+.premium-platinum-label{margin-left:6px;padding:3px 8px;border:1px solid #a8b9ca;border-radius:999px;color:var(--text);background:color-mix(in srgb,#cbd8e8 22%,var(--surface));font-size:.65rem;letter-spacing:0}

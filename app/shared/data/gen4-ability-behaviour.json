@@ -1,0 +1,23 @@
+{
+ "notice": "Older abilities that keep their name but act differently under Gen 4 rules, read from the output of scripts/compare-gen-abilities.mjs. Written by hand; server/gen4-abilities.test.js checks the list against the engine.",
+ "changed": {
+  "Cute Charm": "Contact infatuates 30% of the time (was 33%).",
+  "Effect Spore": "Contact causes sleep, paralysis or poison 30% of the time (was 10%).",
+  "Flame Body": "Contact burns 30% of the time (was 33%).",
+  "Flash Fire": "Will-O-Wisp now always powers it up, even on a Fire type.",
+  "Hustle": "The accuracy penalty now falls on every physical move, whatever its type.",
+  "Intimidate": "A Substitute that U-turn has only just broken still blocks it.",
+  "Lightning Rod": "In double battles it now also draws in your partner’s Electric moves, and an Electric Hidden Power. It still takes damage.",
+  "Magnet Pull": "It no longer traps your own partner’s Steel types in double battles.",
+  "Minus": "Only a partner with Plus counts now, not an opponent with Plus.",
+  "Plus": "Only a partner with Minus counts now, not an opponent with Minus.",
+  "Poison Point": "Contact poisons 30% of the time (was 33%).",
+  "Rough Skin": "Contact now costs the attacker 1/8 of its HP (was 1/16).",
+  "Shadow Tag": "Two Pokémon with Shadow Tag can now escape each other.",
+  "Static": "Contact paralyzes 30% of the time (was 33%).",
+  "Trace": "It can no longer copy a few abilities, such as Forecast, and waits to copy if no foe is out yet.",
+  "Truant": "Sent in after a teammate faints, it now acts on its first turn instead of loafing.",
+  "Volt Absorb": "Thunder Wave now heals it instead of paralyzing it."
+ },
+ "unseen": ["Air Lock", "Cloud Nine", "Drizzle", "Drought", "Forecast", "Pressure", "Rain Dish", "Sand Stream"]
+}

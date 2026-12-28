@@ -1,0 +1,18 @@
+/* Day Care occupancy is a reserved collection tile, not an empty slot. */
+.storage-board .box-grid button.box-slot.is-daycare:disabled {
+  position: relative; opacity: 1; cursor: not-allowed;
+  background: color-mix(in srgb, var(--well) 72%, var(--surface));
+  border-color: var(--line); box-shadow: none; transform: none;
+}
+.storage-board .box-slot.is-daycare > .sprite,
+.storage-board .box-slot.is-daycare > .pokemon-favorite-mark,
+.storage-board .box-slot.is-daycare > .held-item-mark {
+  filter: saturate(.45); opacity: .47;
+}
+:root:root body .storage-board .box-slot.is-daycare > .daycare-collection-tag {
+  display: block; padding: 0 1px; color: var(--muted, #adbccd); font-size: clamp(7px, 2.25vw, 10px);
+  line-height: 1.1; white-space: nowrap; font-weight: 700; letter-spacing: -.15px;
+}
+.storage-board .daycare-collection-shiny {
+  position: absolute; right: 3px; bottom: 14px; opacity: .85; pointer-events: none;
+}

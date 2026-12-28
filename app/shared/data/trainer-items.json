@@ -1,0 +1,128 @@
+{
+  "notice": "Trainer items from the pinned FireRed and HeartGold decomps; see scripts/import-trainer-items.mjs.",
+  "kanto": {
+    "cerulean-gym": [
+      "superpotion"
+    ],
+    "vermilion-gym": [
+      "superpotion",
+      "fullheal"
+    ],
+    "celadon-gym": [
+      "hyperpotion",
+      "fullheal"
+    ],
+    "fuchsia-gym": [
+      "hyperpotion",
+      "hyperpotion",
+      "fullheal"
+    ],
+    "saffron-gym": [
+      "hyperpotion",
+      "hyperpotion",
+      "fullheal"
+    ],
+    "cinnabar-gym": [
+      "hyperpotion",
+      "hyperpotion",
+      "fullheal"
+    ],
+    "viridian-gym": [
+      "hyperpotion",
+      "hyperpotion",
+      "fullheal"
+    ],
+    "cooltrainer-alexa": [
+      "fullrestore"
+    ],
+    "cooltrainer-rolando": [
+      "hyperpotion"
+    ],
+    "cooltrainer-mary": [
+      "superpotion"
+    ],
+    "cooltrainer-warren": [
+      "hyperpotion"
+    ],
+    "cooltrainer-yuji": [
+      "hyperpotion"
+    ],
+    "elite-lorelei": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-bruno": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-agatha": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-lance": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "champion": [
+      "fullrestore",
+      "fullrestore",
+      "fullrestore",
+      "fullrestore"
+    ]
+  },
+  "johto": {
+    "azalea-gym": [
+      "superpotion"
+    ],
+    "goldenrod-gym": [
+      "superpotion",
+      "superpotion"
+    ],
+    "ecruteak-gym": [
+      "hyperpotion",
+      "hyperpotion"
+    ],
+    "cianwood-gym": [
+      "hyperpotion",
+      "hyperpotion"
+    ],
+    "olivine-gym": [
+      "hyperpotion",
+      "hyperpotion"
+    ],
+    "mahogany-gym": [
+      "hyperpotion",
+      "fullrestore"
+    ],
+    "blackthorn-gym": [
+      "hyperpotion",
+      "fullrestore"
+    ],
+    "elite-will": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-koga": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-bruno": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "elite-karen": [
+      "fullrestore",
+      "fullrestore"
+    ],
+    "champion-johto": [
+      "fullrestore",
+      "fullrestore",
+      "fullrestore",
+      "fullrestore"
+    ],
+    "rival-johto-7": [
+      "fullrestore",
+      "fullrestore"
+    ]
+  }
+}

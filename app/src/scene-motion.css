@@ -1,0 +1,67 @@
+/* The launch modal and its input lock persist through the handoff. */
+.opening-animation.scene-opening {
+  gap: 12px;
+  background: radial-gradient(circle at 50% 44%, #224059, #101b2a 38vmax);
+  transition: opacity 270ms ease-in-out;
+}
+.opening-animation.scene-opening > strong {
+  font-size: min(2.55rem, 15vw);
+  font-weight: 850;
+  letter-spacing: .11em;
+  color: #f4f9ff;
+  animation: rivals-title 310ms 285ms both;
+}
+.opening-animation.scene-opening > span {
+  color: #9feaf1;
+  font-weight: 650;
+  animation: rivals-title 240ms 415ms both;
+}
+/* Keep the route visible and block inputs while the battle is loading. */
+dialog.scene-wait {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+dialog.scene-wait::backdrop { background: transparent; }
+/* Keep the tab bar in the old snapshot. The transparent input guard supplies
+   an independent top layer for the stepped ribbon. It exists only during
+   the transition, so a skipped transition cannot flash a stray frame. */
+html[data-route-sweep] .bottom-nav { view-transition-name: none; }
+html[data-route-sweep] .scene-wait { view-transition-name: rivals-ribbon; }
+html[data-route-sweep]::view-transition-group(root),
+html[data-route-sweep]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-route-sweep]::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: scene-uncover 500ms ease-in-out both;
+}
+html[data-route-sweep]::view-transition-group(rivals-ribbon) {
+  z-index: 2;
+  background:
+    url("./scene-emblem.svg") center / 74px 74px no-repeat,
+    url("./scene-ribbon.svg") center / min(50vw, 260px) 100% no-repeat;
+  animation: scene-sweep 500ms ease-in-out both;
+}
+@keyframes scene-uncover {
+  from { clip-path: inset(0 0 0 -35%); }
+  to { clip-path: inset(0 0 0 135%); }
+}
+@keyframes scene-sweep {
+  from { transform: translateX(-85%); }
+  to { transform: translateX(85%); }
+}

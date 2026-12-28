@@ -1,0 +1,31 @@
+.saved-parties-open.btn { display: flex; width: 100%; justify-content: center; margin: 14px 0 10px; min-height: 46px; }
+dialog.saved-parties-dialog.panel.modal { box-sizing: border-box; width: min(440px, calc(100% - 36px)); max-height: min(calc(100dvh - 28px), 700px); inset: 0; position: fixed; margin: auto; padding: 0; overflow: hidden; border-radius: 24px; color: var(--text, #e7f5ff); background: var(--surface, #203548); }
+dialog.saved-parties-dialog::backdrop { background: #06111db8; backdrop-filter: blur(12px); }
+.saved-parties-sheet { display: flex; flex-direction: column; max-height: min(calc(100dvh - 30px), 698px); }
+.saved-parties-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line, #496679); }
+.saved-parties-heading h2 { margin: 0; font-size: 1.35rem; }
+.saved-parties-heading .icon-button { flex: 0 0 auto; width: 44px; height: 44px; }
+.saved-parties-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 16px; }
+.saved-parties-scroll > p { margin: 0 0 10px; }
+.saved-party-row.panel { margin: 0 0 10px; padding: 10px; border-radius: 14px; }
+.saved-party-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.saved-party-head > div { min-width: 0; }
+.saved-party-head h3 { margin: 0; overflow-wrap: anywhere; font-size: 1rem; }
+.saved-party-head .btn { flex: 0 0 auto; min-height: 44px; padding: 6px 10px; font-size: .83rem; }
+.saved-party-roster-line { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+.saved-party-roster { display: flex; align-items: center; flex: 1; min-width: 0; min-height: 40px; }
+.saved-party-roster > span { flex: 0 1 36px; min-width: 0; height: 36px; display: grid; place-items: center; }
+.saved-party-roster .sprite { max-width: 100%; max-height: 100%; }
+.saved-party-problem { display: block; margin: 3px 0 5px; }
+.saved-party-manage.btn { flex: 0 0 auto; padding: 4px 10px; min-height: 44px; font-size: .82rem; }
+.saved-party-menu, .saved-parties-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.saved-party-menu .btn { min-height: 44px; padding: 5px 8px; font-size: .8rem; }
+.saved-parties-footer { border-top: 1px solid var(--line, #496679); padding: 10px 16px 14px; }
+.saved-parties-footer > small { display: block; padding-bottom: 5px; }
+.saved-parties-footer > button { min-height: 44px; }
+.saved-parties-footer:not(.saved-parties-actions) > button { width: 100%; justify-content: center; }
+.saved-parties-actions button { flex: 1 1 auto; }
+.saved-parties-editor { display: flex; flex-direction: column; min-height: 0; }
+.saved-parties-editor label { display: grid; gap: 6px; }
+.saved-parties-editor input { width: 100%; min-height: 44px; font-size: 16px; }
+.saved-parties-error { color: #ffb3b3; margin-top: 8px !important; }

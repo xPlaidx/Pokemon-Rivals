@@ -1,0 +1,98 @@
+.training-preview{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--well));text-align:left}
+.training-preview header,.training-ev-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.training-preview h3{font-size:.92rem;margin:0;letter-spacing:0}
+.training-preview header button{background:transparent;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.73rem;color:var(--accent);padding:5px 8px;min-height:34px;cursor:pointer}
+.training-traits,.training-evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.training-preview label{display:grid;gap:3px;font-size:.72rem;color:var(--muted);min-width:0}
+.training-preview select,.training-preview input{width:100%;min-width:0;padding:5px 7px;min-height:37px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-weight:750}
+.training-preview input:disabled{opacity:.55}
+.training-ev-head strong,.training-ev-head span{font-size:.76rem}
+.training-ev-head span{color:var(--accent);font-weight:750}
+.training-evs label{display:grid;grid-template-columns:minmax(0,1fr) minmax(38px,.95fr);align-items:center;background:var(--well);border:1px solid var(--line);border-radius:8px;padding:4px}
+.training-evs label small{grid-column:1/-1;font-size:.63rem;color:var(--muted);white-space:normal}
+.training-preview p{margin:0;font-size:.69rem;color:var(--muted);line-height:1.3}
+.training-preview[data-compact] .training-evs{grid-template-columns:repeat(3,minmax(0,1fr));}
+.training-preview[data-compact] .training-evs label{display:grid;grid-template-columns:1fr}
+.training-preview[data-compact] select,.training-preview[data-compact] input,.training-preview[data-compact] header button{min-height:44px;font-size:16px}
+
+.training-preview .training-mobile-tiles{margin:0;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.training-preview .candy-ev-stat{min-height:58px;gap:3px;padding:6px 7px;border-color:var(--line);background:var(--well);border-radius:10px}
+.training-preview .candy-ev-stat[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--well))}
+.training-preview .candy-ev-stat>span:first-child{font-size:.70rem;line-height:1.1;color:var(--muted)}
+.training-preview .candy-ev-stat strong{font-size:1rem;white-space:nowrap}
+.training-preview .candy-ev-stat strong small{font-size:.63rem;color:var(--muted)}
+.training-preview .candy-ev-bar i,.training-preview .candy-total-bar i{background:var(--accent)}
+.training-mobile-stepper{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:var(--muted);font-size:.75rem}
+.training-mobile-stepper .quantity-stepper{display:flex;align-items:center;gap:5px;margin:0}
+.training-mobile-stepper .quantity-stepper input{width:61px;text-align:center}
+.training-mobile-stepper .quantity-stepper button{height:44px;width:44px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:1.2rem}
+.training-mobile-stepper .quantity-stepper button:disabled{opacity:.5}
+.training-desktop-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.training-slider-row{min-width:0;padding:6px;background:var(--well);border-radius:8px}
+.training-slider-row label{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.training-slider-row label small{color:var(--muted);white-space:nowrap}
+.training-slider-row>div{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:7px;align-items:center}
+.training-slider-row input[type=range]{width:100%;margin:0;padding:0;accent-color:var(--accent);background:transparent}
+.training-slider-row input[type=number]{min-height:32px;padding:3px 5px;text-align:center}
+
+/* Keep the card aligned with the editor column and separate it from both neighbors. */
+.training-preview[data-compact]{--training-inset:12px;padding:var(--training-inset);margin-block:var(--training-inset)}
+.training-preview[data-compact]+.ct-label{margin-block-start:0}
+/* Keep the detail page compact: both training controls share the Stats header. */
+.pokemon-stats-actions{display:flex;justify-content:flex-end;gap:6px;align-items:center;min-width:0;flex-wrap:wrap}
+.pokemon-stats-heading .pokemon-ev-spread-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;padding:8px 12px;font-size:.85rem;white-space:nowrap;margin:0}
+.pokemon-stats-actions .pokemon-candies-button{margin:0}
+.active-ev-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.active-ev-title h2{margin:0}
+.active-ev-title .btn{width:44px;min-width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:grid;place-items:center}
+.active-ev-popup .training-preview{margin-block:12px}
+.active-ev-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+@media(max-width:350px){.pokemon-stats-heading{gap:6px}.pokemon-stats-heading .pokemon-ev-spread-button,.pokemon-stats-heading .pokemon-candies-button{padding-inline:8px;gap:4px}}
+
+/* Direct, touch-sized EV sliders on the mobile cards. The selected row
+   continues to own the shared exact-entry and +/- controls below the grid. */
+.training-preview .training-mobile-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.training-mobile-stat{min-width:0;padding:6px 8px 1px;border:1px solid var(--line);background:var(--well);border-radius:10px}
+.training-mobile-stat[data-selected]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--well))}
+.training-preview .training-stat-select,.training-preview .training-stat-select[aria-pressed=true]{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;min-height:34px;width:100%;background:transparent;border:0;padding:0;color:var(--text)}
+.training-preview .training-stat-select>span:first-child{font-size:.72rem;font-weight:650}
+.training-preview .training-stat-select strong{font-variant-numeric:tabular-nums}
+.training-preview[data-compact] input[data-training-slider]{
+  display:block;appearance:none;-webkit-appearance:none;height:44px;min-height:44px;width:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;
+  touch-action:none;cursor:ew-resize;accent-color:var(--accent);outline-offset:-2px
+}
+.training-preview input[data-training-slider]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--accent) 0 var(--ev-fill),var(--line) var(--ev-fill) var(--ev-available),color-mix(in srgb,var(--line) 45%,var(--well)) var(--ev-available) 100%)}
+.training-preview input[data-training-slider]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.training-preview input[data-training-slider]::-moz-range-track{height:6px;border-radius:99px;background:var(--line)}
+.training-preview input[data-training-slider]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+.training-preview input[data-training-slider]::-moz-range-thumb{width:18px;height:18px;border:2px solid var(--surface);border-radius:50%;background:var(--accent)}
+.training-preview input[data-training-slider]:disabled{opacity:.4;cursor:default}
+.training-preview input[data-training-value]{font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.training-preview input[data-training-value]::-webkit-inner-spin-button,.training-preview input[data-training-value]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Keep the native EV Spread dialog in the same visual viewport as the
+   keyboard, without changing its size or position when no input is focused. */
+html[data-keyboard="up"] body dialog.action-review-dialog.active-ev-popup:has(input[data-training-value]:focus){
+  position:fixed;inset:auto;top:calc(var(--kb-top,0px) + 8px);left:50%;transform:translateX(-50%);margin:0;max-height:calc(var(--kb-vh,100dvh) - 16px);overflow-y:auto
+}
+/* When a keyboard consumes nearly all the viewport, the focused number
+   takes priority. The original chrome returns on blur/keyboard dismissal. */
+.builds-modal[data-ev-keyboard-compact]>.tower-setup-footer,
+.active-ev-popup[data-ev-keyboard-compact]>.active-ev-actions{display:none}
+.builds-modal[data-ev-keyboard-compact="all"]>.catch-summary-heading,
+.builds-modal[data-ev-keyboard-compact="all"]>h2{display:none}
+
+/* Build training starts closed to keep Held item and Moves within reach.
+   Only the mobile build editor collapses; the standalone EV Spread remains open. */
+.training-body{display:grid;gap:8px;min-width:0}
+.training-body[hidden]{display:none}
+.training-heading{min-width:0}
+.training-heading>button.training-disclosure{
+  display:flex;flex:1;min-width:0;justify-content:space-between;align-items:center;gap:10px;
+  background:transparent;border:0;border-radius:0;text-align:left;color:var(--text);
+  min-height:44px;padding:0;font:inherit;cursor:pointer
+}
+.training-disclosure svg{flex:none;color:var(--accent)}
+.training-heading-copy{display:grid;gap:5px;min-width:0}
+.training-heading-copy>strong{font-size:.92rem;line-height:1.25;letter-spacing:0}
+.training-spread-summary{font-size:.77rem;line-height:1.35;color:var(--muted);font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.training-preview[data-training-collapsed]{gap:0}

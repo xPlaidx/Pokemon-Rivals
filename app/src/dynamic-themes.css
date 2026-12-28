@@ -1,0 +1,208 @@
+/* Distinct page, card, well, and highlight colors rather than one hue at several intensities. */
+:root[data-palette="canopy"] {
+  --bg: #0f1b15;
+  --surface: #243b2d;
+  --sheet: #1b3025;
+  --well: #314f3a;
+  --accent: #d6f788;
+  --ink: #192e17;
+  --text: #f4f8ec;
+  --muted: #bfd0ad;
+  --line: #4e6851;
+  --nav: #182a1fec;
+  --palette-light-source: #38572b;
+}
+:root[data-theme="light"][data-palette="canopy"] {
+  --bg: #eaf0dc;
+  --surface: #fbfff3;
+  --sheet: #f6fdeb;
+  --well: #d8e6ca;
+  --accent: #355b20;
+  --ink: #ffffff;
+  --text: #233522;
+  --muted: #475d40;
+  --line: #afc39e;
+  --nav: #f8fff1ed;
+  --palette-light-source: #c7dda7;
+}
+
+:root[data-palette="frostlight"] {
+  --bg: #101827;
+  --surface: #283750;
+  --sheet: #1e3047;
+  --well: #344b63;
+  --accent: #88e9ef;
+  --ink: #142d3a;
+  --text: #f2f9ff;
+  --muted: #becfe3;
+  --line: #4f6984;
+  --nav: #17253aed;
+  --palette-light-source: #255961;
+}
+:root[data-theme="light"][data-palette="frostlight"] {
+  --bg: #dcebf6;
+  --surface: #f7fcff;
+  --sheet: #eefaff;
+  --well: #cbdfed;
+  --accent: #006070;
+  --ink: #ffffff;
+  --text: #162e45;
+  --muted: #3d5a71;
+  --line: #a2bcd1;
+  --nav: #f3fcffed;
+  --palette-light-source: #b5e1e8;
+}
+
+:root[data-palette="foundry"] {
+  --bg: #21151d;
+  --surface: #422d37;
+  --sheet: #352330;
+  --well: #563c42;
+  --accent: #ffc476;
+  --ink: #402319;
+  --text: #fff6ec;
+  --muted: #e0c9bd;
+  --line: #755865;
+  --nav: #30212ced;
+  --palette-light-source: #673a2f;
+}
+:root[data-theme="light"][data-palette="foundry"] {
+  --bg: #f2e0d7;
+  --surface: #fff9ef;
+  --sheet: #fff4e7;
+  --well: #ecd4c7;
+  --accent: #84432c;
+  --ink: #ffffff;
+  --text: #422923;
+  --muted: #69483e;
+  --line: #c8a99b;
+  --nav: #fff7eded;
+  --palette-light-source: #f3cbac;
+}
+
+:root[data-palette="nightbloom"] {
+  --bg: #191426;
+  --surface: #3c2b4c;
+  --sheet: #32233e;
+  --well: #4b3657;
+  --accent: #ffb5dd;
+  --ink: #3e1d38;
+  --text: #fff5fc;
+  --muted: #e3c8e5;
+  --line: #715779;
+  --nav: #281e37ed;
+  --palette-light-source: #57365d;
+}
+
+:root[data-theme="light"][data-palette="nightbloom"] {
+  --bg: #eee0ef;
+  --surface: #fff8fd;
+  --sheet: #fff1f8;
+  --well: #ead5e8;
+  --accent: #842d67;
+  --ink: #ffffff;
+  --text: #38213e;
+  --muted: #644761;
+  --line: #c9a7c8;
+  --nav: #fff5fced;
+  --palette-light-source: #edc9e3;
+}
+
+:root[data-palette="tidepool"] {
+  --bg: #102228;
+  --surface: #22424c;
+  --sheet: #1b343c;
+  --well: #2f5158;
+  --accent: #ffb69b;
+  --ink: #47241a;
+  --text: #f1fcf8;
+  --muted: #bddee0;
+  --line: #577e81;
+  --nav: #192f38ed;
+  --palette-light-source: #376268;
+}
+
+:root[data-theme="light"][data-palette="tidepool"] {
+  --bg: #d9eee9;
+  --surface: #f5fff9;
+  --sheet: #ecfaf7;
+  --well: #cbe5e2;
+  --accent: #82602a;
+  --ink: #ffffff;
+  --text: #1b393b;
+  --muted: #3c5a61;
+  --line: #9cbfb8;
+  --nav: #f0fff8ed;
+  --palette-light-source: #b0dedd;
+}
+
+:root[data-palette="sunstone"] {
+  --bg: #241e13;
+  --surface: #433828;
+  --sheet: #362d20;
+  --well: #524733;
+  --accent: #ffe28f;
+  --ink: #342712;
+  --text: #fff9e9;
+  --muted: #e5d6ad;
+  --line: #786b50;
+  --nav: #30281ded;
+  --palette-light-source: #5a4930;
+}
+
+:root[data-theme="light"][data-palette="sunstone"] {
+  --bg: #f1e7d2;
+  --surface: #fffcf3;
+  --sheet: #fff5e2;
+  --well: #e7d9b8;
+  --accent: #735117;
+  --ink: #ffffff;
+  --text: #3c2c1e;
+  --muted: #644e32;
+  --line: #c1ad86;
+  --nav: #fff8e8ed;
+  --palette-light-source: #f6d99e;
+}
+
+:root[data-palette="stormglass"] {
+  --bg: #181927;
+  --surface: #303745;
+  --sheet: #272c3d;
+  --well: #41495e;
+  --accent: #bdc6ff;
+  --ink: #212447;
+  --text: #f4f6ff;
+  --muted: #c9cee8;
+  --line: #646d88;
+  --nav: #242a3ced;
+  --palette-light-source: #3b4470;
+}
+
+:root[data-theme="light"][data-palette="stormglass"] {
+  --bg: #e2e6f2;
+  --surface: #f9fbff;
+  --sheet: #f0f1ff;
+  --well: #d5dcee;
+  --accent: #44458c;
+  --ink: #ffffff;
+  --text: #262944;
+  --muted: #494e6b;
+  --line: #a5adc9;
+  --nav: #f2f4ffed;
+  --palette-light-source: #c6cff3;
+}
+
+/* The scene lighting belongs to the palette, so an explicit Background color disables it. */
+:root:is([data-palette="canopy"], [data-palette="frostlight"], [data-palette="foundry"], [data-palette="nightbloom"], [data-palette="tidepool"], [data-palette="sunstone"], [data-palette="stormglass"]):not([data-custom-background])
+.app:not(.page-welcome):not(.page-battle) {
+  background-image: radial-gradient(ellipse at 82% 0%, var(--palette-light-source) 0%, transparent 65%);
+  background-repeat: no-repeat;
+  background-size: 100% min(70dvh, 580px);
+}
+.swatch-canopy { background: linear-gradient(135deg, #0f1b15 0 42%, #416950 42% 72%, #d6f788 72%); }
+.swatch-frostlight { background: linear-gradient(135deg, #101827 0 42%, #526a86 42% 72%, #88e9ef 72%); }
+.swatch-foundry { background: linear-gradient(135deg, #21151d 0 42%, #87525d 42% 72%, #ffc476 72%); }
+.swatch-nightbloom { background: linear-gradient(135deg, #191426 0 42%, #3c2b4c 42% 72%, #ffb5dd 72%); }
+.swatch-tidepool { background: linear-gradient(135deg, #102228 0 42%, #22424c 42% 72%, #ffb69b 72%); }
+.swatch-sunstone { background: linear-gradient(135deg, #241e13 0 42%, #433828 42% 72%, #ffe28f 72%); }
+.swatch-stormglass { background: linear-gradient(135deg, #181927 0 42%, #303745 42% 72%, #bdc6ff 72%); }

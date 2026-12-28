@@ -1,0 +1,131 @@
+/* The chat sheet owns its viewport; global keyboard and popup anchoring must not recenter it. */
+html body .modal-backdrop.message-sheet[data-popup-standard="off"] {
+  top: var(--chat-visible-top, 0px);
+  bottom: auto;
+  height: var(--chat-visible-height, 100dvh);
+  align-items: center;
+  padding-block-start: max(8px, var(--safe-top, 0px));
+  padding-block-end: max(8px, var(--safe-bottom, 0px));
+  padding-inline: max(8px, var(--sai-l, 0px)) max(8px, var(--sai-r, 0px));
+}
+html body .modal-backdrop.message-sheet[data-popup-standard="off"][data-chat-compact="true"] {
+  align-items: flex-start;
+  /* Visual viewport panning moves the web content, not the iOS status bar.
+     Reserve its space in the visible viewport even while the keyboard is up. */
+  padding-block: calc(4px + var(--safe-top, 0px)) 4px;
+}
+/* Keep the conversation, not its controls, as the largest part of the sheet. */
+:root .modal-backdrop.message-sheet .panel.modal.friend-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(100%, 560px);
+  height: min(680px, 100%);
+  min-height: 0;
+  max-height: 100%;
+  padding: 10px 12px;
+  overflow: hidden;
+  overflow: clip;
+}
+html body .message-sheet[data-chat-compact="true"] .panel.modal.friend-messages {
+  gap: 4px;
+  padding: 6px 8px;
+}
+.message-sheet[data-chat-compact="true"] .friend-messages .message-composer textarea {
+  max-height: clamp(44px, calc(var(--chat-visible-height) * .2), 72px);
+}
+.message-sheet[data-chat-compact="true"] .message-quick-replies {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.message-sheet[data-chat-compact="true"] :is(.message-chat-tools, .message-group-heading, .message-group-create) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.message-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+  padding-inline: 3px 0;
+}
+.message-title { display: grid; gap: 2px; min-width: 0; }
+.message-sheet .message-title h2 { font-size: 1rem; line-height: 1.2; }
+.message-title strong {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.message-header-actions { display: flex; flex: none; gap: 4px; }
+.message-conversation-select { flex: none; }
+.message-conversation-select select { padding-inline: 10px; font-size: 1rem; font-weight: 650; }
+.message-inbox-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.message-inbox-empty > p { margin: 0; max-width: 26ch; }
+.message-inbox-empty svg { color: var(--accent); }
+.message-sheet .message-group-create { padding-block: 5px; }
+.message-sheet .message-chat-tools { padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.message-sheet .message-chat-tools > button { min-height: 44px; }
+.message-sheet .friend-message { border-end-start-radius: 5px; }
+.message-sheet .friend-message.mine { border-end-start-radius: 14px; border-end-end-radius: 5px; }
+.message-sheet .friend-messages :is(.message-topbar, .message-composer) .icon-button {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.05rem;
+}
+.message-stream { position: relative; display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+.message-sheet .message-stream .friend-message-list {
+  min-height: 0;
+  gap: 6px;
+  padding: 4px 1px 10px;
+  scroll-padding-bottom: 46px;
+}
+.message-stream .friend-message { padding: 7px 10px; max-width: 90%; }
+.message-stream .friend-message p { margin: 2px 0; }
+.message-stream .friend-message time { display: block; text-align: end; font-size: .65rem; }
+.message-empty { align-self: center; padding: 14px 8px; text-align: center; }
+.message-stream .message-jump { position: absolute; align-self: center; bottom: 4px; z-index: 2; min-height: 44px; margin: 0; background: var(--surface); }
+.message-sheet .friend-messages .message-composer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px;
+  flex: none;
+  margin: 0;
+}
+.message-sheet .friend-messages .message-composer textarea {
+  field-sizing: content;
+  margin: 0;
+  padding: 10px;
+  min-height: 44px;
+  max-height: 88px;
+  font-size: 16px;
+}
+.message-composer .btn { min-height: 44px; margin: 0; padding-inline: 11px; }
+.message-limit { grid-column: 2 / -1; justify-self: end; color: var(--muted); }
+.message-sheet .message-quick-replies { flex: none; padding-block: 2px; }
+.message-sheet .message-chat-tools { flex: none; overflow: auto; max-height: 30vh; }
+.message-sheet .message-group-heading { flex: none; padding: 4px 0; }
+.message-sheet .message-error { margin: 0; color: var(--danger, var(--text)); font-size: .82rem; }
+
+/* The conversation title still identifies the recipient while typing. */
+.message-sheet[data-chat-compact="true"] .friend-messages:has(.message-composer textarea:focus) .message-conversation-select { display: none; }

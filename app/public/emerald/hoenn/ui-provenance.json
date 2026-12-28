@@ -1,0 +1,15 @@
+{
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "repository": "https://github.com/pret/pokeemerald",
+  "notice": "Original Emerald pixels and embedded palette. Third-party Pokemon IP.",
+  "source": "graphics/birch_speech/birch.png",
+  "sourceSha256": "c786ed42a81ba711a46a67dbd7270b8b022cf2ffbf75780c5b444acd353a7cd3",
+  "outputs": [
+    {
+      "path": "emerald/hoenn/birch.png",
+      "width": 64,
+      "height": 64,
+      "sha256": "33d5ee3b16d79aad153fb5459ee2b25852b14f8ed3323d3372cc1de02476afbb"
+    }
+  ]
+}

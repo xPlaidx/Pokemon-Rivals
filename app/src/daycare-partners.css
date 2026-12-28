@@ -1,0 +1,40 @@
+.daycare-partner-controls.panel, .daycare-partner-preview.panel {
+  min-width: 0;
+  padding: 13px 14px;
+  margin: 0 0 12px;
+  border-radius: 18px;
+}
+.daycare-partner-preview.panel { margin-top: 9px; scroll-margin-block: 76px 90px; }
+.daycare-partner-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daycare-partner-title > div { min-width: 0; }
+.daycare-partner-title h2 { margin: 0 0 3px; font-size: 1rem; overflow-wrap: anywhere; }
+.daycare-partner-title small, .daycare-partner-preview > small { display: block; font-size: .8rem; }
+.daycare-partner-title .sprite { flex: 0 0 auto; }
+.daycare-partner-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.daycare-partner-filters > .btn { min-height: 44px; margin: 0; padding: 5px 8px; font-size: .8rem; white-space: nowrap; }
+.daycare-partner-transfers { display: grid; gap: 5px; margin: 10px 0; padding: 0; list-style: none; }
+.daycare-partner-transfers li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 8px; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.daycare-partner-transfers strong, .daycare-partner-transfers small { font-size: .82rem; overflow-wrap: anywhere; }
+.daycare-partner-preview > small:last-child { margin-top: 6px; }
+.daycare-partner-empty { font-size: .85rem; }
+.daycare-picker-tools { display: contents; }
+.landscape-partner-result, .daycare-partner-filter-compact { display: none; }
+@media (min-width: 540px) and (max-height: 500px) {
+  .portrait-partner-result, .daycare-partner-controls > :is(.daycare-partner-title, .daycare-partner-filters) { display: none; }
+  .landscape-partner-result, .daycare-partner-filter-compact { display: block; }
+  .daycare-pick-page > :is(.daycare-partner-result, .daycare-partner-empty, .daycare-replace-summary) { grid-column: 1; }
+  .daycare-picker-tools.has-partner { display: grid; grid-column: 1; grid-template-columns: minmax(115px, .85fr) minmax(0, 1.45fr); gap: 5px; min-width: 0; align-items: center; margin-bottom: 6px; }
+  .daycare-picker-tools.has-partner > * { min-width: 0; }
+  .daycare-picker-tools.has-partner .collection-filters { grid-column: 2; margin: 0; gap: 4px; }
+  .daycare-picker-tools.has-partner .daycare-partner-controls.panel { grid-column: 1; margin: 0; padding: 0; background: none; border: 0; }
+  .daycare-partner-filter-compact select { min-height: 44px; width: 100%; padding-left: 7px; font-size: .8rem; }
+  .daycare-partner-filter-compact .app-select-field { display: block; margin: 0; }
+  .daycare-partner-filter-compact .app-select-control { position: relative; }
+  html body .daycare-partner-filter-compact .app-select-compact select { color: transparent; }
+  html body .daycare-partner-filter-compact .app-select-compact option { color: var(--text); }
+  .daycare-partner-filter-compact .app-select-compact-display { display: block; position: absolute; inset-inline: 10px 25px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .74rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .daycare-pick-page .daycare-pick-bar.has-partner { height: calc(100dvh - var(--pick-top) - var(--pick-bottom)); overflow: hidden; box-sizing: border-box; }
+  .daycare-pick-page .daycare-pick-bar.has-partner .daycare-pick-details { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
+  .daycare-pick-page .daycare-pick-bar.has-partner > .btn { flex: 0 0 auto; }
+  .landscape-partner-result .daycare-partner-preview { margin-block: 0; padding: 7px 8px; }
+}

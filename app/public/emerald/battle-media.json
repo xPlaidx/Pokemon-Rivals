@@ -1,0 +1,2467 @@
+{
+  "repository": "https://github.com/pret/pokeemerald",
+  "commit": "731ad5bfd6e6f265508d0efcca0ba42f9dcf5881",
+  "notice": "Third-party Pokémon audio/art from the pinned Emerald source. These files do not grant Pokémon rights. Cry samples are the original PCM source; complete cartridge audio sequencing/mixing is not emulated.",
+  "assets": [
+    {
+      "path": "emerald/audio/cries/bulbasaur.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/bulbasaur.wav",
+      "inputSha256": "281a2e9127a623a72b01006cc80b2a9b0a391bbae1814840e1567359e8bade93",
+      "sha256": "281a2e9127a623a72b01006cc80b2a9b0a391bbae1814840e1567359e8bade93",
+      "species": "Bulbasaur",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/ivysaur.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ivysaur.wav",
+      "inputSha256": "5659df65b76ad8b6b21ff13321616add89e716594582e4b3114a9f94b7b19136",
+      "sha256": "5659df65b76ad8b6b21ff13321616add89e716594582e4b3114a9f94b7b19136",
+      "species": "Ivysaur",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/venusaur.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/venusaur.wav",
+      "inputSha256": "6dce2f380ea2aeb34bda3650a581462e1eb0ea3648ca7414f74fad419b9a7c71",
+      "sha256": "6dce2f380ea2aeb34bda3650a581462e1eb0ea3648ca7414f74fad419b9a7c71",
+      "species": "Venusaur",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/charmander.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/charmander.wav",
+      "inputSha256": "6292bf22cf046b3f089ba0e3e81eb6297e719516b5ca281554a0046514ef505c",
+      "sha256": "6292bf22cf046b3f089ba0e3e81eb6297e719516b5ca281554a0046514ef505c",
+      "species": "Charmander",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/charmeleon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/charmeleon.wav",
+      "inputSha256": "6eefa34a1a8211934ed0e07ace99aca68092e8cbc01a276bbc0620fdb83c5987",
+      "sha256": "6eefa34a1a8211934ed0e07ace99aca68092e8cbc01a276bbc0620fdb83c5987",
+      "species": "Charmeleon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/charizard.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/charizard.wav",
+      "inputSha256": "a4669bcd33526e22f858b1b02d1b563ceeaf324bacbc985156985eaae49a6fc0",
+      "sha256": "a4669bcd33526e22f858b1b02d1b563ceeaf324bacbc985156985eaae49a6fc0",
+      "species": "Charizard",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/squirtle.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/squirtle.wav",
+      "inputSha256": "9c080a3265758f39ca04f6b7e12eb627542a8cd241f7bda4d6e45fda4d00be0c",
+      "sha256": "9c080a3265758f39ca04f6b7e12eb627542a8cd241f7bda4d6e45fda4d00be0c",
+      "species": "Squirtle",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/wartortle.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wartortle.wav",
+      "inputSha256": "0d55fdebcbeb5cd18706054e07dbd2affe8d3f045368c58c0343a9bad0debc4e",
+      "sha256": "0d55fdebcbeb5cd18706054e07dbd2affe8d3f045368c58c0343a9bad0debc4e",
+      "species": "Wartortle",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/blastoise.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/blastoise.wav",
+      "inputSha256": "114b71c317b37cd2281551f0814c4e377e0cad12a889f419b885b8dca3154d7a",
+      "sha256": "114b71c317b37cd2281551f0814c4e377e0cad12a889f419b885b8dca3154d7a",
+      "species": "Blastoise",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/butterfree.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/butterfree.wav",
+      "inputSha256": "0972b90ad0477b0de9fa6e1704634bb7900536d0cc3270277de692f073c48c40",
+      "sha256": "0972b90ad0477b0de9fa6e1704634bb7900536d0cc3270277de692f073c48c40",
+      "species": "Butterfree",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/beedrill.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/beedrill.wav",
+      "inputSha256": "1ee735697d1414201f306cac41b875315f40664b9ef848fb41a5debd4d142d7f",
+      "sha256": "1ee735697d1414201f306cac41b875315f40664b9ef848fb41a5debd4d142d7f",
+      "species": "Beedrill",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/pidgeot.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pidgeot.wav",
+      "inputSha256": "b397b404ffbbe2c448c5915b6e0111ee702ceed6fe7732664fcbc8c71c9842df",
+      "sha256": "b397b404ffbbe2c448c5915b6e0111ee702ceed6fe7732664fcbc8c71c9842df",
+      "species": "Pidgeot",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/pikachu.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pikachu.wav",
+      "inputSha256": "19ff12fa7b2e1c68c163f9718f39e23d3491bd26c544b19dbda0f2324f203f4c",
+      "sha256": "19ff12fa7b2e1c68c163f9718f39e23d3491bd26c544b19dbda0f2324f203f4c",
+      "species": "Pikachu",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/raichu.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/raichu.wav",
+      "inputSha256": "862326736151e3ebd360a820b52070177bd436effd4b3a92cf7814cf5fa6d48b",
+      "sha256": "862326736151e3ebd360a820b52070177bd436effd4b3a92cf7814cf5fa6d48b",
+      "species": "Raichu",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidoqueen.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidoqueen.wav",
+      "inputSha256": "6f36cd539579911f11e8c959a7dfd2b13d0ed575a8027c821e2e50f1ab8b6285",
+      "sha256": "6f36cd539579911f11e8c959a7dfd2b13d0ed575a8027c821e2e50f1ab8b6285",
+      "species": "Nidoqueen",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidoking.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidoking.wav",
+      "inputSha256": "b4dc8d63f8417c7d7dc8d807f457fd2d73b4cd74e6489c89acd6dbb8342a043a",
+      "sha256": "b4dc8d63f8417c7d7dc8d807f457fd2d73b4cd74e6489c89acd6dbb8342a043a",
+      "species": "Nidoking",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/clefairy.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/clefairy.wav",
+      "inputSha256": "a65eefd84ff376ac6b8d41bcf0037890508828dbc7d90d3ca461a510a8e9dad9",
+      "sha256": "a65eefd84ff376ac6b8d41bcf0037890508828dbc7d90d3ca461a510a8e9dad9",
+      "species": "Clefairy",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/clefable.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/clefable.wav",
+      "inputSha256": "42326a7ee16d95f36542aeecd102e2934156d488f182efac5bee221b1b12c16b",
+      "sha256": "42326a7ee16d95f36542aeecd102e2934156d488f182efac5bee221b1b12c16b",
+      "species": "Clefable",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/jigglypuff.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/jigglypuff.wav",
+      "inputSha256": "c38ec7851a4bd0e921c5f47918cee596d88d0d4dc4549463279c72f5d7c20979",
+      "sha256": "c38ec7851a4bd0e921c5f47918cee596d88d0d4dc4549463279c72f5d7c20979",
+      "species": "Jigglypuff",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/wigglytuff.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/wigglytuff.wav",
+      "inputSha256": "359c79b1d5408392811c812284d44795b877ae8d0e42961d34f5dca270cac3e6",
+      "sha256": "359c79b1d5408392811c812284d44795b877ae8d0e42961d34f5dca270cac3e6",
+      "species": "Wigglytuff",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/vileplume.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/vileplume.wav",
+      "inputSha256": "2363a84fc7971ee91363474edeb1027eba7129045993aaa1dccf8c857fdc3ac7",
+      "sha256": "2363a84fc7971ee91363474edeb1027eba7129045993aaa1dccf8c857fdc3ac7",
+      "species": "Vileplume",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/poliwrath.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/poliwrath.wav",
+      "inputSha256": "da2469659bc2790f3327fae357849178a05db5d5761fd56d7e5f0535722d13dd",
+      "sha256": "da2469659bc2790f3327fae357849178a05db5d5761fd56d7e5f0535722d13dd",
+      "species": "Poliwrath",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/alakazam.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/alakazam.wav",
+      "inputSha256": "ba110dc93bf8c2ad43dc65d7ee2050df59d8e3dfceb6abf39efaace42fb08f72",
+      "sha256": "ba110dc93bf8c2ad43dc65d7ee2050df59d8e3dfceb6abf39efaace42fb08f72",
+      "species": "Alakazam",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/victreebel.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/victreebel.wav",
+      "inputSha256": "e9986c3baed9d80087f386c85e3e6eab5cbdca8427d3d4660e3bcc6023fd1443",
+      "sha256": "e9986c3baed9d80087f386c85e3e6eab5cbdca8427d3d4660e3bcc6023fd1443",
+      "species": "Victreebel",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/golem.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/golem.wav",
+      "inputSha256": "bf30ec2e298ae0328b375e5f2fbc278488acd064c356ee63b1ad491d5f09639b",
+      "sha256": "bf30ec2e298ae0328b375e5f2fbc278488acd064c356ee63b1ad491d5f09639b",
+      "species": "Golem",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/mrmime.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mr_mime.wav",
+      "inputSha256": "4462680b7f1f08d173074f151b2c6c5e4d55e14fe1d6016d5d81836ce80695c1",
+      "sha256": "4462680b7f1f08d173074f151b2c6c5e4d55e14fe1d6016d5d81836ce80695c1",
+      "species": "Mr. Mime",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/articuno.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/articuno.wav",
+      "inputSha256": "4310f3ed177e5e980c6aa95b60dda7daf778dff7a20e03cb026bd70a48b4f2db",
+      "sha256": "4310f3ed177e5e980c6aa95b60dda7daf778dff7a20e03cb026bd70a48b4f2db",
+      "species": "Articuno",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/zapdos.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/zapdos.wav",
+      "inputSha256": "f5bdded584f7cfba05822dd6c40f3c9434a210dba104e31c83296566493ef682",
+      "sha256": "f5bdded584f7cfba05822dd6c40f3c9434a210dba104e31c83296566493ef682",
+      "species": "Zapdos",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/moltres.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/moltres.wav",
+      "inputSha256": "8eba0eb5e3efe1623e5fc362c57f84e5df8808ddb58584c333b3a7983eef3be8",
+      "sha256": "8eba0eb5e3efe1623e5fc362c57f84e5df8808ddb58584c333b3a7983eef3be8",
+      "species": "Moltres",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/hitmonlee.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/hitmonlee.wav",
+      "inputSha256": "8e95ac0f8c9c52f10365cf999328c38b31ea26c380955691997727ba96e9e6b1",
+      "sha256": "8e95ac0f8c9c52f10365cf999328c38b31ea26c380955691997727ba96e9e6b1",
+      "species": "Hitmonlee",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/hitmonchan.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/hitmonchan.wav",
+      "inputSha256": "42f076d74890e4ed950598285d954b9e77efac275672a2e6f60e91b2780b249b",
+      "sha256": "42f076d74890e4ed950598285d954b9e77efac275672a2e6f60e91b2780b249b",
+      "species": "Hitmonchan",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/arbok.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/arbok.wav",
+      "inputSha256": "3cc8b3050e4cfcdb91355e6cf62849b9bb407cc8d0f83b1bf2d419b9cb048b43",
+      "sha256": "3cc8b3050e4cfcdb91355e6cf62849b9bb407cc8d0f83b1bf2d419b9cb048b43",
+      "species": "Arbok",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dugtrio.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dugtrio.wav",
+      "inputSha256": "12722d5756e3c2aceffaf5213e7b355b8c2ffe264afb6a85705f647914996e4c",
+      "sha256": "12722d5756e3c2aceffaf5213e7b355b8c2ffe264afb6a85705f647914996e4c",
+      "species": "Dugtrio",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/farfetchd.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/farfetchd.wav",
+      "inputSha256": "3a32e0db2d0a69da3e7f152c3691a8b0307ed13fc26fbfac68be0bbdea2c74fe",
+      "sha256": "3a32e0db2d0a69da3e7f152c3691a8b0307ed13fc26fbfac68be0bbdea2c74fe",
+      "species": "Farfetch’d",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dodrio.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dodrio.wav",
+      "inputSha256": "cc1173b02a715a94d4486d69b5a899163b600e5198d6c82c29557483e6fbaf26",
+      "sha256": "cc1173b02a715a94d4486d69b5a899163b600e5198d6c82c29557483e6fbaf26",
+      "species": "Dodrio",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/gengar.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gengar.wav",
+      "inputSha256": "b2c4fd9e88f24a8b22068363519ac2a8da7982ed060578900c9f35c1d704ea4d",
+      "sha256": "b2c4fd9e88f24a8b22068363519ac2a8da7982ed060578900c9f35c1d704ea4d",
+      "species": "Gengar",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/electrode.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/electrode.wav",
+      "inputSha256": "c3fd5834be0997c8fae89fccbd390522fde9418e33139e4b16cb8e003fc1b0bc",
+      "sha256": "c3fd5834be0997c8fae89fccbd390522fde9418e33139e4b16cb8e003fc1b0bc",
+      "species": "Electrode",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/exeggutor.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/exeggutor.wav",
+      "inputSha256": "fc191d83dc1505939a718437fa1318ba5d53307d8bbdbd71123208d59614bcb9",
+      "sha256": "fc191d83dc1505939a718437fa1318ba5d53307d8bbdbd71123208d59614bcb9",
+      "species": "Exeggutor",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/koffing.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/koffing.wav",
+      "inputSha256": "cfbc928f25597896b795dcad33494dded99eb0baa15bee4a8462ba38e2042294",
+      "sha256": "cfbc928f25597896b795dcad33494dded99eb0baa15bee4a8462ba38e2042294",
+      "species": "Koffing",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/weezing.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/weezing.wav",
+      "inputSha256": "76d84f44b90637cefd615ca43acd33eb41a254f764dcc25472af05963d4a7c95",
+      "sha256": "76d84f44b90637cefd615ca43acd33eb41a254f764dcc25472af05963d4a7c95",
+      "species": "Weezing",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/caterpie.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/caterpie.wav",
+      "inputSha256": "2def458f06bff7d430c31aaba9a1f0e5e647cbc70dc765d79882a0722a43150a",
+      "sha256": "2def458f06bff7d430c31aaba9a1f0e5e647cbc70dc765d79882a0722a43150a",
+      "species": "Caterpie",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/metapod.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/metapod.wav",
+      "inputSha256": "71defee3bd3b7c4caf3b6c22d6c062e1c39b2e924a39a038bc5a5aac3d8ff5d0",
+      "sha256": "71defee3bd3b7c4caf3b6c22d6c062e1c39b2e924a39a038bc5a5aac3d8ff5d0",
+      "species": "Metapod",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/weedle.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/weedle.wav",
+      "inputSha256": "9a907258d23ec431bd2268fd38b8d89b67063993221aa47e42a68c37c15e5c3c",
+      "sha256": "9a907258d23ec431bd2268fd38b8d89b67063993221aa47e42a68c37c15e5c3c",
+      "species": "Weedle",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kakuna.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kakuna.wav",
+      "inputSha256": "b0853a0090d6eb6e8058d94008b8c36e534c30e50b10ba7f2f5c0f34e4e8b3eb",
+      "sha256": "b0853a0090d6eb6e8058d94008b8c36e534c30e50b10ba7f2f5c0f34e4e8b3eb",
+      "species": "Kakuna",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/pidgey.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pidgey.wav",
+      "inputSha256": "f0a8b48a05154298d9889061addda8ace8d777535339c274fe17eaca56046c8c",
+      "sha256": "f0a8b48a05154298d9889061addda8ace8d777535339c274fe17eaca56046c8c",
+      "species": "Pidgey",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/pidgeotto.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pidgeotto.wav",
+      "inputSha256": "1c2e8eb7ed054b0d0ce36362da0478221340535337548bcc681621781aea8e12",
+      "sha256": "1c2e8eb7ed054b0d0ce36362da0478221340535337548bcc681621781aea8e12",
+      "species": "Pidgeotto",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/rattata.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/rattata.wav",
+      "inputSha256": "8ccf09bac89568d150a08a19bfdcc6461142be62ba023ab446a1a253f2ef1ea8",
+      "sha256": "8ccf09bac89568d150a08a19bfdcc6461142be62ba023ab446a1a253f2ef1ea8",
+      "species": "Rattata",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/raticate.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/raticate.wav",
+      "inputSha256": "3d12f086ab3e84159dae353faac48c1ef3b11b81196b4522eb9b6edd1228df68",
+      "sha256": "3d12f086ab3e84159dae353faac48c1ef3b11b81196b4522eb9b6edd1228df68",
+      "species": "Raticate",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/spearow.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/spearow.wav",
+      "inputSha256": "34df66e764c86d6335fea4a93049b73f4519d55ed94bb2c831705f2d77cb48db",
+      "sha256": "34df66e764c86d6335fea4a93049b73f4519d55ed94bb2c831705f2d77cb48db",
+      "species": "Spearow",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/fearow.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/fearow.wav",
+      "inputSha256": "52e689a78da95a654a3a89806bdddabdd0d1f35082fb2a5848024dd10ad84e78",
+      "sha256": "52e689a78da95a654a3a89806bdddabdd0d1f35082fb2a5848024dd10ad84e78",
+      "species": "Fearow",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/ekans.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ekans.wav",
+      "inputSha256": "cf5fccf2272f46e336037c50d20118f17d1d28c867227bff95024592f1003e1f",
+      "sha256": "cf5fccf2272f46e336037c50d20118f17d1d28c867227bff95024592f1003e1f",
+      "species": "Ekans",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/sandshrew.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sandshrew.wav",
+      "inputSha256": "719758f7520b79f0fa0ae3c85ff426a00f5bc326337b04a6890812abcd337668",
+      "sha256": "719758f7520b79f0fa0ae3c85ff426a00f5bc326337b04a6890812abcd337668",
+      "species": "Sandshrew",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/sandslash.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/sandslash.wav",
+      "inputSha256": "a131ebafe9c4ad0502966d80284e79cb707d3ffec1940b002d48cecfa17a0171",
+      "sha256": "a131ebafe9c4ad0502966d80284e79cb707d3ffec1940b002d48cecfa17a0171",
+      "species": "Sandslash",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidoranf.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidoran_f.wav",
+      "inputSha256": "4cd974f13d90370506ca6be93e88bfc6fb6331214586d8dd49913796c1a35c3b",
+      "sha256": "4cd974f13d90370506ca6be93e88bfc6fb6331214586d8dd49913796c1a35c3b",
+      "species": "Nidoran-F",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidorina.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidorina.wav",
+      "inputSha256": "be4a6c5aee2fc96139cc42cee493831a0762b3453dae4bfcff380168fd969362",
+      "sha256": "be4a6c5aee2fc96139cc42cee493831a0762b3453dae4bfcff380168fd969362",
+      "species": "Nidorina",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidoranm.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidoran_m.wav",
+      "inputSha256": "d773cc2bf73fdf67ff7ad3dc326ce5fcbb304a75d55a8f6f1bb167e93938dff8",
+      "sha256": "d773cc2bf73fdf67ff7ad3dc326ce5fcbb304a75d55a8f6f1bb167e93938dff8",
+      "species": "Nidoran-M",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/nidorino.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/nidorino.wav",
+      "inputSha256": "1179607565eac3ef68dd8d8a1e3c67f4a0dd62a8665dc21f6afd7ef41e232f74",
+      "sha256": "1179607565eac3ef68dd8d8a1e3c67f4a0dd62a8665dc21f6afd7ef41e232f74",
+      "species": "Nidorino",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/vulpix.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/vulpix.wav",
+      "inputSha256": "b922ff8f19598b75d3186c59d33024506bd878dc38cb2bb5859a31fb2dad69d0",
+      "sha256": "b922ff8f19598b75d3186c59d33024506bd878dc38cb2bb5859a31fb2dad69d0",
+      "species": "Vulpix",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/ninetales.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ninetales.wav",
+      "inputSha256": "718a9ec0bf260e663a9ac59a0a4b990c947255f806814d6c3069062806cd2849",
+      "sha256": "718a9ec0bf260e663a9ac59a0a4b990c947255f806814d6c3069062806cd2849",
+      "species": "Ninetales",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/zubat.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/zubat.wav",
+      "inputSha256": "b7282f32e699d6ddaa577ca110c2538199f279e6b97e96cf9af947bcedeec27e",
+      "sha256": "b7282f32e699d6ddaa577ca110c2538199f279e6b97e96cf9af947bcedeec27e",
+      "species": "Zubat",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/golbat.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/golbat.wav",
+      "inputSha256": "b719b4196dcc0291f51258cb1a131914ccbc461754e4adffa21389eddda5642f",
+      "sha256": "b719b4196dcc0291f51258cb1a131914ccbc461754e4adffa21389eddda5642f",
+      "species": "Golbat",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/oddish.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/oddish.wav",
+      "inputSha256": "ffc17ee5ccadcc31c1536d9964ceada77062fc565d6d8e0d5136dd714087dd81",
+      "sha256": "ffc17ee5ccadcc31c1536d9964ceada77062fc565d6d8e0d5136dd714087dd81",
+      "species": "Oddish",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/gloom.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gloom.wav",
+      "inputSha256": "8ef3e6806f6757ec08fcc8ddf68fa537f3a6dc70936782d6b0bdb8f708aae289",
+      "sha256": "8ef3e6806f6757ec08fcc8ddf68fa537f3a6dc70936782d6b0bdb8f708aae289",
+      "species": "Gloom",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/paras.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/paras.wav",
+      "inputSha256": "6daeeee6226ff5261318c34dcd7d7941ddfc289febe325392201fe4478f95747",
+      "sha256": "6daeeee6226ff5261318c34dcd7d7941ddfc289febe325392201fe4478f95747",
+      "species": "Paras",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/parasect.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/parasect.wav",
+      "inputSha256": "872a74c228cb256e9f4034ae374c0a3d19eac93420ef1b4eac57c250b1b31555",
+      "sha256": "872a74c228cb256e9f4034ae374c0a3d19eac93420ef1b4eac57c250b1b31555",
+      "species": "Parasect",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/venonat.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/venonat.wav",
+      "inputSha256": "52f85e5be6940fcda69789715ba8059e6ef2d82193c2a8f7141f695a215b3b60",
+      "sha256": "52f85e5be6940fcda69789715ba8059e6ef2d82193c2a8f7141f695a215b3b60",
+      "species": "Venonat",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/venomoth.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/venomoth.wav",
+      "inputSha256": "a369c1b408a5165aaef8553a97c901b7d306c4cc3b6eb09b734dc96b0dc9dcf4",
+      "sha256": "a369c1b408a5165aaef8553a97c901b7d306c4cc3b6eb09b734dc96b0dc9dcf4",
+      "species": "Venomoth",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/diglett.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/diglett.wav",
+      "inputSha256": "8a00bdcce959359aab06f7c2b8bf4c59693224cf2a0cc80381b08c8aacb16925",
+      "sha256": "8a00bdcce959359aab06f7c2b8bf4c59693224cf2a0cc80381b08c8aacb16925",
+      "species": "Diglett",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/meowth.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/meowth.wav",
+      "inputSha256": "17afad77cd1b0311500d5e6620fbc775feedcf1cfca402f6ac26ed3406f2ff8b",
+      "sha256": "17afad77cd1b0311500d5e6620fbc775feedcf1cfca402f6ac26ed3406f2ff8b",
+      "species": "Meowth",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/persian.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/persian.wav",
+      "inputSha256": "d326e80fd6d7606a86a9302c3209d06b64c6bde1863fbf9f17a9944c13c79f6f",
+      "sha256": "d326e80fd6d7606a86a9302c3209d06b64c6bde1863fbf9f17a9944c13c79f6f",
+      "species": "Persian",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/psyduck.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/psyduck.wav",
+      "inputSha256": "431fef3330ec91d1a3e471449d0c2a8e422660a9548ec5bb57b5220382fe9a54",
+      "sha256": "431fef3330ec91d1a3e471449d0c2a8e422660a9548ec5bb57b5220382fe9a54",
+      "species": "Psyduck",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/golduck.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/golduck.wav",
+      "inputSha256": "ff4cfa7aefe2632a320884518943e96a311f4e7428c89dab3ae09df66a31e448",
+      "sha256": "ff4cfa7aefe2632a320884518943e96a311f4e7428c89dab3ae09df66a31e448",
+      "species": "Golduck",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/mankey.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mankey.wav",
+      "inputSha256": "7a5ff39d7eb01025c0a38adb73d69d0bc099b85e4ae59b662e6adcdd18aa9077",
+      "sha256": "7a5ff39d7eb01025c0a38adb73d69d0bc099b85e4ae59b662e6adcdd18aa9077",
+      "species": "Mankey",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/primeape.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/primeape.wav",
+      "inputSha256": "6e9a25b255ebbbe28bb02ede750adfc50a68bf0dae33196181b04e54df20cf50",
+      "sha256": "6e9a25b255ebbbe28bb02ede750adfc50a68bf0dae33196181b04e54df20cf50",
+      "species": "Primeape",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/growlithe.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/growlithe.wav",
+      "inputSha256": "88f03e5dd9922cfd4546501b6e70b4a8e65eb25f7d0580dbd231552f14b29de1",
+      "sha256": "88f03e5dd9922cfd4546501b6e70b4a8e65eb25f7d0580dbd231552f14b29de1",
+      "species": "Growlithe",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/arcanine.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/arcanine.wav",
+      "inputSha256": "784d2cd89ee3e00ed0f375cf66bf62cdf6f94b68bc2294038d520ce927b803fe",
+      "sha256": "784d2cd89ee3e00ed0f375cf66bf62cdf6f94b68bc2294038d520ce927b803fe",
+      "species": "Arcanine",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/poliwag.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/poliwag.wav",
+      "inputSha256": "7ea279a6fbedbefe8f68caf154037b320af8d4611628ef3c13928dfe99119e3a",
+      "sha256": "7ea279a6fbedbefe8f68caf154037b320af8d4611628ef3c13928dfe99119e3a",
+      "species": "Poliwag",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/poliwhirl.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/poliwhirl.wav",
+      "inputSha256": "448c13391bb4694b1a97e7637213aadf0787e5236a0c73f29c39236f8f3f9de8",
+      "sha256": "448c13391bb4694b1a97e7637213aadf0787e5236a0c73f29c39236f8f3f9de8",
+      "species": "Poliwhirl",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/abra.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/abra.wav",
+      "inputSha256": "6bae4c76855617ca4468a31d6a167b238a88a00a1fea7c760201b4b57082894e",
+      "sha256": "6bae4c76855617ca4468a31d6a167b238a88a00a1fea7c760201b4b57082894e",
+      "species": "Abra",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kadabra.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kadabra.wav",
+      "inputSha256": "9d9be0ac36d989f95e7ea782bb994c109adc67d82a3d6adfc37b146a0bd1caa1",
+      "sha256": "9d9be0ac36d989f95e7ea782bb994c109adc67d82a3d6adfc37b146a0bd1caa1",
+      "species": "Kadabra",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/machop.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/machop.wav",
+      "inputSha256": "1004c0be0c6b77572c405a1ea4fc02b21e37d62b17521cb46f0dd97c1434a32c",
+      "sha256": "1004c0be0c6b77572c405a1ea4fc02b21e37d62b17521cb46f0dd97c1434a32c",
+      "species": "Machop",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/machoke.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/machoke.wav",
+      "inputSha256": "3d80ae4cfa4047a7cbfe6737845aa6de67023faaf654d572e5755f849b7fbd54",
+      "sha256": "3d80ae4cfa4047a7cbfe6737845aa6de67023faaf654d572e5755f849b7fbd54",
+      "species": "Machoke",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/machamp.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/machamp.wav",
+      "inputSha256": "7d1a04b38fc8cd08f75659e211e4ec38cb8de496d08e99ba76bef37d2bf568fa",
+      "sha256": "7d1a04b38fc8cd08f75659e211e4ec38cb8de496d08e99ba76bef37d2bf568fa",
+      "species": "Machamp",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/bellsprout.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/bellsprout.wav",
+      "inputSha256": "b7bd7254effb52f0df0d089e18202b0f120b65cd38f191df4e9758423d0fc5d5",
+      "sha256": "b7bd7254effb52f0df0d089e18202b0f120b65cd38f191df4e9758423d0fc5d5",
+      "species": "Bellsprout",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/weepinbell.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/weepinbell.wav",
+      "inputSha256": "0cde8c08cb57837a141c76041b0fe9e50d82e1511bacea6aa55c0c2466298d01",
+      "sha256": "0cde8c08cb57837a141c76041b0fe9e50d82e1511bacea6aa55c0c2466298d01",
+      "species": "Weepinbell",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/tentacool.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/tentacool.wav",
+      "inputSha256": "3f73cefac2c28b3e48a6992f58d82afc65a76fb983a5744214161342900071a9",
+      "sha256": "3f73cefac2c28b3e48a6992f58d82afc65a76fb983a5744214161342900071a9",
+      "species": "Tentacool",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/tentacruel.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/tentacruel.wav",
+      "inputSha256": "2fac2d9388fb418e853f80ac70c05146b0d23208fceabd4cdc6a7f73e6f4c81d",
+      "sha256": "2fac2d9388fb418e853f80ac70c05146b0d23208fceabd4cdc6a7f73e6f4c81d",
+      "species": "Tentacruel",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/geodude.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/geodude.wav",
+      "inputSha256": "88153eeb4d2c4d42343b47d4135ad7e8e75b4b8d8555bb5b95c9b6e4aa9d305e",
+      "sha256": "88153eeb4d2c4d42343b47d4135ad7e8e75b4b8d8555bb5b95c9b6e4aa9d305e",
+      "species": "Geodude",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/graveler.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/graveler.wav",
+      "inputSha256": "58807f04e63f2fadb2f9c9f7f6f896f589fe6c3c96992dd10b6fe7da7590e71b",
+      "sha256": "58807f04e63f2fadb2f9c9f7f6f896f589fe6c3c96992dd10b6fe7da7590e71b",
+      "species": "Graveler",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/ponyta.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ponyta.wav",
+      "inputSha256": "2e6b1eee2f172ec0de1c7423774881a34cec0b681a06ca578e678bd11d4332d2",
+      "sha256": "2e6b1eee2f172ec0de1c7423774881a34cec0b681a06ca578e678bd11d4332d2",
+      "species": "Ponyta",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/rapidash.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/rapidash.wav",
+      "inputSha256": "7d06474786217e32349a4d938c4b8e8058e6a93cd2ea6a893ab0c514cd9e3921",
+      "sha256": "7d06474786217e32349a4d938c4b8e8058e6a93cd2ea6a893ab0c514cd9e3921",
+      "species": "Rapidash",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/slowpoke.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/slowpoke.wav",
+      "inputSha256": "39d26580f3998fa610df32e05f309eb23a2596fa8fbb6e0d44cc2f47f806d98d",
+      "sha256": "39d26580f3998fa610df32e05f309eb23a2596fa8fbb6e0d44cc2f47f806d98d",
+      "species": "Slowpoke",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/slowbro.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/slowbro.wav",
+      "inputSha256": "06d0d2feb82863d9147728848dbb6b07406d3921eabc219b38d05e64d5142386",
+      "sha256": "06d0d2feb82863d9147728848dbb6b07406d3921eabc219b38d05e64d5142386",
+      "species": "Slowbro",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/magnemite.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/magnemite.wav",
+      "inputSha256": "bc3d75ce07a0f7e6a4567b25b3e6da2fbf28fb8a90d4c1b42b9a0263d42a46ce",
+      "sha256": "bc3d75ce07a0f7e6a4567b25b3e6da2fbf28fb8a90d4c1b42b9a0263d42a46ce",
+      "species": "Magnemite",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/magneton.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/magneton.wav",
+      "inputSha256": "1aba430c0e37831639a91618b6885a86a364a3418d5f1aa31e847b0e055328e9",
+      "sha256": "1aba430c0e37831639a91618b6885a86a364a3418d5f1aa31e847b0e055328e9",
+      "species": "Magneton",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/doduo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/doduo.wav",
+      "inputSha256": "d1c69c758faaab27407213733c51427b2c5ee06285e5806314ba8fb0edbbf5dd",
+      "sha256": "d1c69c758faaab27407213733c51427b2c5ee06285e5806314ba8fb0edbbf5dd",
+      "species": "Doduo",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/seel.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/seel.wav",
+      "inputSha256": "759235b224b97ccac83717fe78e9010c7aa0fdb573dd4cb115ff02188738455e",
+      "sha256": "759235b224b97ccac83717fe78e9010c7aa0fdb573dd4cb115ff02188738455e",
+      "species": "Seel",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dewgong.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dewgong.wav",
+      "inputSha256": "9469885819268a1412ce041bb28ce050fa5b41e8bb702ba7f89870abdc6e322b",
+      "sha256": "9469885819268a1412ce041bb28ce050fa5b41e8bb702ba7f89870abdc6e322b",
+      "species": "Dewgong",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/grimer.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/grimer.wav",
+      "inputSha256": "9ad62ca37de7d340f93ede117799f9c5ce8598dbb281c4e56f8fa88362956c25",
+      "sha256": "9ad62ca37de7d340f93ede117799f9c5ce8598dbb281c4e56f8fa88362956c25",
+      "species": "Grimer",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/muk.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/muk.wav",
+      "inputSha256": "389a778f51005c7440819b4e093703ca30deea86aae72d434ed960c2ff79c33b",
+      "sha256": "389a778f51005c7440819b4e093703ca30deea86aae72d434ed960c2ff79c33b",
+      "species": "Muk",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/shellder.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/shellder.wav",
+      "inputSha256": "df41177802d1e80de667208d5032fe55021afdc6b814e7a3157d972ef7e6a338",
+      "sha256": "df41177802d1e80de667208d5032fe55021afdc6b814e7a3157d972ef7e6a338",
+      "species": "Shellder",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/cloyster.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cloyster.wav",
+      "inputSha256": "c726c759fcf777237236bf75354f172a823149d39251572285d5a5394f8f4fe5",
+      "sha256": "c726c759fcf777237236bf75354f172a823149d39251572285d5a5394f8f4fe5",
+      "species": "Cloyster",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/gastly.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gastly.wav",
+      "inputSha256": "ab01ee568188367c826b0d214e61e635d833b707d3efcd61d10dacf4a1da993f",
+      "sha256": "ab01ee568188367c826b0d214e61e635d833b707d3efcd61d10dacf4a1da993f",
+      "species": "Gastly",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/haunter.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/haunter.wav",
+      "inputSha256": "68a1ac4af5ee4fd9080286cc5271d48c45693eb33e7b89455f3ea7679f60f895",
+      "sha256": "68a1ac4af5ee4fd9080286cc5271d48c45693eb33e7b89455f3ea7679f60f895",
+      "species": "Haunter",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/onix.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/onix.wav",
+      "inputSha256": "57bc2f475dac453b507206edaf44039b38356b195a08415b291bb1d4e452e549",
+      "sha256": "57bc2f475dac453b507206edaf44039b38356b195a08415b291bb1d4e452e549",
+      "species": "Onix",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/drowzee.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/drowzee.wav",
+      "inputSha256": "a3a64f4d57f5de8c131d33bef913bceae91363ecfd1ba59ebd6c10efb6ca938a",
+      "sha256": "a3a64f4d57f5de8c131d33bef913bceae91363ecfd1ba59ebd6c10efb6ca938a",
+      "species": "Drowzee",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/hypno.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/hypno.wav",
+      "inputSha256": "1f91b52c65b3fb506ce853dec722f77e3d7375df7f07ed8d11285f42197e192e",
+      "sha256": "1f91b52c65b3fb506ce853dec722f77e3d7375df7f07ed8d11285f42197e192e",
+      "species": "Hypno",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/krabby.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/krabby.wav",
+      "inputSha256": "731cd8dc4a3fd4caece3a463b2096c8db8516f2dbc63945f2b02f3fd7c8bae50",
+      "sha256": "731cd8dc4a3fd4caece3a463b2096c8db8516f2dbc63945f2b02f3fd7c8bae50",
+      "species": "Krabby",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kingler.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kingler.wav",
+      "inputSha256": "40306c58190c274c8ec20f3c4bb82db351a3454f77a26fac3d1f438d154722cf",
+      "sha256": "40306c58190c274c8ec20f3c4bb82db351a3454f77a26fac3d1f438d154722cf",
+      "species": "Kingler",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/voltorb.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/voltorb.wav",
+      "inputSha256": "91c4db8a1d661b0e0cc80a2c9ad0f96a5d7be9a8e62fb7b81a1f9e535a2c490f",
+      "sha256": "91c4db8a1d661b0e0cc80a2c9ad0f96a5d7be9a8e62fb7b81a1f9e535a2c490f",
+      "species": "Voltorb",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/exeggcute.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/exeggcute.wav",
+      "inputSha256": "0e49f06fabfd6eb955bb67df757a41587b8fb527c4753abc32e0b5dce6c4fefc",
+      "sha256": "0e49f06fabfd6eb955bb67df757a41587b8fb527c4753abc32e0b5dce6c4fefc",
+      "species": "Exeggcute",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/cubone.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/cubone.wav",
+      "inputSha256": "26557d87b86eb64d2b1c1dca1861222b8cd362978acfcd9f0b05f7f277e4a482",
+      "sha256": "26557d87b86eb64d2b1c1dca1861222b8cd362978acfcd9f0b05f7f277e4a482",
+      "species": "Cubone",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/marowak.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/marowak.wav",
+      "inputSha256": "8724d27cdd342efc78d1702d4d24f1e32edff32eb782b5f0bc6b2426e9afa057",
+      "sha256": "8724d27cdd342efc78d1702d4d24f1e32edff32eb782b5f0bc6b2426e9afa057",
+      "species": "Marowak",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/lickitung.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lickitung.wav",
+      "inputSha256": "e3c42461f806335c89ca38802c69ee62df5b8ff272977462099fdfb268875293",
+      "sha256": "e3c42461f806335c89ca38802c69ee62df5b8ff272977462099fdfb268875293",
+      "species": "Lickitung",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/rhyhorn.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/rhyhorn.wav",
+      "inputSha256": "9701663059c45cf32d8c8edbec980e3ddf49b753088e70375a0dd926bb23180b",
+      "sha256": "9701663059c45cf32d8c8edbec980e3ddf49b753088e70375a0dd926bb23180b",
+      "species": "Rhyhorn",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/rhydon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/rhydon.wav",
+      "inputSha256": "951e09f50fd704d224fce82fa87dfa01714efaa8814808266fa82f4fdf33a1eb",
+      "sha256": "951e09f50fd704d224fce82fa87dfa01714efaa8814808266fa82f4fdf33a1eb",
+      "species": "Rhydon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/chansey.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/chansey.wav",
+      "inputSha256": "690085b9e5d64c1e5f965d3f374e6dc544c1e250437b2d23a47fa26cafa60ecd",
+      "sha256": "690085b9e5d64c1e5f965d3f374e6dc544c1e250437b2d23a47fa26cafa60ecd",
+      "species": "Chansey",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/tangela.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/tangela.wav",
+      "inputSha256": "e8da9fcdb81f9d308ae8532c0d0d3eb10e9f29423e2eb21dc888800f8121ce9d",
+      "sha256": "e8da9fcdb81f9d308ae8532c0d0d3eb10e9f29423e2eb21dc888800f8121ce9d",
+      "species": "Tangela",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kangaskhan.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kangaskhan.wav",
+      "inputSha256": "752e2f97da40a8c11e2a42a7429933782dbf9ac5fceecb170a443b9a8a4bfba1",
+      "sha256": "752e2f97da40a8c11e2a42a7429933782dbf9ac5fceecb170a443b9a8a4bfba1",
+      "species": "Kangaskhan",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/horsea.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/horsea.wav",
+      "inputSha256": "506fe5ad2ad0471c0528f26889254e4b12e648c7ded92581ab5cfd724c238a21",
+      "sha256": "506fe5ad2ad0471c0528f26889254e4b12e648c7ded92581ab5cfd724c238a21",
+      "species": "Horsea",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/seadra.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/seadra.wav",
+      "inputSha256": "08c96f3f6d46567bd3e11351f7f0979a2b960d2a8493a1bbacd844e5d2bd4f14",
+      "sha256": "08c96f3f6d46567bd3e11351f7f0979a2b960d2a8493a1bbacd844e5d2bd4f14",
+      "species": "Seadra",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/goldeen.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/goldeen.wav",
+      "inputSha256": "8a9593c4595dcceeb433aec1f73a630ab0c0fbc8eaa3bf658225dff1ea119550",
+      "sha256": "8a9593c4595dcceeb433aec1f73a630ab0c0fbc8eaa3bf658225dff1ea119550",
+      "species": "Goldeen",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/seaking.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/seaking.wav",
+      "inputSha256": "56530d6bf04cfd3c375528c7d92daf7dc6febae82a78254d9fd379e1b7677c5a",
+      "sha256": "56530d6bf04cfd3c375528c7d92daf7dc6febae82a78254d9fd379e1b7677c5a",
+      "species": "Seaking",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/staryu.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/staryu.wav",
+      "inputSha256": "df17bfbb5c6b4ff18263714e9c48c40d4f224f2bc47ad86f2e6b1536cf1ab054",
+      "sha256": "df17bfbb5c6b4ff18263714e9c48c40d4f224f2bc47ad86f2e6b1536cf1ab054",
+      "species": "Staryu",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/starmie.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/starmie.wav",
+      "inputSha256": "a2d37bc4ac020d443b051ba16a6a448e7bb491a8c5d14509cbe94b1a7345ffc2",
+      "sha256": "a2d37bc4ac020d443b051ba16a6a448e7bb491a8c5d14509cbe94b1a7345ffc2",
+      "species": "Starmie",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/scyther.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/scyther.wav",
+      "inputSha256": "9a81c56ee1eba6b271ae98fd9ed5962c21e99319728285ada9e1732922267b06",
+      "sha256": "9a81c56ee1eba6b271ae98fd9ed5962c21e99319728285ada9e1732922267b06",
+      "species": "Scyther",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/jynx.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/jynx.wav",
+      "inputSha256": "2f6fe5ee33b14b5a030feaaa557f84cfbbea3af149f9555ef72509731d30c0a2",
+      "sha256": "2f6fe5ee33b14b5a030feaaa557f84cfbbea3af149f9555ef72509731d30c0a2",
+      "species": "Jynx",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/electabuzz.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/electabuzz.wav",
+      "inputSha256": "d9ff2b21fadff93fd6910487f863d8672d7961b46ce585ad2c887b641aa901e6",
+      "sha256": "d9ff2b21fadff93fd6910487f863d8672d7961b46ce585ad2c887b641aa901e6",
+      "species": "Electabuzz",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/magmar.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/magmar.wav",
+      "inputSha256": "0934c2b484a9bfa514aa7f80d36a3ad08b9ab0d5b89ec9d1f5842e01b0b99806",
+      "sha256": "0934c2b484a9bfa514aa7f80d36a3ad08b9ab0d5b89ec9d1f5842e01b0b99806",
+      "species": "Magmar",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/pinsir.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/pinsir.wav",
+      "inputSha256": "2ffeb39458d1119c714a30b3861c627dc17a018917766e47282abdfc7af503f6",
+      "sha256": "2ffeb39458d1119c714a30b3861c627dc17a018917766e47282abdfc7af503f6",
+      "species": "Pinsir",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/tauros.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/tauros.wav",
+      "inputSha256": "0917ad3f939fff765983718264420c3896221da8c13c57b0534e9cd2ccec2a8b",
+      "sha256": "0917ad3f939fff765983718264420c3896221da8c13c57b0534e9cd2ccec2a8b",
+      "species": "Tauros",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/magikarp.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/magikarp.wav",
+      "inputSha256": "005c938af36e07096b1a88400f25ebe47b43388224ca8905bad770f7c65a72a5",
+      "sha256": "005c938af36e07096b1a88400f25ebe47b43388224ca8905bad770f7c65a72a5",
+      "species": "Magikarp",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/gyarados.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/gyarados.wav",
+      "inputSha256": "044126092a935c5d069ef641aa270073c08fe264d1cb11db94df95e7b8be5cef",
+      "sha256": "044126092a935c5d069ef641aa270073c08fe264d1cb11db94df95e7b8be5cef",
+      "species": "Gyarados",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/lapras.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/lapras.wav",
+      "inputSha256": "b02631374703b56f8d5e29894d27cc5d6ae09a2e6584298f01bc5e932c0e821e",
+      "sha256": "b02631374703b56f8d5e29894d27cc5d6ae09a2e6584298f01bc5e932c0e821e",
+      "species": "Lapras",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/ditto.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/ditto.wav",
+      "inputSha256": "85611ee369ac46637db8f3d9973491acdd470184f5bc05c1970089cb498e7863",
+      "sha256": "85611ee369ac46637db8f3d9973491acdd470184f5bc05c1970089cb498e7863",
+      "species": "Ditto",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/eevee.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/eevee.wav",
+      "inputSha256": "424f9c3575b024a3cad2b45f28c65dfa48d31ddb6f3f186d867697e2f14416cd",
+      "sha256": "424f9c3575b024a3cad2b45f28c65dfa48d31ddb6f3f186d867697e2f14416cd",
+      "species": "Eevee",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/vaporeon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/vaporeon.wav",
+      "inputSha256": "685ef55ff63626304726495e6852cae6ad899f0992a2a52344ad302f91c6ec4e",
+      "sha256": "685ef55ff63626304726495e6852cae6ad899f0992a2a52344ad302f91c6ec4e",
+      "species": "Vaporeon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/jolteon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/jolteon.wav",
+      "inputSha256": "1a983687bd79a6943a3db345da4ea6f1ef14c5b7fc06b916f3d06338e60fd378",
+      "sha256": "1a983687bd79a6943a3db345da4ea6f1ef14c5b7fc06b916f3d06338e60fd378",
+      "species": "Jolteon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/flareon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/flareon.wav",
+      "inputSha256": "a6742253762449e4943d826d08d460ee6449e706d11210a47f5aef47c9f58d4d",
+      "sha256": "a6742253762449e4943d826d08d460ee6449e706d11210a47f5aef47c9f58d4d",
+      "species": "Flareon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/porygon.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/porygon.wav",
+      "inputSha256": "cd50b4d594ebbac34b289052d33848e09a73b245d62beab9f4362d26ebb96d17",
+      "sha256": "cd50b4d594ebbac34b289052d33848e09a73b245d62beab9f4362d26ebb96d17",
+      "species": "Porygon",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/omanyte.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/omanyte.wav",
+      "inputSha256": "2f732c1694286f8301eccbab59b3d03ccd84cf10945b07b0b4769641d3d3d10b",
+      "sha256": "2f732c1694286f8301eccbab59b3d03ccd84cf10945b07b0b4769641d3d3d10b",
+      "species": "Omanyte",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/omastar.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/omastar.wav",
+      "inputSha256": "aaf0fa766db59d4d56fa8e28845a1b2852c20086f40878d0618f88b36ff57638",
+      "sha256": "aaf0fa766db59d4d56fa8e28845a1b2852c20086f40878d0618f88b36ff57638",
+      "species": "Omastar",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kabuto.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kabuto.wav",
+      "inputSha256": "3def91cad3a3b64c6b36f5c378087c6777d44cf5c1a69c4467c34500ded88ef3",
+      "sha256": "3def91cad3a3b64c6b36f5c378087c6777d44cf5c1a69c4467c34500ded88ef3",
+      "species": "Kabuto",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/kabutops.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/kabutops.wav",
+      "inputSha256": "c8dcebd05b2a44fe58cea014fc73e6cf43086e7b3f052408f99c1f5c244b5d44",
+      "sha256": "c8dcebd05b2a44fe58cea014fc73e6cf43086e7b3f052408f99c1f5c244b5d44",
+      "species": "Kabutops",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/aerodactyl.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/aerodactyl.wav",
+      "inputSha256": "00ae31137d362ba4c5d5cff096604638bb8c5f5e102048bbd9f3ad7f7a696d87",
+      "sha256": "00ae31137d362ba4c5d5cff096604638bb8c5f5e102048bbd9f3ad7f7a696d87",
+      "species": "Aerodactyl",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/snorlax.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/snorlax.wav",
+      "inputSha256": "8ac4d34f109c643baa6640b332f283f6ce56d77a90186f0edb0ee58c945009f0",
+      "sha256": "8ac4d34f109c643baa6640b332f283f6ce56d77a90186f0edb0ee58c945009f0",
+      "species": "Snorlax",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dratini.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dratini.wav",
+      "inputSha256": "203db8ab49b145b520260477ba539a2a05d0445741bcb8d8fb36dc03dd5181a5",
+      "sha256": "203db8ab49b145b520260477ba539a2a05d0445741bcb8d8fb36dc03dd5181a5",
+      "species": "Dratini",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dragonair.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dragonair.wav",
+      "inputSha256": "9e03e5a4cd938efa3fd912149434b38e33356a707b860d25b460a176b2a7e84a",
+      "sha256": "9e03e5a4cd938efa3fd912149434b38e33356a707b860d25b460a176b2a7e84a",
+      "species": "Dragonair",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/dragonite.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/dragonite.wav",
+      "inputSha256": "7910e48dcb746cc1230bbe5bccd66245f4240b8d12d8891baca4fa8739c32fab",
+      "sha256": "7910e48dcb746cc1230bbe5bccd66245f4240b8d12d8891baca4fa8739c32fab",
+      "species": "Dragonite",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/mewtwo.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mewtwo.wav",
+      "inputSha256": "2437e9c09c34003678e783a66ebcdf46e062309f57f509e1b55d32af7dd3fafc",
+      "sha256": "2437e9c09c34003678e783a66ebcdf46e062309f57f509e1b55d32af7dd3fafc",
+      "species": "Mewtwo",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/audio/cries/mew.wav",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/sound/direct_sound_samples/cries/mew.wav",
+      "inputSha256": "abc8c40836663ffe50463c52811a88d2addbb6b203fa0c4804e959b8f8a79540",
+      "sha256": "abc8c40836663ffe50463c52811a88d2addbb6b203fa0c4804e959b8f8a79540",
+      "species": "Mew",
+      "kind": "original PCM cry sample"
+    },
+    {
+      "path": "emerald/battle/effects/impact.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/impact.png",
+      "inputSha256": "8f2a0eb54120d2cc50d24ccd92e2934d9b5c94c13f008198b6306c193fd8721d",
+      "sha256": "8251364d235257638179c597a35bc2f66f02592db180e5bc327cfa68d56fcf32",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/scratch.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/scratch.png",
+      "inputSha256": "7e23319bb67eb8acc6f44a9ac0da7e6c68aea76ebab1f965dbca0aa61104d37d",
+      "sha256": "e2dd4ad8d0c2736c153c7e1be8d0d7988482a2ff7950392133cff371b6e36ea8",
+      "width": 32,
+      "height": 160,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 5,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/bubble.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bubble.png",
+      "inputSha256": "de27df738f681bcf962f36dd991f95fe4099c07ad9c36dbacfa72b2c847c3900",
+      "sha256": "86b09db8dc2c9c33a7fa62c2e8b71a1f1c1dd3525f8a7ed568cfc32bc18963ae",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/lightning.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/lightning.png",
+      "inputSha256": "26a0fbf2622cf32ddff6193e8bfaccfa5a655ad85737292b0d1466caba934763",
+      "sha256": "f3bd6f2eb1f640506cbf26afb354e73acd892b31aea63d6d4bde0ad31d6b00c9",
+      "width": 32,
+      "height": 160,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 5,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/leaf.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/leaf.png",
+      "inputSha256": "3d5157878012e1a14a75c5c8f9b3c777a2b8c0bd54de39d308708da306c6b7d3",
+      "sha256": "e1325cdb60a7e47030043e456442e74ccf7965fbe6a5698f81ae2b800e39a780",
+      "width": 16,
+      "height": 144,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 9,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/fire.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/fire.png",
+      "inputSha256": "6d547fd21ab13be12e64c7a40689dc9941cea28e77ff032238627f0e3dc27e82",
+      "sha256": "355ba91f32974cd5fbeaf4c8363650b47d8ecbaff55c42fef31c6a53a0dfb8d6",
+      "width": 32,
+      "height": 256,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/ring.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ring.png",
+      "inputSha256": "6d7a44c0a75b80d0a90c16b12fe5b06735494cbb45c88e274a7b637ea20751d9",
+      "sha256": "95db80cc7b898ca5f81bfdc507a2ff9e10f474be6c9d54f3e406377c92dafabc",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/poison_powder.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/poison_powder.png",
+      "inputSha256": "71ef42ab2b9284536f9894c5b516e3fde9d2b66473b0e48b806e145540e5b202",
+      "sha256": "73934d6274d4844108f4b3096ba217ec1185876e65874ac4b0ffc444df5bada2",
+      "width": 8,
+      "height": 128,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "frames": 16,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/music_notes.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/music_notes.png",
+      "inputSha256": "f5c913c23b9ebb3b025782516d5c356741d4877fdb98b4fc029b28156435b5de",
+      "sha256": "3399406208687fce5fbe13a601ec4b4579df0a98016d3996e3adf38221d0ed45",
+      "width": 16,
+      "height": 96,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 6,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/small_ember.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/small_ember.png",
+      "inputSha256": "86d8864ee76b1c0e844f6c8de6d1ed689061d2925090d512d5f03a989eb9ed8b",
+      "sha256": "f032d8518faf1dedbba432061a4231f0ced9897b061c9a5c807f8eb99c4b16fd",
+      "width": 32,
+      "height": 160,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 5,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/water_impact.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/water_impact.png",
+      "inputSha256": "6b3c7506300d794a87bbb618c97bcd9de74b00c6c85168ef689afce2eae820af",
+      "sha256": "423a3b3d5fb88741d2afdcf9c92989554218df0884d1262ae42b589e8005b8e4",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/water_droplet.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/water_droplet.png",
+      "inputSha256": "324db9f22a0674e515b306e9a3b2bb148de3111d35fb0548f34c2037b05d4b2d",
+      "sha256": "5f51a7d93b2d0d3569ccce2bf14217d6fe69dd5f1f854c6362017ce3dfd79485",
+      "width": 32,
+      "height": 256,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/seed.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/seed.png",
+      "inputSha256": "7fe919fe47d1f0dfb5baef48828761e54b2c99bc544aed1762a28dd97ff8cd3b",
+      "sha256": "f72351518f0973eff93e033e0a8c9acedc79009f18bf40554df8e9a40fc8cdb6",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/orbs.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/orbs.png",
+      "inputSha256": "91c48d207d5e6e0c2e5ca6804e431df390a8dddc9db6b20e30c0ba9d52e6b2d5",
+      "sha256": "06982f727516ba305e5d1b58272c1cd0ca827e10ffd09d583bad3cbb6af28de2",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/spore.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spore.png",
+      "inputSha256": "8ae04f16e7e867a94de03c5a2aa809f01cda63e933606ec3a0133e4596936537",
+      "sha256": "01f97e001512d6e5d4e29276fff29d87c568f819584c0a17d403a0933cd08736",
+      "width": 16,
+      "height": 32,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/noise_line.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/noise_line.png",
+      "inputSha256": "3c603edac0b8201e2c12497a5b0c3258ea2f0fe7b28750941e592ad82b7f119b",
+      "sha256": "6c1165743b9aec7d78c80d09424f7737ca8dda57cea1f884c78f4d7fd5d2b74a",
+      "width": 32,
+      "height": 128,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 4,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/electricity.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/electricity.png",
+      "inputSha256": "47e031374352a8d36214ad7c59c3944bcd8eb8450302131491e9ebfeef62bc6b",
+      "sha256": "080a10e3858b35503573de703b6217d2e9977333bd5a64754556b3e2335a0eba",
+      "width": 32,
+      "height": 128,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 4,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/spark_2.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spark_2.png",
+      "inputSha256": "4d38447f0cf77a6c62b6387ece82b348a4b16d84588aee4d2733d24f6622e13a",
+      "sha256": "eab202232d9cc206df86725834410cbb38ea51053c1d2948e0110289145abfe2",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/slam_hit.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slam_hit.png",
+      "inputSha256": "63184f14d20914da4627b5b0b4a71afc5ac662d346efd7e1426d21f08ca637b8",
+      "sha256": "7e5a55199692c2328c1117d16ae2bb6f05d23b468bff45282f850051e700020d",
+      "width": 32,
+      "height": 256,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/gold_stars.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gold_stars.png",
+      "inputSha256": "655852bde12164204d6934ea4065a6005700c2cbc7d3f921edeb82e9f6199949",
+      "sha256": "a1207534827108883db0f0e623aa4befdbe92f5a5357c6c669fad12578bfa09b",
+      "width": 16,
+      "height": 24,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "frameRects": [
+        [
+          0,
+          0,
+          16,
+          16
+        ],
+        [
+          0,
+          16,
+          8,
+          8
+        ]
+      ],
+      "kind": "original embedded palette; palette index zero transparent"
+    },
+    {
+      "path": "emerald/battle/effects/whip_hit.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slam_hit.png",
+      "inputSha256": "63184f14d20914da4627b5b0b4a71afc5ac662d346efd7e1426d21f08ca637b8",
+      "sha256": "d5ed371dcf1a0471a5e724f2d881a2f7479d8d9e32d6a33b3109b7668d9104c3",
+      "width": 32,
+      "height": 256,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 8,
+      "paletteSource": "graphics/battle_anims/sprites/whip_hit.pal",
+      "paletteSha256": "e797e44d826115748d4740a3bee1e2b3b75230e50a54c7495ee4cf7ea083fdd4",
+      "kind": "original Vine Whip palette and shared Slam Hit sprite"
+    },
+    {
+      "path": "emerald/battle/anims/bg/attract.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/attract.bin",
+      "inputSha256": "e307254650429ebea2f8d0ce0360799c006036e053d26478c61518114a6dfc3a",
+      "sha256": "938dc8497c96572018e47a764812ce8519d974863a864ef8daabaa7da0a8290b",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/attract.png",
+      "tilesetSha256": "a1c43e7f628e9a2310412c2c2150e011993621fe31df5a83aeae952a4722335e",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/aurora.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/aurora.bin",
+      "inputSha256": "f892158b756a8b826589d6010bc3d17bf9c5bdcfbf85f166405cc14281ed92cf",
+      "sha256": "768dfe591138d33ddb243981904d8bece5331695cd8cafa1dad82c0d0b8a3863",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/aurora.png",
+      "tilesetSha256": "28697c4f3aeb2b111a3adc460a24c946270199007d633c5749e160cd8e67c59e",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/bug_player.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/highspeed_player.bin",
+      "inputSha256": "01a521be56540f7c47aad6df75d5eb07194cb91a176edfad1e42dd28e923c76a",
+      "sha256": "95332bddc8f88a34d5d7d0e9f2da3f5bf8b83df9c30d9aa4ab304bb38854e9ec",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/highspeed.png",
+      "tilesetSha256": "17f1e8d114c69979bceb69e1e75818715ffd074ef4169f1d155aa61c849a3931",
+      "paletteSource": "graphics/battle_anims/backgrounds/bug.pal",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/cosmic.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/cosmic.bin",
+      "inputSha256": "c48f9a95a1c49f3ccd41f78cbafb69a02b74143e777be863fba996ec003bd16a",
+      "sha256": "2450825410c85271b7a5e0ac6c6cab88582eea99b3488b0e6d738f5108b1c5b6",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/cosmic.png",
+      "tilesetSha256": "3e855efebe3bd83c68be51b5bcc4f80300f31a5299aa2f355edbd885d12a8640",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/dark.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/dark.bin",
+      "inputSha256": "f8b73206d5b4efcac4bfe8369a57a8127462dbd6797fc79fdca9bcc05ce95f19",
+      "sha256": "d3e8d89fe844e32b30c3ca4599ed5516db6a0727f7c6591531a93f17cdc2a5c1",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/dark.png",
+      "tilesetSha256": "8662140acf0c6b3dde3a6aa64eb44a4bf3d0880f50b576478f9f71c61b71679e",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/drill.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/drill.bin",
+      "inputSha256": "ef97f18818973a36f388c1ec9e1be6576cf4e9dbf7d86ed71644fce507d4e0ba",
+      "sha256": "2868d92021afa524e80f332126e80ddaa2286390947add4120b796b816e1d412",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/drill.png",
+      "tilesetSha256": "2d7b179778d31b49466609bbea51467e7ff71fecc0c49bc7880e11a2e92946df",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/fissure.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/fissure.bin",
+      "inputSha256": "640d360d68e576bc7df43539572f5baca62795b5dd333b8a21c486ef8e0a766a",
+      "sha256": "e429bc74ec9456e16b3a21c0b559cde142464f549ae37d694bc0440ad7699bd6",
+      "width": 512,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/fissure.png",
+      "tilesetSha256": "c036641bf39790ddd264ce23cb66a5ed9fa1580369b97923e6835e4c4fc42828",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/ghost.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/ghost.bin",
+      "inputSha256": "00b658f1e223deb7c2eca251a5e647bde217e2e5ca715370536c3251df6912f7",
+      "sha256": "9b581aac28218d56172b6057a6c7ba72c89a03fa5f87466ef30ea87f80efa810",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/ghost.png",
+      "tilesetSha256": "cf83b9d401e336b68d7710b328918e542a517d26a86de5be9a54e86aa3d3e4f9",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/guillotine_opponent.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/guillotine_opponent.bin",
+      "inputSha256": "ee85a2dfcc2bcac2abb6569c396fce2b085abdc7ab6b8738dccc6a71dc7bcf12",
+      "sha256": "c945617c4ec6775984078671b0ad1be6c335a692a902a614fca1ff9cd46643ce",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/guillotine.png",
+      "tilesetSha256": "c207949390b0b7057abc5dbe6e596db1a6ca31df4a4cdaa583a3d338b8b262b5",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/highspeed_opponent.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/highspeed_opponent.bin",
+      "inputSha256": "917e2e1c771a8ca3319a34527acc6837592f4c30013064205693fa488b882d8e",
+      "sha256": "d1f6ec5d7a5a170e0bb079d24fd008c855d188e7ea7f6d0fec3b0d5aedacb607",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/highspeed.png",
+      "tilesetSha256": "17f1e8d114c69979bceb69e1e75818715ffd074ef4169f1d155aa61c849a3931",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/ice.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/ice.bin",
+      "inputSha256": "cd25c72546e88eca9c3dc1688bdee2fa9fb06a5c5374d68ae4bce14fab4117ac",
+      "sha256": "0963640dbef49527d3292d490ad9e8eaa599f3c09a13b35a5d466f11060d38ea",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/ice.png",
+      "tilesetSha256": "0d99f66b980c1656efe4d10da4894439f7088b160aa3392a60074f943a54e643",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/impact_opponent.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/impact_opponent.bin",
+      "inputSha256": "8a18373257e201075c2b7016af119030fc76f4776236c1d23cd19eb41214ee63",
+      "sha256": "da7a08f3726645c4ee70e8987bc44c77d1befb1aefa5b549de51bc027b4f1e10",
+      "width": 256,
+      "height": 160,
+      "tileset": "graphics/battle_anims/backgrounds/impact.png",
+      "tilesetSha256": "97e94e355c10c514446b5109eb1422ed52d0861ba0758075d8e6e628a36f9fbe",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/in_air.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/in_air.bin",
+      "inputSha256": "6b0923f8675cd43af164c1b9c0833896e60856bd93d5b1b960e1a1b860d11010",
+      "sha256": "021a5c433e564d3b3f3e61faf62345ccec5fb1ca625f7cae3e8f47dd04b15362",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/in_air.png",
+      "tilesetSha256": "c3b2be057588d4cf657645ecce660c5721da911124ab8edc9ead67821ddd5b9d",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/psychic.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/psychic.bin",
+      "inputSha256": "b4df26b3755639683e5b77e302c2f9b909684df726acf5ccce753021ab485f73",
+      "sha256": "8744e085b45fa0c62f3252aba5c61de4ca09ac5487bafc839ed5a6624e4f84a5",
+      "width": 256,
+      "height": 160,
+      "tileset": "graphics/battle_anims/backgrounds/psychic.png",
+      "tilesetSha256": "00e253efe6606c67d05e6f726960c160cd51074b1287af4c9559889baa114d02",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/sandstorm.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/sandstorm_brew.bin",
+      "inputSha256": "d2a43b04c1efcacbaa17c075dd473755d3b33ff52908a1c5591543e87029cad3",
+      "sha256": "1143d27246a098ffb22293e22c7bb18c30a7bc3356fd04f4c030ae2690d74ad9",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/sandstorm_brew.png",
+      "tilesetSha256": "3397c03f91d43ec0c0f6aa8471027e7e55cf099f0102ebbb7f242264c564a7c7",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/scary_face.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/scary_face_player.bin",
+      "inputSha256": "c2b75e12d0a4499eb8e4db77dc9cbb7ef26999001b1c5e92e650747aaa84b495",
+      "sha256": "35e57860588075fa58ac5f49e961c954cfcb154299ce3cceda17ef2ea683dd1a",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/scary_face.png",
+      "tilesetSha256": "b70d16e37a047897b820b3dea59c5ee5bb67426470182ec51ba3ad0b0bf64a06",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/sky.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/drill.bin",
+      "inputSha256": "ef97f18818973a36f388c1ec9e1be6576cf4e9dbf7d86ed71644fce507d4e0ba",
+      "sha256": "324d8b5a5523371b552714fdc6eb4c8207db03c3b0f38f21de11706b50a08a8a",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/drill.png",
+      "tilesetSha256": "2d7b179778d31b49466609bbea51467e7ff71fecc0c49bc7880e11a2e92946df",
+      "paletteSource": "graphics/battle_anims/backgrounds/sky.pal",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/solar_beam_opponent.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/impact_opponent.bin",
+      "inputSha256": "8a18373257e201075c2b7016af119030fc76f4776236c1d23cd19eb41214ee63",
+      "sha256": "202b2b4e81b21bc1fd22fb1b3b5eefc48619238b469cd3210dd4f66331a93be8",
+      "width": 256,
+      "height": 160,
+      "tileset": "graphics/battle_anims/backgrounds/impact.png",
+      "tilesetSha256": "97e94e355c10c514446b5109eb1422ed52d0861ba0758075d8e6e628a36f9fbe",
+      "paletteSource": "graphics/battle_anims/backgrounds/solarbeam.pal",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/surf.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/water_player.bin",
+      "inputSha256": "b05b5ca7448ad201e35524bd4e172c73df5b9d9b858031f345718edb4b6690ab",
+      "sha256": "9811d2bbe4a91a310e04c66503be6d19094ff83b86795f021f9bc78714149fb6",
+      "width": 512,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/water.png",
+      "tilesetSha256": "b6ecc5085ad63e132a9f2b7c210fa38679369c45be95879bb4ac65a2a48333b3",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/bg/thunder.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/backgrounds/thunder.bin",
+      "inputSha256": "94aa3aa865bf88a4c1213c4b38bc99d852f84b5c17bcbf114f7616d9c6bef345",
+      "sha256": "3e17a32e0a3c5e28c786ca5befd5b74a231e9d2dcec0725fb52b592518d3a53b",
+      "width": 256,
+      "height": 256,
+      "tileset": "graphics/battle_anims/backgrounds/thunder.png",
+      "tilesetSha256": "2c48a60cc04e85b3e489f3f0fda18a9f261d978d4272252a4a36b025e5793ccf",
+      "kind": "move background drawn from the original tilemap, tileset and palette"
+    },
+    {
+      "path": "emerald/battle/anims/atlas.png",
+      "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites",
+      "index": "emerald/battle/anims/atlas.json",
+      "sha256": "8ec51ac252b49c0bc96d17d525eac15c6b7ca8571be1f3b68c55c8e152c51516",
+      "indexSha256": "9daa6932f15852f0bdc3f925e503b7d8bcb8b49a0dd219201781728cafbe56cf",
+      "width": 1024,
+      "height": 455,
+      "frames": 551,
+      "kind": "move animation sprite sheets packed into one atlas; original pixels and palettes, palette index zero transparent",
+      "sources": [
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/air_wave_2.png",
+          "inputSha256": "2e8e7582fe6c55f49a92169bb2c12277e86619ba6b7080f1592069925217df4e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/air_wave.png",
+          "inputSha256": "c08a2ed99d2bb082eef09f79fbf10007b90c04ac05aa8e52da2dc503d3ac287f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/alert.png",
+          "inputSha256": "af43d82b53a990fa50c58951c9980afad299fccda0f709648297b67509f1f736"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/amnesia.png",
+          "inputSha256": "a3977417b1601f6a1a227a89c877af729007affc9eff6e77e272798e17e2879d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/angel.png",
+          "inputSha256": "5a21bf3c51680ae0f18280a28614e1d55b35f9cf1676871e6ec7ccce3cc6227e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/anger.png",
+          "inputSha256": "44e19c83eb304309ad4dfff5a364a5bee47e68c9c302dd09a4278b478eba1a91"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bell.png",
+          "inputSha256": "a814accc2831a262423d486e98dea77dc0a066c8aeb3959d4dcbd6aaf73e64c8"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bent_spoon.png",
+          "inputSha256": "2c3969001f99482ce1462f7d4177d76c9f94650efc5ce24fdff81219e432afff"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bird.png",
+          "inputSha256": "b880f67f9fb7b2210357b0515789ce85ad6fd522ac6a485de7419c5f05791d12"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/black_ball_2.png",
+          "inputSha256": "06a8133155740c1426888a6800aa9863cc37699e820f6f35081d20445abe64af"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/black_ball.png",
+          "inputSha256": "e3990e4281f9d8ba4ceb3109363d4d0400b35c2ae66e2be99cb99322fff8c17d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/black_smoke.png",
+          "inputSha256": "2e95e06879fc7a91d1ea29b14baa97f5e5b640405fcbf0aca04197a389afa166"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/green_light_wall.png",
+          "inputSha256": "1cc8b5d3fdddd08083a8971696e97854baa705679178471ac003aaa943050643"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/blue_light_wall.pal",
+          "inputSha256": "f8579d5e6725fff7a253679581f1e6e6d79b62c9a699300fab3b058e5dec22fe"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gray_orb.png",
+          "inputSha256": "56c51eb86ec7e73e3c4138d3896c80d05776de84964295e58d538320cdbbbb3f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/blue_orb.pal",
+          "inputSha256": "61fc9145a855080fe4af1f289b5d392c3afff9b90c7aed8862864dbf77cbf8a0"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gold_ring.png",
+          "inputSha256": "3cfe9860c48bf65fdfae03d04710704d2363ef41ffda01bc2fdc9ca632a9ac84"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/blue_ring.pal",
+          "inputSha256": "0ebc2476661a3b9fdcae632e03f5bdd8b11068cf2301a7eff5e16c97be9688cb"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/blue_ring_2.pal",
+          "inputSha256": "8297ca51124a8d1a260140b9541655bfd4169711680fb8cf5b130a1639e1c940"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/blue_star.png",
+          "inputSha256": "d1675d7ef89ce38c40197a8795255ee2c9e296ebca54e84adfd0b85de3f404e9"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bone.png",
+          "inputSha256": "b6ed71292649acdc6c99a9315e47ad97f7c17dc34dbfebd95a7ec669139a963e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/breaking_egg.png",
+          "inputSha256": "46bfe249e877804acfaaa6de20f64c5f89c5bca5e43d530b763be0500b6bb232"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/breath.png",
+          "inputSha256": "4a6d86832313efe8c1e59a837953d1bdba7333d133b5914d14dc1c906af51142"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/water_orb.png",
+          "inputSha256": "a99f3c4c09c6dbdad9339e6848352c6b329d91c106bd7c682c9dbfb0f9ece228"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/brown_orb.pal",
+          "inputSha256": "d520d98fca48fad3c3da28b6a42b6f174881a0380477ed7a139c9f5bbab9fee2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/bubble.png",
+          "inputSha256": "de27df738f681bcf962f36dd991f95fe4099c07ad9c36dbacfa72b2c847c3900"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/rain_drops.png",
+          "inputSha256": "fdb20e688d955ceb44cf19d98ef2abc3712dd54a2ed17c0d531dc5b625c10fb5"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/circle_of_light.png",
+          "inputSha256": "804e61c643d8620bb5270f41640cd85916ecb68c67d7c243820baa6731837f4c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/electric_orbs.png",
+          "inputSha256": "48ac380aae38e0f774914490d1637e291f311c7a3771b434d5aee3a8c430e6ea"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/clamp.png",
+          "inputSha256": "068775e5aa753e1ba8adfad9473a573ecae4eba690166c4ac66aab981d48499e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sharp_teeth.png",
+          "inputSha256": "82743abdabb1bb8bf1b2861ac44a2f21d4b645bf3be97d9e12b800a77fbe5308"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/claw_slash.png",
+          "inputSha256": "a89d375ec58f5194540719ea505e1b5c6d8dabbd5ddbe3c55e21d2825b858ce3"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/coin.png",
+          "inputSha256": "41083502b88f0657e21e9dd3f5edadf65d8809d3dd01bec302e0f886122e0528"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/confetti.png",
+          "inputSha256": "4e64731a946c35d7d4be956cf5318da347997d8b9f173d757a4d6db67343f351"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/conversion.png",
+          "inputSha256": "bb49d3c12ed23e87cafec76a1104a4e581f612cba07e8b945dce04a4998555af"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/cross_impact.png",
+          "inputSha256": "98b6560114359b9a5092e1e52c3dc5c4488dbd996557f4c59359dfc825fb470f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/cut.png",
+          "inputSha256": "1afb812f767d52a17ff042f46a419cce15c0bc5a83c38d33792ac4b874053ae1"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/impact.png",
+          "inputSha256": "8f2a0eb54120d2cc50d24ccd92e2934d9b5c94c13f008198b6306c193fd8721d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/devil.png",
+          "inputSha256": "e4fa2cede4289c59d2c89f58f20d6e226b9f36c6c1710c432a30cf5d1e8b961f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/dirt_mound.png",
+          "inputSha256": "6eed88e0dc6f6f4329d54233737f4c155840ba8c5fb5af651109945c03348a1e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/duck.png",
+          "inputSha256": "72bbc827c0e0ad54246b98992c21b7084150453d4d651a033c7cb6a7746ad59b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/eclipsing_orb.png",
+          "inputSha256": "00a08640cc4fd999ee2cbe37f9a1dcdaca49e4fa3de913d193f9801e077c3e9a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/electricity.png",
+          "inputSha256": "47e031374352a8d36214ad7c59c3944bcd8eb8450302131491e9ebfeef62bc6b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/explosion.png",
+          "inputSha256": "dced88dac0a8c65a065ae59a1688b672775c743c40672f5b694ba6692caa151b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/eye.png",
+          "inputSha256": "73943361aa9dd0a31de3ab8dd2ae14d38194e9f8fcbf46f8c8c441258cd5e04e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/eye_sparkle.png",
+          "inputSha256": "82e244e3499901b14b67f27e2e7c48bb6182f7fee487628ad5bd68ee8b54acd9"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/fang_attack.png",
+          "inputSha256": "03d1a22244895a196ab821671358e4594c268becb720c636460ccd70e3426071"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/finger_2.png",
+          "inputSha256": "f541ff9e43f38013317cbd966e2cf6b8adb159eaa495c2c469bdf88a16e57365"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/finger.png",
+          "inputSha256": "8ec5567b1402bd463970ebfc385fb4e8600b8f94bc93939aaca40e757b883e62"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/fire.png",
+          "inputSha256": "6d547fd21ab13be12e64c7a40689dc9941cea28e77ff032238627f0e3dc27e82"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/fire_plume.png",
+          "inputSha256": "c983a5c0e9f90d8fc0237730b0996114258887ce1aef5dfe293fbd37746cb374"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/flat_rock.png",
+          "inputSha256": "89c4aa0aa52b74c864a8d454e692871f7874a0a8e58565d860eed86c8a0651b5"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/flower_0.png",
+          "inputSha256": "e4d5f6618704efcfdee34b75aa1fc5e1f7610ff7dfb277b2ac763b7b68f0a058"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/flower_1.png",
+          "inputSha256": "83d09cc1bbac0577b38a1bcdb18f03e19e4d935f3d5ac2f3aedf5e843db21eb6"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/flower.pal",
+          "inputSha256": "ddbd422f807e4394e05974cbe9463f13518e7b81fc1da58de7947ae547143bb2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/flying_dirt.png",
+          "inputSha256": "f80c97253031f42ad734b0da132cd3cb5cd883e2689dd0172bf60113c447ddf2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/focus_energy.png",
+          "inputSha256": "67a697c3c363df790ff7bb060e9dcd7f47a0a9940c1999b360cda598d96f9c8d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ghostly_spirit.png",
+          "inputSha256": "3f56a6154466bc866b7b07b9bc9b6bc896976be7bb139a17a8e2d422e09a3ff8"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/glowy_red_orb.png",
+          "inputSha256": "17d0717cde31181e3ec94125f64f627f2664cfe6464ad9169f0985b4246c6ef5"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/glowy_green_orb.pal",
+          "inputSha256": "0d5702d6026a563d252a93e088dcb10c6d1d4e80d5982c0b1612f3f9df808ee2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gold_stars.png",
+          "inputSha256": "655852bde12164204d6934ea4065a6005700c2cbc7d3f921edeb82e9f6199949"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gray_light_wall.pal",
+          "inputSha256": "15a860e7c9148cea52c7a98c30e8c7b46490fdb9d3b261fb8eb1094c06640821"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gray_smoke.png",
+          "inputSha256": "8222a21b4fb5bf5bdb2622c39e408be5386658102c8bcf3d131f128106602724"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/green_sparkle.png",
+          "inputSha256": "73ac7cbb49e4fef8b1879befa7ebb8c15cf04bd5a5b113ae0385e90fa5b7a299"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/green_spike.png",
+          "inputSha256": "94df5e76aac72ff57476c58838718e79f08d0a66b8f1351a2fc0a9605a4f3007"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/green_star.png",
+          "inputSha256": "36d797470f66a53724305d5ded5329d25fbab88ec0ea7b0db334ef89adf0f649"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/guard_ring.png",
+          "inputSha256": "412f774e9ef912c196d6b9a5c4256eb3aa159dece90fe44aeb016774c974acd4"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/gust.png",
+          "inputSha256": "c92e411445f06f2f292e3ab0e0c7551d5535734763697d3754619b06bc280a8a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/hail.png",
+          "inputSha256": "9283b640910db270aec40ac72257fc5a43a9a8e58776bbe41c2307a3ed471a91"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/hands_and_feet.png",
+          "inputSha256": "d3196d88d1c4793ad3e10ff5d4744cb4c076b055966591cfa0a384ab1b1a267c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/hollow_orb.png",
+          "inputSha256": "9f1c4bc8bb6311437770302eb4cb988d6c16ac7b871325ebcb1551584f683a65"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/horn_hit_2.png",
+          "inputSha256": "4896d0d70b874eda098f555097851e243669fc1ae0a6b9987e7562cc13fc15f0"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/horn_hit.png",
+          "inputSha256": "63be7fd3ff652554f9ba40f562c58aaf4998b854d1680e80a4b2c03ef957c5ba"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_chunk.png",
+          "inputSha256": "7fcdd6a5377b4c3fbbd5880a8bf4d11afdbbbb21567ac6e76692ad4ec4f88a0c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals_0.png",
+          "inputSha256": "79adc6a4936a0f9c47a50982975dd4e3ef3f27d035469cdce2f9dc5673814d53"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals_1.png",
+          "inputSha256": "76f726ab0fff23fcf65f4abba01a508d7c89bab02495e89c1ef60f704ff6df9b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals_2.png",
+          "inputSha256": "350558e14c29c0c4d34fe147b3287ce8794b797ef14df69268445e0d3160436f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals_3.png",
+          "inputSha256": "38212e761a6a6c267982c0643859a8c1c767494a258f6afcc95e24871fe2df2c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals_4.png",
+          "inputSha256": "64ca6ffd7a09fdd55878cf9488c4e62e5b339e7787881389060f30ce20b26f96"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_crystals.pal",
+          "inputSha256": "5e36131edecc3e43eaed8b6acba844420518fefb414ae9943dc429f29797baf0"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/ice_spikes.png",
+          "inputSha256": "26dda6bf91d657bc27964e372fa3a9468f6a77aef821ee17b8738ca17a15e841"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/icicle_spear.png",
+          "inputSha256": "c111adf9996dcb1b4d21790729d1c56f8245f0ce3264e6b610af3f985a04b35a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/item_bag.png",
+          "inputSha256": "b5ca9866c2206cca42b00195f73ec55cca88f58d95830ad3021b8cf7abef5974"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/jagged_music_note.png",
+          "inputSha256": "f01c63f9d063709015fba5bcc2905d8253ada1dfced95e6bcaf4a39e7e0f76fa"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/large_fresh_egg.png",
+          "inputSha256": "ade79ce79dcc5cd0bab3b5c70d7a82430b3429574052fd66dd34fe9b01fbbb3b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/leaf.png",
+          "inputSha256": "3d5157878012e1a14a75c5c8f9b3c777a2b8c0bd54de39d308708da306c6b7d3"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/leer.png",
+          "inputSha256": "0a65b153c97af0fe74c3219e942aaefa251e120349a44c76ac0cb18a365fc040"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/letter_z.png",
+          "inputSha256": "ce8c15cfbe9722bf26ddf8ab2b306330f0d2089aa23470335445679dd5ebd806"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/lick.png",
+          "inputSha256": "3ef40f2ad263b21eb4cf0c5b8ad7681ffd6b2fb76fded5ba4414b9c103fdca34"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/lightning.png",
+          "inputSha256": "26a0fbf2622cf32ddff6193e8bfaccfa5a655ad85737292b0d1466caba934763"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/lightning_2.png",
+          "inputSha256": "cb5e1dfa65772cfc06c2868802ec92055f86a3946f0c82a9d57f92d05e8faa19"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/lock_on.png",
+          "inputSha256": "fd70ed3ceefe7aa8789919068d64edfb0ea7c8db5cb9dc895202c26a4fee5333"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/magenta_heart.png",
+          "inputSha256": "2ce9ca44723f53979525b78384b65c407eabd097747a9946fc10aa723a062db9"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/magnifying_glass.png",
+          "inputSha256": "6ac6a94fe636fb85a604fd04e287f329f3e537763756abc7809aa27f205cadae"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/metal_sound_waves.png",
+          "inputSha256": "19849306a887142056183c7e978fd4f3dca630d4ad33cf6c9adb2e48d22fc9b8"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/meteor.png",
+          "inputSha256": "37d7905d88c2266f54bb0ca91b51ed6930d36a30544740f6d32d12a7e6cd59de"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/mist_cloud.png",
+          "inputSha256": "324c3725682790ccc4fbe5d79d3bdaa48ed3826dcbb7e706c59bcd8ad1529d7e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/moon.png",
+          "inputSha256": "95509d463e7401241bd4955875cc3b23f306e43a16f6da40bf9f64989acdcf2a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/mud_sand_0.png",
+          "inputSha256": "b351c0ec5219e9bd12ab37a4ca9ccb61b5fd096f8fe0a0067f1e6877b4e2c739"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/mud_sand_1.png",
+          "inputSha256": "e781a00c9e8881c4bd0824381c7b711b20a6dbc41541efb6cf960695aa5fb769"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/mud_sand.pal",
+          "inputSha256": "b0d8265b3a364158880b483ad893234f058c5f75d6414f1e52d85ce6b97af24b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/music_notes.png",
+          "inputSha256": "f5c913c23b9ebb3b025782516d5c356741d4877fdb98b4fc029b28156435b5de"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/music_notes_2.png",
+          "inputSha256": "18fe12bd65f71235fb8e36a897e4e26c1e10f7da219db9d316494bf02a4924a9"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/music_notes_2.pal",
+          "inputSha256": "0b5dbb9e1a8cbe1d43381e9cd8f9f923ac09d93ada80a28ea2e7f56d7ae0322a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/nail.png",
+          "inputSha256": "a805ac0417535f67534938ff1483b70862b71c60191af83d90841c7c78d9f584"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/needle.png",
+          "inputSha256": "979862f33b2ccba13214f26234add6f43234d93e9f8adc44ae4413200e6aedc6"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/noise_line.png",
+          "inputSha256": "3c603edac0b8201e2c12497a5b0c3258ea2f0fe7b28750941e592ad82b7f119b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/hit_duplicate.png",
+          "inputSha256": "010c3d513af6949065956a285815de26b7df126ad1b4a0990f2c6939cf61e43d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/opening_eye.png",
+          "inputSha256": "b8a68455b364eee7aef55ee74ae6fbf4702c6eab567209c4d9ffc894d2d89720"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/orbs.png",
+          "inputSha256": "91c48d207d5e6e0c2e5ca6804e431df390a8dddc9db6b20e30c0ba9d52e6b2d5"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/pain_split.png",
+          "inputSha256": "23edfd6c475022fb1a2f4ffbd4801ad437ee4d9cf6a366840aab8f0092a06f07"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/paw_print.png",
+          "inputSha256": "0c6c0aa8ccd5f922cf79663c9f0816b6aba9bdc492d3677800ad9580380a61f6"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/pink_cloud.png",
+          "inputSha256": "22587f30bf9cd810a1e11f43360260050f57e123c7d535f2f77f2ec95812f22a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/pink_heart.pal",
+          "inputSha256": "3b1e8dff9c6ffd7bd16dc125282a5cc154ce7470a492dfc8cc183d4177b10d1c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/pink_petal.png",
+          "inputSha256": "acb06f4aadc26b0d39550ba8a4c4033f495f65cca42bda3120465b46a03ab15f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/poison_bubble.png",
+          "inputSha256": "d66d2dfb3b2953f3159044988a87b6328acb524dd169ac84d990a1d116d3ce88"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/poison_powder.png",
+          "inputSha256": "71ef42ab2b9284536f9894c5b516e3fde9d2b66473b0e48b806e145540e5b202"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/pokeball.png",
+          "inputSha256": "142da6fe05e9a4ad68948e9eff6cd2bb75040aece6447b3777e524ffa37a3f96"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/protect.png",
+          "inputSha256": "3f319ac47c59ecc92d981d9bb4c4299b037678c34f85898254fa1f6a7641da03"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/purple_gas_cloud.pal",
+          "inputSha256": "add2288631424ed5421949c36cd532beda2229e2003695de9d335e6f2969868a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/purple_hand_outline.png",
+          "inputSha256": "4bebe7f918100a3a6508555d6642b6973b8c86b131f1e1a78e52e4a6d0e6c4e1"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/purple_ring.pal",
+          "inputSha256": "97a6265911f319d8d5f7703732550888560b1739f9fa3e1b211f7bc2808fd552"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/purple_scratch.png",
+          "inputSha256": "2d113dc4d35207114f14521c39255bbaa60a9535894fa098849bc2b1986bef8b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/purple_swipe.png",
+          "inputSha256": "9ac8c5976069f582ec914fbdfeec5e4d4d0f8b51c2f660d1ae7230aa8065657c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/rainbow_rings.png",
+          "inputSha256": "48f611991a49adf6c25666ed087f596222d185e55d2e969016b336ab43c99c3e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/rapid_spin.png",
+          "inputSha256": "6bcf048fef4003881d17bfada155674e595c4f77e73c53769a99cc145d214797"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/razor_leaf.png",
+          "inputSha256": "be3f0557a9c412e809297b8096aa4adfde9c6ccbef241f7414a6c4d6c01aa391"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/recycle.png",
+          "inputSha256": "0b6b8150d35197eea9fa20efbc6021309b473950b3b94e4cafe05910d9a8f8ce"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/red_ball.png",
+          "inputSha256": "a887ff473024cad97a86f9f723781033d7a6820dcc24ff5450a1dea1bc2c95c0"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/red_heart.pal",
+          "inputSha256": "188489977bcce3628aefe9fd768b50a209b8876ad28021640482a3a2bad62941"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/red_light_wall.pal",
+          "inputSha256": "90b9e7aa0da0e0629727dc72e33dbc36a193eb197438b4953dc2ffd4b438faf6"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/red_orb.png",
+          "inputSha256": "ba4fbdd2c38b25f0dec10ac9996ca7dd7792ad71972f0f9a7cc6d2ee6bdcfaf6"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/red_orb_2.pal",
+          "inputSha256": "ed55509ce3b806830f441fc8d31d0c1fa858979727617f3d824b76d61db916f2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/rocks.png",
+          "inputSha256": "19737d1c20f58c67da01fc637e17e71fc4d7045b8ff49c2e589d44facb460b2e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/roots.png",
+          "inputSha256": "085fbb67a415cdff54c0462cc36835de29f033554805f8bb6b9bf934fbc71e23"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/round_shadow.png",
+          "inputSha256": "288d52ab8509ec60fcb72fe8aaccbefb7453d554daddd014f7714790d16e13fd"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/round_white_halo.png",
+          "inputSha256": "6006646a2857b4896f834458f5124837f8dd26143da9e02f24ddfede34d36540"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/scratch.png",
+          "inputSha256": "7e23319bb67eb8acc6f44a9ac0da7e6c68aea76ebab1f965dbca0aa61104d37d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/seed.png",
+          "inputSha256": "7fe919fe47d1f0dfb5baef48828761e54b2c99bc544aed1762a28dd97ff8cd3b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/shadow_ball.png",
+          "inputSha256": "c5d6442e40756112517cd87c7741d6d28e45e30313516c573661c2c4caa33c86"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/shock_3.png",
+          "inputSha256": "0b2f821cfd692cd10567fe6ec8a6af3f2158f2e1881dafbee090cccb1a5b21ab"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slam_hit_2.png",
+          "inputSha256": "1b7ed70a30d20d80a80c5c822169b3144d4967cc7f5de525b0d2b575a1fe06fb"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slam_hit.png",
+          "inputSha256": "63184f14d20914da4627b5b0b4a71afc5ac662d346efd7e1426d21f08ca637b8"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slash.png",
+          "inputSha256": "5cfb2406b6e1d564fe87ac205fce48246867003c504c8d6f76becb2a4b3507c3"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/slash_2.pal",
+          "inputSha256": "925f81608bf61b1ccd7bf32e0aafcddadf22bdf5eda3981b1a047a8a153a3c0e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sleep_powder.pal",
+          "inputSha256": "2c8e1c322ff8ff99591136641ddd010efe91adec67ea09493ac7ba63182ab15d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/small_bubbles.png",
+          "inputSha256": "26d441082a5bc09ac38b6d37813df5a012464f402dc604d5276d38e8d5f2dfe2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/small_ember.png",
+          "inputSha256": "86d8864ee76b1c0e844f6c8de6d1ed689061d2925090d512d5f03a989eb9ed8b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/smellingsalt_effect.png",
+          "inputSha256": "6da7cc4f4bb59a57e52e2e1148dbfac54d2f9f41c9d3014879a92640eecdec7b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/snore_z.png",
+          "inputSha256": "6ab6da2170325e753dc418e2b48d39011f32e00f1170a4b863c947b1de7e114b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spark_2.png",
+          "inputSha256": "4d38447f0cf77a6c62b6387ece82b348a4b16d84588aee4d2733d24f6622e13a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spark_h.png",
+          "inputSha256": "f35405ce576d6f616b57fedd6582ebf807b38e7f38dda8777828019310f328eb"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spark.pal",
+          "inputSha256": "ddbd422f807e4394e05974cbe9463f13518e7b81fc1da58de7947ae547143bb2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sparkle_1.png",
+          "inputSha256": "b6bf6c00adb78f7681c357f17e4cd95894c92201528363fd1734125d63edb185"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sparkle_2.pal",
+          "inputSha256": "a75936e0fe00f0f3991005ecdc401ef0e9acff092a8f1aeb7c849ff80b9966ee"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sparkle_3.png",
+          "inputSha256": "463b809135e3c76dd3a092d9e53093f2518dddcaaed087b1db5fc82df52acafd"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sparkle_4.png",
+          "inputSha256": "36643c4a0f7814081bdbd9616b7f47a670a34de62a07d8d4dbc4d3e29f0ad8bd"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sparkle_6.png",
+          "inputSha256": "4f4869da7561780b07ea7ca3271171c3ec373dde73f90641f6e3d0e750aee7d0"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sphere_to_cube.png",
+          "inputSha256": "dc0e3205f8b4c693bbac03690fb2b6591bf81381064f1cf8e51cb76680ed5d49"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spikes.png",
+          "inputSha256": "fb3fd5bd48747f679e6c0adaf49e7f7ca713fc53eb499a4709a7ccfdc58c5d6a"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spiral.png",
+          "inputSha256": "028b614ed9fe63e493bda51c229e2ed8274a8a397a77f710c6629a1643c94d53"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/splash.png",
+          "inputSha256": "db90e869ce648af0f3bfe65c7cfcf71edcaa94320f314187aaef4345c1a116fc"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spore.png",
+          "inputSha256": "8ae04f16e7e867a94de03c5a2aa809f01cda63e933606ec3a0133e4596936537"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/spotlight.png",
+          "inputSha256": "4c611be6a1a061c4c75a1d73dfcaad73bf3b6ad46aa2a4a96c78ee9a775500ae"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/string.png",
+          "inputSha256": "b5b00af5deb1a01c2863ba124ca78bdc0bc5e68178d9d3c861ac6164e47605db"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/stun_spore.pal",
+          "inputSha256": "9f3268e87a4d6ad6eeb8b32a3252ea2bb143b36e5418ad4a629b55ceb2a49c92"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sunlight.png",
+          "inputSha256": "ac83333cdc1190c519fe11d3a60777d3b2b53dd4a38b16535d339fd832cbc64c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sweat_bead.png",
+          "inputSha256": "cf357d3928bbcaac0efdd95862f55280e1373ec22c0be8a1c822fb5461ccd798"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/swipe.png",
+          "inputSha256": "280b4c30d34f8cbb305f06ae02f8eca0c1a942477e13a9c143f0c6ae50cc606f"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/sword.png",
+          "inputSha256": "82ac4fcf06c0a770dc944c83834c1d8c532213d01259292407732d8326eba939"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/tag_hand.png",
+          "inputSha256": "c1b1b71cac69c34b0c2702cb90640b03effd21e19a7cee68dcf39a961bc72e26"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/teal_alert.png",
+          "inputSha256": "00fada7bf37d7d6b9a0bcf52ee5dbdff6069a4e1f77a6e13782e90520e4fc338"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/tendrils.png",
+          "inputSha256": "76ef7d4904d9eeed63e3ac9d55232a44ad0fb0893db41e4bb6f058b1c3f1d35b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/thin_ring.png",
+          "inputSha256": "aee5be1afe2cc4f5d5605e3437a0f2a685bc4f55afe71a9b337099d55b13c64c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/thought_bubble.png",
+          "inputSha256": "efce8f418b04619f16919e3ba84d98d6c092810822706b01dc12f6e6f2405000"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/toxic_bubble.png",
+          "inputSha256": "593530c199c0ab7e6bdf4b0736f97c57568c853d55dbd408e35e1c6bec747c7d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/tri_attack_triangle.png",
+          "inputSha256": "a5f87f24a739b5142af31846afd98527ab105da5e6443b001456f583c8b4752b"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/water_impact.png",
+          "inputSha256": "6b3c7506300d794a87bbb618c97bcd9de74b00c6c85168ef689afce2eae820af"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/web_thread.png",
+          "inputSha256": "968aac42fa3288b3ab6867cb18bfc7a0111d80aed1fc21d26ddc37c22c052221"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/whip_hit.pal",
+          "inputSha256": "e797e44d826115748d4740a3bee1e2b3b75230e50a54c7495ee4cf7ea083fdd4"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/whirlwind_lines.png",
+          "inputSha256": "2f5d26a6aed20e3555414ec6838b72f764236085a4739a1310221a66511f5ad2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/white_feather.png",
+          "inputSha256": "deafef1a961c8e03dcbf8ef8d26a8c780712e1f315e06950fda10dd7d7ce985d"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/wisp_fire.png",
+          "inputSha256": "7d767c48efb22c312bd10dc21e4858a0a5adae6582ea300cecb31559a5a50d78"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/wisp_orb.png",
+          "inputSha256": "117e94dfea7e9eed00a6ac99aafe3a5bde54fde2050703bf381132aa8658f09e"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/x_sign.png",
+          "inputSha256": "28fa99d6da36b8b7d2573a88b32e3d0e6180c1b819351739a44fc8669cbc40d2"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/yellow_ball.png",
+          "inputSha256": "8ac9f2618ed4e9191ac324029648fe80232b9226c18f383dbab102809bd4ab0c"
+        },
+        {
+          "source": "https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/graphics/battle_anims/sprites/yellow_star.png",
+          "inputSha256": "9bf8f24cd34432fc1254a8d8a9aae101b14c2f47a76f4a0939fc291b83497bdc"
+        }
+      ]
+    }
+  ]
+}

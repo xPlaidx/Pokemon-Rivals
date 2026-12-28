@@ -1,0 +1,148 @@
+.panel.regional-condition {
+  --condition-tint: #89d9f6;
+  --condition-deep: #246b9f;
+  --condition-ink: #0d2639;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .6rem .65rem;
+  margin-block: .5rem .8rem;
+  text-align: start;
+  color: #f6fbff;
+  background: linear-gradient(110deg, var(--condition-ink), var(--condition-deep) 175%);
+  border-color: color-mix(in srgb, var(--condition-tint) 41%, #17283a);
+}
+.panel.regional-condition[data-condition="thunderstorm"] { --condition-tint: #ffe088; --condition-deep: #67639d; --condition-ink: #1a1a36; }
+.panel.regional-condition[data-condition="bug-contest"] { --condition-tint: #cbefa8; --condition-deep: #538854; --condition-ink: #192b23; }
+.panel.regional-condition[data-condition="trainer-convention"] { --condition-tint: #eed3ff; --condition-deep: #8a548d; --condition-ink: #2e2038; }
+.regional-condition-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: .75rem;
+  color: var(--condition-tint);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--condition-tint) 25%, transparent), #080f1959);
+  border: 1px solid color-mix(in srgb, var(--condition-tint) 44%, transparent);
+}
+.regional-condition-mark :is(.trainer-pic, .regional-condition-type) {
+  filter: drop-shadow(0 2px 2px #091019a6);
+}
+.regional-condition-mark .trainer-pic {
+  width: 2.3rem; height: 2.3rem; object-fit: contain;
+}
+.regional-condition-copy { min-width: 0; }
+.regional-condition-copy h2 { margin: 0; color: #fff; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+.regional-condition-copy p { margin: .13rem 0 0; }
+.regional-condition-place { color: #f1f5fb; font-size: .81rem; font-weight: 650; }
+.regional-condition-detail { color: #d9e5ed; font-size: .76rem; line-height: 1.25; }
+.regional-condition .regional-condition-action {
+  min-width: 0; min-height: 44px; width: max-content;
+  display: inline-flex; align-items: center; justify-content: center; gap: .2rem;
+  padding: .5rem .7rem; white-space: nowrap; font-size: .79rem;
+  color: #fff; background: var(--condition-ink);
+  border-color: color-mix(in srgb, var(--condition-tint) 63%, var(--condition-ink));
+}
+.regional-condition .regional-condition-action:focus-visible { outline: 2px solid var(--condition-tint); outline-offset: 2px; }
+.regional-condition-scene { pointer-events: none; position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.regional-condition-landscape {
+  position: absolute; inset: 0 0 0 auto;
+  width: 68%; height: 100%; object-fit: cover; object-position: center 43%;
+  image-rendering: pixelated; opacity: .6;
+  mask-image: linear-gradient(90deg, transparent, #000 95%);
+}
+.regional-condition-scene::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--condition-ink) 5%, color-mix(in srgb, var(--condition-ink) 87%, transparent) 45%, transparent 100%);
+}
+.regional-condition-atmosphere { position: absolute; inset: -26px; }
+.regional-condition[data-condition="heavy-rain"] .regional-condition-atmosphere {
+  background: radial-gradient(ellipse at 85% 100%, #46b6ed78, transparent 63%);
+}
+.regional-condition-raindrops {
+  position: absolute; inset: -96px -48px 0 0; opacity: .53;
+  /* Short, staggered droplets over still scenery; one tile per travel cycle. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='96' viewBox='0 0 48 96'%3E%3Cg stroke='%23afebff' stroke-linecap='round'%3E%3Cpath stroke-opacity='.95' stroke-width='1.6' d='M13 4 7 16m35 8-8 16M26 52l-6 12m26 12-7 14'/%3E%3Cpath stroke-opacity='.64' d='M28 8l-4 8m-8 14-5 10m27 5-4 8M10 60l-6 12m19 7-5 10'/%3E%3C/g%3E%3C/svg%3E");
+}
+.regional-condition[data-condition="thunderstorm"] .regional-condition-atmosphere {
+  background: radial-gradient(ellipse at 93% 1%, #8f91cf9c, transparent 55%);
+}
+.regional-condition[data-condition="bug-contest"] .regional-condition-atmosphere {
+  background: radial-gradient(circle at 5px 6px, #dcf7ad99 0 1px, transparent 2px) 0 0 / 20px 23px,
+    radial-gradient(ellipse at 87% 70%, #a5ed83a6, transparent 58%);
+  mask-image: linear-gradient(90deg, transparent 28%, #000 87%);
+}
+.regional-condition[data-condition="trainer-convention"] .regional-condition-atmosphere {
+  background: radial-gradient(ellipse at 87% 44%, #d790afad, transparent 58%),
+    repeating-linear-gradient(150deg, transparent 0 37px, #edc6d938 38px 40px, transparent 41px 66px);
+}
+.regional-condition-pennants { position: absolute; right: -5px; top: -5px; color: #f8c8c5; opacity: .8; }
+.regional-condition-strike,
+.regional-condition-strike-glow { position: absolute; right: 0; top: 0; }
+.regional-condition-strike {
+  width: min(48%, 154px); height: 100%; overflow: visible;
+  color: #d0caff; opacity: .28;
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.regional-condition-strike path { stroke-dasharray: 1; }
+.regional-condition-strike path + path { stroke-width: 1.15; }
+.regional-condition-strike-glow {
+  width: min(52%, 175px); height: 90%; opacity: 0;
+  background: radial-gradient(ellipse at 79% 8%, #d1c3ff83, transparent 70%);
+}
+.regional-condition:is([data-condition="bug-contest"], [data-condition="trainer-convention"])
+  .regional-condition-scene[data-motion] .regional-condition-atmosphere {
+  animation: regional-condition-drift 1.8s ease-out 1 both;
+}
+.regional-condition-scene[data-motion] .regional-condition-raindrops {
+  opacity: .82;
+  animation: regional-condition-rain .5s linear 4;
+}
+.regional-condition-scene[data-motion] .regional-condition-strike {
+  animation: regional-condition-strike-light 1.75s ease-out 1 both;
+}
+.regional-condition-scene[data-motion] .regional-condition-strike path {
+  animation: regional-condition-strike-draw 1.75s linear 1 both;
+}
+.regional-condition-scene[data-motion] .regional-condition-strike-glow {
+  animation: regional-condition-strike-glow 1.75s ease-out 1 both;
+}
+.regional-condition-scene[data-motion] .regional-condition-pennants {
+  transform-origin: top right;
+  animation: regional-condition-bunting 1.3s ease-in-out 1 both;
+}
+@keyframes regional-condition-drift { from { transform: translateX(-13px); } to { transform: translateX(0); } }
+@keyframes regional-condition-rain { to { transform: translate(-48px, 96px); } }
+@keyframes regional-condition-strike-light {
+  0%, 22% { opacity: 0; }
+  34%, 42% { opacity: .98; }
+  67% { opacity: .38; }
+  100% { opacity: .28; }
+}
+@keyframes regional-condition-strike-draw {
+  0%, 22% { stroke-dashoffset: 1; }
+  39%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes regional-condition-strike-glow {
+  0%, 23% { opacity: 0; }
+  34% { opacity: .65; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes regional-condition-bunting { 0%, 100% { transform: rotate(0deg); } 52% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .panel.regional-condition .regional-condition-scene[data-motion]
+    :is(.regional-condition-atmosphere, .regional-condition-pennants, .regional-condition-raindrops,
+        .regional-condition-strike, .regional-condition-strike path, .regional-condition-strike-glow) { animation: none; }
+  .panel.regional-condition .regional-condition-scene[data-motion] .regional-condition-raindrops { opacity: .53; }
+}
+@media (max-width: 360px) {
+  .panel.regional-condition { gap: .48rem; }
+  .regional-condition-mark { width: 2.15rem; height: 2.15rem; }
+  .regional-condition-mark .trainer-pic { width: 2rem; height: 2rem; }
+  .regional-condition .regional-condition-action { padding-inline: .5rem; }
+}
