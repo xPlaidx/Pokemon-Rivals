@@ -1,5 +1,7 @@
 # Current release — December 28, 2026
 
+[Explore the full current-build screenshot showcase](SHOWCASE.md).
+
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | 5.5.0 | 567 |

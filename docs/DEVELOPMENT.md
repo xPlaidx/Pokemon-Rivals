@@ -47,7 +47,7 @@ The current live pair is Main 5.5.0 (567) and Beta 5.5.4 (574), with shared serv
 
 ## Building an IPA
 
-`scripts/release-to-edith.sh --release <version>` describes an earlier build/signing workflow; see `docs/RELEASING.md` in `app/`. The manual steps are:
+The maintainer’s release workflow is kept private. The following are generic iOS build steps for your own environment.
 
 1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`.
 2. Add the build's entry to `src/changelog.js`.

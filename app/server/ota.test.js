@@ -10,7 +10,7 @@ import { rollback, validatePublishTarget } from "../scripts/publish-ota.mjs";
 test("the manifest and install link are what iOS expects", () => {
   const xml = buildManifest({ ipaUrl: "https://server.example.test/releases/9/Rivals.ipa?t=a&b", bundleId: "dev.rivals.prototype", version: "0.1.09" });
   assert.match(xml, /<string>software-package<\/string>/);
-  assert.match(xml, /<string>https:\/\/edith\.test\/releases\/9\/Rivals\.ipa\?t=a&amp;b<\/string>/, "escaped");
+  assert.match(xml, /<string>https:\/\/server\.example\.test\/releases\/9\/Rivals\.ipa\?t=a&amp;b<\/string>/, "escaped");
   assert.match(xml, /<key>bundle-identifier<\/key>\s*<string>dev\.rivals\.prototype<\/string>/);
   assert.throws(() => buildManifest({ ipaUrl: "http://server.example.test/x.ipa", bundleId: "a", version: "1" }), /https/);
   assert.equal(installLink("https://e.test/m.plist?t=1.2"), "itms-services://?action=download-manifest&url=https%3A%2F%2Fe.test%2Fm.plist%3Ft%3D1.2");
@@ -81,7 +81,7 @@ test("the game server serves the install page, manifest and IPA only with a vali
 
   assert.equal((await token({ code: "wrong" })).status, 403);
   const ok = await (await token({ code: "open-sesame" })).json();
-  assert.match(ok.link, /^itms-services:\/\/\?action=download-manifest&url=https%3A%2F%2Fedith\.test%3A10000%2Freleases%2F114%2Fmanifest\.plist%3Ft%3D/);
+  assert.match(ok.link, /^itms-services:\/\/\?action=download-manifest&url=https%3A%2F%2Fserver\.example\.test%3A10000%2Freleases%2F114%2Fmanifest\.plist%3Ft%3D/);
 
   const manifestUrl = local(ok.manifestUrl);
   const manifest = await fetch(manifestUrl);

@@ -1595,7 +1595,7 @@ Beta app publication only. Online accounts require the matching backend for new 
 - Releasing Pokémon from a box now gives 2 evolution-family candies each. Oak's Pokémon Research release is removed from the Research page.
 - Items opened from the explore or battle screen only list your active team as targets.
 
-Beta build. Online accounts need the matching backend on Edith for the release candies.
+Beta build. Online accounts need the matching game-server update for the release candies.
 
 ## Version 1.0.21 (221) · Beta · November 21, 2026
 
@@ -1617,7 +1617,7 @@ Matching backend required for online Special Eggs and level-50 friend battles. A
 - Current and max PP show on the moves list on Pokémon Details. Messages only appears in battles with friends.
 - Moves no longer show a "Resolving turn" message while a turn is processed.
 
-Beta build. Idle-expedition Gym change and wild held items run on the same engine for Guest and online accounts; online accounts need the matching backend on Edith.
+Beta build. Idle-expedition Gym change and wild held items run on the same engine for Guest and online accounts; online accounts need the matching game-server update.
 
 ## Version 1.0.18 (November 21, 2026)
 
