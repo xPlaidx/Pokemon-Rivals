@@ -126,6 +126,14 @@ export function createGroupMessageStore(db) {
         .all(me, me)
         .map((g) => ({ ...g, members: members(g.id) }));
     },
+    inbox(me) {
+      const latest = db.prepare("SELECT id,sender,text,sent_at AS sentAt FROM friend_group_messages WHERE group_id=? ORDER BY id DESC LIMIT 1");
+      return this.groups(me).map(group => {
+        const last = latest.get(group.id) || null;
+        if (last) last.text = [...last.text].slice(0,140).join("");
+        return { ...group, last };
+      });
+    },
     list(me, group, before = Number.MAX_SAFE_INTEGER) {
       requireMember(me, group);
       if (!Number.isSafeInteger(before) || before < 1)

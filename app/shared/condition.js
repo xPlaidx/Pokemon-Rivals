@@ -262,6 +262,7 @@ export const MAX_PP_UPS = 3;
 export const ppWithUps = (base, ups = 0) => base + Math.floor((base * Math.min(MAX_PP_UPS, ups)) / 5);
 export function healOutsideBattle(p, body, dex, now = Date.now()) {
   if(body?.id && body.id===campPokemonId(p)) throw Error("Collect this Pokémon from Training Camp first.");
+  if(body?.id && awayIds(p).has(body.id)) throw Error("Bring this Pokémon home from its expedition first.");
   ensureItems(p);
   if (heldByNurse(body.item)) throw Error("Nurse Joy uses your vouchers when you visit the Pokémon Center.");
   const rule = HEAL_ITEMS[body.item];
@@ -290,8 +291,10 @@ export function healOutsideBattle(p, body, dex, now = Date.now()) {
   }
   if (p.simulated && !p.gymRun?.active) throw Error("Simulated accounts are always at full strength.");
   if (rule.party) {
+    const away=awayIds(p);
+    if(!p.party.some(c=>!away.has(c.id)))throw Error("No Pokémon are available to heal.");
     for (const c of p.party) {
-      if(c.id===campPokemonId(p))continue;
+      if(away.has(c.id))continue;
       const st = conditionNow(c, now, dex);
       if (rule.party === "all" || st.hp <= 0) c.cond = undefined;
     }

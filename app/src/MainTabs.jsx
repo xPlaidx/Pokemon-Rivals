@@ -5,7 +5,7 @@ import { Icon } from "./art";
 import { refreshedMotionReduced, useRefreshedMotion } from "./refreshed-motion";
 import { anchorTabBar } from "./tab-bar-viewport.js";
 
-export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, live = {}, onLongPress = {}, inert }) {
+export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, numberedBadges = {}, live = {}, onLongPress = {}, inert }) {
   const longPressed = useRef(false);
   const nav = useRef(null);
   const lens = useRef(null);
@@ -210,8 +210,10 @@ export default function MainTabs({ tabs, active, screen, onSelect, badges = {}, 
             {label}
             {live[id] ? ", battle in progress" : ""}
             {badges[id] > 0 ? `, ${badges[id]} ready` : ""}
+            {numberedBadges[id] > 0 ? `, ${numberedBadges[id]} unread messages` : ""}
           </span>
-          {badges[id] > 0 && <span className="tab-badge" aria-hidden="true" />}
+          {badges[id] > 0 && <span className={`tab-badge${numberedBadges[id] > 0 ? " tab-badge-secondary" : ""}`} aria-hidden="true" />}
+          {numberedBadges[id] > 0 && <span className="tab-badge tab-message-count" aria-hidden="true">{numberedBadges[id] > 99 ? "99+" : numberedBadges[id]}</span>}
         </button>
       ))}
     </nav>

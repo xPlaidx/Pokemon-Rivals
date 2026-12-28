@@ -15665,3 +15665,65 @@ html body .storage-filter-stack .storage-reset-filters{min-height:34px;border-ra
   .storage-filter-stack .collection-filters { flex-wrap: wrap; }
   .storage-filter-stack .collection-filters .collection-search { flex: 1 0 100%; box-sizing: border-box; }
 }
+
+/* Actual Collection boxes only: indicators share the artwork row, never the
+   level/IV rows. Their layer stays below the sprite, including selected tiles. */
+html body .storage-transfer .box-grid > button.box-slot {
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+html body .storage-transfer .box-grid > button.box-slot > .sprite {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+}
+html body .storage-transfer .box-grid > button.box-slot > :is(.pokemon-favorite-mark,.collection-shiny-corner,.pokerus-slot-mark,.held-item-mark) {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  margin: 2px 3px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 0;
+  pointer-events: none;
+}
+html body .storage-transfer .box-grid > button.box-slot > :is(.pokemon-favorite-mark,.collection-shiny-corner) { align-self: start; }
+html body .storage-transfer .box-grid > button.box-slot > :is(.pokerus-slot-mark,.held-item-mark) { align-self: end; }
+html body .storage-transfer .box-grid > button.box-slot > :is(.pokemon-favorite-mark,.pokerus-slot-mark) { justify-self: start; }
+html body .storage-transfer .box-grid > button.box-slot > :is(.collection-shiny-corner,.held-item-mark) { justify-self: end; }
+html body .storage-transfer .box-grid > button.box-slot > .pokerus-slot-mark { background: transparent; }
+html body .storage-transfer .box-grid > button.box-slot.is-daycare > :is(.collection-shiny-corner,.pokerus-slot-mark) { filter: saturate(.45); opacity: .47; }
+html body .storage-transfer .party-slots > button > .pokerus-slot-mark { z-index: 0; }
+
+/* Inbox entry points use one numeric unread count, distinct from other alerts. */
+.bottom-nav .tab-message-count {
+  min-width: 18px; width: auto; height: 18px; padding-inline: 4px;
+  top: 3px; right: max(2px, calc(50% - 27px)); border-radius: 999px;
+  display: inline-grid; place-items: center; z-index: 2;
+  background: var(--green, #35c46a); color: #04210f;
+  font-size: .65rem; line-height: 1; font-weight: 800;
+  animation: none;
+}
+.bottom-nav .tab-badge-secondary { right: auto; left: calc(50% - 22px); z-index: 2; }
+.home-messages-unread { display: inline-flex; gap: 6px; align-items: center; font-size: .84rem; }
+.home-messages-unread .message-count-badge { margin: 0; }
+/* Solo and Frontier battles expose the inbox in both orientations.
+   Friend battles retain the existing portrait shortcut. */
+.battle-solo-messages { display: flex; flex: none; }
+.battle-heading-actions .battle-solo-messages .battle-message-button {
+  width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+  border-radius:50%; position:relative;
+}
+.battle-heading-actions .battle-message-button .message-count-badge { position:absolute; top:-4px; right:-4px; margin:0; }
+@media (orientation: portrait) and (max-width: 350px) {
+  .battle-heading-actions .battle-solo-messages .battle-message-button { width:36px; height:36px; min-width:36px; min-height:36px; }
+}
+@media (orientation: portrait) and (max-width: 350px) {
+  .screen-battle .section-heading:has(.battle-solo-messages):has(.battle-tower-progress) .page-title > svg { display:none; }
+  .screen-battle .section-heading:has(.battle-solo-messages):has(.battle-tower-progress) .page-subtitle { margin-left:0; }
+  .battle-heading-actions:has(.battle-solo-messages) .battle-tower-progress { font-size:.68rem; padding:5px 6px; }
+}

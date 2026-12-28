@@ -16,7 +16,7 @@ const moves=["dragonclaw","waterfall","shadowball","bodyslam","bulletpunch","met
 const items=["leftovers","lifeorb","choicespecs","sitrusberry","choiceband","lumberry"];
 const stats=Object.fromEntries(["hp","atk","def","spa","spd","spe"].map(k=>[k,31]));
 function donor(name="VisitingRival"){
- const party=species.map((s,i)=>({id:`${name}-private-mon-${i}`,species:s,nickname:nicknames[i],gender:s==="Metagross"?"N":"M",ability:Dex.mod("gen4").species.get(s).abilities[0],abilitySlot:0,level:100,moveIds:[moves[i]],learnedMoveIds:[moves[i]],ivs:stats,evs:{hp:252,atk:252,spd:4},nature:"Adamant",heldItem:null,shiny:i===1}));
+ const party=species.map((s,i)=>({id:`${name}-private-mon-${i}`,species:s,nickname:nicknames[i],gender:s==="Metagross"?"N":"M",ability:Dex.mod("gen4").species.get(s).abilities[0],abilitySlot:0,level:100,moveIds:[moves[i]],learnedMoveIds:[moves[i]],ivs:stats,evs:{hp:252,atk:252,spd:4},nature:"Adamant",heldItem:null,friendship:123+i,ppUps:{[moves[i]]:2},shiny:i===1}));
  const builds=party.map((m,i)=>({id:`private-build-${i}`,pokemonId:m.id,name:"PRIVATE BUILD",item:items[i],moves:[moves[i]]}));
  return {name,avatar:"may",party,builds,buildTeams:[{id:"private-team",name:"PRIVATE TEAM",slots:party.map((m,i)=>({pokemonId:m.id,buildId:builds[i].id}))}]};
 }
@@ -26,7 +26,7 @@ function known(p,size=3,name="Viewer",order=null) {
 }
 const normal=(run,battle=1)=>({battle,...towerOpponent(run,battle)});
 const seeded=(lo,hi,battle=1)=>{for(let seed=0;seed<10000;seed++){const x=rng((seed^Math.imul(battle,0x4589a1b3)^0x1e35a7bd)>>>0)(100);if(x>=lo&&x<hi)return seed;}throw Error("no seed")};
-test("previously faced saved full teams and anonymous builds use legal format slots, scale and avoid exposing source IDs",()=>{
+test("previously faced saved full teams and anonymous builds use legal format slots, preserve full builds and avoid exposing source IDs",()=>{
  const source=donor(), original=JSON.stringify(source);
  for(const format of ["singles","doubles"]){
   const run={id:"a",seed:3,format,wins:0};
@@ -34,7 +34,7 @@ test("previously faced saved full teams and anonymous builds use legal format sl
   const visitor=chooseTowerCommunityBattle(run,1,viewer,base,[source,donor("Viewer")],[],0);
   assert.equal(visitor.trainer.name,"VisitingRival (AI)");assert.equal(visitor.trainer.avatar,"may");
   assert.deepEqual(visitor.team.map(m=>m.species),species.slice(0,format==="doubles"?4:3));
-  for(const m of visitor.team){assert.equal(m.level,50);assert.ok(Object.values(m.ivs).every(v=>v<=8));assert.ok(Object.values(m.evs).every(v=>v<=4));assert.equal(m.name,nicknames[species.indexOf(m.species)]);assert.equal(m.rivalsId,undefined);}
+  for(const m of visitor.team){assert.equal(m.level,50);assert.deepEqual(m.ivs,stats);assert.deepEqual(m.evs,{hp:252,atk:252,def:0,spa:0,spd:4,spe:0});assert.equal(m.happiness,123+species.indexOf(m.species));assert.equal(m.rivalsPpUps[m.moves[0]],2);assert.equal(m.name,nicknames[species.indexOf(m.species)]);assert.equal(m.rivalsId,undefined);}
   assert.equal(chooseTowerCommunityBattle(run,1,viewer,base,[source],visitor.keys,0),null,"avoid repeating visitor");
   assert.equal(chooseTowerCommunityBattle(run,1,{name:source.name,friends:[source.name],towerSeenPrivate:viewer.towerSeenPrivate},base,[source],[],0),null,"no self opponent");
   const mix=chooseTowerCommunityBattle(run,1,viewer,base,[source],[],12);
@@ -63,13 +63,58 @@ test("uses unlocked build training, preserves late-round legal active spreads an
  const viewer=known(p,4,"Viewer",[0,1,3,5]);
  const choice=chooseTowerCommunityBattle(run,71,viewer,normal(run,71),[p],[],0);
  assert.ok(choice);assert.equal(choice.team[0].nature,"Jolly");
- assert.deepEqual(choice.team[0].evs,{hp:0,atk:244,def:0,spa:0,spd:3,spe:244});
- assert.equal(choice.team[0].ivs.hp,30);
+ assert.deepEqual(choice.team[0].evs,{hp:0,atk:252,def:0,spa:0,spd:4,spe:252});
+ assert.equal(choice.team[0].ivs.hp,31);
  assert.equal(choice.team[0].ability,"Inner Focus");assert.equal(choice.team[0].item,"Leftovers");
  const short=structuredClone(p);short.buildTeams[0].slots=short.buildTeams[0].slots.slice(0,3);
  assert.ok(chooseTowerCommunityBattle(run,71,viewer,normal(run,71),[short],[],0),"assemble unlocked builds when saved team is too short");
  const blank=structuredClone(p);blank.builds.forEach(b=>b.moves=[]);
  assert.equal(chooseTowerCommunityBattle(run,71,viewer,normal(run,71),[blank],[],0),null);
+});
+test("legal friend presets remain exact across all eligible early, middle and late Tower difficulties",()=>{
+ const p=donor(),mon=p.party[0];
+ Object.assign(mon,{ivs:{...stats,atk:0,spe:0},nature:"Adamant",trainedNatures:["Adamant","Quiet"],trainedEvs:{hp:252,spa:252,spd:6},ppUps:{dragonclaw:3,fireblast:2,protect:1},friendship:88,moveIds:["dragonclaw","fireblast","protect"]});
+ p.builds[0].moves=["fireblast","protect","dragonclaw"];
+ p.builds[0].training={ability:"Inner Focus",nature:"Quiet",evs:{hp:252,atk:0,def:0,spa:252,spd:6,spe:0}};
+ for(const format of ["singles","doubles"])for(const battle of [1,15,34,36,69,71,100]){
+  const run={id:"every-tier",seed:3,format,wins:battle-1};
+  const viewer=known(p,format==="doubles"?4:3);
+  const visitor=chooseTowerCommunityBattle(run,battle,viewer,normal(run,battle),[p],[],0);
+  const actual=visitor.team.find(m=>m.name==="Skywing");
+  assert.deepEqual(actual,{name:"Skywing",species:"Dragonite",level:50,gender:"M",ability:"Inner Focus",nature:"Quiet",ivs:mon.ivs,evs:p.builds[0].training.evs,moves:p.builds[0].moves,item:"Leftovers",happiness:88,rivalsPpUps:mon.ppUps,shiny:false});
+  const copy=structuredClone(p);copy.builds=[copy.builds[0]];
+  const base=normal(run,battle);base.team=base.team.map(m=>({...m,item:""}));
+  const mixed=chooseTowerCommunityBattle(run,battle,viewer,base,[copy],[],VISITING_RATE);
+  assert.deepEqual(mixed.team.find(m=>m.name==="Skywing"),actual);
+ }
+});
+test("invalid friend preset is skipped rather than silently repaired",()=>{
+ const p=donor(), run={id:"invalid",seed:3,format:"singles",wins:0};
+ const viewer=known(p);
+ for(const modify of [
+  b=>{b.moves=["dragonclaw","doesnotexist"];},
+  b=>{b.moves=["dragonclaw","dragonclaw"];},
+  b=>{b.item="doesnotexist";},
+  b=>{b.training={ability:"Inner Focus",nature:"Jolly",evs:{hp:252,atk:252,def:0,spa:0,spd:4,spe:0}};},
+ ]){
+  const bad=structuredClone(p);bad.builds=[bad.builds[0]];modify(bad.builds[0]);
+  assert.equal(chooseTowerCommunityBattle(run,1,viewer,normal(run),[bad],[],VISITING_RATE),null);
+ }
+});
+test("ranked seasons cannot select or resume a friend opponent; ordinary tracked runs remain eligible",()=>{
+ const p=donor(), run={id:"ranked-test",seed:seeded(0,VISITING_RATE),format:"singles",wins:0,season:{ranked:false}};
+ const viewer=known(p),base=normal(run);
+ const selected=towerCommunityOpponent(viewer,run,base,()=>[p]);
+ assert.equal(selected.trainer.visiting,true);
+ const old=structuredClone(viewer.towerCommunityPrivate);
+ const ranked={...run,season:{ranked:true}};
+ assert.equal(chooseTowerCommunityBattle(ranked,1,viewer,base,[p],[],0),null);
+ assert.equal(chooseTowerCommunityBattle(ranked,1,viewer,base,[p],[],VISITING_RATE),null);
+ assert.deepEqual(towerCommunityOpponent(viewer,ranked,base,()=>{throw Error("ranked must not read sources")}),base);
+ assert.deepEqual(viewer.towerCommunityPrivate,old);
+ delete viewer.towerCommunityPrivate.opponent.copyVersion;
+ assert.deepEqual(towerCommunityOpponent(viewer,run,base,()=>{throw Error("legacy must not reroll")}),base);
+ assert.deepEqual(viewer.towerCommunityPrivate.recent,old.recent);
 });
 test("exact seeded percentages, boss immunity, restart-stable snapshots and malformed pool fallback",()=>{
  const source=donor();let visitor=0,mix=0,ordinary=0;
@@ -77,8 +122,8 @@ test("exact seeded percentages, boss immunity, restart-stable snapshots and malf
    const n=rng((seed^Math.imul(1,0x4589a1b3)^0x1e35a7bd)>>>0)(100);
    if(n<VISITING_RATE)visitor++;else if(n<VISITING_RATE+COMMUNITY_RATE)mix++;else ordinary++;
  }
- assert.ok(visitor>850&&visitor<1150);assert.ok(mix>2350&&mix<2650);assert.ok(ordinary>6300&&ordinary<6700);
- const run={id:"visiting-run",seed:seeded(0,10),wins:0};const p=known(source);
+ assert.equal(VISITING_RATE,5);assert.equal(COMMUNITY_RATE,10);assert.ok(visitor>400&&visitor<600);assert.ok(mix>900&&mix<1100);assert.ok(ordinary>8350&&ordinary<8650);
+ const run={id:"visiting-run",seed:seeded(0,VISITING_RATE),wins:0};const p=known(source);
  let reads=0;const next=towerNext(run), snapshot=towerCommunityOpponent(p,run,next,()=>{reads++;return [source]});
  assert.equal(snapshot.trainer.visiting,true);
  const restored=JSON.parse(JSON.stringify(p));
@@ -86,7 +131,7 @@ test("exact seeded percentages, boss immunity, restart-stable snapshots and malf
  assert.equal(reads,1);
  assert.equal(forgetTowerCommunityOpponent(restored,source.name),true);assert.equal(restored.towerCommunityPrivate.opponent.trainer.name,"Visiting Trainer (AI)");assert.deepEqual(restored.towerCommunityPrivate.opponent.team,snapshot.team.map(m=>({...m,name:m.species})));assert.equal(restored.towerCommunityPrivate.opponent.nicknameOwner,undefined);assert.ok(!restored.towerCommunityPrivate.recent.includes(source.name));
  for(const battle of [35,70]){assert.equal(chooseTowerCommunityBattle(run,battle,p,normal(run,battle),[source],[],0),null);assert.ok(BRAIN_BATTLES[battle]);}
- const plain={id:"normal",seed:seeded(35,100),wins:0};const once=towerNext(plain);
+ const plain={id:"normal",seed:seeded(VISITING_RATE+COMMUNITY_RATE,100),wins:0};const once=towerNext(plain);
  assert.deepEqual(towerCommunityOpponent({name:"Viewer"},plain,once,()=>{throw Error("must not load")}),once);
  assert.deepEqual(towerCommunityOpponent({name:"Viewer"},run,next,()=>{throw Error("bad DB")}),next);
 });
@@ -106,14 +151,14 @@ test("signed-in Tower returns AI trainer and avatar without private pool data, a
   const src=donor(p.name);
   Object.assign(p,{avatar:src.avatar,party:src.party.map((m,n)=>({...m,id:`${p.name}-${n}`,growthVersion:1,region:"kanto",xp:0})),builds:src.builds.map((b,n)=>({...b,pokemonId:`${p.name}-${n}`})),buildTeams:[{slots:src.builds.map((b,n)=>({pokemonId:`${p.name}-${n}`,buildId:b.id})),id:"private-team",name:"PRIVATE TEAM"}]});
   p.teamIds=p.party.map(m=>m.id);
-  if(i<2){
-   const name=i===0?"LobbyRival":"LobbyPartner",src=donor(name);
+  if(i<3){
+   const name=i===0?"LobbyRival":i===1?"LobbyPartner":"LobbyFourth",src=donor(name);
    src.party=src.party.map((m,n)=>({...m,id:name+"-"+n,growthVersion:1,region:"kanto",xp:0}));
    src.builds=src.builds.map((b,n)=>({...b,pokemonId:name+"-"+n}));
    src.buildTeams=[{name:"PRIVATE TEAM",slots:src.builds.map(b=>({pokemonId:b.pokemonId,buildId:b.id}))}];
    p.towerSeenPrivate=known(src,i===0?4:3,p.name).towerSeenPrivate;
   }
-  if(i<2)p.tower={bp:0,best:0,symbols:{},run:{id:`fixture-${i}`,seed:seeded(i===0?0:10,i===0?10:35),wins:0,startedAt:Date.now(),phase:"ready",team:p.party.slice(0,4).slice(0,i===0?4:3).map(m=>({id:m.id})),...(i===0?{format:"doubles"}:{})}};
+  if(i<3)p.tower={bp:0,best:0,symbols:{},run:{id:`fixture-${i}`,seed:seeded(i===1?VISITING_RATE:0,i===1?VISITING_RATE+COMMUNITY_RATE:VISITING_RATE),wins:0,startedAt:Date.now(),phase:"ready",team:p.party.slice(0,4).slice(0,i===0?4:3).map(m=>({id:m.id})),...(i===0?{format:"doubles"}:{}),...(i===2?{season:{ranked:true,id:"2027-01"}}:{})}};
  }});
  const comparable=p=>({builds:p.builds,buildTeams:p.buildTeams,tower:p.tower,party:p.party.map(({condition,...m})=>m)});
  const before=await Promise.all(names.map((_,i)=>i?ok("me",undefined,i):null));
@@ -130,11 +175,16 @@ test("signed-in Tower returns AI trainer and avatar without private pool data, a
  assert.ok(visitorIndex>0);assert.deepEqual(comparable(await ok("me",undefined,visitorIndex)),comparable(before[visitorIndex]),"actual donor unchanged");
  const mixed=await ok("tower/next",{},1);assert.notEqual(mixed.battle.trainer.visiting,true);
  for(let i=2;i<names.length;i++)assert.deepEqual(comparable(await ok("me",undefined,i)),comparable(before[i]),"other donor unchanged");
- await ok("tower/leave",{},0);await ok("tower/leave",{},1);
+ const ranked=await ok("tower/next",{},2);
+ assert.notEqual(ranked.battle.trainer.visiting,true);
+ const rankedBase=normal({seed:seeded(0,VISITING_RATE),wins:0},1);
+ assert.equal(ranked.battle.trainer.name,rankedBase.trainer.name);
+ assert.equal(ranked.battle.opponent.species,rankedBase.team[0].species);
+ await ok("tower/leave",{},0);await ok("tower/leave",{},1);await ok("tower/leave",{},2);
 });
 
 test("mixed opponent copies a shiny nickname and restores species name if the source account is deleted",()=>{
- const p=donor(),run={id:"mixed",seed:seeded(10,35),wins:0,format:"singles"},base=normal(run);
+ const p=donor(),run={id:"mixed",seed:seeded(VISITING_RATE,VISITING_RATE+COMMUNITY_RATE),wins:0,format:"singles"},base=normal(run);
  const viewer=known(p);
  p.builds=[p.builds[1]];
  const result=towerCommunityOpponent(viewer,run,base,()=>[p]);
@@ -163,7 +213,7 @@ test("malformed names fall back to species, while valid Unicode nicknames and sh
 
 test("alternate form, gender and shiny appearance reach the same battle snapshot as the nickname",()=>{
  const p=donor(),run={id:"forms",seed:3,wins:0,format:"doubles"};
- Object.assign(p.party[0],{species:"Gastrodon",form:1,gender:"F",shiny:true,nickname:"Seafoam",moveIds:["surf"],learnedMoveIds:["surf"]});
+ Object.assign(p.party[0],{species:"Gastrodon",form:1,ability:"Sticky Hold",gender:"F",shiny:true,nickname:"Seafoam",moveIds:["surf"],learnedMoveIds:["surf"]});
  p.builds[0].moves=["surf"];
  const visitor=chooseTowerCommunityBattle(run,1,known(p,4),normal(run,1),[p],[],0);
  assert.ok(visitor);
@@ -233,7 +283,7 @@ test("real completed friend room unlocks the exact selected lineup, not preview 
   const party=src.party.map((m,n)=>({...m,id:p.name+"-"+n,growthVersion:1,region:"kanto",xp:0}));
   const builds=src.builds.map((b,n)=>({...b,pokemonId:party[n].id}));
   Object.assign(p,{party,builds,buildTeams:[{id:"team",name:"Team",slots:builds.map(b=>({pokemonId:b.pokemonId,buildId:b.id}))}],teamIds:party.map(m=>m.id)});
-  if(i===0||i===2) p.tower={bp:0,best:0,symbols:{},run:{id:"pending"+i,seed:seeded(0,10),wins:0,startedAt:Date.now(),phase:"ready",team:party.slice(0,3).map(m=>({id:m.id}))}};
+  if(i===0||i===2) p.tower={bp:0,best:0,symbols:{},run:{id:"pending"+i,seed:seeded(0,VISITING_RATE),wins:0,startedAt:Date.now(),phase:"ready",team:party.slice(0,3).map(m=>({id:m.id}))}};
  }});
  const picked=[2,0,1];
  const roster=i=>Array.from({length:6},(_,j)=>names[i]+"-"+j);
@@ -267,7 +317,7 @@ test("round ledger prevents repeated named builds even after edits and resets ex
  const p=donor(),viewer=known(p,1);viewer.towerSeenPrivate[0].teams=[];
  p.builds=p.builds.slice(0,1);
  const roll=(seed,battle)=>rng((seed^Math.imul(battle,0x4589a1b3)^0x1e35a7bd)>>>0)(100);
- let seed=0;for(;seed<50000;seed++){const r={seed,format:"singles"};if([1,2,8].every(b=>roll(seed,b)>=10&&roll(seed,b)<35)&&[1,8].every(b=>chooseTowerCommunityBattle(r,b,viewer,normal(r,b),[p],[],roll(seed,b))))break;}
+ let seed=0;for(;seed<50000;seed++){const r={seed,format:"singles"};if([1,2,8].every(b=>roll(seed,b)>=VISITING_RATE&&roll(seed,b)<VISITING_RATE+COMMUNITY_RATE)&&[1,8].every(b=>chooseTowerCommunityBattle(r,b,viewer,normal(r,b),[p],[],roll(seed,b))))break;}
  assert.ok(seed<50000);
  const run={id:"round",seed,format:"singles"};
  const first=towerCommunityOpponent(viewer,run,normal(run,1),()=>[p]);

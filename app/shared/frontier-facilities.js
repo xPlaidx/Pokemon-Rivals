@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredFactoryRentals, authoredFactoryOpponent, doublesTeamSignature, doublesLeadSignature } from "./frontier-doubles-rosters.js";
@@ -155,6 +155,7 @@ export function facilityEntryProblem(p, facility, ids, now = Date.now(), ranked 
     if (daycareIds(p).includes(c.id)) return "That Pokémon is at the Day Care.";
     if (NO_TOWER.has(c.species.toLowerCase().replace(/[^a-z0-9]/g, ""))) return `${c.species} may not enter the Battle Hall.`;
     if (campPokemonId(p) === c.id) return "That Pokémon is at the training camp.";
+    if (idleReservationIds(p).has(c.id)) return "That Pokémon is away on an idle expedition.";
   }
   if (!ranked && !p.simulated && !frontierFreeToday(p, facility, now) && !(p.tickets >= FRONTIER_TICKETS)) return `You need ${FRONTIER_TICKETS} expedition ticket for another run today.`;
   return null;
@@ -377,6 +378,7 @@ export function startHallRun(p, ids, seed, now = Date.now(), builds = null, rank
   return h.run;
 }
 const hallPlayer = (p, run) => {
+  if(idleReservationIds(p).has(run.team[0].id))throw Error("Your Battle Hall Pokémon is away. Bring it home before continuing.");
   if(run.season?.ranked && run.seasonMon) return structuredClone(run.seasonMon);
   const c = p.party.find((x) => x.id === run.team[0].id);
   if (!c) throw Error("Your Battle Hall Pokémon is no longer in your collection.");

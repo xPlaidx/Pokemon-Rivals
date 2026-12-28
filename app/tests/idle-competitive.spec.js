@@ -4,11 +4,13 @@ import {GUEST_KEY} from "../src/guest.js";
 import {Dex} from "@pkmn/sim";
 import {startIdle} from "../shared/idle.js";
 import {donateResearch} from "../shared/items.js";
-test("two active idle trips do not disable saved builds or Frontier entry",async({page},info)=>{
+test("two active idle trips visibly disable saved builds and collection picks",async({page},info)=>{
  const now=Date.parse("2026-12-08T15:00:00Z");
  const {store}=setup(),save=JSON.parse(store.getItem(GUEST_KEY)),p=save.player;
  Object.assign(p,{currentRegion:"kanto",regionChampions:["kanto"],research:10000,balls:100,great:100,ultra:100,tickets:7,oak:{projects:{ultra:1000}},items:{escaperope:2}});
  p.trainerBattles.rival.done=["champion"];
+ for(const mon of p.party)mon.heldItem=null;
+
  p.builds=[{id:"mind",pokemonId:"qa-0",name:"Mind lead",moves:["psychic"],item:null},{id:"wing",pokemonId:"qa-1",name:"Wing attack",moves:["tackle"],item:null},{id:"rock",pokemonId:"qa-2",name:"Rock pressure",moves:["rockslide"],item:null}];
  p.buildTeams=[{id:"awayteam",name:"Expedition team",slots:p.builds.map(b=>({pokemonId:b.pokemonId,buildId:b.id}))}];
  donateResearch(p,{id:"parallelidle",amount:"max"});
@@ -23,12 +25,24 @@ test("two active idle trips do not disable saved builds or Frontier entry",async
  await page.getByRole("region",{name:"Battle Tower",exact:true}).getByRole("button").first().click();
  const dialog=page.getByRole("dialog",{name:"Enter the Battle Tower"});
  await dialog.getByRole("tab",{name:"Competitive"}).click();
- await expect(dialog.getByRole("button",{name:/Mind lead/})).toBeEnabled();
- await expect(dialog.getByRole("button",{name:/Wing attack/})).toBeEnabled();
+ await expect(dialog.getByRole("button",{name:/Mind lead.*Away on expedition/})).toBeDisabled();
+ await expect(dialog.getByRole("button",{name:/Wing attack.*Away on expedition/})).toBeDisabled();
  await dialog.getByRole("button",{name:"Team Expedition team"}).click();
- await expect(dialog.getByRole("button",{name:/Start/})).toBeEnabled();
- await expect(dialog.locator(".ct-build-pick[aria-pressed=true]")).toHaveCount(3);
+ await expect(dialog.getByRole("button",{name:/Start/})).toBeDisabled();
+ await expect(dialog.locator(".ct-build-pick[aria-pressed=true]")).toHaveCount(1);
+ await dialog.getByRole("region",{name:"Saved builds"}).scrollIntoViewIfNeeded();
+ await dialog.locator(".ct-build-grid").screenshot({path:info.outputPath("locked-build-tiles.png"),animations:"disabled"});
  await page.screenshot({path:info.outputPath("competitive-idle-builds.png"),animations:"disabled",scale:"css"});
+ await dialog.getByRole("tab",{name:"Collection"}).click();
+ const away=dialog.locator(".team-picker .is-away");await expect(away).toHaveCount(2);
+ await away.first().click();
+ await expect(dialog.getByRole("button",{name:"Add to team"})).toBeDisabled();
+ await dialog.locator(".team-preview").scrollIntoViewIfNeeded();
+ await dialog.locator(".team-preview").screenshot({path:info.outputPath("away-detail.png"),animations:"disabled"});
+ await page.screenshot({path:info.outputPath("collection-idle-locked.png"),animations:"disabled",scale:"css"});
+ await dialog.locator(".team-picker .party-slots button").nth(3).click();
+ await dialog.locator(".team-picker .party-slots button").nth(4).click();
+ await expect(dialog.getByRole("button",{name:/Start/})).toBeEnabled();
  await dialog.getByRole("button",{name:/Start/}).click();
- await expect.poll(()=>page.evaluate(key=>{const p=JSON.parse(localStorage.getItem(key)).player;return [p.idleExpedition?.id,p.idleSecond?.id,p.tower?.run?.team?.[0]?.build]},GUEST_KEY)).toEqual(["idle0","idle1","mind"]);
+ await expect.poll(()=>page.evaluate(key=>{const p=JSON.parse(localStorage.getItem(key)).player;return [p.idleExpedition?.id,p.idleSecond?.id,p.tower?.run?.team?.map(m=>m.id)]},GUEST_KEY)).toEqual(["idle0","idle1",["qa-2","qa-3","qa-4"]]);
 });

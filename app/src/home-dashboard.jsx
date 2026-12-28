@@ -17,10 +17,11 @@ import { ITEMS } from "../shared/items.js";
 import { ItemIcon } from "./item-art";
 import { questGoals } from "../shared/research-quests.js";
 import { journalProgressWidths } from "./journal-progress.js";
+import "./journal-ready-badge.css";
 import { Sprite, FitSprite, Icon, TrainerPic } from "./art";
 import { pickGuide, partyAtCap } from "../shared/guide.js";
 import { readLearning, noteShown, noteTap, snoozeCard, daysAway } from "./guide-learning";
-import { shownReadyGoals as readyGoals, shownReadyOakRequests as readyOakRequests } from "./quest-ready";
+import { shownReadyGoals as readyGoals, shownReadyOakRequests as readyOakRequests, readyLegendaryInvestigations } from "./quest-ready";
 import { areaFor } from "../shared/expeditions.js";
 import { awayIds, conditionLater } from "../shared/condition.js";
 import { chainCountFor, shinyChanceFor, CHAIN_CAP } from "../shared/trainer-actions.js";
@@ -297,12 +298,13 @@ const HOME_CARDS = [
   ["bag", "Bag shortcuts"],
   ["eggs", "Eggs"],
   ["friends", "Friends"],
+  ["messages", "Messages"],
 ];
 // Cards that start hidden: the player adds them from Customize Home. Cards that start half width.
-const DEFAULT_OFF = ["eggs"];
+const DEFAULT_OFF = ["eggs", "messages"];
 // These always take the whole row.
 const FULL_ONLY = ["party", "goals", "world-events"];
-const DEFAULT_HALF = ["research", "journal", "eggs", "friends"];
+const DEFAULT_HALF = ["research", "journal", "eggs", "friends", "messages"];
 function loadLayout() {
   try {
     const s = JSON.parse(localStorage.getItem(HOME_KEY) || "{}");
@@ -658,6 +660,8 @@ export function HomeDashboard({
   onEggs,
   onWelcomeEggs,
   onFriends,
+  onMessages,
+  unreadMessages = 0,
   friends = [],
   friendActivity = [],
 }) {
@@ -666,6 +670,7 @@ export function HomeDashboard({
       .map((id) => p.party.find((c) => c.id === id))
       .filter(Boolean);
   const ready = useMemo(() => readyGoals(p).length, [p.quests]);
+  const legendsReady = readyLegendaryInvestigations(p).length;
   const [layout, setLayout] = useState(loadLayout);
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -861,7 +866,13 @@ export function HomeDashboard({
               Journal
               <Icon className="home-disclosure" name="chevron" size={16} />
             </button>
-            {(newQuests > 0 || ready > 0) && (
+            {legendsReady > 0 ? (
+              <span
+                className="home-journal-ready-badge"
+                role="status"
+                aria-label={`${legendsReady} legendary investigation${legendsReady === 1 ? "" : "s"} ready to battle${ready > 0 ? `, ${ready} quest reward${ready === 1 ? "" : "s"} ready` : ""}`}
+              >{legendsReady + ready}</span>
+            ) : (newQuests > 0 || ready > 0) && (
               <span
                 className="card-new-dot"
                 role="status"
@@ -975,6 +986,16 @@ export function HomeDashboard({
         </button>
       );
     })(),
+    messages: onMessages && (
+      <button className="panel home-mini home-messages" aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : "Messages"} onClick={onMessages}>
+        <span className="home-card-label">
+          <Icon name="mail" size={20} /> Messages
+          <Icon className="home-disclosure" name="chevron" size={16} />
+        </span>
+        {unreadMessages > 0 ? <strong className="home-messages-unread"><span className="message-count-badge" aria-hidden="true">{unreadMessages > 99 ? "99+" : unreadMessages}</span> Unread {unreadMessages === 1 ? "message" : "messages"}</strong> : <span className="home-mini-note">You're all caught up</span>}
+        <span className="home-mini-note">Friends &amp; groups</span>
+      </button>
+    ),
     friends: (!guest || p.simulated) && (
       <button className="panel home-mini home-friends" aria-label="Friends" onClick={onFriends}>
         <span className="home-card-label">

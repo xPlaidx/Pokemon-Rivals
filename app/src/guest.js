@@ -19,7 +19,7 @@ import { addTrainerXP as addHuntTrainerXP } from "../shared/trainer-progress.js"
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { battleChoiceError } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet, friendPool } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { claimChristmasGift } from "../shared/christmas-gift.js";
 import { grantThanksGifts, markThanksSeen, skipThanksGifts } from "../shared/thanks-gift.js";
@@ -170,6 +170,7 @@ import { applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBu
 function pickBuiltTeam(p, ids, builds, size) {
   const chosen = [...new Set(ids.map(String))];
   if (chosen.length !== size) throw Error(`Pick exactly ${size} Pokémon for your team.`);
+  checkFriendTeam(p,chosen,size===4?"doubles":"singles","collection");
   const worn = pickBuilds(p, chosen, builds);
   return chosen.map((id) => {
     const c = friendPool(p, "collection").find((x) => x.id === id);
@@ -240,7 +241,7 @@ function details(p) {
     ...view,
     idleExpedition: idleView(p, { Battle, dex }),
     idleSecond: p.idleSecond ? idleView(p, { Battle, dex }, Date.now(), p.idleSecond) : null,
-    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1,
+    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1,
     guest: true,
     expandableBoxes: 1,
     expandableBuilds: 1,
@@ -1055,7 +1056,8 @@ export function createGuestClient(
         };
         const own = body.rental
           ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) => toSet({ ...creature(s, 50), shiny: false }))
-          : friendPool(p, "party").slice(0, FFA_TEAM_SIZE).map(toSet);
+          : (Array.isArray(body.team)&&body.team.length?pickBuiltTeam(p,body.team,body.builds,FFA_TEAM_SIZE):friendPool(p, "party").slice(0, FFA_TEAM_SIZE)).map(toSet);
+        if(own.length!==FFA_TEAM_SIZE)throw Error("Choose three available Pokémon for your team.");
         const b = createFfaBattle([
           { name: p.name, team: own.map(friendBattleSet) },
           ...rivals.map((r) => ({ name: roster[r].name, ai: SIMULATED_FRIEND_AI, team: roster[r].species.map((s) => toSet({ ...creature(s, FRIEND_BATTLE_LEVEL), shiny: false })) })),
@@ -1077,7 +1079,8 @@ export function createGuestClient(
         if (rivals.length !== 2 || new Set(all).size !== 3 || !all.every((r) => roster[r])) throw Error("Choose a partner and two different rivals.");
         const own = body.rental
           ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) => toSet({ ...creature(s, 50), shiny: false }))
-          : friendPool(p, "party").slice(0, FFA_TEAM_SIZE).map(toSet);
+          : (Array.isArray(body.team)&&body.team.length?pickBuiltTeam(p,body.team,body.builds,FFA_TEAM_SIZE):friendPool(p, "party").slice(0, FFA_TEAM_SIZE)).map(toSet);
+        if(own.length!==FFA_TEAM_SIZE)throw Error("Choose three available Pokémon for your team.");
         const ai = (r) => ({ name: roster[r].name, ai: SIMULATED_FRIEND_AI, team: roster[r].species.map((s) => toSet({ ...creature(s, FRIEND_BATTLE_LEVEL), shiny: false })) });
         // Seats: p1 you, p2 first rival, p3 your partner, p4 second rival.
         const b = createQuadsBattle([{ name: p.name, team: own.map(friendBattleSet) }, ai(rivals[0]), ai(partner), ai(rivals[1])]);

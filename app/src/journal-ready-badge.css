@@ -1,0 +1,19 @@
+/* Journal uses the familiar ready green, with a number for battle-ready investigations. */
+.home-journal-ready-badge {
+  position: absolute;
+  top: 11px;
+  right: 38px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--green, #35c46a);
+  color: #04210f;
+  font-size: .68rem;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--surface, var(--well));
+  pointer-events: none;
+}

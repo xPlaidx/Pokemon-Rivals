@@ -1,4 +1,4 @@
-import { PokerusMark, PokerusLegend, pokerusLabel } from "./PokerusMark";
+import { PokerusMark, pokerusLabel } from "./PokerusMark";
 import { pokemonStorageLocation } from "./pokemon-move-plan.js";
 import "./collection-location.css";
 import ContextEmpty from "./ContextEmpty";
@@ -353,7 +353,6 @@ export default function StorageBoard({
         </div>
         {remember && (filters.active || filters.sort !== "default") && <small className="muted storage-filter-remembered">Collection filters are remembered</small>}
       </div>
-      {!noMatches && p.party.some(mon=>mon.pokerus) && <PokerusLegend />}
       {noMatches ? <ContextEmpty
         title="No Pokémon match your filters"
         hint="Try another name or reset filters to see your Collection."
@@ -515,23 +514,17 @@ export default function StorageBoard({
                 className={`box-slot ${daycare.has(c.id) ? "is-daycare " : ""}${c.heldItem ? "has-held-item " : ""}${away.has(c.id) ? "is-away " : ""}${!selecting && selected === c.id ? "selected" : ""}${selecting && picked.has(c.id) ? " batch-picked" : ""}${dragged?.id === c.id ? " dragging-source" : ""}${targetClass("box", index)}`}
                 data-storage-zone="box"
                 data-storage-index={sorted ? undefined : index}
-                aria-label={`${c.species}, level ${c.level}, stored${c.pokerus ? ", "+pokerusLabel(c) : ""}${total !== null ? `, total IVs ${total} out of ${MAX_IV_TOTAL}` : ""}${c.favorite ? ", favorite" : ""}${c.id===campId?", at Training Camp, unavailable":away.has(c.id) ? ", away on expedition" : ""}${daycare.has(c.id) ? ", at the Day Care, unavailable" : ""}`}
+                aria-label={`${c.species}, level ${c.level}, stored${c.shiny ? ", shiny" : ""}${c.pokerus ? ", "+pokerusLabel(c) : ""}${total !== null ? `, total IVs ${total} out of ${MAX_IV_TOTAL}` : ""}${c.favorite ? ", favorite" : ""}${c.id===campId?", at Training Camp, unavailable":away.has(c.id) ? ", away on expedition" : ""}${daycare.has(c.id) ? ", at the Day Care, unavailable" : ""}`}
                 aria-pressed={!daycare.has(c.id) && (selecting ? picked.has(c.id) : selected === c.id)}
                 aria-describedby="storage-instructions"
               >
                 <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
                 {c.favorite && <FavoriteMark />}
-                {c.shiny && daycare.has(c.id) && <span className="daycare-collection-shiny"><ShinyMark /></span>}
+                {c.shiny && <span className="collection-shiny-corner"><ShinyMark size={14} /></span>}
                 <HeldItemMark item={c.heldItem} />
                 <PokerusMark mon={c} compact slot/>
                 <small className={daycare.has(c.id) ? "daycare-collection-tag" : undefined}>
                   {c.id===campId?"Camp":daycare.has(c.id) ? "Day Care" : `Lv. ${c.level}`}
-                  {c.shiny && !daycare.has(c.id) && (
-                    <>
-                      {" "}
-                      <ShinyMark />
-                    </>
-                  )}
                 </small>
                 {total !== null && !daycare.has(c.id) && (
                   <small className="box-slot-ivs" aria-hidden="true">{total}/{MAX_IV_TOTAL}</small>

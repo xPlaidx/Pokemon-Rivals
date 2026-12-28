@@ -45,7 +45,8 @@ const shot=async (page,path)=>{if(process.env.RIVALS_PARALLEL_QA)await page.scre
 test("research card is fundable and unlocks slot two",async({page})=>{
  await seed(page);
  await page.getByRole("button",{name:"Open research",exact:true}).click();
- const card=page.locator(".lab-project").filter({has:page.getByRole("heading",{name:"Parallel expeditions",exact:true})});
+ await page.getByRole("searchbox",{name:"Search projects"}).fill("Parallel expeditions");
+ const row=page.locator(".progress-project-detail").filter({hasText:"Parallel expeditions"});await row.locator("summary").click();const card=row.locator(".lab-project");
  await expect(card).toContainText("10,000");
  await card.scrollIntoViewIfNeeded(); await shot(page,"Parallel expeditions research.png");
  await card.getByRole("button",{name:"Contribute all available points to Parallel expeditions"}).click();

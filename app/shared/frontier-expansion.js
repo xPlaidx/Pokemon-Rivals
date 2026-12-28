@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam } from "./frontier-doubles-rosters.js";
@@ -21,7 +21,7 @@ export const EXPANSION_NAMES = { castle: "Battle Castle", arcade: "Battle Arcade
 export const CASTLE_POINTS_PER_WIN = 8;
 export const CASTLE_PRICES = { heal: 6, pp: 4, scout: 3, borrow: 4 };
 const CASTLE_BERRY = "sitrusberry";
-const unavailable = (p, id) => campPokemonId(p) === id || daycareIds(p).includes(id);
+const unavailable = (p, id) => idleReservationIds(p).has(id) || daycareIds(p).includes(id);
 export const ARCADE_TILES = [
   { label: "Neutral", weather: "", hint: "No change to the battle." },
   { label: "Rain", weather: "raindance", hint: "Both teams start in rain." },
@@ -55,7 +55,8 @@ export function expansionEntryProblem(p, facility, ids, now = Date.now(), format
   if (mons.some(c => !c)) return "Choose Pokémon from your collection.";
   if (ids.some(id => daycareIds(p).includes(id))) return "A chosen Pokémon is at the Day Care.";
   if (new Set(mons.map(m => m.species)).size !== mons.length) return "No two Pokémon may be the same species.";
-  if (mons.some(m => unavailable(p, m.id))) return "A chosen Pokémon is at the training camp.";
+  if (mons.some(m => campPokemonId(p) === m.id)) return "A chosen Pokémon is at the training camp.";
+  if (mons.some(m => unavailable(p, m.id))) return "A chosen Pokémon is away on an idle expedition.";
   if (!ranked && !expansionFreeToday(p, facility, now) && !(p.tickets >= TOWER_TICKETS)) return "You need 1 expedition ticket for another run today.";
   return null;
 }
@@ -116,6 +117,7 @@ export function castleService(p, action, id, battle, runId, toSet) {
   const run = expansionOf(p, "castle").run;
   if (!run || run.id !== runId || battle !== run.wins + 1 || run.phase !== "ready") throw Error("Castle services are available between battles.");
   if (!Object.hasOwn(CASTLE_PRICES, action) || run.cp < CASTLE_PRICES[action]) throw Error("Not enough Castle Points for that service.");
+  if (run.team.some(m=>unavailable(p,m.id)))throw Error("A registered Pokémon is away. Bring it home before using Castle services.");
   const mon = run.team.find(m => m.id === id);
   if (action === "scout") {
     if (run.scouted) throw Error("You have already scouted this battle.");
@@ -144,7 +146,7 @@ export function openExpansionBattle(p, facility, { live = false, arg = {}, toSet
   if (live) throw Error("Finish your current battle first.");
   if (run.phase === "board") throw Error("Stop the Arcade board first.");
   if (!["ready", "battle"].includes(run.phase)) throw Error("This run is not ready.");
-  if (!run.team.every(m => p.party.some(c => c.id === m.id && !unavailable(p, c.id)))) throw Error("Your original team is no longer available.");
+  if (!run.team.every(m => p.party.some(c => c.id === m.id && !unavailable(p, c.id)))) throw Error("Your original team is no longer available. Bring expedition Pokémon home before continuing.");
   const eligible = run.team.filter(m => !m.state || m.state.hp > 0);
   if (!eligible.length) throw Error("Restore a Pokémon before continuing.");
   // A reopened battle after a restart keeps the same lead and board.

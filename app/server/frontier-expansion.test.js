@@ -39,9 +39,9 @@ function finish(p, e, won) {
 
 test("both facilities enforce the single-streak rule, tickets, eligibility, and expedition participants", () => {
   const p = fixture({ idleExpedition: { away: ["a"] } });
-  assert.equal(expansionEntryProblem(p, "castle", ids, now), null);
+  assert.match(expansionEntryProblem(p, "castle", ids, now), /idle expedition/);
   p.idleExpedition = { ids: ["a"] };
-  assert.equal(expansionEntryProblem(p, "arcade", ids, now), null);
+  assert.match(expansionEntryProblem(p, "arcade", ids, now), /idle expedition/);
   delete p.idleExpedition;
   p.party[1].heldItem = p.party[0].heldItem = "Sitrus Berry";
   assert.throws(() => start(p, "castle"), /same item/);
@@ -55,7 +55,7 @@ test("both facilities enforce the single-streak rule, tickets, eligibility, and 
   assert.throws(() => startFactoryRun(p, 1, now), /streak/);
   assert.throws(() => startHallRun(p, ["a"], 1, now), /streak/);
   p.idleExpedition = { away: ["a"] };
-  assert.ok(battle(p, "castle").battle);
+  assert.throws(()=>battle(p, "castle"), /Bring expedition Pokémon home|no longer available/);
   leaveFrontier(p, "castle", now);
   delete p.idleExpedition;
   start(p, "castle");

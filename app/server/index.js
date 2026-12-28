@@ -1,3 +1,4 @@
+import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { claimEliteCache } from "../shared/elite-expeditions.js";
 import { PREMIUM_SERVICES_VERSION, premiumServiceAction } from "../shared/premium-services.js";
 import { syncChampionCharm } from "../shared/charms.js";
@@ -300,7 +301,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -462,6 +463,16 @@ function seasonPortal(p,now=Date.now()){
  const {final,annual}=seasonFinalCache;
  return {...view,crowns:Object.entries(final).filter(([id,snap])=>snap.crowns.some(r=>r.name===p.name)).map(([id])=>id),annualChampion:view.day>="2028-01-01"&&annual.some(r=>r.name===p.name&&r.rank===1)};
 }
+function lockedCompetitionIds(p) {
+  const ids=competitiveRunIds(p);
+  for(const r of rooms.values()) {
+    if(!r.names.includes(p.name)||r.battle?.ended)continue;
+    for(const id of r.picks?.[p.name]||[])ids.add(id);
+    for(const mon of r.lobby?.previews?.[p.name]||[])ids.add(mon.id);
+  }
+  for(const id of tournamentBrackets.reservedIds(p.name))ids.add(id);
+  return ids;
+}
 function player(p, includeReferenceData = true, knownPartyRevision = null, stored = false) {
   if (!stored) {
     ensureBoxStorage(p);
@@ -515,7 +526,8 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     itemUnlocks: Object.fromEntries(Object.keys(MART).map(id => [id, !martLock(p,id)])),
     idleExpedition: idleView(p, { Battle, dex }),
     idleSecond: p.idleSecond ? idleView(p, { Battle, dex }, Date.now(), p.idleSecond) : null,
-    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1,
+    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1,
+    competitiveReservedIds:[...lockedCompetitionIds(p)],
     ...(collectionRevision?{collectionRevision}:{}),
     ...(partyUnchanged?{partyUnchanged:true,party:undefined}:{party:p.party.map(c=>details(c,p.simulated,includeReferenceData))}),
   };
@@ -932,6 +944,13 @@ function messageFriend(req) {
   if (!name || name === req.p.name || !req.p.friends.includes(name) || !other || !JSON.parse(other.data).friends?.includes(req.p.name)) throw Error("Messages are available only between accepted friends.");
   return name;
 }
+// Recent conversation summaries, scoped to mutual friends and private group membership.
+app.get("/api/messages/inbox", (req, res) => {
+  const me = req.p.name;
+  const reciprocal = db.prepare("SELECT 1 FROM users, json_each(json_extract(users.data,'$.friends')) AS f WHERE users.name=? AND f.value=? LIMIT 1");
+  const friends = [...new Set(req.p.friends || [])].filter(name => name !== me && reciprocal.get(name, me));
+  res.json({ direct: messages.inbox(me, friends), groups: groupMessages.inbox(me), mutes: messages.mutes(me) });
+});
 app.get("/api/messages", (req, res) => {
   try { const name = messageFriend(req); res.json(messages.list(req.p.name, name, req.query.before === undefined ? Number.MAX_SAFE_INTEGER : Number(req.query.before))); }
   catch (e) { fail(res, 400, e.message); }
@@ -1721,6 +1740,9 @@ app.post("/api/idle/start", (req, res) => {
   if (activeBattle(p.name) && !activeBattle(p.name).ended)
     return fail(res, 409, "Finish your battle before starting idle play.");
   try {
+    const ids=Array.isArray(req.body.team)?req.body.team.map(String):p.teamIds;
+    const locked=lockedCompetitionIds(p);
+    if(ids.some(id=>locked.has(id)))throw Error("A chosen Pokémon is registered in a competitive battle or run. Finish or leave it first.");
     changeIdle(p, req.body, { Battle, dex });
     save(p);
     res.json(player(p, sendDexReference(req)));

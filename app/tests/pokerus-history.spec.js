@@ -19,7 +19,7 @@ test("actual collection, Pokémon detail and memories distinguish active and cur
  await page.addInitScript(({d})=>{
  localStorage.setItem("rivals.mode","guest");
  if(!localStorage.getItem("rivals.guest.v1"))localStorage.setItem("rivals.guest.v1",JSON.stringify(d));
- localStorage.setItem("rivals.whats-changed.v1","5.3.3");
+ localStorage.setItem("rivals.whats-changed.v1","5.5.1");
  localStorage.setItem("rivals.motion","reduced");
  localStorage.setItem("rivals.appearance","dark");
  localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","gym","trainers","research","journal","quests","idle","oak-lab","daycare"]));

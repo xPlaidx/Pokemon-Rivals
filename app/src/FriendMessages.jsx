@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SwipePage } from "./ui";
 import { Icon } from "./art";
+import { FriendAvatar } from "./Friends";
 import "./friend-messaging.css";
 
 // Fixed quick replies: one tap sends the phrase as a normal message.
@@ -20,6 +21,10 @@ export default function FriendMessages({
   onTrade,
 }) {
   const [friend, setFriend] = useState(initialFriend);
+  const [inbox, setInbox] = useState([]), [search, setSearch] = useState("");
+  const [inboxReady, setInboxReady] = useState(false);
+  const inboxCapability = useRef(null);
+  const inboxBusy = useRef(false);
   const [groups, setGroups] = useState([]),
     [groupsReady, setGroupsReady] = useState(null),
     [creating, setCreating] = useState(false),
@@ -61,34 +66,39 @@ export default function FriendMessages({
     bottom = useRef(true);
   const apiNow = useRef(api);
   apiNow.current = api;
+  const refreshInbox = async () => {
+    if (directOnly || document.hidden || inboxBusy.current) return;
+    inboxBusy.current = true;
+    try {
+      let result;
+      if (inboxCapability.current !== false) {
+        try { result = await apiNow.current("messages/inbox"); }
+        catch (e) { if (inboxCapability.current === true) throw e; inboxCapability.current = false; }
+        if (result && Array.isArray(result.direct) && Array.isArray(result.groups)) inboxCapability.current = true;
+        else if (result) { inboxCapability.current = false; result = null; }
+      }
+      // Old servers keep the entire existing messaging workflow usable.
+      if (!result) {
+        const [groupData, alerts] = await Promise.all([apiNow.current("groups"), apiNow.current("alerts")]);
+        result = { groups: groupData.groups || [], direct: friends.map(f => ({
+          name:f.name, unread:(alerts.messages || []).find(m=>m.friend===f.name)?.count || 0
+        })) };
+      }
+      setInbox(result.direct || []);
+      setGroups(result.groups || []);
+      if (Array.isArray(result.mutes)) setMutes(result.mutes);
+      setGroupsReady(true);
+      setInboxReady(true);
+    } catch { setGroupsReady(false); }
+    finally { inboxBusy.current = false; }
+  };
   useEffect(() => {
     if (directOnly) return;
-    let active = true,
-      inflight = false;
-    const refresh = async () => {
-      if (document.hidden || inflight) return;
-      inflight = true;
-      try {
-        const result = await apiNow.current("groups");
-        if (active) {
-          setGroups(result.groups);
-          setGroupsReady(true);
-        }
-      } catch {
-        if (active) setGroupsReady(false);
-      } finally {
-        inflight = false;
-      }
-    };
-    refresh();
-    const timer = setInterval(refresh, 5000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [directOnly]);
+    refreshInbox();
+    const timer = setInterval(refreshInbox, friend ? 12000 : 5000);
+    document.addEventListener("visibilitychange", refreshInbox);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refreshInbox); };
+  }, [directOnly, friend, friends.length]);
   useEffect(() => {
     apiNow.current("messages/mutes").then((r) => setMutes(r.mutes || [])).catch(() => {});
   }, []);
@@ -162,6 +172,7 @@ export default function FriendMessages({
           }
           if (generation.current !== key) return;
           if (groupId) setGroups((old) => old.map((g) => (g.id === groupId ? { ...g, unread: 0 } : g)));
+          else setInbox(old=>old.map(row=>row.name===friend?{...row,unread:0}:row));
           onRead?.();
         }
       } catch (e) {
@@ -208,11 +219,16 @@ export default function FriendMessages({
     observer.observe(el);
     return () => observer.disconnect();
   }, [creating]);
+  const goBack = () => {
+    if (creating) { setCreating(false); setError(""); return; }
+    if (friend && !directOnly) { setLeaving(false); setFriend(""); return; }
+    onClose();
+  };
   useEffect(() => {
-    const close = (e) => e.key === "Escape" && onClose();
+    const close = (e) => e.key === "Escape" && goBack();
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [onClose]);
+  }, [onClose, friend, creating, directOnly]);
   const send = async (e, quick, kind) => {
     e?.preventDefault?.();
     const text = (quick ?? draft).trim();
@@ -250,6 +266,8 @@ export default function FriendMessages({
         setDraft("");
       }
       retry.current.delete(friend);
+      if (groupId) setGroups(old => old.map(g => g.id === groupId ? { ...g, last: result.message, updatedAt: result.message.sentAt } : g));
+      else setInbox(old => [...old.filter(row=>row.name!==friend),{ name:friend, unread:0, last:result.message }]);
     } catch (e) {
       if (generation.current === key) setError(e.message);
     } finally {
@@ -348,7 +366,7 @@ export default function FriendMessages({
     try {
       await apiNow.current("groups/leave", { group: groupId });
       setGroups((old) => old.filter((g) => g.id !== groupId));
-      setFriend(friends[0]?.name || "");
+      setFriend("");
       setLeaving(false);
       onRead?.();
     } catch (e) {
@@ -401,52 +419,67 @@ export default function FriendMessages({
       cancelAnimationFrame(frame);
     };
   }, []);
+  const dateLabel = (time) => {
+    if (!time) return "";
+    const d = new Date(time), now = new Date();
+    return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})
+      : d.toLocaleDateString([], {month:"short",day:"numeric"});
+  };
+  const chatRows = [
+    ...friends.map(f => { const summary = inbox.find(r=>r.name===f.name) || {};
+      return { ...summary, key:f.name, name:f.name, avatar:f.avatar, group:false };
+    }),
+    ...groups.map(g=>({ ...g,key:`group:${g.id}`,group:true })),
+  ].sort((a,b)=>(b.last?.sentAt || b.updatedAt || 0)-(a.last?.sentAt || a.updatedAt || 0) || a.name.localeCompare(b.name));
+  const preview = row => row.last ? row.last.deleted ? "Message deleted"
+    : `${row.last.sender === me ? "You: " : row.group ? row.last.sender + ": " : ""}${row.last.text}`
+    : row.group ? row.members?.join(", ") || "Group conversation" : "Start a conversation";
+  const filteredChats = chatRows.filter(row => !search.trim() || (row.name+" "+preview(row)).toLowerCase().includes(search.trim().toLowerCase()));
+  const openChat = key => { setLeaving(false); setFriend(key); setSearch(""); };
+  const currentFriend= friends.find(f=>f.name===friend);
+  const unreadTotal=chatRows.reduce((n,row)=>n+(row.unread||0),0);
   return createPortal(
     <div
       ref={sheet}
-      className="modal-backdrop message-sheet"
+      className="modal-backdrop message-sheet messages-screen"
       data-popup-standard="off"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <SwipePage
         className="panel modal friend-messages"
-        back={onClose}
+        back={goBack}
+        gestureKey={creating ? "compose" : friend || "inbox"}
+        depth={creating ? 2 : friend ? 1 : 0}
+        edgeOnly
+        swipeFullScreen
+        internalBack
         role="dialog"
         aria-modal="true"
         aria-labelledby="friend-messages-title"
       >
-        <header className="message-topbar">
+        <header className={`message-topbar ${!friend && !creating ? "message-inbox-header" : "message-conversation-header"}`}>
+          {(friend || creating) && <button type="button" className="icon-button message-back" aria-label={directOnly ? "Back" : "Back to conversations"} onClick={goBack}>
+            <Icon name="chevron" size={23} />
+          </button>}
           <div className="message-title">
             <h2 id="friend-messages-title" className={friend || creating ? "sr-only" : undefined}>Messages</h2>
-            {creating ? <strong>New group</strong> : friend ? (
-              <strong className="message-direct-recipient" title={group?.name || friend}>
-                {groupId ? group?.name || "Group conversation" : friend}
-              </strong>
-            ) : null}
+            {creating ? <strong>New group</strong> : friend ? <>
+              {groupId ? <span className="message-group-avatar"><Icon name="friends" size={19}/></span>
+                : <FriendAvatar name={friend} avatar={currentFriend?.avatar} size={36}/>}
+              <strong className="message-direct-recipient" title={group?.name || friend}>{groupId ? group?.name || "Group conversation" : friend}</strong>
+            </> : <small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small>}
           </div>
           <div className="message-header-actions">
-            {!directOnly && !creating && <button type="button" className="icon-button" aria-label="New group" title="New group"
+            {!directOnly && !creating && !friend && <button type="button" className="icon-button" aria-label="New group" title="New group"
               disabled={busy || !groupsReady || !friends.length}
               onClick={() => { setCreating(true); setToolsOpen(false); setError(""); }}>
-              <Icon name="friends" size={18} />
+              <Icon name="friends" size={21} />
             </button>}
             {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"
               aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}>•••</button>}
             <button type="button" className="icon-button" onClick={onClose} aria-label="Close messages"><Icon name="close" size={19} /></button>
           </div>
         </header>
-        {!directOnly && !creating && <div className="message-conversation-select">
-          <select aria-label="Message conversation" value={friend} disabled={busy}
-            onChange={(e) => { setLeaving(false); setFriend(e.target.value); }}>
-            <option value="">Choose a conversation</option>
-            {!!friends.length && <optgroup label="Friends">
-              {friends.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
-            </optgroup>}
-            {!!groups.length && <optgroup label="Groups">
-              {groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name}{g.unread > 0 ? ` (${g.unread} unread)` : ""}</option>)}
-            </optgroup>}
-          </select>
-        </div>}
         {!creating && toolsOpen && (
           <div className="message-chat-tools" aria-label="Conversation options">
             {friend && <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
@@ -524,13 +557,23 @@ export default function FriendMessages({
             </div>
           </form>
         ) : !friend ? (
-          <div className="message-inbox-empty">
-            <Icon name="chat" size={25} />
-            <strong>{friends.length || groups.length ? "Start a conversation" : "No friends to message yet"}</strong>
-            <p className="muted">{friends.length || groups.length
-              ? "Choose a friend or group above, or tap the group icon to make a new one."
-              : "Add a friend to send your first message."}</p>
-          </div>
+          <>
+            <label className="messages-search"><Icon name="search" size={19}/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search" aria-label="Search conversations"/></label>
+            <div className="message-inbox-list" aria-label="Conversations">
+              {filteredChats.map(row=><button type="button" key={row.key} className={`message-inbox-row ${row.unread ? "unread":""}`} aria-label={`Open conversation with ${row.name}${row.unread ? `, ${row.unread} unread`:""}`} onClick={()=>openChat(row.key)}>
+                {row.group ? <span className="message-group-avatar"><Icon name="friends" size={24}/></span> : <FriendAvatar name={row.name} avatar={row.avatar} size={49}/>}
+                <span className="message-inbox-copy"><strong>{row.name}</strong><span>{preview(row)}</span></span>
+                <span className="message-inbox-meta"><time>{dateLabel(row.last?.sentAt || row.updatedAt)}</time>
+                  {row.unread>0 ? <span className="message-inbox-unread" aria-hidden="true">{row.unread>99?"99+":row.unread}</span> : <Icon name="chevron" size={16}/>}
+                </span>
+              </button>)}
+              {!filteredChats.length && <div className="message-inbox-empty">
+                <Icon name="chat" size={30}/>
+                <strong>{search ? "No matching conversations" : inboxReady ? "No conversations yet" : "Loading conversations…"}</strong>
+                <p className="muted">{search ? "Try another name or message." : inboxReady ? "Add a friend to start a conversation." : "Checking for messages."}</p>
+              </div>}
+            </div>
+          </>
         ) : (
           <>
             {group && toolsOpen && (
@@ -590,15 +633,19 @@ export default function FriendMessages({
                     Older messages
                   </button>
                 )}
-                {rows.map((r) => {
+                {rows.map((r, index) => {
                   const mine = r.sender === me,
                     open = selected === r.id && !groupId && !r.deleted;
                   const grouped = {};
                   for (const x of r.reactions || []) (grouped[x.emoji] ||= []).push(x.user);
+                  const previous=rows[index-1];
+                  const separator=!previous || r.sentAt - previous.sentAt >= 30*60*1000 || new Date(r.sentAt).toDateString()!==new Date(previous.sentAt).toDateString();
                   return (
+                    <React.Fragment key={r.id}>
+                    {separator && <div className="message-date-separator"><time dateTime={new Date(r.sentAt).toISOString()}>{new Date(r.sentAt).toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} · {new Date(r.sentAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</time></div>}
                     <article
                       className={`friend-message ${mine ? "mine" : ""} ${r.deleted ? "deleted" : ""} ${r.kind && r.kind !== "text" ? "invite" : ""}`}
-                      key={r.id}
+                      title={new Date(r.sentAt).toLocaleString()}
                     >
                       <strong className={!groupId || mine ? "sr-only" : undefined}>{mine ? "You" : r.sender}</strong>
                       {r.deleted ? (
@@ -645,13 +692,14 @@ export default function FriendMessages({
                           )}
                         </div>
                       )}
-                      <time dateTime={new Date(r.sentAt).toISOString()}>
+                      <time className={open ? "message-timestamp" : "sr-only"} dateTime={new Date(r.sentAt).toISOString()}>
                         {new Date(r.sentAt).toLocaleTimeString([], {
                           hour: "numeric",
                           minute: "2-digit",
                         })}
                       </time>
                     </article>
+                    </React.Fragment>
                   );
                 })}
                 {!rows.length && <p className="muted message-empty">
@@ -682,10 +730,10 @@ export default function FriendMessages({
                 placeholder="Message"
                 aria-label="Message"
               />
-              <button className="btn primary"
+              <button className="btn primary message-send" aria-label="Send"
                 onPointerDown={(e) => { if (document.activeElement === composer.current) e.preventDefault(); }}
                 disabled={busy || !friend || !draft.trim() || [...draft.trim()].length > 500}>
-                Send
+                <span aria-hidden="true">↑</span>
               </button>
               {[...draft.trim()].length > 450 && <small className="message-limit">{[...draft.trim()].length}/500</small>}
             </form>

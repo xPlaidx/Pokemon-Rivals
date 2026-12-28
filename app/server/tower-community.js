@@ -11,12 +11,23 @@ import { abilityFor, STAT_KEYS, NATURES } from "../shared/individuals.js";
 import { formSpecies } from "../shared/forms.js";
 import { ALL_AVATARS } from "../shared/trainer-portraits.js";
 import { formatOf, formatTeamSize } from "../shared/frontier-formats.js";
-import { BRAIN_BATTLES, NO_TOWER, rng, towerCommunityTier, capTowerEvs, softenTowerDoublesMon } from "../shared/battle-tower.js";
+import { BRAIN_BATTLES, NO_TOWER, rng, towerCommunityTier } from "../shared/battle-tower.js";
+import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
+import { friendshipOf } from "../shared/friendship.js";
 
-export const VISITING_RATE = 10, COMMUNITY_RATE = 25;
+export const VISITING_RATE = 5, COMMUNITY_RATE = 10;
+// Version 2 snapshots were difficulty-scaled. Never present them as an exact
+// saved build after the update; keep their round ledger and fall back to the
+// seeded ordinary NPC for that already-chosen battle.
+const EXACT_COPY_VERSION = 3;
 const dex = Dex.mod("gen4");
 const avatars = new Set(ALL_AVATARS.map(a=>a.id));
-const int = (value,max) => Number.isInteger(value) ? Math.min(max,Math.max(0,value)) : 0;
+const validStat = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+const exactStats = (stats, max, sparse = false) => {
+  if (!stats || typeof stats !== "object" || Array.isArray(stats)) return null;
+  const entries = STAT_KEYS.map(k => [k, sparse && !Object.hasOwn(stats,k) ? 0 : stats[k]]);
+  return entries.every(([,value])=>validStat(value,max)) ? Object.fromEntries(entries) : null;
+};
 const cleanName = n => String(n||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,32);
 // Same validation as the Pokémon Details rename action. Reject malformed legacy
 // names instead of putting protocol delimiters or invisible controls in the log.
@@ -55,7 +66,8 @@ export function readTowerCommunityPlayers(db, viewer) {
       'ivs',json_extract(m.value,'$.ivs'), 'evs',json_extract(m.value,'$.evs'),
       'trainedEvs',json_extract(m.value,'$.trainedEvs'), 'trainedAbilities',json_extract(m.value,'$.trainedAbilities'),
       'trainedNatures',json_extract(m.value,'$.trainedNatures'),
-      'moveIds',json_extract(m.value,'$.moveIds'), 'heldItem',json_extract(m.value,'$.heldItem')
+      'moveIds',json_extract(m.value,'$.moveIds'), 'heldItem',json_extract(m.value,'$.heldItem'),
+      'friendship',json_extract(m.value,'$.friendship'), 'ppUps',json_extract(m.value,'$.ppUps')
     )) AS party FROM eligible e CROSS JOIN json_each(e.data,'$.party') m
     WHERE EXISTS (SELECT 1 FROM refs r WHERE r.name=e.name AND r.monId=json_extract(m.value,'$.id'))
     GROUP BY e.name
@@ -75,7 +87,7 @@ export function readTowerCommunityPlayers(db, viewer) {
   return rows.map(row=>({ name:row.name, avatar:row.avatar, builds:parse(row.builds,[]), buildTeams:parse(row.teams,[]), party:parse(row.party,[]) }));
 }
 
-function battleCopy(source, c, build, tier, doubles) {
+function battleCopy(source, c, build, tier) {
   if (!c || (build && (!Array.isArray(build.moves) || !build.moves.length))) return null;
   const species=speciesData(c.species,c.form);
   if (!species?.baseStats || NO_TOWER.has(species.id) || species.evolutions?.length) return null;
@@ -85,16 +97,33 @@ function battleCopy(source, c, build, tier, doubles) {
     const m=applyBuild(source,c,build?.id);
     const form=formSpecies(m.species,m.form);
     if (!dex.species.get(form).exists) return null;
-    const moves=[...new Set(ownedMoves(m) || [])].filter(id=>catalog.moves[id]&&dex.moves.get(id).exists&&dex.moves.get(id).gen<=4).slice(0,4);
-    if (!moves.length || !moves.some(id=>dex.moves.get(id).category!=="Status")) return null;
+    // Do not trim moves, substitute held items, clamp stats or repair an
+    // invalid preset: if it cannot enter with the actual build, skip it.
+    // Eligibility and level-50 Tower rules still apply.
+    const moves=ownedMoves(m);
+    if (!Array.isArray(moves)||!moves.length||moves.length>4||new Set(moves).size!==moves.length||
+      !moves.every(id=>catalog.moves[id]&&dex.moves.get(id).exists&&dex.moves.get(id).gen<=4)||
+      !moves.some(id=>dex.moves.get(id).category!=="Status")) return null;
     const itemRow=ITEMS[m.heldItem];
-    const held=itemRow?.kind==="held"&&!itemRow.valuable&&dex.items.get(itemRow.name).exists&&dex.items.get(itemRow.name).gen<=4?itemRow.name:"";
-    const ivs=Object.fromEntries(STAT_KEYS.map(k=>[k,int(m.ivs?.[k],tier.iv)]));
-    let budget=510;
-    const evs=Object.fromEntries(STAT_KEYS.map(k=>{const n=Math.min(budget,int(m.evs?.[k],tier.ev));budget-=n;return [k,n]}));
-    // Public battle identity, not the original ID, build label, ownership or history.
-    const copy={name:battleNickname(m.nickname,form),species:form,level:50,...(["M","F","N"].includes(m.gender)?{gender:m.gender}:{}),ability:abilityFor(m,dex),nature:NATURES.includes(m.nature)?m.nature:"Serious",ivs,evs,moves,item:held,happiness:255,shiny:!!m.shiny};
-    return doubles ? softenTowerDoublesMon(copy) : copy;
+    if (build?.item && m.heldItem !== build.item) return null;
+    if (m.heldItem && !(itemRow?.kind==="held"&&!itemRow.valuable&&dex.items.get(itemRow.name).exists&&dex.items.get(itemRow.name).gen<=4)) return null;
+    const held=m.heldItem?itemRow.name:"";
+    const ivs=exactStats(m.ivs,31),evs=exactStats(m.evs,252,true);
+    if (!ivs || !evs || Object.values(evs).reduce((sum,n)=>sum+n,0)>510) return null;
+    const ability=abilityFor(m,dex),nature=m.nature ?? "Serious";
+    if (!ability || (m.ability&&m.ability!==ability) || !NATURES.includes(nature)) return null;
+    if (build?.training && (build.training.ability!==ability || build.training.nature!==nature ||
+      !STAT_KEYS.every(k=>build.training.evs?.[k]===evs[k]))) return null;
+    // Public battle properties only; do not expose source ID, name of build,
+    // trainer history or the owner record. Preserve Return/Frustration power
+    // and move PP Ups just as when the friend uses their build.
+    const happiness=friendshipOf(m);
+    if(!validStat(happiness,255))return null;
+    const ppUps=m.ppUps==null?null:Object.fromEntries(moves.flatMap(id=>{
+      const ups=m.ppUps?.[id];
+      return validStat(ups,3)?[[id,ups]]:[];
+    }));
+    return {name:battleNickname(m.nickname,form),species:form,level:FRIEND_BATTLE_LEVEL,...(["M","F","N"].includes(m.gender)?{gender:m.gender}:{}),ability,nature,ivs,evs,moves:[...moves],item:held,happiness,rivalsPpUps:ppUps,shiny:!!m.shiny};
   } catch { return null; }
 }
 const canonicalSpecies = m => dex.species.get(m.species).baseSpecies || m.species;
@@ -130,17 +159,17 @@ function freshLineup(candidates,size,used) {
   return search(0,[]);
 }
 export function chooseTowerCommunityBattle(run, battle, viewer, ordinary, sources, recent=[], rollOverride=null) {
-  if (BRAIN_BATTLES[battle]) return null;
+  if (!run || run.season?.ranked || BRAIN_BATTLES[battle]) return null;
   const rand=rng((run.seed ^ Math.imul(battle,0x4589a1b3) ^ 0x1e35a7bd)>>>0);
   const roll=rollOverride ?? rand(100);
   if (roll>=VISITING_RATE+COMMUNITY_RATE) return null;
-  const tier=towerCommunityTier(battle),size=formatTeamSize(formatOf(run)),doubles=formatOf(run)==="doubles";
+  const tier=towerCommunityTier(battle),size=formatTeamSize(formatOf(run));
   const used=new Set(recent);
   const players=(sources||[]).filter(p=>p&&typeof p.name==="string"&&seenTowerFriend(viewer,p.name)&&Array.isArray(p.party)&&Array.isArray(p.builds)&&Array.isArray(p.buildTeams));
   const copy=(p,c,build)=>{
     const key=build?namedBuildKey(build):c?.id?unbuiltKey(c.id):null;
     if(!key)return null;
-    const mon=battleCopy(p,c,build,tier,doubles);
+    const mon=battleCopy(p,c,build,tier);
     return mon?{mon,key:towerRoundKey(p.name,key)}:null;
   };
   const unlockedBuilds=(p)=>{
@@ -201,15 +230,13 @@ export function chooseTowerCommunityBattle(run, battle, viewer, ordinary, source
 
 export function towerCommunityOpponent(player,run,ordinary,readSources) {
   const battle=ordinary.battle;
-  if (!run || BRAIN_BATTLES[battle]) return ordinary;
+  if (!run || run.season?.ranked || BRAIN_BATTLES[battle]) return ordinary;
   const old=player.towerCommunityPrivate;
   const same=old?.runId===run.id&&old?.seed===run.seed&&old?.format===formatOf(run);
   if(same&&old.battle===battle) {
     if(!old.opponent)return ordinary;
-    if(old.opponent.visibilityVersion!==2||!seenTowerFriend(player,old.opponent.nicknameOwner))return ordinary;
-    const team=structuredClone(old.opponent.team);
-    if(formatOf(run)==="singles") for(const mon of team) mon.evs=capTowerEvs(mon.evs);
-    return {...ordinary,team,trainer:{...old.opponent.trainer}};
+    if(old.opponent.visibilityVersion!==2||old.opponent.copyVersion!==EXACT_COPY_VERSION||!seenTowerFriend(player,old.opponent.nicknameOwner))return ordinary;
+    return {...ordinary,team:structuredClone(old.opponent.team),trainer:{...old.opponent.trainer}};
   }
   // All participating names (including individual builds in a visiting team)
   // stay used until the next seven-battle round. Restarts preserve the ledger.
@@ -222,7 +249,7 @@ export function towerCommunityOpponent(player,run,ordinary,readSources) {
     catch { /* Empty, invalid or exhausted pool stays a regular NPC. */ }
   }
   if(opponent)recent.push(...opponent.keys);
-  player.towerCommunityPrivate={runId:run.id,seed:run.seed,format:formatOf(run),battle,round,recent:[...new Set(recent)],opponent:opponent?{visibilityVersion:2,team:opponent.team,trainer:opponent.trainer,nicknameOwner:opponent.nicknameOwner,nicknameSlots:opponent.nicknameSlots}:null};
+  player.towerCommunityPrivate={runId:run.id,seed:run.seed,format:formatOf(run),battle,round,recent:[...new Set(recent)],opponent:opponent?{visibilityVersion:2,copyVersion:EXACT_COPY_VERSION,team:opponent.team,trainer:opponent.trainer,nicknameOwner:opponent.nicknameOwner,nicknameSlots:opponent.nicknameSlots}:null};
   return opponent?{...ordinary,team:structuredClone(opponent.team),trainer:{...opponent.trainer}}:ordinary;
 }
 

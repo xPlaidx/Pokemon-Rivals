@@ -1,5 +1,5 @@
 import BattleItems, { battleChoices } from "./BattleItems";
-import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam, competitiveUnavailable } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam, competitiveUnavailable, competitiveUnavailableReason } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import TeamPicker from "./TeamPicker";
 import { RoomRoster } from "./BattleRooms";
@@ -134,7 +134,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               busy={busy}
               onToggle={toggle}
               canPick={canPick}
-              note={(c) => competitiveUnavailable(player, c.id) ? "Unavailable" : null}
+              note={(c) => competitiveUnavailableReason(player,c.id)}
               levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
             />
           ) : (
@@ -156,7 +156,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         </div>
         <div className="battle-setup-actions">
           <button type="button" className="btn secondary team-setup-close" onClick={onClose}>Close</button>
-          <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min || (liningUp && !lockedBuilds)} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, ...(allowSeries && bestOf === 3 ? { bestOf: 3 } : {}), builds: liningUp ? {} : battleChoices(picked, builds, items), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
+          <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min || picked.some(id=>!pool.some(c=>c.id===id&&canPick(c))) || (liningUp && !lockedBuilds)} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, ...(allowSeries && bestOf === 3 ? { bestOf: 3 } : {}), builds: liningUp ? {} : battleChoices(picked, builds, items), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
             {picked.length === size.min ? `${action} · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
           </button>
         </div>

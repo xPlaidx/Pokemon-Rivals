@@ -1,4 +1,4 @@
-import { campPokemonId } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam, DOUBLES_ROSTER_COUNT, doublesDeckIndex } from "./frontier-doubles-rosters.js";
@@ -225,6 +225,7 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null, forma
   const held = team.map((c) => effectiveItem(p, c, builds?.[c.id])).filter(Boolean);
   if (new Set(held).size < held.length) return "No two Pokémon may hold the same item.";
   if (team.some(c => campPokemonId(p) === c.id)) return "A chosen Pokémon is at the training camp.";
+  if (team.some(c => idleReservationIds(p).has(c.id))) return "A chosen Pokémon is away on an idle expedition.";
   if (!ranked && !p.simulated && !towerFreeToday(p, now) && !(p.tickets >= TOWER_TICKETS)) return `You need ${TOWER_TICKETS} expedition ticket for another run today.`;
   return null;
 }
@@ -249,6 +250,7 @@ export const towerNext = (run) => ({ battle: run.wins + 1, round: towerRound(run
 
 // Your side: your own Pokémon, scaled to Lv. 50, carrying what they had left from the last battle.
 export function towerPlayerTeam(p, run, toSet) {
+  if(run.team.some(m=>idleReservationIds(p).has(m.id)))throw Error("A registered Pokémon is away on an expedition or at Training Camp. Bring it home before continuing.");
   if (run.season?.ranked && run.seasonSets) return structuredClone(run.seasonSets);
   return run.team.map((m) => friendBattleSet(toSet(applyBuild(p, p.party.find((c) => c.id === m.id), m.build))));
 }
@@ -285,6 +287,7 @@ export function beginTowerBattle(p, live = false) {
   const tower = towerOf(p), run = tower.run;
   if (!run) throw Error("Start a streak first.");
   if (run.phase === "battle" && live) throw Error("Finish your current battle first.");
+  if(run.team.some(m=>idleReservationIds(p).has(m.id)))throw Error("A registered Pokémon is away on an expedition or at Training Camp. Bring it home before continuing.");
   const record = formatRecord(tower,formatOf(run));
   record.floorLegacyBest ??= record.highestFloor == null ? (record.best || 0) : 0;
   record.highestFloor = Math.max(record.highestFloor || 0, run.wins + 1);

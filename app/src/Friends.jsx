@@ -69,7 +69,7 @@ export function IncomingChallenges({ me = "", rooms, busy, onAccept, onDecline, 
 }
 
 // A friend's trainer card, with the buttons to battle them or end the friendship.
-function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, onMessage, onHeadToHead }) {
+function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, onMessage, onHeadToHead, unread = 0 }) {
   const [confirming, setConfirming] = useState(false);
   const c = f.card || {};
   const earned = c.badgeIds || [];
@@ -133,7 +133,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
           </div>
         </dl>
         {onHeadToHead && <button type="button" className="btn secondary" onClick={() => { onClose(); onHeadToHead(f.name); }}>Head-to-head</button>}
-        {onMessage && <button className="btn secondary" onClick={() => { onMessage(f.name); onClose(); }}>Message</button>}
+        {onMessage && <MessageButton count={unread} label="Message" onClick={() => { onMessage(f.name); onClose(); }} />}
         <button type="button" className="btn primary friend-card-battle" disabled={busy || !canBattle || waiting} onClick={() => { onBattle(f.name); onClose(); }}>
           {waiting ? "Waiting for them…" : "Battle"}
         </button>
@@ -383,6 +383,7 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
       {selected && (
         <FriendCard
           f={selected}
+          unread={unreadFor(selected.name)}
           busy={busy}
           canBattle={canChallenge}
           waiting={openChallengeWith === selected.name}
