@@ -5,10 +5,21 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | 5.5.0 | 567 |
-| Beta | **5.5.4** | **574** |
-| Shared game server | 5.5.4 | 573 |
+| Beta | **5.5.5** | **576** |
+| Shared game server | 5.5.5 | 575 |
 
-The public repository documents privately distributed releases. Main remains 5.5.0; the following screenshots and Beta features correspond to 5.5.4. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+The public repository documents privately distributed releases. Main remains 5.5.0; the current Beta is 5.5.5; unchanged screens are illustrated by 5.5.4 captures. The shared server enforces current account-side rules on both channels. This documentation update does not promote Beta to Main.
+
+## 5.5.5 · Beta · build 576 · Frontier Doubles and native Messages
+
+**App:** Native iOS text entry in Messages removes the web-form arrow/Done toolbar. The system keyboard provides suggestions, emoji, dictation and rounded corners. Interactive back swipe reveals the real inbox or returns to the preserved game screen; drafts are retained and the keyboard settles before navigation.
+
+**Shared server (5.5.5, build 575):** Early Frontier Doubles opponents in Tower, Castle and Arcade use gentler training, items and coordinated tactics, increasing progressively with rounds. Silver Brain battles are less abrupt. Factory early AI is more approachable without changing rental sets, stats or trades. Singles, Gold Brains, exact saved friend builds, rewards and player Pokémon are unchanged.
+
+144 server/unit checks and 6 browser UI checks passed; native iOS simulator compilation passed. Physical-device keyboard and swipe retesting remains recommended. Main app remains 5.5.0 (build 567). The server update is active on both channels; no further restart is required.
+
+
+<img src="images/latest-5.5.5/Messages-Inbox.png" width="193" alt="Updated Messages inbox"><img src="images/latest-5.5.5/Messages-Back-Swipe.png" width="193" alt="Interactive conversation back swipe">
 
 ## Beta 5.5.4 — Messages and readiness
 

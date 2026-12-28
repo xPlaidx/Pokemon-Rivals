@@ -1,6 +1,15 @@
 # Pokémon Rivals changelog
 
-**Live December 28, 2026: Main 5.5.0 (567) · Beta 5.5.4 (574) · shared server 5.5.4 (573).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 28, 2026: Main 5.5.0 (567) · Beta 5.5.5 (576) · shared server 5.5.5 (575).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## 5.5.5 · Beta · build 576 · Frontier Doubles and native Messages
+
+**App:** Native iOS text entry in Messages removes the web-form arrow/Done toolbar. The system keyboard provides suggestions, emoji, dictation and rounded corners. Interactive back swipe reveals the real inbox or returns to the preserved game screen; drafts are retained and the keyboard settles before navigation.
+
+**Shared server (5.5.5, build 575):** Early Frontier Doubles opponents in Tower, Castle and Arcade use gentler training, items and coordinated tactics, increasing progressively with rounds. Silver Brain battles are less abrupt. Factory early AI is more approachable without changing rental sets, stats or trades. Singles, Gold Brains, exact saved friend builds, rewards and player Pokémon are unchanged.
+
+144 server/unit checks and 6 browser UI checks passed; native iOS simulator compilation passed. Physical-device keyboard and swipe retesting remains recommended. Main app remains 5.5.0 (build 567). The server update is active on both channels; no further restart is required.
+
 
 ## 5.5.4 · Beta · build 574 · Messages and readiness
 

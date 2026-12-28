@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Beta 5.5.4 · build 574** — captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Beta 5.5.5 · build 576** — new Messages captures and unchanged Beta 5.5.4 gameplay screens, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -76,3 +76,9 @@ A searchable inbox, private friend and group chats, conversation previews, react
 </p>
 
 [Return to the showcase](../README.md) · [Game guide](GAME_GUIDE.md) · [Current releases](CURRENT_RELEASE.md)
+
+## Updated Messages navigation (Beta 5.5.5)
+
+Actual browser-tested interactive swipe and restored inbox using synthetic test conversations. Native keyboard compilation passed; no physical-device keyboard screenshot is claimed.
+
+<p align="center"><img src="images/latest-5.5.5/Messages-Inbox.png" width="190" alt="Updated inbox"><img src="images/latest-5.5.5/Messages-Back-Swipe.png" width="190" alt="Interactive back swipe"></p>
