@@ -1,0 +1,78 @@
+# Pokémon Rivals — screenshot showcase
+
+<p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
+
+**Beta 5.5.4 · build 574** — captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+
+## 1. Home and the living world
+
+Customizable Home cards bring world events, party status, available quests and shortcuts together. Explore region-wide locations, individual routes, swarms, rotating visitors, seasonal events and Safari Zones. Active exploration, Hunt and Idle are distinct ways to progress.
+
+<p align="center">
+<img src="images/latest-5.5.4/Home.png" width="190" alt="Home and world events">
+<img src="images/latest-5.5.4/Expeditions.png" width="190" alt="Four-region expeditions">
+<img src="images/latest-5.5.4/Route.png" width="190" alt="Sinnoh route">
+<img src="images/latest-5.5.4/Living-World.png" width="190" alt="Seasonal event">
+</p>
+
+## 2. Party, collection and Pokédex
+
+Manage six active party Pokémon, boxed collections, favorites, shiny Pokémon, held items and Pokérus. Search the 493-species Pokédex and inspect owned Pokémon's details, moves, memories and ribbons.
+
+<p align="center">
+<img src="images/latest-5.5.4/Party.png" width="190" alt="Party">
+<img src="images/latest-5.5.4/Collection-indicators.png" width="190" alt="Collection">
+<img src="images/latest-5.5.4/Pokedex.png" width="190" alt="Searchable Pokédex">
+</p>
+
+## 3. Battles and competitive builds
+
+Cartridge-style battle presentation with traditional HP bars, battle text, sprite effects and moves. Competitive builds save moves, held items and stat configurations; team filters and import codes support quick preparation. Friend Battles support Singles, Doubles, Triples and Quads with roster preview, build locks, 1× spectating and results.
+
+<p align="center">
+<img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="190" alt="Portrait battle">
+<img src="images/latest-5.5.4/Competitive-Builds.png" width="190" alt="Build library">
+<img src="images/latest-5.5.4/away-builds.png" width="190" alt="Reserved expedition builds">
+</p>
+<p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
+
+## 4. Frontier and endgame
+
+Five Battle Frontier facilities (Tower, Factory, Hall, Castle, Arcade), World Tournament regional cups and World Championship, Frontier Passport, symbols, achievements and BP shop. Hyper Training offers Bottle Caps, Mints, Ability Pills and high-cost training kits. Twelve ranked Frontier Seasons launch January 1, 2027, with themed formats and rotating milestone prizes.
+
+<p align="center"><img src="images/latest-5.5.4/Frontier.png" width="250" alt="Frontier facilities"></p>
+
+## 5. Idle expeditions and resource economy
+
+Set preferred ball types and amounts, bike use and expedition party. Research unlocks a second simultaneous non-overlapping expedition plus Elite and Master tiers. Beta's optional Expedition Focus gives training, wildlife hunting and resource farming additional purpose. Items, Poké Mart, Special Orders, premium supply crates and Training Camp support the broader economy.
+
+<p align="center">
+<img src="images/latest-5.5.4/training.png" width="190" alt="Training focus">
+<img src="images/latest-5.5.4/wildlife.png" width="190" alt="Wildlife focus">
+<img src="images/latest-5.5.4/resources.png" width="190" alt="Resource focus">
+<img src="images/latest-5.5.4/Items.png" width="190" alt="Bag and items">
+</p>
+
+## 6. Goals, research, Journal and legacy
+
+Persistent milestones, expanded endgame goals, daily and weekly quests, legendary investigations and reset countdowns. Oak's research projects, requests and Exchange spend research points on field supplies, egg research, unlocks and higher-tier expeditions. Trainer ID tracks Hall of Fame, Adventure Log, trophies and ribbons.
+
+<p align="center">
+<img src="images/latest-5.5.4/Goals.png" width="190" alt="Milestone goals">
+<img src="images/latest-5.5.4/Journal.png" width="190" alt="Journal daily objectives">
+<img src="images/latest-5.5.4/Research.png" width="190" alt="Research projects">
+<img src="images/latest-5.5.4/Trainer-Legacy.png" width="190" alt="Hall of Fame">
+</p>
+
+## 7. Friends and messages (Beta)
+
+A searchable inbox, private friend and group chats, conversation previews, reactions and numeric unread badges. Access messages without forfeiting an ongoing solo or Frontier battle. Messages can appear as a Home card, and Journal has a badge for ready legendary investigations.
+
+<p align="center">
+<img src="images/latest-5.5.4/Messages-Inbox.png" width="190" alt="Messages inbox">
+<img src="images/latest-5.5.4/Messages-Conversation.png" width="190" alt="Synthetic conversation">
+<img src="images/latest-5.5.4/Messages-Home.png" width="190" alt="Messages Home card">
+<img src="images/latest-5.5.4/Journal-Ready-Badge.png" width="190" alt="Journal ready badge">
+</p>
+
+[Return to the showcase](../README.md) · [Game guide](GAME_GUIDE.md) · [Current releases](CURRENT_RELEASE.md)
