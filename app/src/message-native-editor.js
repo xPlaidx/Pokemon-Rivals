@@ -6,7 +6,14 @@ const geometry = el => {
   const r=el.getBoundingClientRect(), s=getComputedStyle(el);
   const rgb=(s.color.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
   const dark=rgb.length===3?(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722)>128:window.matchMedia("(prefers-color-scheme:dark)").matches;
-  return {x:r.x,y:r.y,width:r.width,height:r.height,viewportWidth:document.documentElement.clientWidth,
+  // During native editing UIKit also owns the Send hit target. The visual
+  // button is still rendered by the app, but touching WebKit to send must
+  // not transfer first responder away from the native composer.
+  const send=el.closest(".message-composer")?.querySelector(".message-send");
+  const b=send?.getBoundingClientRect();
+  const sendButton=b&&b.width>0&&b.height>0
+    ?{x:b.x,y:b.y,width:b.width,height:b.height,enabled:!send.disabled}:undefined;
+  return {x:r.x,y:r.y,width:r.width,height:r.height,viewportWidth:document.documentElement.clientWidth,sendButton,
     fontSize:parseFloat(s.fontSize)||16,padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft].map(v=>parseFloat(v)||0),
     color:s.color,dark};
 };
@@ -53,8 +60,11 @@ export function useMessageNativeEditor(sheet, fields) {
     const onNative=e=>{
       const current=session.current,d=e.detail;
       if(!current||d?.id!==current.id)return;
-      if((d.type==="text"||d.type==="closed")&&typeof d.text==="string"&&d.text!==current.last){
+      if((d.type==="text"||d.type==="closed"||d.type==="send")&&typeof d.text==="string"&&d.text!==current.last){
         current.last=d.text;fieldsRef.current[current.key]?.change(d.text);
+      }
+      if(d.type==="send"&&!current.closing&&current.key==="message"&&typeof d.text==="string"){
+        fieldsRef.current.message?.send?.(d.text);
       }
       if(d.type==="closed"||d.type==="failed"){
         session.current=null;setActive("");

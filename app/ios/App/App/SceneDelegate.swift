@@ -1683,6 +1683,7 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
 final class RivalsMessageEditor: NSObject, UITextViewDelegate {
     private weak var web: WKWebView?
     private var editor: UITextView?
+    private var sendTarget: UIButton?
     private var id: String?
     private var maximum = 1000
     private var multiline = true
@@ -1697,6 +1698,8 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
 
     func close(notify: Bool = true) {
         let field = editor, old = id, target = web
+        sendTarget?.removeFromSuperview()
+        sendTarget = nil
         editor = nil; id = nil; web = nil
         // UIKit may commit an IME composition when it relinquishes focus.
         // Deliver that final text before JS navigates away from the draft.
@@ -1770,6 +1773,7 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
         let scale = web.bounds.width / CGFloat(viewport)
         let rect = CGRect(x: CGFloat(x)*scale,y: CGFloat(y)*scale,width: CGFloat(width)*scale,height: CGFloat(height)*scale)
         field.frame = web.convert(rect, to: parent)
+        layoutSendTarget(payload, web: web, parent: parent, scale: scale)
         let fontSize = CGFloat(payload["fontSize"] as? Double ?? 16)*scale
         field.font = .systemFont(ofSize: min(32,max(12,fontSize)))
         let padding = payload["padding"] as? [Double] ?? [10,12,10,12]
@@ -1782,6 +1786,42 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
                 field.textColor = UIColor(red: CGFloat(values[0]/255),green: CGFloat(values[1]/255),blue: CGFloat(values[2]/255),alpha: 1)
             }
         }
+    }
+    // UIKit handles a transparent hit target over the app's visible Send
+    // button while editing. Tapping another WKWebView control can otherwise
+    // end native text editing before JS receives the click. The target
+    // neither changes the first responder nor draws a second button.
+    private func layoutSendTarget(_ payload: [String: Any], web: WKWebView, parent: UIView, scale: CGFloat) {
+        guard multiline, let send = payload["sendButton"] as? [String: Any],
+              let x = send["x"] as? Double, let y = send["y"] as? Double,
+              let width = send["width"] as? Double, let height = send["height"] as? Double,
+              [x,y,width,height].allSatisfy({ $0.isFinite }), width > 0, height > 0 else {
+            sendTarget?.removeFromSuperview()
+            sendTarget = nil
+            return
+        }
+        let control: UIButton
+        if let sendTarget {
+            control = sendTarget
+        } else {
+            control = UIButton(type: .custom)
+            control.backgroundColor = .clear
+            // The semantic Send button stays in WebKit for accessibility;
+            // this native overlay only forwards direct touch.
+            control.isAccessibilityElement = false
+            control.accessibilityElementsHidden = true
+            control.addTarget(self, action: #selector(sendFromEditor), for: .touchUpInside)
+            parent.addSubview(control)
+            sendTarget = control
+        }
+        control.frame = web.convert(CGRect(x: CGFloat(x)*scale, y: CGFloat(y)*scale,
+            width: CGFloat(width)*scale, height: CGFloat(height)*scale), to: parent)
+        control.isEnabled = send["enabled"] as? Bool ?? false
+    }
+    @objc private func sendFromEditor() {
+        guard let editor, let id, let web, sendTarget?.isEnabled == true else { return }
+        if editor.markedTextRange != nil { editor.unmarkText() }
+        event("send", text: String(editor.text.prefix(maximum)), id: id, web: web)
     }
     func textViewDidChange(_ textView: UITextView) {
         guard textView === editor, let id, let web else { return }

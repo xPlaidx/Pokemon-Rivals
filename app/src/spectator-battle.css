@@ -145,11 +145,11 @@
 
 /* Neutral broadcast: a separate stadium, with both trainers and their front
    sprites on equal footing. Keep the original player canvas mounted offscreen
-   so its public event queue and audio keep playing at 1×. */
+   so its public event queue and audio keep playing at the fixed friend-battle pace. */
 .spectator-cinematic .cinematic-cartridge{position:relative}
 .spectator-cinematic .cinematic-cartridge>.battle-field{position:absolute!important;width:100%;height:1px;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(100%);z-index:-1}
 .film-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/11;background:#0b1829;min-width:0;border-block:1px solid #587a8c80;font-family:system-ui,sans-serif}
-.film-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#0a1429 0%,#213c56 35%,#18494f 70%,#112a33);transform-origin:center;transition:transform .6s cubic-bezier(.2,.65,.25,1)}
+.film-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#0a1429 0%,#213c56 35%,#18494f 70%,#112a33);transform-origin:center;transition:transform calc(.6s * var(--film-playback-rate, 1)) cubic-bezier(.2,.65,.25,1)}
 .film-stage[data-shot=left] .film-scene{transform:scale(1.055);transform-origin:25% 65%}
 .film-stage[data-shot=right] .film-scene{transform:scale(1.055);transform-origin:75% 65%}
 .film-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% -7%,#c0e8fa75,transparent 55%),radial-gradient(ellipse at 14% 2%,#80b9f14f,transparent 32%),radial-gradient(ellipse at 86% 2%,#ffddae45,transparent 32%)}
@@ -167,28 +167,28 @@
 .film-fighter{position:absolute;left:var(--x);top:var(--y);width:39%;height:57%;transform:translate(-50%,-100%);z-index:3;display:grid;place-items:end center;isolation:isolate}
 .film-stage[data-format=doubles] .film-fighter{width:30%;height:46%}
 .film-fighter[data-slot="1"]{z-index:4}
-.film-fighter[data-fainted="true"] .film-body{opacity:0;transform:translateY(12%) scale(.9);transition:opacity .45s,transform .45s}
-.film-fighter[data-fainted="true"] .film-shadow,.film-fighter[data-fainted="true"] .film-name{opacity:0;transition:opacity .45s}
+.film-fighter[data-fainted="true"] .film-body{opacity:0;transform:translateY(12%) scale(.9);transition:opacity calc(.45s * var(--film-playback-rate, 1)),transform calc(.45s * var(--film-playback-rate, 1))}
+.film-fighter[data-fainted="true"] .film-shadow,.film-fighter[data-fainted="true"] .film-name{opacity:0;transition:opacity calc(.45s * var(--film-playback-rate, 1))}
 .film-shadow{position:absolute;width:66%;height:13%;bottom:4%;left:17%;background:#031b2666;border-radius:50%;filter:blur(2px);box-shadow:0 0 9px #071b2e88;z-index:-1}
 .film-body,.film-lunge,.film-damage{width:100%;height:100%;position:relative}
-.film-body{animation:film-entry .42s ease}
+.film-body{animation:film-entry calc(.42s * var(--film-playback-rate, 1)) ease}
 .film-sprite{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #0817247e) drop-shadow(0 0 10px #dbf7ff24);transform-origin:50% 75%}
 .film-fighter[data-side=left] .film-sprite{transform:scaleX(-1)}
 .film-shiny{position:absolute;top:13%;right:20%;color:#fff2a5;font-size:1.4rem;text-shadow:0 0 8px #ffdc78}
 .film-name{position:absolute;bottom:0;max-width:95%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(.49rem,1.8vw,.76rem);font-weight:800;color:#e6f5fb;letter-spacing:.025em;padding:2px 6px;background:#061523bb;border:1px solid #b1e9f24d;border-radius:6px;z-index:5}
 .film-fighter[data-side=right] .film-name{border-color:#ffc48b60}
-.film-lunge[data-acting=true]{animation:film-lunge .7s ease both}
+.film-lunge[data-acting=true]{animation:film-lunge calc(.7s * var(--film-playback-rate, 1)) ease both}
 .film-fighter[data-side=right] .film-lunge[data-acting=true]{--direction:-1}
-.film-damage[data-hit=true]{animation:film-hit .42s ease}
+.film-damage[data-hit=true]{animation:film-hit calc(.42s * var(--film-playback-rate, 1)) ease}
 @keyframes film-lunge{0%,100%{transform:translateX(0)}30%{transform:translateX(calc(var(--direction,1)*17%)) translateY(-5%) scale(1.04)}60%{transform:translateX(calc(var(--direction,1)*7%))}}
 @keyframes film-hit{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(-6%);filter:brightness(2.1)}40%{transform:translateX(5%)}60%{transform:translateX(-3%)}}
 @keyframes film-entry{from{opacity:0;transform:scale(.45);filter:brightness(3)}to{opacity:1;transform:none;filter:none}}
 .film-effects{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px var(--fx))}
 .film-effects path,.film-effects ellipse{stroke:var(--fx);stroke-linecap:round;stroke-linejoin:round;fill:none;vector-effect:non-scaling-stroke;stroke-width:3}
-.film-energy,.film-bolt,.film-slash{stroke-dasharray:350;animation:film-strike .75s ease both}
+.film-energy,.film-bolt,.film-slash{stroke-dasharray:350;animation:film-strike calc(.75s * var(--film-playback-rate, 1)) ease both}
 .film-bolt{stroke-width:4!important}
-.film-flash{fill:var(--fx)!important;animation:film-flash .7s ease both}
-.film-aura{animation:film-aura .8s ease both}
+.film-flash{fill:var(--fx)!important;animation:film-flash calc(.7s * var(--film-playback-rate, 1)) ease both}
+.film-aura{animation:film-aura calc(.8s * var(--film-playback-rate, 1)) ease both}
 @keyframes film-strike{0%{stroke-dashoffset:350;opacity:0}25%,50%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes film-flash{0%,25%,100%{opacity:0}50%{opacity:.7}}
 @keyframes film-aura{0%,100%{opacity:0}40%{opacity:.8}}
@@ -231,7 +231,7 @@
 }
 
 .film-fighter .film-sprite{position:absolute;inset:0 0 12px;height:calc(100% - 12px);overflow:visible}
-.film-effects .film-bolt{stroke-dasharray:none;animation:film-electric .85s ease both}
+.film-effects .film-bolt{stroke-dasharray:none;animation:film-electric calc(.85s * var(--film-playback-rate, 1)) ease both}
 @keyframes film-electric{0%,100%{opacity:0}12%,60%{opacity:1}25%{opacity:.5}36%{opacity:1}45%{opacity:.7}}
 
 /* Director's cut. Film-first layout, no player HUD copy and no timeline changes. */
@@ -271,11 +271,11 @@
 .spectator-cinematic .broadcast-mon-name strong{font-size:.73rem}
 .spectator-cinematic .broadcast-mon-meta{font-size:.59rem}
 .spectator-cinematic .broadcast-hp{height:4px;margin:2px 0}
-.film-director .film-scene{background:linear-gradient(180deg,#061022 0%,#233650 27%,#28404e 53%,#11252b 100%);transition:transform .32s cubic-bezier(.16,.74,.3,1),transform-origin .32s cubic-bezier(.16,.74,.3,1);transform:scale(1)}
+.film-director .film-scene{background:linear-gradient(180deg,#061022 0%,#233650 27%,#28404e 53%,#11252b 100%);transition:transform calc(.32s * var(--film-playback-rate, 1)) cubic-bezier(.16,.74,.3,1),transform-origin calc(.32s * var(--film-playback-rate, 1)) cubic-bezier(.16,.74,.3,1);transform:scale(1)}
 .film-director[data-shot=left] .film-scene{transform:scale(1.42);transform-origin:28% 62%}
 .film-director[data-shot=right] .film-scene{transform:scale(1.42);transform-origin:72% 62%}
 .film-director[data-spread=true][data-shot] .film-scene{transform:scale(1.12);transform-origin:50% 64%}
-.film-director[data-phase=impact] .film-scene{transition-duration:.20s}
+.film-director[data-phase=impact] .film-scene{transition-duration:calc(.20s * var(--film-playback-rate, 1))}
 .film-director .film-sky{background:radial-gradient(ellipse at 32% -10%,#9cd7ff8c,transparent 39%),radial-gradient(ellipse at 82% -12%,#f8bf8390,transparent 36%),linear-gradient(#080e1e,#31465e38 54%,transparent)}
 .film-director .film-stands{top:11%;height:35%;background:repeating-linear-gradient(180deg,transparent 0 9%,#7b94b147 9% 11%,#060a13b8 11% 18%),radial-gradient(circle,#cbdae69c 0 12%,transparent 20%) 0 0/8px 7px,linear-gradient(#21354e,#0a111e);box-shadow:0 7px 0 #050a10,0 9px 0 #5ca4c5a0;opacity:.96}
 .film-upper-deck{position:absolute;inset:0 -8% auto;height:19%;border-bottom:2px solid #9dbdd639;transform:perspective(350px) rotateX(-18deg);background:repeating-linear-gradient(90deg,transparent 0 9%,#91aeb731 9% 10%,transparent 10% 15%),linear-gradient(#050a1280,#172c3d72 45%,#050812)}
@@ -305,9 +305,9 @@
 .film-director .film-effects .fat{stroke-width:9;opacity:.75}
 .film-director .film-effects .wisps{stroke-width:2.5;opacity:.85}
 .film-director .film-effects .thin{stroke-width:1.4}
-.film-director .film-effects .film-shockwave{stroke-width:2;animation:film-wave .85s ease both;transform-box:fill-box;transform-origin:center}
+.film-director .film-effects .film-shockwave{stroke-width:2;animation:film-wave calc(.85s * var(--film-playback-rate, 1)) ease both;transform-box:fill-box;transform-origin:center}
 @keyframes film-wave{0%,28%{opacity:0;transform:scale(.2)}45%{opacity:.9;transform:scale(.75)}100%{opacity:0;transform:scale(1.45)}}
-.film-director .film-effects .film-spark{stroke-width:2;animation:film-spark .72s ease both}
+.film-director .film-effects .film-spark{stroke-width:2;animation:film-spark calc(.72s * var(--film-playback-rate, 1)) ease both}
 @keyframes film-spark{0%,28%{opacity:0;stroke-dasharray:3 80;stroke-dashoffset:5}43%{opacity:1;stroke-dasharray:18 80;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-8}}
 @media (orientation:portrait){
  .spectator-cinematic:not(.spectator-result-screen) .spectator-content{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -347,8 +347,8 @@
 @media(prefers-reduced-motion:reduce){.film-director[data-shot] .film-scene{transform:none!important;transition:none!important}.film-haze,.film-crowd-flashes i{animation:none!important}}
 /* Less broadcast scanline texture; frame the actors rather than the scoreboard. */
 .film-grain{opacity:.023}
-.film-director[data-phase=anticipate][data-shot=left] .film-scene{transform:scale(1.25);transform-origin:28% 64%;transition-duration:.60s}
-.film-director[data-phase=anticipate][data-shot=right] .film-scene{transform:scale(1.25);transform-origin:72% 64%;transition-duration:.60s}
+.film-director[data-phase=anticipate][data-shot=left] .film-scene{transform:scale(1.25);transform-origin:28% 64%;transition-duration:calc(.60s * var(--film-playback-rate, 1))}
+.film-director[data-phase=anticipate][data-shot=right] .film-scene{transform:scale(1.25);transform-origin:72% 64%;transition-duration:calc(.60s * var(--film-playback-rate, 1))}
 .film-director[data-phase=impact][data-shot=left] .film-scene{transform-origin:26% 62%}
 .film-director[data-phase=impact][data-shot=right] .film-scene{transform-origin:74% 62%}
 @media (orientation:portrait){

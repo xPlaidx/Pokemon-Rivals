@@ -36,7 +36,7 @@ import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { EXPANSION_FACILITIES, startExpansionRun, castleService, stopArcadeBoard } from "../shared/frontier-expansion.js";
-import { battleChoiceError } from "../shared/battle-choice.js";
+import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
@@ -2404,7 +2404,7 @@ app.post("/api/move", (req, res) => {
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
   const doubles = e.battle.gameType === "doubles";
-  if (!validChoice(choice, doubles)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
+  if (!validChoice(choice, doubles)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice, ""));
   // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
   const { engine, items } = doubles ? splitItemChoice(choice) : { engine: choice, items: [] };
   let commitItems;
@@ -2413,7 +2413,7 @@ app.post("/api/move", (req, res) => {
   } catch (error) {
     return fail(res, 400, error.message);
   }
-  if (!chooseWithItems(e.battle, "p1", engine, items)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice));
+  if (!chooseWithItems(e.battle, "p1", engine, items)) return fail(res, 400, rejectBattleChoice(e.battle, "p1", choice));
   commitItems();
   markHuntRewardEncounter(p, e.kind, req.body?.huntRewards);
   rememberParticipant(e);
@@ -2778,7 +2778,8 @@ function moveFfa(req, res, r) {
   if (b[side].pokemonLeft === 0) return fail(res, 409, "You are out of this battle.");
   const eng = ffaEngine(r);
   if (b[side].choice?.actions?.length) return fail(res, 409, "Your choice is locked. Waiting for the other trainers.");
-  if (!validBattleChoice(req.body.choice, false) || !b[side].choose(req.body.choice)) return fail(res, 400, battleChoiceError(b, side, req.body.choice));
+  if (!validBattleChoice(req.body.choice, false)) return fail(res, 400, battleChoiceError(b, side, req.body.choice, ""));
+  if (!b[side].choose(req.body.choice)) return fail(res, 400, rejectBattleChoice(b, side, req.body.choice));
   eng.play(b);
   syncFfaSketches(r);
   settle(r);
@@ -3599,7 +3600,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
   if (choiceLocked(r.battle, side))
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
   const doubles = r.battle.gameType === "doubles";
-  if (!validChoice(req.body.choice, doubles)) return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
+  if (!validChoice(req.body.choice, doubles)) return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice, ""));
   // A Pokémon's turn in a double battle can be spent on a Bag item.
   const { engine, items } = doubles ? splitItemChoice(req.body.choice) : { engine: req.body.choice, items: [] };
   let commitItems;
@@ -3609,8 +3610,9 @@ app.post("/api/rooms/:id/move", (req, res) => {
     return fail(res, 400, error.message);
   }
   if (!chooseWithItems(r.battle, side, engine, items, { commit: false }) || !r.battle[side].isChoiceDone()) {
-    r.battle[side].clearChoice?.(); // never leave half a choice behind
-    return fail(res, 400, battleChoiceError(r.battle, side, req.body.choice));
+    // The engine owns legality. Read its private rejection before clearChoice
+    // erases it, then reset any partial picks without committing the turn.
+    return fail(res, 400, rejectBattleChoice(r.battle, side, req.body.choice));
   }
   if (items.length) (r.pendingItems ??= {})[side] = [{ name: req.p.name, commit: commitItems }];
   commitRoomChoices(r);

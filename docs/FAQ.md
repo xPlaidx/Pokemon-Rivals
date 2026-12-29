@@ -1,7 +1,7 @@
 # FAQ
 
 **Which version is current?**  
-Main 5.6.0 (579), Beta 5.6.1 (582), shared server 5.6.1 (581), verified December 28, 2026. See [Current release](CURRENT_RELEASE.md); Beta is not yet promoted to Main.
+Main 5.6.0 (579), Beta 5.6.2 (584), shared server 5.6.2 (583), verified December 29, 2026. See [Current release](CURRENT_RELEASE.md); Beta is not yet promoted to Main.
 
 **Is this official or paid?**  
 No. Pokémon Rivals is an unofficial, non-commercial fan project, privately distributed to invited iOS/iPadOS testers. See [Credits & legal](CREDITS.md).

@@ -77,6 +77,7 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         prepareStars(this);
         const applySpeed = () => {
           const speed = gamePreferences().battleSpeed;
+          ref.current?.setAttribute("data-playback-speed", String(speed));
           this.battleSpeed = speed;
           this.time.timeScale = speed;
           this.tweens.timeScale = speed;

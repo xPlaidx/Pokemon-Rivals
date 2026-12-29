@@ -424,6 +424,7 @@ function SingleBattle({
   caughtSpecies = [],
   friendBalls = false,
   cinematic = false,
+  actionMessage = "",
 }) {
   const [framePrefs] = useGamePreferences();
   const reconciled = useMemo(() => reconcileHudSnapshot(battle), [battle]);
@@ -587,7 +588,7 @@ function SingleBattle({
             ballRow={friendBalls ? teamBalls.self : null}
           />
         </div>
-        <BattleText text={text} spectator={battle.spectator} cinematic={cinematic}/>
+        <BattleText text={actionMessage || text} spectator={battle.spectator} cinematic={cinematic}/>
     </BattleThemeContext.Provider>
   );
 }

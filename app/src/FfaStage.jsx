@@ -45,7 +45,7 @@ export const spotOf = (battle, side) => {
   return i === 0 ? "foe0" : i === 1 ? "foe1" : null;
 };
 
-export default function FfaStage({ battle, playIntro, onIntroStarted, onPresentationChange, avatarOf = null }) {
+export default function FfaStage({ battle, playIntro, onIntroStarted, onPresentationChange, avatarOf = null, actionMessage = "" }) {
   const [prefs] = useGamePreferences();
   const reconciled = useMemo(() => reconcileHudSnapshot(battle), [battle]);
   battle = { ...reconciled, environment: visualEnvironment(battle.environment || {}, prefs.visualStyle) };
@@ -278,7 +278,7 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
             {others[1] && hud(others[1], "foe1")}
             {me && hud(me, "mine")}
           </div>
-          <BattleText text={text} />
+          <BattleText text={actionMessage || text} />
         </div>
       </div>
     </BattleThemeContext.Provider>

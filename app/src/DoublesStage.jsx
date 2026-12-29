@@ -59,7 +59,7 @@ function trainersOf(battle, youSlot, avatarOf) {
     { id: "foe", back: false, avatar: battle.opponentAvatar || avatar(battle.opponent?.trainer), pic: battle.trainer?.pic, spots: ["opponent0", "opponent1"] },
   ];
 }
-export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null, cinematic = false }) {
+export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null, cinematic = false, actionMessage = "" }) {
   const [prefs] = useGamePreferences();
   const dwell = (text,ms) => dwellFor(text,ms,!!battle.spectator);
   const drainMs = (from,to,max) => drainMsFor(from,to,max,!!battle.spectator);
@@ -282,7 +282,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
             </div>
           ))}
         </div>
-        <BattleText text={text} spectator={battle.spectator} cinematic={cinematic}/>
+        <BattleText text={actionMessage || text} spectator={battle.spectator} cinematic={cinematic}/>
       </div>
     </div>
     </BattleThemeContext.Provider>

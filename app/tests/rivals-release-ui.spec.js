@@ -25,6 +25,9 @@ async function open({browser,baseURL,fixture,index,cleanup, old = false, breakdo
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));
   await page.addLocatorHandler(page.locator(".region-unlock-backdrop"), async popup=>popup.getByRole("button",{name:"Later",exact:true}).click());
+  await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}),b=>b.click());
+  await page.addLocatorHandler(page.getByRole("dialog",{name:"Delibird Special Delivery"}).getByRole("button",{name:"Later",exact:true}),b=>b.click());
+  await page.addLocatorHandler(page.getByRole("dialog",{name:/Season countdown|Season welcome|Season ending/}).getByRole("button",{name:"Continue",exact:true}),b=>b.click());
   await page.route("**/api/**", async route => {
     const request = route.request();
     const url = new URL(request.url()), path = url.pathname.slice("/api/".length) + url.search;
@@ -79,7 +82,8 @@ async function pickRoster(page) {
   await pick.getByRole("button",{name:"Reveal roster · 6 of 6"}).click();
 }
 async function lock(page, indices) {
-  await choice(page).getByRole("tab",{name:"Collection"}).click();
+  await expect(choice(page).getByRole("tab",{name:"Collection"})).toHaveCount(0);
+  await expect(choice(page).getByRole("tab",{name:"Competitive"})).toHaveCount(0);
   const roster = choice(page).getByRole("group",{name:"Your revealed roster"});
   await expect(roster.locator('[aria-pressed="true"]')).toHaveCount(0);
   for (const i of indices) await roster.getByRole("button",{name:names[i],exact:true}).click();
@@ -146,7 +150,7 @@ test("Two phones play a series, restart a rematch, and view both records", async
     await lock(host,[0,1,2]);
     await lobby(rival).getByRole("button",{name:"Pick lineup",exact:true}).click();
     await lock(rival,[3,4,5]);
-    await host.getByRole("button",{name:"Enter battle",exact:true}).click();
+    await expect(host.locator(".battle-layout")).toBeVisible({timeout:15000});
     await expect(rival.locator(".battle-layout")).toBeVisible();
     const [game1] = await fixture.ok("rooms",undefined,0);
     if (realStats) for (const i of [0,1]) await fixture.ok(`rooms/${game1.id}/move`,{choice:"move 1"},i);
@@ -163,13 +167,14 @@ test("Two phones play a series, restart a rematch, and view both records", async
     for (const page of [host,rival]) {
       await expect(choice(page).getByRole("heading",{name:"Pick your private lineup"})).toBeVisible();
       await expect(choice(page).getByLabel("Best-of-three score")).toContainText("Game 2");
-      await choice(page).getByRole("tab",{name:"Collection"}).click();
+      await expect(choice(page).getByRole("tab",{name:"Collection"})).toHaveCount(0);
+      await expect(choice(page).getByRole("tab",{name:"Competitive"})).toHaveCount(0);
       await expect(choice(page).getByRole("group",{name:"Your revealed roster"}).getByRole("button")).toHaveCount(6);
       await expect(choice(page).getByRole("group",{name:/’s revealed roster/}).locator("button, [aria-pressed]")).toHaveCount(0);
     }
     await lock(host,[5,4,3]);
     await lock(rival,[2,1,0]);
-    await host.getByRole("button",{name:"Enter battle",exact:true}).click();
+    await expect(host.locator(".battle-layout")).toBeVisible({timeout:15000});
     const game2 = (await fixture.ok("rooms",undefined,0)).find(r=>r.started && !r.battle.ended);
     expect(game2.id).not.toBe(game1.id);
     if (realStats) for (const i of [0,1]) await fixture.ok(`rooms/${game2.id}/move`,{choice:"move 1"},i);

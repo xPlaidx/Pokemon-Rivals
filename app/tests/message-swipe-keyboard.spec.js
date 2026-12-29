@@ -3,7 +3,7 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 const qa=process.env.RIVALS_MESSAGES_QA;
 const nav=page=>page.getByRole("navigation",{name:"Main navigation"});
-async function enter(page,home=false) {
+async function enter(page,home=false,{sendDelay=0,includeGroup=false}={}) {
  const {store,client}=setup(), save=JSON.parse(store.getItem(GUEST_KEY)),p=save.player;
  Object.assign(p,{name:"PreviewTrainer",trainerId:"qa-message-swipe",currentRegion:"kanto",regionsOpen:["johto"],regionChampions:["kanto"],teamIds:p.party.slice(0,6).map(c=>c.id),balls:50,great:80,ultra:90,tower:{bp:57,best:29,symbols:{},run:null}});
  p.trainerBattles.rival.done=["champion"];p.party.forEach(c=>c.heldItem=null);
@@ -29,30 +29,37 @@ async function enter(page,home=false) {
    Object.defineProperty(window,"visualViewport",{value:vv,configurable:true});
  });
  const messages=Array.from({length:36},(_,i)=>({id:i+1,sender:i%2?"PreviewTrainer":"Trainer Friend",text:"Practice conversation "+(i+1),sentAt:Date.now()+i*1000}));
- const writes=[];
- await page.route("**/api/**",route=>{
+ const writes=[],sendBodies=[];
+ let nextMessageId=37;
+ const group={id:"qa-group",name:"QA Group",members:["PreviewTrainer","Trainer Friend"],unread:0,last:messages.at(-1)};
+ await page.route("**/api/**",async route=>{
    const req=route.request(),endpoint=new URL(req.url()).pathname.slice(5);
    if(req.method()==="POST") writes.push(endpoint);
+   if(["messages/send","groups/send"].includes(endpoint)&&req.method()==="POST"){
+     const body=req.postDataJSON();
+     sendBodies.push({endpoint,...body});
+     if(sendDelay)await new Promise(resolve=>setTimeout(resolve,sendDelay));
+     return route.fulfill({json:{message:{id:nextMessageId++,sender:"PreviewTrainer",text:body.text,sentAt:Date.now()}}});
+   }
    const data={health:{ok:true,apiVersion:1,battleRoomPreview:1,friendRivalries:1,frontierExpansion:1,frontierSeasons:1,parallelIdleVersion:1,idleSpecialBallsVersion:1,messagesInbox:1},
      me:state.player,battle:state.battle??null,rooms:[],"battle-rooms":[],
      friends:{friends:[{name:"Trainer Friend",online:true},{name:"Second Friend",online:false}],incoming:[],outgoing:[],loaded:true},
      alerts:{requests:[],outgoing:[],friends:[],challenges:[],messages:[{friend:"Trainer Friend",count:2,lastId:36}],groupMessages:[]},
-     "messages/inbox":{direct:[{name:"Trainer Friend",unread:2,last:messages.at(-1)}],groups:[],mutes:[]},
-     "messages/send":{message:{id:37,sender:"PreviewTrainer",text:req.method()==="POST"?req.postDataJSON()?.text:"",sentAt:Date.now()}},
-     messages:{messages,hasOlder:false,typing:false},"messages/mutes":{mutes:[]},"messages/read":{},groups:{groups:[]},trades:{trades:[]},"rivals/stats":{}};
+     "messages/inbox":{direct:[{name:"Trainer Friend",unread:2,last:messages.at(-1)}],groups:includeGroup?[group]:[],mutes:[]},
+     messages:{messages,hasOlder:false,typing:false},"groups/messages":{messages,hasOlder:false,typing:false},"groups/read":{},"messages/mutes":{mutes:[]},"messages/read":{},groups:{groups:includeGroup?[group]:[]},trades:{trades:[]},"rivals/stats":{}};
    return route.fulfill({json:Object.hasOwn(data,endpoint)?data[endpoint]:{}});
  });
  await page.goto("/");
  await expect(nav(page)).toBeVisible();
  await expect(page.locator(".opening-animation")).toHaveCount(0);
- if(home){await expect(page.locator(".page-home .topbar")).toBeVisible();return {writes,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};}
+ if(home){await expect(page.locator(".page-home .topbar")).toBeVisible();return {writes,sendBodies,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};}
  await page.evaluate(()=>window.dispatchEvent(new Event("rivals:open-battle")));
  await expect(page.locator(".battle-layout")).toBeVisible();
  const move=page.locator(".battle-move").first();
  await expect(move).toHaveAttribute("aria-disabled","false");
  const moveLabel=await move.getAttribute("aria-label");
  await page.locator(".battle-heading-actions").getByRole("button",{name:/^Messages/}).click();
- return {writes,move,moveLabel,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};
+ return {writes,sendBodies,move,moveLabel,dialog:page.getByRole("dialog",{name:"Messages",exact:true})};
 }
 async function keyboard(page,height,top,state="up") {
  await page.evaluate(({height,top,state})=>{
@@ -249,4 +256,86 @@ test("a seasonal Home announcement waits until Messages closes and still appears
  const notice=page.locator("dialog.world-event-announcement[open]");
  await expect(notice.getByRole("heading",{name:"Winter Festival"})).toBeVisible();
  await notice.getByRole("button",{name:"Got it"}).click();await expect(notice).toHaveCount(0);
+});
+
+
+for(const {group,width,height,visibleHeight} of [
+ {group:false,width:393,height:852,visibleHeight:460},
+ {group:true,width:852,height:393,visibleHeight:200},
+])test(`native Send preserves keyboard and exact draft across repeated ${group?"group":"direct"} sends (${width})`,async({page})=>{
+ await page.setViewportSize({width,height});
+ await page.addInitScript(()=>{
+  window.nativeCalls=[];
+  window.webkit={messageHandlers:{rivalsMessageEditor:{postMessage(body){
+   window.nativeCalls.push(body);
+   if(body.action==="open"){
+    window.nativeEditorId=body.id;document.documentElement.dataset.rivalsMessageEditor="active";
+   }
+   if(body.action==="close"){
+    delete document.documentElement.dataset.rivalsMessageEditor;
+    window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:body.id,type:"closed"}}));
+   }
+  }}}};
+ });
+ const {dialog,sendBodies}=await enter(page,false,{includeGroup:group,sendDelay:250});
+ if(group){
+  await dialog.getByRole("button",{name:/Open conversation with QA Group/}).click();
+  await expect(dialog.getByText("Practice conversation 36",{exact:true})).toBeVisible();
+ }else await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ await compose.tap();
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ await page.evaluate(visibleHeight=>{
+  document.documentElement.dataset.rivalsNativeKeyboardHeight=String(visibleHeight);
+  document.documentElement.dataset.rivalsNativeKeyboard="up";
+  window.dispatchEvent(new Event("rivals:native-keyboard"));
+ },visibleHeight);
+ const emit=(type,text)=>page.evaluate(({type,text})=>window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:window.nativeEditorId,type,text}})),{type,text});
+ await emit("text","First draft");
+ await expect(compose).toHaveValue("First draft");
+ await checkCover(page,dialog,visibleHeight,0,height);
+ const send=dialog.getByRole("button",{name:"Send",exact:true});
+ const latest=()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="layout").at(-1)?.sendButton);
+ await expect.poll(async()=>!!(await latest())?.enabled).toBe(true);
+ const overlay=await latest(), box=await send.boundingBox();
+ for(const [key,value] of Object.entries(box))expect(Math.abs(overlay[key]-value)).toBeLessThan(2);
+ // Native Send carries the final current text even if the last UIKit edit
+ // has not yet arrived in React. It does not create a synthetic blur/click.
+ await emit("send","First draft committed");
+ await expect.poll(()=>sendBodies.length).toBe(1);
+ expect(sendBodies[0].text).toBe("First draft committed");
+ expect(sendBodies[0].endpoint).toBe(group?"groups/send":"messages/send");
+ // Sending once should not consume a second edit while the response waits.
+ await emit("text","Second draft");
+ await expect(dialog.getByText("First draft committed",{exact:true})).toBeVisible();
+ await expect(compose).toHaveValue("Second draft");
+ await expect.poll(async()=>!!(await latest())?.enabled).toBe(true);
+ await emit("send","Second draft");
+ await expect(dialog.getByText("Second draft",{exact:true})).toBeVisible();
+ await expect(compose).toHaveValue("");
+ await expect.poll(async()=>!!(await latest())?.enabled).toBe(false);
+ expect(sendBodies.map(x=>x.text)).toEqual(["First draft committed","Second draft"]);
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ await checkCover(page,dialog,visibleHeight,0,height);
+ expect(await page.evaluate(()=>window.nativeCalls.filter(x=>["open","close"].includes(x.action)).map(x=>x.action))).toEqual(["open"]);
+ const log=dialog.getByRole("log",{name:"Conversation"});
+ await expect.poll(()=>log.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThan(3);
+ if(qa)await page.screenshot({path:`${qa}/native-send-retained-${width}.png`,scale:"css",animations:"disabled"});
+ await dialog.getByRole("button",{name:"Back to conversations"}).click();
+ await keyboard(page,null,0,"down");
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+});
+
+test("Web composer also keeps focus and stays at the latest message after Send",async({page})=>{
+ const {dialog,sendBodies}=await enter(page);await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ await compose.fill("Web fallback");
+ await compose.focus();
+ await keyboard(page,460,0);
+ await dialog.getByRole("button",{name:"Send",exact:true}).click();
+ await expect(dialog.getByText("Web fallback",{exact:true})).toBeVisible();
+ await expect(compose).toHaveValue("");
+ await expect(compose).toBeFocused();
+ expect(sendBodies.map(x=>x.text)).toEqual(["Web fallback"]);
+ await checkCover(page,dialog,460,0,852);
 });

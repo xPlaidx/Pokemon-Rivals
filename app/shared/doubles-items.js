@@ -55,6 +55,7 @@ export function chooseWithItems(b, sideId, choice, items, { commit = true } = {}
   for (let m = 1; m <= 4; m++) fills.push(`move ${m} 1`, `move ${m}`);
   let tries = [[]];
   for (const slot of slots) tries = tries.flatMap((t) => fills.map((f) => [...t, [slot, f]]));
+  let error = "", switchError = "";
   for (const attempt of tries) {
     const filled = new Map(attempt);
     side.clearChoice?.();
@@ -64,7 +65,12 @@ export function chooseWithItems(b, sideId, choice, items, { commit = true } = {}
       if (commit && b.allChoicesDone()) b.commitChoices();
       return true;
     }
+    error = side.choice.error || error;
+    if (/^Can't switch:/i.test(side.choice.error || "")) switchError = side.choice.error;
   }
   side.clearChoice?.();
+  // Retain only the engine's rejection, not any trial action. A failed
+  // switch may be masked by a later invalid placeholder move.
+  side.choice.error = switchError || error;
   return false;
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AppSelect, ColorSelect } from "./ui";
+import { FRIEND_BATTLE_PACING } from "./battle-playback-preferences.js";
 import { TEXT_SPEEDS } from "../shared/battle-pacing.js";
 import { NOTIFY_DEFAULTS } from "../shared/app-notifications.js";
 import { Section, Row, ToggleRow, SelectRow, ActionRow } from "./settings-ui";
@@ -39,7 +40,7 @@ const DEFAULTS = {
 };
 export const audioVolume = (type, base = 1) => mixedVolume(gamePreferences(), type, base);
 export const BATTLE_SPEEDS = [0.5, 1, 1.5, 2, 3];
-// Friend battles use normal text and 1× battle speed. main.jsx applies the override while the battle is on screen;
+// Friend battles use normal text and 1.25× battle speed. main.jsx applies the override while the battle is on screen;
 // saved settings stay untouched and apply again outside friend battles.
 let pacingForced = false;
 export function setForcedPacing(on) {
@@ -52,7 +53,7 @@ export const pacingOverridden = () => {
   const p = savedPreferences();
   return pacingForced && (p.textSpeed !== FRIEND_BATTLE_PACING.textSpeed || p.battleSpeed !== FRIEND_BATTLE_PACING.battleSpeed);
 };
-export const FRIEND_BATTLE_PACING = Object.freeze({ textSpeed: DEFAULTS.textSpeed, battleSpeed: 1 });
+export { FRIEND_BATTLE_PACING };
 export function gamePreferences() {
   const p = savedPreferences();
   return pacingForced ? { ...p, ...FRIEND_BATTLE_PACING } : p;

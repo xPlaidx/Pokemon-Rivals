@@ -116,14 +116,24 @@ for(const {format,label,direct} of [{format:"singles6",label:"Singles 6v6",direc
     await info.click();
     await expect(dialog.locator("#friend-roster-instructions")).toContainText(n===6?"All six revealed Pokémon will battle":`Choose ${n} from your revealed roster.`);
     await info.click();
-    await expect(dialog.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
-    await dialog.getByRole("tab",{name:"Collection"}).click();
+    await expect(dialog.getByRole("tab",{name:"Competitive"})).toHaveCount(0);
+    await expect(dialog.getByRole("tab",{name:"Collection"})).toHaveCount(0);
     const roster=dialog.getByRole("group",{name:"Your revealed roster"});
+    await expect(roster.getByRole("button")).toHaveCount(6);
+    await expect(roster.getByRole("button",{name:"Oddish",exact:true})).toHaveCount(0);
+    await expect(dialog.getByRole("button",{name:"Team Six Stack",exact:true})).toHaveCount(0);
+    if (shot) {
+      await expect(roster.getByRole("button",{name:"Eevee",exact:true})).toContainText("Competitive lead");
+      await expect(roster.getByRole("button",{name:"Eevee",exact:true})).toContainText("Liechi Berry");
+    }
     for(const mon of order.slice(0,n-1))await roster.getByRole("button",{name:mon,exact:true}).click();
     await expect(dialog.getByRole("button",{name:`Pick 1 more · ${n-1} of ${n}`})).toBeDisabled();
     await roster.getByRole("button",{name:order[n-1],exact:true}).click();
     await expect(dialog.getByRole("button",{name:`Lock lineup · ${n} of ${n}`})).toBeEnabled();
     await expect(roster.locator("button[aria-pressed=true]")).toHaveCount(n);
+    await expect(roster.getByRole("button",{name:`${order[0]}, lineup slot 1`,exact:true})).toContainText("Lead · 1");
+    await expect(roster.getByRole("button",{name:`${order[1]}, lineup slot 2`,exact:true})).toContainText(group==="Doubles"?"Lead · 2":"Slot 2");
+    if(n<6)await expect(roster.locator('button[aria-pressed="false"]')).toHaveCount(6-n);
     if(shot&&out){await roster.evaluate(el=>el.scrollIntoView({block:"center"}));await page.screenshot({path:`${out}/${label} six-member lineup.png`,animations:"disabled",scale:"css"});}
     await dialog.getByRole("button",{name:`Lock lineup · ${n} of ${n}`}).click();
   }
@@ -136,6 +146,11 @@ for(const {format,label,direct} of [{format:"singles6",label:"Singles 6v6",direc
   expect(a.battle.selfBalls).toHaveLength(n);expect(a.battle.opponentBalls).toHaveLength(n);
   expect(a.battle.format).toBe(format.startsWith("doubles")?"doubles":"singles");
   await expect(friend.locator(".battle-layout")).toBeVisible({timeout:15000});
+  // The host may wait on the Battles hub until explicitly entering the ready room.
+  const hostEnter=host.getByRole("button",{name:"Enter battle",exact:true});
+  await expect(host.locator(".battle-layout").or(hostEnter)).toBeVisible({timeout:15000});
+  if(await hostEnter.isVisible())await hostEnter.click();
+  for (const page of [host, friend]) await expect(page.locator(".battle-canvas")).toHaveAttribute("data-playback-speed","1.25",{timeout:20000});
   if(out){await friend.setViewportSize({width:393,height:852});await expect(friend.locator(".battle-intro-presentation")).toHaveCount(0,{timeout:15000});await friend.waitForTimeout(4000);await friend.screenshot({path:`${out}/${label} actual battle.png`,animations:"disabled",scale:"css"});}
  }finally{for(const fn of cleanup.reverse())await fn();}
 });

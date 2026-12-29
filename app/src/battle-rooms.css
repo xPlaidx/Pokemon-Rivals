@@ -3,7 +3,7 @@
 .battle-rooms h2 svg, .battle-room-ready { color: var(--accent); }
 .battle-rooms p { margin: 0; }
 .battle-room-formats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.battle-room-formats .btn { display: grid; justify-items: start; min-width: 0; gap: 2px; padding: 6px 10px; }
+.battle-room-formats .btn { display: grid; justify-items: center; text-align: center; min-width: 0; gap: 2px; padding: 6px 10px; }
 .battle-room-formats small, .battle-room-lobby small { font-weight: 500; font-size: .74rem; color: var(--muted); }
 .battle-room-formats .btn[aria-pressed="true"] small { color: inherit; }
 .battle-room-list { display: grid; gap: 8px; min-width: 0; }

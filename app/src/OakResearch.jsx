@@ -206,6 +206,14 @@ export function PokemonCandy({ player: p, pokemon: c, busy, blocked, onUse }) {
           >
             +
           </HoldButton>
+          <button
+            type="button"
+            className="btn secondary candy-max-button"
+            disabled={busy || blocked || max < 1 || amount >= max}
+            onClick={() => setQuantity(max)}
+          >
+            Max
+          </button>
         </div>
       </div>
       <button

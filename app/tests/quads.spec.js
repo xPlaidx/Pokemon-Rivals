@@ -96,7 +96,7 @@ for (const width of [320, 393, 430]) {
       await page.screenshot({ path: `work/quads/targets-${width}.png` });
       await aim.click();
     }
-    // Quads always plays at 1x now, so only the middle width plays a whole battle; the others play a few turns and check the layout.
+    // Quads always plays at the fixed friend-battle pace now, so only the middle width plays a whole battle; the others play a few turns and check the layout.
     await play(page, page.locator(".quads-teams"), width === 393 ? 400 : 3);
     if (width !== 393) {
       expect(errors).toEqual([]);

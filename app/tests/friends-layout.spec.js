@@ -4,7 +4,7 @@ test('friends can watch a live battle without battle controls',async({page})=>{
  await page.getByRole('button',{name:'Watch',exact:true}).click();
  const view=page.getByRole('dialog',{name:'Watch friend battle'});
  await expect(view).toContainText('Live · Turn 4');
- await expect(view.getByText("1×",{exact:true})).toBeVisible();
+ await expect(view.getByText("1.25×",{exact:true})).toBeVisible();
  await expect(view.locator(".battle-canvas")).toBeVisible();
  await view.getByRole("button",{name:"Cinematic",exact:true}).click();
  await expect(view.getByLabel('Pikachu HP: 75%')).toBeVisible();

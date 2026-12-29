@@ -5,6 +5,7 @@ import { avatarPortrait } from "./avatar";
 import BattleStage from "./BattleStage";
 import DoublesStage from "./DoublesStage";
 import "./spectator-battle.css";
+import { FRIEND_BATTLE_SPEED_LABEL } from "./battle-playback-preferences.js";
 import { spectatorPerspective } from "./spectator-perspective.js";
 
 // The normal stages own animation pacing and queue newly resolved events. Joining
@@ -72,7 +73,7 @@ export default function SpectatorView({ id, api, onClose }) {
         <button type="button" ref={closeButton} className="icon-button" aria-label="Close spectator view" onClick={onClose}><Icon name="close" /></button>
       </header>
       <div className="spectator-content">
-        <div className="spectator-status"><span className="spectator-format">{battle?.format==="doubles"?"Doubles":"Singles"} <span className="spectator-pace" title="Fixed spectator playback speed">1×</span></span><span role="status" className="spectator-live"><i className={result?"finished":""}/>{status}</span></div>
+        <div className="spectator-status"><span className="spectator-format">{battle?.format==="doubles"?"Doubles":"Singles"} <span className="spectator-pace" title="Fixed spectator playback speed">{FRIEND_BATTLE_SPEED_LABEL}</span></span><span role="status" className="spectator-live"><i className={result?"finished":""}/>{status}</span></div>
         {error&&<p role="status" className="spectator-error">{error}</p>}
         {!battle&&!error&&<p className="muted">Preparing battlefield…</p>}
         {battle&&resultShowing&&<SpectatorResult view={view} onClose={onClose} onReview={()=>setReview(true)}/>}

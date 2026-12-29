@@ -4,7 +4,7 @@ import { GUEST_KEY } from "../src/guest.js";
 
 const fastPacing = { battleSpeed: 3, textSpeed: "instant" };
 const slowPacing = { battleSpeed: 0.5, textSpeed: "slow" };
-const friendPacing = { battleSpeed: 1, textSpeed: "normal" };
+const friendPacing = { battleSpeed: 1.25, textSpeed: "normal" };
 
 async function effectivePacing(page) {
   return page.evaluate(async () => {
@@ -25,7 +25,7 @@ for (const [format, start] of [
   ["Triples", /Start triples battle/],
   ["Quads", /Start Quads battle/],
 ]) {
-  test(`${format} uses normal text and 1× battle speed without saving the override`, async ({ page }) => {
+  test(`${format} uses normal text and 1.25× battle speed without saving the override`, async ({ page }) => {
     const savedPacing = format === "Doubles" || format === "Quads" ? slowPacing : fastPacing;
     const { store } = setup();
     const save = JSON.parse(store.getItem(GUEST_KEY));
@@ -49,6 +49,7 @@ for (const [format, start] of [
     await page.getByRole("button", { name: start }).click();
     await expect(page.locator(".battle-layout")).toBeVisible();
     await expect.poll(() => effectivePacing(page)).toEqual(friendPacing);
+    await expect(page.locator(".battle-canvas")).toHaveAttribute("data-playback-speed", "1.25");
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("rivals.game-preferences.v1")))).toEqual(savedPacing);
 
     if (format === "Singles") {

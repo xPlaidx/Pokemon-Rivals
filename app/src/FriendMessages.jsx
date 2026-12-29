@@ -226,7 +226,7 @@ export default function FriendMessages({
     observer.observe(el);
     return () => observer.disconnect();
   }, [friend, creating]);
-  const nativeEditor = useMessageNativeEditor(sheet, {message:{value:draft,change:value=>onDraft(value),maxLength:1000}, search:{value:search,change:setSearch,maxLength:250}, group:{value:groupName,change:setGroupName,maxLength:80}});
+  const nativeEditor = useMessageNativeEditor(sheet, {message:{value:draft,change:value=>onDraft(value),send:value=>send(null,undefined,undefined,value),maxLength:1000}, search:{value:search,change:setSearch,maxLength:250}, group:{value:groupName,change:setGroupName,maxLength:80}});
   const blurEditor = () => {
     const native = nativeEditor.dismiss();
     const editor = messageEditor(sheet.current);
@@ -288,9 +288,12 @@ export default function FriendMessages({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose, friend, creating, directOnly]);
-  const send = async (e, quick, kind) => {
+  const send = async (e, quick, kind, nativeDraft) => {
     e?.preventDefault?.();
-    const text = (quick ?? draft).trim();
+    // UIKit supplies the exact current draft, including any text just committed
+    // before tapping Send. Preserve edits typed while the request is pending.
+    const sentDraft = nativeDraft ?? draft;
+    const text = (quick ?? sentDraft).trim();
     if (busy || sendInFlight.current || !text || !friend || [...text].length > 500) return;
     sendInFlight.current = true;
     const key = generation.current;
@@ -320,7 +323,7 @@ export default function FriendMessages({
           ...new Map([...old, result.message].map((r) => [r.id, r])).values(),
         ].sort((a, b) => a.id - b.id),
       );
-      if (quick === undefined && drafts.current.get(friend) === draft) {
+      if (quick === undefined && drafts.current.get(friend) === sentDraft) {
         drafts.current.delete(friend);
         setDraft("");
       }
@@ -823,7 +826,7 @@ export default function FriendMessages({
                 aria-label="Message"
               />
               <button className="btn primary message-send" aria-label="Send"
-                onPointerDown={(e) => { if (document.activeElement === composer.current) e.preventDefault(); }}
+                onPointerDown={(e) => { if (nativeEditor.active === "message" || document.activeElement === composer.current) e.preventDefault(); }}
                 disabled={busy || !friend || !draft.trim() || [...draft.trim()].length > 500}>
                 <span aria-hidden="true">↑</span>
               </button>

@@ -17,7 +17,7 @@ import { MONEY_CAP as HUNT_MONEY_CAP } from "../shared/money.js";
 import { STACK_MAX as HUNT_STACK_MAX } from "../shared/stack.js";
 import { addTrainerXP as addHuntTrainerXP } from "../shared/trainer-progress.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
-import { battleChoiceError } from "../shared/battle-choice.js";
+import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
@@ -1095,27 +1095,31 @@ export function createGuestClient(
         if (!entry || entry.battle.ended) throw Error("Start a battle first.");
         if (isQuads(entry.battle)) {
           // A Quads battle: your choice, the three trainer AIs' choices, then the turn (and any replacement they owe).
-          if (!validBattleChoice(body.choice, false) || !entry.battle.p1.choose(body.choice))
-            throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          if (!validBattleChoice(body.choice, false))
+            throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
+          if (!entry.battle.p1.choose(body.choice))
+            throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
           playQuadsTurn(entry.battle);
           result = { player: details(p), battle: view(entry) };
         } else if (isFfa(entry.battle)) {
           // A three-way battle: your choice, the AI trainers' choices, then the turn (and any replacement they owe).
-          if (!validBattleChoice(body.choice, false) || !entry.battle.p1.choose(body.choice))
-            throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          if (!validBattleChoice(body.choice, false))
+            throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
+          if (!entry.battle.p1.choose(body.choice))
+            throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
           playFfaTurn(entry.battle);
           result = { player: details(p), battle: view(entry) };
         } else {
         if (
           !validBattleChoice(body.choice, entry.battle.gameType === "doubles")
         )
-          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
         // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
         const doublesTurn = entry.battle.gameType === "doubles",
           { engine, items } = doublesTurn ? splitItemChoice(body.choice) : { engine: body.choice, items: [] },
           commitItems = prepareDoublesItems(p, entry.battle, "p1", items);
         if (!chooseWithItems(entry.battle, "p1", engine, items))
-          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
         commitItems();
         markHuntRewardEncounter(p, entry.kind, body.huntRewards);
         rememberParticipant(entry);

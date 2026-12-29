@@ -1,14 +1,29 @@
-# Current release — December 28, 2026
+# Current release — December 29, 2026
 
 [Explore the full current-build screenshot showcase](SHOWCASE.md).
 
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.1** | **582** |
-| Shared game server | 5.6.1 | 581 |
+| Beta | **5.6.2** | **584** |
+| Shared game server | 5.6.2 | 583 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.1 adds full-team friend battles and interface improvements; the shared server is updated. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.2 improves friend battle entry and switching, EV candy training and Messages; the shared server is updated. Earlier entries are historical.
+
+## Beta 5.6.2 — build 584
+
+**App + server:** Accurate switch rejection messages preserve the battle engine's reason. Trapping is explained only in the battle dialogue; no duplicate control alert. Taunt alone does not prevent switching.
+
+**App improvements:**
+- Centered Battle Rooms titles. When all lineups lock, both trainers enter automatically from Battles; a Battle Ready popup offers Enter or Later elsewhere without interrupting active encounters or Messages.
+- After the six-Pokémon reveal, only the six locked Pokémon/builds appear for private lineup and lead order. No extra Collection or Competitive tabs.
+- Friend battles and spectating share 1.25× playback across formats; solo settings are unchanged.
+- Max selects the useful family candies for the selected EV stat, capped by stock and available capacity. Use applies the selection.
+- Sending keeps the native iOS keyboard open and preserves edits while a message is sending.
+
+30 focused server tests and 6 current-build browser checks passed, plus the earlier combined battle-room, Messages and interface regression suites. The signed app and widget were verified; shared server 5.6.2 (583) is active. Main remains 5.6.0 (579). Physical iPhone keyboard animation still needs a device retest.
+
+<p align="center"><img src="images/latest-5.6.2/Battle-ready.png" width="193" alt="Battle Ready popup"><img src="images/latest-5.6.2/Private-lineup.png" width="193" alt="Locked roster"><img src="images/latest-5.6.2/Candy-Max.png" width="193" alt="Candy Max"></p>
 
 ## Beta 5.6.1 — build 582
 

@@ -1,3 +1,4 @@
+import { awaitingFriendRoom, liveReadyRoom, friendEntryDisposition } from "./friend-room-entry.js";
 import { itemSuccessText } from "./item-success-feedback.js";
 import { interrupted, verifyPayload, readOnceMore } from "./response-check.js";
 import { PokerusMark } from "./PokerusMark";
@@ -406,6 +407,9 @@ function App() {
   }, []);
   const [prefs, setPrefs] = useGamePreferences();
   const enteredRooms = useRef(new Set());
+  const friendEntryInFlight = useRef(null);
+  const friendEntryPrompted = useRef(new Set());
+  const friendEntryDismissed = useRef(new Set());
   const [battleIntro, setBattleIntro] = useState(false);
   const [wildBattleSequence, setWildBattleSequence] = useState(0);
   const [growth, setGrowth] = useState(null);
@@ -667,6 +671,8 @@ function App() {
     [rooms, setRoomList] = useState([]),
     [roomSync, setRoomSync] = useState("loading"),
     [roomId, setRoomId] = useState(null),
+    [waitingFriendRoom, setWaitingFriendRoom] = useState(null),
+    [friendEntryOffer, setFriendEntryOffer] = useState(null),
     [battleLobbies, setBattleLobbies] = useState([]),
     [lobbiesAvailable, setLobbiesAvailable] = useState(null),
     [roomPreviewAvailable, setRoomPreviewAvailable] = useState(false),
@@ -1297,12 +1303,18 @@ function App() {
     if (Array.isArray(next)) setRoomSync("ready");
     setRoomList(next);
   }
+  const roomListNow = useRef(rooms);
+  roomListNow.current = rooms;
   const currentRoom = rooms.find((r) => r.id === roomId);
   const lobbyActive = battleLobbies.some(r => r.joined);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
   const activeBattle = currentRoom?.battle || battle;
+  // Trapping is battle narration, not a second alert in the command tray.
+  // Preserve the usual control alert for other errors (network, result saves, etc.).
+  const switchLockMessage = /^Your Pokémon is trapped and can[’']t switch out\./.test(battleActionError) ? battleActionError : "";
+  const commandActionError = switchLockMessage ? "" : battleActionError;
   // The native and web soundtrack select the same regional victory cue.
   const audioRegion = areaFor(p?.expeditionLocation)?.region || p?.currentRegion || "kanto";
   useLayoutEffect(() => { setBattleAudioRegion(audioRegion); }, [audioRegion]);
@@ -1871,6 +1883,11 @@ function App() {
     setRestoreError("");
     setRooms([]);
     setRoomId(null);
+    setWaitingFriendRoom(null);
+    setFriendEntryOffer(null);
+    friendEntryPrompted.current.clear();
+    friendEntryDismissed.current.clear();
+    friendEntryInFlight.current = null;
     setRoomSync("loading");
     setFriendsData({ friends: [], incoming: [], outgoing: [], loaded: false });
     const epoch = navigationEpoch.current;
@@ -1937,11 +1954,12 @@ function App() {
     const interval=setInterval(check,15000);document.addEventListener("visibilitychange",check);check();
     return()=>{cancelled=true;clearInterval(interval);document.removeEventListener("visibilitychange",check)};
   },[p?.name,p?.seasonView?.day,token,guest]);
-  // Friend rooms: poll quickly only while a battle room is open, slowly on the Battles tab, and not at all
-  // elsewhere or while the app is in the background (saves data and battery).
+  // Poll quickly for an active battle or an explicitly locked lineup. Away
+  // from Battles, only that pending start keeps the room read alive; nothing
+  // else increases background traffic or polls while the app is hidden.
   useEffect(() => {
     if (!token || !p || guest) return;
-    const every = roomId || (page === "friends" && lobbyActive) ? 2000 : page === "friends" ? 6000 : 0;
+    const every = roomId || waitingFriendRoom || (page === "friends" && lobbyActive) ? 2000 : page === "friends" ? 6000 : 0;
     let cancelled = false;
     // Share in-flight reads across tab changes, ignoring results after cleanup.
     // An unavailable room list must not block the friends list or messaging.
@@ -1955,6 +1973,14 @@ function App() {
         if (cancelled || roomRead.current !== read) return;
         setRoomList(list);
         setRoomSync("ready");
+        if (waitingFriendRoom) {
+          const pending = list.find(r => r.id === waitingFriendRoom);
+          if (!liveReadyRoom(pending) && !awaitingFriendRoom(pending, p.name)) {
+            setWaitingFriendRoom(id => id === waitingFriendRoom ? null : id);
+            setFriendEntryOffer(id => id === waitingFriendRoom ? null : id);
+            friendEntryPrompted.current.delete(waitingFriendRoom);
+          }
+        }
         if (restoreRoom.current) {
           restoreRoom.current = false;
           const pending = resumeRoom.current;
@@ -1995,7 +2021,7 @@ function App() {
     const poll = () => { void pollRooms(); void pollFriends(); };
     retryRooms.current = () => { setRoomSync("loading"); void pollRooms(); };
     poll();
-    const timer = every ? setInterval(poll, every) : null;
+    const timer = every ? setInterval(waitingFriendRoom && !roomId && page !== "friends" ? pollRooms : poll, every) : null;
     document.addEventListener("visibilitychange", poll);
     window.addEventListener("online", poll);
     return () => {
@@ -2005,7 +2031,7 @@ function App() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", poll);
     };
-  }, [token, p?.name, roomId, guest, page === "friends", lobbyActive]);
+  }, [token, p?.name, roomId, guest, page === "friends", lobbyActive, waitingFriendRoom]);
   // Friend alerts: every 20 seconds while the app is open and visible, and again when it returns to the front.
   // A new request or challenge shows a banner (tap it to open Battles) and a dot on the Battles tab.
   useEffect(() => {
@@ -3562,20 +3588,33 @@ function App() {
       if (!d.battle && currentPage.current === "battle") setPage("explore");
     });
   }
-  function enterRoom(room) {
+  function enterRoom(room, guard = null, onDeferred = null) {
+    // The ready response, room poll and manual resume may arrive together.
+    // One room gets one shutter/intro; never restart it while it is entering.
+    if (friendEntryInFlight.current || (pageNow.current === "battle" && roomId === room.id)) return;
     const intro =
       !enteredRooms.current.has(room.id) &&
       room.battle?.turn === 1 &&
       !room.battle?.ended;
-    enteredRooms.current.add(room.id);
+    const entry = { id: room.id };
+    friendEntryInFlight.current = entry;
     const apply = () => {
+      if (friendEntryInFlight.current !== entry) return;
+      if (guard && !guard()) {
+        onDeferred?.();
+        return;
+      }
+      enteredRooms.current.add(room.id);
+      setWaitingFriendRoom(id => id === room.id ? null : id);
+      setFriendEntryOffer(id => id === room.id ? null : id);
       setBattleIntro(intro);
       setRoomId(room.id);
       setBattleMenu("fight");
       setPage("battle");
     };
-    if (intro) enterBattle(apply);
-    else apply();
+    const clear = () => { if (friendEntryInFlight.current === entry) friendEntryInFlight.current = null; };
+    if (intro) enterBattle(apply, Promise.resolve(room)).finally(clear);
+    else { try { apply(); } finally { clear(); } }
   }
   async function practice() {
     await run(async () => {
@@ -3850,9 +3889,17 @@ function App() {
       if (out.room?.battle) {
         setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
         setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
-        enterRoom(out.room);
+        friendEntryDismissed.current.delete(room.id);
+        setWaitingFriendRoom(room.id);
       } else if (out.lobby) {
         setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+        if (!revealing && out.lobby.seats.some(seat => seat.name === p.name && seat.ready)) {
+          // Discard a poll issued before this acknowledged lock. Its earlier
+          // unready snapshot must not erase the new wait intent.
+          roomRead.current = null;
+          friendEntryDismissed.current.delete(room.id);
+          setWaitingFriendRoom(room.id);
+        }
       }
     } catch (error) {
       await refreshBattleLobbies();
@@ -3865,8 +3912,13 @@ function App() {
     if (out.room?.battle) {
       setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
       setRooms(prev => [...prev.filter(r => r.id !== room.id), out.room]);
-      enterRoom(out.room);
-    } else if (out.lobby) setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+      setWaitingFriendRoom(room.id);
+    } else if (out.lobby) {
+      setWaitingFriendRoom(id => id === room.id ? null : id);
+      setFriendEntryOffer(id => id === room.id ? null : id);
+      friendEntryPrompted.current.delete(room.id);
+      setBattleLobbies(prev => [out.lobby, ...prev.filter(r => r.id !== room.id)]);
+    }
   });
   const inviteOpenLobby = async (room, seat, name, cancel = false) => {
     let ok = false;
@@ -3890,6 +3942,9 @@ function App() {
   });
   const leaveLobby = room => run(async () => {
     await api(`battle-rooms/${room.id}/leave`, {});
+    setWaitingFriendRoom(id => id === room.id ? null : id);
+    setFriendEntryOffer(id => id === room.id ? null : id);
+    friendEntryPrompted.current.delete(room.id);
     lobbyEpoch.current++;
     setBattleLobbies(prev => prev.filter(r => r.id !== room.id));
     await refreshBattleLobbies();
@@ -4001,6 +4056,9 @@ function App() {
       setCancelRoomAsk(null);
       await api(r.format ? `battle-rooms/${r.id}/close` : `rooms/${r.id}/cancel`, {});
       if (r.format) {
+        setWaitingFriendRoom(id => id === r.id ? null : id);
+        setFriendEntryOffer(id => id === r.id ? null : id);
+        friendEntryPrompted.current.delete(r.id);
         lobbyEpoch.current++;
         setBattleLobbies(prev => prev.filter(room => room.id !== r.id));
       }
@@ -4180,6 +4238,62 @@ function App() {
     }
   });
   const [centerOpen, setCenterOpen] = useState(false);
+  const friendEntryOverlay = () => messageOverlayNow.current !== null ||
+    keyboardIsUp() || editingText() ||
+    Array.from(document.querySelectorAll('[aria-modal="true"], dialog[open]')).some(el =>
+      !el.closest("[data-friend-ready]") && el.getClientRects().length > 0);
+  const readyFriendRoom = rooms.find(r => r.id === waitingFriendRoom && liveReadyRoom(r));
+  const friendEntryOccupied = !p || battleInProgress || page === "battle" || !!p.gymRun?.active ||
+    !!p.leagueRun?.active || !!huntSummary || !!huntRetry || !!huntHandoff;
+  const friendEntryBusy = busy || presenting || shutter !== "idle" || !!setup;
+  const dismissFriendReady = id => {
+    friendEntryDismissed.current.add(id);
+    setWaitingFriendRoom(current => current === id ? null : current);
+    setFriendEntryOffer(current => current === id ? null : current);
+  };
+  const startReadyFriendRoom = room => {
+    if (!liveReadyRoom(room) || friendEntryInFlight.current || friendEntryOccupied || friendEntryBusy || document.hidden) return;
+    const session = token, owner = p.trainerId || p.name, epoch = navigationEpoch.current;
+    setFriendEntryOffer(null);
+    // Recheck after the existing shutter's asset warmup. A newly opened
+    // encounter, sign-out, navigation or modal must not be replaced by this.
+    enterRoom(room, () =>
+      getToken() === session && (playerNow.current?.trainerId || playerNow.current?.name) === owner &&
+      navigationEpoch.current === epoch && !playerNow.current?.encounter &&
+      !playerNow.current?.gymRun?.active && !playerNow.current?.leagueRun?.active &&
+      !liveBattleRef.current && pageNow.current !== "battle" && !friendEntryOverlay() &&
+      roomListNow.current.some(r => r.id === room.id && liveReadyRoom(r)),
+      () => {
+        friendEntryPrompted.current.add(room.id);
+        setWaitingFriendRoom(room.id);
+      });
+  };
+  // If a fresh login/reload still has an acknowledged waiting lineup, adopt
+  // it from the server. Never adopt old started rooms (manual resume remains
+  // the existing recovery path), nor recreate a dismissed notification.
+  useEffect(() => {
+    if (!token || guest || !p || waitingFriendRoom || roomId || friendEntryInFlight.current) return;
+    const waiting = battleLobbies.find(r => r.joined &&
+      r.seats.some(seat => seat.name === p.name && seat.ready) &&
+      !friendEntryDismissed.current.has(r.id) && !enteredRooms.current.has(r.id));
+    if (waiting) setWaitingFriendRoom(waiting.id);
+  }, [battleLobbies, waitingFriendRoom, roomId, token, p?.name, guest]);
+  // When the last trainer locks, host and invitee follow the same path. If
+  // the waiting trainer has left the hub or opened a modal, offer one prompt
+  // once it is safe without interrupting their current task.
+  useEffect(() => {
+    if (!readyFriendRoom || friendEntryInFlight.current || enteredRooms.current.has(readyFriendRoom.id)) return;
+    const id = readyFriendRoom.id;
+    const overlay = friendEntryOverlay();
+    if (page !== "friends" || overlay) friendEntryPrompted.current.add(id);
+    const disposition = friendEntryDisposition({ ready: true, page, overlay, hidden: document.hidden,
+      busy: friendEntryBusy || lock.current, occupied: friendEntryOccupied, prompted: friendEntryPrompted.current.has(id) });
+    if (disposition === "wait") {
+      if (friendEntryOffer === id) setFriendEntryOffer(null);
+    } else if (disposition === "offer") {
+      if (friendEntryOffer !== id) setFriendEntryOffer(id);
+    } else startReadyFriendRoom(readyFriendRoom);
+  });
   const pokemonHeading = p && (
     <SectionHeading title="My Pokémon">
       <span className="heading-shortcuts">
@@ -5492,6 +5606,7 @@ function App() {
                         <DoublesStage
                           key={`${currentRoom?.id || `quads-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={quadsAsDoubles(activeBattle)}
+                          actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
@@ -5503,6 +5618,7 @@ function App() {
                         <FfaStage
                           key={`${currentRoom?.id || `ffa-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
+                          actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
@@ -5512,6 +5628,7 @@ function App() {
                         <DoublesStage
                           key={`${currentRoom?.id || `doubles-${wildBattleSequence}`}:${battleSerial.current.serial}`}
                           battle={activeBattle}
+                          actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
                           onPresentationChange={setPresenting}
@@ -5525,6 +5642,7 @@ function App() {
                         // A friend's singles battle is a trainer battle on screen: the friend's trainer stands across the field,
                         // wearing the picture they chose, and throws each ball (a room's snapshot has no kind of its own).
                         battle={normalizedFriendBattle ? { ...activeBattle, kind: activeBattle.kind || "friend", opponentAvatar: friendsData.friends.find((f) => f.name === activeBattle.opponent?.trainer)?.avatar || SIMULATED_AVATARS[String(activeBattle.opponent?.trainer || "").toLowerCase()] } : activeBattle}
+                        actionMessage={switchLockMessage}
                         playIntro={battleIntro}
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
@@ -5546,7 +5664,7 @@ function App() {
                             battle={activeBattle}
                             busy={busy}
                             presenting={presenting}
-                            error={battleActionError}
+                            error={commandActionError}
                             waitingFor={currentRoom ? currentRoom.names?.filter((n) => n !== p.name).join(" and ") : null}
                             shortcuts={friendBattle && currentRoom?.names?.length > 1 ? renderBattleMessages() : null}
                             deadline={currentRoom?.deadline || null}
@@ -5781,7 +5899,7 @@ function App() {
                                 battle={activeBattle}
                                 busy={busy}
                                 presenting={presenting}
-                                error={battleActionError}
+                                error={commandActionError}
                                 waitingFor={currentRoom && (currentRoom.host === p.name ? currentRoom.guest : currentRoom.host)}
                                 onChoose={move}
                                 shortcuts={friendBattle ? renderBattleMessages() : null}
@@ -5791,7 +5909,7 @@ function App() {
                               />
                             ) : (
                               <>
-                                {battleActionError && <p className="battle-action-error" role="alert">{battleActionError}</p>}
+                                {commandActionError && <p className="battle-action-error" role="alert">{commandActionError}</p>}
                                 {/* Choosing a replacement for a fainted Pokémon: only the partner list, no Fight / Bag / Run. */}
                                 {!activeBattle.request?.forceSwitch && (
                                 <div className={`battle-command-row${!friendBattle && (battle?.tower || battle?.kind !== "wild") ? " no-quick" : ""}`}>
@@ -6369,7 +6487,7 @@ function App() {
                     <NotificationSettings onTestPush={guest ? null : () => sendTestPush(api)} />
                   ) : (
                     <>
-                      <Section title="Speed" hint="Triples and Quads always play at Normal text and 1x battle speed.">
+                      <Section title="Speed" hint="Friend battles always play at Normal text and 1.25× battle speed.">
                         <BattleTextSettings value={prefs.textSpeed} onChange={(textSpeed) => setPrefs({ textSpeed })} />
                         <BattleSpeedSettings value={prefs.battleSpeed} onChange={(battleSpeed) => setPrefs({ battleSpeed })} />
                       </Section>
@@ -7052,6 +7170,17 @@ function App() {
       <Celebration />
       <PopupScrollLock />
       <PopupStandard />
+      {friendEntryOffer && readyFriendRoom?.id === friendEntryOffer && !friendEntryOccupied && !friendEntryBusy && (
+        <div className="modal-backdrop" data-friend-ready="" onClick={e => { if (e.target === e.currentTarget) dismissFriendReady(friendEntryOffer); }}>
+          <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label="Battle ready">
+            <span className="tip-badge"><Icon name="battle" size={26} /></span>
+            <h2>Battle ready!</h2>
+            <p>Everyone has locked in. Your friend battle is ready to begin.</p>
+            <button className="btn primary" type="button" onClick={() => startReadyFriendRoom(readyFriendRoom)}>Enter battle</button>
+            <button className="btn secondary" type="button" onClick={() => dismissFriendReady(friendEntryOffer)}>Later</button>
+          </div>
+        </div>
+      )}
       {shutter === "route" ? <RouteWait /> : <BattleShutter phase={shutter} />}
       <SpringOverscroll enabled={!!p && page !== "battle"} />
       {christmasModal && christmasGiftOpen && page==="home" && !p.encounter && (!activeBattle || activeBattle.ended) && !huntHatchBreak && !giftDelivery && !rewards.length && !evolutionFirst && !setup && !welcomeOpen && !confirm && !showFinale && !regionReveal && !(offeredRegion && offerLater !== offeredRegion) && !stepsAskOpen && !changedOpen && !appUpdate.prompt && !catchSummary && !growth?.capture && !eggHatching && (

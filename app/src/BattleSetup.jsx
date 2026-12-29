@@ -41,11 +41,14 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         : fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
   const [tab, setTab] = useState("competitive"); // where the team is picked from: the Collection or the Competitive teams and builds
   const toggle = (id) => {
-    setItems((now) => { const { [id]: _, ...rest } = now; return rest; });
-    setBuilds((now) => {
-      const { [id]: _, ...rest } = now;
-      return rest;
-    });
+    // A revealed roster is immutable. Only alter the ordered selection here.
+    if (!liningUp) {
+      setItems((now) => { const { [id]: _, ...rest } = now; return rest; });
+      setBuilds((now) => {
+        const { [id]: _, ...rest } = now;
+        return rest;
+      });
+    }
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length < size.max ? [...now, id] : now));
   };
   const choose = (next) => {
@@ -113,7 +116,6 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               {revealing ? "All battles are Lv. 50. Builds, moves and held items lock before your opponent reveals their roster. Only species, forms and shiny appearance are shared."
                 : isFullTeamFriendFormat(style) ? "All six revealed Pokémon will battle. Choose their private order. Builds and held items are locked."
                   : `Choose ${size.max} from your revealed roster. Builds and held items are locked; only your selection and order can change.`}
-              {liningUp && " Saved teams select Pokémon only; their locked builds stay unchanged."}
             </div>}
           </> : <p className="muted small">Tap {size.max} Pokémon; they lead in tap order. All battle at Lv. {FRIEND_BATTLE_LEVEL}, saved levels unchanged.</p>}
           {liningUp && opponentRosters.map(({ name, roster }) => <section key={name} className="battle-lineup-opponent">
@@ -121,25 +123,27 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
           </section>)}
           {short && <p className="small battle-setup-short" role="status">You need at least {squadSize.min} Pokémon available for a friend battle.</p>}
           {liningUp && !lockedBuilds && <p className="small battle-setup-short" role="status">The game server must support locked builds before you can choose your lineup.</p>}
-          <SourceTabs value={tab} onChange={setTab} />
-          {liningUp && tab === "collection" ? (
-            <><div className="battle-private-lineup" role="group" aria-label="Your revealed roster">
+          {!liningUp && <SourceTabs value={tab} onChange={setTab} />}
+          {liningUp ? (
+            <section className="friend-private-roster">
+              <strong>Your revealed roster</strong>
+              <div className="battle-private-lineup" role="group" aria-label="Your revealed roster">
               {allowedRoster.map(id => {
                 const c = pool.find(mon => mon.id === id);
                 if (!c) return null;
                 const pos = picked.indexOf(id);
                 return <button key={id} type="button" className="btn secondary" aria-pressed={pos >= 0}
                     aria-label={`${c.nickname || c.species}${pos >= 0 ? `, lineup slot ${pos + 1}` : ""}`}
-                    disabled={busy || (pos < 0 && picked.length >= size.max)} onClick={() => toggle(id)}>
+                    disabled={busy || !canPick(c) || (pos < 0 && picked.length >= size.max)} onClick={() => toggle(id)}>
                   <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={44} />
                   <span>{c.nickname || c.species}</span>
                   <small className="friend-locked-build"><Icon name="lock" size={12}/> {lockedBuilds?.[id]?.name || "Base"}</small>
                   {lockedBuilds?.[id]?.item && <small className="friend-locked-item">{ITEMS[lockedBuilds[id].item]?.name || lockedBuilds[id].item}</small>}
-                  {pos >= 0 && <small>Slot {pos + 1}</small>}
+                  <small className="friend-lineup-position">{pos >= 0 ? (pos < (isDoublesFriendFormat(style) ? 2 : 1) ? `Lead · ${pos + 1}` : `Slot ${pos + 1}`) : ""}</small>
                 </button>;
               })}
-            </div>
-            </>
+              </div>
+            </section>
           ) : tab === "collection" ? (
             <TeamPicker
               player={player}
@@ -152,7 +156,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
             />
           ) : (
-            <CompetitivePicker compactHelp={revealing || liningUp} previewRoster={revealing} privateLineup={liningUp} player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); if (!liningUp) { setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id) && (b[id] || null) === (builds[id] || null)))); } }} />
+            <CompetitivePicker compactHelp={revealing} previewRoster={revealing} player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id) && (b[id] || null) === (builds[id] || null)))); }} />
           )}
           {revealing && picked.length > 0 && <section className="friend-preview-builds" aria-label="Preview roster builds">
             <strong>Roster builds <small>{picked.length}/{revealCount}</small></strong>

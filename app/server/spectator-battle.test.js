@@ -50,16 +50,23 @@ test("spectator perspective swaps both sides without exposing or rewriting event
   assert.equal(spectatorPerspective(b,0),b);assert.equal(b.side,"p1");
 });
 
-import {playbackPreferences} from "../src/battle-playback-preferences.js";
-import {holdMs} from "../shared/battle-pacing.js";
-test("spectator pacing is fixed at normal 1x without changing the player or friend battle preferences",()=>{
+import {playbackPreferences, FRIEND_BATTLE_PACING} from "../src/battle-playback-preferences.js";
+import {holdMs, scaledMs, typeMs} from "../shared/battle-pacing.js";
+test("spectator pacing is fixed at normal 1.25x without changing the player or friend battle preferences",()=>{
  for(const battleSpeed of [.5,1,1.5,2,3])for(const textSpeed of ["normal","instant","fast"]){
   const p={battleSpeed,textSpeed,visualStyle:"gen4"};
   const watched=playbackPreferences(p,true);
-  assert.equal(watched.battleSpeed,1);assert.equal(watched.textSpeed,"normal");
+  assert.equal(watched.battleSpeed,1.25);assert.equal(watched.battleSpeed,FRIEND_BATTLE_PACING.battleSpeed);assert.equal(watched.textSpeed,"normal");
   assert.equal(watched.visualStyle,"gen4");
-  assert.equal(holdMs("Thunderbolt!",watched),holdMs("Thunderbolt!",{battleSpeed:1,textSpeed:"normal"}));
+  assert.equal(holdMs("Thunderbolt!",watched),holdMs("Thunderbolt!",FRIEND_BATTLE_PACING));
   assert.equal(playbackPreferences(p,false),p);
   assert.equal(p.battleSpeed,battleSpeed);assert.equal(p.textSpeed,textSpeed);
  }
+});
+
+test("friend 1.25x playback takes 80% of normal animation, text, and reading time",()=>{
+ const text="Thunderbolt!";
+ assert.equal(scaledMs(1000,FRIEND_BATTLE_PACING.battleSpeed),800);
+ assert.ok(Math.abs(typeMs(text,"normal",FRIEND_BATTLE_PACING.battleSpeed)-typeMs(text,"normal",1)*.8)<1e-9);
+ assert.ok(Math.abs(holdMs(text,FRIEND_BATTLE_PACING)-holdMs(text,{battleSpeed:1,textSpeed:"normal"})*.8)<1e-9);
 });

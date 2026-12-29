@@ -1,6 +1,19 @@
 # Pokémon Rivals changelog
 
-**Live December 28, 2026: Main 5.6.0 (579) · Beta 5.6.1 (582) · shared server 5.6.1 (581).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.2 (584) · shared server 5.6.2 (583).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.2 — build 584
+
+**App + server:** Accurate switch rejection messages preserve the battle engine's reason. Trapping is explained only in the battle dialogue; no duplicate control alert. Taunt alone does not prevent switching.
+
+**App improvements:**
+- Centered Battle Rooms titles. When all lineups lock, both trainers enter automatically from Battles; a Battle Ready popup offers Enter or Later elsewhere without interrupting active encounters or Messages.
+- After the six-Pokémon reveal, only the six locked Pokémon/builds appear for private lineup and lead order. No extra Collection or Competitive tabs.
+- Friend battles and spectating share 1.25× playback across formats; solo settings are unchanged.
+- Max selects the useful family candies for the selected EV stat, capped by stock and available capacity. Use applies the selection.
+- Sending keeps the native iOS keyboard open and preserves edits while a message is sending.
+
+30 focused server tests and 6 current-build browser checks passed, plus the earlier combined battle-room, Messages and interface regression suites. The signed app and widget were verified; shared server 5.6.2 (583) is active. Main remains 5.6.0 (579). Physical iPhone keyboard animation still needs a device retest.
 
 ## Beta 5.6.1 — build 582
 
