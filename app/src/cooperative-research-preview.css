@@ -190,18 +190,15 @@ html body .coop-sheet .coop-sheet-note{font-size:.75rem;line-height:1.35;margin:
 .combined-requests .oak-request-actions{gap:6px}
 .combined-requests .oak-time{font-size:.67rem;padding:5px 8px}
 .combined-requests .oak-request-actions .btn{flex:none;min-width:70px;min-height:34px;padding:4px 10px;font-size:.77rem}
-.combined-project-title{margin-top:4px}
-.combined-project-title .info-button,.combined-project-title .icon-button{min-width:32px;min-height:32px;width:32px;height:32px;padding:0}
+.combined-project-break{margin:4px 0 0;justify-content:flex-start;gap:10px;padding-top:4px}
+.combined-project-break>span{height:1px;flex:1;background:var(--line)}
+.combined-project-break h2{white-space:nowrap}
 .combined-completed summary{display:flex;align-items:center;gap:8px}
 .combined-completed summary>span{flex:1;display:flex;align-items:center;gap:7px}
 .combined-completed summary>span svg{color:var(--accent)}
 .combined-completed summary>b{float:none!important;padding:2px 7px;border-radius:999px;border:1px solid var(--line);font-size:.73rem}
 .combined-completed summary>svg{color:var(--muted)}
 .combined-completed[open] summary>svg{transform:rotate(90deg)}
-.combined-completed-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
-.combined-completed-row>span{display:grid;gap:3px;font-size:.85rem}
-.combined-completed-row small{color:var(--muted);font-size:.7rem}
-.combined-completed-row>svg{color:var(--accent);flex:none}
 .combined-completed > p{margin:0 0 12px}
 @media(max-width:350px){.combined-research-title h2{font-size:.89rem}.oak-request-countdown{font-size:.60rem}}
 /* Weekly difficulty is a restrained label, not a separate card. */
@@ -216,3 +213,17 @@ html body .coop-sheet .coop-sheet-note{font-size:.75rem;line-height:1.35;margin:
 .coop-objective-icon-detail{width:43px;height:43px}
 .coop-mode-tag{font-size:.62rem;color:var(--muted);font-weight:650;letter-spacing:.02em}
 @media(max-width:350px){.coop-hero-title{gap:3px}.coop-difficulty{font-size:.56rem;padding:2px 5px}}
+
+/* A cold read has a quiet, geometry-matched placeholder, not a flashing
+   loading heading or made-up scores. Warm reads keep the last real view. */
+.coop-placeholder{pointer-events:none}
+.coop-skeleton{display:block;height:12px;background:color-mix(in srgb,var(--muted) 17%,var(--well));border-radius:8px}
+.coop-skeleton-icon{width:42px;height:42px;flex:none;border-radius:12px}
+.coop-skeleton-lines{display:grid;gap:8px;flex:1;min-width:0}
+.coop-skeleton-lines>i:first-child{width:72%;height:16px}
+.coop-skeleton-lines>i:last-child{width:48%}
+.coop-skeleton-small{width:58px;height:30px;flex:none}
+.coop-skeleton-project{min-height:210px;align-content:start;gap:12px}
+.coop-skeleton-title{width:52%;height:20px}
+.coop-skeleton-project>i:nth-child(2){width:78%}
+.coop-skeleton-block{height:58px;opacity:.72}

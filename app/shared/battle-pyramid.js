@@ -88,11 +88,7 @@ function refreshTraitView(m){
 
 const naturals = name => (speciesData(name).naturalLevelUp || speciesData(name).levelUp || []);
 const available = (p,id) => !idleReservationIds(p).has(id) && !daycareIds(p).includes(id);
-const hasSilver = p => FACILITIES.some(f => {
-  const record=f==="tower"?p.tower:p.tower?.[f];
-  return [record,record?.doubles].some(x => x?.symbols?.silver || x?.symbols?.gold);
-});
-export const pyramidUnlocked = p => !!p?.simulated || (regionChampion(p,"sinnoh") && hasSilver(p));
+export const pyramidUnlocked = p => !!p?.simulated || regionChampion(p,"sinnoh");
 export function pyramidOf(p) { return towerOf(p).pyramid ??= {best:0,bestAct:0,champions:[],symbols:{},run:null}; }
 export const pyramidFreeToday = (p,now=Date.now()) => !!p.simulated || p.tower?.pyramid?.free?.day!==gameDay(now);
 export function pyramidAccess(p,now=Date.now()) { return {unlocked:pyramidUnlocked(p),freeToday:pyramidFreeToday(p,now),entryTickets:pyramidFreeToday(p,now)?0:1,bpLeft:bpLeftToday(p,now)}; }
@@ -170,7 +166,7 @@ function selectBoon(p,run,body){
 function change(run){run.revision++;return run;}
 const hasOtherRun=p=>p.tower?.run||FACILITIES.slice(1).some(f=>p.tower?.[f]?.run)||p.tournament?.run||p.gymRun?.active||p.leagueRun?.active||p.encounter;
 export function startPyramid(p,body,seed,now=Date.now()) {
-  if(!pyramidUnlocked(p))throw Error("Become Sinnoh Champion and earn a Silver Frontier mark first.");
+  if(!pyramidUnlocked(p))throw Error("Become Sinnoh Champion first.");
   if(hasOtherRun(p)||p.tower?.pyramid?.run)throw Error("Finish your current run or encounter first.");
   const ids=body?.ids;
   if(!Array.isArray(ids)||ids.length!==3||new Set(ids).size!==3)throw Error("Choose 3 different owned Pokémon.");

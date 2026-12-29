@@ -71,7 +71,7 @@ export function PyramidTile({busy,pyramid,onOpen}){
  return <FrontierFacilityCard facility="pyramid" name="Battle Pyramid" art={<PyramidArt/>} busy={busy||(!pyramid.unlocked&&!pyramid.run)} onOpen={onOpen}>
  <span className="frontier-facility-content">
    <span className="frontier-facility-heading"><span className="frontier-facility-title">Battle Pyramid</span><span className="frontier-facility-cost">{pyramid.run?"Resume":!pyramid.unlocked?"Locked":pyramid.freeToday?"Free run":"1 ticket"}</span><Icon name="chevron" size={20} className="frontier-facility-chevron"/></span>
-   <span className="frontier-facility-subtitle">{pyramid.unlocked?"Three Acts. Grow stronger and defeat each Champion.":"Unlock after Sinnoh Champion and a Silver Frontier mark."}</span>
+   <span className="frontier-facility-subtitle">{pyramid.unlocked?"Three Acts. Grow stronger and defeat each Champion.":"Unlock after becoming Sinnoh Champion."}</span>
    <span className="frontier-facility-stats"><span><small>Best floor</small><strong>{pyramid.best||"—"}</strong></span><span><small>Depth</small><strong>30 floors</strong></span><span><small>Acts</small><strong>{(pyramid.champions||[]).length||0}/3</strong></span></span>
  {["silver","gold"].some(m=>pyramid.symbols?.[m])&&<span className="frontier-passport-marks facility-earned-marks">{["silver","gold"].filter(m=>pyramid.symbols?.[m]).map(m=><span key={m} data-metal={m}>{m==="silver"?"Silver":"Gold"} Print</span>)}</span>}
  </span></FrontierFacilityCard>;

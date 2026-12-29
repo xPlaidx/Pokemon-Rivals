@@ -5,10 +5,27 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.4** | **587** |
-| Shared game server | 5.6.4 | 586 |
+| Beta | **5.6.5** | **589** |
+| Shared game server | 5.6.5 | 588 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.4 introduces Cooperative Research, Battle Pyramid and Day Care quick withdrawal. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.5 simplifies Pyramid access and improves Research, invitations and Messages. Earlier entries are historical.
+
+## Beta 5.6.5 — build 589
+
+**App + shared server**
+- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. All other entry rules and rewards remain unchanged.
+
+**App**
+- **Research Projects:** Oak's Lab progress summary comes first, followed by active requests and a clear divider before long-term projects. Removed redundant Daily/Permanent headings and the claimed-request drawer.
+- **Co-op:** Prefetch project data on Research entry; the displayed real project remains visible during updates. A slow cold connection shows a neutral placeholder, and failures can be retried. Account data remains isolated.
+- **Friend rooms:** Open a compact invite sheet with portraits, online-first availability and individual Invite buttons. Pending and unavailable friends are marked; a sent invite can be cancelled from the seat.
+- **Messages:** Keyboard interruption no longer leaves a shifted swipe surface. Returning to the inbox preserves search, scroll position and header actions.
+- **Message badges:** The unread count fits inside Battles and active-battle header controls, including 99+.
+
+All six changes passed the combined production build; 35 integrated server/cache tests and 15 Messages browser checks passed, alongside focused Pyramid, Co-op and room invite browser tests. Physical iPhone navigation still needs retesting. Shared server 5.6.5 (588); Main remains 5.6.0 (579).
+
+<p align="center"><img src="images/latest-5.6.5/Projects.png" width="193" alt="Projects"><img src="images/latest-5.6.5/Coop-refresh.png" width="193" alt="Coop refresh"><img src="images/latest-5.6.5/Pyramid-unlock.png" width="193" alt="Pyramid unlock"></p>
+<p align="center"><img src="images/latest-5.6.5/Friend-invite.png" width="193" alt="Friend invite"><img src="images/latest-5.6.5/Invite-sent.png" width="193" alt="Invite sent"><img src="images/latest-5.6.5/Messages-inbox.png" width="193" alt="Messages inbox"><img src="images/latest-5.6.5/Unread-badge.png" width="193" alt="Unread badge"></p>
 
 ## Beta 5.6.4 — build 587
 

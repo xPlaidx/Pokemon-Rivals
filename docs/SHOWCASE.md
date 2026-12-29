@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.4 · build 587** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.5 · build 589** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.4
+### New in Beta 5.6.5
+
+Simpler Pyramid access, cleaner Research and room invitations, and more stable Messages navigation.
+
+<p align="center"><img src="images/latest-5.6.5/Projects.png" width="193" alt="Projects"><img src="images/latest-5.6.5/Coop-refresh.png" width="193" alt="Coop refresh"><img src="images/latest-5.6.5/Pyramid-unlock.png" width="193" alt="Pyramid unlock"></p>
+<p align="center"><img src="images/latest-5.6.5/Friend-invite.png" width="193" alt="Friend invite"><img src="images/latest-5.6.5/Invite-sent.png" width="193" alt="Invite sent"><img src="images/latest-5.6.5/Messages-inbox.png" width="193" alt="Messages inbox"><img src="images/latest-5.6.5/Unread-badge.png" width="193" alt="Unread badge"></p>
+
+### Introduced in Beta 5.6.4
 
 Cooperative Research and Battle Pyramid add shared weekly goals and a 30-floor roguelike challenge.
 

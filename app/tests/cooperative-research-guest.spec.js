@@ -38,18 +38,25 @@ async function open(page,{viewport={width:393,height:852},now=STANDARD,coop=true
   await expect(page.getByRole("region",{name:"Cooperative research"})).toBeVisible();
  }
 }
-test("Projects includes actual daily request cards and permanent project funding, claimed and completed drawers",async({page})=>{
+test("Projects overview above active requests, divider above project search, reward/funding preserved",async({page})=>{
  await open(page,{coop:false});
  const requests=page.getByRole("region",{name:"Oak's requests"});
- await expect(requests.getByRole("heading",{name:"Daily requests"})).toBeVisible();
+ await expect(requests.getByRole("heading",{name:"Requests"})).toBeVisible();
  await expect(requests.getByRole("timer")).toHaveCount(3);
  await expect(requests.getByRole("button",{name:"Claim",exact:true})).toBeVisible();
  await expect(requests.getByRole("button",{name:"Skip",exact:true})).toBeVisible();
- const projects=page.getByRole("heading",{name:"Permanent projects"});
+ const projects=page.getByRole("heading",{name:"Projects",exact:true});
+ const overview=page.getByRole("region",{name:"Progress overview"});
+ expect((await overview.boundingBox()).y).toBeLessThan((await requests.boundingBox()).y);
  expect((await requests.boundingBox()).y).toBeLessThan((await projects.boundingBox()).y);
- if(out)await page.screenshot({path:out+"/Projects and daily requests.png",scale:"css",animations:"disabled"});
+ expect((await projects.boundingBox()).y).toBeLessThan((await page.getByRole("searchbox",{name:"Search projects"}).boundingBox()).y);
+ await expect(page.getByRole("button",{name:"How Oak's Lab works"})).toBeVisible();
+ await expect(page.getByText("Daily requests",{exact:true})).toHaveCount(0);
+ await expect(page.getByText("Permanent projects",{exact:true})).toHaveCount(0);
+ await expect(page.getByText("Claimed requests",{exact:true})).toHaveCount(0);
+ if(out)await page.screenshot({path:out+"/Projects reordered.png",scale:"css",animations:"disabled"});
  await projects.evaluate(el=>el.scrollIntoView({block:"start"}));
- if(out)await page.screenshot({path:out+"/Permanent projects.png",scale:"css",animations:"disabled"});
+ if(out)await page.screenshot({path:out+"/Projects divider.png",scale:"css",animations:"disabled"});
  const funded=page.getByRole("region",{name:"Working on"});
  await expect(funded.getByText("Ultra Ball research",{exact:true})).toBeVisible();
  await expect(funded.getByRole("button",{name:"Contribute 50 to Ultra Ball research",exact:true})).toBeEnabled();
@@ -64,11 +71,29 @@ test("Projects includes actual daily request cards and permanent project funding
  const reward=page.getByRole("dialog");
  // Quest claim retains the original Oak reward popup; dismiss if present.
  if(await reward.isVisible()){const ok=reward.getByRole("button",{name:/^(OK|Done|Continue|Collect)$/i}); if(await ok.count())await ok.first().click();}
- const claimed=requests.locator("details.combined-completed").filter({hasText:"Claimed requests"});
- await expect(claimed.locator("summary b")).toHaveText("1");
+ await expect(requests.getByText("Type request",{exact:true})).toHaveCount(0);
+ await expect(requests.getByText("Claimed requests",{exact:true})).toHaveCount(0);
 });
 test("offline guest cannot join co-op",async({page})=>{
  await open(page,{coop:false});
  await page.getByRole("group",{name:"Research sections"}).getByRole("button",{name:"Co-op",exact:true}).click();
  await expect(page.getByText(/Guest and simulation saves cannot contribute/)).toBeVisible();
+});
+
+test("reordered Research on 320px portrait: summary, active requests, divider, filters and tabs",async({page})=>{
+ await open(page,{coop:false,viewport:{width:320,height:720}});
+ const root=page.locator(".oak-lab");
+ const overview=page.getByRole("region",{name:"Progress overview"});
+ const requests=page.getByRole("region",{name:"Oak's requests"});
+ const divider=page.getByRole("heading",{name:"Projects",exact:true});
+ expect((await overview.boundingBox()).y).toBeLessThan((await requests.boundingBox()).y);
+ expect((await requests.boundingBox()).y).toBeLessThan((await divider.boundingBox()).y);
+ expect(await root.evaluate(e=>e.scrollWidth<=e.clientWidth+2)).toBe(true);
+ if(out)await page.screenshot({path:out+"/Projects reordered 320.png",scale:"css",animations:"disabled"});
+ const tabs=page.getByRole("group",{name:"Research sections"});
+ await tabs.getByRole("button",{name:"Co-op"}).click();
+ await expect(page.getByText(/Guest and simulation saves cannot contribute/)).toBeVisible();
+ await tabs.getByRole("button",{name:/^Projects/}).click();
+ await expect(overview).toBeVisible();await expect(requests).toBeVisible();
+ await expect(page.getByText("Claimed requests",{exact:true})).toHaveCount(0);
 });

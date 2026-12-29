@@ -23,7 +23,7 @@ test("actual Research UI: create, invite, accept, current project, claims and gr
    await page.goto("/");await page.getByRole("button",{name:"Open research",exact:true}).click();
    const tabs=page.getByRole("group",{name:"Research sections"});
    await expect(tabs.getByRole("button")).toHaveCount(4);
-   await expect(page.getByRole("heading",{name:"Daily requests"})).toBeVisible();
+   await expect(page.getByRole("heading",{name:"Requests"})).toBeVisible();
    if(i===0&&out)await page.screenshot({path:out+"/Combined Projects.png",scale:"css",animations:"disabled"});
    await tabs.getByRole("button",{name:"Co-op",exact:true}).click();
    await expect(page.getByRole("region",{name:"Cooperative research"})).toBeVisible();return page;

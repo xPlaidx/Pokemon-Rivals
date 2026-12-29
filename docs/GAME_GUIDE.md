@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.4. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.5. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -134,3 +134,15 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
 - **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
 - **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
+
+
+## Research and room improvements (Beta)
+
+- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. All other entry rules and rewards remain unchanged.
+
+**App**
+- **Research Projects:** Oak's Lab progress summary comes first, followed by active requests and a clear divider before long-term projects. Removed redundant Daily/Permanent headings and the claimed-request drawer.
+- **Co-op:** Prefetch project data on Research entry; the displayed real project remains visible during updates. A slow cold connection shows a neutral placeholder, and failures can be retried. Account data remains isolated.
+- **Friend rooms:** Open a compact invite sheet with portraits, online-first availability and individual Invite buttons. Pending and unavailable friends are marked; a sent invite can be cancelled from the seat.
+- **Messages:** Keyboard interruption no longer leaves a shifted swipe surface. Returning to the inbox preserves search, scroll position and header actions.
+- **Message badges:** The unread count fits inside Battles and active-battle header controls, including 99+.

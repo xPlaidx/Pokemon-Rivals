@@ -68,8 +68,8 @@ test("earliest forms, legal low-level moves, no held items, true cloned source a
   action(p,r,"abandon");assert.equal(competitiveRunIds(p).size,0);const next=begin(p);assert.equal(p.tickets,3);assert.notEqual(next.id,r.id);
 });
 test("locked, invalid and away entry cannot charge",()=>{
-  const p=fixture();p.tower.symbols={};assert.equal(pyramidUnlocked(p),false);assert.throws(()=>begin(p),/Silver/);assert.equal(p.tickets,4);
-  p.tower.symbols.silver=true;p.idleExpedition={ids:["a"]};assert.throws(()=>begin(p),/away/);assert.equal(p.tickets,4);
+  const p=fixture();p.regionChampions=["kanto","johto","hoenn"];assert.equal(pyramidUnlocked(p),false);assert.throws(()=>begin(p),/Sinnoh Champion/);assert.equal(p.tickets,4);
+  p.regionChampions.push("sinnoh");p.tower.symbols={};p.idleExpedition={ids:["a"]};assert.throws(()=>begin(p),/away/);assert.equal(p.tickets,4);
 });
 test("thirty floors, three rooms each, three Champions, mandatory bosses and 120 BP checkpoint schedule",()=>{
   const p=fixture(),r=begin(p),before=structuredClone(p.party),items=structuredClone(p.items);
@@ -135,8 +135,11 @@ test("run-only HP/PP, move offers, loot, evolution, catch success and recruit",(
   const exportSave=guestSaveFromAccount(p);assert.equal(exportSave.player.pyramidPrivate,undefined);assert.equal(exportSave.player.tower.pyramid.run,null);
 });
 test("actual isolated authenticated API choices, revision guards and hidden seed", {timeout:60000}, async t=>{
-  const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p){p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{silver:true},run:null};}});
-  const p=await f.ok("me",undefined,0);assert.ok(p.tower.pyramid.unlocked);assert.equal(p.pyramidVersion,1);
+  const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){p.regionChampions=i===1?["kanto","johto","hoenn"]:["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:i===1?{silver:true,gold:true}:{},run:null};}});
+  const locked=await f.ok("me",undefined,1);assert.equal(locked.tower.pyramid.unlocked,false);
+  const denied=await f.call("pyramid/start",{ids:[0,1,2].map(i=>`LobbyRival-${i}`)},1);assert.equal(denied.status,400);assert.match(denied.data.error,/Sinnoh Champion/);
+  const lockedAfter=await f.ok("me",undefined,1);assert.equal(lockedAfter.tickets,locked.tickets);assert.deepEqual(lockedAfter.tower.symbols,locked.tower.symbols);
+  const p=await f.ok("me",undefined,0);assert.deepEqual(p.tower.symbols,{});assert.ok(p.tower.pyramid.unlocked);assert.equal(p.pyramidVersion,1);
   const start=await f.ok("pyramid/start",{ids:[0,1,2].map(i=>`LobbyHost-${i}`)},0);
   let run=start.player.tower.pyramid.run;assert.equal(start.player.pyramidPrivate,undefined);
   assert.equal(run.team[2].species,"Pichu");

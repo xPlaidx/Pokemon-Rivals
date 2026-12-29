@@ -55,6 +55,7 @@ export default function FriendMessages({
   const sendInFlight = useRef(false);
   const preserveScroll = useRef(null);
   const composer = useRef(null);
+  const inboxScroll = useRef(0);
   const sheet = useRef(null), surface = useRef(null);
   const closing = useRef(false), closeTimer = useRef(0);
   const restingViewport = useRef({width:0,height:0,scrollX:0,scrollY:0});
@@ -546,7 +547,16 @@ export default function FriendMessages({
     : `${row.last.sender === me ? "You: " : row.group ? row.last.sender + ": " : ""}${row.last.text}`
     : row.group ? row.members?.join(", ") || "Group conversation" : "Start a conversation";
   const filteredChats = chatRows.filter(row => !search.trim() || (row.name+" "+preview(row)).toLowerCase().includes(search.trim().toLowerCase()));
-  const openChat = key => afterKeyboard(()=>{setLeaving(false);setFriend(key);setSearch("");});
+  const rememberInbox = () => {
+    if(!friend&&!creating)inboxScroll.current=surface.current?.querySelector(".message-inbox-list")?.scrollTop||0;
+  };
+  const openChat = key => {rememberInbox();afterKeyboard(()=>{setLeaving(false);setFriend(key);});};
+  useLayoutEffect(()=>{
+    // Both the swipe preview and the actual returning inbox must use the
+    // last position, not the top of a newly mounted list.
+    const el=sheet.current;
+    for(const list of el?.querySelectorAll(".message-inbox-list")||[])list.scrollTop=inboxScroll.current;
+  },[screenKey]);
   const currentFriend= friends.find(f=>f.name===friend);
   const unreadTotal=chatRows.reduce((n,row)=>n+(row.unread||0),0);
   const renderInbox = peek => <>
@@ -575,7 +585,7 @@ export default function FriendMessages({
       onClickCapture={suppressSwipeClick}
     >
       {(friend || creating) && !directOnly && <section className="panel modal friend-messages message-inbox-peek" aria-hidden="true" inert={true}>
-        <header className="message-topbar message-inbox-header"><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div></header>
+        <header className="message-topbar message-inbox-header"><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div><div className="message-header-actions"><button type="button" className="icon-button" disabled={busy || !groupsReady || !friends.length}><Icon name="friends" size={21}/></button><button type="button" className="icon-button"><Icon name="close" size={19}/></button></div></header>
         {renderInbox(true)}
       </section>}
       <section
@@ -603,7 +613,7 @@ export default function FriendMessages({
           <div className="message-header-actions">
             {!directOnly && !creating && !friend && <button type="button" className="icon-button" aria-label="New group" title="New group"
               disabled={busy || !groupsReady || !friends.length}
-              onClick={() => afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");})}>
+              onClick={() => {rememberInbox();afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");});}}>
               <Icon name="friends" size={21} />
             </button>}
             {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"

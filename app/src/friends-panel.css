@@ -37,7 +37,9 @@ html body .friends-panel .friends-heading-actions > .btn {
   .friends-heading-actions .friends-wishlist-button svg { display: none; }
 }
 .battles-heading .battles-messages-button { position: relative; }
-.battles-messages-button .message-count-badge { position: absolute; top: -3px; right: -3px; margin: 0; }
+/* Keep the complete unread pill (including its 2px outline) below the
+   top edge of the native safe-area/header. The 44px envelope stays put. */
+.battles-messages-button .message-count-badge { position: absolute; top: 2px; right: -2px; margin: 0; }
 @media (max-width: 360px) {
   .battles-heading { gap: 6px; }
   .battles-heading-actions { gap: 4px; }

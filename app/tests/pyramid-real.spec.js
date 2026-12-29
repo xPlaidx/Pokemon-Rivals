@@ -7,11 +7,11 @@ test("Real account, actual Pyramid battle renderer, revision-scoped moves, route
  try{
  const fixture=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){
    p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};
-   p.tower={bp:0,symbols:{silver:true},run:null};p.tickets=5;
+   p.tower={bp:0,symbols:{},run:null};p.tickets=5;
    // Three fully evolved owned starters with perfect IVs; run begins at legal Lv5 baby forms.
    for(const [j,species] of ["Charizard","Blastoise","Venusaur"].entries())Object.assign(p.party[j],{species,level:70,moveIds:["earthquake"],heldItem:"leftovers",nature:"Adamant",ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31}});
  }});
- const p=await fixture.ok("me",undefined,0);expect(p.pyramidVersion).toBe(1);expect(p.tower.pyramid.unlocked).toBe(true);
+ const p=await fixture.ok("me",undefined,0);expect(p.pyramidVersion).toBe(1);expect(p.tower.symbols).toEqual({});expect(p.tower.pyramid.unlocked).toBe(true);
  await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
  await page.route("**/api/**",async route=>{
  const req=route.request(),u=new URL(req.url());

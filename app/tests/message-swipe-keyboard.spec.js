@@ -3,7 +3,7 @@ import { setup } from "../server/test-support/hoenn-journey.js";
 import { GUEST_KEY } from "../src/guest.js";
 const qa=process.env.RIVALS_MESSAGES_QA;
 const nav=page=>page.getByRole("navigation",{name:"Main navigation"});
-async function enter(page,home=false,{sendDelay=0,includeGroup=false}={}) {
+async function enter(page,home=false,{sendDelay=0,includeGroup=false,manyFriends=false,unreadCount=2}={}) {
  const {store,client}=setup(), save=JSON.parse(store.getItem(GUEST_KEY)),p=save.player;
  Object.assign(p,{name:"PreviewTrainer",trainerId:"qa-message-swipe",currentRegion:"kanto",regionsOpen:["johto"],regionChampions:["kanto"],teamIds:p.party.slice(0,6).map(c=>c.id),balls:50,great:80,ultra:90,tower:{bp:57,best:29,symbols:{},run:null}});
  p.trainerBattles.rival.done=["champion"];p.party.forEach(c=>c.heldItem=null);
@@ -43,9 +43,9 @@ async function enter(page,home=false,{sendDelay=0,includeGroup=false}={}) {
    }
    const data={health:{ok:true,apiVersion:1,battleRoomPreview:1,friendRivalries:1,frontierExpansion:1,frontierSeasons:1,parallelIdleVersion:1,idleSpecialBallsVersion:1,messagesInbox:1},
      me:state.player,battle:state.battle??null,rooms:[],"battle-rooms":[],
-     friends:{friends:[{name:"Trainer Friend",online:true},{name:"Second Friend",online:false}],incoming:[],outgoing:[],loaded:true},
-     alerts:{requests:[],outgoing:[],friends:[],challenges:[],messages:[{friend:"Trainer Friend",count:2,lastId:36}],groupMessages:[]},
-     "messages/inbox":{direct:[{name:"Trainer Friend",unread:2,last:messages.at(-1)}],groups:includeGroup?[group]:[],mutes:[]},
+     friends:{friends:[{name:"Trainer Friend",online:true},{name:"Second Friend",online:false},...(manyFriends?Array.from({length:30},(_,i)=>({name:"Trainer "+String(i).padStart(2,"0"),online:false})):[])],incoming:[],outgoing:[],loaded:true},
+     alerts:{requests:[],outgoing:[],friends:[],challenges:[],messages:[{friend:"Trainer Friend",count:unreadCount,lastId:36}],groupMessages:[]},
+     "messages/inbox":{direct:[{name:"Trainer Friend",unread:unreadCount,last:messages.at(-1)}],groups:includeGroup?[group]:[],mutes:[]},
      messages:{messages,hasOlder:false,typing:false},"groups/messages":{messages,hasOlder:false,typing:false},"groups/read":{},"messages/mutes":{mutes:[]},"messages/read":{},groups:{groups:includeGroup?[group]:[]},trades:{trades:[]},"rivals/stats":{}};
    return route.fulfill({json:Object.hasOwn(data,endpoint)?data[endpoint]:{}});
  });
@@ -429,4 +429,127 @@ test("native keyboard animation follows one monotonic height path and keeps the 
  await page.waitForTimeout(100);
  await checkCover(page,dialog,200,0,393);
  if(qa)await page.screenshot({path:`${qa}/native-motion-landscape.png`,scale:"css",animations:"disabled"});
+});
+
+test("keyboard beginning mid-swipe restores opaque navigation and remains latched",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ await page.locator(".home-messages").tap();await openChat(dialog);
+ const outer=page.locator(".messages-screen"),peek=outer.locator(".message-inbox-peek");
+ await page.mouse.move(5,70);await page.mouse.down();await page.mouse.move(115,70,{steps:6});
+ await expect(dialog).toHaveCSS("transform","matrix(1, 0, 0, 1, 110, 0)");
+ await expect(peek).toHaveCSS("visibility","visible");
+ await keyboard(page,460,0,"up");
+ await expect(dialog).toHaveCSS("transform","none");
+ await expect(peek).toHaveCSS("visibility","hidden");
+ await checkCover(page,dialog,460,0,852);
+ if(qa)await page.screenshot({path:`${qa}/keyboard-interrupted-swipe.png`,scale:"css"});
+ // Keyboard closes before the finger lifts, but the original edge gesture
+ // must remain opaque instead of translating a moving viewport.
+ await keyboard(page,null,0,"down");
+ await page.mouse.move(175,70,{steps:5});
+ await expect(dialog).toHaveCSS("transform","none");
+ await page.mouse.up();
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await checkCover(page,dialog,852,0,852);
+ await expect(outer).not.toHaveAttribute("data-chat-dragging","true");
+ // Repeat directly from inbox while it is about to uncover the game.
+ await page.mouse.move(5,70);await page.mouse.down();await page.mouse.move(115,70,{steps:6});
+ await expect(outer).not.toHaveCSS("clip-path","none");
+ await keyboard(page,460,0,"up");
+ await expect(outer).toHaveCSS("clip-path","none");
+ await checkCover(page,dialog,460,0,852);
+ await page.mouse.move(175,70,{steps:5});await page.mouse.up();
+ await expect(dialog).toBeVisible();
+ await keyboard(page,null,0,"down");
+ await expect(dialog).toHaveCount(0);
+ if(qa)await page.screenshot({path:`${qa}/keyboard-interrupted-home-restored.png`,scale:"css"});
+});
+
+test("returning from scrolled searched inbox preserves the actual destination and header",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true,{manyFriends:true});
+ await page.locator(".home-messages").tap();
+ const search=dialog.getByRole("searchbox",{name:"Search conversations"});
+ await search.fill("Trainer");await search.blur();
+ const list=dialog.locator(".message-inbox-list");
+ await list.evaluate(el=>el.scrollTop=1100);
+ const original=await list.evaluate(el=>el.scrollTop);expect(original).toBeGreaterThan(500);
+ const row=dialog.getByRole("button",{name:/Open conversation with Trainer 1[456]/}).first();
+ await row.scrollIntoViewIfNeeded();
+ const scroll=await list.evaluate(el=>el.scrollTop);
+ await row.click();
+ await expect(dialog.getByText("Practice conversation 36",{exact:true})).toBeVisible();
+ await page.mouse.move(5,70);await page.mouse.down();await page.mouse.move(160,70,{steps:6});
+ const peek=page.locator(".message-inbox-peek");
+ await expect(peek).toHaveCSS("visibility","visible");
+ await expect(peek.locator("input")).toHaveValue("Trainer");
+ await expect.poll(()=>peek.locator(".message-inbox-list").evaluate(el=>el.scrollTop)).toBe(scroll);
+ await expect(peek.locator(".message-header-actions button")).toHaveCount(2);
+ if(qa)await page.screenshot({path:`${qa}/scrolled-inbox-preview.png`,scale:"css"});
+ await page.mouse.up();
+ await expect(search).toBeVisible();await expect(search).toHaveValue("Trainer");
+ await expect.poll(()=>list.evaluate(el=>el.scrollTop)).toBe(scroll);
+ if(qa)await page.screenshot({path:`${qa}/scrolled-inbox-restored.png`,scale:"css"});
+});
+
+
+// Real app paths rather than the component fixture: the Battles tab and
+// in-battle header sit near the native safe-area edge. Keep the badge's
+// full painted outline within the header without moving its tap target.
+async function assertHeaderBadge(page,button,count,{minimum=44}={}) {
+ await expect(button).toBeVisible();
+ const badge=button.locator(".message-count-badge"), icon=button.locator("svg").first();
+ await expect(badge).toHaveText(count>99?"99+":String(count));
+ const [b,r,i]=await Promise.all([button,badge,icon].map(el=>el.boundingBox()));
+ expect(b.width).toBeGreaterThanOrEqual(minimum);
+ expect(b.height).toBeGreaterThanOrEqual(minimum);
+ expect(r.height).toBe(18);
+ expect(r.y-2).toBeGreaterThanOrEqual(b.y-0.5);
+ expect(r.x-2).toBeGreaterThanOrEqual(0);
+ expect(r.x+r.width+2).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+ expect(Math.abs(i.x+i.width/2-b.x-b.width/2)).toBeLessThan(1.5);
+ expect(Math.abs(i.y+i.height/2-b.y-b.height/2)).toBeLessThan(1.5);
+ // Hit test the formerly clipped upper edge as well as the center.
+ expect(await badge.evaluate(el=>{
+   const r=el.getBoundingClientRect(),x=r.x+r.width/2;
+   return [1,3,9,16].every(y=>document.elementFromPoint(x,r.y+y)===el);
+ })).toBe(true);
+ const next=await button.evaluate(el=>{
+   const sibling=el.nextElementSibling??el.parentElement.nextElementSibling;
+   return sibling?.getBoundingClientRect()?.left??null;
+ });
+ if(next!==null&&next>b.x)expect(r.x+r.width+2).toBeLessThanOrEqual(next+1);
+}
+for(const unreadCount of [1,106])test(`Battles header badge ${unreadCount} stays entirely inside the safe header at every size`,async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ await enter(page,true,{unreadCount});
+ await nav(page).getByRole("button",{name:/^Battles/}).click();
+ const heading=page.locator(".battles-heading");
+ const button=heading.getByRole("button",{name:`Messages and groups, ${unreadCount} unread`});
+ for(const {width,height} of [{width:320,height:650},{width:393,height:852},{width:852,height:393}]){
+  await page.setViewportSize({width,height});
+  await assertHeaderBadge(page,button,unreadCount);
+  if(qa)await page.screenshot({path:`${qa}/battles-${unreadCount}-${width}.png`,scale:"css",animations:"disabled"});
+ }
+ await button.click();
+ await expect(page.getByRole("dialog",{name:"Messages",exact:true})).toBeVisible();
+});
+
+for(const unreadCount of [1,106])test(`active Battle Tower header badge ${unreadCount} keeps its top edge and existing envelope size`,async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog,move,moveLabel}=await enter(page,false,{unreadCount});
+ await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ const button=page.locator(".battle-heading-actions").getByRole("button",{name:`Messages, ${unreadCount} unread`});
+ for(const {width,height,minimum} of [{width:320,height:650,minimum:36},{width:393,height:852,minimum:44},{width:852,height:393,minimum:44}]){
+  await page.setViewportSize({width,height});
+  await assertHeaderBadge(page,button,unreadCount,{minimum});
+  if(qa)await page.screenshot({path:`${qa}/active-battle-${unreadCount}-${width}.png`,scale:"css",animations:"disabled"});
+ }
+ await button.click();
+ await expect(dialog).toBeVisible();
+ await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ await expect(move).toHaveAttribute("aria-label",moveLabel);
 });

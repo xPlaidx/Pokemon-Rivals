@@ -1,6 +1,20 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.4 (587) · shared server 5.6.4 (586).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.5 (589) · shared server 5.6.5 (588).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.5 — build 589
+
+**App + shared server**
+- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. All other entry rules and rewards remain unchanged.
+
+**App**
+- **Research Projects:** Oak's Lab progress summary comes first, followed by active requests and a clear divider before long-term projects. Removed redundant Daily/Permanent headings and the claimed-request drawer.
+- **Co-op:** Prefetch project data on Research entry; the displayed real project remains visible during updates. A slow cold connection shows a neutral placeholder, and failures can be retried. Account data remains isolated.
+- **Friend rooms:** Open a compact invite sheet with portraits, online-first availability and individual Invite buttons. Pending and unavailable friends are marked; a sent invite can be cancelled from the seat.
+- **Messages:** Keyboard interruption no longer leaves a shifted swipe surface. Returning to the inbox preserves search, scroll position and header actions.
+- **Message badges:** The unread count fits inside Battles and active-battle header controls, including 99+.
+
+All six changes passed the combined production build; 35 integrated server/cache tests and 15 Messages browser checks passed, alongside focused Pyramid, Co-op and room invite browser tests. Physical iPhone navigation still needs retesting. Shared server 5.6.5 (588); Main remains 5.6.0 (579).
 
 ## Beta 5.6.4 — build 587
 

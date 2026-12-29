@@ -164,6 +164,7 @@ import { AppSelect } from "./ui";
 import { BackButton, SwipePage } from "./ui";
 import { PartyCard } from "./PartyCard";
 import ResearchWallet from "./ResearchWallet";
+import { useCooperativeResearch } from "./cooperative-research-cache";
 import {
   unlockedExchanges,
   readSeenExchanges,
@@ -1502,6 +1503,24 @@ function App() {
     }
   }, [page, battleInProgress]);
   const screenOwner = ownerOf(p, guest, getServerUrl());
+  const coopOwner = !guest && !p?.simulated && token && screenOwner ? JSON.stringify([screenOwner, token]) : null;
+  const cooperativeResearch = useCooperativeResearch({
+    owner:coopOwner,
+    open:ready && page==="research-points",
+    read:()=>api("coop/research"),
+    write:async body=>{
+      const session=token, origin=getServerUrl(), owner=screenOwner;
+      let result;
+      const status=await run(async()=>{
+        result=await api("coop/research",body,session);
+        // A late claim response must never install one account's player in
+        // a different sign-in, even if the Research screen has been closed.
+        if(result.player && getToken()===session && getServerUrl()===origin &&
+          ownerOf(playerNow.current,false,origin)===owner) setP(result.player);
+      },{reportError:false});
+      return status.ok?{...status,...result}:status;
+    },
+  });
   useLayoutEffect(() => {
     if (!ready || !screenOwner || restoreError || (!guest && !token)) return;
     marker("navigation", page);
@@ -3996,19 +4015,16 @@ function App() {
     }
   });
   const inviteOpenLobby = async (room, seat, name, cancel = false) => {
-    let ok = false;
-    await run(async () => {
+    return run(async () => {
       try {
         const updated = await api(`battle-rooms/${room.id}/invite`, { seat, ...(cancel ? { cancel: true } : { name }) });
         lobbyEpoch.current++;
         setBattleLobbies(prev => [updated, ...prev.filter(r => r.id !== room.id)]);
-        ok = true;
       } catch (error) {
         await refreshBattleLobbies();
         throw error;
       }
-    });
-    return ok;
+    }, { reportError: cancel });
   };
   const declineLobby = room => run(async () => {
     await api(`battle-rooms/${room.id}/decline`, {});
@@ -4946,13 +4962,9 @@ function App() {
               )}
               {page === "research-points" && (
                 <ResearchWallet
-                  cooperativeOnline={!guest&&!p.simulated}
-                  onCooperativeView={()=>api("coop/research")}
-                  onCooperativeAction={async body=>{
-                    let result;
-                    const status=await run(async()=>{result=await api("coop/research",body);if(result.player)setP(result.player);},{reportError:false});
-                    return status.ok?{...status,...result}:status;
-                  }}
+                  cooperativeOnline={!!coopOwner}
+                  cooperativeOwner={coopOwner}
+                  cooperativeResearch={cooperativeResearch}
                   onContract={(quote)=>run(async()=>{setP(await api("lab/research-contract",quote));},{reportError:false})}
                   onAreaQuest={id => run(async () => {
                     const result = await api("area-quests/claim", { id });

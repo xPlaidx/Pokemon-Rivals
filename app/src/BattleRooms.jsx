@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { FriendAvatar } from "./Friends";
 import { Icon, Sprite } from "./art";
 import { BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import { FRIEND_TEAM_SIZE, isFullTeamFriendFormat, isDoublesFriendFormat, friendPool } from "../shared/friend-battle.js";
@@ -32,13 +34,71 @@ export function RoomSizeOptions({format,onSelect,disabled=false,lobbies=[],showC
     </div>
   </div>;
 }
+// One explicit Invite action per seat. Online is presence, not a requirement:
+// offline friends can still receive a pending invitation.
+function RoomInviteSheet({ room, index, friends, busy, onInvite, onClose }) {
+  const dialog = useRef(null), pending = useRef(false);
+  const [search, setSearch] = useState(""), [sending, setSending] = useState(null), [error, setError] = useState(""), [unavailable, setUnavailable] = useState({});
+  const rows = friends.map(friend => ({ ...friend, status: room.seats.some(seat => seat.name === friend.name) ? "In this room" :
+    room.seats.some(seat => seat.invitedName === friend.name) ? "Invite pending" : unavailable[friend.name] || null }))
+    .sort((a,b) => Number(!!a.status)-Number(!!b.status) || Number(!!b.online)-Number(!!a.online) || a.name.localeCompare(b.name));
+  const shown = rows.filter(row => row.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  useEffect(() => {
+    const el = dialog.current, viewport = window.visualViewport;
+    const fit = () => {
+      el.style.setProperty("--invite-vh", `${viewport?.height || window.innerHeight}px`);
+      el.style.setProperty("--invite-vbottom", `${Math.max(0, window.innerHeight - (viewport?.height || window.innerHeight) - (viewport?.offsetTop || 0))}px`);
+    };
+    fit(); el.showModal();
+    viewport?.addEventListener("resize",fit); viewport?.addEventListener("scroll",fit);
+    return () => { viewport?.removeEventListener("resize",fit); viewport?.removeEventListener("scroll",fit); if (el.open) el.close(); };
+  }, []);
+  const send = async friend => {
+    if (busy || pending.current || friend.status) return;
+    pending.current = true; setSending(friend.name); setError("");
+    try {
+      const result = await onInvite(room, index, friend.name);
+      if (result?.ok ?? result === true) onClose();
+      else {
+        if (result?.error === "That friend is already in another battle room.")
+          setUnavailable(previous => ({ ...previous, [friend.name]: "In another room" }));
+        setError(result?.error || "Couldn’t send the invitation. Try again or choose another friend.");
+      }
+    } catch {
+      setError("Couldn’t send the invitation. Try again or choose another friend.");
+    } finally { pending.current = false; setSending(null); }
+  };
+  const dismiss = () => { if (!pending.current) onClose(); };
+  return createPortal(<dialog ref={dialog} className="panel modal room-invite-sheet" aria-label="Invite a friend" data-popup-standard="off"
+    onCancel={e=>{e.preventDefault();dismiss();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();}}}>
+    <header className="room-invite-heading">
+      <div><h2>Invite a friend</h2><p>{BATTLE_ROOM_FORMATS[room.format].label} · {BATTLE_ROOM_FORMATS[room.format].seats[index]} seat</p></div>
+      <button className="icon-button" type="button" aria-label="Close invite sheet" disabled={!!sending} onClick={dismiss}><Icon name="close" size={20}/></button>
+    </header>
+    {rows.length>5&&<label className="collection-search room-invite-search"><Icon name="search" size={18}/><input type="search" aria-label="Search friends" placeholder="Search friends" value={search} onChange={e=>setSearch(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false}/></label>}
+    {error&&<p className="room-invite-error" role="alert">{error}</p>}
+    <div className="room-invite-list" aria-label="Friends">
+      {shown.map(friend=><div className="room-invite-row" key={friend.name}>
+        <FriendAvatar name={friend.name} avatar={friend.avatar} size={44}/>
+        <div className="room-invite-identity"><strong>{friend.name}</strong><small><i className={friend.online?"online":""}/>{friend.online?"Online":"Offline"}</small></div>
+        {friend.status?<span className="room-invite-status">{friend.status}</span>:<button type="button" className="btn primary" disabled={busy||!!sending} aria-label={`Invite ${friend.name}`} onClick={()=>send(friend)}>{sending===friend.name?"Sending…":"Invite"}</button>}
+      </div>)}
+      {!shown.length&&<p className="room-invite-empty">{rows.length?"No matching friends.":"You haven’t added any friends yet."}</p>}
+    </div>
+    <p className="room-invite-note">Friends can join when they’re ready.</p>
+  </dialog>,document.body);
+}
 export default function BattleRooms({ player, lobbies, available, busy, blocked, onOpen, onJoin, onChoose, onNotReady, onLeave, onClose, onDecline, friends = [], onInvite, rivalsAvailable = false, fullTeamRooms = false, inviteFocus = null }) {
   const feedback = useFeedbackEnabled();
   const mine = lobbies.find(room => room.joined);
   const [selected, setSelected] = useState(null);
   const [bestOf, setBestOf] = useState(1);
   const [invitePicker, setInvitePicker] = useState(null);
-  const [inviteName, setInviteName] = useState("");
+  const inviteRoom = lobbies.find(room => room.id === invitePicker?.id);
+  const inviteSeat = inviteRoom?.seats[invitePicker?.index];
+  useEffect(() => {
+    if (invitePicker && !inviteSeat?.canInvite) setInvitePicker(null);
+  }, [invitePicker, inviteSeat?.canInvite]);
   const requested = lobbies.find(room => room.invited && room.id === inviteFocus?.id);
   const format = mine?.format || requested?.format || selected || lobbies.find(room => room.invited)?.format;
   const group = baseRoomFormat(format);
@@ -82,7 +142,6 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
             const ready = room.seats.filter(seat => seat.ready).length;
             const submitted = room.seats.filter(seat => seat.submitted).length;
             const isPreview = room.teamPreview;
-            const eligibleFriends = friends.filter(f => !room.seats.some(seat => seat.name === f.name || seat.invitedName === f.name));
             // Only render server-published seat status, never a rival’s private picks.
             const lockFeedback = feedback && room.joined && isPreview && room.phase === "lineup";
             const lockedHelp = lockFeedback && ready > 0 && (mineSeat?.ready
@@ -105,23 +164,10 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
                     : <small className={seat.ready ? "battle-room-ready" : ""}>{isPreview ? seat.ready ? "Locked" : seat.submitted ? "Roster submitted" : seat.occupied ? "Picking roster" : seat.invitedName ? "Invite sent" : ""
                       : seat.ready ? "Ready" : seat.occupied ? "Picking team" : ""}</small>}
                   {seat.roster && <RoomRoster roster={seat.roster} label={room.phase === "roster" && seat.name === player.name ? "Your submitted roster" : `${seat.name}’s revealed roster`} />}
-                  {seat.canInvite && onInvite && <button type="button" className="btn secondary room-invite-button" disabled={busy || !eligibleFriends.length}
-                    onClick={() => { setInvitePicker({ id: room.id, index }); setInviteName(""); }}>Invite friend</button>}
+                  {seat.canInvite && onInvite && <button type="button" className="btn secondary room-invite-button" disabled={busy || !friends.length}
+                    onClick={() => setInvitePicker({ id: room.id, index })}>Invite friend</button>}
                   {seat.invitedName && onInvite && <button type="button" className="btn ghost room-invite-button" disabled={busy}
                     onClick={() => onInvite(room, index, null, true)}>Cancel invite</button>}
-                  {seat.canInvite && invitePicker?.id === room.id && invitePicker.index === index && <div className="room-invite-picker">
-                    <label htmlFor="room-invite-friend">Choose a friend</label>
-                    <select id="room-invite-friend" value={inviteName} disabled={busy} onChange={e => setInviteName(e.target.value)}>
-                      <option value="">Select friend</option>
-                      {eligibleFriends.map(f => <option key={f.name} value={f.name}>{f.name}{f.online ? " · Online" : ""}</option>)}
-                    </select>
-                    <div className="battle-room-actions">
-                      <button type="button" className="btn primary" disabled={busy || !eligibleFriends.some(f => f.name === inviteName)} onClick={async () => {
-                        if (await onInvite(room, index, inviteName)) setInvitePicker(null);
-                      }}>Send invite</button>
-                      <button type="button" className="btn ghost" onClick={() => setInvitePicker(null)}>Cancel</button>
-                    </div>
-                  </div>}
                 </li>)}
               </ul>
               {room.joined && isPreview && <p className="muted small battle-room-help">{room.phase === "lineup"
@@ -143,6 +189,8 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
           {!mine && !options.length && <p className="muted small">No friends have an open room in this format.</p>}
         </div>}
       </>}
+      {inviteSeat?.canInvite && onInvite && <RoomInviteSheet key={`${inviteRoom.id}:${invitePicker.index}`} room={inviteRoom} index={invitePicker.index}
+        friends={friends} busy={busy} onInvite={onInvite} onClose={()=>setInvitePicker(null)}/>}
     </section>
   );
 }

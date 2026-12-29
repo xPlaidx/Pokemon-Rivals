@@ -64,9 +64,43 @@ html body .ct-lineup-review {
 .ct-review-actions .btn { min-height: 44px; flex: 1 0 auto; padding-inline: 12px; }
 
 .battle-room-lobby .room-invite-button { font-size: .8rem; padding-inline: 10px; }
-.battle-room-lobby li > .room-invite-picker { width: 100%; display: grid; gap: 6px; padding: 8px; border-radius: 10px; background: var(--surface); }
-.room-invite-picker label { font-size: .78rem; color: var(--muted); }
-.room-invite-picker select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--well); color: var(--text); padding: 6px 10px; font: inherit; }
+/* Compact invitation sheet; seats do not reflow when it opens. Native modal
+   isolates focus and the background, including the navigation bar. */
+html body dialog.room-invite-sheet {
+  position: fixed; inset: auto 0 max(calc(var(--invite-vbottom, 0px) + 10px), var(--safe-bottom, 0px)) 0;
+  margin: 0 auto; width: min(440px, calc(100vw - 24px)); max-width: none;
+  max-height: min(76dvh, calc(var(--invite-vh,100dvh) - 24px)); box-sizing: border-box;
+  padding: 16px; border-radius: 24px; color: var(--text); background: var(--sheet); overflow: hidden;
+  border: 1px solid var(--line); text-align: left;
+}
+html body dialog.room-invite-sheet[open] {display:flex; flex-direction:column; gap:10px;}
+.room-invite-sheet::backdrop { background: rgba(0,0,0,.54); }
+.room-invite-heading {display:flex; justify-content:space-between; align-items:center; gap:8px; flex:none;}
+.room-invite-heading h2 {font-size:1.25rem; margin:0 0 3px;}
+.room-invite-heading p,.room-invite-note {color:var(--muted);margin:0;font-size:.84rem;}
+.room-invite-heading .icon-button {flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;}
+.room-invite-list {min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;}
+.room-invite-row {display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);}
+.room-invite-row .friend-avatar {grid-row:auto;flex:none;}
+.room-invite-identity {display:grid;min-width:0;gap:3px;}
+.room-invite-identity strong {overflow-wrap:anywhere;font-size:.97rem;}
+.room-invite-identity small {display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.78rem;}
+.room-invite-identity i {width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;}
+.room-invite-identity i.online {background:#6bd994;}
+.room-invite-row .btn {min-height:44px;min-width:76px;margin:0;padding-inline:12px;font-size:.85rem;}
+.room-invite-status {color:var(--muted);font-size:.74rem;text-align:right;max-width:90px;}
+.room-invite-note {text-align:center;flex:none;font-size:.78rem;}
+.room-invite-empty {padding:8px;color:var(--muted);text-align:center;}
+.room-invite-error {flex:none;margin:0;color:var(--text);padding:8px 10px;background:var(--surface);border-radius:12px;border:1px solid var(--line);font-size:.82rem;}
+.room-invite-search {min-height:44px; flex:none;}
+.room-invite-search input {min-height:44px;font-size:16px;min-width:0;}
+@media (orientation:landscape) {
+  html body dialog.room-invite-sheet { inset:0; margin:auto; max-height:calc(var(--invite-vh,100dvh) - 22px); }
+}
+@media (max-height:420px) {
+  html body dialog.room-invite-sheet {padding:10px 14px;gap:6px;}
+  .room-invite-row {padding:4px 0;}
+}
 
 /* Two game types, with their team sizes shown inside each selection. */
 .room-size-choice {display:grid;gap:5px;min-width:0;width:100%;}

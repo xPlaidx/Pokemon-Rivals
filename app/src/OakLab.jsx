@@ -1,4 +1,4 @@
-import { nextReset } from "../shared/reset-clock.js";
+import { gameDay, nextReset } from "../shared/reset-clock.js";
 import CooperativeResearch from "./CooperativeResearch";
 import ResearchExchange from "./ResearchExchange";
 import { bikeRides } from "../shared/bike.js";
@@ -128,13 +128,13 @@ function requestReward(r) {
 // Professor Oak's small asks: two open at a time, one free skip a day.
 function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
   const copy = draftOf(p);
-  const all = oakRequestViews(copy), list=all.filter(r=>!r.claimed), claimed=all.filter(r=>r.claimed);
+  const list=oakRequestViews(copy).filter(r=>!r.claimed);
   if (!onRequest) return null;
   const act = (path, id) => (blocked ? onBlocked?.() : onRequest(path, id));
   return (
     <section className="obj-section obj-static oak-requests combined-requests" aria-label="Oak's requests">
-      <div className="combined-research-title"><h2>Daily requests</h2><RequestCountdown prefix="Skip resets in"/></div>
-      <p className="combined-request-note">{list.some(r=>r.canSkip)?"1 free skip available":"Free skip used"} · Requests last 3 days</p>
+      <div className="combined-research-title"><h2>Requests</h2><RequestCountdown prefix="Skip resets in"/></div>
+      <p className="combined-request-note">{copy.oakRequests?.skipDay===gameDay()?"Free skip used":"1 free skip available"} · Requests last 3 days</p>
       {p.simulated && list.some((r) => !r.done) && (
         <button className="btn secondary" disabled={busy} onClick={() => act("oak/simulate")}>
           Complete requests (test)
@@ -150,9 +150,6 @@ function OakRequests({ player: p, busy, blocked, onBlocked, onRequest }) {
           </div>}
       />)}
       {!list.length&&<ObjEmpty title="All requests completed">New requests appear as their timers expire.</ObjEmpty>}
-      <CompletedResearch title="Claimed requests" count={claimed.length}>
-        {claimed.map(r=><article key={r.id} className="combined-completed-row"><span><strong>{r.title}</strong><small>Reward claimed</small></span><Icon name="check" size={18}/></article>)}
-      </CompletedResearch>
     </section>
   );
 }
@@ -172,7 +169,7 @@ export default function OakLab({
   newExchanges = 0,
   freshProjects = [],
   onProjectsSeen,
-  focusedProject,cooperativeOnline,onCooperativeView,onCooperativeAction,
+  focusedProject,cooperativeOnline,cooperativeOwner,cooperativeResearch,
 }) {
   // Projects that opened since the player last looked keep a "New" badge for
   // this visit.
@@ -283,9 +280,9 @@ export default function OakLab({
       <ProgressTabs label="Research sections" value={tab} onChange={v=>{setTab(v);setQuery("");setStatus("available")}} options={[["projects","Projects",requestsReady],["coop","Co-op"],["exchange","Exchange"],["services","Services"]]}/>
       <TipPopup tip={labTip} title="Professor Oak's Lab" points={["Oak’s requests last 3 days, with one free skip a day.","Research points fund projects and unlock new items.","The Research Exchange offers repeatable rewards once unlocked."]}/>
       {tab==="projects"&&<>
+        <ProgressOverview metrics={[[ "Not started",open.length-working.length,true],["In progress",working.length],["Completed",`${finished.length}/${visible.length}`]]} note="Professor Oak’s Lab"><InfoButton onClick={labTip.show} label="How Oak's Lab works"/></ProgressOverview>
         <OakRequests player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onRequest={onRequest}/>
-        <div className="combined-research-title combined-project-title"><h2>Permanent projects</h2><InfoButton onClick={labTip.show} label="How Oak's Lab works"/></div>
-        <ProgressOverview metrics={[[ "Not started",open.length-working.length,true],["In progress",working.length],["Completed",`${finished.length}/${visible.length}`]]} note="Professor Oak’s Lab"/>
+        <div className="combined-research-title combined-project-break"><h2>Projects</h2><span aria-hidden="true"/></div>
         <ProgressSearch placeholder="Search projects" value={query} onChange={setQuery} filter={status} onFilter={setStatus} filterLabel="Project status" options={[["available","Available"],["locked","Locked"]]}/>
         {filteredWorking.length>0&&<ProgressSection title="Working on" count={filteredWorking.length}>{filteredWorking.map(projectCard)}</ProgressSection>}
         {PROJECT_TRACKS.map(t=>{
@@ -302,7 +299,7 @@ export default function OakLab({
           {finished.filter(matches).map(g=>row(g,true))}
         </CompletedResearch>
       </>}
-      {tab==="coop"&&<CooperativeResearch online={cooperativeOnline} onView={onCooperativeView} onAction={onCooperativeAction} busy={busy} blocked={blocked}/>}
+      {tab==="coop"&&<CooperativeResearch key={cooperativeOwner||"offline"} online={cooperativeOnline} research={cooperativeResearch} busy={busy} blocked={blocked}/>}
       {tab==="exchange"&&<>{p.researchExchangeVersion===1&&onExchange?<ResearchExchange standalone player={p} busy={busy} blocked={blocked} onBlocked={onBlocked} onExchange={onExchange} onContract={onContract}/>:<ObjEmpty icon="lock" title="Research Exchange unavailable">Complete Oak’s research to unlock repeatable exchanges.</ObjEmpty>}</>}
       {tab==="services"&&<>
         {fossils}{fieldContent}{researchContent}{researchedTMs.length>0&&<LabFold id="redesign-researched-tms" title="Researched TMs" count={researchedTMs.length} className="obj-section researched-tms"><p className="muted">Research opens a batch. Individual TMs unlock at their Trainer levels.</p>{researchedTMs.map(g=><TMStock key={g.id} project={g} player={p} named/>)}</LabFold>}{onOpenMart&&<button className="btn secondary" onClick={onOpenMart}>Open Pokémart</button>}</>}

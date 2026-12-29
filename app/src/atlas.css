@@ -15772,7 +15772,8 @@ html body .storage-transfer .party-slots > button > .pokerus-slot-mark { z-index
   width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
   border-radius:50%; position:relative;
 }
-.battle-heading-actions .battle-message-button .message-count-badge { position:absolute; top:-4px; right:-4px; margin:0; }
+/* Header badges cannot protrude above the safe-area edge of the battle. */
+.battle-heading-actions .battle-message-button .message-count-badge { position:absolute; top:2px; right:-2px; margin:0; }
 @media (orientation: portrait) and (max-width: 350px) {
   .battle-heading-actions .battle-solo-messages .battle-message-button { width:36px; height:36px; min-width:36px; min-height:36px; }
 }

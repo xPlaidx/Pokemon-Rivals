@@ -13,6 +13,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const node = surfaceRef.current, cover = coverRef.current;
     if (!node || !cover) return;
     let drag = null, restore = 0, commitTimer = 0, committing = false;
+    const keyboardActive = () => cover.dataset.chatKeyboard === "true" ||
+      document.documentElement.dataset.rivalsNativeKeyboard === "up" ||
+      document.documentElement.dataset.rivalsMessageEditor === "active" ||
+      !!cover.querySelector("[data-native-editing=true]") ||
+      !!cover.querySelector("textarea:focus,input:focus,[contenteditable=true]:focus");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reset = animate => {
       clearTimeout(restore);
@@ -39,7 +44,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
           event.target.closest("input,textarea,select,[contenteditable],[data-gesture-lock]") ||
           node.closest("[data-chat-closing]")) return;
       reset(false);
-      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width:node.clientWidth};
+      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width:node.clientWidth, keyboard:keyboardActive()};
     };
     const move = (event, point, id) => {
       if (drag?.id !== id) return;
@@ -55,10 +60,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       drag.dx = Math.max(0, Math.min(drag.width, dx));
       // A software keyboard may independently pan the viewport. Keep its
       // content pinned to that viewport rather than translating a live editor.
-      const keyboard = node.closest("[data-chat-keyboard='true']") ||
-        document.documentElement.dataset.rivalsNativeKeyboard === "up" ||
-        document.documentElement.dataset.rivalsMessageEditor === "active";
-      if (!keyboard && !reduced.matches) {
+      // Latch keyboard involvement for the whole gesture. A native frame can
+      // arrive mid-drag; immediately restore the full opaque surface, even
+      // if the keyboard finishes hiding before the finger is lifted.
+      if (keyboardActive()) { drag.keyboard=true; if(drag.target){reset(false);drag.target=null;} }
+      if (!drag.keyboard && !reduced.matches) {
         cover.dataset.chatDragging="true";
         const offset=Math.min(drag.width,drag.dx);
         // Keep the fixed portal at the layout viewport origin, even when
@@ -73,7 +79,9 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       if (drag?.id !== id) return;
       const commit = released && drag.moved && drag.dx >= Math.min(100, drag.width*.28);
       const hadMove = drag.moved;
-      const target=drag.target,width=drag.width,pointer=drag.id;
+      const keyboard=drag.keyboard || keyboardActive();
+      const target=keyboard?null:drag.target,width=drag.width,pointer=drag.id;
+      if(keyboard)reset(false);
       if(!commit){cancel(hadMove);return;}
       drag=null;committing=true;suppressUntil.current=performance.now()+450;
       if(typeof pointer==="number"&&cover.hasPointerCapture?.(pointer))cover.releasePointerCapture(pointer);
@@ -121,6 +129,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const resize = () => { if (window.innerWidth !== width) { width=window.innerWidth; abort(); } };
     const abort = () => { clearTimeout(commitTimer);committing=false;cancel(); };
     const visibility = () => { if (document.hidden) abort(); };
+    const keyboardChanged = () => {
+      if(!keyboardActive())return;
+      if(drag){drag.keyboard=true; if(drag.target){reset(false);drag.target=null;}}
+      if(committing){clearTimeout(commitTimer);reset(false);committing=false;flushSync(()=>latest.current?.());}
+    };
     const shield = e => {
       if(committing || (drag?.moved && !cover.contains(e.target))){
         if(e.cancelable)e.preventDefault();
@@ -131,12 +144,14 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     for (const [type,handler] of Object.entries(listeners))
       cover.addEventListener(type,handler,{passive:type!=="touchmove"});
     window.addEventListener("resize",resize);
+    for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.addEventListener(type,keyboardChanged);
     document.addEventListener("visibilitychange",visibility);
     return () => {
       cancel();
       clearTimeout(restore);clearTimeout(commitTimer);
       for (const [type,handler] of Object.entries(listeners)) cover.removeEventListener(type,handler);
       window.removeEventListener("resize",resize);
+      for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.removeEventListener(type,keyboardChanged);
       document.removeEventListener("visibilitychange",visibility);
       for(const type of ["pointerdown","touchstart","click"])document.removeEventListener(type,shield,true);
     };

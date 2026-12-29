@@ -1,9 +1,9 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useState,useSyncExternalStore} from "react";
 import {createPortal} from "react-dom";
 import {Icon,FitSprite} from "./art";
 import {FriendAvatar} from "./Friends";
 import RewardChips from "./RewardChips";
-import {gameWeek,nextWeekReset} from "../shared/reset-clock.js";
+import {nextWeekReset} from "../shared/reset-clock.js";
 
 import {SwipePage} from "./ui";
 import "./cooperative-research-preview.css";
@@ -39,20 +39,36 @@ function ResearchSheet({title,children,onClose,className=""}){
    </SwipePage>
   </div>,document.body);
 }
-export default function CooperativeResearch({online,onView,onAction,busy,blocked}){
- const [sheet,setSheet]=useState(null),[data,setData]=useState(null),[error,setError]=useState(""),[saving,setSaving]=useState(false),[groupName,setGroupName]=useState(""),[history,setHistory]=useState(false),[receipt,setReceipt]=useState([]);
- const revision=React.useRef(0),pending=React.useRef(false);
- const apiRef=React.useRef(onView);apiRef.current=onView;
- const refresh=async()=>{try{const result=await apiRef.current();setData(result);setError("")}catch(e){setError(e.status===404?"The server update is needed for cooperative research.":e.message||"Could not load research.")}};
- useEffect(()=>{if(!online)return;let active=true;const load=async()=>{if(pending.current)return;const started=revision.current;try{const v=await apiRef.current();if(active&&!pending.current&&started===revision.current){setData(v);setError("")}}catch(e){if(active&&!pending.current&&started===revision.current)setError(e.status===404?"The server update is needed for cooperative research.":e.message||"Could not load research.")}};load();const timer=setInterval(load,30000);return()=>{active=false;clearInterval(timer)}},[online]);
- const act=async body=>{if(pending.current||saving||busy)return;pending.current=true;revision.current++;setSaving(true);setError("");try{const result=await onAction(body);if(!result.ok)throw Error(result.error);setData(result.view);if(body.action==="claim")setReceipt(result.claimed||[]);return true}catch(e){setError(e.message||"Could not save. Try again.");return false}finally{pending.current=false;setSaving(false)}};
+function ResearchPlaceholder(){
+ return <section className="coop-research coop-placeholder" aria-label="Cooperative research" aria-busy="true">
+  <div className="panel coop-group" aria-hidden="true"><div className="coop-group-top"><i className="coop-skeleton coop-skeleton-icon"/><div className="coop-skeleton-lines"><i className="coop-skeleton"/><i className="coop-skeleton"/></div><i className="coop-skeleton coop-skeleton-small"/></div></div>
+  <div className="coop-week-row" aria-hidden="true"><h2>Weekly project</h2></div>
+  <div className="panel coop-objective coop-skeleton-project" aria-hidden="true"><i className="coop-skeleton coop-skeleton-title"/><i className="coop-skeleton"/><i className="coop-skeleton coop-skeleton-block"/><i className="coop-skeleton coop-skeleton-block"/></div>
+ </section>;
+}
+const offlineView={data:null,error:"",refreshing:false,saving:false};
+const offlineResearch={subscribe:()=>()=>{},getSnapshot:()=>offlineView,refresh:()=>{},action:null};
+export default function CooperativeResearch({online,research,busy,blocked}){
+ const [sheet,setSheet]=useState(null),[actionError,setActionError]=useState(""),[groupName,setGroupName]=useState(""),[history,setHistory]=useState(false),[receipt,setReceipt]=useState([]);
+ const cache=research||offlineResearch;
+ const {data,error,saving}=useSyncExternalStore(cache.subscribe,cache.getSnapshot,cache.getSnapshot);
+ const {refresh,action}=cache;
+ useEffect(()=>{
+  if(!online)return;
+  void refresh();
+  const timer=setInterval(()=>{if(!document.hidden)void refresh()},30000);
+  const resume=()=>{if(!document.hidden)void refresh()};
+  document.addEventListener("visibilitychange",resume);
+  return()=>{clearInterval(timer);document.removeEventListener("visibilitychange",resume)};
+ },[online,refresh]);
+ const act=async body=>{if(saving||busy||!action)return false;setActionError("");try{const result=await action(body);if(!result?.ok)throw Error(result?.error);if(body.action==="claim")setReceipt(result.claimed||[]);return true}catch(e){setActionError(e.message||"Could not save. Try again.");return false}};
  const g=data?.group,project=history&&data?.previous?data.previous:data?.project;
  const {tier,objective,goal=1,need=1,milestones=[],members=[],total=0,mine=0}=project||{};
  const eligible=mine>=need, remaining=Math.max(0,need-mine), reached=milestones.filter(m=>m.target<=total);
  const ready=reached.filter(m=>eligible&&!m.claimed);
- const err=error&&<p role="alert" className="coop-sheet-note">{error}</p>;
+ const err=(actionError||error)&&<div role="alert" className="coop-sheet-note"><p>{actionError||error}</p>{error&&!actionError&&<button className="btn secondary" type="button" onClick={refresh}>Retry</button>}</div>;
  if(!online)return <section className="panel coop-objective"><h3>Cooperative research</h3><p>Sign in to an online trainer account to join a private group and earn weekly rewards. Guest and simulation saves cannot contribute.</p></section>;
- if(!data)return <section className="panel coop-objective"><h3>{error?"Research unavailable":"Loading cooperative research…"}</h3>{err}{error&&<button className="btn secondary" onClick={refresh}>Retry</button>}</section>;
+ if(!data)return error?<section className="panel coop-objective" aria-label="Cooperative research"><h3>Research unavailable</h3>{err}</section>:<ResearchPlaceholder/>;
  return <section className="coop-research" aria-label="Cooperative research">
    {err}
    {g?<div className="coop-group panel">
