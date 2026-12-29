@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.0 · build 580** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.1 · build 582** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -35,6 +35,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 <img src="images/latest-5.5.4/away-builds.png" width="190" alt="Reserved expedition builds">
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
+
+### New in Beta 5.6.1
+
+Full-team friend battles, compact build cards, and editable imported build names.
+
+<p align="center"><img src="images/latest-5.6.1/Friend-roster.png" width="190" alt="Preview roster team size"><img src="images/latest-5.6.1/Build-picker.png" width="190" alt="Two-column build cards"><img src="images/latest-5.6.1/Build-import.png" width="190" alt="Editable build name"></p>
+
+<p align="center"><img src="images/latest-5.6.1/Frontier-result.png" width="190" alt="Frontier Continue and Rest"><img src="images/latest-5.6.1/Item-feedback.png" width="190" alt="Item success toast"><img src="images/latest-5.6.1/Move-search.png" width="190" alt="Global move search"></p>
 
 ## 4. Frontier and endgame
 

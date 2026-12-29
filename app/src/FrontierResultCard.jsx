@@ -57,8 +57,8 @@ export default function FrontierResultCard({
       {children}
       {error && <p className="battle-action-error" role="alert">{error}</p>}
       <div className="frontier-actions">
-        <button type="button" className={`btn ${lost ? "primary" : "secondary"} frontier-rest`} disabled={busy} onClick={onDone}>{lost ? "Back to the Frontier" : "Rest for now"}</button>
         {!lost && onNext && <button type="button" className="btn primary frontier-next" disabled={busy} onClick={onNext}>{nextLabel}</button>}
+        <button type="button" className={`btn ${lost ? "primary" : "secondary"} frontier-rest`} disabled={busy} onClick={onDone}>{lost ? "Back to the Frontier" : "Rest for now"}</button>
       </div>
     </section>
   );

@@ -59,6 +59,8 @@ test("host sees own submitted shiny roster and invites into existing open room",
     await f.getByRole("button",{name:"Join as Opponent"}).click();
     const picker=friend.getByRole("dialog",{name:"Doubles room"});
     await expect(picker).toBeVisible();
+    await expect(picker.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
+    await picker.getByRole("tab",{name:"Collection"}).click();
     for (const species of ["Bulbasaur","Squirtle","Pikachu","Pidgey","Caterpie","Eevee"])
       await picker.getByRole("region",{name:"Your party"}).getByRole("button",{name:new RegExp(`^${species}, level`)}).click();
     await picker.getByRole("button",{name:"Reveal roster · 6 of 6"}).click();

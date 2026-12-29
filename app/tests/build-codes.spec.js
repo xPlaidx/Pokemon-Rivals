@@ -27,6 +27,7 @@ async function openBuilds(page, { shop = false } = {}) {
   save.player.items.choiceband = 0;
   for (const c of save.player.party) if (c.heldItem === "choiceband") c.heldItem = null;
   save.player.builds = [{ id: "local-build", pokemonId: mon.id, name: "Mind Games", item: null, moves: mon.moveIds }];
+  await page.clock.setFixedTime(new Date("2026-12-10T18:00:00Z"));
   await page.route("**/api/**", route => route.abort());
   await page.addInitScript(({ key, save }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
@@ -35,8 +36,11 @@ async function openBuilds(page, { shop = false } = {}) {
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["friends", "journal", "research"]));
   }, { key: GUEST_KEY, save });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addLocatorHandler(page.getByRole("button", { name: "Got it", exact: true }), b => b.click());
+  await page.addLocatorHandler(page.locator(".region-unlock-backdrop"), popup => popup.getByRole("button", { name: "Later", exact: true }).click());
   await page.goto("/");
-  await button(page, "Battles").tap();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: /^Battles/ }).tap();
   await button(page, "Competitive Teams").tap();
   await button(page, "Builds").tap();
   return mon;
@@ -62,15 +66,21 @@ test("actual Builds UI shares, reviews and saves a separate preset", async ({ pa
   await codeField(sheet).fill(code);
   await button(sheet, "Preview build").tap();
   await expect(sheet.getByText("Psychic", { exact: true })).toBeVisible();
+  const buildName = sheet.getByRole("textbox", { name: "Build name", exact: true });
+  await expect(buildName).toHaveValue("Mind Games");
+  await expect(buildName).toHaveAttribute("maxlength", "20");
+  await buildName.fill("Mind Games II");
   await expect(page.getByRole("article", { name: "Build Mind Games", includeHidden: true })).toHaveCount(1);
   if (process.env.CODE_PREVIEWS) await page.screenshot({ path: process.env.CODE_PREVIEWS + "/preview-build-code.png" });
   await button(sheet, "Save build").tap();
   await expect(sheet).toHaveCount(0);
-  await expect(page.getByRole("article", { name: "Build Mind Games" })).toHaveCount(2);
+  await expect(page.getByRole("article", { name: "Build Mind Games", exact: true })).toHaveCount(1);
+  await expect(page.getByRole("article", { name: "Build Mind Games II", exact: true })).toHaveCount(1);
   const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).player.builds, GUEST_KEY);
   expect(saved).toHaveLength(2);
   expect(saved[0]).toMatchObject({ id: "local-build", name: "Mind Games" });
-  expect(saved[1]).toMatchObject({ pokemonId: saved[0].pokemonId, moves: saved[0].moves, item: null });
+  expect(saved[1]).toMatchObject({ name: "Mind Games II", pokemonId: saved[0].pokemonId, moves: saved[0].moves, item: null,
+    training: { evs: { hp: 0, atk: 0, def: 0, spa: 252, spd: 0, spe: 100 } } });
 });
 
 test("bad codes and missing Pokémon never save, but a build can have no moves or item", async ({ page }) => {
@@ -128,6 +138,8 @@ test("a guest can buy a missing TM, add a move, skip unavailable parts and apply
   await codeField(sheet).fill(encodeBuildCode(mon, { name: "Mixed import", moves: ["psychic", "shadowball", "recover", "spore"], item: "choiceband",
     evs: { hp: 100, atk: 0, def: 0, spa: 152, spd: 0, spe: 200 } }));
   await button(sheet, "Preview build").tap();
+  const buildName = sheet.getByRole("textbox", { name: "Build name", exact: true });
+  await buildName.fill("Mixed renamed");
   await expect(included.getByText("Psychic", { exact: true })).toBeVisible();
   await expect(included.getByLabel(/Move slot [2-4]: empty/)).toHaveCount(3);
   await expect(sheet.getByText("80 / 100")).toBeVisible();
@@ -148,10 +160,54 @@ test("a guest can buy a missing TM, add a move, skip unavailable parts and apply
   await keepCurrent.uncheck();
   await expect(sheet.getByText("80 / 100")).toBeVisible();
   if (process.env.CODE_PREVIEWS) await page.screenshot({ path: process.env.CODE_PREVIEWS + "/earned-ev-import.png" });
+  await expect(buildName).toHaveValue("Mixed renamed");
   await button(sheet, "Save build").tap();
   await expect(sheet).toHaveCount(0);
   const after = await getPlayer();
-  expect(after.builds.at(-1)).toMatchObject({ name: "Mixed import", moves: ["psychic", "shadowball", "recover"], item: null,
+  expect(after.builds.at(-1)).toMatchObject({ name: "Mixed renamed", moves: ["psychic", "shadowball", "recover"], item: null,
     training: { evs: { hp: 80, atk: 0, def: 0, spa: 152, spd: 0, spe: 100 } } });
   expect(after.party[0]).toMatchObject({ moveIds: before.party[0].moveIds, evs: before.party[0].evs, heldItem: before.party[0].heldItem });
+});
+
+
+test("import name is validated, changes are discarded on cancel, and a new preview uses its own name", async ({ page }) => {
+  const mon = await openBuilds(page);
+  const savedBuilds = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).player.builds, GUEST_KEY);
+  const before = await savedBuilds();
+  const codeA = encodeBuildCode(mon, { name: "First code", moves: mon.moveIds, item: null });
+  const codeB = encodeBuildCode(mon, { name: "Second code", moves: mon.moveIds, item: null });
+  await button(page, "Import code").tap();
+  const sheet = page.getByRole("dialog", { name: "Import build code" });
+  const name = sheet.getByRole("textbox", { name: "Build name", exact: true });
+  await codeField(sheet).fill(codeA);
+  await button(sheet, "Preview build").tap();
+  await expect(name).toHaveValue("First code");
+  await name.fill("   ");
+  await expect(button(sheet, "Save build")).toBeDisabled();
+  await name.fill("<>");
+  await expect(name).toHaveValue("");
+  await expect(button(sheet, "Save build")).toBeDisabled();
+  await name.fill("123456789012345678901234");
+  await expect(name).toHaveValue("12345678901234567890");
+  await button(sheet, "Change code").tap();
+  await codeField(sheet).fill(codeB);
+  await button(sheet, "Preview build").tap();
+  await expect(name).toHaveValue("Second code");
+  await name.fill("Unsaved name");
+  await button(sheet, "Close import build code").tap();
+  await expect(sheet).toHaveCount(0);
+  expect(await savedBuilds()).toEqual(before);
+  await button(page, "Import code").tap();
+  await codeField(sheet).fill(codeB);
+  await button(sheet, "Preview build").tap();
+  await expect(name).toHaveValue("Second code");
+  await page.setViewportSize({ width: 320, height: 690 });
+  await name.fill("Second code revised");
+  await expect(button(sheet, "Save build")).toBeEnabled();
+  expect(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.setViewportSize({ width: 393, height: 852 });
+  await name.fill("  Revised title  ");
+  await button(sheet, "Save build").tap();
+  await expect(sheet).toHaveCount(0);
+  expect((await savedBuilds()).at(-1).name).toBe("Revised title");
 });

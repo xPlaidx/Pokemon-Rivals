@@ -10817,6 +10817,11 @@ html body .app.page-welcome main { padding-bottom: calc(max(20px, env(safe-area-
 .toast-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, var(--well)); color: var(--accent); font-weight: 800; font-size: 0.85rem; }
 .game-toast.error .toast-mark { background: #c67d7433; color: #ff8a80; }
 .toast-text { min-width: 0; }
+/* Item receipts are passive, never intercept rapid repeat item taps. A full-screen
+   candy sheet hides the tab bar, so dock its receipt just above the safe area. */
+.game-toast[data-notice-category="item-feedback"] { pointer-events: none; }
+body:has(.candies-modal) .toast-dock:has(.game-toast[data-notice-category="item-feedback"]) { bottom: max(8px, env(safe-area-inset-bottom)); }
+
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .game-toast, .game-toast.leaving { animation-duration: 0.01s; } }
@@ -13841,7 +13846,7 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 .frontier-result-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .frontier-result-notes li { padding: 4px 10px; border-radius: 999px; background: var(--well); font-size: .8rem; font-weight: 650; }
 .frontier-result-foot { margin: 0; display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); }
-.frontier-result .frontier-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px; margin-top: 2px; }
+.frontier-result .frontier-actions { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; margin-top: 2px; }
 .frontier-result .frontier-actions .frontier-rest { white-space: nowrap; padding-inline: 8px; font-size: .92rem; }
 .frontier-result .frontier-actions .btn { min-height: 52px; }
 .frontier-result .frontier-actions .frontier-next { font-size: 1.05rem; font-weight: 800; }
@@ -14962,6 +14967,54 @@ html:has(> body > .ct-build-action-panel[open]) { overflow: hidden; overscroll-b
 .ct-competitive .ct-build-pick > .ct-item .item-icon { flex: none; }
 .ct-competitive .ct-build-pick > .ct-item > span { min-width: 0; max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 
+/* Compact portrait battle-picker cards. Keep the existing desktop grid. */
+@media (max-width: 600px) {
+  .ct-competitive .ct-build-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ct-competitive .ct-build-pick {
+    grid-template-columns: 37px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 5px;
+    row-gap: 2px;
+    min-height: 78px;
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    padding: 7px 6px;
+    text-align: left;
+    border-radius: 13px;
+  }
+  .ct-competitive .ct-build-pick > .sprite {
+    grid-column: 1; grid-row: 1 / 4;
+    width: 37px; height: 37px; align-self: center;
+  }
+  .ct-competitive .ct-build-pick > strong {
+    grid-column: 2; grid-row: 1;
+    font-size: .78rem; line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .ct-competitive .ct-build-pick > small {
+    grid-column: 2; grid-row: 2;
+    font-size: .68rem; line-height: 1.15;
+  }
+  .ct-competitive .ct-build-pick > .ct-item {
+    grid-column: 2; grid-row: 3;
+    font-size: .69rem; line-height: 1.15;
+    justify-content: flex-start;
+  }
+  .ct-competitive .ct-build-pick > .ct-item .item-icon {
+    width: 16px; height: 16px;
+  }
+  .ct-competitive .ct-build-pick .team-picked-order {
+    top: 4px; left: 4px; right: auto;
+    width: 18px; height: 18px;
+    z-index: 1;
+  }
+}
+
+
 
 /* Competitive Teams editors: unsaved edits ask before they are thrown away. */
 .ct-discard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -15460,7 +15513,7 @@ html body .storage-filter-stack .storage-reset-filters{min-height:34px;border-ra
   }
   html body .app.page-battle.has-battle .battle-controls .doubles-controls:not(.ffa-controls) > .move-grid:has(> .battle-move) { flex:1 0 auto; }
   html body .app.page-battle.has-battle .frontier-result .frontier-actions:has(> .frontier-next):has(> .frontier-rest) {
-    grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
   }
   html body .app.page-battle.has-battle .frontier-result .frontier-actions .frontier-next,
   html body .app.page-battle.has-battle .frontier-result .frontier-actions .frontier-rest { white-space:normal; }

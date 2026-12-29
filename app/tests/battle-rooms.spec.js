@@ -20,6 +20,8 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
       const context = await browser.newContext({baseURL,viewport,isMobile:true,hasTouch:true});
       cleanup.push(() => context.close());
       const page = await context.newPage();
+      await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));
+      await page.addLocatorHandler(page.locator(".region-unlock-backdrop"), async popup=>popup.getByRole("button",{name:"Later",exact:true}).click());
       await page.route("**/api/**", async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -80,6 +82,8 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
     }
     const verifyEmpty = async (picker) => {
       await expect(picker.getByRole("button", {name:"Pick 6 more · 0 of 6"})).toBeDisabled();
+      await expect(picker.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
+      await picker.getByRole("tab",{name:"Collection"}).click();
       await expect(picker.getByRole("region", {name:"Your party"}).locator('[aria-pressed="true"]')).toHaveCount(0);
     };
     const pickParty = async (picker) => {
@@ -137,6 +141,8 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
     await expect(hostPreview.locator(":scope > span")).toHaveCount(6);
     async function lock(page, card, names) {
       await card.getByRole("button",{name:"Pick lineup"}).click();
+      await expect(page.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
+      await page.getByRole("tab",{name:"Collection"}).click();
       const roster = page.getByRole("group",{name:"Your revealed roster"});
       for(const name of names) await roster.getByRole("button",{name,exact:true}).click();
       if (saved && page === host) await checkSavedTeams(page);

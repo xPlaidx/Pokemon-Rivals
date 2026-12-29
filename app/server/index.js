@@ -42,7 +42,7 @@ import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
 import { BUILD_TEAM_SLOTS, applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, saveBuildPlan, pruneBuilds, ensureBuildCapacity } from "../shared/builds.js";
-import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
+import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam, isFullTeamFriendFormat, isDoublesFriendFormat } from "../shared/friend-battle.js";
 import { createQuadsBattle, quadsSnapshot, forfeitQuads, playQuadsTurn, advanceQuadsAI, expireQuadsTurn, placements as quadsPlacements, QUADS_SEATS, winnerSeats as quadsWinnerSeats, partnerOf as quadsPartnerOf } from "../shared/quads.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
@@ -250,7 +250,7 @@ try {
 }
 const push = createPush(db, pushConfig);
 const ota = createOta({ dataDir });
-// New builds published to the game server are announced to phones that asked for update pushes (see server/update-announcer.js).
+// New builds published to the release host are announced to phones that asked for update pushes (see server/update-announcer.js).
 const announcer = createUpdateAnnouncer({ dataDir, ota, push });
 if (process.env.NODE_ENV !== "test" || process.env.RIVALS_ANNOUNCE_MS) announcer.start(Number(process.env.RIVALS_ANNOUNCE_MS) || 15000);
 const registrationOpen = emailCodes && process.env.RIVALS_OPEN_REGISTRATION === "1";
@@ -301,7 +301,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -2890,7 +2890,8 @@ function settle(r) {
     const opponent = r.names.find((n) => n !== name);
     if (opponent) {
       recordTowerSeen(p,r,[opponent]);
-      const format = (r.lobby?.format ?? r.styles?.[r.names[0]]) === "doubles" ? "doubles" : "singles";
+      const roomFormat = r.lobby?.format ?? r.styles?.[r.names[0]];
+      const format = isFullTeamFriendFormat(roomFormat) ? roomFormat : isDoublesFriendFormat(roomFormat) ? "doubles" : "singles";
       const outcome = winner === null ? "draw" : winner === name ? "win" : "loss";
       recordBattleStat(p, "games", { id: r.id, format, opponents: [opponent], versus: { [opponent]: outcome }, outcome, at: r.endedAt });
       if (r.series?.complete) {
@@ -3122,16 +3123,23 @@ app.get("/api/battle-rooms", (req, res) => {
   res.json([...rooms.values()].filter(r => r.lobby && !r.battle &&
     (!r.lobby.previews || req.query.teamPreview === "1") &&
     (!r.series || req.query.rivalries === "1") &&
+    (!isFullTeamFriendFormat(r.lobby.format) || req.query.fullTeamRooms === "1") &&
     (r.names.includes(p.name) || lobbyCanJoin(p, r))).map(r => lobbyView(r, p)));
 });
 app.post("/api/battle-rooms", (req, res) => {
   pruneBattleLobbies();
   const p = req.p, format = req.body?.format;
   if (typeof format !== "string" || !Object.hasOwn(BATTLE_ROOM_FORMATS, format))
-    return fail(res, 400, "Choose Singles, Doubles, Triples, or Quads.");
+    return fail(res, 400, "Choose a supported battle room format.");
   if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
   if (liveFriendRoom(p.name)) return fail(res, 409, "Use or leave your current battle room first.");
   const teamPreview = req.body?.teamPreview === true;
+  if (isFullTeamFriendFormat(format)) {
+    if (!teamPreview || req.body?.fullTeamRooms !== true)
+      return fail(res, 400, "Update the app to open six-on-six preview rooms.");
+    if (friendPool(p,"collection").length < 6)
+      return fail(res, 400, "You need six available Pokémon for a 6v6 battle.");
+  }
   const count = BATTLE_ROOM_FORMATS[format].seats.length;
   const invite = req.body?.invite;
   const multi = format === "ffa" || format === "quads";
@@ -3214,12 +3222,15 @@ app.post("/api/battle-rooms/:id/join", (req, res) => {
   pruneBattleLobbies();
   const p = req.p, r = rooms.get(req.params.id);
   if (!r?.lobby || (r.lobby.previews && req.body?.teamPreview !== true) || (r.series && req.body?.rivalries !== true) ||
+      (isFullTeamFriendFormat(r.lobby.format) && req.body?.fullTeamRooms !== true) ||
       (!r.names.includes(p.name) && (!lobbyFriend(p, r) || (r.lobby.reserved && !r.lobby.reserved.includes(p.name)))))
     return fail(res, 404, "Battle room not found.");
   if (r.battle) return fail(res, 409, "This battle has already started.");
   if (r.names.includes(p.name)) return res.json(lobbyView(r, p));
   if (lobbyBusy(p)) return fail(res, 409, "Finish your current battle first.");
   if (liveFriendRoom(p.name, r)) return fail(res, 409, "Use or leave your current battle room first.");
+  if (isFullTeamFriendFormat(r.lobby.format) && friendPool(p,"collection").length < 6)
+    return fail(res, 400, "You need six available Pokémon for a 6v6 battle.");
   const seat = req.body?.seat ?? r.lobby.seats.findIndex((_, i) => i > 0 && lobbySeatFor(r, p.name, i));
   if (!Number.isInteger(seat) || seat < 1 || seat >= r.lobby.seats.length || !lobbySeatFor(r, p.name, seat))
     return fail(res, 409, "That seat is no longer open.");
@@ -3346,7 +3357,7 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
     } else {
       const sets=teams;
       captureTowerLineups(r,r.names,sets,load);
-      r.battle = createBattle(r.names, sets, r.lobby.format === "doubles", "percent");
+      r.battle = createBattle(r.names, sets, isDoublesFriendFormat(r.lobby.format), "percent");
       for (const other of r.names.filter(n => n !== name))
         push.notify(other, { title: "Battle starting", body: "Everyone is ready. Open Battles to enter the room’s match.", screen: "friends" });
     }

@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 28, 2026 for Main 5.5.0 and Beta 5.5.4. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 28, 2026 for Main 5.6.0 and Beta 5.6.1. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -16,7 +16,7 @@ Start with an eligible starter, explore the first route, catch Pokémon and batt
 | **Expeditions** | Regional destinations, wild encounters, hunts, trainers, Safari Zone and idle trips. |
 | **Battles** | Frontier, World Tournament, competitive builds and teams, Battle Rooms, friends, rivalry statistics and Messages. |
 
-Press and hold your Trainer ID avatar to open **Customize Home**. Reorder cards, resize eligible cards and selectively show hidden cards. **Beta:** add the optional Messages card; the Journal card also counts ready uncaught legendary investigations.
+Press and hold your Trainer ID avatar to open **Customize Home**. Reorder cards, resize eligible cards and selectively show hidden cards. Add the optional Messages card; the Journal card also counts ready uncaught legendary investigations.
 
 ## Battles and catching
 
@@ -32,7 +32,7 @@ Choose a destination, tap **Idle**, and select an Expedition Party of 1–6 owne
 
 Set default ball types (up to three), quantities and bike use under **Settings → Idle expeditions**. Specialty balls use their actual catch effects; a Quick Ball is used as an opening throw when selected and available.
 
-After your first League win, fund **Parallel expeditions** for 10,000 RP to send up to two expedition teams at once. Each trip consumes its own tickets and supplies. Pokémon cannot be on both trips. On the current shared server, a Pokémon away on a trip cannot participate in another battle, including friend and competitive battles; the Beta picker shows unavailable Pokémon and builds.
+After your first League win, fund **Parallel expeditions** for 10,000 RP to send up to two expedition teams at once. Each trip consumes its own tickets and supplies. Pokémon cannot be on both trips. On the current shared server, a Pokémon away on a trip cannot participate in another battle, including friend and competitive battles; the picker shows unavailable Pokémon and builds.
 
 ### Elite and Master tiers
 
@@ -46,7 +46,7 @@ Fund **Elite Expeditions** for 10,000 RP after Sinnoh Champion. Eligible destina
 
 Bike use reduces duration; actual encounters and catches vary. Elite and Master offer additional completion caches. They build on the existing Standard trip rather than replacing its normal rewards.
 
-### Expedition Focus (Beta)
+### Expedition Focus
 
 <img src="images/latest-5.5.4/training.png" width="220" align="right" alt="Expedition Training Focus">
 
@@ -60,7 +60,7 @@ After Sinnoh Champion, fund **Expedition Specialization** for 12,000 RP. On any 
 
 Tickets are primarily for idle expeditions, Safari and limited challenges/rematches. The starting daily refill and capacity are 2 and 10; cumulative Oak expedition Field Research upgrades can increase them to 5 per day and 25 held. Ticket reset is at midnight Central time. Exchange RP for eligible items and tickets; follow in-game caps and offer prices. The Poké Mart and rewards grant items subject to bag limits. Fixed-price supply crates and Special Orders can be purchased when some stacks are full (overflow is lost); normal Max and Restock purchases only charge for quantities that fit.
 
-Use healing items and Rare Candies directly from the Bag; quantity is adjustable where supported. When using a single item from the battle bag, pick a valid target Pokémon to apply it; move-specific items still prompt for a move.
+Use healing items and Rare Candies directly from the Bag; quantity is adjustable where supported. When using a single item from the battle bag, pick a valid target Pokémon to apply it; move-specific items still prompt for a move. **Beta:** successful item use shows a bottom notification and haptic feedback, and the Move Learner searches across all compatible move sources including Tutor and Day Care.
 
 ## Pokémon, training and builds
 
@@ -95,9 +95,9 @@ Tap a BP shop item for its in-game description and confirmation.
 
 Clear a region's League to unlock its solo cup; clear all four cups to unlock the World Championship. Solo cups use competitive teams; first clears grant titles/ribbons and repeat wins can award BP. Host private friend brackets with CPUs filling open seats.
 
-For friend battles, open **Battles → Battle Rooms** or challenge a friend. Select an initial six and lock their builds and held items before seeing the opponent's chosen six. After roster reveal, privately pick and order your lineup without changing builds. Singles, Doubles, Triples and Quads are available. Singles and Doubles can use best-of-three. Play and spectate at 1× speed, with a winner screen at the end. Friend battles do not award normal progression currency.
+For friend battles, open **Battles → Battle Rooms** or challenge a friend. Select an initial six and lock their builds and held items before seeing the opponent's chosen six. After roster reveal, privately pick and order your lineup without changing builds. Singles, Doubles, Triples and Quads are available. Singles and Doubles can use best-of-three. **Beta:** select 3v3 or 6v6 Singles, or 4v4 or 6v6 Doubles inside the preview roster; both players must use 5.6.1. Competitive opens first with compact two-column portrait cards. Play and spectate at 1× speed, with a winner screen at the end. Friend battles do not award normal progression currency.
 
-### Messages (Beta)
+### Messages
 
 <p align="center">
 <img src="images/latest-5.5.4/Messages-Inbox.png" width="190" alt="Messages conversation list">
@@ -111,7 +111,7 @@ Open the envelope in Battles, from a friend's Message button, the optional Home 
 
 **Goals:** Claim milestones, continuing chains, species research and area mastery; endgame stages add larger rewards following Sinnoh Champion. Sections are collapsible.
 
-**Journal:** Daily and weekly quests, reset countdowns, legendary investigations, ready rewards and completed quests. Earn a permit for an eligible legendary encounter, spend the indicated ticket and try to catch it; repeat challenges can add another Pokémon to your collection. **Beta:** the Home Journal badge includes ready investigations and claimable rewards.
+**Journal:** Daily and weekly quests, reset countdowns, legendary investigations, ready rewards and completed quests. Earn a permit for an eligible legendary encounter, spend the indicated ticket and try to catch it; repeat challenges can add another Pokémon to your collection. The Home Journal badge includes ready investigations and claimable rewards.
 
 **Research:** Spend RP on permanent projects, Oak's requests and unlocked exchanges. Habitat Scanner is under Field Supplies and targets a previously seen eligible species in a matching idle habitat. Egg Research contains eggs and targeted exchanges. Complete available ordinary projects to unlock Exchange; optional endgame research does not relock it.
 

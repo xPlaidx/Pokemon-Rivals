@@ -23,6 +23,8 @@ async function open({browser,baseURL,fixture,index,cleanup, old = false, breakdo
   const ctx = await browser.newContext({baseURL,viewport,isMobile:true,hasTouch:true,reducedMotion:"reduce", colorScheme:old ? "light" : "dark"});
   cleanup.push(() => ctx.close());
   const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));
+  await page.addLocatorHandler(page.locator(".region-unlock-backdrop"), async popup=>popup.getByRole("button",{name:"Later",exact:true}).click());
   await page.route("**/api/**", async route => {
     const request = route.request();
     const url = new URL(request.url()), path = url.pathname.slice("/api/".length) + url.search;
@@ -71,11 +73,13 @@ const choice = page => page.getByRole("dialog",{name:"Singles room",exact:true})
 async function pickRoster(page) {
   const pick = choice(page);
   await expect(pick.getByRole("button",{name:"Pick 6 more · 0 of 6"})).toBeDisabled();
+  await pick.getByRole("tab",{name:"Collection"}).click();
   const party = pick.getByRole("region",{name:"Your party"});
   for (const name of names) await party.getByRole("button",{name:new RegExp(`^${name}, level`)}).click();
   await pick.getByRole("button",{name:"Reveal roster · 6 of 6"}).click();
 }
 async function lock(page, indices) {
+  await choice(page).getByRole("tab",{name:"Collection"}).click();
   const roster = choice(page).getByRole("group",{name:"Your revealed roster"});
   await expect(roster.locator('[aria-pressed="true"]')).toHaveCount(0);
   for (const i of indices) await roster.getByRole("button",{name:names[i],exact:true}).click();
@@ -131,9 +135,10 @@ test("Two phones play a series, restart a rematch, and view both records", async
     await capture(host,"Best-of-Three",lobby(host).getByRole("group",{name:"Match length"}));
     const create = host.waitForRequest(req => new URL(req.url()).pathname === "/api/battle-rooms" && req.method() === "POST");
     await lobby(host).getByRole("button",{name:"Open Singles room"}).click();
-    expect((await create).postDataJSON()).toMatchObject({format:"singles",bestOf:3,teamPreview:true});
-    await expect(choice(host).getByLabel("Best-of-three score")).toContainText("Game 1");
+    await expect(choice(host).getByRole("group",{name:"Team size"})).toBeVisible();
     await pickRoster(host);
+    expect((await create).postDataJSON()).toMatchObject({format:"singles",bestOf:3,teamPreview:true});
+    await expect(lobby(host).getByLabel("Best-of-three score")).toContainText("Game 1");
     await lobby(rival).getByRole("button",{name:"Singles",exact:true}).click();
     await lobby(rival).getByRole("button",{name:"Join as Opponent"}).click();
     await pickRoster(rival);
@@ -158,6 +163,7 @@ test("Two phones play a series, restart a rematch, and view both records", async
     for (const page of [host,rival]) {
       await expect(choice(page).getByRole("heading",{name:"Pick your private lineup"})).toBeVisible();
       await expect(choice(page).getByLabel("Best-of-three score")).toContainText("Game 2");
+      await choice(page).getByRole("tab",{name:"Collection"}).click();
       await expect(choice(page).getByRole("group",{name:"Your revealed roster"}).getByRole("button")).toHaveCount(6);
       await expect(choice(page).getByRole("group",{name:/’s revealed roster/}).locator("button, [aria-pressed]")).toHaveCount(0);
     }

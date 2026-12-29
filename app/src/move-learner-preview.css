@@ -15,8 +15,8 @@ html body .move-learner-page {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100dvh;
-  height: var(--kb-vh, 100dvh);
-  top: var(--kb-top, 0px);
+  height: var(--learner-visible-height, 100dvh);
+  top: var(--learner-visible-top, 0px);
   bottom: auto;
   box-sizing: border-box;
   padding: max(6px, var(--safe-top)) 0 var(--safe-bottom);
@@ -142,16 +142,18 @@ html body .move-learner-page {
 .learner-footer .btn { min-height: 44px; height: auto; white-space: normal; }
 .learner-footer-copy { min-width: 0; overflow-wrap: anywhere; }
 .learner-footer-copy small { display: block; color: var(--muted); }
-html[data-keyboard="up"] .move-learner-page { padding-block: 0; }
-html[data-keyboard="up"] .move-learner-page:has(.learner-search-row input:focus) .learner-footer { display: none; }
+html body .move-learner-page[data-learner-keyboard="up"] {
+  padding-block: max(6px, calc(var(--safe-top, 0px) - var(--learner-visible-top, 0px))) 0;
+}
+html body .move-learner-page[data-learner-keyboard="up"]:has(.learner-search-row input:focus) .learner-footer { display: none; }
 @media (min-width: 660px) and (orientation: landscape) {
   .learner-wide-known { display: block; position: sticky; top: 0; align-self: start; }
   .learner-wide-known h3 { margin-top: 0; }
   .learner-browse { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 18px; }
-  html[data-keyboard="up"] .learner-browse { display: block; }
-  html[data-keyboard="up"] .learner-wide-known { display: none; }
+  html body .move-learner-page[data-learner-keyboard="up"] .learner-browse { display: block; }
+  html body .move-learner-page[data-learner-keyboard="up"] .learner-wide-known { display: none; }
 }
-html[data-keyboard="up"] .move-learner-page .learner-known-toggle { display: none; }
+html body .move-learner-page[data-learner-keyboard="up"] .learner-known-toggle { display: none; }
 @media (max-width: 370px) {
   .move-learner-page .learner-top { column-gap: 6px; }
   .move-learner-page h1.page-title.learner-title { font-size: 1.2rem; }

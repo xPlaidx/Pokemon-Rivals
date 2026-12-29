@@ -5,10 +5,20 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.0** | **580** |
-| Shared game server | 5.5.6 | 577 |
+| Beta | **5.6.1** | **582** |
+| Shared game server | 5.6.1 | 581 |
 
-The public repository documents privately distributed releases. Both Main and Beta now have the same 5.6.0 gameplay and UI features. Shared server 5.5.6 is unchanged. The prior Beta descriptions below are historical; their changes are now included in Main.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.1 adds full-team friend battles and interface improvements; the shared server is updated. Earlier entries are historical.
+
+## Beta 5.6.1 — build 582
+
+**App + server:** Full-team 6v6 Singles and Doubles alongside 3v3 Singles and 4v4 Doubles. Choose Single match or Best of Three, then team size inside the preview roster. Competitive opens first, builds lock on reveal, and the shorter roster instructions expand via an information button. Portrait build cards use two compact columns. Existing Triples and Quads remain unchanged.
+
+**App improvements:** Continue is above Rest in portrait (left in landscape) in Frontier; rename an imported competitive build before saving; successful item use gives a bottom notification and haptic feedback without an extra confirmation; Move Learner searches all compatible sources including Tutor and Day Care, with the header visible above the keyboard.
+
+15 combined browser and 6 focused server/unit checks passed. App and widget signed and verified; shared server 5.6.1 (581) is active. Both players need the updated app for 6v6. Main remains 5.6.0 (579).
+
+<p align="center"><img src="images/latest-5.6.1/Friend-roster.png" width="193" alt="Full-team roster"><img src="images/latest-5.6.1/Build-picker.png" width="193" alt="Compact build picker"><img src="images/latest-5.6.1/Move-search.png" width="193" alt="Global move search"></p>
 
 ## Rivals 5.6.0 — Main and Beta
 

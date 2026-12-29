@@ -15,7 +15,7 @@
 .ct-code-summary div { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .ct-code-summary small { color: var(--muted); }
 .ct-code-field { display: grid; gap: 5px; font-size: .88rem; font-weight: 650; min-width: 0; }
-.ct-code-field textarea, .ct-code-field select {
+.ct-code-field textarea, .ct-code-field select, .ct-code-field input[type=text] {
   width: 100%;
   min-width: 0;
   min-height: 44px;

@@ -25,7 +25,7 @@ export function battleIntroPresentation(battle, friend = false, { player, self, 
   if (!battle || battle.ended || battle.turn !== 1 || battle.waiting) return null;
   const trainer = battle.trainer;
   if (friend) {
-    const format = FRIEND_FORMAT[battle.format] || "Singles";
+    const format = (FRIEND_FORMAT[battle.format] || "Singles") + (["singles","doubles"].includes(battle.format) && battle.selfBalls?.length === 6 && battle.opponentBalls?.length === 6 ? " 6v6" : "");
     const grouped = ["ffa","quads"].includes(battle.format);
     const roster = [...new Set([self?.name || battle.self?.trainer,
       ...(grouped ? [...names, ...(battle.seats || []).map(seat=>seat.trainer || seat.name), ...(battle.introTrainers || []).map(row=>row.name)] : [battle.opponent?.trainer]),

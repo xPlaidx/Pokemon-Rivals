@@ -1,22 +1,23 @@
 import BattleItems, { battleChoices } from "./BattleItems";
-import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam, competitiveUnavailable, competitiveUnavailableReason } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam, competitiveUnavailable, competitiveUnavailableReason, isFullTeamFriendFormat, isDoublesFriendFormat } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import TeamPicker from "./TeamPicker";
-import { RoomRoster } from "./BattleRooms";
+import { RoomRoster, RoomSizeOptions, baseRoomFormat, canChooseRoomSize } from "./BattleRooms";
 import { SourceTabs, CompetitivePicker, BuildChooser, buildsOf } from "./Builds";
 import { createPortal } from "react-dom";
-import { roomPreviewCount } from "../shared/battle-rooms.js";
+import { roomPreviewCount, BATTLE_ROOM_FORMATS } from "../shared/battle-rooms.js";
 import { Icon, Sprite } from "./art";
 import { SeriesScore } from "./RivalsRecords";
 import { ITEMS } from "../shared/items.js";
 import "./friend-roster-lock.css";
 
 // Choose a public roster or private lineup from the player’s party and boxes.
-export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {}, lockedBuilds = null, roomPhase, allowedRoster = [], opponentRosters = [], showSeriesChoice = false, series = null }) {
-  const first = ["doubles", "ffa", "quads"].includes(initialStyle) ? initialStyle : "singles";
+export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {}, lockedBuilds = null, roomPhase, allowedRoster = [], opponentRosters = [], showSeriesChoice = false, series = null, fullTeamRooms = false, chooseTeamSize = false }) {
+  const first = Object.hasOwn(FRIEND_TEAM_SIZE,initialStyle) ? initialStyle : "singles";
   const [style, setStyle] = useState(first);
   const [bestOf, setBestOf] = useState(1);
-  const allowSeries = showSeriesChoice && ["singles", "doubles"].includes(style);
+  const [showRosterInfo, setShowRosterInfo] = useState(false);
+  const allowSeries = showSeriesChoice && (["singles", "doubles"].includes(style) || isFullTeamFriendFormat(style));
   // A three-way battle needs a third trainer: another friend, or a trainer AI.
   const [third, setThird] = useState("ai");
   // Quads (2v2): the host also picks their partner; the friend they tapped is the first opponent and "third" is the second.
@@ -24,9 +25,9 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
   const squadSize = FRIEND_TEAM_SIZE[style];
   const revealing = roomPhase === "roster";
   const liningUp = roomPhase === "lineup";
-  const revealCount = roomPreviewCount(player);
+  const revealCount = isFullTeamFriendFormat(style) ? 6 : roomPreviewCount(player);
   const size = revealing ? { min: revealCount, max: revealCount } : squadSize;
-  // Competitive copies remain available during idle expeditions. The server checks the same pool.
+  // Idle, Day Care and Training Camp Pokémon are unavailable. The server checks the same pool.
   const pool = friendPool(player, "collection");
   const [items, setItems] = useState(() => Object.fromEntries(Object.entries(initialChoices).filter(([, v]) => v && typeof v === "object" && Object.hasOwn(v, "item")).map(([id, v]) => [id, v.item])));
   const [builds, setBuilds] = useState(() => Object.fromEntries(Object.entries(initialChoices).map(([id, v]) => [id, typeof v === "string" ? v : v?.buildId]).filter(([, id]) => id))); // { pokemonId: buildId }: worn in this battle only, never saved on the Pokémon
@@ -38,7 +39,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
       : initialTeam.length
         ? fillFriendTeam(pool, initialTeam, FRIEND_TEAM_SIZE[first].max)
         : fillFriendTeam(friendPool(player, "party"), [], FRIEND_TEAM_SIZE[first].max));
-  const [tab, setTab] = useState("collection"); // where the team is picked from: the Collection or the Competitive teams and builds
+  const [tab, setTab] = useState("competitive"); // where the team is picked from: the Collection or the Competitive teams and builds
   const toggle = (id) => {
     setItems((now) => { const { [id]: _, ...rest } = now; return rest; });
     setBuilds((now) => {
@@ -49,7 +50,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
   };
   const choose = (next) => {
     setStyle(next);
-    setBestOf(1);
+    if (baseRoomFormat(next) !== baseRoomFormat(style)) setBestOf(1);
     if (!revealing) setPicked((now) => now.slice(0, FRIEND_TEAM_SIZE[next].max));
   };
   const short = pool.filter(canPick).length < squadSize.min;
@@ -64,16 +65,23 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
           </button>
         </div>
         <div className="team-setup-body">
-          <h2>{revealing ? "Pick your preview roster" : liningUp ? "Pick your private lineup" : "Pick your team"}</h2>
-          {!lockStyle && <div className="segmented battle-style" role="group" aria-label="Battle style">
-            {[["singles", "Singles"], ["doubles", "Doubles"], ["ffa", "Triples"], ["quads", "Quads"]].map(([id, label]) => (
-              <button key={id} type="button" className={style === id ? "active" : ""} aria-pressed={style === id} onClick={() => choose(id)}>{label}</button>
-            ))}
-          </div>}
+          <div className="friend-roster-heading">
+            <h2>{revealing ? "Pick your preview roster" : liningUp ? "Pick your private lineup" : "Pick your team"}</h2>
+            {(revealing || liningUp) && <button type="button" className="icon-button friend-roster-info" aria-label="Roster information" aria-expanded={showRosterInfo} aria-controls="friend-roster-instructions" onClick={() => setShowRosterInfo(value => !value)}><Icon name="info" size={18}/></button>}
+          </div>
+          {!lockStyle && <>
+            <div className={`segmented battle-style${fullTeamRooms ? " grouped-room-formats" : ""}`} role="group" aria-label="Battle style">
+              {Object.entries(BATTLE_ROOM_FORMATS).filter(([id]) => !isFullTeamFriendFormat(id)).map(([id, {label}]) => (
+                <button key={id} type="button" className={baseRoomFormat(style) === id ? "active" : ""} aria-pressed={baseRoomFormat(style) === id} onClick={() => {if(baseRoomFormat(style)!==id)choose(id)}}>{label}</button>
+              ))}
+            </div>
+          </>}
           {allowSeries && <div className="segmented rivals-match-length" role="group" aria-label="Match length">
             {[1,3].map(n => <button type="button" key={n} aria-pressed={bestOf === n} className={bestOf === n ? "active" : ""} onClick={() => setBestOf(n)}>{n === 1 ? "Single match" : "Best of three"}</button>)}
           </div>}
           {allowSeries && bestOf === 3 && <p className="muted small">First to 2 wins. Keep your preview roster and choose a private lineup each game.</p>}
+          {revealing && fullTeamRooms && chooseTeamSize && canChooseRoomSize(style) && <RoomSizeOptions format={style} onSelect={choose} disabled={busy} />}
+
           <SeriesScore series={series} player={player.name} />
           {style === "ffa" && !lockStyle && (
             <label className="muted small ffa-third">
@@ -97,11 +105,17 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               ))}
             </div>
           )}
-          <p className="muted small">
-            {revealing ? `Choose ${revealCount} Pokémon and their builds. Builds, moves and held items lock before your opponent reveals their roster; only species, forms and shiny appearance are shared.`
-              : liningUp ? `Choose ${size.max} from your revealed roster. Your builds and held items are locked; only your selection and order can change. The first ${style === "doubles" ? "two picks lead" : "pick leads"}.`
-              : `Tap ${size.max} Pokémon; they lead in tap order. All battle at Lv. ${FRIEND_BATTLE_LEVEL}, saved levels unchanged.`}
-          </p>
+          {revealing || liningUp ? <>
+            <p className="muted small friend-roster-summary">{revealing
+              ? `Choose ${revealCount} Pokémon · Builds lock on reveal`
+              : `Choose ${size.max} · First ${isDoublesFriendFormat(style) ? "two picks lead" : "pick leads"}`}</p>
+            {showRosterInfo && <div id="friend-roster-instructions" className="friend-roster-help muted small">
+              {revealing ? "All battles are Lv. 50. Builds, moves and held items lock before your opponent reveals their roster. Only species, forms and shiny appearance are shared."
+                : isFullTeamFriendFormat(style) ? "All six revealed Pokémon will battle. Choose their private order. Builds and held items are locked."
+                  : `Choose ${size.max} from your revealed roster. Builds and held items are locked; only your selection and order can change.`}
+              {liningUp && " Saved teams select Pokémon only; their locked builds stay unchanged."}
+            </div>}
+          </> : <p className="muted small">Tap {size.max} Pokémon; they lead in tap order. All battle at Lv. {FRIEND_BATTLE_LEVEL}, saved levels unchanged.</p>}
           {liningUp && opponentRosters.map(({ name, roster }) => <section key={name} className="battle-lineup-opponent">
             <strong>{name}</strong><RoomRoster roster={roster} label={`${name}’s revealed roster`} />
           </section>)}
@@ -138,7 +152,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
               levelNote={`Battle Lv. ${FRIEND_BATTLE_LEVEL}`}
             />
           ) : (
-            <CompetitivePicker previewRoster={revealing} privateLineup={liningUp} player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); if (!liningUp) { setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id) && (b[id] || null) === (builds[id] || null)))); } }} />
+            <CompetitivePicker compactHelp={revealing || liningUp} previewRoster={revealing} privateLineup={liningUp} player={player} max={size.max} picked={picked} builds={builds} busy={busy} canPick={canPick} onChange={(ids, b) => { setPicked(ids); if (!liningUp) { setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id) && (b[id] || null) === (builds[id] || null)))); } }} />
           )}
           {revealing && picked.length > 0 && <section className="friend-preview-builds" aria-label="Preview roster builds">
             <strong>Roster builds <small>{picked.length}/{revealCount}</small></strong>

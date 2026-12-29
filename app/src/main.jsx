@@ -1,3 +1,4 @@
+import { itemSuccessText } from "./item-success-feedback.js";
 import { interrupted, verifyPayload, readOnceMore } from "./response-check.js";
 import { PokerusMark } from "./PokerusMark";
 import { trackLifecycle, marker, forgetScreen, ownerOf, saveScreen, takeScreen } from "./resume-screen.js";
@@ -669,6 +670,7 @@ function App() {
     [battleLobbies, setBattleLobbies] = useState([]),
     [lobbiesAvailable, setLobbiesAvailable] = useState(null),
     [roomPreviewAvailable, setRoomPreviewAvailable] = useState(false),
+    [fullTeamRooms, setFullTeamRooms] = useState(false),
     [confirm, setConfirm] = useState(null),
     [confirmReset, setConfirmReset] = useState(false),
     [detailPanel, setDetailPanel] = useState(null),
@@ -1499,6 +1501,15 @@ function App() {
       uiSound("error");
       hapticPattern("error");
     }
+  }
+  // A short receipt only after a targeted item action has been accepted and saved.
+  async function applyItemAction(route, body) {
+    const before = playerNow.current;
+    const next = await api(route, body);
+    setP(next);
+    const text = itemSuccessText(route, body, before, next);
+    if (text) pushNotice(text, {category:"item-feedback",tier:"toast"});
+    return next;
   }
   // Species research and area mastery claims.
   const claimField = (path, body) =>
@@ -3728,7 +3739,7 @@ function App() {
     }).catch(() => { if (mounted) setRivalsStatsError(true); });
     return () => { mounted = false; };
   }, [showRivals, page, p?.name, token, rivalsStatsAttempt]);
-  const battleLobbyPath = "battle-rooms?teamPreview=1&rivalries=1";
+  const battleLobbyPath = "battle-rooms?teamPreview=1&rivalries=1&fullTeamRooms=1";
   async function refreshBattleLobbies(stillCurrent = () => true) {
     const epoch = lobbyEpoch.current;
     try {
@@ -3753,12 +3764,13 @@ function App() {
     setBattleLobbies([]);
     setLobbiesAvailable(null);
     setRoomPreviewAvailable(false);
+    setFullTeamRooms(false);
   }, [p?.name]);
   useEffect(() => {
     if (!token || !p?.name || guest || p.simulated || page !== "friends") return;
     let mounted = true;
     const poll = () => { if (!document.hidden) refreshBattleLobbies(() => mounted); };
-    api("health").then(health => { if (mounted) setRoomPreviewAvailable(health?.battleRoomPreview === 1); }).catch(() => {});
+    api("health").then(health => { if (mounted) {setRoomPreviewAvailable(health?.battleRoomPreview === 1);setFullTeamRooms(health?.fullTeamRooms === 1 && health?.battleRoomPreview === 1);} }).catch(() => {});
     poll();
     const timer = setInterval(poll, lobbyActive ? 2000 : 5000);
     const visible = () => { if (!document.hidden) poll(); };
@@ -3776,14 +3788,27 @@ function App() {
   const chooseLobbyTeam = room => {
     setSetup({ kind: "lobby", room, title: `${BATTLE_ROOM_FORMATS[room.format].label} room` });
   };
-  const openLobby = (format, bestOf = 1) => run(async () => {
-    const room = await api("battle-rooms", { format, ...(roomPreviewAvailable ? { teamPreview: true } : {}), ...(showRivals && bestOf === 3 ? { bestOf: 3, teamPreview: true } : {}) });
+  const openLobby = (format, bestOf = 1) => {
+    // Choose the team size before publishing a room. Joiners see the host’s
+    // fixed format; an abandoned preview never creates an empty room.
+    if (fullTeamRooms && roomPreviewAvailable && ["singles", "doubles"].includes(format)) {
+      setSetup({ kind: "openLobby", format, bestOf, teamPreview: true, title: `${BATTLE_ROOM_FORMATS[format].label} room` });
+      return;
+    }
+    return run(async () => {
+    const room = await api("battle-rooms", { format, ...(fullTeamRooms ? {fullTeamRooms:true} : {}), ...(roomPreviewAvailable ? { teamPreview: true } : {}), ...(showRivals && bestOf === 3 ? { bestOf: 3, teamPreview: true } : {}) });
     lobbyEpoch.current++;
     setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
     chooseLobbyTeam(room);
+    });
+  };
+  const createPreviewLobby = (choice, bestOf) => run(async () => {
+    const room = await api("battle-rooms", { format: choice.style, fullTeamRooms: true, teamPreview: true, roster: choice.team, builds: choice.builds, ...(showRivals && bestOf === 3 ? { bestOf: 3 } : {}) });
+    lobbyEpoch.current++;
+    setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
   });
   const joinLobby = (room, seat) => run(async () => {
-    const joined = await api(`battle-rooms/${room.id}/join`, { seat, ...(room.teamPreview ? { teamPreview: true } : {}), rivalries: true });
+    const joined = await api(`battle-rooms/${room.id}/join`, { seat, ...(room.teamPreview ? { teamPreview: true } : {}), rivalries: true, fullTeamRooms:true });
     lobbyEpoch.current++;
     setBattleLobbies(prev => [joined, ...prev.filter(r => r.id !== joined.id)]);
     chooseLobbyTeam(joined);
@@ -3944,13 +3969,18 @@ function App() {
     r.mode === "rental" ? notify("Rental battles are no longer available.") : setSetup({ kind: "accept", room: r, fixedMode: "owned", title: `Battle ${r.host}` });
   const invitePreviewRoom = (name, { team, style, partner, third, builds, bestOf }) => run(async () => {
     const invite = style === "quads" ? [name, partner, third] : style === "ffa" ? [name, third] : [name];
-    const room = await api("battle-rooms", { format: style, teamPreview: true, invite, roster: team, builds, ...(showRivals && bestOf === 3 ? { bestOf: 3 } : {}) });
+    const room = await api("battle-rooms", { format: style, teamPreview: true, fullTeamRooms, invite, roster: team, builds, ...(showRivals && bestOf === 3 ? { bestOf: 3 } : {}) });
     lobbyEpoch.current++;
     setBattleLobbies(prev => [room, ...prev.filter(r => r.id !== room.id)]);
     notify("Battle room sent. Preview opens once everyone shares their roster.");
   });
   const confirmSetup = async (choice) => {
     const s = setup;
+    if (s.kind === "openLobby") {
+      const result = await createPreviewLobby(choice, s.bestOf);
+      if (result?.ok) setSetup(current => current === s ? null : current);
+      return;
+    }
     setSetup(null);
     if (s.kind === "challenge" && s.teamPreview) await invitePreviewRoom(s.name, choice);
     else if (s.kind === "challenge" && choice.style === "quads") await challengeQuadsWith(s.name, choice);
@@ -4619,7 +4649,7 @@ function App() {
                       setDaycareSide(side || null);
                       setPage("daycare-pick");
                     }}
-                    onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
+                    onEquip={(id, item) => run(async () => await applyItemAction("items/equip", { id, item }))}
                     onCollect={(pair) => run(async () => setP(await api("daycare/collect", { pair, all: true })))}
                     onMode={(pair, mode) => run(async () => setP(await api("daycare/mode", { pair, mode })))}
                     onReview={(pair, choices) => run(async () => setP(await api("daycare/review-training", { pair, choices })), { reportError: false })}
@@ -4638,7 +4668,7 @@ function App() {
                   })}
                   busy={busy}
                   back={pageBack}
-                  onEquip={(id, item) => run(async () => setP(await api("items/equip", { id, item })))}
+                  onEquip={(id, item) => run(async () => await applyItemAction("items/equip", { id, item }))}
                   onChoose={(id) =>
                     run(async () => {
                       setP(await api(daycareReplacing ? "daycare/swap" : "daycare/deposit", {
@@ -4696,20 +4726,19 @@ function App() {
                   }}
                   onEquip={(id, item) =>
                     run(async () => {
-                      setP(await api("items/equip", { id, item }));
+                      await applyItemAction("items/equip", { id, item });
                       // Giving an item returns to the Pokémon; removing one stays in the Bag so another can be given.
                       if (bagPokemon && item) setPage("pokemon-detail");
                     })
                   }
                   onCandy={(id, item, quantity, stat) =>
                     run(async () =>
-                      setP(await api("items/candy", { id, item, quantity, stat })),
+                      await applyItemAction("items/candy", { id, item, quantity, stat }),
                     )
                   }
                   onTeach={(id, item, replace) =>
                     run(async () => {
-                      const next = await api("items/teach", { id, item, replace });
-                      setP(next);
+                      await applyItemAction("items/teach", { id, item, replace });
                     })
                   }
                   onRecall={(id) => { if (typeof id === "string") setIdleRecall(id); else if (idleSessions(p).length > 1) setIdleViewRequest({ tick: Date.now() }); else setIdleRecall(p.idleExpedition?.id); }}
@@ -4719,7 +4748,7 @@ function App() {
                   online={!guest && !p.simulated}
                   onHeal={(id, item, move) =>
                     run(async () =>
-                      setP(await api("items/heal", { id, item, move })),
+                      await applyItemAction("items/heal", { id, item, move }),
                     )
                   }
                 />
@@ -4901,7 +4930,7 @@ function App() {
                   }}
                   onGive={(id) =>
                     run(async () => {
-                      setP(await api("items/equip", { id, item: pendingGift }));
+                      await applyItemAction("items/equip", { id, item: pendingGift });
                       setPendingGift(null);
                       if (bagPokemon) {
                         setSelected(id);
@@ -5986,7 +6015,7 @@ function App() {
                   onBuyMart={buyMartItem}
                   onLearnBuildMove={guest || p.buildImportV2 === 1 ? (id, move) => run(async () => setP(await api("pokemon/build-move", { id, move })), { reportError: false }) : undefined}
                   onTeachTM={(id, item, replace) => run(async () =>
-                    setP(await api("items/teach", { id, item, replace })),
+                    await applyItemAction("items/teach", { id, item, replace }),
                   { reportError: false })}
                   onBuyBP={(id) => run(async () => setP(await api("tower/buy", { id, quantity: 1 })), { reportError: false })}
                   onSaveBuild={(b, options) => run(async () => setP(await api("builds/save", b)), options)}
@@ -6155,7 +6184,7 @@ function App() {
                     <p className="muted small" role="status">This battle invitation is no longer available.</p>}
                   {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
                     blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
-                    onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam}
+                    onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam} fullTeamRooms={fullTeamRooms}
                     onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} onDecline={declineLobby} friends={friendsData.friends} onInvite={inviteOpenLobby} rivalsAvailable={showRivals} inviteFocus={battleInviteFocus && { ...battleInviteFocus, clear: () => setBattleInviteFocus(null) }} />}
                   {showRivals && <BattleStatsCard data={rivalsStats} onOpen={() => pushRefreshedPage(() => setPage("battle-stats"))} />}
                   {myRooms.length > 0 && <section className="challenge-list">
@@ -7049,10 +7078,12 @@ function App() {
         <BattleSetup
           title={setup.title}
           fixedMode={setup.fixedMode}
-          initialStyle={setup.kind === "lobby" ? setup.room.format : setup.room?.style}
-          lockStyle={setup.kind === "lobby" || (setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style))}
+          initialStyle={setup.kind === "lobby" ? setup.room.format : setup.kind === "openLobby" ? setup.format : setup.room?.style}
+          lockStyle={setup.kind === "openLobby" || setup.kind === "lobby" || (setup.kind === "accept" && ["ffa", "quads"].includes(setup.room?.style))}
           readyRoom={setup.kind === "lobby"}
           showSeriesChoice={showRivals && setup.kind === "challenge" && setup.teamPreview}
+          fullTeamRooms={fullTeamRooms && (setup.kind === "openLobby" || setup.kind === "lobby" || (setup.kind === "challenge" && setup.teamPreview))}
+          chooseTeamSize={setup.kind === "openLobby" || (setup.kind === "challenge" && setup.teamPreview)}
           series={setup.kind === "lobby" ? setup.room.series : null}
           roomPhase={setup.kind === "lobby" && setup.room.teamPreview ? setup.room.phase : setup.teamPreview ? "roster" : undefined}
           allowedRoster={setup.kind === "lobby" ? setup.room.myRoster : undefined}
@@ -7373,7 +7404,7 @@ function App() {
                     <Icon name="close" />
                   </button>
                 </div>
-                <PokemonCandy player={p} pokemon={chosen} busy={busy} blocked={!!p.encounter || !!(activeBattle && !activeBattle.ended) || !!p.gymRun?.active || !!p.leagueRun?.active || inDaycare(p, chosen.id) || (idleReserved(p, chosen.id) || idleAwayIds(p).has(chosen.id))} onUse={(body) => run(async () => { setP(await api("pokemon/candy", body)); notify("Candy EV training complete."); })} />
+                <PokemonCandy player={p} pokemon={chosen} busy={busy} blocked={!!p.encounter || !!(activeBattle && !activeBattle.ended) || !!p.gymRun?.active || !!p.leagueRun?.active || inDaycare(p, chosen.id) || (idleReserved(p, chosen.id) || idleAwayIds(p).has(chosen.id))} onUse={(body) => run(async () => { await applyItemAction("pokemon/candy", body); })} />
               </>
             ) : detailPanel === "stats" ? (
               <>
