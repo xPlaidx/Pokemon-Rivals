@@ -48,7 +48,7 @@ export function expansionEntryProblem(p, facility, ids, now = Date.now(), format
   const size=formatTeamSize(format);
   if (!expansionFacility(facility) || !towerOpen(p)) return "This facility opens when you become Kanto Champion.";
   const t = p.tower;
-  if (t?.run || ["factory", "hall", ...EXPANSION_FACILITIES].some(key => t?.[key]?.run)) return "You already have a streak going.";
+  if (t?.run || t?.pyramid?.run || ["factory", "hall", ...EXPANSION_FACILITIES].some(key => t?.[key]?.run)) return "You already have a streak going.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== ids.length) return `Choose ${size} different Pokémon.`;
   const mons = ids.map(id => p.party.find(c => c.id === id));

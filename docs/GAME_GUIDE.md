@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.3. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.4. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -126,3 +126,11 @@ Incubate eggs using time, catches, wild defeats and completed Frontier battles. 
 Use Settings for controls, motion, sound, appearance, idle preferences, notifications, backup and update checks. Keep your save and installer credentials private. Guest play is local; account play and friends require the private game server. Back up local data before updates; install over the existing app, not after deletion. Latest app and server versions are shown in [Current release](CURRENT_RELEASE.md).
 
 [FAQ](FAQ.md) · [Installation](INSTALLATION.md) · [Changelog](../CHANGELOG.md)
+
+
+## Battle Pyramid and Cooperative Research (Beta)
+
+- **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
+- **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
+- **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
+- **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.

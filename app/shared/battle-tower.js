@@ -236,7 +236,7 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null, forma
   const size = formatTeamSize(format);
   if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
-  if (t.run || t.factory?.run || t.hall?.run || t.castle?.run || t.arcade?.run) return "You already have a streak going.";
+  if (t.run || t.factory?.run || t.hall?.run || t.castle?.run || t.arcade?.run || t.pyramid?.run) return "You already have a streak going.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== size) return `Choose ${size} different Pokémon.`;
   const team = ids.map((id) => p.party.find((c) => c.id === id));

@@ -1,3 +1,4 @@
+import {noteCoopCounter} from "./cooperative-research.js";
 import { validateFocus,focusShinyChance,applyFocusIVs,settleFocus } from "./expedition-focus.js";
 import { assertIdleTier, idleTierHours, earnEliteCache, eliteCacheFor, idleTierCatchChance } from "./elite-expeditions.js";
 import { ballMultiplier, caughtSpeciesBefore } from "./balls.js";
@@ -691,6 +692,7 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
             level: wild.level,
             area: s.region,
             expeditionId: s.id,
+            coopAt: at,
             active: false,
             ...(caught && enhanced && caughtBall ? {ball:caughtBall} : {}),
             shiny: !!wild.shiny,
@@ -955,6 +957,7 @@ function settleSession(p, { Battle, dex }, now, reason, session) {
     const egg = idleEggRoll(draft, s.region, summary.encounters.length, s.seed, now);
     if (egg) summary.egg = { tier: egg.tier };
   }
+  if(summary.reason==="Time completed"&&now>=s.endsAt&&summary.encounters.length)noteCoopCounter(draft,"idle",1,summary.endedAt);
   recordAreaIdle(draft, s, { fullTime: !reason && now >= s.endsAt, encounters: summary.encounters.length, types: startingTypes });
   recordRibbonExpedition(draft, team, { fullTime: summary.reason === "Time completed" && now >= s.endsAt, encounters: summary.encounters.length }, summary.endedAt);
   // End the expedition's hold, but keep a concurrent Gym or League run's hold.

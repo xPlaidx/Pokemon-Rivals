@@ -1,3 +1,5 @@
+import {createCooperativeResearchStore} from "./cooperative-research.js";
+import { PYRAMID_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { claimEliteCache } from "../shared/elite-expeditions.js";
 import { PREMIUM_SERVICES_VERSION, premiumServiceAction } from "../shared/premium-services.js";
@@ -301,7 +303,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -365,6 +367,7 @@ const roster = dex.species
 
 const fail = (res, code, error) => res.status(code).json({ error });
 const userDataByName = db.prepare("SELECT data FROM users WHERE name=?");
+const cooperativeResearch = createCooperativeResearchStore(db,{readProfile:name=>{const row=userDataByName.get(name);return row?JSON.parse(row.data):null},saveProfile:save});
 const writeUserData = db.prepare("UPDATE users SET data=? WHERE name=?");
 const writeChangedData = db.prepare("UPDATE users SET data=:data WHERE name=:name AND data IS NOT :data");
 function load(name, adoptRetiredItems = false) {
@@ -390,6 +393,7 @@ function load(name, adoptRetiredItems = false) {
   const thanked = grantThanksGifts(p) | grantUnlockGifts(p) | grantSplitUpdate(p);
   const active = activeBattle(p.name);
   const gifted = !p.encounter && (!active || active.ended) && giftDesk.deliver(p);
+  cooperativeResearch.sync(p);
   const checkpointed = checkpointIdleChain(p);
   const boxStorageChanged = ensureBoxStorage(p);
   const buildStorageChanged = ensureBuildCapacity(p);
@@ -481,7 +485,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
   syncTrainer(p);
   ensureOakRequests(p);
   ensureEggs(p);
-  const { buildPlanRequests: _receipts, friendBattleStats: _rivalHistory, tournamentPrivate: _tournamentPrivate, towerCommunityPrivate: _towerCommunityPrivate, towerSeenPrivate: _towerSeenPrivate, ...view } = p;
+  const { buildPlanRequests: _receipts, friendBattleStats: _rivalHistory, tournamentPrivate: _tournamentPrivate, towerCommunityPrivate: _towerCommunityPrivate, towerSeenPrivate: _towerSeenPrivate, pyramidPrivate: _pyramidPrivate, ...view } = p;
   const run = p.tournament?.run;
   const local = battles.get(p.name);
   // If the server restarted and lost the in-memory simulator, reopen the same preview
@@ -504,7 +508,8 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1,
+    frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, cooperativeResearchVersion: 1,
+    tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
     savedPartiesVersion: 1,
@@ -715,11 +720,27 @@ app.use("/api", (req, res, next) => {
   req.p = load(session.name, req.query.retiredItems === String(RETIRED_ITEMS_VERSION));
   try {
     if (req.method === "POST") assertGymAction(req.p, req.path.replace(/^\//, ""));
+    // A live Pyramid room is an authoritative private simulator checkpoint.
+    // Restore before any authenticated operation that could replace a battle.
+    if(!(req.method==="POST" && req.path==="/pyramid/action" && req.body?.action==="abandon"))restorePyramidBattle(req.p);
+    if (req.p.tower?.pyramid?.run?.phase === "battle" && req.method === "POST" &&
+        /^(?:battle|expedition|trainer\/battle|tower\/start|factory\/start|hall\/start|castle\/start|arcade\/start|tournament\/solo\/start)$/.test(req.path.replace(/^\//,"")))
+      throw Error("Finish your current Pyramid battle first.");
   } catch (error) { return fail(res, 409, error.message); }
   // The player's own clock decides morning, day and night (shared/time-of-day.js): the app sends its UTC offset.
   const tz = Number(req.query.tz);
   if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
   next();
+});
+// Cooperative research requests are authenticated by the middleware above.
+app.get("/api/coop/research",(req,res)=>res.json(cooperativeResearch.view(req.p)));
+app.post("/api/coop/research",(req,res)=>{
+ const p=req.p;
+ if(req.body?.action==="claim"&&(p.encounter||p.gymRun?.active||p.leagueRun?.active||activeBattle(p.name)&&!activeBattle(p.name).ended))return fail(res,409,"Finish your current battle before claiming rewards.");
+ try{
+  const result=cooperativeResearch.action(p,req.body);
+  res.json({...result,...(result.claimed.length?{player:player(p,sendDexReference(req))}:{})});
+ }catch(error){return fail(res,409,error.message);}
 });
 // Turn responses include the collection. Compress their repeated JSON before
 // sending it over mobile connections, without changing the authoritative payload.
@@ -753,6 +774,7 @@ app.post("/api/account/delete", (req, res) => {
     push.forget(name);
     messages.forget(name);
     groupMessages.forget(name);
+    cooperativeResearch.forget(name);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -1639,6 +1661,7 @@ function localView(entry) {
     kind: entry.kind,
     environment: entry.environment,
     ...(entry.kind === "tower" ? frontierBattleView(entry) : {}),
+    ...(entry.facility === "pyramid" ? { tower: { ...frontierBattleView(entry).tower, revision:entry.pyramidRevision, runId:entry.pyramidRunId, room:entry.pyramidRoom, act:pyramidAct(entry.towerBattle), actFloor:pyramidActFloor(entry.towerBattle), champion:!!entry.trainer?.pyramidChampion } } : {}),
     ...(entry.kind === "tournament" ? tournamentBattleView(entry) : {}),
     ...(entry.kind === "trainer" ? { trainer: entry.regionalConventionDef ? conventionTrainerCard(entry.regionalConventionDef) : trainerCard(entry.trainerId, entry.trainerName) } : {}),
     ...(entry.kind === "trainer" && entry.result?.moneyLost ? { moneyLost: entry.result.moneyLost } : {}),
@@ -2102,6 +2125,73 @@ function towerGuard(p, res) {
   if (p.encounter) return fail(res, 409, "Finish your current encounter first.");
   return null;
 }
+// A Pyramid battle uses the ordinary engine/controller but is isolated from
+// owned growth, item consumption, Frontier streaks, and event/egg progression.
+function installPyramidBattle(p, b, meta, run, current) {
+  b.rivalsAI=meta.ai;b.rivalsItems=[];b.rivalsItemCount=0;
+  current?.battle.destroy();
+  const e={battle:b,kind:"tower",facility:"pyramid",participants:[],environment:PYRAMID_ENVIRONMENT,
+    trainer:meta.trainer,towerBattle:run.floor,pyramidRoom:run.room,pyramidRunId:run.id,pyramidRevision:run.revision,settled:false};
+  battles.set(p.name,e);
+  return e;
+}
+function checkpointPyramidBattle(p,e){
+  const run=p.tower?.pyramid?.run;
+  if(!run||run.phase!=="battle")return;
+  syncPyramidConditions(run,e.battle);
+  p.pyramidPrivate.battleData=JSON.parse(JSON.stringify(e.battle.toJSON()));
+  e.pyramidRevision=run.revision;
+}
+function restorePyramidBattle(p){
+  const run=p.tower?.pyramid?.run;
+  if(run?.phase!=="battle")return null;
+  const current=battles.get(p.name);
+  if(current?.facility==="pyramid"&&current.pyramidRunId===run.id&&current.pyramidRevision===run.revision&&!current.battle.ended)return current;
+  if(current&&!current.battle.ended)throw Error("Finish your current battle before restoring the Pyramid.");
+  const saved=p.pyramidPrivate;
+  if(!saved?.battleData||!saved.meta)throw Error("The Pyramid battle checkpoint is unavailable. Contact support.");
+  const b=armBattleBreakdown(Battle.fromJSON(saved.battleData),{restore:true});
+  return installPyramidBattle(p,b,saved.meta,run,current);
+}
+function pyramidResponse(p,res,req,e=null){
+  return res.json({player:player(p,sendDexReference(req)),battle:e?localView(e):null});
+}
+app.get("/api/pyramid",(req,res)=>pyramidResponse(req.p,res,req,restorePyramidBattle(req.p)));
+app.post("/api/pyramid/start",(req,res)=>{
+  const p=req.p,current=battles.get(p.name);
+  if(towerGuard(p,res))return;
+  if(current&&!current.battle.ended)return fail(res,409,"Finish your current battle first.");
+  try{
+    startPyramid(p,req.body||{},randomInt(0x100000000));
+    if(current){current.battle.destroy();battles.delete(p.name);}
+    save(p);pyramidResponse(p,res,req);
+  }catch(error){fail(res,400,error.message);}
+});
+app.post("/api/pyramid/action",(req,res)=>{
+  const p=req.p,body=req.body||{},current=battles.get(p.name);
+  if(towerGuard(p,res))return;
+  if(current&&!current.battle.ended&&!(current.facility==="pyramid"&&body.action==="abandon"))return fail(res,409,"Finish your current battle first.");
+  try{
+    const run=requirePyramidRun(p,body.id,body.revision);
+    let e=null;
+    if(body.action==="choose"){
+      const setup=pyramidBattleSetup(p,run,body.nodeId,body.lead);
+      if(setup){
+        // The battle seed is exact and private; save the whole state before
+        // a turn can be requested. Subsequent actions/requests never reroll.
+        const salt=(p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x9e3779b9))>>>0;
+        const b=armBattleBreakdown(new Battle({formatid:"gen4customgame",seed:[salt&65535,salt>>>16,(salt^0x713a)&65535,(salt>>>16)^0x1234]}),{hpUnit:"hp"});
+        b.setPlayer("p1",{name:p.name,team:setup.playerTeam});
+        b.setPlayer("p2",{name:setup.trainer.name===p.name?"CPU · "+setup.trainer.name:setup.trainer.name,team:setup.opponentTeam});
+        useBasePP(b);applyPyramidConditions(b,run);
+        e=installPyramidBattle(p,b,p.pyramidPrivate.meta,run,current);
+        checkpointPyramidBattle(p,e);
+      }
+    }else pyramidAction(p,body);
+    if(!e&&current?.facility==="pyramid"){current.battle.destroy();battles.delete(p.name);}
+    save(p);pyramidResponse(p,res,req,e);
+  }catch(error){fail(res,400,error.message);}
+});
 app.post("/api/tower/start", (req, res) => {
   const p = req.p;
   if (towerGuard(p, res)) return;
@@ -2403,6 +2493,17 @@ app.post("/api/move", (req, res) => {
     e = battles.get(p.name),
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
+  if(e.facility==="pyramid"){
+    const run=p.tower?.pyramid?.run;
+    if(!run||run.id!==e.pyramidRunId||run.revision!==req.body.pyramidRevision||run.revision!==e.pyramidRevision)
+      return fail(res,409,"This Pyramid turn was already played. Refresh the battle.");
+    if(!validChoice(choice,false))return fail(res,400,"Choose an available move or switch.");
+    if(!chooseWithItems(e.battle,"p1",choice,[]))return fail(res,400,rejectBattleChoice(e.battle,"p1",choice));
+    advanceAI(e.battle);run.revision++;e.pyramidRevision=run.revision;
+    if(e.battle.ended){settlePyramidBattle(p,e);e.pyramidRevision=run.revision;}
+    else checkpointPyramidBattle(p,e);
+    save(p);return res.json({battle:localView(e),player:player(p,sendDexReference(req))});
+  }
   const doubles = e.battle.gameType === "doubles";
   if (!validChoice(choice, doubles)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice, ""));
   // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
@@ -2535,7 +2636,8 @@ app.post("/api/flee", (req, res) => {
     else leaveSoloTournament(p);
   }
   forfeitTrainer(p, battles.get(p.name));
-  if (battles.get(p.name)?.kind === "tower") leaveFrontier(p, battles.get(p.name).facility); // leaving a Frontier battle ends the streak
+  if (battles.get(p.name)?.facility === "pyramid" && !battles.get(p.name)?.battle.ended) abandonPyramid(p);
+  else if (battles.get(p.name)?.kind === "tower" && battles.get(p.name)?.facility !== "pyramid") leaveFrontier(p, battles.get(p.name).facility); // leaving a Frontier battle ends the streak
   if (p.encounter) {
     if (p.encounter.regionalActivity) finishRegionalActivity(p, p.encounter.regionalActivity, "ended");
     else breakChain(p);

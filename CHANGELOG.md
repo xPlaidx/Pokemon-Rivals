@@ -1,6 +1,16 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.3 (585) · shared server 5.6.2 (583).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.4 (587) · shared server 5.6.4 (586).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.4 — build 587
+
+**App + shared server**
+- **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
+- **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
+- **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
+- **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
+
+The integrated new modes passed 101 targeted server checks and 19 browser checks; the Day Care update passed 11 browser checks. Signed app and widget verified; shared server 5.6.4 (586). Main remains 5.6.0 (579). Physical iPhone and a complete human 90-room run remain to be tested.
 
 ## Beta 5.6.3 — build 585
 

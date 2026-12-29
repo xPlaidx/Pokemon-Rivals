@@ -1,3 +1,4 @@
+import { PyramidTile, pyramidBase } from "./BattlePyramid";
 import { FrontierFormat,TeamLeadLabels } from "./FrontierFormat";
 import { formatTeamSize } from "../shared/frontier-formats.js";
 import FrontierFacilityCard from "./FrontierFacilityCard";
@@ -123,8 +124,9 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onOpenPassport, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave, expansion, seasonCard = null, seasonActions=null, initialSeason=false }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onOpenPassport, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave, expansion, seasonCard = null, seasonActions=null, initialSeason=false, pyramidActions=null }) {
   const [picking, setPicking] = useState(null);
+  const pyramid=p.tower?.pyramid;
   const [seasonOpen,setSeasonOpen]=useState(initialSeason),[ranked,setRanked]=useState(null),[resumeFacility,setResumeFacility]=useState(null);
   const t = towerOf({ ...p, tower: p.tower });
   const highest = towerFloorProgress(t.run?.format==="doubles"?{...t.doubles,run:t.run}:t);
@@ -137,6 +139,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
     const response=await seasonActions.start(ranked,ids,builds,format,type);
     if(response?.ok){setResumeFacility(ranked.facility);setRanked(null);closeSeason();}
   }
+
   if(seasonOpen&&seasonActions&&p.seasonView)return <>
     <SeasonPage player={p} initialSeasonId={typeof initialSeason==="string"?initialSeason:null} onBack={closeSeason} onEnter={enterRanked} onClaim={seasonActions.claim} onRibbon={seasonActions.ribbon} loadRanks={seasonActions.ranks} busy={busy} />
     {ranked?.facility==="factory"?createPortal(<div className="catch-summary-backdrop"><section className="panel catch-summary" role="dialog" aria-modal="true" aria-label="Ranked rental entry"><span className="eyebrow">RANKED ENTRY</span><h2>{ranked.title}</h2><p>Choose three from today's six seeded rentals. Confirming uses today's free ranked entry.</p><button className="btn primary" disabled={busy} onClick={()=>confirmRanked([],{},"singles")}>Choose rentals · Free entry</button><button className="btn secondary" onClick={()=>setRanked(null)}>Cancel</button></section></div>,document.body):ranked?.facility==="hall"?<HallSetup player={p} busy={busy} ranked onClose={()=>setRanked(null)} onConfirm={(id,builds)=>confirmRanked([id],builds,"singles")}/>:ranked&&<TowerSetup player={p} facility={ranked.facility} busy={busy} ranked={ranked} onClose={()=>setRanked(null)} onConfirm={confirmRanked}/>}
@@ -168,12 +171,14 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
           {p.frontierExpansion === 1 && <FacilityMarks symbols={t.run?.format==="doubles"?t.doubles?.symbols:t.symbols} facility="tower"/>}
         </span>
       </FrontierFacilityCard>
+      {pyramidActions&&pyramid&&<PyramidTile busy={busy} pyramid={pyramid} onOpen={()=>pyramid.run?pyramidActions.open():setPicking("pyramid")}/>}
       {onFactoryStart && <FactoryFacility player={p} busy={busy} autoOpen={resumeFacility==="factory"} onAutoOpen={()=>setResumeFacility(null)} onStart={onFactoryStart} onPick={onFactoryPick} onNext={onFactoryNext} onLeave={onFactoryLeave} />}
       {onHallStart && <HallFacility player={p} busy={busy} autoOpen={resumeFacility==="hall"} onAutoOpen={()=>setResumeFacility(null)} onStart={onHallStart} onNext={onHallNext} onLeave={onHallLeave} />}
       {expansion && p.frontierExpansion === 1 && EXPANSION_FACILITIES.map(facility => <ExpansionFacility key={facility} facility={facility} player={p} busy={busy}
         onRequestTeam={setPicking} onNext={expansion.onNext} onLeave={expansion.onLeave} onStop={expansion.onStop} onService={expansion.onService} />)}
-      {picking && <TowerSetup facility={picking} player={p} busy={busy} onClose={() => setPicking(null)} onConfirm={(ids, builds,format) => {
-        if (picking === "tower") onStart(ids, builds,format); else expansion.onStart(picking, ids, builds,format);
+      {picking && <TowerSetup facility={picking} player={p} busy={busy} onClose={() => setPicking(null)} onConfirm={async(ids, builds,format) => {
+        if (picking === "pyramid") {const result=await pyramidActions.start(ids,builds);if(!result?.ok)return;}
+        else if (picking === "tower") onStart(ids, builds,format); else expansion.onStart(picking, ids, builds,format);
         setPicking(null);
       }} />}
     </section>
@@ -181,14 +186,15 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
 }
 
 function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, ranked=null }) {
-  const name = EXPANSION_NAMES[facility] || "Battle Tower";
+  const isPyramid = facility === "pyramid";
+  const name = isPyramid ? "Battle Pyramid" : EXPANSION_NAMES[facility] || "Battle Tower";
   const isTower = facility === "tower";
-  const free = !!ranked || (isTower ? towerFreeToday(p) || p.simulated : expansionFreeToday(p, facility));
+  const free = isPyramid ? !!p.tower?.pyramid?.freeToday : !!ranked || (isTower ? towerFreeToday(p) || p.simulated : expansionFreeToday(p, facility));
   const [picked, setPicked] = useState([]);
   const [format,setFormat]=useState(ranked?.battleFormat||"singles");
   const [type,setType]=useState("");
   const size=formatTeamSize(format);
-  const enabled=p.frontierDoubles===1;
+  const enabled=p.frontierDoubles===1&&!isPyramid;
   const record=(isTower?p.tower:p.tower?.[facility]);
   const selectedRecord=format==="doubles"?record?.doubles:record;
   const [items, setItems] = useState({});
@@ -200,7 +206,7 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
     setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= size ? now : [...now, id]));
   };
   const worn = battleChoices(picked, builds, items);
-  const problem = picked.length === size ? (isTower ? towerEntryProblem(p,picked,Date.now(),worn,format,!!ranked) : expansionEntryProblem(p,facility,picked,Date.now(),format,!!ranked)) || (ranked?themedRosterProblem(ranked,rosterFacts(p,picked,worn),type):null) : `Choose ${size} Pokémon (${picked.length} chosen).`;
+  const problem = picked.length === size ? (isPyramid ? (new Set(picked.map(id=>pyramidBase(p.party.find(c=>c.id===id)?.species))).size < size ? "Choose three different evolutionary families." : (p.tickets<1&&!free ? "You need one expedition ticket." : null)) : isTower ? towerEntryProblem(p,picked,Date.now(),worn,format,!!ranked) : expansionEntryProblem(p,facility,picked,Date.now(),format,!!ranked)) || (ranked?themedRosterProblem(ranked,rosterFacts(p,picked,worn),type):null) : `Choose ${size} Pokémon (${picked.length} chosen).`;
   return createPortal(
     <div className="catch-summary-backdrop" onClick={onClose}>
       <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label={`Enter the ${name}`} onClick={(e) => e.stopPropagation()}>
@@ -212,14 +218,14 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
           <h2>Pick your team</h2>
           {ranked&&<><p className="muted small">{ranked.title} · {ranked.format} · Free ranked entry</p><p className="muted small">{ranked.rule}</p>{ranked.n===4&&<select aria-label="Shared battle type" value={type} onChange={e=>setType(e.target.value)}><option value="">Choose a shared type</option>{["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel"].map(x=><option key={x}>{x}</option>)}</select>}</>}
           {enabled && !ranked && <><FrontierFormat value={format} disabled={busy} onChange={f=>{setFormat(f);setPicked([]);setItems({});setBuilds({})}}/><small className="frontier-format-summary">{format==="doubles"?"Doubles":"Singles"} best streak: {selectedRecord?.best||0} · {free?"Free run":"1 ticket"}</small></>}
-          <p className="muted small">{format==="doubles"?"Four Pokémon at Lv. 50. First two lead together;":"Three Pokémon, all at Lv. 50,"} no two of the same species or holding the same item. No Bag items. {facility === "castle" ? "HP and PP carry over between battles." : "Your team is fully restored between battles."}</p>
+          <p className="muted small">{isPyramid?"Choose three Pokémon or builds. Each starts at Lv. 5 in its earliest form, with starter moves and no held items. Grow through 30 floors and three Champions, up to Lv. 100.":format==="doubles"?"Four Pokémon at Lv. 50. First two lead together;":"Three Pokémon, all at Lv. 50,"} {!isPyramid&&"No two of the same species or holding the same item. No Bag items."} {!isPyramid&&(facility === "castle" ? "HP and PP carry over between battles." : "Your team is fully restored between battles.")}</p>
           {format==="doubles"&&<TeamLeadLabels/>}
           <div className={`ix-strip tower-strip ${format==="doubles"?"doubles-slots":""}`} aria-label={`Your ${name} team`}>
             {Array.from({ length: size }, (_, i) => {
               const c = p.party.find((x) => x.id === picked[i]);
               return c ? (
                 <button key={c.id} type="button" className="ix-slot on" aria-label={`Remove ${c.nickname || speciesLabel(c.species)}`} onClick={() => toggle(c.id)}>
-                  <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40} />
+                  <Sprite species={isPyramid?pyramidBase(c.species):c.species} form={isPyramid?undefined:c.form} gender={c.gender} shiny={c.shiny} size={40} />{isPyramid&&<small className="pyramid-entry-level">Lv. 5</small>}
                 </button>
               ) : (
                 <span key={i} className="ix-slot" aria-hidden="true">+</span>
@@ -227,7 +233,7 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
             })}
           </div>
           <SourceTabs value={tab} onChange={setTab} />
-          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable />
+          {!isPyramid&&<BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable />} 
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={size} busy={busy} onToggle={toggle} />
           ) : (
@@ -236,8 +242,8 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
         </div>
         <div className="tower-setup-footer">
           {problem && <p className="small frontier-problem" role="status">{problem}</p>}
-          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked, worn,format,type)}>
-            Start {free ? "(free run)" : `(${TOWER_TICKETS} ticket)`}
+          <button type="button" className="btn primary" disabled={busy || !!problem} onClick={() => onConfirm(picked, isPyramid?builds:worn,format,type)}>
+            {isPyramid?`Enter Pyramid · ${free?"Free run":"1 ticket"}`:`Start ${free ? "(free run)" : `(${TOWER_TICKETS} ticket)`}`}
           </button>
         </div>
       </div>

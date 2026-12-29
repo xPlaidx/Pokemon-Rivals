@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.3 · build 585** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.4 · build 587** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.3
+### New in Beta 5.6.4
+
+Cooperative Research and Battle Pyramid add shared weekly goals and a 30-floor roguelike challenge.
+
+<p align="center"><img src="images/latest-5.6.4/Projects.png" width="193" alt="Projects"><img src="images/latest-5.6.4/Cooperative-research.png" width="193" alt="Cooperative research"><img src="images/latest-5.6.4/Day-care.png" width="193" alt="Day care"></p>
+<p align="center"><img src="images/latest-5.6.4/Pyramid-boons.png" width="193" alt="Pyramid boons"><img src="images/latest-5.6.4/Pyramid-champion.png" width="193" alt="Pyramid champion"><img src="images/latest-5.6.4/Pyramid-relic.png" width="193" alt="Pyramid relic"><img src="images/latest-5.6.4/Pyramid-shop.png" width="193" alt="Pyramid shop"></p>
+
+### Introduced in Beta 5.6.3
 
 The replacement picker follows visible faint animations and narration rather than revealing the result early. Messages synchronizes its layout with the native keyboard.
 

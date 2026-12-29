@@ -49,6 +49,12 @@ export function battleIntroPresentation(battle, friend = false, { player, self, 
     return {kind:"legendary", label:"Legendary encounter", name:battle.environment.location || "A rare presence",
       species:battle.opponent?.species, form:battle.opponent?.form, gender:battle.opponent?.gender, sky, scene:area?.id, element};
   }
+  if(battle.tower?.facility==="pyramid"&&(trainer?.pyramidChampion===true||battle.tower.champion===true)){
+    const act=trainer?.pyramidAct||battle.tower.act||Math.ceil((battle.tower.battle||10)/10);
+    const roman=["I","II","III"][act-1]||act;
+    const name=trainer?.name||"Act "+roman+" Champion";
+    return {kind:"champion",label:"Battle Pyramid · Act "+roman+" Champion",name,pic:trainer?.pic,first:true,cards:[self,{name,pic:trainer?.pic}].filter(Boolean)};
+  }
   if (battle.kind !== "trainer") return null;
   if (battle.tower && Object.hasOwn(BRAINS, trainer?.name)) {
     const facility = { factory: "Battle Factory", hall: "Battle Hall", castle: "Battle Castle", arcade: "Battle Arcade" }[battle.tower.facility] || "Battle Tower";

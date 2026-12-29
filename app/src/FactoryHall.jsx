@@ -15,7 +15,7 @@ import {
 } from "../shared/frontier-facilities.js";
 
 export const facilityOf = (battle) => battle?.tower?.facility || "tower";
-export const facilityName = (battle) => FACILITY_NAMES[facilityOf(battle)];
+export const facilityName = (battle) => facilityOf(battle)==="pyramid"?"Battle Pyramid":FACILITY_NAMES[facilityOf(battle)];
 
 // The Battle Factory: a lit production hall with a conveyor belt of rental Poké Balls.
 export function FactoryArt() {

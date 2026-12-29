@@ -69,7 +69,7 @@ export function hallOf(p) {
 }
 const stateOf = (p, facility) => (facility === "factory" ? factoryOf(p) : facility === "hall" ? hallOf(p) : expansionOf(p, facility));
 export const frontierRun = (p, facility) => (facility === "tower" ? towerOf(p).run : stateOf(p, facility).run);
-export const anyFrontierRun = (p) => FACILITIES.find((f) => frontierRun(p, f));
+export const anyFrontierRun = (p) => FACILITIES.find((f) => frontierRun(p, f)) || (p.tower?.pyramid?.run?"pyramid":undefined);
 export const frontierFreeToday = (p, facility, now = Date.now()) => !p?.simulated && stateOf(p, facility).free?.day !== day(now);
 
 // --- sets, trainers ------------------------------------------------------------------------------------------------

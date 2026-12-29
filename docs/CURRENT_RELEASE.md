@@ -5,10 +5,23 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.3** | **585** |
-| Shared game server | 5.6.2 | 583 |
+| Beta | **5.6.4** | **587** |
+| Shared game server | 5.6.4 | 586 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.3 improves faint presentation and native keyboard motion; no new server deployment is required. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.4 introduces Cooperative Research, Battle Pyramid and Day Care quick withdrawal. Earlier entries are historical.
+
+## Beta 5.6.4 — build 587
+
+**App + shared server**
+- **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
+- **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
+- **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
+- **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
+
+The integrated new modes passed 101 targeted server checks and 19 browser checks; the Day Care update passed 11 browser checks. Signed app and widget verified; shared server 5.6.4 (586). Main remains 5.6.0 (579). Physical iPhone and a complete human 90-room run remain to be tested.
+
+<p align="center"><img src="images/latest-5.6.4/Projects.png" width="193" alt="Projects"><img src="images/latest-5.6.4/Cooperative-research.png" width="193" alt="Cooperative research"><img src="images/latest-5.6.4/Day-care.png" width="193" alt="Day care"></p>
+<p align="center"><img src="images/latest-5.6.4/Pyramid-boons.png" width="193" alt="Pyramid boons"><img src="images/latest-5.6.4/Pyramid-champion.png" width="193" alt="Pyramid champion"><img src="images/latest-5.6.4/Pyramid-relic.png" width="193" alt="Pyramid relic"><img src="images/latest-5.6.4/Pyramid-shop.png" width="193" alt="Pyramid shop"></p>
 
 ## Beta 5.6.3 — build 585
 

@@ -58,7 +58,7 @@ export function startTournament(p, id, args, now = Date.now(), randomInt) {
   const size=formatTeamSize(format);
   if (!cupOpen(p, id,format)) throw Error("This cup is locked.");
   const t = tournamentOf(p);
-  if (t.run) throw Error("Finish or leave your current tournament first.");
+  if (t.run || p.tower?.pyramid?.run) throw Error("Finish or leave your current tournament or Pyramid first.");
   if (args.rules != null && args.rules !== TOURNAMENT_COMPETITIVE_RULES) throw Error("These tournament rules aren’t supported.");
   const rules = format==="doubles"?TOURNAMENT_COMPETITIVE_RULES:args.rules;
   const competitiveWorld = id === "world" && rules === TOURNAMENT_COMPETITIVE_RULES;

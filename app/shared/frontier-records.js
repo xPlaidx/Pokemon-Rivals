@@ -1,3 +1,4 @@
+import {noteCoopCounter} from "./cooperative-research.js";
 import { formatRecord } from "./frontier-formats.js";
 import { addLegacyEvent } from "./trainer-legacy.js";
 // The win records are tracked separately from BP so battles still count at the daily cap.
@@ -19,6 +20,7 @@ export function recordFrontierWin(p, venue, now = Date.now(), format="singles") 
   const base=frontierFacilityRecord(p,venue);
   const record = formatRecord(base,format);
   record.totalWins = frontierCareerWins(p, venue,format) + 1;
+  noteCoopCounter(p,"frontier",1,now);
   const streak = (base.run?.wins || 0) + 1;
   if (streak > (record.best || 0) && [7,10,14,20,21,28,30,35,40,42,49,50,70,100,170].includes(streak))
     addLegacyEvent(p, "frontier", { region: "sinnoh", label: `Battle ${venue[0].toUpperCase()+venue.slice(1)} · ${streak} wins${format==="doubles"?" · Doubles":""}` },now);

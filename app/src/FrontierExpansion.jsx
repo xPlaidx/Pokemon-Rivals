@@ -13,9 +13,9 @@ import { ARCADE_TILES, CASTLE_PRICES, CASTLE_POINTS_PER_WIN, EXPANSION_NAMES, WI
 import "./frontier-expansion.css";
 
 const PASSPORT_METALS = ["silver", "gold"];
-const passportBrackets = { tower:BRAIN_BATTLES, factory:FACTORY_BRAIN_BATTLES, hall:HALL_BRAIN_BATTLES, castle:WINS_FOR_PRINT, arcade:WINS_FOR_PRINT };
-const passportFacilities=format=>format==="doubles"?FACILITIES.filter(f=>f!=="hall"):FACILITIES;
-const passportCount = (p,format="singles") => passportFacilities(format).reduce((n,f)=>n+PASSPORT_METALS.filter(m=>frontierFacilityRecord(p,f,format)?.symbols?.[m]).length,0);
+const passportBrackets = { tower:BRAIN_BATTLES, factory:FACTORY_BRAIN_BATTLES, hall:HALL_BRAIN_BATTLES, castle:WINS_FOR_PRINT, arcade:WINS_FOR_PRINT, pyramid:{10:"silver",30:"gold"} };
+const passportFacilities=(p,format)=>format==="doubles"?FACILITIES.filter(f=>f!=="hall"):[...FACILITIES,...(p.pyramidVersion===1?["pyramid"]:[])];
+const passportCount = (p,format="singles") => passportFacilities(p,format).reduce((n,f)=>n+PASSPORT_METALS.filter(m=>frontierFacilityRecord(p,f,format)?.symbols?.[m]).length,0);
 const metalName = m => m === "gold" ? "Gold" : "Silver";
 
 export function FacilityMarks({ symbols, facility }) {
@@ -29,6 +29,7 @@ const passportMotifs = {
   hall:"M3 19h18M5 16l3-9 4 5 4-5 3 9ZM12 4v3",
   castle:"M3 20V8h4v3h3V5h4v6h3V8h4v12ZM10 20v-4h4v4",
   arcade:"M4 6h16v12H4ZM8 9v6m-3-3h6m4 2h.01M18 10h.01",
+  pyramid:"M2 20 12 4l10 16H2Zm3-5h14M8 10h8M10 20v-4h4v4",
 };
 function PassportSeal({ facility, size = 30 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={passportMotifs[facility]}/></svg>;
@@ -36,12 +37,12 @@ function PassportSeal({ facility, size = 30 }) {
 export function FrontierPassport({ player, onOpen }) {
   return <button type="button" className="panel frontier-shortcut frontier-passport-tile" onClick={onOpen}>
     <strong>Frontier<br/>Passport</strong>
-    <span className="frontier-shortcut-tag">{player.frontierDoubles===1?passportCount(player)+passportCount(player,"doubles"):passportCount(player)}/{player.frontierDoubles===1?18:10} marks</span>
+    <span className="frontier-shortcut-tag">{player.frontierDoubles===1?passportCount(player)+passportCount(player,"doubles"):passportCount(player)}/{passportFacilities(player,"singles").length*2+(player.frontierDoubles===1?passportFacilities(player,"doubles").length*2:0)} marks</span>
   </button>;
 }
 export function FrontierPassportPage({ player, onBack }) {
   const [format,setFormat]=useState("singles");
-  const facilities=passportFacilities(format),total=facilities.length*2,count=passportCount(player,format);
+  const facilities=passportFacilities(player,format),total=facilities.length*2,count=passportCount(player,format);
   return <section className="region-browser passport-page passport-folio">
     <header className="subpage-heading"><BackButton label="Back to Battle Frontier" onClick={onBack}/><h1 className="page-title">Frontier Passport</h1></header>
     {player.frontierDoubles===1&&<FrontierFormat value={format} onChange={setFormat}/>}
@@ -57,11 +58,11 @@ export function FrontierPassportPage({ player, onBack }) {
         const record = frontierFacilityRecord(player,facility,format);
         const best = frontierBestWins(record), wins = frontierCareerWins(player,facility,format);
         const minimum = wins > 0 && record?.totalWins == null && !(format==="singles"&&facility === "tower" && player.quests?.extra?.life?.towerWins >= best);
-        return <section className="panel passport-sheet" key={facility} data-facility={facility} aria-label={FACILITY_NAMES[facility]}>
-          <div className="passport-sheet-heading"><span className="passport-index"><PassportSeal facility={facility} size={19}/></span><div><h3>{FACILITY_NAMES[facility]}</h3><small>Best streak: {best || "—"} · {minimum ? "At least " : ""}{wins} {wins===1 ? "win" : "wins"}</small></div></div>
+        return <section className="panel passport-sheet" key={facility} data-facility={facility} aria-label={facility==="pyramid"?"Battle Pyramid":FACILITY_NAMES[facility]}>
+          <div className="passport-sheet-heading"><span className="passport-index"><PassportSeal facility={facility} size={19}/></span><div><h3>{facility==="pyramid"?"Battle Pyramid":FACILITY_NAMES[facility]}</h3><small>{facility==="pyramid"?("Best floor: "+(record?.best||"—")+" · Champions "+(record?.champions||[]).length+"/3"):<>Best streak: {best || "—"} · {minimum ? "At least " : ""}{wins} {wins===1 ? "win" : "wins"}</>}</small></div></div>
           <div className="passport-stamps">{PASSPORT_METALS.map(m=>{
             const earned=!!record?.symbols?.[m], threshold=Object.keys(passportBrackets[facility]).find(w=>passportBrackets[facility][w]===m);
-            return <div className="passport-stamp" key={m} data-metal={m} data-earned={earned}><span className="passport-stamp-art"><PassportSeal facility={facility} size={20}/></span><span><strong>{metalName(m)} {facility==="tower"?"Symbol":"Print"}</strong><small>{earned ? "Earned" : `Win battle ${threshold}`}</small></span></div>;
+            return <div className="passport-stamp" key={m} data-metal={m} data-earned={earned}><span className="passport-stamp-art"><PassportSeal facility={facility} size={20}/></span><span><strong>{metalName(m)} {facility==="tower"?"Symbol":"Print"}</strong><small>{earned ? "Earned" : facility==="pyramid"?"Defeat Act "+(m==="silver"?"I":"III")+" Champion · floor "+threshold:`Win battle ${threshold}`}</small></span></div>;
           })}</div>
         </section>;
       })}

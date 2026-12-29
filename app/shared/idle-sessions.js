@@ -8,7 +8,10 @@ export const idleReservationIds = p => new Set([...idleSessions(p).flatMap(s => 
 export const idleAwayIds = idleReservationIds;
 // Owned Pokémon registered in a persisted competitive streak/roster cannot
 // be sent away midway through that streak. Factory rentals are not owned.
-export const competitiveRunIds = p => new Set([p?.tower?.run, p?.tower?.castle?.run, p?.tower?.arcade?.run, p?.tower?.hall?.run, p?.tournament?.run].filter(Boolean).flatMap(run=>(run.team||[]).map(m=>m.id).filter(Boolean)));
+export const competitiveRunIds = p => new Set([
+  ...[p?.tower?.run, p?.tower?.castle?.run, p?.tower?.arcade?.run, p?.tower?.hall?.run, p?.tournament?.run].filter(Boolean).flatMap(run=>(run.team||[]).map(m=>m.id).filter(Boolean)),
+  ...(p?.tower?.pyramid?.run?.team||[]).map(m=>m.sourceId).filter(Boolean), // only current real source IDs; recruited copies have none
+]);
 
 export const idleBallReservation = (p, field) => idleSessions(p).reduce((n,s) => {
   const count = ["balls","great","ultra"].includes(field) ? s[field] : s.specialBalls?.[field];

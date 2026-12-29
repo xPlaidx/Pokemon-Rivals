@@ -18,7 +18,7 @@ export default function ResearchWallet({
   onOpenMart,
   newExchanges,
   freshProjects,
-  onProjectsSeen,
+  onProjectsSeen,cooperativeOnline,onCooperativeView,onCooperativeAction,
 }) {
   return (
     <SwipePage back={back} className="research-wallet objectives-page objective-redesign">
@@ -34,7 +34,7 @@ export default function ResearchWallet({
       />
       <OakLab
         fieldContent={ticketQuest(p) && <section className="obj-section obj-static" aria-label="Oak ticket-capacity research"><h2 className="obj-section-head"><span>Expedition supplies</span></h2><AreaQuests player={p} area={{id:"pallet-town"}} hideHeading busy={busy} blocked={!!p.gymRun?.active || !!p.leagueRun?.active} inBattle={blocked} onClaim={onAreaQuest} /></section>}
-        player={p}
+        player={p} cooperativeOnline={cooperativeOnline} onCooperativeView={onCooperativeView} onCooperativeAction={onCooperativeAction}
         busy={busy}
         blocked={blocked}
         onBlocked={onBlocked}

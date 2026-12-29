@@ -132,7 +132,11 @@ html body .app .egg-incubator-dock > .subpage-heading {
 .daycare-equipped-moves li { padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .76rem; line-height: 1.3; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .daycare-equipped-moves li small { font-size: .67rem; color: var(--muted); }
 .daycare-picker-fit { display: grid; gap: 2px; }
-.daycare-slot[data-filled="true"] { align-content: start; }
+.daycare-slot[data-filled="true"] { align-content: start; position: relative; }
+.daycare-withdraw { position: absolute; inset: 0 0 auto auto; width: 44px; height: 44px; z-index: 1; display: grid; place-items: center; border: 0; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.daycare-withdraw-icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); pointer-events: none; }
+.daycare-withdraw:active .daycare-withdraw-icon { color: var(--text); background: var(--well); }
+.daycare-withdraw:disabled { opacity: .45; cursor: default; }
 
 .daycare-egg-sprite { object-fit: contain; flex: none; image-rendering: pixelated; vertical-align: middle; }
 .daycare-slot-pokemon { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; min-height: 44px; padding: 2px 0; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }

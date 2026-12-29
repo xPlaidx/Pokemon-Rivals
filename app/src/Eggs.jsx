@@ -3,6 +3,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ownedMoves } from "../shared/pokemon-growth.js";
 import { Sprite, Icon } from "./art";
+import GenderIcon from "./GenderIcon";
 import { InfoButton, TipPopup, useTip } from "./Tips";
 import { SwipePage } from "./ui";
 import { refreshedMotionReduced, subscribeToRefreshedMotion } from "./refreshed-motion";
@@ -354,7 +355,7 @@ function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
   );
 }
 
-export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, onReview, renderHeader, noticeFocus = null }) {
+export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, onMode, onReview, renderHeader, noticeFocus = null }) {
   const [itemFor, setItemFor] = useState(null);
   const [reviewPair, setReviewPair] = useState(null);
   const [receipt, confirm, clearReceipt] = useConfirmedReceipt(0);
@@ -386,7 +387,7 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
   const didSave = (pair, i) => receipt?.pair === i && pair.a === receipt.a && pair.b === receipt.b;
   const dayPopup = (
     <TipPopup tip={dayTip} title="How the Day Care works" points={[
-      "Either slot takes any Pokémon. Tap a Pokémon to replace it or leave its slot empty. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
+      "Either slot takes any Pokémon. Tap a Pokémon to replace it, or the × to take it back. Pokémon still gain experience while you’re away (up to 10 levels per stay).",
       "Breeding: a male and female of the same species, or a compatible Pokémon with Ditto, can make eggs. Everstone and Destiny Knot still affect inheritance. A Pikachu or Raichu holding a Light Ball can pass Volt Tackle to its Pichu egg.",
       "Move training: the donor only needs the move equipped, even if it learned the move by leveling up. It has to be eligible as an egg move for the recipient. No empty slot is needed: save it for later in Moves → Tutor or equip it now. Training pauses new eggs.",
       `Up to ${DAYCARE_EGG_CAPACITY} eggs can wait per pair. You can still collect existing eggs after switching to move training.`,
@@ -400,18 +401,26 @@ export function DayCare({ player: p, busy, onPick, onCollect, onEquip, onMode, o
         data-received={didSave(pairs[index], index) && receipt.choices.some(choice => choice.id === id) || undefined}>
         <button type="button" className="daycare-slot-pokemon" data-daycare-slot-target={`${index}-${side}`} disabled={busy}
           aria-label={`Replace ${daycareName(c)} in ${role}`} onClick={() => onPick(index, side, c.id)}>
-          <small className="daycare-role">{role} · {c.gender === "M" ? "Male" : c.gender === "F" ? "Female" : "Genderless"}</small>
           <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
-          <strong>{daycareName(c)}</strong>
+          <strong>{daycareName(c)} <GenderIcon gender={c.gender} /></strong>
           <small>Lv. {c.level} <Icon name="chevron" size={13} /></small>
+        </button>
+        <button type="button" className="daycare-withdraw" disabled={busy}
+          aria-label={`Remove ${daycareName(c)} from Day Care (${role})`}
+          onClick={async () => {
+            const result = await onWithdraw(c.id);
+            if (result?.ok) requestAnimationFrame(() => {
+              noticeCards.current.get(index)?.querySelector(`[data-filled="false"][data-daycare-slot-target="${index}-${side}"]`)?.focus({ preventScroll: true });
+            });
+          }}>
+          <span className="daycare-withdraw-icon"><Icon name="close" size={14} /></span>
         </button>
         <button type="button" className="daycare-item" disabled={busy} aria-label={`${daycareName(c)} holds ${c.heldItem ? ITEMS[c.heldItem]?.name || c.heldItem : "no item"}. Change held item`} onClick={() => setItemFor(c.id)}>
           <HeldItemLine item={c.heldItem} />
         </button>
       </div>
     ) : (
-      <button type="button" className="daycare-slot" data-filled="false" data-daycare-slot-target={`${index}-${side}`} disabled={busy} onClick={() => onPick(index, side)}>
-        <small className="daycare-role">{role}</small>
+      <button type="button" className="daycare-slot" data-filled="false" data-daycare-slot-target={`${index}-${side}`} disabled={busy} aria-label={`${role}: Add Pokémon`} onClick={() => onPick(index, side)}>
         <span className="daycare-plus">+</span>
         <small>Add Pokémon</small>
       </button>
