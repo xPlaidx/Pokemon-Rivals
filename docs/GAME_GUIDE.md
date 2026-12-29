@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.2. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.3. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -95,7 +95,7 @@ Tap a BP shop item for its in-game description and confirmation. In Beta, family
 
 Clear a region's League to unlock its solo cup; clear all four cups to unlock the World Championship. Solo cups use competitive teams; first clears grant titles/ribbons and repeat wins can award BP. Host private friend brackets with CPUs filling open seats.
 
-For friend battles, open **Battles → Battle Rooms** or challenge a friend. Select an initial six and lock their builds and held items before seeing the opponent's chosen six. After roster reveal, privately pick and order your lineup without changing builds. Singles, Doubles, Triples and Quads are available. Singles and Doubles can use best-of-three. **Beta:** select 3v3 or 6v6 Singles, or 4v4 or 6v6 Doubles inside the preview roster; both players must use the updated Beta app. Competitive opens first with compact two-column portrait cards; the private lineup shows only the six locked choices. When both lineups lock, Battles opens the match automatically, or a Battle Ready popup appears elsewhere when safe. Beta players and spectators use 1.25× speed; Main uses 1×, with a winner screen at the end. The shared server explains actual rejected switches; trapped messages are shown only in Beta battle dialogue. Friend battles do not award normal progression currency.
+For friend battles, open **Battles → Battle Rooms** or challenge a friend. Select an initial six and lock their builds and held items before seeing the opponent's chosen six. After roster reveal, privately pick and order your lineup without changing builds. Singles, Doubles, Triples and Quads are available. Singles and Doubles can use best-of-three. **Beta:** select 3v3 or 6v6 Singles, or 4v4 or 6v6 Doubles inside the preview roster; both players must use the updated Beta app. Competitive opens first with compact two-column portrait cards; the private lineup shows only the six locked choices. When both lineups lock, Battles opens the match automatically, or a Battle Ready popup appears elsewhere when safe. Beta players and spectators use 1.25× speed; Main uses 1×, with a winner screen at the end. The shared server explains actual rejected switches; trapped messages are shown only in Beta battle dialogue. Beta delays replacement controls until faint animations and narration have completed. Friend battles do not award normal progression currency.
 
 ### Messages
 
@@ -105,7 +105,7 @@ For friend battles, open **Battles → Battle Rooms** or challenge a friend. Sel
 <img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="190" alt="Battle messages shortcut">
 </p>
 
-Open the envelope in Battles, from a friend's Message button, the optional Home card or the envelope during a solo/Frontier battle. The inbox shows friend and group chats, previews and unread counts; search to find a conversation. Tap a message for reaction options, use + for quick replies, and open the conversation menu for supported controls. Closing the screen returns to the existing battle or previous page. The Battles tab shows unread message totals while keeping the separate social alert indicator. In Beta, Send retains the native keyboard and keeps in-flight draft edits.
+Open the envelope in Battles, from a friend's Message button, the optional Home card or the envelope during a solo/Frontier battle. The inbox shows friend and group chats, previews and unread counts; search to find a conversation. Tap a message for reaction options, use + for quick replies, and open the conversation menu for supported controls. Closing the screen returns to the existing battle or previous page. The Battles tab shows unread message totals while keeping the separate social alert indicator. In Beta, Send retains the native keyboard and keeps in-flight draft edits; the chat follows the keyboard’s opening and closing animation.
 
 ## Goals, Journal and research
 

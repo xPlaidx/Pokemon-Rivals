@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMessageScreenSwipe } from "./message-screen-swipe";
 import { useMessageNativeEditor } from "./message-native-editor";
-import { fitMessageViewport, messageEditor, messageKeyboardSettled } from "./message-screen-viewport";
+import { fitMessageViewport, messageEditor, messageKeyboardSettled, sampleMessageKeyboardMotion, retargetMessageKeyboardMotion } from "./message-screen-viewport";
 import { Icon } from "./art";
 import { FriendAvatar } from "./Friends";
 import "./friend-messaging.css";
@@ -446,7 +446,9 @@ export default function FriendMessages({
     const vv = window.visualViewport;
     let frame = 0;
     let retries = [];
-    let lastWidth = 0, baselineHeight = 0, previouslyOpen = false;
+    let lastWidth = 0, baselineHeight = 0, previouslyOpen = false, lastBounds=null;
+    let nativeMotion=null;
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
     const fit = () => {
       frame = 0;
       if (!el?.isConnected) return;
@@ -455,26 +457,46 @@ export default function FriendMessages({
       if(restingViewport.current.width!==root.clientWidth){restingViewport.current={width:root.clientWidth,height:layoutHeight,scrollX:window.scrollX,scrollY:window.scrollY};}
       const width = root.clientWidth;
       const nativeState = root.dataset.rivalsNativeKeyboard, editing = !!messageEditor(el);
-      if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; }
+      if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; nativeMotion=null; }
       else if (!editing && nativeState !== "up" && Math.abs((vv?.height || layoutHeight)-layoutHeight) < 40)
         baselineHeight = layoutHeight;
       else baselineHeight = Math.max(layoutHeight, baselineHeight);
+      const nativeFrame=sampleMessageKeyboardMotion(nativeMotion,performance.now());
       const bounds = fitMessageViewport({
         layoutHeight, baselineHeight, visualHeight: vv?.height, visualTop: vv?.offsetTop,
-        nativeState, nativeVisibleHeight: root.dataset.rivalsMessageEditor === "active" || el.dataset.chatNativeEditor === "true" ? Number(root.dataset.rivalsNativeKeyboardHeight) : undefined, editing, previouslyOpen,
+        nativeState, nativeVisibleHeight: root.dataset.rivalsMessageEditor === "active" || el.dataset.chatNativeEditor === "true" ? Number(root.dataset.rivalsNativeKeyboardHeight) : undefined, nativeFrame, editing, previouslyOpen,
       });
+      lastBounds=bounds;
       previouslyOpen = bounds.keyboard;
       el.style.setProperty("--chat-cover-height", `${bounds.cover}px`);
       el.style.setProperty("--chat-visible-height", `${bounds.height}px`);
       el.style.setProperty("--chat-visible-top", `${bounds.top}px`);
+      el.style.setProperty("--chat-keyboard-occlusion", `${Math.max(0,bounds.cover-bounds.height-bounds.top)}px`);
       el.dataset.chatKeyboard = String(bounds.keyboard);
-      el.dataset.chatCompact = String(bounds.height < 560);
+      // Do not rebuild the header/avatar when a portrait keyboard crosses
+      // an arbitrary height. Keep compact chrome for short landscape screens.
+      el.dataset.chatCompact = String(width > baselineHeight && bounds.height < 560);
       el.dataset.chatNativeEditor = String(root.dataset.rivalsMessageEditor === "active" || (el.dataset.chatNativeEditor === "true" && bounds.keyboard));
-      requestAnimationFrame(nativeEditor.layout);
+      nativeEditor.layout();
       if (list.current && bottom.current) list.current.scrollTop = list.current.scrollHeight;
+      if(nativeFrame?.moving)queue();
+      else if(nativeFrame&&!bounds.keyboard&&nativeState!=="up"&&!nativeEditor.pending()&&root.dataset.rivalsMessageEditor!=="active")nativeMotion=null;
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(fit);
+    };
+    const motion = event => {
+      const root=document.documentElement, d=event.detail;
+      // Only the native Messages editor needs keyboard interpolation. A
+      // browser field follows the actual visualViewport events instead.
+      if(!d||!Number.isFinite(d.height)|| (Number.isFinite(d.viewportWidth)&&Math.abs(d.viewportWidth-root.clientWidth)>12) || (!nativeEditor.pending()&&root.dataset.rivalsMessageEditor!=="active"&&el.dataset.chatNativeEditor!=="true"&&!nativeMotion))return;
+      // A keyboard frame can arrive ahead of the resize RAF on rotation.
+      // Drop the old orientation's trajectory, not the new orientation's
+      // first keyboard event.
+      if(lastWidth!==root.clientWidth){lastWidth=root.clientWidth;baselineHeight=Math.max(window.innerHeight,root.clientHeight);nativeMotion=null;lastBounds=null;}
+      const currentHeight=lastBounds?.height||Math.max(window.innerHeight,root.clientHeight);
+      nativeMotion=retargetMessageKeyboardMotion(nativeMotion,d,performance.now(),currentHeight,reduce.matches);
+      queue();
     };
     const settle = () => {
       queue();
@@ -488,6 +510,7 @@ export default function FriendMessages({
     window.addEventListener("resize", queue);
     window.addEventListener("scroll", queue);
     window.addEventListener("rivals:native-keyboard", settle);
+    window.addEventListener("rivals:message-keyboard-motion", motion);
     window.addEventListener("rivals:message-editor-state", settle);
     el?.addEventListener("focusin", settle);
     el?.addEventListener("focusout", settle);
@@ -497,6 +520,7 @@ export default function FriendMessages({
       window.removeEventListener("resize", queue);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("rivals:native-keyboard", settle);
+      window.removeEventListener("rivals:message-keyboard-motion", motion);
       window.removeEventListener("rivals:message-editor-state", settle);
       el?.removeEventListener("focusin", settle);
       el?.removeEventListener("focusout", settle);

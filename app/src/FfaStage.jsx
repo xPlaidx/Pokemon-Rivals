@@ -2,7 +2,7 @@
 // own with a name tag and an HP card above its Pokémon so "which foe?" is never a guess, and you at the bottom. Played back from
 // the battle's events like the double-battle stage, with the same cartridge move animations (see FfaArena).
 import React, { lazy, Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
-import { applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import { Health, BallRow, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
@@ -80,9 +80,6 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
   };
   // What the field should be showing for the newest state: each spot's Pokémon (nothing for a seat that is out).
   const fieldState = (b) => Object.fromEntries((b.seats || []).map((s) => [spotOf(b, s.side), s.active]).filter(([spot]) => spot));
-  useEffect(() => {
-    if (!playIntro) field("sync", fieldState(battle));
-  }, []);
   const patch = (side, fn) => setShown((s) => ({ ...s, [side]: { ...s[side], active: s[side]?.active ? fn(s[side].active) : s[side]?.active } }));
   // The side whose Pokémon the move being played is aimed at (it gets a red marker on its HP card until the move is over).
   const [aimedAt, setAimedAt] = useState(null);
@@ -182,6 +179,10 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       setText(line);
       patch(event.actor, (m) => ({ ...m, hp: 0, fainted: true }));
       await Promise.all([spot ? field("faint", spot) : null, dwell(line, 900)]);
+      setShown(old => {
+        const seat = old[event.actor], balls = markFaintedBall(seat?.balls);
+        return seat ? { ...old, [event.actor]: { ...seat, balls, out: !!balls?.length && balls.every(v => v === "fainted") } } : old;
+      });
     } else if (event.kind === "form") {
       // Castform: the Pokémon flashes white while "transformed!" is said.
       const line = `${trainerOf(event.actor)}'s ${upper(actor)} transformed!`;
@@ -224,7 +225,12 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       try {
         for (;;) {
           const queue = (latest.current.events || []).filter((e) => e.id > lastId.current);
-          if (!queue.length) break;
+          if (!queue.length) {
+            await field("sync", fieldState(latest.current));
+            if (!mounted.current) return;
+            if ((latest.current.events?.at(-1)?.id ?? -1) > lastId.current) continue;
+            break;
+          }
           for (const [n, event] of queue.entries()) {
             if (!mounted.current) return;
             lastId.current = event.id;
@@ -237,10 +243,9 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
           setAimedAt(null);
           // Catch up with the newest state (a fainted Pokémon stays until its replacement arrives).
           setShown((s) => Object.fromEntries((latest.current.seats || []).map((n) => [n.side, { ...n, active: n.active || (s[n.side]?.active?.fainted ? s[n.side].active : null) }])));
-          field("sync", fieldState(latest.current));
           setText(latest.current.ended ? "The battle is over." : latest.current.eliminated ? "You are out. Watch the others finish." : prompt(latest.current));
           endMusic(latest.current);
-          onPresentationChange?.(false);
+          onPresentationChange?.(false, lastId.current);
         }
       }
     })();
@@ -253,13 +258,13 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
     const s = shown[seat.side] || seat;
     const mon = s.active;
     return (
-      <div key={seat.side} className={`ffa-hud ${cls}${seat.out ? " is-out" : ""}${aimedAt === seat.side ? " is-aimed" : ""}`} data-side={seat.side} data-spot={cls}>
+      <div key={seat.side} className={`ffa-hud ${cls}${s.out ? " is-out" : ""}${aimedAt === seat.side ? " is-aimed" : ""}`} data-side={seat.side} data-spot={cls}>
         <div className="ffa-name">
           {!seat.self && <b>{seat.trainer}</b>}
           {seat.ai && <i>AI</i>}
-          {seat.focused && !seat.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−25%</i>}
-          {seat.out && <i className="ffa-outtag">OUT</i>}
-          <BallRow balls={seat.balls} />
+          {s.focused && !s.out && <i className="ffa-focus" title="Both opponents hit this trainer last turn: it takes less damage this turn">−25%</i>}
+          {s.out && <i className="ffa-outtag">OUT</i>}
+          <BallRow balls={s.balls} />
         </div>
         {mon && <Health mon={mon} opponent={!seat.self} doubles trim={!seat.self} />}
         {aimedAt === seat.side && <span className="ffa-aim" aria-label="Targeted">⌖</span>}

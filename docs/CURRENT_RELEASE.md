@@ -5,10 +5,20 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.2** | **584** |
+| Beta | **5.6.3** | **585** |
 | Shared game server | 5.6.2 | 583 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.2 improves friend battle entry and switching, EV candy training and Messages; the shared server is updated. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.3 improves faint presentation and native keyboard motion; no new server deployment is required. Earlier entries are historical.
+
+## Beta 5.6.3 — build 585
+
+**App only:**
+- **Battle presentation:** Existing controls stay visible but inactive throughout damage, faint animation and battle narration. Replacement choices and outcome indicators appear only when their events have been presented, including in doubles, multiplayer and restored battles.
+- **Messages:** Chat layout follows native keyboard opening and closing, ignores duplicate or stale frame updates, and keeps the header and composer aligned; sending keeps keyboard focus and drafts.
+
+The battle and messaging regression suites passed, including 10 battle timeline checks, 9 Messages browser checks, native iOS compilation and two integrated renderer checks. The physical iPhone keyboard animation still needs retesting. No server restart is required; the shared server stays 5.6.2 (583), and Main remains 5.6.0 (579).
+
+<p align="center"><img src="images/latest-5.6.3/Faint-animation.png" width="193" alt="Controls remain during faint"><img src="images/latest-5.6.3/Replacement.png" width="193" alt="Replacement selection after faint"><img src="images/latest-5.6.3/Messages-layout.png" width="193" alt="Stable Messages conversation"></p>
 
 ## Beta 5.6.2 — build 584
 

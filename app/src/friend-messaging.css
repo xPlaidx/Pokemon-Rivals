@@ -145,7 +145,7 @@ html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off
 }
 html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off"] .panel.modal.friend-messages {
   width:100%; max-width:none; height:100%; max-height:none; border:0; border-radius:0;
-  padding: max(8px,var(--safe-top,0px)) max(14px,var(--sai-r,0px)) max(10px,var(--safe-bottom,0px)) max(14px,var(--sai-l,0px));
+  padding: max(8px,var(--safe-top,0px)) max(14px,var(--sai-r,0px)) max(5px,calc(max(10px,var(--safe-bottom,0px)) - var(--chat-keyboard-occlusion,0px))) max(14px,var(--sai-l,0px));
   background:var(--bg,#111c2b); box-shadow:none; gap:8px; box-sizing:border-box;
 }
 .messages-screen .message-topbar { min-height:50px; padding:0; }

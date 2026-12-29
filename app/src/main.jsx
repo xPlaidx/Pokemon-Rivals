@@ -201,7 +201,7 @@ import { nextRegionReady, championBeaten } from "../shared/region-progress.js";
 import { badgeEarned } from "../shared/badge-earned.js";
 import { createNavHistory } from "../shared/nav-history.js";
 import { kantoAreas, areaFor } from "../shared/expeditions.js";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import MoveCardContent from "./MoveCardContent";
 import FavoriteMark from "./FavoriteMark";
@@ -361,16 +361,20 @@ const minutesText = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 function CrashTest() {
   throw new Error("Test crash from the test tools");
 }
-// Hold the last actionable layout during a Hunt turn or handoff. The
-// inert attribute blocks taps and keyboard focus without changing button styling.
-function HuntControlHold({ as: Tag = "div", track = false, held = false, children, ...props }) {
+// Keep the same live command tree while a turn is being narrated. A server
+// response can already contain a KO, replacement request, elimination, or
+// final result before the field has shown it. Inert retains all geometry
+// while preventing taps and keyboard focus. Hunt deliberately keeps its
+// last actionable tree even across the next-encounter handoff.
+function HuntControlHold({ as: Tag = "div", track = false, held = false, holdKey = null, fallback, children, ...props }) {
   const readyControls = useRef(null);
   useLayoutEffect(() => {
     if (!track) readyControls.current = null;
-    else if (!held) readyControls.current = children;
-  }, [track, held, children]);
+    else if (!held) readyControls.current = { key: holdKey, children };
+  }, [track, held, holdKey, children]);
+  const saved = readyControls.current?.key === holdKey ? readyControls.current : null;
   return <Tag {...props} inert={held || undefined} data-hunt-controls-held={held || undefined}>
-    {held && readyControls.current ? readyControls.current : children}
+    {held ? (saved?.children ?? fallback ?? children) : children}
   </Tag>;
 }
 
@@ -426,7 +430,8 @@ function App() {
   const [haptic, setHaptic] = useState(hapticLevel);
   const [motionOn, setMotionOn] = useState(motionFull);
   const [tipsReset, setTipsReset] = useState(false);
-  const [presenting, setPresenting] = useState(false);
+  const [stagePresenting, setPresenting] = useState(false);
+  const [playbackReceipt, setPlaybackReceipt] = useState(null);
   const [appearance, setAppearance] = useAppearance();
   const [liquidGlass, setLiquidGlass] = useLiquidGlass();
   const [exchangeRequest, setExchangeRequest] = useState(0);
@@ -716,6 +721,31 @@ function App() {
     huntStarted = useRef(false),
     huntAfterCatch = useRef(false),
     [shinySafeguard, setShinySafeguard] = useState(null);
+  const currentRoom = rooms.find((r) => r.id === roomId);
+  const activeBattle = currentRoom?.battle || battle;
+  // A presentation completion confirms the exact last event the stage has
+  // played, not merely that a previous asynchronous animation has finished.
+  // The key includes each visit so a callback from an unmounted field never
+  // unlocks a new battle or a resumed battle that has not been drawn yet.
+  const battleSerial = useRef(FIRST_SERIAL);
+  battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
+  const introIdentity = `cue:${wildBattleSequence}:${battleSerial.current.serial}:${currentRoom?.id || ""}`;
+  const stageIdentity = page === "battle" && activeBattle ? introIdentity : null;
+  const stageVisit = useRef({ identity: null, sequence: 0 });
+  if (stageVisit.current.identity !== stageIdentity)
+    stageVisit.current = { identity: stageIdentity, sequence: stageVisit.current.sequence + 1 };
+  const presentationKey = stageIdentity ? `${stageIdentity}:${stageVisit.current.sequence}` : null;
+  const eventCursor = activeBattle?.events?.at(-1)?.id ?? -1;
+  const awaitingPlayback = !!presentationKey && (playbackReceipt?.key !== presentationKey || playbackReceipt?.cursor !== eventCursor);
+  const presenting = !!presentationKey && (stagePresenting || awaitingPlayback);
+  const reportStagePresentation = useCallback((value, completedCursor) => {
+    const visit = stageVisit.current;
+    if (!presentationKey || presentationKey !== `${visit.identity}:${visit.sequence}`) return;
+    setPresenting(value);
+    if (!value && completedCursor != null)
+      setPlaybackReceipt(previous => previous?.key === presentationKey && previous.cursor === completedCursor
+        ? previous : { key: presentationKey, cursor: completedCursor });
+  }, [presentationKey]);
   // Never place a blocking reward dialog over an authoritative live encounter.
   const huntSummary = p?.encounter ? null : finishedHuntSummary;
   const shinySafeguardRef = useRef(null);
@@ -1305,12 +1335,10 @@ function App() {
   }
   const roomListNow = useRef(rooms);
   roomListNow.current = rooms;
-  const currentRoom = rooms.find((r) => r.id === roomId);
   const lobbyActive = battleLobbies.some(r => r.joined);
   useEffect(() => {
     if (page !== "home") setHomeEdit(false);
   }, [page]);
-  const activeBattle = currentRoom?.battle || battle;
   // Trapping is battle narration, not a second alert in the command tray.
   // Preserve the usual control alert for other errors (network, result saves, etc.).
   const switchLockMessage = /^Your Pokémon is trapped and can[’']t switch out\./.test(battleActionError) ? battleActionError : "";
@@ -1352,15 +1380,11 @@ function App() {
     window.dispatchEvent(new Event("rivals:preferences"));
   }, [pacingForced]);
   liveBattleRef.current = !!activeBattle && !activeBattle.ended;
-  // Part of the battle screen's key, so a screen is never carried over to another battle.
-  const battleSerial = useRef(FIRST_SERIAL);
-  battleSerial.current = nextBattleSerial(battleSerial.current, activeBattle);
   // Ordinary wild encounters share the outer cartridge viewport and shutter.
   // Only its keyed SingleBattle changes. Previously the keyed intro wrapper
   // also remounted the shutter, replaying the closing animation on every hunt.
   // Capture the cue type once per battle so a legendary's title sequence
   // never changes identity when its first turn or capture completes.
-  const introIdentity = `cue:${wildBattleSequence}:${battleSerial.current.serial}:${currentRoom?.id || ""}`;
   const introScreen = useRef(null);
   if (activeBattle && introScreen.current?.identity !== introIdentity) {
     introScreen.current = { identity: introIdentity, key: activeBattle.kind === "wild" && !normalizedFriendBattle && !p?.encounter?.legendaryQuest ? "cue:ordinary-wild" : introIdentity };
@@ -2857,7 +2881,8 @@ function App() {
   function renderBattleShortcuts(compact = false) {
     return (
       <HuntControlHold className={`battle-quick-actions${compact ? " landscape-quick-actions" : ""}`}
-        track={compact && inWildHunt} held={compact && holdHuntControls}>
+        track={compact} held={compact && (presenting || holdHuntControls)}
+        holdKey={inWildHunt ? "hunt" : presentationKey}>
         {shortcuts.map((item, index) => {
           const [id, , count] = item || [];
           const slot = index === 0 ? "catchShortcut" : "battleShortcut";
@@ -3477,6 +3502,7 @@ function App() {
     return true;
   }
   async function move(choice) {
+    if (busy || presenting || activeBattle?.waiting || activeBattle?.ended) return;
     setBattleActionError("");
     const result = await run(async () => {
       // Acknowledge input immediately while the authoritative turn is resolving.
@@ -5563,7 +5589,7 @@ function App() {
                         {activeBattle && renderBattleMessages(true)}
                         {renderFieldTools()}
                       </div>
-                      {activeBattle?.kind === "wild" && !normalizedFriendBattle && (holdHuntControls ||
+                      {activeBattle?.kind === "wild" && !normalizedFriendBattle && (presenting || holdHuntControls ||
                         (!activeBattle.ended && !activeBattle.waiting && !battleResult && !growth?.capture)) && renderBattleShortcuts(true)}
                     </div>
                   </SectionHeading>
@@ -5609,7 +5635,7 @@ function App() {
                           actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
-                          onPresentationChange={setPresenting}
+                          onPresentationChange={reportStagePresentation}
                           friendBalls
                           youSlot={0}
                           avatarOf={avatarOfTrainer}
@@ -5621,7 +5647,7 @@ function App() {
                           actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
-                          onPresentationChange={setPresenting}
+                          onPresentationChange={reportStagePresentation}
                           avatarOf={avatarOfTrainer}
                         />
                       ) : activeBattle.format === "doubles" ? (
@@ -5631,7 +5657,7 @@ function App() {
                           actionMessage={switchLockMessage}
                           playIntro={battleIntro}
                           onIntroStarted={() => setBattleIntro(false)}
-                          onPresentationChange={setPresenting}
+                          onPresentationChange={reportStagePresentation}
                           friendBalls={normalizedFriendBattle}
                           avatarOf={avatarOfTrainer}
                         />
@@ -5646,7 +5672,7 @@ function App() {
                         playIntro={battleIntro}
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
                         onIntroStarted={() => setBattleIntro(false)}
-                        onPresentationChange={setPresenting}
+                        onPresentationChange={reportStagePresentation}
                         friendBalls={normalizedFriendBattle}
                         wildEV={battle?.kind === "wild" && !friendBattle}
                         caughtSpecies={battle?.kind === "wild" ? p.pokedex?.caught || [] : []}
@@ -5658,7 +5684,10 @@ function App() {
                       />
                       )}
                       </BattleIntroPresentation>
-                      <HuntControlHold as="section" className="battle-controls panel" track={inWildHunt} held={holdHuntControls}>
+                      <HuntControlHold as="section" className="battle-controls panel" track held={presenting || holdHuntControls}
+                        holdKey={inWildHunt ? "hunt" : presentationKey}
+                        fallback={activeBattle.request?.forceSwitch || activeBattle.ended || activeBattle.eliminated
+                          ? <p className="muted" role="status">Preparing battlefield…</p> : undefined}>
                         {["ffa", "quads"].includes(activeBattle.format) ? (
                           <FfaControls
                             battle={activeBattle}

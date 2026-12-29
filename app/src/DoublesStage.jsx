@@ -7,7 +7,7 @@ import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
-import { applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import { Health, BattleText, CinematicScoreboard, cinematicCamera } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
@@ -95,7 +95,6 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
   }, []);
   useEffect(() => {
     if (!playIntro) {
-      field("sync", battle);
       const cue = finalOpponentCue(battle);
       if (cue) startFinalMusic(cue);
     }
@@ -178,10 +177,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       setText(line);
       if (gone) put(tSide, t, { ...gone, hp: 0, fainted: true });
       await Promise.all([field("faint", tSide, t), dwell(line, 900)]);
-      if (b.spectator) setTeamBalls(prev=>{
-        const row=prev[tSide]||[],first=row.findIndex(v=>v!=="fainted");
-        return first<0?prev:{...prev,[tSide]:row.map((v,i)=>i===first?"fainted":v)};
-      }); else syncBalls();
+      setTeamBalls(prev => ({ ...prev, [tSide]: markFaintedBall(prev[tSide]) }));
     } else if (event.kind === "form") {
       // Castform: the Pokémon flashes white while "transformed!" is said.
       const line = `${upper(mon)} transformed!`;
@@ -226,7 +222,14 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       try {
         for (;;) {
           const queue = (latest.current.events || []).filter((e) => e.id > lastId.current);
-          if (!queue.length) break;
+          if (!queue.length) {
+            // Restores (including an already-fainted lead) do not replay
+            // old events, but must finish drawing before releasing choices.
+            await field("sync", latest.current);
+            if (!mounted.current) return;
+            if ((latest.current.events?.at(-1)?.id ?? -1) > lastId.current) continue;
+            break;
+          }
           for (const [n, event] of queue.entries()) {
             if (!mounted.current) return;
             lastId.current = event.id;
@@ -243,12 +246,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
             self: pad(latest.current.selfActive).map((m, k) => (m && !m.fainted ? m : s.self[k]?.fainted ? s.self[k] : m)),
             opponent: pad(latest.current.opponentActive).map((m, k) => (m && !m.fainted ? m : s.opponent[k]?.fainted ? s.opponent[k] : m)),
           }));
-          field("sync", latest.current);
           syncBalls();
           setText(latest.current.ended ? (latest.current.spectator && latest.current.winner ? latest.current.winner + " won the battle!" : "The battle is over.") : prompt(latest.current));
           endMusic(latest.current);
           } catch (error) { rememberError(error, "doubles presentation handoff"); }
-          finally { onPresentationChange?.(false); }
+          finally { onPresentationChange?.(false, lastId.current); }
         }
       }
     })();

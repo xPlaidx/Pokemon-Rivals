@@ -667,7 +667,6 @@ export default function Arena({
               state.opponent?.hp === 0 && state.self?.hp > 0 ? "victory" : null,
               { victoryKind: victoryMusicKind(state) },
             );
-          callbacks.current.onPresentationChange(false);
           this.settlePaint();
           this.syncDolls(state);
           for (const who of ["self", "opponent"]) {
@@ -691,6 +690,7 @@ export default function Arena({
           );
           // The prompt is not a line that has to be read before the next events can play.
           this.holdUntil = 0;
+          callbacks.current.onPresentationChange(false, this.lastEventId);
           return;
         }
         callbacks.current.onPresentationChange(true);

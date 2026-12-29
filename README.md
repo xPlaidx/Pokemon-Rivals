@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.6.0" src="https://img.shields.io/badge/Main-5.6.0-275775">
-  <img alt="Beta 5.6.2" src="https://img.shields.io/badge/Beta-5.6.2-4b81a5">
+  <img alt="Beta 5.6.3" src="https://img.shields.io/badge/Beta-5.6.3-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -61,7 +61,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.6.0** | 579 | Stable private release |
-| Beta | **5.6.2** | 584 | Private test release |
+| Beta | **5.6.3** | 585 | Private test release |
 | Shared game server | 5.6.2 | 583 | Active |
 
 Updated December 29, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.

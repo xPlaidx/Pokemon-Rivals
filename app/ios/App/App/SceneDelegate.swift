@@ -957,7 +957,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         window?.makeKeyAndVisible()
         let keyboardCenter = NotificationCenter.default
         for name in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification,
-                     UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardDidHideNotification] {
+                     UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardDidHideNotification] {
             keyboardCenter.removeObserver(self, name: name, object: nil)
             keyboardCenter.addObserver(self, selector: #selector(mainKeyboardChanged(_:)), name: name, object: nil)
         }
@@ -982,6 +982,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
                 keyboard.intersection(bounds).height > 40
             if open { visibleHeight = max(1, web.bounds.height - web.convert(keyboard, from: window).intersection(web.bounds).height) }
         }
+        // Native Messages edits outside WKWebView. Give that screen both
+        // opening and closing keyboard animation targets, without making
+        // the rest of the app react early to an anticipated keyboard hide.
+        let finished = hidden || notification.name == UIResponder.keyboardDidChangeFrameNotification
+        let duration = finished ? 0.0 : min(1.0, max(0.0, notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25))
+        let curve = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int ?? 7
+        let phase = finished ? "did" : "will"
+        let nextHeight = Int(visibleHeight.rounded(.down))
+        let viewportWidth = Int(web.bounds.width.rounded())
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:message-keyboard-motion',{detail:{height:\(nextHeight),viewportWidth:\(viewportWidth),open:\(open),duration:\(duration * 1000),curve:\(curve),phase:'\(phase)'}}));")
         // Ignore close predictions until the system animation has finished.
         if !open && !hidden && notification.name != UIResponder.keyboardDidChangeFrameNotification { return }
         let state = open ? "up" : "down"

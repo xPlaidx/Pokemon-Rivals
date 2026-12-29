@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.2 · build 584** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.3 · build 585** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,13 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.2
+### New in Beta 5.6.3
+
+The replacement picker follows visible faint animations and narration rather than revealing the result early. Messages synchronizes its layout with the native keyboard.
+
+<p align="center"><img src="images/latest-5.6.3/Faint-animation.png" width="193" alt="Controls remain during faint"><img src="images/latest-5.6.3/Replacement.png" width="193" alt="Replacement selection after faint"><img src="images/latest-5.6.3/Messages-layout.png" width="193" alt="Stable Messages conversation"></p>
+
+### Introduced in Beta 5.6.2
 
 Centered Battle Rooms, automatic battle entry or a safe-ready popup, private locked-roster selection, clear switch errors and 1.25× spectator playback. Candy Max and native Messages Send improve everyday play.
 

@@ -339,3 +339,94 @@ test("Web composer also keeps focus and stays at the latest message after Send",
  expect(sendBodies.map(x=>x.text)).toEqual(["Web fallback"]);
  await checkCover(page,dialog,460,0,852);
 });
+
+
+test("native keyboard animation follows one monotonic height path and keeps the portrait header stable",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ await page.addInitScript(()=>{
+  window.nativeCalls=[];
+  window.webkit={messageHandlers:{rivalsMessageEditor:{postMessage(body){
+   window.nativeCalls.push(body);
+   if(body.action==="open"){
+    window.nativeEditorId=body.id;
+    document.documentElement.dataset.rivalsMessageEditor="active";
+   }
+   if(body.action==="close"){
+    delete document.documentElement.dataset.rivalsMessageEditor;
+    window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:body.id,type:"closed"}}));
+   }
+  }}}};
+ });
+ const {dialog}=await enter(page);await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ const avatar=dialog.locator(".message-conversation-header .friend-avatar");
+ const header=dialog.locator(".message-conversation-header");
+ const before=await header.boundingBox(),avatarBefore=await avatar.boundingBox();
+ await compose.tap();
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ const motion=(height,open,duration=450,phase="will",viewportWidth)=>page.evaluate(({height,open,duration,phase,viewportWidth})=>{
+  const root=document.documentElement;
+  if(open || phase==="did"){
+   root.dataset.rivalsNativeKeyboardHeight=String(height);
+   root.dataset.rivalsNativeKeyboard=open?"up":"down";
+  }
+  window.dispatchEvent(new CustomEvent("rivals:message-keyboard-motion",{detail:{height,open,duration,curve:7,phase,viewportWidth:viewportWidth??root.clientWidth}}));
+  window.dispatchEvent(new Event("rivals:native-keyboard"));
+ },{height,open,duration,phase,viewportWidth});
+ const sample=()=>page.evaluate(async()=>{
+  const el=document.querySelector(".messages-screen .friend-messages[role=dialog]");
+  const rects=[];const start=performance.now();
+  await new Promise(resolve=>{const tick=()=>{const r=el.getBoundingClientRect();rects.push({height:r.height,top:r.top});if(performance.now()-start<600)requestAnimationFrame(tick);else resolve();};requestAnimationFrame(tick);});
+  return rects;
+ });
+ await motion(460,true);
+ const openFrames=await sample();
+ expect(openFrames.length).toBeGreaterThan(10);
+ expect(openFrames[0].height).toBeGreaterThan(750);
+ expect(openFrames.some(x=>x.height>500&&x.height<800)).toBe(true);
+ expect(openFrames.at(-1).height).toBe(460);
+ expect(openFrames.every((x,i)=>i===0||x.height<=openFrames[i-1].height+1)).toBe(true);
+ await motion(460,true,0,"did");
+ await checkCover(page,dialog,460,0,852);
+ for(const [a,b] of [[before,await header.boundingBox()],[avatarBefore,await avatar.boundingBox()]]){
+  expect(Math.abs(a.y-b.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(a.height-b.height)).toBeLessThanOrEqual(1);
+ }
+ // Native editor geometry stays aligned with the actual composer after motion.
+ const editorFrame=await page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="layout").at(-1));
+ const field=await compose.boundingBox();
+ expect(Math.abs(editorFrame.y-field.y)).toBeLessThanOrEqual(2);
+ if(qa)await page.screenshot({path:`${qa}/native-motion-open.png`,scale:"css",animations:"disabled"});
+ // Native keyboard hides, but its root dataset intentionally remains "up"
+ // until the OS completes. The chat follows the actual animation target.
+ await motion(852,false);
+ const closeFrames=await sample();
+ expect(closeFrames[0].height).toBeLessThan(560);
+ expect(closeFrames.some(x=>x.height>500&&x.height<800)).toBe(true);
+ expect(closeFrames.at(-1).height).toBe(852);
+ expect(closeFrames.every((x,i)=>i===0||x.height>=closeFrames[i-1].height-1)).toBe(true);
+ await motion(852,false,0,"did");
+ await expect.poll(async()=>Math.round((await dialog.boundingBox()).height)).toBe(852);
+ if(qa)await page.screenshot({path:`${qa}/native-motion-closed.png`,scale:"css",animations:"disabled"});
+ // A rapid keyboard reversal starts from the current rendered height,
+ // not the former full height or the first target.
+ await motion(460,true,500);
+ await page.waitForTimeout(170);
+ const interrupted=(await dialog.boundingBox()).height;
+ expect(interrupted).toBeGreaterThan(500);
+ expect(interrupted).toBeLessThan(850);
+ await motion(852,false,400);
+ await page.waitForTimeout(50);
+ expect((await dialog.boundingBox()).height).toBeGreaterThanOrEqual(interrupted-25);
+ await expect.poll(async()=>Math.round((await dialog.boundingBox()).height)).toBe(852);
+ await motion(852,false,0,"did");
+ // Rotate, then ignore the delayed old portrait target rather than
+ // applying its keyboard height to the new horizontal screen.
+ await page.setViewportSize({width:852,height:393});
+ await motion(200,true,0,"did",852);
+ await checkCover(page,dialog,200,0,393);
+ await motion(460,true,0,"did",393);
+ await page.waitForTimeout(100);
+ await checkCover(page,dialog,200,0,393);
+ if(qa)await page.screenshot({path:`${qa}/native-motion-landscape.png`,scale:"css",animations:"disabled"});
+});

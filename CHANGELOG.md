@@ -1,6 +1,14 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.2 (584) · shared server 5.6.2 (583).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.3 (585) · shared server 5.6.2 (583).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.3 — build 585
+
+**App only:**
+- **Battle presentation:** Existing controls stay visible but inactive throughout damage, faint animation and battle narration. Replacement choices and outcome indicators appear only when their events have been presented, including in doubles, multiplayer and restored battles.
+- **Messages:** Chat layout follows native keyboard opening and closing, ignores duplicate or stale frame updates, and keeps the header and composer aligned; sending keeps keyboard focus and drafts.
+
+The battle and messaging regression suites passed, including 10 battle timeline checks, 9 Messages browser checks, native iOS compilation and two integrated renderer checks. The physical iPhone keyboard animation still needs retesting. No server restart is required; the shared server stays 5.6.2 (583), and Main remains 5.6.0 (579).
 
 ## Beta 5.6.2 — build 584
 

@@ -1,7 +1,7 @@
 import NeutralBattleFilm from "./NeutralBattleFilm";
 import { createBattleImageCache } from "./battle-image-cache.js";
 import { evYieldText } from "./hunt-session.js";
-import { applyImpact, applyPresentationEnd,applyHudStatus,normalizeHudStatus,reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyImpact, applyPresentationEnd,applyHudStatus,normalizeHudStatus,reconcileHudSnapshot } from "./battle-hud.js";
 import React, {
   lazy,
   Suspense,
@@ -485,9 +485,9 @@ function SingleBattle({
   // ever plays (for example after a resume).
   const awaiting = useRef({ self: false, opponent: false });
   const release = useRef(0);
-  function presenting(value) {
+  function presenting(value, completedCursor) {
     stagePlaying.current = !!value;
-    onPresentationChange(value);
+    onPresentationChange(value, completedCursor);
     if (value) return;
     setBalls(latest.current.opponentBalls || null);
     syncTeamBalls();
@@ -504,13 +504,10 @@ function SingleBattle({
   // (empty the bar of the Pokémon that fell, even if the newest state already
   // holds its replacement) or a send-out (show the Pokémon now on stage).
   function impact(side, kind = "hit", hpFraction = null,statusAfter = undefined) {
-    if (side === "opponent" && (kind === "faint" || kind === "entry")) setBalls(latest.current.opponentBalls || null);
-    if (battle.spectator) {
-      if (kind === "faint") setTeamBalls(prev=>{
-        const row=prev[side]||[], first=row.findIndex(v=>v!=="fainted");
-        return first<0?prev:{...prev,[side]:row.map((v,i)=>i===first?"fainted":v)};
-      });
-    } else if (kind === "faint" || kind === "entry") syncTeamBalls(side);
+    if (kind === "faint") {
+      if (side === "opponent") setBalls(markFaintedBall);
+      setTeamBalls(prev => ({ ...prev, [side]: markFaintedBall(prev[side]) }));
+    }
     if (side === "opponent" && kind === "faint") {
       clearTimeout(ballsTimer.current);
       setBallsVisible(true);
