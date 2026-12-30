@@ -50,6 +50,18 @@ test("Pyramid details: clickable trait pills without items, own family nickname,
  const team=page.getByRole("region",{name:"Expedition team"});await team.getByRole("button",{name:"Select Geodude for items"}).click();await team.getByRole("button",{name:/View Geodude/}).click();
  const details=page.locator(".pyramid-mon-details");await expect(details).toBeVisible();await expect(details).not.toContainText("RUN COPY");
  await photo(page,"01-pyramid-details");
+ const head=await details.locator(".panel-heading").evaluate(el=>({bg:getComputedStyle(el).backgroundColor,shadow:getComputedStyle(el).boxShadow,position:getComputedStyle(el).position}));
+ expect(head).toEqual({bg:"rgba(0, 0, 0, 0)",shadow:"none",position:"static"});
+ const move=details.getByRole("region",{name:"Current moves"}).getByRole("button").first();
+ const label=(await move.getAttribute("aria-label")).split(",")[0];
+ await move.scrollIntoViewIfNeeded();
+ const point=await move.boundingBox();
+ await page.mouse.move(point.x+point.width/2,point.y+point.height/2);await page.mouse.down();await page.waitForTimeout(650);
+ const info=page.getByRole("dialog",{name:label+" details",exact:true});await expect(info).toBeVisible();await page.mouse.up();await expect(info).toContainText("Power");await expect(info).toContainText("PP");await expect(info.locator(".move-info-text")).not.toBeEmpty();await photo(page,"pyramid-move-hold");
+ await info.getByRole("button",{name:"Close move details"}).click();await expect(info).toHaveCount(0);await expect(details).toBeVisible();
+ await move.click();await expect(info).toBeVisible();await page.keyboard.press("Escape");await expect(info).toHaveCount(0);await expect(details).toBeVisible();expect(calls).toHaveLength(0);
+ await details.locator(".pyramid-detail-scroll").evaluate(el=>el.scrollTop=0);await photo(page,"pyramid-details-flat");
+
  // Name begins at the same x as the level and HP content, and no grid overflow.
  const geometry=await details.locator(".pyramid-familiar-hero").evaluate(el=>({name:el.querySelector("h2").getBoundingClientRect().left,level:el.querySelector("p").getBoundingClientRect().left,w:el.scrollWidth,cw:el.clientWidth}));expect(Math.abs(geometry.name-geometry.level)).toBeLessThanOrEqual(1);expect(geometry.w).toBeLessThanOrEqual(geometry.cw+1);
  await details.getByRole("button",{name:/Choose nature:/}).click();const nature=page.getByRole("dialog",{name:"Nature",exact:true});await expect(nature).toContainText("Neutral nature");await expect(nature).toContainText("Find a Nature Mint");await expect(nature).toHaveClass(/active-trait-dialog/);await photo(page,"02-nature");

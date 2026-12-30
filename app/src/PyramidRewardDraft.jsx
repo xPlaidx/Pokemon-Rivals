@@ -21,13 +21,14 @@ function OfferIcon({offer,team,itemSprite}){
  if(offer.kind==="move"&&mon)return <Sprite species={mon.species} form={mon.form} shiny={mon.shiny} size={36}/>;
  return <Icon name={offer.kind==="growth"?"star":offer.kind==="heal"?"heart":offer.kind==="pp"?"battle":offer.kind==="money"?"bag":"gift"} size={25}/>;
 }
-function DraftReceipt({reward,team,itemLabel}){
+function DraftReceipt({reward,team,itemLabel,itemSprite}){
  if(reward?.draftSkipped)return <p className="pyramid-draft-receipt" role="status"><Icon name="check" size={17}/> Reward skipped</p>;
  const chosen=reward?.draftClaimed;
  if(!chosen)return null;
  const name=chosen.targetName||team.find(m=>m.id===chosen.targetId)&&monName(team.find(m=>m.id===chosen.targetId));
- const effect=chosen.kind==="growth"&&Number.isFinite(chosen.xpGained)?` · Lv. ${chosen.levelBefore} → ${chosen.levelAfter} · +${chosen.xpGained.toLocaleString()} EXP`:chosen.kind==="move"&&chosen.replace?` · Replaced ${moveName(chosen.replace)}`:chosen.kind==="heal"&&Number.isFinite(chosen.hpRestored)?` · +${chosen.hpRestored} HP`:chosen.kind==="pp"&&Number.isFinite(chosen.ppRestored)?` · +${chosen.ppRestored} PP`:"";
- return <p className="pyramid-draft-receipt" role="status"><Icon name="check" size={17}/><span><strong>{chosen.label||itemLabel(chosen.item||chosen.kind)}</strong> <PyramidRarity value={chosen.rarity}/>{name?` · ${name}`:""}{effect}</span></p>;
+ const effect=chosen.kind==="growth"&&Number.isFinite(chosen.xpGained)?`+${chosen.xpGained.toLocaleString()} EXP · Lv. ${chosen.levelBefore} → ${chosen.levelAfter}`:chosen.kind==="move"&&chosen.replace?`Replaced ${moveName(chosen.replace)}`:chosen.kind==="heal"&&Number.isFinite(chosen.hpRestored)?`+${chosen.hpRestored} HP`:chosen.kind==="pp"&&Number.isFinite(chosen.ppRestored)?`+${chosen.ppRestored} PP`:null;
+ const detail={supply:"Added to your run pouch.",held:"Equipped for this climb.",growth:"Bonus training earned.",move:"New move learned.",heal:"Health recovered.",pp:"Move PP restored.",money:"Added to your run wallet."}[chosen.kind];
+ return <section className="pyramid-draft-claimed" role="status"><strong><Icon name="check" size={17}/> Reward received</strong>{detail&&<p className="muted small">{detail}</p>}<div className="pyramid-room-pills"><span className="pyramid-room-pill">{chosen.item&&<ItemIcon id={itemSprite(chosen.item)} size={23}/>}<b>{chosen.label||itemLabel(chosen.item||chosen.kind)}</b><PyramidRarity value={chosen.rarity}/></span>{name&&<span className="pyramid-room-pill">{name}</span>}{effect&&<span className="pyramid-room-pill"><b>{effect}</b></span>}</div></section>;
 }
 function TargetPrompt({offer,team,busy,itemLabel,onApply,onCancel}){
  const options=(offer.targets||[]).map(t=>typeof t==="string"?{id:t}:t);
@@ -57,7 +58,7 @@ function TargetPrompt({offer,team,busy,itemLabel,onApply,onCancel}){
 export default function PyramidRewardDraft({run,busy,onAction,itemLabel,itemSprite}){
  const reward=run?.reward,offers=reward?.draftOffers||[],team=run?.team||[];
  const [selected,setSelected]=useState(null),chosen=offers.find(x=>x.id===selected);
- if(!pendingDraft(run))return <DraftReceipt reward={reward} team={team} itemLabel={itemLabel}/>;
+ if(!pendingDraft(run))return <DraftReceipt reward={reward} team={team} itemLabel={itemLabel} itemSprite={itemSprite}/>;
  const apply=(offer,extra={})=>onAction("draft",{offerId:offer.id,...extra});
  return <section className="pyramid-draft" aria-label="Choose one encounter reward">
   <header><h4>Choose One Reward</h4></header>

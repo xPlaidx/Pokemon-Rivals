@@ -1,6 +1,23 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.8 (595) · shared server 5.6.8 (594).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 30, 2026: Main 5.6.0 (579) · Beta 5.6.9 (597) · shared server 5.6.9 (596).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.9 — build 597
+
+**App and shared server**
+- **Pyramid entry:** Your first daily climb costs 1 expedition ticket and remains eligible for BP and Season ranking. Repeat climbs are free; resuming never spends a ticket.
+- **Slower Pyramid progression:** New climbs cap the three Acts at Lv. 25, 45 and 65; Elite and Champion difficulty follows the slower growth curve. Existing climbs retain their original progression.
+- **Automatic evolution:** Pokémon with unambiguous free evolutions evolve after earned EXP. See their stat gains, and choose or skip a separate legal evolution move. Branch and shard evolutions remain optional.
+- **Elite encounters:** New climbs feature named Gym Leaders from four regions with specialty-themed, randomized lineups and battle intros.
+
+**App**
+- **Frontier facilities:** Six compact two-column location cards, centered Free / 1 Ticket / Resume pills, and the best record for each facility. Goals, Passport, Rankings and Seasons stay above the locations.
+- **Room rewards:** Short event descriptions and readable reward pills show actual supplies, recovery, trap damage, money, relics, learned moves and BP. Repeated BP labels are removed from repeat-climb screens.
+- **Resume and navigation:** Resume an active saved climb directly. Follow connected nodes on the map without repeat destination text.
+- **Pyramid details:** Tap or hold moves for familiar effect descriptions and current PP. No inset header shadow, ineligible supplies are dimmed when a Pokémon is selected, and Descend spacing is even.
+- **Frontier guides:** Cleaner first-visit and manual how-to transitions, with one continuous backdrop and stable popup/header geometry across supported orientations.
+
+**Verification:** 109 server tests and seven integrated guide transition browser checks passed; signed private OTA verified. Physical iPhone retesting remains recommended.
 
 ## Beta 5.6.8 — build 595
 

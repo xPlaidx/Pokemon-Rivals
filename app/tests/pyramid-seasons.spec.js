@@ -7,7 +7,7 @@ test("actual Seasons: separate daily Pyramid card, private ranking scope, unchan
  const clean=[];
  try{
   const s=await pyramidSeasonFixture(f=>clean.push(f));
-  for(let i=0;i<3;i++){const p=s.raw(i);p.frontierSeasons={records:{"2027-01":{boards:{featured:i===0?7:0,pyramid:[12,18,22][i]},claimed:{},side:i===0?3:0,participants:[]}},welcomed:{"2027-01":true}};s.write(i,p);}
+  for(let i=0;i<3;i++){const p=s.raw(i);p.tickets=1;p.frontierSeasons={records:{"2027-01":{boards:{featured:i===0?7:0,pyramid:[12,18,22][i]},claimed:{},side:i===0?3:0,participants:[]}},welcomed:{"2027-01":true}};s.write(i,p);}
   const ctx=await browser.newContext({baseURL,viewport:{width:393,height:852},hasTouch:true,isMobile:true,colorScheme:"dark",reducedMotion:"reduce"});clean.push(()=>ctx.close());const page=await ctx.newPage();
   await page.clock.setFixedTime(s.now);
   const errors=[];page.setDefaultTimeout(12000);page.on("pageerror",e=>{errors.push(e.message);console.log("PAGE ERROR",e.message)});
@@ -77,6 +77,16 @@ test("actual Seasons: separate daily Pyramid card, private ranking scope, unchan
   expect(after.seasonView.entryUsed).toBe(false);
   expect(after.tickets).toBe(0);
   expect(after.seasonView.active.facility).toBe("pyramid");
+  await page.getByRole("button",{name:"Save & pause"}).click();
+  await page.locator(".season-tile").click();
+  const resume=page.getByRole("region",{name:"Pyramid side challenge"}).getByRole("button",{name:"Resume Pyramid expedition"});
+  await expect(resume).toBeEnabled();
+  await page.evaluate(()=>{window.__resumeHub=0;new MutationObserver(()=>{if(document.querySelector(".pyramid-hub-popup"))window.__resumeHub++}).observe(document,{subtree:true,childList:true});});
+  await resume.click();
+  await expect(page.getByRole("heading",{name:"Choose your boon"})).toBeVisible();await expect(hubOf(page)).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__resumeHub)).toBe(0);const resumed=await s.ok("me",undefined,0);
+  expect(resumed.tower.pyramid.run).toEqual(after.tower.pyramid.run);expect(resumed.seasonView.entryUsed).toBe(false);
+  if(out)await page.screenshot({path:out+"/Season Pyramid direct resume.png",scale:"css",animations:"disabled"});
   expect(errors).toEqual([]);
  }finally{for(const f of clean.reverse())await f();}
 });

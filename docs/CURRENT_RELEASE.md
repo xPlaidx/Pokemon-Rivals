@@ -1,14 +1,35 @@
-# Current release — December 29, 2026
+# Current release — December 30, 2026
 
 [Explore the full current-build screenshot showcase](SHOWCASE.md).
 
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.8** | **595** |
-| Shared game server | 5.6.8 | 594 |
+| Beta | **5.6.9** | **597** |
+| Shared game server | 5.6.9 | 596 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.8 adds varied repeat climbs, improved capture motion, familiar Pokémon details, item targeting and extraction receipts. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.9 adds a two-column Frontier, clear room rewards, slower Pyramid progression, automatic evolution moves and improved entry transitions. Earlier entries are historical.
+
+## Beta 5.6.9 — build 597
+
+**App and shared server**
+- **Pyramid entry:** Your first daily climb costs 1 expedition ticket and remains eligible for BP and Season ranking. Repeat climbs are free; resuming never spends a ticket.
+- **Slower Pyramid progression:** New climbs cap the three Acts at Lv. 25, 45 and 65; Elite and Champion difficulty follows the slower growth curve. Existing climbs retain their original progression.
+- **Automatic evolution:** Pokémon with unambiguous free evolutions evolve after earned EXP. See their stat gains, and choose or skip a separate legal evolution move. Branch and shard evolutions remain optional.
+- **Elite encounters:** New climbs feature named Gym Leaders from four regions with specialty-themed, randomized lineups and battle intros.
+
+**App**
+- **Frontier facilities:** Six compact two-column location cards, centered Free / 1 Ticket / Resume pills, and the best record for each facility. Goals, Passport, Rankings and Seasons stay above the locations.
+- **Room rewards:** Short event descriptions and readable reward pills show actual supplies, recovery, trap damage, money, relics, learned moves and BP. Repeated BP labels are removed from repeat-climb screens.
+- **Resume and navigation:** Resume an active saved climb directly. Follow connected nodes on the map without repeat destination text.
+- **Pyramid details:** Tap or hold moves for familiar effect descriptions and current PP. No inset header shadow, ineligible supplies are dimmed when a Pokémon is selected, and Descend spacing is even.
+- **Frontier guides:** Cleaner first-visit and manual how-to transitions, with one continuous backdrop and stable popup/header geometry across supported orientations.
+
+**Verification:** 109 server tests and seven integrated guide transition browser checks passed; signed private OTA verified. Physical iPhone retesting remains recommended.
+
+<p align="center"><img src="images/latest-5.6.9/frontier.png" width="193" alt="Frontier"><img src="images/latest-5.6.9/guide.png" width="193" alt="Guide"><img src="images/latest-5.6.9/resume.png" width="193" alt="Resume"></p>
+<p align="center"><img src="images/latest-5.6.9/elite.png" width="193" alt="Elite"><img src="images/latest-5.6.9/growth.png" width="193" alt="Growth"><img src="images/latest-5.6.9/evolution.png" width="193" alt="Evolution"></p>
+<p align="center"><img src="images/latest-5.6.9/event.png" width="193" alt="Event"><img src="images/latest-5.6.9/details.png" width="193" alt="Details"><img src="images/latest-5.6.9/supplies.png" width="193" alt="Supplies"></p>
 
 ## Beta 5.6.8 — build 595
 

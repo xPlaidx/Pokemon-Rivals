@@ -36,8 +36,8 @@ function makeRun(p,month,day=1,id="daily",eligible=true){
  p.tower.pyramid={run:r};
  return r;
 }
-test("actual Pyramid room settlement counts first daily win once; practice, no tickets or featured entry consumed; reload preserves board",()=>{
- const p=player(),now=ts(1,8),r=begin(p,now);
+test("actual Pyramid room settlement counts first paid daily win once; practice free, no featured entry consumed; reload preserves board",()=>{
+ const p=player(),now=ts(1,8);p.tickets=1;const r=begin(p,now);
  assert.ok(r.rewardEligible);assert.equal(p.tickets,0);assert.equal(seasonView(p,now).entryUsed,false);
  assert.throws(()=>prepareSeasonStart(p,"tower",{ranked:true,seasonId:"2027-01",ids:p.teamIds},now),/current streak/);
  battleWin(p,r,now);
@@ -50,7 +50,7 @@ test("actual Pyramid room settlement counts first daily win once; practice, no t
  battleWin(q,practice,now);
  assert.equal(stateFor(q,"2027-01").boards.pyramid,1);assert.equal(stateFor(q,"2027-01").side,1);
  action(q,practice,now,{action:"abandon"});assert.equal(q.tickets,0);
- const next=begin(q,now+86400000);assert.equal(next.rewardEligible,true);battleWin(q,next,now+86400000);
+ q.tickets=1;const next=begin(q,now+86400000);assert.equal(next.rewardEligible,true);battleWin(q,next,now+86400000);
  assert.equal(stateFor(q,"2027-01").side,2);assert.equal(seasonView(q,now+86400000).entryUsed,false);
 });
 test("noncombat floors raise only board; duplicate and second eligible run id rejected; ordinary day rollover allowed; month boundary frozen",()=>{

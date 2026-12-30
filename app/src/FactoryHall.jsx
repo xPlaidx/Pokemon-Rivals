@@ -81,14 +81,14 @@ function FacilityCard({ facility, art, title, cost, stats, busy, onClick, symbol
           <Icon name="chevron" size={20} className="frontier-facility-chevron" />
         </span>
         <span className="frontier-facility-stats">
-          {stats.map(([label, value]) => <span key={label}><small>{label}</small><strong>{value}</strong></span>)}
+          {stats.map(([label, value]) => <span key={label} data-primary={label==="Best streak"?"true":undefined}><small>{label}</small><strong>{value}</strong></span>)}
         </span>
         <FacilityMarks symbols={symbols} facility={facility}/>
       </span>
     </FrontierFacilityCard>
   );
 }
-const costLabel = (p, facility) => (p.simulated || frontierFreeToday(p, facility) ? "Free run" : `${FRONTIER_TICKETS} ticket`);
+const costLabel = (p, facility) => (p.simulated || frontierFreeToday(p, facility) ? "Free" : `${FRONTIER_TICKETS} Ticket`);
 
 export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLeave, autoOpen=false, onAutoOpen, requestGuide }) {
   const f = factoryOf({ ...p, tower: p.tower });
@@ -110,7 +110,7 @@ export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLe
   return (
     <>
       <FacilityCard
-        facility="factory" retire={run ? onLeave : null} error={error} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Streak going" : costLabel(p, "factory")} busy={busy} onClick={()=>requestGuide?requestGuide("factory",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="factory" account={p} busy={busy}/> }
+        facility="factory" retire={run ? onLeave : null} error={error} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Resume" : costLabel(p, "factory")} busy={busy} onClick={()=>requestGuide?requestGuide("factory",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="factory" account={p} busy={busy}/> }
         stats={[["Current streak", run?.wins || 0], ["Best streak", (run?.format==="doubles"?f.doubles?.best:f.best)||0], ["Swaps", (run?.format==="doubles"?f.doubles?.trades:f.trades)||0]]}
       />
       {dialog==="format" && !run && <FrontierDialog label="Choose your rental format" eyebrow="BATTLE FACTORY" facility="factory" account={p} onClose={()=>setDialog(null)}>
@@ -148,7 +148,7 @@ export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOp
   return (
     <>
       <FacilityCard
-        facility="hall" retire={run ? onLeave : null} symbols={p.frontierExpansion === 1 ? h.symbols : undefined} art={<HallArt />} title="Battle Hall" cost={run ? "Streak going" : costLabel(p, "hall")} busy={busy} onClick={()=>requestGuide?requestGuide("hall",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="hall" account={p} busy={busy}/> }
+        facility="hall" retire={run ? onLeave : null} symbols={p.frontierExpansion === 1 ? h.symbols : undefined} art={<HallArt />} title="Battle Hall" cost={run ? "Resume" : costLabel(p, "hall")} busy={busy} onClick={()=>requestGuide?requestGuide("hall",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="hall" account={p} busy={busy}/> }
         stats={[["Current streak", run?.wins || 0], ["Best streak", h.best || 0], ["Types beaten", `${beaten}/${HALL_TYPES.length}`]]}
       />
       {dialog === "setup" && <HallSetup player={p} busy={busy} onClose={() => setDialog(null)} onConfirm={async (id, builds) => { setDialog(null); await onStart([id], builds); setDialog("type"); }} />}
@@ -163,8 +163,8 @@ export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOp
 
 function FrontierDialog({ label, eyebrow, facility, account, onClose, children }) {
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup frontier-dialog" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
+    <div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={onClose}>
+      <div className="panel catch-summary battle-setup frontier-dialog" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
           <div className="frontier-guide-controls">{facility&&<FrontierGuideButton facility={facility} account={account}/>}<button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
@@ -262,8 +262,8 @@ export function HallSetup({ player: p, busy, onClose, onConfirm, ranked=false })
   const toggle = (id) => { setBuilds({}); setPicked((now) => (now.includes(id) ? [] : [id])); };
   const problem = picked.length === 1 ? facilityEntryProblem(p, "hall", picked,Date.now(),ranked) : "Choose 1 Pokémon.";
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
+    <div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={onClose}>
+      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE HALL</span>
           <div className="frontier-guide-controls"><FrontierGuideButton facility="hall" account={p} busy={busy}/><button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>

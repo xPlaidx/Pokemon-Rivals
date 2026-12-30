@@ -55,6 +55,10 @@ export function battleIntroPresentation(battle, friend = false, { player, self, 
     const name=trainer?.name||"Act "+roman+" Champion";
     return {kind:"champion",label:"Battle Pyramid · Act "+roman+" Champion",name,pic:trainer?.pic,first:true,cards:[self,{name,pic:trainer?.pic}].filter(Boolean)};
   }
+  if(battle.tower?.facility==="pyramid"&&trainer?.pyramidElite===true){
+    return {kind:"elite",label:`Battle Pyramid · ${REGION[trainer.region]||"Regional"} Gym Leader`,
+      name:trainer.name,pic:trainer.pic,specialty:trainer.specialty};
+  }
   if (battle.kind !== "trainer") return null;
   if (battle.tower && Object.hasOwn(BRAINS, trainer?.name)) {
     const facility = { factory: "Battle Factory", hall: "Battle Hall", castle: "Battle Castle", arcade: "Battle Arcade" }[battle.tower.facility] || "Battle Tower";

@@ -95,8 +95,6 @@ export default function PyramidRouteMap({run,busy,onChoose}){
  if(!graph)return null;
  const choices=run.nodes||[],selected=choices.find(n=>n.id===selectedId)||choices[0];
  const next=new Set(graph.edges.filter(e=>e.from===selected?.id).map(e=>e.to));
- const destinations=graph.nodes.filter(n=>next.has(n.id)).sort((a,b)=>colOf(a)-colOf(b));
- const destinationLabel=n=>{const same=destinations.filter(v=>v.kind===n.kind).length>1;return (same?["Left ","Middle ","Right "][colOf(n)]||"":"")+nodeTone(n).label;};
  function closeMap(){setExpanded(false);requestAnimationFrame(()=>openButton.current?.focus({preventScroll:true}));}
  return <section className="panel pyramid-route pyramid-connected-map" aria-label="Choose your next room">
   <header className="pyramid-panel-heading"><h2>Choose your path</h2><button ref={openButton} type="button" className="btn ghost pyramid-map-expand" aria-haspopup="dialog" aria-expanded={expanded} onClick={()=>setExpanded(true)}>Full Act map<Icon name="chevron" size={15}/></button></header>
@@ -105,7 +103,6 @@ export default function PyramidRouteMap({run,busy,onChoose}){
    <RouteGraph run={run} graph={graph} selected={selected} next={next} busy={busy} onSelect={setSelectedId}/>
   </div>
   {selected&&<div className="pyramid-path-preview"><div className="pyramid-path-selected"><Icon name={nodeTone(selected).icon} size={20}/><div><strong>{selected.label}</strong><small>{selected.description}</small></div></div>
-  {destinations.length>0&&<div className="pyramid-path-destinations"><small>Next floor from here</small><div>{destinations.map(n=><span key={n.id} data-destination={n.id}><Icon name={nodeTone(n).icon} size={16}/>{destinationLabel(n)}</span>)}</div></div>}
   <button className="btn primary" type="button" disabled={busy} onClick={()=>onChoose(selected.id)}>Enter {selected.label}<Icon name="chevron" size={17}/></button></div>}
   {expanded&&<FullActMap run={run} graph={graph} selected={selected} next={next} onClose={closeMap}/>}
  </section>;

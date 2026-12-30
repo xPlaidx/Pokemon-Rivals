@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {Icon} from "./art";
 import {tipSeen,markTips} from "./Tips";
@@ -42,19 +42,34 @@ export const frontierGuideKey=(facility,account)=>"frontier-how-to.v1:"+facility
 export const frontierGuideSeen=(facility,account)=>tipSeen(frontierGuideKey(facility,account));
 export const readFrontierGuide=(facility,account)=>markTips(frontierGuideKey(facility,account));
 
-export function FrontierGuide({facility,first=false,onClose,onContinue}){
+export function FrontierGuide({facility,first=false,onClose,onContinue,origin=null,underlay=null}){
+ const closeRef=useRef(null);
+ // Manual help is a temporary replacement, not a second translucent sheet.
+ // Keep the setup DOM (and selected Pokémon, drafts and scroll) mounted but
+ // inaccessible and invisible until help closes. The effect runs before paint.
+ useLayoutEffect(()=>{
+  closeRef.current?.focus({preventScroll:true});
+  if(!underlay)return;
+  const previousInert=underlay.inert,previousHidden=underlay.getAttribute("aria-hidden");
+  underlay.inert=true;underlay.setAttribute("aria-hidden","true");underlay.dataset.frontierGuideUnderlay="true";
+  return ()=>{
+   delete underlay.dataset.frontierGuideUnderlay;underlay.inert=previousInert;
+   if(previousHidden===null)underlay.removeAttribute("aria-hidden");else underlay.setAttribute("aria-hidden",previousHidden);
+   if(origin?.isConnected&&!origin.disabled)origin.focus({preventScroll:true});
+  };
+ },[underlay,origin]);
  const info=GUIDE[facility];if(!info)return null;
- return createPortal(<div className="catch-summary-backdrop frontier-guide-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section className="panel catch-summary frontier-guide" role="dialog" aria-modal="true" aria-label={"How to play "+info.name} data-popup-layout="framed">
-   <header className="catch-summary-heading frontier-guide-header"><div><h2>{info.name}</h2><small>How to play</small></div><button type="button" className="icon-button" aria-label="Close guide" onClick={onClose}><Icon name="close"/></button></header>
+ return createPortal(<div className="catch-summary-backdrop frontier-guide-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <section className="panel catch-summary frontier-guide" role="dialog" aria-modal="true" aria-label={"How to play "+info.name} data-popup-layout="framed" data-refreshed-arrival="local">
+   <header className="catch-summary-heading frontier-guide-header"><div><h2>{info.name}</h2><small>How to play</small></div><button ref={closeRef} type="button" className="icon-button" aria-label="Close guide" onClick={onClose}><Icon name="close"/></button></header>
    <div className="frontier-guide-scroll">{info.rows.map(([icon,title,copy])=><div className="frontier-guide-row" key={title}><span><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
    <footer className="frontier-guide-footer"><button type="button" className="btn primary" onClick={onContinue}>{first?"Continue":"Done"}</button></footer>
   </section>
  </div>,document.body);
 }
 export function FrontierGuideButton({facility,account,busy=false}){
- const [visible,setVisible]=useState(false);const info=GUIDE[facility];if(!info)return null;
- return <><button type="button" className="icon-button frontier-guide-button" disabled={busy} aria-label={"How to play "+info.name} onClick={()=>setVisible(true)}><Icon name="info" size={20}/></button>{visible&&<FrontierGuide facility={facility} onClose={()=>setVisible(false)} onContinue={()=>{readFrontierGuide(facility,account);setVisible(false)}}/>}</>;
+ const [visible,setVisible]=useState(null);const info=GUIDE[facility];if(!info)return null;
+ return <><button type="button" className="icon-button frontier-guide-button" disabled={busy} aria-label={"How to play "+info.name} onClick={e=>setVisible({origin:e.currentTarget,underlay:e.currentTarget.closest(".catch-summary-backdrop")})}><Icon name="info" size={20}/></button>{visible&&<FrontierGuide facility={facility} origin={visible.origin} underlay={visible.underlay} onClose={()=>setVisible(null)} onContinue={()=>{readFrontierGuide(facility,account);setVisible(null)}}/>}</>;
 }
 export function useFrontierGuide(account){
  const [pending,setPending]=useState(null);

@@ -25,12 +25,12 @@ test('the Frontier lists the Battle Factory and Battle Hall next to the Tower', 
   await openFrontier(page);
   const factory = page.getByRole('button', { name: /Battle Factory/ });
   const hall = page.getByRole('button', { name: /Battle Hall/ });
-  await expect(factory).toContainText('Free run');
+  await expect(factory).toContainText('Free');
   await expect(hall).toContainText('Types beaten');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
     for (const card of [factory, hall]) {
-      expect(await card.evaluate(el => { const r = el.getBoundingClientRect(), title = el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost = el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left; })).toBe(true);
+      expect(await card.evaluate(el => { const r = el.getBoundingClientRect(), title = el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost = el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.bottom <= cost.top && Math.abs((r.left+r.right-cost.left-cost.right)/2) < 1; })).toBe(true);
     }
   }
 });

@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.6.0" src="https://img.shields.io/badge/Main-5.6.0-275775">
-  <img alt="Beta 5.6.8" src="https://img.shields.io/badge/Beta-5.6.8-4b81a5">
+  <img alt="Beta 5.6.9" src="https://img.shields.io/badge/Beta-5.6.9-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -65,10 +65,16 @@ Beta adds animated captures, a clearer Act map and facility guides and rankings.
 <p align="center"><img src="docs/images/latest-5.6.7/Frontier-cards.png" width="193" alt="Frontier cards"><img src="docs/images/latest-5.6.7/Facility-guide.png" width="193" alt="Facility guide"><img src="docs/images/latest-5.6.7/Friend-rankings.png" width="193" alt="Friend rankings"></p>
 <p align="center"><img src="docs/images/latest-5.6.8/Capture-motion.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
 
-Latest Beta adds independent repeat-climb routes, persistent Pyramid nicknames, direct item targeting and redesigned extraction receipts.
+Beta 5.6.8 added independent repeat-climb routes, persistent Pyramid nicknames, direct item targeting and redesigned extraction receipts.
 
 <p align="center"><img src="docs/images/latest-5.6.8/Repeat-climb.png" width="193" alt="Repeat climb"><img src="docs/images/latest-5.6.8/Climb-controls.png" width="193" alt="Climb controls"><img src="docs/images/latest-5.6.8/Extraction-receipt.png" width="193" alt="Extraction receipt"></p>
 <p align="center"><img src="docs/images/latest-5.6.8/Item-target.png" width="193" alt="Item target"><img src="docs/images/latest-5.6.8/Pyramid-nickname.png" width="193" alt="Pyramid nickname"><img src="docs/images/latest-5.6.8/Nature-popup.png" width="193" alt="Nature popup"><img src="docs/images/latest-5.6.8/Capture-motion.png" width="193" alt="Capture motion"></p>
+
+Beta 5.6.9 introduces compact two-column Frontier cards, named Elite battles, slower progression and automatic evolutions with optional move choices.
+
+<p align="center"><img src="docs/images/latest-5.6.9/frontier.png" width="193" alt="Frontier"><img src="docs/images/latest-5.6.9/guide.png" width="193" alt="Guide"><img src="docs/images/latest-5.6.9/resume.png" width="193" alt="Resume"></p>
+<p align="center"><img src="docs/images/latest-5.6.9/elite.png" width="193" alt="Elite"><img src="docs/images/latest-5.6.9/growth.png" width="193" alt="Growth"><img src="docs/images/latest-5.6.9/evolution.png" width="193" alt="Evolution"></p>
+<p align="center"><img src="docs/images/latest-5.6.9/event.png" width="193" alt="Event"><img src="docs/images/latest-5.6.9/details.png" width="193" alt="Details"><img src="docs/images/latest-5.6.9/supplies.png" width="193" alt="Supplies"></p>
 
 **[View the complete screenshot gallery →](docs/SHOWCASE.md)**
 
@@ -79,10 +85,10 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.6.0** | 579 | Stable private release |
-| Beta | **5.6.8** | 595 | Private test release |
-| Shared game server | 5.6.8 | 594 | Active |
+| Beta | **5.6.9** | 597 | Private test release |
+| Shared game server | 5.6.9 | 596 | Active |
 
-Updated December 29, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
+Updated December 30, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
 
 ## Explore the documentation
 

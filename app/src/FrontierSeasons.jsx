@@ -86,7 +86,7 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
  if(info?.version!==1)return null;
  const used=!!py?.dailyEntry?.used,eligible=!!py?.dailyEntry?.eligible&&!used;
  const canResume=!!run,other=!!v.active&&v.active.facility!=="pyramid";
- const subtitle=run?run.rewardEligible===true?"Daily run active":"Run active · No BP":used?"No BP · Free":"Free · Available";
+ const subtitle=run?"Resume":used?"Free":"1 Ticket";
  const action=canResume?"Resume Pyramid expedition":used?"Enter Pyramid":"Enter daily Pyramid";
  return <section className="panel season-feature season-pyramid" aria-label="Pyramid side challenge">
   <div className="season-feature-top"><span className="eyebrow">DAILY SIDE CHALLENGE</span><span className="season-pyramid-icon"><svg aria-hidden="true" width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M2 24 15 2l13 22H2Zm5-8h16m-13 8 5-8 5 8m-9-16h8"/></svg></span></div>
@@ -95,7 +95,7 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
   {live&&info.unlocked&&!readOnly&&onPyramid&&<><div className="season-entry-status"><small>Today's Pyramid entry</small><span className={used?"season-entry-used":"season-entry-free"}>{subtitle}</span></div>
    <button type="button" className="btn primary" disabled={busy||other} onClick={onPyramid}>{other?"Finish your current streak":action}</button></>}
   {!info.unlocked&&<small className="muted">Become Sinnoh Champion to unlock the Pyramid.</small>}
-  {!live&&<small className="muted">{s.end<=v.day?"Season complete. Scores are final.":"Starts with this season. No additional featured entry or tickets required."}</small>}
+  {!live&&<small className="muted">{s.end<=v.day?"Season complete. Scores are final.":"Starts with this season. Separate from the featured ranked entry."}</small>}
   {live&&info.unlocked&&readOnly&&<small className="muted">Pyramid expeditions are played in Rivals on iPhone.</small>}
   <button type="button" className="btn secondary" onClick={onRanks}>View Pyramid rankings</button>
   <small className="muted">Separate from the featured ranked entry. Normal BP cap applies; repeat climbs do not award BP or rank.</small>

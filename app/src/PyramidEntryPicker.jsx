@@ -161,7 +161,7 @@ const climbDate=day=>{
  return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(date);
 };
 const guideSections=[
- ["clock","One BP run per day","All climbs are free. Only your first valid climb can earn BP and Season credit. The shared map resets at midnight Central time."],
+ ["clock","One BP run per day","The first valid climb each day costs 1 ticket and can earn BP and Season credit. Further climbs are free. The shared map resets at midnight Central time."],
  ["collection","Choose three starters","Pick 3 from your Pyramid Collection at Lv. 5. At most one legendary or mythical on BP-eligible climbs."],
  ["explore","Climb 30 floors","Choose a connected path, one boon per Act and one of three battle rewards. Champions wait on floors 10, 20 and 30."],
  ["bag","Supplies & relics","Your starter kit upgrades automatically with permanent progress. Use run money and catch defeated wild Pokémon before rewards. Relic discoveries are permanent; supplies, boons and relic effects reset each climb."],
@@ -169,7 +169,7 @@ const guideSections=[
  ["shield","Bank BP & resume","Checkpoint BP is safe; defeat or abandonment forfeits unbanked BP. Pause and resume the same climb, even after midnight."]
 ];
 function PyramidGuide({first,onClose,onContinue}){
- return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-climb-guide" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="How to climb the Pyramid">
+ return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-climb-guide" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="How to climb the Pyramid">
   <PyramidDialogHeader title="How to climb" subtitle={first?"Your first climb":"Battle Pyramid"} onClose={onClose} closeLabel="Close climb guide"/>
   <div className="pyramid-mastery-scroll pyramid-guide-scroll">{guideSections.map(([icon,title,copy])=><div className="pyramid-guide-row" key={title}><span className="pyramid-guide-icon"><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
   <div className="pyramid-dialog-footer"><button className="btn primary" type="button" onClick={onContinue}>{first?"Choose team":"Done"}</button></div>
@@ -179,7 +179,7 @@ function LastClimb({last}){
  if(!last)return null;
  const date=climbDate(last.entryDay)||climbDate(Number.isFinite(last.at)?gameDay(last.at):null);
  const cleared=Math.max(0,Math.min(30,Number(last.cleared)||0)),summit=cleared===30;
- return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div><span>{last.rewardEligible===false?"No BP":(Number(last.bankedBP)||0)+" BP secured"}</span></section>;
+ return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div>{last.rewardEligible!==false&&<span>{(Number(last.bankedBP)||0)+" BP secured"}</span>}</section>;
 }
 function KitDetails({kits,current,locked}){
  return <div className="pyramid-mastery-scroll pyramid-kit-list pyramid-journal-kit" aria-label="Starter kit details"><div className="pyramid-kit-current"><strong>{current.label} · {locked?"Locked for this climb":"Current starter kit"}</strong></div><p className="muted small">Complete every milestone and previous tier to upgrade permanently. Your highest tier is provided automatically on the next climb.</p>
@@ -207,21 +207,21 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,fromSea
  const begin=()=>{if(run)return onResume();setScreen(firstClimb?"first":"picker");};
  if(screen==="picker")return <PyramidEntryPicker pyramid={pyramid} busy={busy} selectedKit={selectedKit} choices={choices} setChoices={setChoices} onClose={overview} onConfirm={async(species,starterChoices)=>{const result=await onStart(species,starterChoices);if(result?.ok)overview();return result;}}/>;
  if(screen==="first"||screen==="manual")return <PyramidGuide first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
- if(screen==="collection")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-entry-redesign pyramid-browse-popup" data-popup-layout="framed" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Browse Pyramid Collection">
+ if(screen==="collection")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-entry-redesign pyramid-browse-popup" data-popup-layout="framed" data-refreshed-arrival="local" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Browse Pyramid Collection">
   <PyramidDialogHeader title="Pyramid Collection" subtitle={roster.length+" unlocked"} onClose={overview} closeLabel="Close Pyramid Collection"/>
   <PyramidCollection roster={roster} choices={choices} inspect={setDetail} showHeading={false}/>
   <div className="pyramid-dialog-footer"><button type="button" className="btn primary" onClick={overview}>Done</button></div>
   {row&&<MasteryDetail row={row} choice={choices[row.species]||{}} onChange={choice=>setChoices(old=>({...old,[row.species]:choice}))} onClose={()=>setDetail(null)}/>}
  </section></div>,document.body);
- if(screen==="journal")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-journal-popup" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="Relic Journal">
+ if(screen==="journal")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-journal-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Relic Journal">
   <PyramidDialogHeader title="Relic Journal" subtitle={rows.length+" / "+PYRAMID_RELICS.length+" discovered"} onClose={overview} closeLabel="Close relic journal"/>
   <div className="pyramid-mastery-scroll"><RelicJournal rows={rows} kits={kits} current={selectedKit} locked={!!run}/></div>
   <div className="pyramid-dialog-footer"><button className="btn primary" onClick={overview}>Done</button></div>
  </section></div>,document.body);
- return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)onBack()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-hub-popup" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="Battle Pyramid hub">
+ return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onBack()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-hub-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Battle Pyramid hub">
   <PyramidDialogHeader title="Battle Pyramid" busy={busy} onClose={onBack} closeLabel={fromSeason?"Back to Frontier Seasons":"Back to Battle Frontier"}><button className="icon-button pyramid-guide-button" type="button" aria-label="How to climb the Pyramid" onClick={()=>setScreen("manual")}><Icon name="info" size={22}/></button></PyramidDialogHeader>
   <div className="pyramid-mastery-scroll pyramid-hub-popup-content">
-   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:"30 FLOORS · 3 ACTS"}</small><h2>{run?"Floor "+run.floor:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{run.rewardEligible?"BP eligible":"No BP"}</span>}</div>
+   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:"30 FLOORS · 3 ACTS"}</small><h2>{run?"Floor "+run.floor:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
    {!supported&&!run&&<p className="muted small">Update the game server to start a new climb.</p>}
    {supported&&<>
     <section className="pyramid-popup-team" aria-label="Pyramid starter preview"><FeaturedTeam rows={roster.slice(0,3)} inspect={setDetail} lastUsed={lastUsed} choices={choices}/></section>
@@ -297,7 +297,7 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
  const choices=controlledChoices||localChoices,setChoices=controlledSetChoices||setLocalChoices;
  const roster=usePyramidRoster(pyramid),byName=useMemo(()=>new Map(roster.map(row=>[row.species,row])),[roster]);
  const chosen=picked.map(id=>byName.get(id)).filter(Boolean),names=chosen.map(row=>row.species),daily=pyramidDailyAvailable(pyramid),legendaryCount=chosen.filter(pyramidLegendaryStarter).length;
- const problem=daily?pyramidRankedStarterProblem(chosen):null,limit=3,canStart=supported&&chosen.length===limit&&!problem;
+ const problem=daily?pyramidRankedStarterProblem(chosen):null,limit=3,affordable=pyramid.canAffordEntry!==false,canStart=supported&&chosen.length===limit&&!problem&&affordable;
  const toggle=id=>{if(names.includes(id)){setPicked(now=>now.filter(v=>v!==id));return;}if(names.length>=limit){setReplaceWith(id);return;}setPicked(now=>[...now,id]);};
  const currentDetail=byName.get(detail);
  const configured=row=>isConfigured(choices,row);
@@ -308,8 +308,8 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
    if(c.memoryMove&&row.memories?.some(m=>m.move===c.memoryMove&&m.unlocked))out.memoryMove=c.memoryMove;
    return [row.species,out];
  }).filter(([,c])=>Object.keys(c).length));
- return createPortal(<div className="catch-summary-backdrop pyramid-entry-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}}>
-  <section className={"panel catch-summary battle-setup tower-setup frontier-team-picker pyramid-collection-picker pyramid-entry-redesign"+(!supported?" pyramid-entry-unsupported":"")} data-popup-layout="framed" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Enter the Battle Pyramid">
+ return createPortal(<div className="catch-summary-backdrop pyramid-entry-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}}>
+  <section className={"panel catch-summary battle-setup tower-setup frontier-team-picker pyramid-collection-picker pyramid-entry-redesign"+(!supported?" pyramid-entry-unsupported":"")} data-popup-layout="framed" data-refreshed-arrival="local" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Enter the Battle Pyramid">
    <PyramidDialogHeader title="Select team" subtitle={selectedKit?"Lv. 5 · "+selectedKit.label+" kit":"Lv. 5 starters"} busy={busy} onClose={onClose}>{supported&&<PyramidDailyEntry pyramid={pyramid} compact showTimer={false}/>}</PyramidDialogHeader>
    {!supported?<><div className="tower-setup-scroll"><h2>Update needed</h2><p>The updated Pyramid collection requires the latest game server. Your saved expeditions can still be resumed.</p></div><div className="tower-setup-footer"><button type="button" className="btn primary" onClick={onClose}>Back to Pyramid</button></div></>:<>
     <div className="pyramid-entry-body">
@@ -324,7 +324,8 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
     </div>
     <div className="tower-setup-footer pyramid-entry-footer pyramid-dialog-footer">
      {problem&&<p className="small frontier-problem" role="status">{problem}</p>}
-     {!problem&&!canStart&&<p className="small frontier-problem" role="status">Choose three Pokémon.</p>}
+     {!problem&&chosen.length!==limit&&<p className="small frontier-problem" role="status">Choose three Pokémon.</p>}
+     {!affordable&&<p className="small frontier-problem" role="status">You need 1 expedition ticket for today’s first climb.</p>}
      {startError&&<p className="small frontier-problem" role="alert">{startError}</p>}
      <button className="btn primary" type="button" disabled={busy||!canStart} onClick={async()=>{setStartError("");const result=await onConfirm(names,starterChoices);if(result?.ok===false)setStartError(result.error||"Could not start the expedition.");}}>Start Climb</button>
     </div>

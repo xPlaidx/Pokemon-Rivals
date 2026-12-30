@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.8 · build 595** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.9 · build 597** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 30, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -35,6 +35,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 <img src="images/latest-5.5.4/away-builds.png" width="190" alt="Reserved expedition builds">
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
+
+### New in Beta 5.6.9
+
+Compact Frontier, guide transitions, named Elites, progression, evolution and event rewards.
+
+<p align="center"><img src="images/latest-5.6.9/frontier.png" width="193" alt="Frontier"><img src="images/latest-5.6.9/guide.png" width="193" alt="Guide"><img src="images/latest-5.6.9/resume.png" width="193" alt="Resume"></p>
+<p align="center"><img src="images/latest-5.6.9/elite.png" width="193" alt="Elite"><img src="images/latest-5.6.9/growth.png" width="193" alt="Growth"><img src="images/latest-5.6.9/evolution.png" width="193" alt="Evolution"></p>
+<p align="center"><img src="images/latest-5.6.9/event.png" width="193" alt="Event"><img src="images/latest-5.6.9/details.png" width="193" alt="Details"><img src="images/latest-5.6.9/supplies.png" width="193" alt="Supplies"></p>
 
 ### New in Beta 5.6.8
 

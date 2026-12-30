@@ -208,12 +208,12 @@ export function ExpansionFacility({ facility, player, busy, onRequestTeam, onNex
         <span className="frontier-facility-content">
           <span className="frontier-facility-heading">
             <span className="frontier-facility-title">{name}{doubles?" · Doubles":""}</span>
-            <span className="frontier-facility-cost">{run ? "In progress" : expansionFreeToday(player, facility) ? "Free run" : "1 ticket"}</span>
+            <span className="frontier-facility-cost">{run ? "Resume" : expansionFreeToday(player, facility) ? "Free" : "1 Ticket"}</span>
             <Icon name="chevron" size={18} className="frontier-facility-chevron" />
           </span>
           <span className="frontier-facility-stats">
             <span><small>Current streak</small><strong>{run?.wins || 0}</strong></span>
-            <span><small>Best streak</small><strong>{(doubles?record?.doubles?.best:record?.best) || 0}</strong></span>
+            <span data-primary="true"><small>Best streak</small><strong>{(doubles?record?.doubles?.best:record?.best) || 0}</strong></span>
             <span><small>Per win</small><strong>+1 BP</strong></span>
           </span>
           <FacilityMarks symbols={doubles?record?.doubles?.symbols:record?.symbols} facility={facility}/>

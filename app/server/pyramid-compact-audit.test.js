@@ -6,7 +6,7 @@ import {battleChoice} from './test-support/hoenn-journey.js';
 const withRev=(path,revision)=>path+'?dex=local-v1'+(revision?'&collectionRevision='+revision:'');
 test('1000-owned collection size and exact compact revision parity',{timeout:60000},async t=>{
  const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){
-  p.regionChampions=['kanto','johto','hoenn','sinnoh'];p.tower={bp:0,symbols:{},run:null};p.tickets=0;
+  p.regionChampions=['kanto','johto','hoenn','sinnoh'];p.tower={bp:0,symbols:{},run:null};p.tickets=1;
   if(!i){p.party[0].species='Mewtwo';p.party[1].species='Gible';p.party[2].species='Machop';for(let j=7;j<1000;j++)p.party.push({...structuredClone(p.party[j%7]),id:'audit-'+j,box:1});}
  }});
  const collectionSpecies=["Charmander","Squirtle","Bulbasaur"];

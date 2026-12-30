@@ -731,7 +731,7 @@ function App() {
   const currentRoom = rooms.find((r) => r.id === roomId);
   const activeBattle = currentRoom?.battle || battle;
   const pyramidBattleEligibility=activeBattle?.tower?.facility==="pyramid"?(p?.tower?.pyramid?.run?.rewardEligible??activeBattle.tower.result?.rewardEligible):undefined;
-  const pyramidBattleMode=typeof pyramidBattleEligibility==="boolean"?(pyramidBattleEligibility?"Daily":"No BP"):null;
+  const pyramidBattleMode=typeof pyramidBattleEligibility==="boolean";
   // A presentation completion confirms the exact last event the stage has
   // played, not merely that a previous asynchronous animation has finished.
   // The key includes each visit so a callback from an unmounted field never
@@ -1989,7 +1989,11 @@ function App() {
                 setPage("battle");
               } else if(saved.page==="battle"&&me.tower?.pyramid?.run?.phase==="reward"&&me.tower.pyramid.run.reward?.summary){
                 setResumePyramidSummary(true);setBattle(null);setPage("pyramid");
-              } else if(["pyramid","pyramid-hub"].includes(saved.page)&&me.tower?.pyramid){setPage(saved.page);}
+              } else if(["pyramid","pyramid-hub"].includes(saved.page)&&me.tower?.pyramid){
+                // Older saved navigation may point at the entry overview; a
+                // current climb resumes directly instead of showing it again.
+                setPage(me.tower.pyramid.run?"pyramid":saved.page);
+              }
               else if (!b?.ended) {
                 if (saved.page === "collection" && saved.all) setCollectionMode("all");
                 if (saved.page !== "battle") setPage(saved.page);
@@ -3497,7 +3501,7 @@ function App() {
     // Capture/recruit actions settle through the existing revision-scoped API
     // after the encounter ends. Keep the finished stage on screen while the
     // authoritative reward state changes; never replay the actual battle.
-    const keepResult=page==="battle"&&battle?.ended&&battle?.tower?.facility==="pyramid"&&path==="pyramid/action"&&["catch","recruit","skipCatch","draft","draftSkip","skipDraft"].includes(body?.action);
+    const keepResult=page==="battle"&&battle?.ended&&battle?.tower?.facility==="pyramid"&&path==="pyramid/action"&&["catch","recruit","skipCatch","draft","draftSkip","skipDraft","learnEvolutionMove","skipEvolutionMove"].includes(body?.action);
     const response=await run(async()=>{
       if(page==="pyramid"&&body?.action==="catch")document.querySelector(".pyramid-saved-capture-stage")?.scrollIntoView({block:"nearest",behavior:"instant"});
       const animate=(keepResult||page==="pyramid")&&body?.action==="catch"&&document.querySelector(".battle-canvas[data-ready=true]")
@@ -3566,7 +3570,7 @@ function App() {
         if(!alive()||(next?.trainerId||next?.name)!==owner||!entry?.dailyEntry||entry.dailyEntry.resetAt<=boundary)return;
         setP(current=>{
           if(!current||session!==getToken()||(current.trainerId||current.name)!==owner||current.tower?.pyramid?.run||current.tower?.pyramid?.dailyEntry?.resetAt!==boundary)return current;
-          return {...current,tower:{...current.tower,pyramid:{...current.tower.pyramid,dailyEntry:entry.dailyEntry,freeToday:entry.freeToday,entryTickets:entry.entryTickets,bpLeft:entry.bpLeft}}};
+          return {...current,tower:{...current.tower,pyramid:{...current.tower.pyramid,dailyEntry:entry.dailyEntry,freeToday:entry.freeToday,entryTickets:entry.entryTickets,canAffordEntry:entry.canAffordEntry,bpLeft:entry.bpLeft}}};
         });
       }catch{}finally{inFlight=false;if(alive()&&retry++<1)schedule(15000);}
     }
@@ -3575,7 +3579,18 @@ function App() {
     document.addEventListener("visibilitychange",wake);window.addEventListener("focus",wake);
     return()=>{cancelled=true;clearTimeout(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("focus",wake);};
   },[guest,token,page,pyramidOwner,pyramidResetAt,pyramidHasRun]);
-  const pyramidActions={hub:fromSeason=>{if(fromSeason)setOpenSeason(v=>v||true);else setOpenSeason(false);setPage("pyramid-hub");},open:()=>loadPyramid(),start:(collectionSpecies,starterChoices={})=>playerNow.current?.tower?.pyramid?.collectionVersion===1?loadPyramid("pyramid/start",{collectionSpecies,rewardDraft:1,...(Object.keys(starterChoices).length?{starterChoices}:{})}):Promise.resolve({ok:false,error:"Update the game server to start a Pyramid expedition."})};
+  const pyramidActions={hub:async fromSeason=>{
+    // Resume the authoritative existing run with a read only. This restores
+    // an in-progress battle, unresolved capture/reward, or the route directly.
+    // A new climb still opens the overview and requires its usual explicit start.
+    if(playerNow.current?.tower?.pyramid?.run){
+      const result=await loadPyramid();
+      if(result?.ok)setOpenSeason(false);
+      return result;
+    }
+    if(fromSeason)setOpenSeason(v=>v||true);else setOpenSeason(false);
+    setPage("pyramid-hub");
+  },open:()=>loadPyramid(),start:(collectionSpecies,starterChoices={})=>playerNow.current?.tower?.pyramid?.collectionVersion===1?loadPyramid("pyramid/start",{collectionSpecies,rewardDraft:1,...(Object.keys(starterChoices).length?{starterChoices}:{})}):Promise.resolve({ok:false,error:"Update the game server to start a Pyramid expedition."})};
   const frontierActions = {
     onFactoryStart: format => frontierSetup("factory/start", format==="doubles"?{format}:{}),
     onFactoryPick: (indexes) => frontierBattle("factory/pick", { indexes }),
@@ -4360,7 +4375,7 @@ function App() {
             ? "Forfeit this battle? Your friend will win."
             : activeBattle?.tournament ? "Withdraw from this tournament match?"
             : battle?.tower
-              ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this climb.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
+              ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"Permanent mastery and collection progress are kept.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
             : battle?.kind === "trainer"
               ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
               : "Leave this battle? Your current encounter will end.",
@@ -5726,7 +5741,7 @@ function App() {
                           : !activeBattle && (huntRetry || huntHatchBreak) ? "Hunt" : "Battle"
                     }
                     subtitle={
-                      activeBattle?.tower?.facility==="pyramid"&&activeBattle?.trainer?.pyramidChampion ? activeBattle.trainer.name :
+                      activeBattle?.tower?.facility==="pyramid"&&(activeBattle?.trainer?.pyramidChampion||activeBattle?.trainer?.pyramidElite) ? activeBattle.trainer.name :
                       normalizedFriendBattle || /^simulated-/.test(battle?.kind || "")
                         ? null
                         : battle?.kind === "trainer"
@@ -5738,7 +5753,7 @@ function App() {
                   >
                     <div className="battle-heading-actions">
                       <div className="battle-utility-row">
-                        {!activeBattle?.tournament && !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${pyramidBattleMode?(pyramidBattleEligibility?"Daily Challenge, BP eligible":"Repeat climb, no BP"):((p.tower?.bp||0)+" Battle Points")}`}>{["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {pyramidBattleMode||((p.tower?.bp||0)+" BP")}</span>}
+                        {!activeBattle?.tournament && !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}${pyramidBattleMode?"":(", "+(p.tower?.bp||0)+" Battle Points")}`}>{["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}{!pyramidBattleMode&&<> · {(p.tower?.bp||0)+" BP"}</>}</span>}
                         {activeBattle && renderBattleMessages(true)}
                         {renderFieldTools()}
                       </div>
@@ -6138,7 +6153,7 @@ function App() {
                                               ? "Forfeit this battle? Your friend will win."
                                               : activeBattle?.tournament ? "Withdraw from this tournament match?"
                                               : battle?.tower
-                                                ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this climb.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
+                                                ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"Permanent mastery and collection progress are kept.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
                                                 : battle?.kind === "trainer"
                                                   ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
                                                   : battle?.kind === "wild"

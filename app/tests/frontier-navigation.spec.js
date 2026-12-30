@@ -72,12 +72,12 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(tower).toBeVisible();
   await expect(tower).toContainText('Current streak');
   await expect(tower).toContainText('Highest floor');
-  await expect(tower).toContainText('Free run');
+  await expect(tower).toContainText('Free');
   await expect(tower).not.toContainText('Three Pokémon');
   await expect(tower).toContainText('≥14');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left && Math.abs(title.top + title.height / 2 - cost.top - cost.height / 2) < 2; })).toBe(true);
+    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.bottom <= cost.top && Math.abs((r.left+r.right-cost.left-cost.right)/2) < 1; })).toBe(true);
   }
   await tower.click();
   await expect(page.getByRole('dialog', { name: 'Enter the Battle Tower' })).toBeVisible();

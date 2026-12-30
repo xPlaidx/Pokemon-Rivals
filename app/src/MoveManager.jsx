@@ -25,7 +25,7 @@ const describe = (id) => {
 };
 
 // The move details popup (type, category, power, accuracy, PP, priority and what it does).
-function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
+export function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
   if (!info) return null;
   return createPortal(
     <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>

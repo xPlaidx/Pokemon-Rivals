@@ -30,3 +30,31 @@ html body .catch-summary.frontier-guide .frontier-guide-row strong{font-size:.94
 html body .catch-summary.frontier-guide .frontier-guide-row p{font-size:.82rem;line-height:1.38;margin:4px 0 0}
 html body .catch-summary.frontier-guide .frontier-guide-footer{border-top:1px solid var(--line);padding-top:10px}
 @media(orientation:landscape) and (min-width:640px){html body .catch-summary-backdrop>.frontier-guide[data-popup-layout="framed"]{padding:10px 14px;gap:6px;width:min(100%,640px);max-height:calc(100dvh - 20px)}html body .catch-summary.frontier-guide .frontier-guide-header{padding-bottom:7px}html body .catch-summary.frontier-guide .frontier-guide-footer{padding-top:7px}}
+
+/* Frontier entry is a continuous modal flow. Do not replay the shared scrim
+   fade when Continue replaces the guide with the picker. Each panel has one
+   short local arrival, not the global CSS spring plus a second WAAPI arrival. */
+html body .catch-summary-backdrop[data-frontier-entry-surface=true] {
+  animation:none !important;
+}
+html body .catch-summary-backdrop[data-frontier-guide-underlay=true] {
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body .catch-summary-backdrop[data-frontier-entry-surface=true] > [data-refreshed-arrival=local] {
+  animation:none !important;
+}
+@media(prefers-reduced-motion:no-preference){
+  html body .catch-summary-backdrop[data-frontier-entry-surface=true] > [data-refreshed-arrival=local] {
+    animation:frontier-entry-arrival 140ms ease-out backwards !important;
+  }
+}
+@keyframes frontier-entry-arrival{from{opacity:.96;translate:0 3px}to{opacity:1;translate:0 0}}
+/* Scroll just the guide's content rather than allowing a second, outer
+   scrolling panel on short or rotated screens. Bar heights remain fixed. */
+html body .catch-summary-backdrop[data-frontier-entry-surface=true] > .frontier-guide[data-popup-layout=framed] {
+  overflow:hidden;max-height:var(--popup-max-h);
+}
+html body .catch-summary-backdrop[data-frontier-entry-surface=true] > .frontier-guide[data-popup-layout=framed] > .frontier-guide-scroll {
+  flex:1 1 auto;min-height:0;max-height:none;overflow:auto;
+}

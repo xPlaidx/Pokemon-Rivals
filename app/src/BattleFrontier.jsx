@@ -2,6 +2,7 @@ import { PyramidTile } from "./BattlePyramid";
 import { FrontierFormat,TeamLeadLabels } from "./FrontierFormat";
 import { formatTeamSize } from "../shared/frontier-formats.js";
 import FrontierFacilityCard from "./FrontierFacilityCard";
+import "./frontier-facility-grid.css";
 import {useFrontierGuide,FrontierGuideButton} from "./FrontierGuide";
 import BattleItems, { battleChoices } from "./BattleItems";
 import React, { useState } from "react";
@@ -148,7 +149,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
   if(seasonOpen&&seasonActions&&p.seasonView)return <>
     <SeasonPage player={p} initialSeasonId={typeof initialSeason==="string"?initialSeason:null} onBack={closeSeason} onEnter={enterRanked} onClaim={seasonActions.claim} onRibbon={seasonActions.ribbon} loadRanks={seasonActions.ranks} busy={busy} onPyramid={pyramidActions?openSeasonPyramid:undefined} />
     {guide.modal}
-    {ranked?.facility==="factory"?createPortal(<div className="catch-summary-backdrop"><section className="panel catch-summary" role="dialog" aria-modal="true" aria-label="Ranked rental entry"><div className="frontier-active-help"><span className="eyebrow">RANKED ENTRY</span><FrontierGuideButton facility="factory" account={p} busy={busy}/></div><h2>{ranked.title}</h2><p>Choose three from today's six seeded rentals. Confirming uses today's free ranked entry.</p><button className="btn primary" disabled={busy} onClick={()=>confirmRanked([],{},"singles")}>Choose rentals · Free entry</button><button className="btn secondary" onClick={()=>setRanked(null)}>Cancel</button></section></div>,document.body):ranked?.facility==="hall"?<HallSetup player={p} busy={busy} ranked onClose={()=>setRanked(null)} onConfirm={(id,builds)=>confirmRanked([id],builds,"singles")}/>:ranked&&<TowerSetup player={p} facility={ranked.facility} busy={busy} ranked={ranked} onClose={()=>setRanked(null)} onConfirm={confirmRanked}/>}
+    {ranked?.facility==="factory"?createPortal(<div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock><section className="panel catch-summary" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Ranked rental entry"><div className="frontier-active-help"><span className="eyebrow">RANKED ENTRY</span><FrontierGuideButton facility="factory" account={p} busy={busy}/></div><h2>{ranked.title}</h2><p>Choose three from today's six seeded rentals. Confirming uses today's free ranked entry.</p><button className="btn primary" disabled={busy} onClick={()=>confirmRanked([],{},"singles")}>Choose rentals · Free entry</button><button className="btn secondary" onClick={()=>setRanked(null)}>Cancel</button></section></div>,document.body):ranked?.facility==="hall"?<HallSetup player={p} busy={busy} ranked onClose={()=>setRanked(null)} onConfirm={(id,builds)=>confirmRanked([id],builds,"singles")}/>:ranked&&<TowerSetup player={p} facility={ranked.facility} busy={busy} ranked={ranked} onClose={()=>setRanked(null)} onConfirm={confirmRanked}/>}
   </>;
   return (
     <section className="region-browser frontier-facilities">
@@ -167,12 +168,12 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         <span className="frontier-facility-content">
           <span className="frontier-facility-heading">
             <span className="frontier-facility-title">Battle Tower{t.run?.format==="doubles"?" · Doubles":""}</span>
-            <span className="frontier-facility-cost">{p.simulated || towerFreeToday(p) ? "Free run" : `${TOWER_TICKETS} ticket${TOWER_TICKETS === 1 ? "" : "s"}`}</span>
+            <span className="frontier-facility-cost">{t.run?"Resume":p.simulated || towerFreeToday(p) ? "Free" : `${TOWER_TICKETS} Ticket${TOWER_TICKETS === 1 ? "" : "s"}`}</span>
             <Icon name="chevron" size={20} className="frontier-facility-chevron" />
           </span>
           <span className="frontier-facility-stats">
             <span><small>Current streak</small><strong>{t.run?.wins || 0}</strong></span>
-            <span><small>Best streak</small><strong>{t.run?.format==="doubles"?(t.doubles?.best||0):(t.best || 0)}</strong></span>
+            <span data-primary="true"><small>Best streak</small><strong>{t.run?.format==="doubles"?(t.doubles?.best||0):(t.best || 0)}</strong></span>
             <span><small>Highest floor</small><strong aria-label={highest.floor ? `${highest.minimum ? "At least " : ""}${highest.floor}` : "None yet"}>{highest.floor ? `${highest.minimum ? "≥" : ""}${highest.floor}` : "—"}</strong></span>
           </span>
           {p.frontierExpansion === 1 && <FacilityMarks symbols={t.run?.format==="doubles"?t.doubles?.symbols:t.symbols} facility="tower"/>}
@@ -214,8 +215,8 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
   const worn = battleChoices(picked, builds, items);
   const problem = picked.length === size ? ((isTower ? towerEntryProblem(p,picked,Date.now(),worn,format,!!ranked) : expansionEntryProblem(p,facility,picked,Date.now(),format,!!ranked)) || (ranked?themedRosterProblem(ranked,rosterFacts(p,picked,worn),type):null)) : `Choose ${size} Pokémon (${picked.length} chosen).`;
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label={`Enter the ${name}`} onClick={(e) => e.stopPropagation()}>
+    <div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={onClose}>
+      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label={`Enter the ${name}`} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{name.toUpperCase()}</span>
           <div className="frontier-guide-controls"><FrontierGuideButton facility={facility} account={p} busy={busy}/><button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
@@ -241,7 +242,7 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
           </div>
           {picked.length>=2&&<div className="roster-order-action"><small>{picked.length}/{size} selected</small><RosterOrder ids={picked} getMon={id=>rosterMonView(p,id,{builds,items})} onOrder={setPicked} busy={busy} leadCount={format==="doubles"?2:1}/></div>}
           <SourceTabs value={tab} onChange={setTab} />
-          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable />
+          <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable /> 
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={size} busy={busy} onToggle={toggle} />
           ) : (

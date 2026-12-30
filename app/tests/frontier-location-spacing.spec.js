@@ -40,9 +40,13 @@ for (const facility of names) {
     for (const [width,height] of [[320,740],[393,852],[852,393]]) {
       await page.setViewportSize({width,height});
       expect(await cards.evaluateAll(nodes => {
-        const bounds = nodes.map(n=>n.getBoundingClientRect());
-        return bounds.slice(1).map((r,i)=>Math.round(r.top-bounds[i].bottom));
-      })).toEqual([12,12,12,12]);
+        const bounds=nodes.map(n=>n.getBoundingClientRect());
+        return bounds.every((r,i)=>bounds.slice(i+1).every(b=>{
+          const verticalOverlap=Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top);
+          const horizontalOverlap=Math.min(r.right,b.right)-Math.max(r.left,b.left);
+          return verticalOverlap>1?horizontalOverlap<=-9:horizontalOverlap>1?verticalOverlap<=-9:true;
+        }));
+      })).toBe(true);
       expect(await retire.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
     }
     if (facility === "castle" || facility === "arcade") {

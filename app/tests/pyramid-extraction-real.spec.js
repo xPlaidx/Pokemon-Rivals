@@ -63,7 +63,7 @@ for(const practice of [true,false])test(`Single contextual end control preserves
  expect(after.tower.pyramid.run).toBeNull();expect(last.reason).toBe("extracted");expect(last.cleared).toBe(1);
  expect(after.tower.bp-before.tower.bp).toBe(practice?0:last.bankedBP-run.bankedBP);
  await expect(receipt.getByLabel("Mastery progress")).toContainText("Charmander");await expect(receipt.getByLabel("Mastery progress")).toContainText("Squirtle");
- if(practice){await expect(receipt).not.toContainText(/practice/i);await expect(receipt).toContainText("No BP");await expect(receipt.getByText(/BP total/)).toHaveCount(0);}else await expect(receipt).toContainText(last.bankedBP+" BP");
+ if(practice){await expect(receipt).not.toContainText(/practice/i);await expect(receipt).not.toContainText("No BP");await expect(receipt.getByText(/BP total/)).toHaveCount(0);}else await expect(receipt).toContainText(last.bankedBP+" BP");
  await expect(receipt.locator(".pyramid-receipt-ticks i.done")).toHaveCount(1);
  await expect(receipt.getByRole("button",{name:"Return to Frontier"})).toBeEnabled();
  await snapshot(page,practice?"practice-result":"daily-result");

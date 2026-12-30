@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { catalog } from "../shared/game-data.js";
+import { catalog, speciesData } from "../shared/game-data.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { gameDay, gameWeek } from "../shared/reset-clock.js";
 import { coopCounter } from "../shared/cooperative-research.js";
 import { battleRoomFixture } from "./test-support/battle-room-fixture.js";
 import { useBasePP, movesFor } from "../shared/battle.js";
-import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidBattleSeed, PYRAMID_RANDOM_VERSION, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
+import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidBattleSeed, PYRAMID_RANDOM_VERSION, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_PROGRESSION_VERSION, PYRAMID_SLOW_LEVEL_CAP, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 const {Battle}=createRequire(import.meta.url)("pokemon-showdown");
 const now=Date.UTC(2026,11,31,18);
@@ -142,7 +142,7 @@ test("actual isolated authenticated API choices, revision guards and hidden seed
   const lockedAfter=await f.ok("me",undefined,1);assert.equal(lockedAfter.tickets,locked.tickets);assert.deepEqual(lockedAfter.tower.symbols,locked.tower.symbols);
   const p=await f.ok("me",undefined,0);assert.deepEqual(p.tower.symbols,{});assert.ok(p.tower.pyramid.unlocked);assert.equal(p.pyramidVersion,1);
   const start=await f.ok("pyramid/start",collectionBody,0);
-  let run=start.player.tower.pyramid.run;assert.equal(start.player.pyramidPrivate,undefined);
+  let run=start.player.tower.pyramid.run;assert.equal(run.progressionVersion,PYRAMID_PROGRESSION_VERSION);assert.equal(start.player.pyramidPrivate,undefined);
   assert.equal(run.team[2].species,"Bulbasaur");
   assert.ok(!start.player.competitiveReservedIds.includes("LobbyHost-0"));
   assert.ok(run.team.every(m=>!m.sourceId&&Object.values(m.ivs).every(v=>v===11)&&m.nature==="Hardy"&&m.abilitySlot===0));
@@ -230,10 +230,8 @@ test("evolution, held loot, full move replacement and recruit are persistent run
   // the first level-up and shard opportunities are available.
   clearFloor(p,r,"elite");action(p,r,"descend");
   win(p,r,choose(p,r,"elite"));
-  const pichu=r.team.find(m=>m.species==="Pichu");
+  const pichu=r.team.find(m=>m.species==="Pikachu");
   assert.ok(pichu.level>=10);
-  const pikachu=r.reward.evolutions.find(x=>x.id===pichu.id);
-  assert.ok(pikachu.targets.includes("Pikachu"));action(p,r,"evolve",{targetId:pichu.id,species:"Pikachu"});
   assert.equal(pichu.species,"Pikachu");assert.equal(r.reward.evolutions.some(x=>x.id===pichu.id),false);
   assert.throws(()=>action(p,r,"evolve",{targetId:pichu.id,species:"Raichu"}),/not available/);
   const loot=r.reward.items[0];action(p,r,"loot",{item:loot,targetId:pichu.id});assert.equal(pichu.item,loot);
@@ -955,11 +953,13 @@ test("server daily seed secret survives database restart and follows Central mid
  const old=s1(late),fresh=s1(next);assert.notEqual(old,fresh);assert.equal(s1(next+60_000),fresh);d1.close();
  const d2=new DatabaseSync(file),s2=createPyramidDailySeedStore(d2);assert.equal(s2(late),old);assert.equal(s2(next),fresh);d2.close();
 });
-test("daily eligibility consumed at first validated entry, unlimited free practice, no external BP/egg/coop farming, next day resets",()=>{
+test("daily ticket charged once at first validated entry, unlimited free practice, no external BP/egg/coop farming, next day resets",()=>{
  const p=fixture();p.tickets=0;p.eggs={list:[{tier:"common",since:now,winsDone:0}]};
  const opts={ids:p.teamIds,rewardDraft:1};
  assert.equal(pyramidDailyEntry(p,now).eligible,true);
  assert.throws(()=>startPyramid(p,{...opts,ids:["a"]},12,now));assert.equal(pyramidDailyEntry(p,now).eligible,true);
+ assert.throws(()=>startPyramid(p,opts,12,now),/1 expedition ticket/);assert.equal(pyramidDailyEntry(p,now).eligible,true);assert.equal(p.tickets,0);assert.equal(p.tower.pyramid,undefined);
+ assert.equal(pyramidAccess(p,now).entryTickets,1);assert.equal(pyramidAccess(p,now).canAffordEntry,false);p.tickets=1;
  const first=startPyramid(p,opts,12,now);assert.equal(first.rewardEligible,true);assert.equal(first.entryDay,gameDay(now));assert.equal(p.tickets,0);
  chooseBoon(p,first);const before=JSON.parse(JSON.stringify(first.map));
  action(p,first,"abandon");assert.equal(pyramidDailyEntry(p,now).eligible,false);
@@ -977,7 +977,7 @@ test("daily eligibility consumed at first validated entry, unlimited free practi
  assert.equal(coopCounter(p,gameWeek(now),"frontier"),oldEarned);assert.equal(p.eggs.list[0].winsDone,oldEgg);
  const last=action(p,practice,"extract");assert.equal(last.bankedBP,0);assert.equal(last.forfeitedBP,0);assert.equal(last.rewardEligible,false);
  for(let i=0;i<3;i++){const again=startPyramid(p,opts,12,now);assert.equal(again.rewardEligible,false);assert.equal(p.tickets,0);action(p,again,"abandon");}
- const next=now+24*60*60*1000,eligible=startPyramid(p,opts,13,next);
+ const next=now+24*60*60*1000;assert.throws(()=>startPyramid(p,opts,13,next),/1 expedition ticket/);p.tickets=1;const eligible=startPyramid(p,opts,13,next);
  assert.equal(eligible.rewardEligible,true);assert.equal(eligible.entryDay,gameDay(next));assert.equal(p.tickets,0);
  // A run completed after midnight retains the first entry's qualification.
  chooseBoon(p,eligible);const e=choose(p,eligible,eligible.nodes[0]);win(p,eligible,e);
@@ -988,11 +988,11 @@ test("daily eligibility consumed at first validated entry, unlimited free practi
  pyramidAction(saved,{id:eligible.id,revision:eligible.revision,action:"skipDraft"},nextAgain);
  const extracted=pyramidAction(saved,{id:eligible.id,revision:saved.tower.pyramid.run.revision,action:"extract"},nextAgain);
  assert.equal(extracted.bankedBP,2);assert.equal(extracted.rewardEligible,true);assert.equal(saved.tower.bp,2);
- assert.equal(startPyramid(saved,opts,14,nextAgain).rewardEligible,true);
+ assert.equal(saved.tickets,0);saved.tickets=1;assert.equal(startPyramid(saved,opts,14,nextAgain).rewardEligible,true);assert.equal(saved.tickets,0);
 });
 
-test("two authenticated players receive identical daily maps and boons; practice fresh maps, no tickets, no exposed seed",{timeout:60000},async t=>{
- const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p){p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{},run:null};p.tickets=0;}});
+test("two authenticated players receive identical daily maps and boons; practice fresh maps, one daily ticket, no exposed seed",{timeout:60000},async t=>{
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p){p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{},run:null};p.tickets=1;}});
  const body=i=>collectionBody;
  const [a,b,c]=await Promise.all([f.ok("pyramid/start",body(0),0),f.ok("pyramid/start",body(1),1),f.ok("pyramid/start",body(2),2)]);
  const ra=a.player.tower.pyramid.run,rb=b.player.tower.pyramid.run;
@@ -1116,7 +1116,7 @@ test("early draft reserves a real legal damaging type move when living team lack
 });
 
 test("ranked daily limits combined legendary and mythical starters without consuming rejected entry; practice remains unrestricted",()=>{
- const p=fixture();p.party[0].species="Mewtwo";p.party[1].species="Mew";p.party[2].species="Garchomp";p.tickets=0;
+ const p=fixture();p.party[0].species="Mewtwo";p.party[1].species="Mew";p.party[2].species="Garchomp";p.tickets=1;
  const opts={ids:p.teamIds,rewardDraft:1};
  assert.throws(()=>startPyramid(p,opts,123,now),/at most one legendary or mythical/);
  assert.equal(pyramidDailyEntry(p,now).eligible,true);assert.equal(p.tower.pyramid,undefined);assert.equal(p.pyramidPrivate,undefined);
@@ -1145,7 +1145,7 @@ test("separate collection defaults, mastery thresholds, deterministic neutral co
  assert.equal(r.collectionVersion,1);assert.deepEqual(r.mastery,[]);
  assert.equal(competitiveRunIds(p).size,0);
  for(const m of r.team){const row=rows.find(x=>x.species===m.species);assert.equal(m.level,5);assert.equal(m.masterySpecies,m.species);assert.equal(m.nature,"Hardy");assert.equal(m.abilitySlot,0);assert.ok(Object.values(m.ivs).every(v=>v===row.iv));assert.equal(m.sourceId,undefined);assert.equal(m.item,null);}
- action(p,r,"abandon");assert.deepEqual({party:p.party,builds:p.builds,items:p.items,money:p.money,tickets:p.tickets},original);
+ action(p,r,"abandon");assert.deepEqual({party:p.party,builds:p.builds,items:p.items,money:p.money,tickets:p.tickets},{...original,tickets:original.tickets-1});
  const after=pyramidCollectionView(p);assert.deepEqual(after,rows); // abandoned before a clear is not a useful run
 });
 
@@ -1219,7 +1219,7 @@ test("mastery records actual direct HP move damage exactly once after checkpoint
 test("actual HTTP new collection protocol rejects owned import and locked species, plays a real battle, persists mastery and isolates account",{timeout:60000},async t=>{
  const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p){
    p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{},pyramid:{collection:strongCollection(["Mewtwo","Charmander","Squirtle"])}};
-   p.tickets=0;
+   p.tickets=1;
  }});
  const profile=await f.ok("me",undefined,0);assert.equal(profile.pyramidCollectionVersion,1);assert.equal(profile.tower.pyramid.collectionVersion,1);
  await f.ok("pyramid/start",{ids:["LobbyHost-0","LobbyHost-1","LobbyHost-2"],rewardDraft:1},0,400);
@@ -1292,7 +1292,7 @@ test("remembered move stays optional, legal level + safe floor gate, cannot auto
  const p=fixture();p.tower.pyramid={collection:{Charmander:{memories:{dragonrage:5,ember:5},runs:0,damage:0,bestFloor:0}}};
  const r=startPyramid(p,{...collectionBody,starterChoices:{Charmander:{memoryMove:"dragonrage"}}},7,now),m=r.team[0];assert.ok(!m.moves.some(x=>x.id==="dragonrage"));
  chooseBoon(p,r);let eligible=false;
- for(let floor=1;floor<=5;floor++){
+ for(let floor=1;floor<=8;floor++){
    const node=r.nodes.find(n=>["trainer","wild","elite"].includes(n.kind))||r.nodes[0],e=choose(p,r,node);
    if(e){win(p,r,e);if(r.reward.catch)action(p,r,"skipCatch");action(p,r,"skipDraft");}
    const offer=r.reward.memoryOffers?.find(x=>x.id===m.id);
@@ -1309,7 +1309,7 @@ test("remembered move stays optional, legal level + safe floor gate, cannot auto
      const offer=r.reward.relicOffers[0],offeredCount=p.tower.pyramid.relicJournal?.[offer.id]||0;
      action(p,r,"relic",{relicId:offer.id});assert.equal(p.tower.pyramid.relicJournal[offer.id],offeredCount+1);
    }
-   if(floor<5)action(p,r,"descend");
+   if(floor<8)action(p,r,"descend");
  }
  assert.ok(eligible);const journal=structuredClone(p.tower.pyramid.relicJournal||{});
  action(p,r,"extract");const next=startPyramid(p,collectionBody,7,now);assert.deepEqual(next.relics,[]);assert.deepEqual(p.tower.pyramid.relicJournal||{},journal);
@@ -1354,9 +1354,9 @@ test("modern Champion opponents retain three diverse held-item foes with modest 
    if(e){
      if(floor%10===0){
        const act=floor/10,average=Math.round(r.team.reduce((n,m)=>n+m.level,0)/3);
-       assert.equal(e.setup.foes.length,3);assert.ok(e.setup.foes.every(m=>m.item&&m.level===Math.min(100,average+[1,3,5][act-1])));
+       assert.equal(e.setup.foes.length,3);assert.ok(e.setup.foes.every(m=>m.item&&m.level===Math.min([25,45,65][act-1],Math.max([20,38,60][act-1],average+(act===1?1:2)))));
        const bst=m=>Object.values(catalog.pokemon[m.species]?.baseStats||Object.values(catalog.pokemon).find(s=>s.name===m.species).baseStats).reduce((n,x)=>n+x,0);
-       if(act<3)assert.ok(e.setup.foes.every(m=>bst(m)<=[520,560][act-1]));
+       if(act<3)assert.ok(e.setup.foes.every(m=>bst(m)<=[410,515][act-1]));
      }
      win(p,r,e);if(r.reward.catch)action(p,r,"skipCatch");action(p,r,"skipDraft");
    }
@@ -1425,7 +1425,7 @@ test("automatic starter kit upgrade replaces supplies next climb, cannot be sele
  assert.throws(()=>startPyramid(p,{...collectionBody,starterKitTier:4},5,now),/automatic/i);
  kitHistory(p,2);const r=startPyramid(p,collectionBody,5,now);
  assert.equal(r.starterKit,"tier2");assert.deepEqual(r.supplies,PYRAMID_STARTER_KITS[1].supplies);
- assert.equal(r.rewardEligible,true);assert.equal(p.tickets,before.tickets);assert.deepEqual(p.party,before.party);assert.deepEqual(p.items,before.items);assert.equal(p.money,before.money);
+ assert.equal(r.rewardEligible,true);assert.equal(p.tickets,before.tickets-1);assert.deepEqual(p.party,before.party);assert.deepEqual(p.items,before.items);assert.equal(p.money,before.money);
  const state=p.tower.pyramid;for(const species of ["Charmander","Squirtle","Bulbasaur","Pidgey","Abra"])state.collection[species]={runs:15,damage:1000,bestFloor:20};state.relicJournal=Object.fromEntries(PYRAMID_RELICS.slice(0,15).map(x=>[x.id,1]));
  assert.equal(pyramidAccess(p,now).starterKit.id,"tier3");assert.equal(r.starterKit,"tier2");assert.deepEqual(r.supplies,PYRAMID_STARTER_KITS[1].supplies);
  action(p,r,"abandon");const next=startPyramid(p,collectionBody,5,now);
@@ -1464,7 +1464,7 @@ test("actual HTTP auto-upgraded kit validates no forged tier and persists exact 
  const {player}=await f.ok("pyramid/start",collectionBody,0);
  const run=player.tower.pyramid.run;assert.equal(run.rewardEligible,true);assert.deepEqual(run.supplies,PYRAMID_STARTER_KITS[3].supplies);assert.deepEqual(run.relics,[]);
  const saved=(await f.ok("pyramid",undefined,0)).player;assert.deepEqual(saved.tower.pyramid.run.supplies,run.supplies);assert.equal(saved.tower.pyramid.run.starterKit,"tier4");
- assert.deepEqual(saved.items,before.items);assert.equal(saved.money,before.money);assert.equal(saved.tickets,before.tickets);
+ assert.deepEqual(saved.items,before.items);assert.equal(saved.money,before.money);assert.equal(saved.tickets,before.tickets-1);
 });
 
 import {ITEMS} from "../shared/items.js";
@@ -1606,7 +1606,7 @@ function raritySample(seed,floor,kind){
  chooseBoon(p,r);
  r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;r.room=1;
  const node={id:`${floor}-1-test`,kind,label:kind,floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
- for(const m of r.team){m.level=Math.max(5,pyramidFloorLevelCap(floor)-12);m.hp=1;}
+ for(const m of r.team){m.level=Math.max(5,pyramidFloorLevelCap(floor,r.progressionVersion)-8);m.hp=1;}
  r.supplies.ball=0;
  win(p,r,choose(p,r,node));
  if(r.reward.catch)action(p,r,"skipCatch");
@@ -1698,7 +1698,7 @@ test("versioned node RNG breaks same-floor lane repetition while old active seed
    const selected=pyramidBattleSetup(copy,run,node.id,undefined,now);newSpecies.add(selected.foes[0].species);newSeeds.add(pyramidBattleSeed(copy,run));
    const replay=structuredClone(initial),rr=replay.tower.pyramid.run,same=pyramidBattleSetup(replay,rr,node.id,undefined,now);
    assert.deepEqual(selected.foes,same.foes);assert.equal(pyramidBattleSeed(copy,run),pyramidBattleSeed(replay,rr));
-   const legacy=structuredClone(initial),old=legacy.tower.pyramid.run;delete old.randomVersion;
+   const legacy=structuredClone(initial),old=legacy.tower.pyramid.run;delete old.randomVersion;delete old.progressionVersion;
    const original=pyramidBattleSetup(legacy,old,node.id,undefined,now);assert.equal(original.foes[0].species,"Shellos");
  }
  assert.equal(newSeeds.size,3);assert.ok(newSpecies.size>=2);
@@ -1733,4 +1733,153 @@ test("practice selection streams preserve shop stock, shrine, draft, relic and c
  }
  assert.ok(variants.shop.size>=15);assert.ok(variants.event.size>=3);assert.ok(variants.elite.size>=20);assert.ok(variants.wild.size>=10);
  console.log("Pyramid persisted variation",JSON.stringify({counts,unique:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.size]))}));
+});
+
+test("named Pyramid Elite Gym Leaders preserve seeded identity, specialty, stage, level and team count across Acts",()=>{
+ const regions=new Set(),names=new Set(),teams=new Map(),bst=[[],[],[]],oldBst=[[],[],[]];
+ for(const [floor,level,act] of [[2,9,1],[6,17,1],[15,34,2],[25,54,3]]){
+  for(let seed=1;seed<=150;seed++){
+   const p=fixture(),r=startPyramid(p,collectionBody,seed,now);chooseBoon(p,r);
+   Object.assign(r,{floor,act,room:1});r.team.forEach(m=>m.level=level);
+   const node={kind:"elite",id:floor+"-1-lane-1",floor,room:1,nextIds:[]};
+   r.nodes=[node];r.map.current=[node.id];
+   const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;
+   const legacy=structuredClone(saved),lr=legacy.tower.pyramid.run;delete lr.eliteVersion;
+   const a=pyramidBattleSetup(p,r,node.id,undefined,now),b=pyramidBattleSetup(saved,rr,node.id,undefined,now),old=pyramidBattleSetup(legacy,lr,node.id,undefined,now);
+   assert.deepEqual(a,b);assert.equal(a.trainer.pyramidElite,true);assert.equal(old.trainer.name,"Elite Explorer");
+   assert.match(a.trainer.id,/^pyramid-/);assert.equal(a.trainer.kind,undefined);assert.equal(a.ai,old.ai);assert.equal(a.foes.length,act===1?2:3);
+   assert.ok(a.foes.every(m=>m.level===Math.min(level+1,pyramidFloorLevelCap(floor,PYRAMID_PROGRESSION_VERSION))&&!m.item&&speciesData(m.species)?.types.includes(a.trainer.specialty)));
+   assert.equal(new Set(a.foes.map(m=>m.species)).size,a.foes.length);
+   for(const m of a.foes){assert.ok(m.moves.some(x=>catalog.moves[x.id]?.power>0));}
+   const totals=ms=>ms.map(m=>Object.values(speciesData(m.species).baseStats).reduce((sum,n)=>sum+n,0));
+   bst[act-1].push(...totals(a.foes));oldBst[act-1].push(...totals(old.foes));
+   regions.add(a.trainer.region);names.add(a.trainer.name);
+   const set=teams.get(a.trainer.name)||new Set();set.add(a.foes.map(m=>m.species).sort().join(","));teams.set(a.trainer.name,set);
+   // Committed leader cannot return while another eligible specialist exists.
+   const next=structuredClone(saved);const nr=next.tower.pyramid.run;nr.phase="route";nr.nodes=[node];nr.map.current=[node.id];nr.map.visited=[];
+   const second=pyramidBattleSetup(next,nr,node.id,undefined,now);assert.notEqual(second.trainer.name,a.trainer.name);
+  }
+ }
+ assert.equal(regions.size,4);assert.ok(names.size>=24);assert.ok([...teams.values()].filter(x=>x.size>=2).length>=24);
+ const mean=rows=>rows.map(row=>Math.round(row.reduce((s,x)=>s+x,0)/row.length));
+ console.log("Elite specialists audit",JSON.stringify({names:names.size,regions:[...regions],distinctLineups:[...teams.values()].reduce((sum,x)=>sum+x.size,0),oldBST:mean(oldBst),newBST:mean(bst)}));
+});
+
+
+test("natural Pyramid evolution commits immediately at victory and keeps injuries, moves, traits and mastery",()=>{
+ const p=fixture(),original=structuredClone(p.party),r=modern(p,2);
+ r.boons=[];r.relics=[];r.supplies.ball=0;
+ // A legitimate floor-five combat state at the new evolution threshold.
+ r.floor=5;r.actFloor=5;
+ r.nodes=[{id:"5-1-lane-1",kind:"trainer",floor:5,room:1,column:1,nextIds:[]}];r.map.current=[r.nodes[0].id];
+ const m=r.team[0];m.level=15;m.nickname="Ember";m.name="Ember";m.item="charcoal";m.hp=3;
+ const held=m.item,moveIds=m.moves.map(x=>x.id),ivs=structuredClone(m.ivs),mastery=m.masterySpecies;
+ const e=choose(p,r,r.nodes[0]);
+ e.battle.p1.pokemon[0].hp=3;
+ const faint=e.battle.p1.pokemon[1];faint.hp=0;faint.fainted=true;
+ const ppBefore=m.moves[0].pp;
+ win(p,r,e);
+ assert.equal(m.species,"Charmeleon");assert.equal(m.name,"Ember");assert.equal(m.item,held);assert.deepEqual(m.ivs,ivs);assert.equal(m.masterySpecies,mastery);assert.deepEqual(m.moves.map(x=>x.id),moveIds);assert.equal(m.moves[0].pp,ppBefore);
+ assert.ok(m.hp>0&&m.hp<m.maxhp);assert.equal(r.team[1].species,"Squirtle");assert.equal(r.team[1].hp,0);
+ const receipt=r.reward.summary.evolutionReceipts.find(x=>x.id===m.id);
+ assert.equal(receipt.from,"Charmander");assert.equal(receipt.to,"Charmeleon");assert.ok(receipt.stats.atk>0&&receipt.stats.hp>0&&receipt.automatic);
+ assert.equal(r.reward.evolutions.some(x=>x.id===m.id),false);assert.deepEqual(p.party,original);
+ assert.equal(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.summary.evolutionReceipts[0].to,"Charmeleon");
+});
+test("branching and shard evolutions retain choices rather than auto-spending or forcing a branch",()=>{
+ const p=fixture();p.party[0].species="Eevee";p.party[1].species="Vulpix";const r=begin(p);
+ r.boons=[];r.supplies.evolutionToken=2;r.floor=5;r.team[0].level=r.team[1].level=19;
+ win(p,r,choose(p,r,"trainer"));
+ assert.equal(r.team[0].species,"Eevee");assert.equal(r.team[1].species,"Vulpix");assert.equal(r.supplies.evolutionToken,2);
+ assert.ok(r.reward.evolutions.find(e=>e.id===r.team[0].id).targets.includes("Vaporeon"));
+ assert.equal(r.reward.evolutions.find(e=>e.id===r.team[1].id).costs.Ninetales,1);
+});
+
+test("room receipts persist exact event and recovery changes through caps, relics, and reload",()=>{
+ const titles=new Set();
+ for(let seed=1;seed<=64;seed++){
+  const p=fixture(),r=modern(p,seed);r.floor=5;r.actFloor=5;r.supplies.ball=8;r.supplies.potion=9;r.supplies.revive=8;r.supplies.evolutionToken=8;
+  equipRelics(r,"shrinePurse","ancientMap");
+  const node={id:"5-1-lane-1",kind:"event",floor:5,room:1,column:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+  const old={supplies:{...r.supplies},money:r.money,hp:r.team.reduce((s,m)=>s+m.hp,0)};
+  pyramidBattleSetup(p,r,node.id);
+  const result=r.reward.roomReceipt;assert.ok(result.description);titles.add(result.title);
+  assert.deepEqual(result.supplies,Object.entries(r.supplies).map(([id,n])=>({id,quantity:n-(old.supplies[id]||0)})).filter(x=>x.quantity>0));
+  assert.equal(result.moneyEarned,r.money-old.money);
+  assert.equal(result.hpLost,old.hp-r.team.reduce((sum,m)=>sum+m.hp,0));
+  if(result.title==="Hidden cache"){assert.equal(result.supplies.find(s=>s.id==="ball").quantity,1);assert.equal(result.supplies.some(s=>s.id==="potion"),false);}
+  assert.deepEqual(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.roomReceipt,result);
+  if(titles.size===3)break;
+ }
+ assert.deepEqual([...titles].sort(),["Ancient shrine","Ancient trap","Hidden cache"]);
+ const p=fixture(),r=modern(p,5);r.floor=5;r.actFloor=5;
+ equipRelics(r,"restStone","etherRing","campfireToken");
+ const m=r.team[0],fallen=r.team[1];m.hp=1;m.status="par";m.moves[0].pp=0;fallen.hp=0;
+ const node={id:"5-1-lane-1",kind:"recovery",floor:5,room:1,column:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+ pyramidBattleSetup(p,r,node.id);
+ const result=r.reward.roomReceipt;assert.equal(result.title,"Recovery room");assert.equal(result.hpRestored,m.hp-1);assert.equal(result.ppRestored,m.moves[0].pp);assert.equal(result.statusCured,1);assert.equal(result.revived[0].id,fallen.id);
+});
+
+test("versioned slow Pyramid progression follows 25/45/65 caps and natural late evolutions along varied seeded routes",()=>{
+ const profiles=["combat","mixed","recovery"],summary={};
+ for(const profile of profiles){
+  const actLevels=[[],[],[]],encounterLevels=[[],[],[]],fights=[];
+  for(let seed=1;seed<=20;seed++){
+   const p=fixture();p.tower.pyramid={symbols:{},collection:{Dratini:{},Larvitar:{},Charmander:{}}};
+   const r=startPyramid(p,{collectionSpecies:["Dratini","Larvitar","Charmander"],rewardDraft:1},seed,now);
+   assert.equal(r.progressionVersion,PYRAMID_PROGRESSION_VERSION);chooseBoon(p,r);
+   let count=0;
+   for(let floor=1;floor<=30;floor++){
+    const combat=r.nodes.filter(n=>["trainer","wild","elite","champion"].includes(n.kind)),safe=r.nodes.filter(n=>!combat.includes(n));
+    const preferSafe=profile==="recovery"||profile==="mixed"&&floor%3===0;
+    const choices=preferSafe&&safe.length?safe:combat.length?combat:safe,node=choices[0];
+    const e=choose(p,r,node);
+    if(e){
+     count++;
+     if(floor%10===0)encounterLevels[(floor/10)-1].push(e.setup.foes[0].level);
+     win(p,r,e);if(r.reward.catch)action(p,r,"skipCatch");
+     const bonus=r.reward.draftOffers.find(o=>o.kind==="growth");
+     if(profile==="combat"&&bonus)action(p,r,"draft",{offerId:bonus.id,targetId:bonus.targets[0].id});
+     else action(p,r,"skipDraft");
+    }
+    assert.ok(r.team.every(m=>m.level<=pyramidFloorLevelCap(floor,r.progressionVersion)));
+    assert.ok(r.team.every(m=>!(m.species==="Dragonite"||m.species==="Tyranitar")||m.level>=55));
+    if(floor%10===0){
+     const act=floor/10;actLevels[act-1].push(r.team.reduce((sum,m)=>sum+m.level,0)/3);
+     const min=[20,38,60][act-1],max=[25,45,65][act-1];assert.ok(e.setup.foes.every(m=>m.level>=min&&m.level<=max));
+    }
+    if(floor<30)action(p,r,"descend");
+   }
+   assert.equal(p.tower.bp,120);if(profile==="combat")assert.ok(r.team.some(m=>m.species==="Dragonite")&&r.team.some(m=>m.species==="Tyranitar"));fights.push(count);
+  }
+  const averages=rows=>rows.map(a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10);
+  summary[profile]={averageTeam:averages(actLevels),averageChampion:averages(encounterLevels),avgBattles:averages([fights])[0],range:actLevels.map(a=>[Math.min(...a),Math.max(...a)])};
+ }
+ assert.ok(summary.combat.averageTeam[2]>=60);assert.ok(summary.mixed.averageTeam[2]>=57);assert.ok(summary.recovery.averageTeam[2]>=52);
+ assert.equal(PYRAMID_SLOW_LEVEL_CAP,65);
+ console.log("Pyramid slow progression route balance",JSON.stringify(summary));
+});
+
+test("prior collection run preserves prior growth cap, opponent levels and persisted offers while new starts use slower progression",()=>{
+ const p=fixture(),r=startPyramid(p,collectionBody,7,now);chooseBoon(p,r);
+ const saved=JSON.parse(JSON.stringify(p)),old=saved.tower.pyramid.run;delete old.progressionVersion;
+ const node=r.nodes[0],e=choose(p,r,node),prev=choose(saved,old,node);
+ win(p,r,e);win(saved,old,prev);
+ assert.ok(r.team.every(m=>m.level<=8));assert.ok(old.team.every(m=>m.level>=9));
+ const before=JSON.parse(JSON.stringify(saved)),pending=before.tower.pyramid.run.reward.draftOffers;
+ assert.deepEqual(pending,old.reward.draftOffers);
+ assert.equal(pyramidFloorLevelCap(10),40);assert.equal(pyramidFloorLevelCap(20),70);assert.equal(pyramidFloorLevelCap(30),100);
+ assert.equal(pyramidFloorLevelCap(10,PYRAMID_PROGRESSION_VERSION),25);assert.equal(pyramidFloorLevelCap(20,PYRAMID_PROGRESSION_VERSION),45);assert.equal(pyramidFloorLevelCap(30,PYRAMID_PROGRESSION_VERSION),65);
+});
+
+
+test("Pyramid daily ticket charges atomically once, rejects zero balance and duplicate start, repeats remain free", {timeout:60000}, async t=>{
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{},run:null};p.tickets=i?1:0;}});
+ let insufficient=await f.ok("me",undefined,0);assert.equal(insufficient.tower.pyramid.entryTickets,1);assert.equal(insufficient.tower.pyramid.canAffordEntry,false);
+ await f.ok("pyramid/start",collectionBody,0,400);
+ insufficient=await f.ok("me",undefined,0);assert.equal(insufficient.tickets,0);assert.equal(insufficient.tower.pyramid.dailyEntry.eligible,true);assert.equal(insufficient.tower.pyramid.run,null);
+ const start=await f.ok("pyramid/start",collectionBody,1),r=start.player.tower.pyramid.run;assert.equal(start.player.tickets,0);assert.equal(r.rewardEligible,true);assert.equal(start.player.tower.pyramid.entryTickets,0);
+ await f.ok("pyramid/start",collectionBody,1,400);const resumed=await f.ok("pyramid",undefined,1);assert.equal(resumed.player.tickets,0);assert.equal(resumed.player.tower.pyramid.run.id,r.id);
+ await f.ok("pyramid/action",{id:r.id,revision:r.revision,action:"abandon"},1);
+ for(let i=0;i<3;i++){const repeat=await f.ok("pyramid/start",collectionBody,1),rr=repeat.player.tower.pyramid.run;assert.equal(repeat.player.tickets,0);assert.equal(rr.rewardEligible,false);await f.ok("pyramid/action",{id:rr.id,revision:rr.revision,action:"abandon"},1);}
 });

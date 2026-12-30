@@ -587,9 +587,7 @@
 .pyramid-path-selected{display:flex;gap:8px;align-items:center}
 .pyramid-path-selected>svg{color:var(--accent);flex:none}
 .pyramid-path-selected>div{display:grid;gap:3px}
-.pyramid-path-selected strong{font-size:.87rem}.pyramid-path-selected small,.pyramid-path-destinations>small{font-size:.72rem;color:var(--muted)}
-.pyramid-path-destinations{display:grid;gap:5px}.pyramid-path-destinations>div{display:flex;gap:5px;flex-wrap:wrap}
-.pyramid-path-destinations span{display:flex;align-items:center;gap:4px;border:1px solid var(--accent);background:var(--well);border-radius:99px;padding:5px 8px;font-size:.73rem}
+.pyramid-path-selected strong{font-size:.87rem}.pyramid-path-selected small{font-size:.72rem;color:var(--muted)}
 .pyramid-path-preview>.btn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px}
 /* Compact map rows leave the full-width Enter action above phone navigation. */
 .pyramid-graph{grid-auto-rows:68px}
@@ -1369,7 +1367,6 @@ html body .pyramid-browse-popup .pyramid-browse-card .pyramid-build-copy>strong{
 .pyramid-graph-node[data-status=unreachable]{opacity:.27}
 .pyramid-graph-lines path[data-line=done]{stroke:var(--muted);stroke-width:2;opacity:.54}
 .pyramid-graph-lines path[data-line=selected]{stroke:var(--accent);stroke-width:3;opacity:1}
-.pyramid-path-destinations span{border:1px dashed #d6ad63}
 .pyramid-full-map-dialog.panel{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(90vw,480px);max-height:min(86dvh,820px);padding:12px;overflow:hidden;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0006}
 .pyramid-full-map-dialog[open]{display:flex;flex-direction:column;gap:9px}
 .pyramid-full-map-dialog::backdrop{background:#07101bc7;backdrop-filter:blur(5px)}
@@ -1505,4 +1502,92 @@ html body .pyramid-familiar-hero>.sprite {flex:0 0 112px;width:112px;height:132p
  html body .pyramid-familiar-hero>.sprite {flex-basis:76px;width:76px;height:76px}
  html body .pyramid-detail-scroll.pokemon-values .pyramid-familiar-hero h2 {font-size:1.15rem}
  .pyramid-nickname-control {grid-row:3}
+}
+
+/* Earned evolution, not a selectable reward. Compact, readable progress. */
+.pyramid-evolved-list{display:grid;gap:6px;min-width:0}
+.pyramid-evolved-row{display:grid;grid-template-columns:32px 13px 36px minmax(0,1fr);align-items:center;gap:5px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.pyramid-evolved-row>div{min-width:0;display:grid;gap:3px}
+.pyramid-evolved-row strong{font-size:.83rem;color:var(--accent)}
+.pyramid-evolved-row small{font-size:.71rem;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.pyramid-evolved-arrow{color:var(--accent);text-align:center}
+
+/* The details body is already separately scrollable; a sticky header backing
+   would leave a square inset inside the rounded modal. */
+html body .pyramid-detail-backdrop .pyramid-mon-details>.panel-heading {position:static;background:transparent;box-shadow:none;padding:0 0 9px;margin:0 0 8px;border-bottom:1px solid var(--line);border-radius:0}
+html body .pyramid-detail-backdrop .pyramid-familiar-moves .detail-move-row {text-align:left;touch-action:pan-y;cursor:pointer}
+
+/* Clear room outcome receipts: one flat frame, short scene description and
+   large wrapping reward pills. Repeat runs omit empty BP slots entirely. */
+.pyramid-room-receipt{display:grid;gap:12px;min-width:0;padding:3px 0}
+.pyramid-room-receipt>header{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;justify-content:space-between}
+.pyramid-room-receipt>header>div{flex:1 1 170px;min-width:0}
+.pyramid-room-receipt h2{margin:0;color:var(--text);font-size:1.12rem;font-weight:800}
+.pyramid-room-receipt p{margin:4px 0 0;line-height:1.4;font-size:.83rem;color:var(--muted)}
+.pyramid-room-cleared{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:.66rem;white-space:nowrap;padding:4px 7px;background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:999px}
+.pyramid-room-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.pyramid-room-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:35px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--well));border-radius:999px;color:var(--text);font-size:.76rem;line-height:1.15;font-weight:650;max-width:100%;flex-wrap:wrap}
+.pyramid-room-pill b{font-size:.91rem;color:var(--accent);font-weight:850;white-space:nowrap}
+.pyramid-room-pill[data-tone=loss]{background:color-mix(in srgb,#eb7777 9%,var(--well));border-color:color-mix(in srgb,#eb7777 50%,var(--line))}.pyramid-room-pill[data-tone=loss] b{color:#ef9692}
+.pyramid-room-pill svg,.pyramid-room-pill img{flex:none}
+.pyramid-draft-claimed{display:grid;gap:8px;min-width:0;padding:3px 0}.pyramid-draft-claimed>strong{display:flex;gap:6px;align-items:center;font-size:.82rem}.pyramid-draft-claimed>strong svg{color:var(--accent)}
+.pyramid-end-glance[data-single=true]{grid-template-columns:1fr;text-align:center}
+@media(max-width:350px){.pyramid-room-pill{font-size:.72rem;padding:6px 8px}.pyramid-room-receipt>header>div{flex-basis:160px}}
+
+.pyramid-shop-receipt{padding:0 10px 8px}.pyramid-draft-claimed>p{margin:0!important}
+
+.pyramid-bag .pyramid-supply-grid>span[data-inapplicable=true]{opacity:.6;cursor:default}
+
+/* Empty optional-reward column must not create a blank grid row above the
+   team. The page gap then spaces Descend equally against adjacent cards. */
+.pyramid-page .pyramid-main-column:empty{display:none}
+.pyramid-page .pyramid-main-column:empty+.pyramid-side-column{grid-column:1/-1}
+
+/* Evolution's free move choice is independent of encounter reward rarity. */
+.pyramid-evolution-choice{display:grid;gap:10px;min-width:0}
+.pyramid-evolution-choice-hero{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 0;min-width:0}
+.pyramid-evolution-choice-hero>div{min-width:0;display:grid;gap:4px}
+.pyramid-evolution-choice-hero strong{font-size:.84rem;line-height:1.2;overflow-wrap:anywhere}
+.pyramid-evolution-choice-hero small{font-size:.73rem;color:var(--muted)}
+.pyramid-evolution-choice>p{margin:0;text-align:center;line-height:1.35}
+.pyramid-evolution-move-list{display:grid;gap:8px}
+.pyramid-evolution-move.move-card-surface{display:flex;align-items:center;gap:6px;text-align:left;padding:10px;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);width:100%;min-width:0}
+.pyramid-evolution-move.move-card-surface .move-card-copy{flex:1;min-width:0}
+.pyramid-evolution-move.move-card-surface .move-card-title{overflow-wrap:anywhere}
+.pyramid-evolution-move.move-card-surface .move-stats{gap:4px 8px;flex-wrap:wrap;font-size:.72rem}
+.pyramid-evolution-move.move-card-surface svg:last-child{flex:none;color:var(--accent)}
+.pyramid-evolution-move.move-card-surface.is-selected{border-color:var(--accent)}
+.pyramid-evolution-choice .btn{min-height:44px;margin:0}
+.pyramid-evolution-replace-label{font-size:.84rem}
+@media(max-width:350px){.pyramid-evolution-choice-hero>.sprite{width:42px;height:42px}.pyramid-evolution-move.move-card-surface{padding:8px}.pyramid-evolution-choice-hero strong{font-size:.78rem}}
+
+.pyramid-evolution-choice-hero{display:grid;justify-items:center;text-align:center;gap:5px}
+.pyramid-evolution-choice-hero>.pyramid-evolution-sprites{display:flex;align-items:center;justify-content:center;gap:10px}
+.pyramid-evolution-choice-hero>.pyramid-evolution-name{display:grid;gap:3px;justify-items:center}
+.pyramid-evolution-name strong{font-size:.94rem;text-align:center}
+@media(orientation:landscape){.pyramid-evolution-choice-hero{gap:3px;padding:2px 0}.pyramid-evolution-sprites .sprite{max-height:48px;max-width:48px}}
+
+.pyramid-evolution-choice{gap:7px}.pyramid-evolution-choice-hero{padding:0;gap:2px}.pyramid-evolution-choice-hero>.pyramid-evolution-sprites{gap:8px}.pyramid-evolution-choice-hero>.pyramid-evolution-name{gap:2px}
+
+/* Entry is one continuous modal flow. Hub, how-to and picker replace each
+   other; re-fading a fresh scrim to transparent flashes the Frontier screen,
+   and the global JS arrival running over sheet-in double-transforms it.
+   Keep the blur stable and animate only a very short local opacity settle. */
+html body .catch-summary-backdrop[data-pyramid-entry-flow="true"] {
+  animation: none !important;
+  opacity: 1;
+}
+html body .catch-summary-backdrop[data-pyramid-entry-flow="true"] > [data-refreshed-arrival="local"] {
+  animation: pyramid-entry-settle 140ms ease-out both !important;
+  transform: none;
+}
+@keyframes pyramid-entry-settle {
+  from { opacity: .9; }
+  to { opacity: 1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body .catch-summary-backdrop[data-pyramid-entry-flow="true"] > [data-refreshed-arrival="local"] { animation: none !important; }
+}
+html[data-rivals-motion="reduced"] body .catch-summary-backdrop[data-pyramid-entry-flow="true"] > [data-refreshed-arrival="local"] {
+  animation: none !important;
 }

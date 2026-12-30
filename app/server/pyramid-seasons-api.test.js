@@ -6,7 +6,7 @@ const jan=Date.UTC(2027,0,8,18),feb=Date.UTC(2027,1,1,6);
 test("real ranked Pyramid API settlement, practice exclusion, separate featured entry and frozen season board", {timeout:60000},async t=>{
  const clean=[];t.after(async()=>{for(const f of clean.reverse())await f()});
  const s=await pyramidSeasonFixture(f=>clean.push(f),{now:jan});
- const collectionSpecies=["Mewtwo","Machop","Gible"];const seeded=s.raw(0);seeded.tower.pyramid={collection:Object.fromEntries(collectionSpecies.map(species=>[species,{species,runs:30,damage:3000,bestFloor:30}]))};s.write(0,seeded);
+ const collectionSpecies=["Mewtwo","Machop","Gible"];const seeded=s.raw(0);seeded.tickets=1;seeded.tower.pyramid={collection:Object.fromEntries(collectionSpecies.map(species=>[species,{species,runs:30,damage:3000,bestFloor:30}]))};s.write(0,seeded);
  const runAction=(r,b)=>s.ok("pyramid/action",{id:r.id,revision:r.revision,...b},0);
  async function win(){
   let start=await s.ok("pyramid/start",{collectionSpecies,rewardDraft:1},0),run=start.player.tower.pyramid.run;

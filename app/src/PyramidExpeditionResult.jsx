@@ -19,14 +19,14 @@ export default function PyramidExpeditionResult({last,best,totalBP,onDone}){
   <header className="pyramid-receipt-hero">
    <div className="pyramid-receipt-emblem"><Icon name={failed?"close":summit?"star":"check"} size={30}/></div>
    <h2>{summit?"Summit conquered":last.reason==="defeat"?"Expedition ended":last.reason==="abandoned"?"Run abandoned":"Safe extraction"}</h2>
-   <p>{practice?"Repeat climb":last.rewardEligible===true?"Daily climb":"Expedition"} <span aria-hidden="true">·</span> {summit?"All Acts cleared":failed?"Progress recorded":"Progress secured"}</p>
+   <p>{summit?"All Acts cleared":failed?"Progress recorded":"Progress secured"}</p>
    <div className="pyramid-receipt-depth">
     <div><b>{cleared}</b><span> / 30 floors</span></div>
     <div className="pyramid-receipt-acts" role="img" aria-label={cleared+" of 30 floors cleared; "+champions.length+" of 3 Champions defeated"}>{roman.map((a,i)=><div key={a}><span>{a}</span><div className="pyramid-receipt-ticks">{Array.from({length:10},(_,j)=><i key={j} className={i*10+j<cleared?"done":""}/>)}</div></div>)}</div>
    </div>
   </header>
   <dl className="pyramid-receipt-stats"><div><dt>Best floor</dt><dd>{bestFloor}</dd></div><div><dt>Champions</dt><dd>{champions.length}<small>/3</small></dd></div><div><dt>Relics found</dt><dd>{relics.length}</dd></div></dl>
-  <div className="pyramid-receipt-bp"><span><small>{practice?"BP earned":"BP secured"}</small><b>{practice?"No BP":count(last.bankedBP)+" BP"}</b></span>{!practice&&Number.isFinite(totalBP)&&<span className="pyramid-receipt-wallet">{count(totalBP)} BP total</span>}</div>
+  {!practice&&<div className="pyramid-receipt-bp"><span><small>BP secured</small><b>{count(last.bankedBP)} BP</b></span>{Number.isFinite(totalBP)&&<span className="pyramid-receipt-wallet">{count(totalBP)} BP total</span>}</div>}
   {!!last.forfeitedBP&&!practice&&<p className="pyramid-receipt-loss">{count(last.forfeitedBP)} unbanked BP forfeited.</p>}
   {!!last.cappedBP&&!practice&&<p className="pyramid-receipt-loss">{count(last.cappedBP)} BP exceeded the daily cap.</p>}
   {!!mastery.length&&<section className="pyramid-receipt-section" aria-label="Mastery progress"><h3>Mastery progress <Icon name="star" size={17}/></h3><ul>{mastery.map(m=><MasteryRow key={m.species} m={m}/>)}</ul></section>}

@@ -16,7 +16,7 @@ const masteryRow=(species,runs=0,damage=0,bestFloor=0)=>{
  return {species,runs,damage,bestFloor,rank,iv:11+2*rank};
 };
 function seed(p,expanded=false){
- p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=0;
+ p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=1;
  if(expanded){
   p.tower.pyramid={collection:{"Charmander":masteryRow("Charmander",8,1250,12),"Squirtle":masteryRow("Squirtle",0,0,0),"Bulbasaur":masteryRow("Bulbasaur",2,280,5),...Object.fromEntries(["Pichu","Gastly","Machop","Mew","Mewtwo","Eevee","Pidgey","Geodude","Abra"].map(n=>[n,masteryRow(n)]))}};
  }
@@ -234,8 +234,8 @@ test("Large collection stays independently scrollable, supports type/search and 
 test("Practice entry header is red; support and damage qualify once per shared mastery tier",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){seed(p);p.tower.pyramid={dailyEntry:{day:gameDay()},collection:{Charmander:{species:"Charmander",runs:0,damage:1200,supportMoves:65,bestFloor:0}}};}});
- const before=await ui(page,f);const picker=pickerOf(page),status=picker.getByRole("region",{name:"No BP climb entry"});
- await expect(status).toContainText("No BP");await expect(status).not.toContainText("Practice");await expect(status.locator("[data-eligible=false]")).toBeVisible();
+ const before=await ui(page,f);const picker=pickerOf(page),status=picker.getByRole("region",{name:"Repeat climb entry"});
+ await expect(status).toContainText("Free");await expect(status).not.toContainText("Practice");await expect(status.locator("[data-eligible=false]")).toBeVisible();
  expect(await status.locator("[data-eligible=false]").evaluate(el=>getComputedStyle(el).color)).toBe("rgb(255, 156, 156)");
  await expect(picker.getByRole("button",{name:"Start Climb"})).toBeEnabled();await photo(page,"practice-red-header");
  const row=before.tower.pyramid.collection.find(r=>r.species==="Charmander");expect(pyramidContributionRanks(row)).toEqual([true,true,false]);expect(row.rank).toBe(2);expect(row.iv).toBe(15);
@@ -257,7 +257,7 @@ test("Difficult starter kit tiers automatically grant better supplies and stay l
   }});
   const picker=pickerOf(page);await expect(picker).toContainText("Tier 4 kit");await picker.getByRole("button",{name:"Start Climb",exact:true}).click();await expect(page.getByRole("region",{name:"Choose your boon"})).toBeVisible();
   const p=await f.ok("me",undefined,0);expect(payload.starterKit).toBeUndefined();expect(p.tower.pyramid.run.starterKit).toBe("tier4");expect(p.tower.pyramid.run.supplies).toEqual(PYRAMID_STARTER_KITS[3].supplies);
-  const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("Tier 4");await expect(bag).toContainText("Max Revive");await bag.scrollIntoViewIfNeeded();await photo(page,"tier4-run-bag");await page.getByRole("button",{name:"Save & pause"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();const hub=hubOf(page);await hub.getByRole("button",{name:/Relic Journal/}).click();const kits=page.getByRole("dialog",{name:"Relic Journal"});await kits.getByRole("tab",{name:"Starter kit"}).click();await expect(kits).toContainText("Locked for this climb");await kits.getByRole("button",{name:"Done"}).click();await hub.getByRole("button",{name:"Resume Climb"}).click();expect((await f.ok("me",undefined,0)).tower.pyramid.run.supplies).toEqual(p.tower.pyramid.run.supplies);expect(await page.evaluate(()=>window.__kitNotices)).toHaveLength(1);
+  const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("Tier 4");await expect(bag).toContainText("Max Revive");await bag.scrollIntoViewIfNeeded();await photo(page,"tier4-run-bag");await page.getByRole("button",{name:"Save & pause"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await expect(bag).toBeVisible();await expect(hubOf(page)).toHaveCount(0);await expect(bag).toContainText("Tier 4");expect((await f.ok("me",undefined,0)).tower.pyramid.run.supplies).toEqual(p.tower.pyramid.run.supplies);expect(await page.evaluate(()=>window.__kitNotices)).toHaveLength(1);
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
 test("Upgraded ball gets a distinct catch chance and consumes only the selected upgraded supply in the actual battle summary",async({page})=>{
@@ -279,7 +279,7 @@ test("Last used team is preselected in its saved order, displayed first and pers
  await page.addInitScript(id=>localStorage.setItem("rivals.pyramid.kit-notified.v2:"+id,"2"),profile.trainerId||profile.name);
  let payload;
  const before=await ui(page,f,{onStartRequest:b=>payload=b,beforeEnter:async()=>{
-  const hub=hubOf(page),team=hub.getByLabel("Last used team");await expect(team.locator("button")).toHaveCount(3);await expect(team.locator("button strong")).toHaveText(["Machop","Charmander","Eevee"]);await expect(team.locator("button").first()).toContainText("Lead");await expect(hub.locator(".pyramid-entry-bp")).toHaveText("No BP");await expect(hub.getByRole("timer")).toHaveText(/^Resets in \d{2}:\d{2}:\d{2}$/);await expect(hub.getByRole("heading",{name:"Collection",exact:true})).toHaveCount(0);await expect(hub.getByText(/unlocked/)).toHaveCount(0);await expect(hub.getByRole("button",{name:"Pyramid Collection",exact:true})).toBeVisible();
+  const hub=hubOf(page),team=hub.getByLabel("Last used team");await expect(team.locator("button")).toHaveCount(3);await expect(team.locator("button strong")).toHaveText(["Machop","Charmander","Eevee"]);await expect(team.locator("button").first()).toContainText("Lead");await expect(hub.locator(".pyramid-entry-bp")).toHaveText("Free");await expect(hub.getByRole("timer")).toHaveText(/^Resets in \d{2}:\d{2}:\d{2}$/);await expect(hub.getByRole("heading",{name:"Collection",exact:true})).toHaveCount(0);await expect(hub.getByText(/unlocked/)).toHaveCount(0);await expect(hub.getByRole("button",{name:"Pyramid Collection",exact:true})).toBeVisible();
   await expect(hub.getByLabel("Free starter supplies")).toHaveClass(/panel/);await photo(page,"last-used-team-hub");
   await expect(hub.getByRole("region",{name:"Pyramid collection"})).toHaveCount(0);
 
