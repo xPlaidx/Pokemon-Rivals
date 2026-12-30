@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.7 · build 593** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.8 · build 595** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.7
+### New in Beta 5.6.8
+
+Fresh repeat climbs, clear extraction receipts, direct item targeting, familiar trait dialogs and persistent Pyramid nicknames.
+
+<p align="center"><img src="images/latest-5.6.8/Repeat-climb.png" width="193" alt="Repeat climb"><img src="images/latest-5.6.8/Climb-controls.png" width="193" alt="Climb controls"><img src="images/latest-5.6.8/Extraction-receipt.png" width="193" alt="Extraction receipt"></p>
+<p align="center"><img src="images/latest-5.6.8/Item-target.png" width="193" alt="Item target"><img src="images/latest-5.6.8/Pyramid-nickname.png" width="193" alt="Pyramid nickname"><img src="images/latest-5.6.8/Nature-popup.png" width="193" alt="Nature popup"><img src="images/latest-5.6.8/Capture-motion.png" width="193" alt="Capture motion"></p>
+
+### Introduced in Beta 5.6.7
 
 Ordinary Frontier Friend Rankings, first-visit guides, compact facility cards, readable Act maps, animated Pyramid captures and a themed Season selector.
 

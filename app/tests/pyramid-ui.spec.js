@@ -59,7 +59,7 @@ test("Pyramid authoritative renderer contract: starter roster, route, wild recru
  await page.getByRole("button",{name:"Learn in empty slot"}).click();
  await page.getByRole("button",{name:/Black Belt/}).click();await photo(page,"08-held-item");await page.getByRole("button",{name:"Equip Black Belt"}).click();
  await page.getByRole("button",{name:"Save & pause"}).click();await expect(tile).toContainText("Resume");await tile.getByRole("button").click();await clickPyramidHubAction(page);
- await page.getByRole("region",{name:"Expedition progression"}).getByRole("button",{name:"Extract",exact:true}).click();await page.getByRole("dialog",{name:"Confirm extraction"}).getByRole("button",{name:"Extract",exact:true}).click();
+ await page.getByRole("button",{name:"End run",exact:true}).click();await page.getByRole("dialog",{name:"Confirm extraction"}).getByRole("button",{name:"Extract",exact:true}).click();
  await expect(page.getByRole("region",{name:"Pyramid expedition result"})).toContainText("+2 BP earned");await photo(page,"09-result");
  expect(actions).toContain("recruit");expect(actions).toContain("learn");expect(actions).toContain("extract");expect(errors).toEqual([]);
 });

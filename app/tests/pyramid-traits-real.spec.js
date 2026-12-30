@@ -51,11 +51,11 @@ for(const [seed,expected] of [[10,"caught"],[3,"fled"],[10,"exhausted"]])test(`R
  await page.getByRole("button",{name:"Continue to Pyramid"}).click();
  if(expected==="caught")await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Exeggcute");
  if(expected==="caught"){
-  const team=page.getByRole("region",{name:"Expedition team"});await team.getByRole("button",{name:/View Machop/}).click();
+  const team=page.getByRole("region",{name:"Expedition team"});await team.getByRole("button",{name:"Select Machop for items"}).click();await team.getByRole("button",{name:/View Machop/}).click();
   const dialog=page.getByRole("dialog",{name:/Machop · Pyramid Pokémon/});await expect(dialog).toContainText(before.team[0].ability);
   const pp=before.team[0].moves[0];await expect(dialog).toContainText(pp.pp+"/"+pp.maxpp+" PP");await photo(page,"01-details");
-  await dialog.getByRole("button",{name:/Mint ×1/}).click();await dialog.getByLabel("New nature").selectOption("Jolly");await photo(page,"02-mint");await dialog.getByRole("button",{name:"Use Nature Mint"}).click();await expect(dialog).toContainText("Jolly");expect((await read()).team[0].nature).toBe("Jolly");
-  await dialog.getByRole("button",{name:/Pill ×1/}).click();await photo(page,"03-pill");await dialog.getByRole("button",{name:"Use Ability Pill"}).click();const after=await read();expect(after.team[0].ability).not.toBe(before.team[0].ability);expect(after.supplies.natureMint).toBe(0);expect(after.supplies.abilityPill).toBe(0);await dialog.getByRole("button",{name:"Close Pokémon details"}).click();
+  await dialog.getByRole("button",{name:/Choose nature:/}).click();const natureDialog=page.getByRole("dialog",{name:"Nature",exact:true});await natureDialog.getByRole("button",{name:/^Jolly/}).click();await photo(page,"02-mint");await natureDialog.getByRole("button",{name:"Use Nature Mint"}).click();await expect(dialog).toContainText("Jolly");expect((await read()).team[0].nature).toBe("Jolly");
+  await dialog.getByRole("button",{name:/Choose ability:/}).click();const abilityDialog=page.getByRole("dialog",{name:"Ability",exact:true});await abilityDialog.getByRole("button",{name:new RegExp("^"+before.team[0].abilityOptions.find(a=>a!==before.team[0].ability))}).click();await photo(page,"03-pill");await abilityDialog.getByRole("button",{name:"Use Ability Pill"}).click();const after=await read();expect(after.team[0].ability).not.toBe(before.team[0].ability);expect(after.supplies.natureMint).toBe(0);expect(after.supplies.abilityPill).toBe(0);await dialog.getByRole("button",{name:"Close Pokémon details"}).click();
  }
  const final=await f.ok("me",undefined,0);
  const stableParty=party=>party.map(m=>({...m,condition:m.condition&&Object.fromEntries(Object.entries(m.condition).filter(([k])=>k!=="asOf"))}));expect(stableParty(final.party)).toEqual(stableParty(original.party));expect(final.items).toEqual(original.items);

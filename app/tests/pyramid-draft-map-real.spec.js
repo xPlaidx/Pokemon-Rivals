@@ -210,7 +210,7 @@ test("Elite draft and independent relic choice, no relic from ordinary wild batt
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
 
-test("Daily entry requires no tickets; the same map remains available for unlimited practice",async({page})=>{
+test("Daily entry requires no tickets; repeat climbs have fresh maps and remain free",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){seed(p);p.tickets=0;}});
  await ui(page,f);
@@ -225,12 +225,12 @@ test("Daily entry requires no tickets; the same map remains available for unlimi
  const first=await pick("Start Climb");expect(first.rewardEligible).toBe(true);expect(first.entryDay).toBe(gameDay());
  await page.getByRole("button",{name:"Abandon run",exact:true}).click();await page.getByRole("button",{name:"Abandon expedition"}).click();
  await page.getByRole("button",{name:"Return to Frontier"}).click();
- const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile.locator(".frontier-facility-cost")).toHaveText("Practice");await expect(tile.locator(".frontier-facility-subtitle,.pyramid-tile-collection,.pyramid-daily-timer")).toHaveCount(0);await tile.scrollIntoViewIfNeeded();await photo(page,"daily-practice-tile");await tile.getByRole("button").click();await clickPyramidHubAction(page);
- await expect(picker.getByRole("region",{name:"Practice run entry"})).toContainText("No BP");await photo(page,"daily-practice-entry");
- const second=await pick("Start Climb");expect(second.rewardEligible).toBe(false);expect(second.map.nodes).toEqual(first.map.nodes);
- expect(second.boonOffers).toEqual(first.boonOffers);expect((await f.ok("me",undefined,0)).tickets).toBe(0);
+ const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile.locator(".frontier-facility-cost")).toHaveText("No BP");await expect(tile.locator(".frontier-facility-subtitle,.pyramid-tile-collection,.pyramid-daily-timer")).toHaveCount(0);await tile.scrollIntoViewIfNeeded();await photo(page,"daily-practice-tile");await tile.getByRole("button").click();await clickPyramidHubAction(page);
+ await expect(picker.getByRole("region",{name:"No BP climb entry"})).toContainText("No BP");await photo(page,"daily-practice-entry");
+ const second=await pick("Start Climb");expect(second.rewardEligible).toBe(false);expect(second.map.nodes).not.toEqual(first.map.nodes);
+ expect(second.boonOffers).toHaveLength(first.boonOffers.length);expect((await f.ok("me",undefined,0)).tickets).toBe(0);
  const boon=page.getByRole("region",{name:"Choose your boon"});await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();
- const hero=page.getByRole("region",{name:"Floor 1 of 30"});await expect(hero).toContainText("Practice run · No BP");await photo(page,"practice-map");
+ const hero=page.getByRole("region",{name:"Floor 1 of 30"});await expect(hero).toContainText("No BP");await expect(page.locator(".pyramid-page")).not.toContainText(/practice/i);await photo(page,"practice-map");
  await page.getByRole("button",{name:"Save & pause"}).click();await expect(tile.locator(".frontier-facility-cost")).toHaveText("Resume");
  await expect(tile.locator(".frontier-facility-subtitle,.pyramid-tile-collection,.pyramid-daily-timer")).toHaveCount(0);
  await tile.scrollIntoViewIfNeeded();await photo(page,"active-practice-frontier-tile");
@@ -242,10 +242,10 @@ test("Practice actual battle summary awards no BP while preserving normal run pr
  test.setTimeout(180000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){stage(p,18,0,true);}});
  const p=await ui(page,f),r=p.tower.pyramid.run;expect(r.rewardEligible).toBe(false);
- const {result,b}=await combat(page,f,nextNodeOf(r));await expect(result.getByLabel("No Battle Points awarded")).toContainText("–");await expect(result.getByText("BP eligible",{exact:true})).toHaveCount(0);await expect(result).not.toContainText("Practice run · No BP awarded");await expect(result).not.toContainText("+2 BP");await photo(page,"practice-battle-summary");
+ const {result,b}=await combat(page,f,nextNodeOf(r));await expect(result.getByLabel("No Battle Points awarded")).toContainText("–");await expect(result.getByText("BP eligible",{exact:true})).toHaveCount(0);await expect(result).not.toContainText(/practice/i);await expect(page.locator(".battle-tower-progress")).toContainText("No BP");await expect(result).not.toContainText("+2 BP");await photo(page,"practice-battle-summary");
  expect(b.tower.result.summary.bpEarned).toBe(0);await result.getByRole("button",{name:"Continue",exact:true}).click();await draftRegion(page).getByRole("button",{name:"Skip this reward"}).click();
  await expect(page.getByRole("button",{name:"Descend to Floor 2"})).toBeEnabled();expect((await f.ok("me",undefined,0)).tower.bp).toBe(p.tower.bp);
- await expect(page.getByRole("button",{name:"End practice run"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"End run",exact:true})).toBeVisible();
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
 
@@ -260,7 +260,7 @@ test("At daily reset the open entry dialog refreshes eligibility once and preser
   const entry=r.data?.tower?.pyramid?.dailyEntry;
   if(u.pathname==="/api/me"&&entry){if(crossed){resetReads++;Object.assign(entry,{day:"2026-12-13",used:false,eligible:true,resetAt:boundary+86400000});}else Object.assign(entry,{day:"2026-12-12",used:true,eligible:false,resetAt:boundary});}
  }});
- const picker=page.getByRole("dialog",{name:"Enter the Battle Pyramid"});await expect(picker.getByRole("region",{name:"Practice run entry"})).toBeVisible();
+ const picker=page.getByRole("dialog",{name:"Enter the Battle Pyramid"});await expect(picker.getByRole("region",{name:"No BP climb entry"})).toBeVisible();
  await picker.getByRole("button",{name:"Remove Squirtle from Pyramid team"}).click();await picker.getByRole("button",{name:"Remove Bulbasaur from Pyramid team"}).click();await expect(picker.getByRole("button",{name:"Remove Charmander from Pyramid team"})).toBeVisible();
  crossed=true;await page.clock.setFixedTime(new Date(boundary+1000));
  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
@@ -275,7 +275,7 @@ test("Optional relics may be explicitly skipped in one tap; extract warns about 
  await ui(page,f);const progress=page.getByRole("region",{name:"Expedition progression"});await expect(progress.getByRole("button",{name:"Descend to Floor 3 · Skip choices",exact:true})).toBeEnabled();
  await photo(page,"skip-choice-direct");const before=await runOf(f);expect(before.reward.relicOffers.length).toBeGreaterThan(0);
  await progress.getByRole("button",{name:"Descend to Floor 3 · Skip choices",exact:true}).click();await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();expect((await runOf(f)).floor).toBe(3);await expect(page.getByRole("dialog",{name:"Continue without rewards?"})).toHaveCount(0);
- const extract=page.getByRole("region",{name:"Expedition progression"}).getByRole("button",{name:"Extract",exact:true});await expect(extract).toBeEnabled();await extract.click();
+ const extract=page.getByRole("button",{name:"End run",exact:true});await expect(extract).toBeEnabled();await extract.click();
  const confirm=page.getByRole("dialog",{name:"Confirm extraction"});await expect(confirm).toContainText("subject to the daily cap");await expect(confirm).toContainText("already secured");await photo(page,"extract-confirmation-cap");
  await confirm.getByRole("button",{name:"Extract",exact:true}).click();await expect(page.getByRole("region",{name:"Pyramid expedition result"})).toBeVisible();const result=await f.ok("me",undefined,0);expect(result.tower.pyramid.run).toBeNull();expect(result.tower.pyramid.lastRun.reason).toBe("extracted");expect(result.tower.bp).toBe(result.tower.pyramid.lastRun.bankedBP);
  }finally{for(const fn of cleanup.reverse())await fn()}

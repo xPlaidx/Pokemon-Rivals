@@ -1,15 +1,14 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icon, Sprite, ShinyMark } from "./art";
-import GenderIcon from "./GenderIcon";
+import { Icon, Sprite } from "./art";
 import MoveCardContent from "./MoveCardContent";
 import { natureClass, NatureArrow, NatureLegend } from "./NatureMark";
 import { MoneyPill, Stepper } from "./PokeMart";
 import { formatMoney } from "../shared/money.js";
-import { BackButton, AppSelect } from "./ui";
+import { BackButton, SwipePage } from "./ui";
 import { ItemIcon } from "./item-art";
 import FrontierFacilityCard from "./FrontierFacilityCard";
-import FrontierResultCard from "./FrontierResultCard";
+import PyramidExpeditionResult from "./PyramidExpeditionResult";
 import PyramidRewardDraft, {pendingDraft,PyramidRarity,pyramidRarityOf} from "./PyramidRewardDraft";
 import PyramidRouteMap from "./PyramidRouteMap";
 import BattleStage from "./BattleStage";
@@ -18,7 +17,8 @@ import { speciesLabel, speciesData, catalog } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
 import { PYRAMID_START_SUPPLIES, pyramidStarterKitLabel, pyramidBallCount, pyramidBallOptions, PYRAMID_BALL_TYPES } from "../shared/battle-pyramid.js";
 import { nextReset } from "../shared/reset-clock.js";
-import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
+import ActiveTraitDialog from "./ActiveTraitDialog.jsx";
+import {PokemonIdentityHero,PokemonNicknameControl} from "./pokemon-values.jsx";
 import "./battle-pyramid.css";
 import "./pyramid-summary.css";
 
@@ -64,7 +64,7 @@ export function PyramidStarterSupplies({supplies=PYRAMID_START_SUPPLIES,compact=
  return <section className="pyramid-starter-pack" aria-label="Free starter supplies"><header><strong>Free starter pack</strong><small>Provided on entry</small></header><div>{Object.entries(supplies).filter(([,n])=>n>0).map(([id,n])=><span key={id}><ItemIcon id={itemSprite(id)} size={20}/>{n} {itemLabel(id)}{n!==1?"s":""}</span>)}</div></section>;
 }
 const moveLabel=id=>catalog.moves[id]?.name||id;
-const monLabel=m=>speciesLabel(m.species);
+const monLabel=m=>m.nickname||speciesLabel(m.species);
 const ppOf=m=>(m.moves||[]).reduce((sum,v)=>sum+Math.max(0,v.pp||0),0);
 const maxPPOf=m=>(m.moves||[]).reduce((sum,v)=>sum+Math.max(0,v.maxpp||0),0);
 const asTeam=run=>run?.team||[];
@@ -88,10 +88,10 @@ function DailyTimer({entry}){
 export function PyramidDailyEntry({pyramid,legendaryCount=0,showLegendaryLimit=true,compact=false,showTimer=true}){
  if(!hasPyramidDaily(pyramid))return null;
  const eligible=pyramidDailyAvailable(pyramid);
- if(compact)return <section className="pyramid-entry-eligibility" aria-label={eligible?"BP-eligible climb entry":"Practice run entry"}><span className="pyramid-entry-bp" data-eligible={eligible}>{eligible?"BP eligible":"No BP"}</span>{showTimer&&<DailyTimer entry={pyramid.dailyEntry}/>}</section>;
- return <section className="pyramid-daily-entry" aria-label={eligible?"BP-eligible climb entry":"Practice run entry"}>
-   <header><strong>{eligible?"BP-eligible climb":"Practice run"}</strong><span className="pyramid-daily-mode" data-practice={!eligible}>{eligible?"BP eligible":"No BP"} · Free</span></header>
-   <p>{eligible?"Same daily map for all trainers. The first run started today can earn BP.":"Your daily BP attempt is used. Play the same map again as often as you like, free."}</p>
+ if(compact)return <section className="pyramid-entry-eligibility" aria-label={eligible?"BP-eligible climb entry":"No BP climb entry"}><span className="pyramid-entry-bp" data-eligible={eligible}>{eligible?"BP eligible":"No BP"}</span>{showTimer&&<DailyTimer entry={pyramid.dailyEntry}/>}</section>;
+ return <section className="pyramid-daily-entry" aria-label={eligible?"BP-eligible climb entry":"No BP climb entry"}>
+   <header><strong>{eligible?"BP-eligible climb":"Repeat climb"}</strong><span className="pyramid-daily-mode" data-practice={!eligible}>{eligible?"BP eligible":"No BP"} · Free</span></header>
+   <p>{eligible?"Same daily map for all trainers. The first run started today can earn BP.":"Your daily BP attempt is used. Each free repeat climb has a new map."}</p>
    {eligible&&showLegendaryLimit&&<p role="status" className="small" style={{color:legendaryCount>1?"var(--danger, #f58a84)":undefined}}>Legendary / mythical starters: <strong>{legendaryCount}/1</strong></p>}
    <DailyTimer entry={pyramid.dailyEntry}/>
  </section>;
@@ -100,7 +100,7 @@ export function PyramidTile({busy,pyramid,onOpen}){
  const daily=hasPyramidDaily(pyramid),available=pyramidDailyAvailable(pyramid),collectionReady=pyramid.collectionVersion===1&&Array.isArray(pyramid.collection);
  return <FrontierFacilityCard facility="pyramid" name="Battle Pyramid" art={<PyramidArt/>} busy={busy||(!pyramid.unlocked&&!pyramid.run)} onOpen={onOpen}>
  <span className="frontier-facility-content">
-   <span className="frontier-facility-heading"><span className="frontier-facility-title">Battle Pyramid</span><span className="frontier-facility-cost">{pyramid.run?"Resume":!pyramid.unlocked?"Locked":!collectionReady?"Update needed":daily?(available?"BP eligible":"Practice"):pyramid.freeToday?"Free run":"1 ticket"}</span><Icon name="chevron" size={20} className="frontier-facility-chevron"/></span>
+   <span className="frontier-facility-heading"><span className="frontier-facility-title">Battle Pyramid</span><span className="frontier-facility-cost">{pyramid.run?"Resume":!pyramid.unlocked?"Locked":!collectionReady?"Update needed":daily?(available?"BP eligible":"No BP"):pyramid.freeToday?"Free run":"1 ticket"}</span><Icon name="chevron" size={20} className="frontier-facility-chevron"/></span>
    {!pyramid.unlocked&&!pyramid.run&&<span className="frontier-facility-subtitle">Unlock after becoming Sinnoh Champion.</span>}
    <span className="frontier-facility-stats"><span><small>Best floor</small><strong>{pyramid.best||"—"}</strong></span><span><small>Depth</small><strong>30 floors</strong></span><span><small>Acts</small><strong>{(pyramid.champions||[]).length||0}/3</strong></span></span>
  {["silver","gold"].some(m=>pyramid.symbols?.[m])&&<span className="frontier-passport-marks facility-earned-marks">{["silver","gold"].filter(m=>pyramid.symbols?.[m]).map(m=><span key={m} data-metal={m}>{m==="silver"?"Silver":"Gold"} Print</span>)}</span>}
@@ -111,7 +111,7 @@ function FloorHero({run}){
  return <section className="panel pyramid-hero pyramid-hero-clean" data-act={act} data-daily={daily||undefined} aria-label={"Floor "+run.floor+" of "+FULL}><div className="pyramid-hero-art"><PyramidArt/></div>
  <div className="pyramid-hero-content"><div><span className="eyebrow">{actLabel(act)} · {ACT_NAMES[act-1]}</span><h2>Floor {run.floor}<small> / {FULL}</small></h2></div><span className="pyramid-run-wallet" aria-label={"Run-only balance "+formatMoney(run.money)}><small>Run money</small><MoneyPill money={run.money}/></span></div>
  <div className="pyramid-floor-track" aria-label={actLabel(act)+" floor progress"}>{Array.from({length:ACT_LENGTH},(_,i)=>{const floor=offset+i+1;return <i key={floor} className={(floor<=run.cleared?"done":floor===run.floor?"current":"")+(i===9?" champion-floor":"")} title={i===9?actLabel(act)+" Champion":"Floor "+floor}>{floor}</i>})}</div>
- <div className="pyramid-hero-foot">{daily&&<span className="pyramid-daily-mode pyramid-run-mode" data-practice={practice}>{practice?"Practice run · No BP":"BP eligible"}</span>}<strong>{run.cleared>=run.floor?"Cleared":isChampionFloor(run)?"Champion floor":"Floor reward"}{practice?"":" · "+(run.cleared>=run.floor?"+":"")+(FLOOR_BP[run.floor-1]||0)+" BP"}</strong>{!run.rewardDraft&&run.room!=null&&<small>Room {run.room}</small>}</div>
+ <div className="pyramid-hero-foot">{daily&&<span className="pyramid-daily-mode pyramid-run-mode" data-practice={practice}>{practice?"No BP":"BP eligible"}</span>}<strong>{run.cleared>=run.floor?"Cleared":isChampionFloor(run)?"Champion floor":"Floor reward"}{practice?"":" · "+(run.cleared>=run.floor?"+":"")+(FLOOR_BP[run.floor-1]||0)+" BP"}</strong>{!run.rewardDraft&&run.room!=null&&<small>Room {run.room}</small>}</div>
  </section>;
 }
 function BoonSelect({run,busy,onAction}){
@@ -142,49 +142,49 @@ function RelicOffers({run,busy,onAction}){
 }
 const STAT_LABELS={hp:"HP",atk:"Attack",def:"Defense",spa:"Sp. Attack",spd:"Sp. Defense",spe:"Speed"};
 const pct=chance=>Number.isFinite(chance)?Math.round(chance>1?chance:chance*100):0;
-const natureLabel=n=>{const {plus,minus}=natureEffect(n);return plus?n+" · +"+STAT_LABELS[plus]+" / −"+STAT_LABELS[minus]:n+" · Neutral"};
 function MonDetails({mon,run,busy,onAction,onClose,initialMode="details"}){
- const [mode,setMode]=useState(initialMode),[nature,setNature]=useState(""),[ability,setAbility]=useState(()=>initialMode==="abilityPill"?(mon?.abilityOptions||[]).find(a=>a!==mon.ability)||"":"");
- const [error,setError]=useState("");
+ const [mode,setMode]=useState(initialMode),[error,setError]=useState(""),[editingNickname,setEditingNickname]=useState(false);
  const alternates=[...new Set(mon?.abilityOptions||[])].filter(a=>a!==mon?.ability);
  useEffect(()=>{
-   const key=e=>{if(e.key==="Escape"&&!busy)onClose()};
+   const key=e=>{if(e.key==="Escape"&&!busy&&mode==="details")onClose()};
    window.addEventListener("keydown",key);return ()=>window.removeEventListener("keydown",key);
- },[busy,onClose]);
+ },[busy,onClose,mode]);
  if(!mon)return null;
- const count=key=>run.supplies?.[key]||0;
- const reference=speciesData(mon.species,mon.form);
- const usable=run.phase!=="battle"&&!busy;
- const apply=async()=>{
-  setError("");
-  const details=mode==="natureMint"?{nature}:{ability};
-  const result=await onAction("item",{item:mode,targetId:mon.id,...details});
-  if(result?.ok===false)setError(result.error||"Item could not be used.");
-  else {setMode("details");setNature("");setAbility("");}
+ const count=key=>run.supplies?.[key]||0,reference=speciesData(mon.species,mon.form),usable=run.phase!=="battle"&&!busy;
+ const identity={...mon,number:reference?.number||0,types:reference?.types||[]};
+ const startTrait=kind=>{setEditingNickname(false);setError("");setMode(kind);};
+ const startNickname=()=>{setMode("details");setError("");setEditingNickname(v=>!v);};
+ const validateNickname=value=>[...value.trim().normalize("NFC")].length>12||/[\p{Cc}\p{Cf}<>|]/u.test(value)?"Use a nickname of up to 12 characters.":"";
+ const saveNickname=async nickname=>{
+  if(!usable||validateNickname(nickname))return false;setError("");
+  const result=await onAction("nickname",{targetId:mon.id,nickname});
+  if(result?.ok===false){setError(result.error||"Nickname could not be saved.");return false;}
+  return true;
  };
- return createPortal(<div className="catch-summary-backdrop pyramid-detail-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose();}}>
- <section className="panel catch-summary pyramid-mon-details" role="dialog" aria-modal="true" aria-label={monLabel(mon)+" · Pyramid Pokémon"}>
- <header className="catch-summary-heading"><span className="eyebrow">BATTLE PYRAMID · RUN COPY</span><button className="icon-button" type="button" aria-label="Close Pokémon details" disabled={busy} onClick={onClose}><Icon name="close"/></button></header>
+ const apply=async(kind,value)=>onAction("item",{item:mode,targetId:mon.id,[kind]:value});
+ return createPortal(<div className="modal-backdrop pyramid-detail-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy&&mode==="details")onClose();}}>
+ <SwipePage back={()=>{if(!busy&&mode==="details")onClose();}} className="panel modal detail-modal pyramid-mon-details" role="dialog" aria-modal="true" aria-label={monLabel(mon)+" · Pyramid Pokémon"}>
+ <div className="panel-heading"><h2>Pokémon details</h2><button className="icon-button" type="button" aria-label="Close Pokémon details" disabled={busy} onClick={onClose}><Icon name="close"/></button></div>
  <div className="pyramid-detail-scroll pokemon-values pokemon-detail-values">
- <div className="values-hero pyramid-familiar-hero"><Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={112}/><div><h2>{monLabel(mon)} <span className="pokemon-identity-marks"><GenderIcon gender={mon.gender}/>{mon.shiny&&<ShinyMark title="Shiny Pokémon"/>}</span></h2><p>#{String(reference?.number||0).padStart(3,"0")} · Level {mon.level}</p>{mon.sourceBuildName&&<small className="muted">Source build: {mon.sourceBuildName}</small>}<div className="type-list">{(reference?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</div><div className="pyramid-detail-condition"><strong>{mon.hp}/{mon.maxhp} HP {mon.status?.toUpperCase()}</strong><div className="pyramid-hp"><i style={{width:(100*mon.hp/Math.max(1,mon.maxhp))+"%"}}/></div></div></div></div>
+ <PokemonIdentityHero pokemon={identity} className="pyramid-familiar-hero" spriteSize={132} levelCap={null} onEditNickname={startNickname} editingNickname={editingNickname} nicknameDisabled={!usable} afterLevel={mon.sourceBuildName&&<small className="muted">Source build: {mon.sourceBuildName}</small>}><div className="pyramid-detail-condition"><strong>{mon.hp}/{mon.maxhp} HP {mon.status?.toUpperCase()}</strong><div className="pyramid-hp"><i style={{width:(100*mon.hp/Math.max(1,mon.maxhp))+"%"}}/></div></div></PokemonIdentityHero>
+ {editingNickname&&<PokemonNicknameControl pokemon={identity} className="pyramid-nickname-control" onNickname={saveNickname} busy={!usable} validate={validateNickname} error={error} onCloseNickname={()=>{setEditingNickname(false);setError("");}}/>}
  <dl className="pokemon-detail-facts pyramid-familiar-facts">
- <div data-fact="Nature"><dt>Nature</dt><dd>{mon.nature||"—"}</dd>{count("natureMint")>0&&<button type="button" className="btn secondary" disabled={!usable} onClick={()=>{setNature("");setMode("natureMint");}}><ItemIcon id="naturemint" size={18}/> Mint ×{count("natureMint")}</button>}</div>
- <div data-fact="Ability"><dt>Ability</dt><dd>{mon.ability||"—"}</dd>{count("abilityPill")>0&&<button type="button" className="btn secondary" disabled={!usable||!alternates.length} onClick={()=>{setAbility(alternates.length===1?alternates[0]:"");setMode("abilityPill");}}><ItemIcon id="abilitypill" size={18}/> Pill ×{count("abilityPill")}</button>}</div>
+ <div data-fact="Nature"><dt>Nature</dt><dd><button type="button" className="ability-info-button" aria-label={"Choose nature: "+(mon.nature||"—")} aria-haspopup="dialog" onClick={()=>startTrait("natureMint")}>{mon.nature||"—"}</button></dd></div>
+ <div data-fact="Ability"><dt>Ability</dt><dd><button type="button" className="ability-info-button" aria-label={"Choose ability: "+(mon.ability||"—")} aria-haspopup="dialog" onClick={()=>startTrait("abilityPill")}>{mon.ability||"—"}</button></dd></div>
  <div data-fact="Held item"><dt>Held item</dt><dd>{mon.item?<span><ItemIcon id={mon.item} size={18}/>{itemLabel(mon.item)}</span>:"None"}</dd></div>
  </dl>
+ {mode!=="details"&&<ActiveTraitDialog key={mon.id+mode} pokemon={identity} kind={mode==="natureMint"?"nature":"ability"} busy={busy} blocked={!usable} pyramidRun={{stock:count(mode),initialSelection:initialMode==="abilityPill"&&mode==="abilityPill"?alternates[0]:null}} onSave={apply} onClose={()=>setMode("details")}/>}
  <section className="pyramid-familiar-stats" aria-label="Current run stats"><h3>Stats</h3><div className="stats-scroll"><table><thead><tr><th>Stat</th><th>Value</th><th>Base</th><th>IV</th><th>EV</th></tr></thead><tbody>{Object.entries(STAT_LABELS).map(([id,label])=><tr key={id}><th className={natureClass(mon.nature,id)}>{label}<NatureArrow nature={mon.nature} stat={id}/></th><td className={natureClass(mon.nature,id)}>{mon.stats?.[id]??(id==="hp"?mon.maxhp:"—")}</td><td>{reference?.baseStats?.[id]??"—"}</td><td>{mon.ivs?.[id]??"—"}</td><td>{mon.evs?.[id]??0}</td></tr>)}</tbody></table></div><NatureLegend nature={mon.nature} labels={STAT_LABELS}/></section>
- {mode!=="details"&&<div className="pyramid-detail-action" aria-label={itemLabel(mode)+" choices"}><h3>{itemLabel(mode)}</h3><p>{mode==="natureMint"?"Choose a different Nature. Its stat effects apply immediately for this expedition.":"Choose a different legal normal ability for this run."}</p>
- {mode==="natureMint"?<AppSelect label="New nature" value={nature} onChange={e=>setNature(e.target.value)}><option value="">Select nature</option>{NATURE_NAMES.filter(n=>n!==mon.nature).map(n=><option value={n} key={n}>{natureLabel(n)}</option>)}</AppSelect>:<div className="pyramid-ability-options">{alternates.map(a=><button type="button" key={a} className="btn secondary" aria-pressed={ability===a} onClick={()=>setAbility(a)}>{a}</button>)}</div>}
- {error&&<p role="alert">{error}</p>}<button type="button" className="btn primary" disabled={!usable||!count(mode)||(mode==="natureMint"?!nature||nature===mon.nature:!alternates.includes(ability))} onClick={apply}>Use {itemLabel(mode)}</button><button type="button" className="btn ghost" disabled={busy} onClick={()=>setMode("details")}>Cancel</button></div>}
+
  <section className="pyramid-familiar-moves" aria-label="Current moves"><h3>Moves</h3><div className="learned-moves detail-current-moves">{(mon.moves||[]).map(m=><div key={m.id} className={"detail-move-row move-card-surface "+(m.pp===0?"pyramid-move-empty":"")} aria-label={moveLabel(m.id)+", "+m.pp+"/"+m.maxpp+" PP"}><MoveCardContent move={{...(catalog.moves[m.id]||{name:moveLabel(m.id),type:"Normal"}),currentPP:m.pp,maxPP:m.maxpp}}/><span className="sr-only">{m.pp}/{m.maxpp} PP</span></div>)}</div></section>
- <p className="muted small">Changes affect only this expedition. Your real Pokémon and Bag stay unchanged.</p>
+ <p className="muted small">Run traits and supplies affect only this expedition. Your real Pokémon and Bag stay unchanged.</p>
  </div>
- </section></div>,document.body);
+ </SwipePage></div>,document.body);
 }
-function PyramidTeam({run,lead,setLead,onDetails,busy}){
- return <section className="panel pyramid-team-card" aria-label="Expedition team"><header className="pyramid-panel-heading"><h2>Expedition team</h2><span className="muted small">Tap for details</span></header>
- <div className="pyramid-team-grid">{asTeam(run).map(m=><div key={m.id} className="pyramid-team-member" data-lead={lead===m.id}>
- <button type="button" className="pyramid-team-mon" disabled={run.phase==="battle"} onClick={()=>onDetails(m.id)} aria-label={"View "+monLabel(m)+" · Lv. "+m.level+" details"}><div className="pyramid-team-sprite"><Sprite species={m.species} form={m.form} gender={m.gender} shiny={m.shiny} size={52}/>{m.status&&<span className="pyramid-status">{m.status.toUpperCase()}</span>}</div>
+function PyramidTeam({run,lead,setLead,onDetails,busy,target,onTarget}){
+ return <section className="panel pyramid-team-card" aria-label="Expedition team"><header className="pyramid-panel-heading"><h2>Expedition team</h2><span className="muted small">{target?"Tap again for details":"Tap to select"}</span></header>
+ <div className="pyramid-team-grid">{asTeam(run).map(m=><div key={m.id} className="pyramid-team-member" data-lead={lead===m.id} data-target={target===m.id}>
+ <button type="button" className="pyramid-team-mon" disabled={run.phase==="battle"||busy} aria-pressed={target===m.id} onClick={()=>target===m.id?onDetails(m.id):onTarget(m.id)} aria-label={target===m.id?"View "+monLabel(m)+" · Lv. "+m.level+" details":"Select "+monLabel(m)+" for items"}><div className="pyramid-team-sprite"><Sprite species={m.species} form={m.form} gender={m.gender} shiny={m.shiny} size={52}/>{target===m.id&&<span className="pyramid-target-mark" aria-hidden="true"><Icon name="check" size={12}/></span>}{m.status&&<span className="pyramid-status">{m.status.toUpperCase()}</span>}</div>
  <strong>{monLabel(m)}</strong><small className="pyramid-member-level">Lv. {m.level}</small><span className="pyramid-held-small">{m.item?<><ItemIcon id={m.item} size={15}/>{itemLabel(m.item)}</>:null}</span><div className={"pyramid-hp "+(m.hp/m.maxhp<.34?"low":m.hp/m.maxhp<.65?"mid":"")}><i style={{width:`${100*m.hp/Math.max(1,m.maxhp)}%`}}/></div><span className="pyramid-team-hp">{m.hp}/{m.maxhp} HP</span><span className="pyramid-team-pp">{ppOf(m)}/{maxPPOf(m)} PP</span></button>
  <button type="button" className="pyramid-lead-select" aria-pressed={lead===m.id} aria-label={lead===m.id?monLabel(m)+" is lead":"Set "+monLabel(m)+" as lead"} disabled={busy||m.hp<=0||run.phase==="battle"} onClick={()=>setLead(m.id)}>{lead===m.id?"✓ Lead":"Set lead"}</button>
  </div>)}</div></section>;
@@ -193,18 +193,25 @@ function PayoutStrip({run}){
  if(run.rewardEligible===false)return null;
  return <div className="pyramid-reward-strip"><span><small>Secured at checkpoint</small><b>{run.bankedBP||0} BP</b></span><span><small>At risk</small><b>{run.unbankedBP||0} BP</b></span><span><small>Next checkpoint</small><b>{run.cleared>=FULL?"Summit":"Floor "+nextCheckpoint(run.cleared)}</b></span></div>;
 }
-function Bag({run,busy,onAction,onDetails}){
- const [open,setOpen]=useState(false),[target,setTarget]=useState(null),[ether,setEther]=useState(false);
- const team=asTeam(run),mon=team.find(m=>m.id===target)||team[0],supplies=displaySupplies(run.supplies),usable=supplies.filter(([id])=>!["evolutionToken",...PYRAMID_BALL_TYPES.map(b=>b.id)].includes(id));
- const use=(item,move)=>onAction("item",{item,targetId:mon.id,...(move?{move}:{})});
- return <section className="panel pyramid-bag" aria-label="Pyramid run-only supplies"><header className="pyramid-panel-heading"><h2>Run-only supplies</h2>{usable.length>0&&<button type="button" className="btn secondary pyramid-bag-open" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?"Close bag":"Open bag"}<Icon name={open?"down":"chevron"} size={15}/></button>}</header>
+function Bag({run,busy,onAction,onDetails,target,onTarget}){
+ const [open,setOpen]=useState(false),[ether,setEther]=useState(null);
+ const team=asTeam(run),mon=team.find(m=>m.id===target),supplies=displaySupplies(run.supplies),usable=supplies.filter(([id])=>!["evolutionToken",...PYRAMID_BALL_TYPES.map(b=>b.id)].includes(id));
+ useEffect(()=>setEther(null),[target]);
+ const use=(item,move)=>mon&&onAction("item",{item,targetId:mon.id,...(move?{move}:{})});
+ const cannotUse=(id,n)=>busy||!mon||!n||(["potion","superpotion","hyperpotion","maxpotion"].includes(id)&&(!mon.hp||mon.hp>=mon.maxhp))||(["revive","maxrevive"].includes(id)&&!!mon.hp)||(id==="antidote"&&!mon.status)||(["ether","maxether"].includes(id)&&(!mon.hp||!(mon.moves||[]).some(m=>m.pp<m.maxpp)))||(id==="abilityPill"&&!(mon.abilityOptions||[]).some(a=>a!==mon.ability));
+ const apply=id=>["ether","maxether"].includes(id)?setEther(id):["natureMint","abilityPill"].includes(id)?onDetails(mon.id,id):use(id);
+ const toggle=()=>{if(!open&&!mon&&team[0])onTarget(team[0].id);setOpen(v=>!v);setEther(null);};
+ return <section className="panel pyramid-bag" aria-label="Pyramid run-only supplies"><header className="pyramid-panel-heading"><h2>Run-only supplies</h2>{usable.length>0&&<button type="button" className="btn secondary pyramid-bag-open" aria-expanded={open} onClick={toggle}>{open?"Close bag":"Open bag"}<Icon name={open?"down":"chevron"} size={15}/></button>}</header>
  {run.floor===1&&run.room===1&&run.phase==="boon"&&<p className="pyramid-start-note">Your free starter pack{run.starterKit?" · "+pyramidStarterKitLabel(run.starterKit):""}, provided on entry. Your personal Bag is untouched.</p>}
- {!supplies.length?<p className="pyramid-start-note">No supplies remaining. Find more in the Pyramid or buy them at Supply Shops.</p>:<div className="pyramid-supply-grid">{supplies.map(([id,n])=><span key={id}><ItemIcon id={itemSprite(id)} size={22}/><b>×{n}</b><small>{itemLabel(id)}</small></span>)}</div>}
+ {mon&&usable.length>0&&<p className="pyramid-bag-selection" aria-live="polite"><Icon name="check" size={14}/> Use on <strong>{monLabel(mon)}</strong></p>}
+ {!supplies.length?<p className="pyramid-start-note">No supplies remaining. Find more in the Pyramid or buy them at Supply Shops.</p>:<div className="pyramid-supply-grid">{supplies.map(([id,n])=>{const content=<><ItemIcon id={itemSprite(id)} size={22}/><b>×{n}</b><small>{itemLabel(id)}</small></>;return !open&&mon&&usable.some(([k])=>k===id)?<button key={id} type="button" className="pyramid-supply-use" aria-label={"Use "+itemLabel(id)+" on "+monLabel(mon)} disabled={cannotUse(id,n)} onClick={()=>apply(id)}>{content}</button>:<span key={id}>{content}</span>;})}</div>}
  {open&&mon&&usable.length>0&&<div className="pyramid-event">
- <div className="pyramid-bag-targets">{team.map(m=><button className="btn secondary" key={m.id} aria-pressed={m.id===mon.id} onClick={()=>{setTarget(m.id);setEther(null);}}><Sprite species={m.species} shiny={m.shiny} size={32}/>{monLabel(m)}</button>)}</div>
- {usable.map(([id,n])=><button key={id} className="btn secondary" disabled={busy||!n||(["potion","superpotion","hyperpotion","maxpotion"].includes(id)&&(!mon.hp||mon.hp>=mon.maxhp))||(["revive","maxrevive"].includes(id)&&!!mon.hp)||(id==="antidote"&&!mon.status)||(["ether","maxether"].includes(id)&&(!mon.hp||!(mon.moves||[]).some(m=>m.pp<m.maxpp)))||(id==="abilityPill"&&!(mon.abilityOptions||[]).some(a=>a!==mon.ability))} onClick={()=>["ether","maxether"].includes(id)?setEther(id):["natureMint","abilityPill"].includes(id)?onDetails(mon.id,id):use(id)}><ItemIcon id={itemSprite(id)} size={24}/> Use {itemLabel(id)} · {n} left</button>)}
- {ether&&usable.some(([id])=>id===ether)&&<div className="pyramid-move-grid">{(mon.moves||[]).map(m=><button className="btn secondary" key={m.id} disabled={busy||m.pp>=m.maxpp} onClick={()=>{setEther(null);use(ether,m.id);}}>{moveLabel(m.id)} · {m.pp}/{m.maxpp}</button>)}</div>}
+ {usable.map(([id,n])=><button key={id} className="btn secondary" disabled={cannotUse(id,n)} onClick={()=>apply(id)}><ItemIcon id={itemSprite(id)} size={24}/> Use {itemLabel(id)} · {n} left</button>)}
+
  <p className="muted small">Supplies are used only between battles and never affect your real Bag.</p></div>}
+ {ether&&mon&&usable.some(([id])=>id===ether)&&createPortal(<div className="catch-summary-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)setEther(null);}}><section className="panel catch-summary pyramid-end-dialog pyramid-ether-dialog" role="dialog" aria-modal="true" aria-label={"Restore PP for "+monLabel(mon)}>
+ <h2>{itemLabel(ether)}</h2><div className="pyramid-ether-target"><Sprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={38}/><strong>{monLabel(mon)}</strong></div>
+ <div className="pyramid-move-grid" aria-label="Choose a move">{(mon.moves||[]).map(m=><button type="button" className="btn secondary" key={m.id} disabled={busy||m.pp>=m.maxpp} onClick={async()=>{const r=await use(ether,m.id);if(r?.ok!==false)setEther(null);}}>{moveLabel(m.id)} · {m.pp}/{m.maxpp}</button>)}</div><button type="button" className="btn secondary" disabled={busy} onClick={()=>setEther(null)}>Cancel</button></section></div>,document.body)}
  </section>;
 }
 function Route({run,busy,onAction,lead}){
@@ -306,7 +313,7 @@ export function PyramidBattleResult({result,run,busy,error,onAction,onDone}){
    {run?.reward?.memoryOffers?.length>0&&<p className="pyramid-result-cap">Remembered move ready after the encounter reward.</p>}
    {(supplies.length>0||held.length>0||moves.length>0||evolutions.length>0||relics.length>0)&&<div className="pyramid-result-loot" aria-label="Loot and choices"><h4>Loot & growth choices</h4><div>{supplies.map(v=><span key={v.id}><ItemIcon id={itemSprite(v.id)} size={21}/> {itemLabel(v.id)} ×{v.quantity}</span>)}{held.map(id=><span key={id}><ItemIcon id={id} size={20}/> {itemLabel(id)}</span>)}{moves.length>0&&<span>{moves.length} new {moves.length===1?"move":"moves"}</span>}{evolutions.length>0&&<span>{evolutions.length} {evolutions.length===1?"evolution":"evolutions"}</span>}{relics.length>0&&<span><Icon name="star" size={16}/> Relic choice</span>}</div></div>}
    </>}
-   {lost&&<p className="muted">{practice?"Practice run ended. No BP awarded.":(result?.bankedBP||summary?.bankedBP||0)+" BP secured."+(result?.forfeitedBP>0?" "+result.forfeitedBP+" unbanked BP forfeited.":"")}</p>}
+   {lost&&<p className="muted">{practice?"Run ended. No BP awarded.":(result?.bankedBP||summary?.bankedBP||0)+" BP secured."+(result?.forfeitedBP>0?" "+result.forfeitedBP+" unbanked BP forfeited.":"")}</p>}
    {error&&<p role="alert" className="muted small">{error}</p>}
    <button type="button" className="btn primary pyramid-result-done" disabled={busy||capturePending} onClick={()=>needsPicker?setPickerOpen(true):onDone()}>{needsPicker||newDraft&&capturePending?"Continue":"Continue to Pyramid"}</button>
    {pickerOpen&&<PyramidRewardPicker run={run} busy={busy} error={error} onAction={onAction} onDone={onDone}/>}
@@ -336,7 +343,7 @@ function Reward({run,busy,onAction}){
  if(isBattleReward&&!growthChoices)return null;
  return <section className="panel pyramid-event pyramid-growth" aria-label="Growth rewards">
  {!reward.shop&&<header><h2>{isBattleReward?"Growth choices":run.selected?.kind==="event"?"Ancient shrine":run.selected?.kind==="recovery"?"Recovery room":"Room rewards"}</h2></header>}
- {!isBattleReward&&reward.floorAward&&<div className="pyramid-safe-floor-award" aria-label="Floor rewards"><strong><Icon name="check" size={18}/> Floor {run.floor} complete</strong><span>{run.rewardEligible===false?"Practice · No BP":"+"+reward.floorAward.bpEarned+" BP"+(reward.floorAward.bpSecured>0?" · "+reward.floorAward.bpSecured+" secured":"")}</span>{reward.floorAward.bpCapped>0&&<small>{reward.floorAward.bpCapped} BP exceeded today's cap.</small>}</div>}
+ {!isBattleReward&&reward.floorAward&&<div className="pyramid-safe-floor-award" aria-label="Floor rewards"><strong><Icon name="check" size={18}/> Floor {run.floor} complete</strong><span>{run.rewardEligible===false?"No BP":"+"+reward.floorAward.bpEarned+" BP"+(reward.floorAward.bpSecured>0?" · "+reward.floorAward.bpSecured+" secured":"")}</span>{reward.floorAward.bpCapped>0&&<small>{reward.floorAward.bpCapped} BP exceeded today's cap.</small>}</div>}
  {reward.shop&&<SupplyShop run={run} busy={busy} onAction={onAction}/>}
  <RelicOffers run={run} busy={busy} onAction={onAction}/>
  {!isBattleReward&&<MasteryUnlocks reward={reward}/>}
@@ -360,26 +367,39 @@ function remainingRewards(run){
  if(r.relicOffers?.length)labels.push("Pyramid Relic");
  return labels;
 }
+function canSafelyEnd(run){
+ if(!run||pendingDraft(run)||pendingRecruit(run)||run.reward?.draftPending)return false;
+ return (run.phase==="reward"&&(run.rewardDraft||run.room===3)&&run.cleared===run.floor)||
+  (["route","boon"].includes(run.phase)&&run.room===1&&run.cleared>0&&run.cleared===run.floor-1);
+}
+function EndRunDialog({run,busy,action,onAction,onClose}){
+ const practice=run.rewardEligible===false,extract=action==="extract",finish=action==="descend";
+ const remaining=remainingRewards(run),safe=extract||finish;
+ return createPortal(<div className="catch-summary-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose();}}>
+ <section className="panel catch-summary pyramid-skip-modal pyramid-end-dialog" role="dialog" aria-modal="true" aria-label={extract?"Confirm extraction":finish?"Finish expedition?":"Confirm abandonment"}>
+ <span className={"pyramid-end-icon "+(safe?"safe":"unsafe")}><Icon name={safe?"check":"close"} size={25}/></span>
+ <h2>{finish?"Summit conquered":extract?"End run?":"Abandon run?"}</h2>
+ {safe?<p>{practice?"Finish this climb and keep permanent mastery progress. No BP is awarded.":"Keep BP already secured. Any unbanked BP is awarded at extraction, subject to the daily cap."}</p>:<p>{practice?"End this climb early. Permanent mastery and collection progress are kept.":"Keep secured BP only. All unbanked BP is forfeited."}</p>}
+ <div className="pyramid-end-glance"><span><small>Floors cleared</small><strong>{run.cleared}/30</strong></span><span><small>{practice?"Battle Points":safe?"BP secured / at risk":"BP forfeited"}</small><strong>{practice?"No BP":safe?(run.bankedBP||0)+" / "+(run.unbankedBP||0):(run.unbankedBP||0)}</strong></span></div>
+ <p className="pyramid-end-disclaimer">Run-only supplies, money and team changes stay behind.</p>
+ {!!remaining.length&&<p className="pyramid-end-disclaimer">Unclaimed choices: {remaining.join(", ")}.</p>}
+ <button type="button" className={"btn "+(safe?"primary":"danger")} disabled={busy} onClick={async()=>{const response=await onAction(action);if(response?.ok!==false)onClose();}}>{finish?"Finish expedition":extract?practice?"End run":"Extract":"Abandon expedition"}</button>
+ <button type="button" className="btn secondary" disabled={busy} onClick={onClose}>Stay here</button>
+ </section></div>,document.body);
+}
 function ProgressActions({run,busy,onAction}){
- const [confirm,setConfirm]=useState(null);
- const practice=run.rewardEligible===false;
+ const [confirm,setConfirm]=useState(false);
  const floorClear=run.cleared>=run.floor;
- const routeExtract=(run.phase==="route"||run.phase==="boon")&&run.room===1&&run.cleared>0&&run.cleared===run.floor-1;
- const canContinue=run.phase==="reward"||run.phase==="cleared",canExtract=floorClear&&canContinue||routeExtract;
+ const canContinue=run.phase==="reward"||run.phase==="cleared";
  const unresolved=remainingRewards(run),nextAct=actLabel(actOf(run)+1);
- if(!canContinue&&!canExtract)return null;
+ if(!canContinue)return null;
+ const blocked=busy||pendingDraft(run)||pendingRecruit(run)||run.reward?.draftPending;
  const label=floorClear?(run.cleared===FULL?"Finish expedition":isChampionFloor(run)?"Continue to "+nextAct:"Descend to Floor "+(run.floor+1)):"Continue to Room "+((run.room||1)+1);
- const go=action=>{if(action==="extract"||run.cleared===FULL){setConfirm(action);}else onAction(action);};
+ const note=!floorClear?(run.reward?.shop?"Continuing closes the shop.":"Unchosen rewards are left behind."):run.cleared===FULL?"All Acts completed.":null;
  return <section className="pyramid-progress-actions" aria-label="Expedition progression" data-shop={!!run.reward?.shop}>
- {canContinue&&<button type="button" className="btn primary pyramid-continue" disabled={busy||pendingDraft(run)||pendingRecruit(run)||run.reward?.draftPending} onClick={()=>go("descend")}>{label}{unresolved.length>0&&!pendingDraft(run)&&!pendingRecruit(run)&&!run.reward?.draftPending?" · Skip choices":""}<Icon name="chevron" size={18}/></button>}
- {canExtract&&<button type="button" className="btn secondary pyramid-extract" disabled={busy||pendingDraft(run)||pendingRecruit(run)||run.reward?.draftPending} onClick={()=>go("extract")}>{practice?"End practice run":"Extract"}</button>}
- {canContinue&&<p className="pyramid-progress-note">{floorClear?(run.cleared===FULL?(practice?"All Acts completed. Finish practice.":"All Acts completed. Finalize secured rewards."):practice?"HP, PP and status carry forward.":"HP, PP and status carry forward. A loss forfeits unbanked BP."):run.reward?.shop?"Continuing closes the shop.":"Unchosen rewards are left behind."}{unresolved.length>0&&" "+unresolved.length+" optional reward "+(unresolved.length===1?"type":"types")+" left."}</p>}
- {confirm&&createPortal(<div className="catch-summary-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busy)setConfirm(null);}}><section className="panel catch-summary pyramid-skip-modal" role="dialog" aria-modal="true" aria-label={confirm==="extract"?"Confirm extraction":"Finish expedition?"}>
- <h2>{confirm==="extract"?(practice?"End practice run?":"Extract now?"):"Finish expedition?"}</h2>
- <p className="muted">{confirm==="extract"?(practice?"Finish this practice attempt. No BP is awarded; your run-team progress, supplies and money are discarded.":"Keep any BP already secured. Unbanked BP is awarded at extraction, subject to the daily cap. Your run-team progress, supplies and money are discarded."):"Finish the expedition. Remaining optional choices, run supplies and money will be left behind."}</p>
- {unresolved.length>0&&<ul>{unresolved.map(x=><li key={x}>{x}</li>)}</ul>}
- <button type="button" className="btn primary" disabled={busy} onClick={async()=>{const response=await onAction(confirm);if(response?.ok!==false)setConfirm(null);}}>{confirm==="extract"?(practice?"End practice":"Extract"):"Finish expedition"}</button>
- <button type="button" className="btn secondary" disabled={busy} onClick={()=>setConfirm(null)}>Stay here</button></section></div>,document.body)}
+ <button type="button" className="btn primary pyramid-continue" disabled={blocked} onClick={()=>run.cleared===FULL?setConfirm(true):onAction("descend")}>{label}{unresolved.length>0&&!pendingDraft(run)&&!pendingRecruit(run)&&!run.reward?.draftPending?" · Skip choices":""}<Icon name="chevron" size={18}/></button>
+ {(note||unresolved.length>0)&&<p className="pyramid-progress-note">{note}{note&&unresolved.length>0?" ":""}{unresolved.length>0&&unresolved.length+" optional reward "+(unresolved.length===1?"type":"types")+" left."}</p>}
+ {confirm&&<EndRunDialog run={run} busy={busy} action="descend" onAction={onAction} onClose={()=>setConfirm(false)}/>}
  </section>;
 }
 function SavedPyramidCapture({player,run,children}){
@@ -389,7 +409,8 @@ function SavedPyramidCapture({player,run,children}){
 }
 export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack,onResume,resumeSummary=false,onSummaryDone}){
  const run=pyramid?.run,last=pyramid?.lastRun;
- const [leadId,setLeadId]=useState(null),[confirm,setConfirm]=useState(false),[detail,setDetail]=useState(null);
+ const [leadId,setLeadId]=useState(null),[confirm,setConfirm]=useState(false),[detail,setDetail]=useState(null),[itemTarget,setItemTarget]=useState(null);
+ useEffect(()=>setItemTarget(null),[run?.id]);
  const summaryKey=run?.phase==="reward"?run.id+":"+run.floor+":"+run.room:null;
  const [resumeResult,setResumeResult]=useState(()=>pendingDraft(run)||pendingRecruit(run)||resumeSummary?summaryKey:null);
  useEffect(()=>{if(summaryKey&&(pendingDraft(run)||pendingRecruit(run)||resumeSummary))setResumeResult(summaryKey);},[summaryKey,run?.reward?.draftOffers,run?.reward?.catch,run?.reward?.recruit,resumeSummary]);
@@ -408,9 +429,11 @@ export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack
  const showDetails=(id,mode="details")=>setDetail({id,mode});
  const detailMon=run?.team?.find(m=>m.id===detail?.id);
  const lead=run?.team?.find(m=>m.id===leadId&&m.hp>0)?.id||run?.team?.find(m=>m.hp>0)?.id;
+ const safeEnd=canSafelyEnd(run),summit=run?.cleared===FULL&&safeEnd;
+ const target=run?.team?.some(m=>m.id===itemTarget)?itemTarget:null;
  return <section ref={pageRef} className="region-browser pyramid-page"><header className="subpage-heading pyramid-page-heading"><BackButton label="Back to Battle Frontier" onClick={onBack}/><h1 className="page-title"><Icon name="battle" size={24}/> Battle Pyramid</h1></header>
  {error&&<p role="alert" className="battle-action-error">{error}</p>}
- {!run?last?<FrontierResultCard label="Pyramid expedition result" title={last.reason==="defeat"||last.reason==="abandoned"?"Expedition ended":last.reason==="victory"?"Summit conquered":"Safe extraction"} subtitle={(typeof last.rewardEligible==="boolean"?(last.rewardEligible?"BP-eligible climb · ":"Practice run · "):"")+"Completed "+last.cleared+" floors · "+(last.champions||[]).length+"/3 Champions"} bp={last.rewardEligible===false?0:last.bankedBP||0} total={last.rewardEligible===false?undefined:player.tower?.bp} progress={{total:3,done:(last.champions||[]).length,text:last.cleared+" of "+FULL+" floors cleared"}} streak={last.cleared} best={pyramid.best||last.cleared} statsLabels={["Floors cleared","Best floor"]} notes={[...(Array.isArray(last.mastery)?last.mastery.filter(m=>m.runs||m.damage||m.bestFloor||m.eliteWins||m.championWins||m.knockouts||m.supportMoves||m.acts?.length).map(m=>"Mastery · "+speciesLabel(m.species)+": "+[m.runs?m.runs+" expedition":null,m.damage?m.damage.toLocaleString()+" damage":null,m.bestFloor?"floor "+m.bestFloor:null,m.eliteWins?m.eliteWins+" Elite wins":null,m.championWins?m.championWins+" Champion wins":null,m.knockouts?m.knockouts+" KOs":null,m.supportMoves?m.supportMoves+" support moves":null,m.acts?.length?"Act "+m.acts.join(", "):null,m.naturesUnlocked?.length?"new natures: "+m.naturesUnlocked.join(", "):null,m.abilitiesUnlocked?.length?"new abilities: "+m.abilitiesUnlocked.map(slot=>speciesData(m.species)?.abilities?.[slot]||"lineage slot "+(slot+1)).join(", "):null,m.memoriesUnlocked?.length?"move memories: "+m.memoriesUnlocked.map(moveLabel).join(", "):null].filter(Boolean).join(" · ")):[]),...(last.rewardEligible===false?["Practice attempt · No BP awarded"]:[]),...((last.relics||[]).length?["Relics discovered: "+last.relics.length]:[]),...((last.champions||[]).length?[(last.champions||[]).map(a=>actLabel(a)+" Champion").join(" • ")+" defeated"]:[]),...(last.forfeitedBP?[`${last.forfeitedBP} unbanked BP forfeited`]:[]),...(last.cappedBP?[`${last.cappedBP} BP exceeded the daily cap` ]:[]),...(Number.isFinite(last.moneyEarned)?["Run money earned "+formatMoney(last.moneyEarned)+" · spent "+formatMoney(last.moneySpent)]:[]),...(last.moneyDiscarded?["Unspent "+formatMoney(last.moneyDiscarded)+" left behind"]:[])]} footnote="Your Pokémon, personal Bag and wallet are unchanged. Remaining Pyramid supplies and money stay behind." onDone={onBack} doneLabel="Return to Frontier"/>:<section className="panel pyramid-event"><h2>No expedition active</h2><button className="btn primary" onClick={onBack}>Back to Frontier</button></section>:<>
+ {!run?last?<PyramidExpeditionResult last={last} best={pyramid.best} totalBP={player.tower?.bp} onDone={onBack}/>:<section className="panel pyramid-event"><h2>No expedition active</h2><button className="btn primary" onClick={onBack}>Back to Frontier</button></section>:<>
  {resultVisible?<section className="pyramid-saved-summary" aria-label="Saved battle summary"><SavedPyramidCapture key={summaryKey} player={player} run={run}>{playing=><PyramidBattleResult run={run} busy={busy||playing} error={error} onAction={onAction} onDone={doneSummary}/>}</SavedPyramidCapture></section>:<>
  <FloorHero run={run}/><ProgressActions key={run.floor+":"+run.room+":"+run.phase} run={run} busy={busy} onAction={onAction}/><div className="pyramid-content-grid"><div className="pyramid-main-column">
  {run.phase==="boon"&&<BoonSelect key={actOf(run)} run={run} busy={busy} onAction={onAction}/>}
@@ -418,11 +441,12 @@ export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack
  {run.phase==="battle"&&<section className="panel pyramid-event"><h2>Battle in progress</h2><p>Your battle is saved. Resume from where you stopped.</p><button className="btn primary" disabled={busy} onClick={onResume}>Resume battle</button></section>}
  {run.phase==="reward"&&<Reward key={run.floor+":"+run.room} run={run} busy={busy} onAction={onAction}/>}
 
- <PayoutStrip run={run}/></div><div className="pyramid-side-column"><PyramidTeam run={run} lead={lead} setLead={setLeadId} onDetails={showDetails} busy={busy}/>{run.phase!=="battle"&&<Bag key={run.floor} run={run} busy={busy} onAction={onAction} onDetails={showDetails}/>}</div></div>
- <details className="panel pyramid-run-detail" aria-label="Expedition details"><summary><span><strong>Expedition details</strong><small>{(run.boons||[]).length} boons · {(run.relics||[]).length} relics · Log</small></span><Icon name="chevron" size={18}/></summary><div className="pyramid-run-detail-body"><ActiveBoons run={run}/><RelicStrip run={run}/>{!!run.history?.length&&<details className="panel pyramid-history"><summary>Expedition log</summary>{run.history.slice(-8).reverse().map((row,i)=><p key={i}>{typeof row==="string"?row:row.text||row.label||row.message||row.kind}</p>)}</details>}</div></details>
+ <PayoutStrip run={run}/></div><div className="pyramid-side-column"><PyramidTeam run={run} lead={lead} setLead={setLeadId} onDetails={showDetails} busy={busy} target={target} onTarget={setItemTarget}/>{run.phase!=="battle"&&<Bag key={run.floor} run={run} busy={busy} onAction={onAction} onDetails={showDetails} target={target} onTarget={setItemTarget}/>}</div></div>
+ <details className="panel pyramid-run-detail" aria-label="Expedition details"><summary><span><strong>Expedition details</strong><small>{(run.boons||[]).length} {(run.boons||[]).length===1?"boon":"boons"} · {(run.relics||[]).length} {(run.relics||[]).length===1?"relic":"relics"} · Log</small></span><Icon name="chevron" size={18}/></summary><div className="pyramid-run-detail-body"><ActiveBoons run={run}/><RelicStrip run={run}/>{!!run.history?.length&&<details className="panel pyramid-history"><summary>Expedition log</summary>{run.history.slice(-8).reverse().map((row,i)=><p key={i}>{typeof row==="string"?row:row.text||row.label||row.message||row.kind}</p>)}</details>}</div></details>
  {detailMon&&<MonDetails key={detail.id+":"+detail.mode} mon={detailMon} run={run} busy={busy} onAction={onAction} onClose={()=>setDetail(null)} initialMode={detail.mode}/>}
  </>}
- <div className="pyramid-run-actions"><button className="btn secondary pyramid-pause" disabled={busy} onClick={onBack}>Save & pause</button>
- <button className="btn ghost pyramid-pause" disabled={busy} onClick={()=>setConfirm(v=>!v)}>Abandon run</button></div>{confirm&&<section className="panel pyramid-event"><p>{run.rewardEligible===false?"Abandon practice? Run team progress, supplies and money will be discarded. No BP is awarded.":"Abandon this expedition? Keep secured BP only; all unbanked BP is forfeited."}</p><button className="btn danger" disabled={busy} onClick={()=>onAction("abandon")}>Abandon expedition</button><button className="btn ghost" onClick={()=>setConfirm(false)}>Cancel</button></section>}</>}
+ <div className={"pyramid-run-actions"+(summit?" single":"")}><button className="btn secondary pyramid-pause" disabled={busy} onClick={onBack}>Save &amp; pause</button>
+ {!summit&&<button className="btn ghost pyramid-pause" disabled={busy} onClick={()=>setConfirm(true)}>{safeEnd?"End run":"Abandon run"}</button>}</div>{confirm&&run&&<EndRunDialog run={run} busy={busy} action={safeEnd?"extract":"abandon"} onAction={onAction} onClose={()=>setConfirm(false)}/>}</>}
+
  </section>;
 }

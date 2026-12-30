@@ -114,8 +114,8 @@ test("Successful real API capture unlocks the base starter even when keeping cur
  await expect(notice).toContainText(species+" unlocked permanently");await expect(notice).toContainText("even if you keep your current team");await photo(page,"capture-permanent-unlock");
  await saved.getByRole("button",{name:"Keep current team"}).click();await expect(notice).toBeVisible();await expect(saved).toContainText("Current expedition team unchanged.");await photo(page,"capture-kept-team");
  await saved.getByRole("button",{name:"Continue",exact:true}).click();await page.getByRole("button",{name:"Skip this reward"}).click();
- await page.getByRole("button",{name:"Abandon run"}).click();await page.getByRole("button",{name:"Abandon expedition"}).click();
- const result=page.getByRole("region",{name:"Pyramid expedition result"});await expect(result).toContainText("Mastery · Charmander");await photo(page,"mastery-run-recap");
+ await page.getByRole("button",{name:"End run",exact:true}).click();await page.getByRole("dialog",{name:"Confirm extraction"}).getByRole("button",{name:/Extract|End run/}).click();
+ const result=page.getByRole("region",{name:"Pyramid expedition result"});await expect(result).toContainText("Charmander");await photo(page,"mastery-run-recap");
  const final=await f.ok("me",undefined,0);expect(final.tower.pyramid.collection.find(r=>r.species===species)).toMatchObject({rank:0,iv:11});expect(final.items).toEqual(before.items);expect(final.party.map(m=>({id:m.id,species:m.species,level:m.level}))).toEqual(before.party.map(m=>({id:m.id,species:m.species,level:m.level})));
  await result.getByRole("button",{name:"Return to Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();const hub=hubOf(page);await expect(hub.getByRole("region",{name:"Last climb"})).toBeVisible();await expect(hub.getByRole("region",{name:"Last climb"})).toContainText("cleared");await photo(page,"dated-climb-returning");await hub.getByRole("button",{name:"Select Team",exact:true}).click();await expect(page.getByRole("dialog",{name:"How to climb the Pyramid"})).toHaveCount(0);const picker=pickerOf(page);const collection=picker.getByRole("region",{name:"Pyramid collection"});await expect(collection.locator(".pyramid-collection-mon")).toHaveCount(4);await collection.getByLabel("Search Pyramid collection").fill(species);await expect(collection.getByRole("button",{name:new RegExp("Select "+species)})).toBeVisible();await photo(page,"capture-unlocked-next-picker");
  }finally{for(const fn of cleanup.reverse())await fn()}
@@ -197,7 +197,7 @@ test("Checkpoint-earned nature and ability unlocks are visibly permanent and off
  const before=await ui(page,f),run=before.tower.pyramid.run;
  const unlocks=page.getByRole("region",{name:"Permanent mastery unlocks"});await expect(unlocks).toContainText("Adamant nature");const ability=run.reward.masteryUnlocks.find(u=>u.kind==="ability");await expect(unlocks).toContainText(ability.label+" ability");await unlocks.scrollIntoViewIfNeeded();await photo(page,"checkpoint-trait-unlocks");
  const summary=page.getByRole("region",{name:"Saved battle summary"});if(await summary.isVisible()) {if(run.reward.catch)await summary.getByRole("button",{name:"Leave wild Pokémon"}).click();if(run.reward.draftOffers?.length||run.reward.draftPending){await summary.getByRole("button",{name:"Continue",exact:true}).click();await page.getByRole("button",{name:"Skip this reward"}).click();}else await summary.getByRole("button",{name:"Continue to Pyramid"}).click();}
- await page.getByRole("button",{name:"Abandon run"}).click();await page.getByRole("button",{name:"Abandon expedition"}).click();
+ await page.getByRole("button",{name:"End run",exact:true}).click();await page.getByRole("dialog",{name:"Confirm extraction"}).getByRole("button",{name:/Extract|End run/}).click();
  const after=await f.ok("me",undefined,0);expect(after.tower.pyramid.collection.find(m=>m.species==="Charmander").natures).toContain("Adamant");expect(after.tower.pyramid.collection.find(m=>m.species==="Machop").abilities.some(a=>a.name===ability.label&&a.available)).toBe(true);
  await page.getByRole("button",{name:"Return to Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await clickPyramidHubAction(page);
  const picker=pickerOf(page),collection=picker.getByRole("region",{name:"Pyramid collection"});
@@ -234,7 +234,7 @@ test("Large collection stays independently scrollable, supports type/search and 
 test("Practice entry header is red; support and damage qualify once per shared mastery tier",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){seed(p);p.tower.pyramid={dailyEntry:{day:gameDay()},collection:{Charmander:{species:"Charmander",runs:0,damage:1200,supportMoves:65,bestFloor:0}}};}});
- const before=await ui(page,f);const picker=pickerOf(page),status=picker.getByRole("region",{name:"Practice run entry"});
+ const before=await ui(page,f);const picker=pickerOf(page),status=picker.getByRole("region",{name:"No BP climb entry"});
  await expect(status).toContainText("No BP");await expect(status).not.toContainText("Practice");await expect(status.locator("[data-eligible=false]")).toBeVisible();
  expect(await status.locator("[data-eligible=false]").evaluate(el=>getComputedStyle(el).color)).toBe("rgb(255, 156, 156)");
  await expect(picker.getByRole("button",{name:"Start Climb"})).toBeEnabled();await photo(page,"practice-red-header");

@@ -7,7 +7,7 @@ import { gameDay, gameWeek } from "../shared/reset-clock.js";
 import { coopCounter } from "../shared/cooperative-research.js";
 import { battleRoomFixture } from "./test-support/battle-room-fixture.js";
 import { useBasePP, movesFor } from "../shared/battle.js";
-import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
+import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidBattleSeed, PYRAMID_RANDOM_VERSION, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 const {Battle}=createRequire(import.meta.url)("pokemon-showdown");
 const now=Date.UTC(2026,11,31,18);
@@ -991,13 +991,13 @@ test("daily eligibility consumed at first validated entry, unlimited free practi
  assert.equal(startPyramid(saved,opts,14,nextAgain).rewardEligible,true);
 });
 
-test("two authenticated players receive identical daily maps and boons; retry same map, no tickets, no exposed seed",{timeout:60000},async t=>{
+test("two authenticated players receive identical daily maps and boons; practice fresh maps, no tickets, no exposed seed",{timeout:60000},async t=>{
  const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p){p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{},run:null};p.tickets=0;}});
  const body=i=>collectionBody;
- const [a,b]=await Promise.all([f.ok("pyramid/start",body(0),0),f.ok("pyramid/start",body(1),1)]);
+ const [a,b,c]=await Promise.all([f.ok("pyramid/start",body(0),0),f.ok("pyramid/start",body(1),1),f.ok("pyramid/start",body(2),2)]);
  const ra=a.player.tower.pyramid.run,rb=b.player.tower.pyramid.run;
  assert.equal(ra.rewardEligible,true);assert.equal(rb.rewardEligible,true);assert.equal(ra.entryDay,rb.entryDay);
- assert.deepEqual(ra.map,rb.map);assert.deepEqual(ra.boonOffers,rb.boonOffers);
+ assert.deepEqual(ra.map,rb.map);assert.deepEqual(ra.boonOffers,rb.boonOffers);assert.deepEqual(ra.map,c.player.tower.pyramid.run.map);assert.deepEqual(ra.boonOffers,c.player.tower.pyramid.run.boonOffers);
  assert.equal(a.player.tickets,0);assert.equal(b.player.tickets,0);
  assert.equal(a.player.pyramidDailySeedVersion,1);assert.equal(a.player.tower.pyramid.dailySeedVersion,1);assert.equal(a.player.pyramidPrivate,undefined);
  const api=(r,x,i,status=200)=>f.ok("pyramid/action",{id:r.id,revision:r.revision,...x},i,status);
@@ -1006,14 +1006,28 @@ test("two authenticated players receive identical daily maps and boons; retry sa
  assert.deepEqual(ra2.map,rb2.map);
  assert.ok(ra2.nodes.length>=2);
  const first=await api(ra2,{action:"choose",nodeId:ra2.nodes[0].id},0);
+ const rc=c.player.tower.pyramid.run,rc2=(await api(rc,{action:"boon",boonId:ra.boonOffers[0].id},2)).player.tower.pyramid.run;
+ const same=await api(rc2,{action:"choose",nodeId:rc2.nodes[0].id},2);
+ assert.equal(first.battle.opponent.species,same.battle.opponent.species);assert.equal(first.battle.opponent.level,same.battle.opponent.level);
+ assert.equal(first.battle.opponent.gender,same.battle.opponent.gender);assert.deepEqual(first.battle.opponentBalls,same.battle.opponentBalls);
  const other=await api(rb2,{action:"choose",nodeId:rb2.nodes[1].id},1);
  assert.notDeepEqual(first.player.tower.pyramid.run.map.visited,other.player.tower.pyramid.run.map.visited);
  const saved=(await f.ok("pyramid",undefined,0)).player.tower.pyramid.run;assert.deepEqual(saved.map,first.player.tower.pyramid.run.map);
  await api(saved,{action:"abandon"},0);
  const retry=(await f.ok("pyramid/start",body(0),0)).player;
  assert.equal(retry.tickets,0);assert.equal(retry.tower.pyramid.run.rewardEligible,false);
- assert.deepEqual(retry.tower.pyramid.run.map,ra.map);
- await api(retry.tower.pyramid.run,{action:"abandon"},0);
+ assert.notDeepEqual(retry.tower.pyramid.run.map,ra.map);
+ const maps=new Set([JSON.stringify(ra.map),JSON.stringify(retry.tower.pyramid.run.map)]),foes=new Set();
+ let practice=retry.tower.pyramid.run;
+ for(let i=0;i<5;i++){
+   if(i){const next=(await f.ok("pyramid/start",body(0),0)).player;practice=next.tower.pyramid.run;assert.equal(next.tickets,0);assert.equal(practice.rewardEligible,false);maps.add(JSON.stringify(practice.map));}
+   practice=(await api(practice,{action:"boon",boonId:practice.boonOffers[0].id},0)).player.tower.pyramid.run;
+   const played=await api(practice,{action:"choose",nodeId:practice.nodes[0].id},0),live=played.player.tower.pyramid.run;
+   foes.add(played.battle.opponent.species);
+   const resumed=await f.ok("pyramid",undefined,0);assert.deepEqual(resumed.player.tower.pyramid.run,live);assert.equal(resumed.battle.opponent.species,played.battle.opponent.species);
+   await api(live,{action:"abandon"},0);
+ }
+ assert.equal(maps.size,6);assert.ok(foes.size>=3);
  await f.ok("pyramid/start",{ids:[0,1,2].map(j=>`${f.names[0]}-${j}`)},0,400);
 });
 
@@ -1673,4 +1687,50 @@ test("last started Pyramid team and legal mastery loadout survive abandon, recru
  // A malformed historic preference never becomes a valid starting roster.
  saved.tower.pyramid.lastStarterTeam={species:["Machop","Machop","Mew"]};
  assert.equal(pyramidAccess(saved,now).lastStarterTeam,null);
+});
+
+test("versioned node RNG breaks same-floor lane repetition while old active seed remains exactly Shellos on all three branches",()=>{
+ const p=fixture(),r=startPyramid(p,collectionBody,1,now);chooseBoon(p,r);assert.equal(r.randomVersion,PYRAMID_RANDOM_VERSION);
+ assert.deepEqual(r.nodes.map(x=>x.kind),["trainer","trainer","trainer"]);
+ const initial=JSON.parse(JSON.stringify(p)),newSpecies=new Set(),newSeeds=new Set();
+ for(const node of r.nodes){
+   const copy=structuredClone(initial),run=copy.tower.pyramid.run;
+   const selected=pyramidBattleSetup(copy,run,node.id,undefined,now);newSpecies.add(selected.foes[0].species);newSeeds.add(pyramidBattleSeed(copy,run));
+   const replay=structuredClone(initial),rr=replay.tower.pyramid.run,same=pyramidBattleSetup(replay,rr,node.id,undefined,now);
+   assert.deepEqual(selected.foes,same.foes);assert.equal(pyramidBattleSeed(copy,run),pyramidBattleSeed(replay,rr));
+   const legacy=structuredClone(initial),old=legacy.tower.pyramid.run;delete old.randomVersion;
+   const original=pyramidBattleSetup(legacy,old,node.id,undefined,now);assert.equal(original.foes[0].species,"Shellos");
+ }
+ assert.equal(newSeeds.size,3);assert.ok(newSpecies.size>=2);
+});
+
+test("practice selection streams preserve shop stock, shrine, draft, relic and catch choices across persisted reloads",()=>{
+ let counts={shop:0,event:0,elite:0,wild:0};const variants={shop:new Set(),event:new Set(),elite:new Set(),wild:new Set()};
+ for(let seed=1;seed<=48;seed++){
+   for(const kind of ["supply","event","elite","wild"]){
+     const p=fixture(),r=startPyramid(p,collectionBody,seed,now);chooseBoon(p,r);
+     r.floor=5;r.act=1;r.actFloor=5;r.room=1;
+     const row={id:"5-1-lane-0",kind,label:kind,floor:5,room:1,column:0,nextIds:[]};
+     r.nodes=[row];r.map.current=[row.id];r.rewardEligible=false;
+     const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;
+     if(kind==="supply"||kind==="event"){
+       pyramidBattleSetup(p,r,row.id,undefined,now);pyramidBattleSetup(saved,rr,row.id,undefined,now);
+       assert.deepEqual(r.reward,rr.reward);assert.deepEqual(r.supplies,rr.supplies);
+       if(kind==="supply"){counts.shop++;variants.shop.add(JSON.stringify(r.reward.shop.items));}
+       else{counts.event++;variants.event.add(JSON.stringify({history:r.history.at(-1)?.text,supplies:r.supplies,team:r.team.map(m=>m.hp)}));}
+     }else{
+       const e=choose(p,r,row),ee=choose(saved,rr,row);
+       assert.deepEqual(e.setup.foes,ee.setup.foes);win(p,r,e);win(saved,rr,ee);assert.deepEqual(r.reward,rr.reward);
+       if(kind==="elite"){counts.elite++;variants.elite.add(r.reward.relicOffers.map(x=>x.id).join(","));}
+       else{
+         counts.wild++;const before=r.supplies.ball;
+         if(r.reward.catch){action(p,r,"catch");action(saved,rr,"catch");assert.deepEqual(r.reward,rr.reward);assert.equal(r.supplies.ball,before-1);assert.equal(r.supplies.ball,rr.supplies.ball);}
+         variants.wild.add(JSON.stringify({species:e.setup.foes[0].species,catch:r.reward.catchOutcome,relics:r.reward.relicOffers,draft:r.reward.draftOffers?.map(x=>x.label)}));
+       }
+     }
+     assert.equal(p.tower.bp,0);
+   }
+ }
+ assert.ok(variants.shop.size>=15);assert.ok(variants.event.size>=3);assert.ok(variants.elite.size>=20);assert.ok(variants.wild.size>=10);
+ console.log("Pyramid persisted variation",JSON.stringify({counts,unique:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.size]))}));
 });

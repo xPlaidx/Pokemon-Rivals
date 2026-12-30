@@ -74,7 +74,7 @@ function Rankings({p,s,api,initialBoard="featured"}) {
  <div className="season-scope">{["friends","all"].map(x=><button key={x} className={scope===x?"selected":""} onClick={()=>setScope(x)}>{x==="friends"?"Friends":"All trainers"}</button>)}</div>
  {!data?<p className="muted">{error||"Loading rankings…"}</p>:!rows?.length?<p className="muted">No scores yet.</p>:rows.map(r=><div key={r.name} className={"season-rank-row"+(r.name===p.name?" you":"")}><span className={"season-rank-number r"+r.rank}>{r.rank}</span><span className="season-trainer"><TrainerPortrait avatar={r.avatar}/></span><div><strong>{r.name}{r.name===p.name?" (you)":""}</strong></div><span className="season-score"><strong>{r.score}</strong><small>{board==="annual"?"points":board==="pyramid"?"floors":"wins"}</small></span></div>)}
  </section>
- {board==="pyramid"?<p className="muted small season-center">Best floors cleared on your BP-eligible daily attempts. Practice never ranks. Featured Season crowns and annual standings stay separate.</p>:<section className="panel season-crown"><Seal num="★" size={54}/><div><strong>Season Champion</strong><p>{data?.crowns?.length?data.crowns.map(x=>x.name).join(", "):"Highest featured streak wins if at least two trainers reach Bronze. Ties share the crown."}</p></div></section>}<p className="muted small season-center">Only trainer names, ranks and scores are visible. Teams stay private.</p></>;
+ {board==="pyramid"?<p className="muted small season-center">Best floors cleared on your BP-eligible daily attempts. Repeat climbs do not rank. Featured Season crowns and annual standings stay separate.</p>:<section className="panel season-crown"><Seal num="★" size={54}/><div><strong>Season Champion</strong><p>{data?.crowns?.length?data.crowns.map(x=>x.name).join(", "):"Highest featured streak wins if at least two trainers reach Bronze. Ties share the crown."}</p></div></section>}<p className="muted small season-center">Only trainer names, ranks and scores are visible. Teams stay private.</p></>;
 }
 function Ribbon({p,s,r,onRibbon,busy}){
  const [chosen,setChosen]=useState("");
@@ -86,8 +86,8 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
  if(info?.version!==1)return null;
  const used=!!py?.dailyEntry?.used,eligible=!!py?.dailyEntry?.eligible&&!used;
  const canResume=!!run,other=!!v.active&&v.active.facility!=="pyramid";
- const subtitle=run?run.rewardEligible===true?"Daily run active":"Practice run active":used?"Used · Practice only":"Free · Available";
- const action=canResume?"Resume Pyramid expedition":used?"Practice Pyramid":"Enter daily Pyramid";
+ const subtitle=run?run.rewardEligible===true?"Daily run active":"Run active · No BP":used?"No BP · Free":"Free · Available";
+ const action=canResume?"Resume Pyramid expedition":used?"Enter Pyramid":"Enter daily Pyramid";
  return <section className="panel season-feature season-pyramid" aria-label="Pyramid side challenge">
   <div className="season-feature-top"><span className="eyebrow">DAILY SIDE CHALLENGE</span><span className="season-pyramid-icon"><svg aria-hidden="true" width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M2 24 15 2l13 22H2Zm5-8h16m-13 8 5-8 5 8m-9-16h8"/></svg></span></div>
   <h3>Battle Pyramid</h3><p>Clear as many of the 30 floors as you can. Only the first BP-eligible run each day counts toward this separate monthly leaderboard.</p>
@@ -98,7 +98,7 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
   {!live&&<small className="muted">{s.end<=v.day?"Season complete. Scores are final.":"Starts with this season. No additional featured entry or tickets required."}</small>}
   {live&&info.unlocked&&readOnly&&<small className="muted">Pyramid expeditions are played in Rivals on iPhone.</small>}
   <button type="button" className="btn secondary" onClick={onRanks}>View Pyramid rankings</button>
-  <small className="muted">Separate from the featured ranked entry. Normal BP cap applies; practice does not award BP or rank.</small>
+  <small className="muted">Separate from the featured ranked entry. Normal BP cap applies; repeat climbs do not award BP or rank.</small>
  </section>;
 }
 export function SeasonPage({player:p,onBack,onEnter,onClaim,onRibbon,loadRanks,busy,initialTab="overview",initialSeasonId=null,readOnly=false,onSelectSeason,onPyramid}) {

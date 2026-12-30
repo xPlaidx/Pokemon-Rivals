@@ -1379,3 +1379,130 @@ html body .pyramid-browse-popup .pyramid-browse-card .pyramid-build-copy>strong{
 .pyramid-full-map-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;border-block:1px solid var(--line)}
 .pyramid-full-map-done.btn{width:100%;min-height:44px;flex:none}
 @media(orientation:landscape) and (min-width:640px){.pyramid-full-map-dialog.panel{width:min(64vw,520px);max-height:90dvh;padding:9px;gap:6px}.pyramid-full-map-head h2{font-size:1rem}}
+
+/* Expedition page and final receipt: restrained, uncluttered, accessible. */
+html body .pyramid-page .pyramid-run-detail.panel{padding:0}
+.pyramid-page .pyramid-run-detail>summary{min-height:48px;padding:9px 14px;gap:10px}
+.pyramid-page .pyramid-run-detail>summary>span{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
+.pyramid-page .pyramid-run-detail>summary strong{font-size:.92rem}
+.pyramid-page .pyramid-run-detail>summary small{font-size:.72rem}
+.pyramid-page .pyramid-run-actions.single{grid-template-columns:1fr}
+.pyramid-end-dialog{display:grid;gap:12px;padding:18px;text-align:center}
+.pyramid-end-dialog h2{margin:0;text-align:center}
+.pyramid-end-dialog p{margin:0;line-height:1.4}
+.pyramid-end-icon,.pyramid-receipt-emblem{display:grid;place-items:center;justify-self:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--sheet));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line))}
+.pyramid-end-icon.unsafe{color:var(--danger,#f68c89);border-color:var(--danger,#f68c89)}
+.pyramid-end-glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 0;border-block:1px solid var(--line)}
+.pyramid-end-glance>span{display:grid;gap:3px;min-width:0}
+.pyramid-end-glance small,.pyramid-end-disclaimer{font-size:.78rem;color:var(--muted)}
+.pyramid-end-glance strong{font-size:1.1rem}
+.pyramid-page .pyramid-receipt.panel{padding:16px;display:grid;gap:13px;max-width:560px;width:100%;justify-self:center;box-shadow:none;overflow:visible}
+.pyramid-receipt-hero{display:grid;gap:6px;text-align:center;justify-items:center;padding:4px 3px 12px;border-bottom:1px solid var(--line)}
+.pyramid-receipt-emblem{width:50px;height:50px;margin-bottom:2px}
+.pyramid-receipt.is-summit .pyramid-receipt-emblem{color:var(--pyramid-gold);border-color:var(--pyramid-gold)}
+.pyramid-receipt.is-ended .pyramid-receipt-emblem{color:var(--muted);border-color:var(--line);background:var(--sheet)}
+.pyramid-receipt-hero h2{font-size:clamp(23px,6.3vw,30px);line-height:1.15;letter-spacing:-.025em}
+.pyramid-receipt-hero p{font-size:.82rem;color:var(--muted)}
+.pyramid-receipt-depth{width:100%;display:grid;gap:7px;margin-top:5px}
+.pyramid-receipt-depth b{font-size:2rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.pyramid-receipt-depth>div:first-child span{font-size:.88rem;color:var(--muted)}
+.pyramid-receipt-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pyramid-receipt-acts>div{display:grid;gap:4px}
+.pyramid-receipt-acts span{font-size:.62rem;color:var(--muted)}
+.pyramid-receipt-ticks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
+.pyramid-receipt-ticks i{height:6px;border-radius:2px;background:var(--line)}
+.pyramid-receipt-ticks i.done{background:var(--accent)}
+.pyramid-receipt-stats{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.pyramid-receipt-stats>div{padding:5px 3px;min-width:0}
+.pyramid-receipt-stats>div+div{border-left:1px solid var(--line)}
+.pyramid-receipt-stats dt{font-size:.7rem;color:var(--muted);line-height:1.2}
+.pyramid-receipt-stats dd{margin:3px 0 0;font-size:1.55rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.pyramid-receipt-stats dd small{font-size:.73rem;color:var(--muted);font-weight:600}
+.pyramid-receipt-bp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--sheet))}
+.pyramid-receipt-bp>span:first-child{display:grid;gap:2px}
+.pyramid-receipt-bp small,.pyramid-receipt-wallet{font-size:.73rem;color:var(--muted)}
+.pyramid-receipt-bp b{font-size:1.2rem;color:var(--accent)}
+.pyramid-receipt-loss{color:var(--muted);font-size:.76rem}
+.pyramid-receipt-section{display:grid;gap:6px;min-width:0}
+.pyramid-receipt-section h3{display:flex;align-items:center;justify-content:space-between;font-size:1rem;margin:0 0 1px}
+.pyramid-receipt-section h3 svg{color:var(--accent)}
+.pyramid-receipt-section ul{list-style:none;margin:0;padding:0;display:grid}
+.pyramid-receipt-master-row{display:flex;align-items:center;gap:9px;min-width:0;padding:5px 0}
+.pyramid-receipt-master-row+.pyramid-receipt-master-row{border-top:1px solid var(--line)}
+.pyramid-receipt-master-row>div{display:grid;gap:3px;min-width:0;flex:1}
+.pyramid-receipt-master-row strong{font-size:.88rem}
+.pyramid-receipt-master-row small{font-size:.73rem;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.pyramid-receipt-unlocks{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:.72rem;color:var(--accent)}
+.pyramid-receipt-unlocks span{display:inline-flex;align-items:center;gap:3px}
+.pyramid-receipt-details{border-block:1px solid var(--line);min-width:0}
+.pyramid-receipt-details summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 0;cursor:pointer;list-style:none}
+.pyramid-receipt-details summary::-webkit-details-marker{display:none}
+.pyramid-receipt-details summary strong{font-size:.82rem}
+.pyramid-receipt-details summary span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.74rem}
+.pyramid-receipt-details[open] summary svg{transform:rotate(90deg)}
+.pyramid-receipt-detail-body{padding:0 0 10px;color:var(--muted);font-size:.76rem;display:grid;gap:6px}
+.pyramid-receipt-detail-body dl{display:grid;gap:5px;margin:0}
+.pyramid-receipt-detail-body dl>div{display:flex;justify-content:space-between;gap:8px}
+.pyramid-receipt-detail-body dd{margin:0;color:var(--text)}
+.pyramid-receipt-foot{color:var(--muted);font-size:.73rem;line-height:1.4}
+.pyramid-receipt-done.btn{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+@media (max-width:350px){.pyramid-page .pyramid-receipt.panel{padding:12px;gap:10px}.pyramid-receipt-stats dt{font-size:.65rem}.pyramid-receipt-acts{gap:5px}}
+html body .pyramid-page .pyramid-run-detail.panel{padding:4px}
+.pyramid-page .pyramid-run-detail>summary{min-height:44px;padding:6px 10px}
+.pyramid-page .pyramid-receipt.panel{padding:14px;gap:9px}
+.pyramid-receipt-hero{gap:5px;padding:3px 2px 10px}
+.pyramid-receipt-emblem{width:42px;height:42px;margin-bottom:0}
+.pyramid-receipt-depth{gap:5px;margin-top:3px}
+.pyramid-receipt-master-row{padding:4px 0}
+.pyramid-receipt-bp{padding:8px 11px}
+@media(max-width:350px){.pyramid-page .pyramid-receipt.panel{padding:12px;gap:8px}}
+
+/* Item targeting is independent from the lead. Selected cards take a distinct
+   tint; the compact supply tiles are actionable without a second picker. */
+.pyramid-team-member[data-target=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--surface))}
+.pyramid-team-member[data-lead=true]:not([data-target=true]){border-color:var(--line)}
+.pyramid-team-member[data-lead=true] .pyramid-lead-select[aria-pressed=true]{color:var(--accent)}
+.pyramid-team-sprite{position:relative}
+.pyramid-target-mark{position:absolute;top:3px;right:3px;width:19px;height:19px;display:grid;place-items:center;background:var(--accent);color:var(--ink);border-radius:50%;pointer-events:none}
+.pyramid-page .pyramid-bag-selection{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.75rem;line-height:1.25}
+.pyramid-bag-selection svg,.pyramid-bag-selection strong{color:var(--accent)}
+.pyramid-bag .pyramid-supply-grid .pyramid-supply-use{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:3px;gap:3px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--text);border-radius:9px;padding:7px 4px;min-height:44px;cursor:pointer}
+.pyramid-bag .pyramid-supply-grid .pyramid-supply-use:disabled{border-color:var(--line);background:var(--surface);opacity:.6;cursor:default}
+.pyramid-bag .pyramid-supply-grid .pyramid-supply-use small{font-size:.72rem}
+.pyramid-page:has(.pyramid-run-actions){padding-bottom:12px}
+.pyramid-ether-target{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text)}
+.pyramid-ether-dialog .pyramid-move-grid{grid-template-columns:1fr;gap:8px}
+.pyramid-ether-dialog .pyramid-move-grid .btn{min-height:44px}
+
+/* Reuse the ordinary Pokémon details modal, hero, nickname and trait UI.
+   Only run-specific sizing / HP and the landscape three-column layout differ. */
+html body .pyramid-detail-backdrop > .pyramid-mon-details.modal.detail-modal {
+ width:100%; max-width:410px; padding:18px; gap:0;
+ max-height:calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 36px);
+}
+html body .pyramid-detail-backdrop .pyramid-mon-details>.panel-heading {margin:0 0 10px;gap:10px;flex:none}
+html body .pyramid-detail-backdrop .pyramid-mon-details>.panel-heading h2 {text-align:left;margin:0;font-size:1.15rem;line-height:1.2}
+html body .pyramid-detail-scroll.pokemon-values .pyramid-familiar-hero {gap:10px;align-items:center;padding:0 0 6px;margin:6px 0 8px}
+html body .pyramid-detail-scroll.pokemon-values .pyramid-familiar-hero h2 {justify-content:flex-start;text-align:left;gap:.35em;flex-wrap:nowrap;line-height:1.15;font-size:clamp(1.05rem,5vw,1.55rem);letter-spacing:-.04em;margin:0}
+.pyramid-familiar-hero h2 .name-edit {min-width:0;overflow-wrap:anywhere;text-align:left}
+.pyramid-familiar-hero h2 .pokemon-identity-marks {align-self:center;margin-top:0}
+html body .pyramid-familiar-hero>.sprite {flex:0 0 112px;width:112px;height:132px}
+.pyramid-familiar-hero .type-list {gap:4px}
+.pyramid-nickname-control {grid-column:1/-1}
+.pyramid-nickname-control form>label {min-width:0}
+.pyramid-nickname-control form input {max-width:100%;min-width:0;font-size:16px}
+.pyramid-nickname-control p[role=alert] {flex-basis:100%}
+.pyramid-familiar-facts dd .ability-info-button {overflow-wrap:anywhere}
+.pyramid-familiar-facts dd:has(.ability-info-button) {cursor:pointer;min-height:30px}
+@media(max-width:350px){
+ html body .pyramid-detail-backdrop > .pyramid-mon-details.modal.detail-modal {padding:12px}
+ html body .pyramid-familiar-hero>.sprite {flex-basis:90px;width:90px;height:106px}
+ html body .pyramid-detail-scroll.pokemon-values .pyramid-familiar-hero h2 {font-size:1.3rem}
+ html body .pyramid-familiar-stats table :is(th,td){padding:4px 3px;font-size:.69rem}
+}
+@media(orientation:landscape) and (min-width:640px){
+ html body .pyramid-detail-backdrop > .pyramid-mon-details.modal.detail-modal {max-width:760px;padding:10px 12px;max-height:calc(100dvh - 20px)}
+ html body .pyramid-familiar-hero>.sprite {flex-basis:76px;width:76px;height:76px}
+ html body .pyramid-detail-scroll.pokemon-values .pyramid-familiar-hero h2 {font-size:1.15rem}
+ .pyramid-nickname-control {grid-row:3}
+}

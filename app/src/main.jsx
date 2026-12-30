@@ -731,7 +731,7 @@ function App() {
   const currentRoom = rooms.find((r) => r.id === roomId);
   const activeBattle = currentRoom?.battle || battle;
   const pyramidBattleEligibility=activeBattle?.tower?.facility==="pyramid"?(p?.tower?.pyramid?.run?.rewardEligible??activeBattle.tower.result?.rewardEligible):undefined;
-  const pyramidBattleMode=typeof pyramidBattleEligibility==="boolean"?(pyramidBattleEligibility?"Daily":"Practice"):null;
+  const pyramidBattleMode=typeof pyramidBattleEligibility==="boolean"?(pyramidBattleEligibility?"Daily":"No BP"):null;
   // A presentation completion confirms the exact last event the stage has
   // played, not merely that a previous asynchronous animation has finished.
   // The key includes each visit so a callback from an unmounted field never
@@ -4360,7 +4360,7 @@ function App() {
             ? "Forfeit this battle? Your friend will win."
             : activeBattle?.tournament ? "Withdraw from this tournament match?"
             : battle?.tower
-              ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this practice attempt.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
+              ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this climb.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
             : battle?.kind === "trainer"
               ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
               : "Leave this battle? Your current encounter will end.",
@@ -5738,7 +5738,7 @@ function App() {
                   >
                     <div className="battle-heading-actions">
                       <div className="battle-utility-row">
-                        {!activeBattle?.tournament && !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${pyramidBattleMode?(pyramidBattleEligibility?"Daily Challenge, BP eligible":"Practice run, no BP"):((p.tower?.bp||0)+" Battle Points")}`}>{["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {pyramidBattleMode||((p.tower?.bp||0)+" BP")}</span>}
+                        {!activeBattle?.tournament && !normalizedFriendBattle && !/^simulated-/.test(battle?.kind || "") && (battle?.tower || activeBattle?.tower) && <span className="battle-tower-progress" aria-label={`${facilityName(battle || activeBattle)} ${["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "floor" : "battle"} ${(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)}, ${pyramidBattleMode?(pyramidBattleEligibility?"Daily Challenge, BP eligible":"Repeat climb, no BP"):((p.tower?.bp||0)+" Battle Points")}`}>{["tower","pyramid"].includes(facilityOf(battle || activeBattle)) ? "Floor" : "Battle"} {(activeBattle?.tower || battle?.tower)?.battle || ((p.tower?.run?.wins || 0) + 1)} · {pyramidBattleMode||((p.tower?.bp||0)+" BP")}</span>}
                         {activeBattle && renderBattleMessages(true)}
                         {renderFieldTools()}
                       </div>
@@ -6138,7 +6138,7 @@ function App() {
                                               ? "Forfeit this battle? Your friend will win."
                                               : activeBattle?.tournament ? "Withdraw from this tournament match?"
                                               : battle?.tower
-                                                ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this practice attempt.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
+                                                ? `Retire from the ${facilityName(battle)}? ${facilityOf(battle)==="pyramid"?(pyramidBattleEligibility===false?"No BP is awarded for this climb.":"Keep secured BP; unbanked BP is lost."):"Your streak ends here; what you won so far still counts."}`
                                                 : battle?.kind === "trainer"
                                                   ? "Forfeit this trainer battle? It counts as a loss and the trainer needs time before another battle."
                                                   : battle?.kind === "wild"

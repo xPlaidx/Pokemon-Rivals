@@ -251,7 +251,7 @@ function masteryView(species,row={}){
   const natures=[...new Set(["Hardy",...(Array.isArray(row?.natures)?row.natures:[])])].filter(x=>NATURE_NAMES.includes(x));
   const abilities=[...new Set([0,...(Array.isArray(row?.abilitySlots)?row.abilitySlots:[])])].filter(slot=>Number.isSafeInteger(slot)&&slot>=0).map(slot=>({slot,name:speciesData(species).abilities[slot]||null,available:!!speciesData(species).abilities[slot]}));
   const memories=Object.entries(row?.memories||{}).map(([move,uses])=>memoryView(species,move,uses)).filter(Boolean);
-  return {...clean,rank,iv:Math.min(31,11+2*rank),natures,abilities,memories};
+  return {...clean,...(typeof row.nickname==="string"&&row.nickname?{nickname:row.nickname}:{}),rank,iv:Math.min(31,11+2*rank),natures,abilities,memories};
 }
 function pyramidRelicJournal(p){
   return PYRAMID_RELICS.filter(relic=>safeCount(p.tower?.pyramid?.relicJournal?.[relic.id])>0).map(relic=>({...relic,discoveries:safeCount(p.tower.pyramid.relicJournal[relic.id])}));
@@ -404,7 +404,24 @@ const branchDefs={
   guardian:{label:"Floor Guardian",description:"Defeat the Guardian to clear this floor"},
   champion:{label:"Act Champion",description:"Defeat the three-Pokémon Champion to complete this Act"},
 };
-const floorRandom=(p,run,salt=0)=>rng((p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x6c8e9cf5)^salt)>>>0);
+// A committed branch needs its own stream: two lanes on the same floor
+// previously shared the exact foe, draft, shop and catch randomness. Hash
+// the stable public node identity (never player/UUID) into each private
+// room stream. Legacy/active saves retain their original entropy domain.
+export const PYRAMID_RANDOM_VERSION=2;
+function roomNodeSalt(run,node=run.selected){
+  if(run.randomVersion!==PYRAMID_RANDOM_VERSION||!node?.id)return 0;
+  let hash=0x811c9dc5;
+  for(const ch of `${node.id}|${node.kind}`)hash=Math.imul(hash^ch.charCodeAt(0),0x01000193);
+  // Avalanche the FNV input before XOR with the existing room salts.
+  hash=Math.imul(hash^(hash>>>16),0x85ebca6b);
+  hash=Math.imul(hash^(hash>>>13),0xc2b2ae35);
+  return (hash^(hash>>>16))>>>0;
+}
+const floorRandom=(p,run,salt=0,node)=>rng((p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x6c8e9cf5)^roomNodeSalt(run,node)^salt)>>>0);
+export function pyramidBattleSeed(p,run){
+  return (p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x9e3779b9)^roomNodeSalt(run))>>>0;
+}
 // Slay-the-Spire-style Act graph: lane positions are only presentation;
 // edges enforce the actual server-authoritative legal next-node choices.
 // Same private run seed + Act gives the same map forever, even after reload.
@@ -437,10 +454,21 @@ function makeActMap(p,run){
     }
     rooms.push(row);
   }
+  // Equal-distance paths should not always prefer the left lane. Use a
+  // separate seeded tie-break stream so category/stock/reward rates remain
+  // unchanged, and keep old active runs on their original ordering.
+  const nearestNodes=(nodes,column,row,salt)=>{
+    const ordered=nodes.slice();
+    if(run.randomVersion===PYRAMID_RANDOM_VERSION){
+      const tie=rng((p.pyramidPrivate.seed^Math.imul(act,0xe28f7321)^Math.imul(row+1,0x9e3779b9)^Math.imul(column+1,0x85ebca6b)^salt)>>>0);
+      for(let i=ordered.length-1;i>0;i--){const j=tie(i+1);[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+    }
+    return ordered.sort((a,b)=>Math.abs(a.column-column)-Math.abs(b.column-column));
+  };
   for(let i=0;i<rooms.length-1;i++){
     const from=rooms[i],to=rooms[i+1];
     for(const node of from){
-      const nearest=to.slice().sort((a,b)=>Math.abs(a.column-node.column)-Math.abs(b.column-node.column));
+      const nearest=nearestNodes(to,node.column,i,0x6ea43d21);
       // At least one real forward edge, usually two. Avoid guaranteeing the
       // same option mix everywhere; a route can force combat or a detour.
       node.nextIds.push(nearest[0].id);
@@ -452,7 +480,7 @@ function makeActMap(p,run){
     }
     // Every visible node is reachable from somebody in the preceding row.
     for(const node of to)if(!from.some(n=>n.nextIds.includes(node.id))){
-      const nearest=from.slice().sort((a,b)=>Math.abs(a.column-node.column)-Math.abs(b.column-node.column))[0];
+      const nearest=nearestNodes(from,node.column,i,0xa681f3b7)[0];
       nearest.nextIds.push(node.id);
     }
   }
@@ -550,8 +578,8 @@ export function startPyramid(p,body,seed,now=Date.now()) {
   const rand=rng(seed);
   const team=owned.map((c,i)=>{
     if(isCollection){
-      const choice=starterChoices[c.species]||{},source={species:c.species,nature:choice.nature||"Hardy",abilitySlot:choice.abilitySlot??0,ivs:Object.fromEntries(STAT_KEYS.map(k=>[k,c.iv]))};
-      return {...makeMon(source,c.species,5,`${id}-${i}`,rand,true),masterySpecies:c.species,acquiredMoves:[],...(choice.memoryMove?{memoryMove:choice.memoryMove}:{})};
+      const choice=starterChoices[c.species]||{},source={species:c.species,nickname:c.nickname,nature:choice.nature||"Hardy",abilitySlot:choice.abilitySlot??0,ivs:Object.fromEntries(STAT_KEYS.map(k=>[k,c.iv]))};
+      return {...makeMon(source,c.species,5,`${id}-${i}`,rand,true),masterySpecies:c.species,...(c.nickname?{nickname:c.nickname}:{}),acquiredMoves:[],...(choice.memoryMove?{memoryMove:choice.memoryMove}:{})};
     }
     const source=applyBuild(p,c,builds[c.id]),preview=pyramidEntryPreview(source);
     const choice=builds[c.id],buildId=typeof choice==="object"?choice.buildId:choice;
@@ -559,7 +587,7 @@ export function startPyramid(p,body,seed,now=Date.now()) {
     return {...makeMon(source,preview.species,preview.level,`${id}-${i}`,rand,true),sourceId:c.id,...(build?{sourceBuildId:build.id,sourceBuildName:build.name}:{})};
   });
   if(new Set(team.map(m=>m.species)).size!==3)throw Error("Choose three different evolutionary families.");
-  const run={id,revision:1,startedAt:now,...(isCollection?{collectionVersion:PYRAMID_COLLECTION_VERSION,mastery:[],starterKit:selectedKit.id}:{}),...(daily?{rewardDraft:PYRAMID_REWARD_DRAFT_VERSION,entryDay:entry.day,rewardEligible:entry.eligible}:{}),floor:1,act:1,actFloor:1,room:1,cleared:0,clearedAct:0,champions:[],boons:[],boonOffers:[],boonUses:{},relics:[],phase:"boon",team,nodes:[],reward:null,
+  const run={id,revision:1,startedAt:now,...(isCollection?{collectionVersion:PYRAMID_COLLECTION_VERSION,randomVersion:PYRAMID_RANDOM_VERSION,mastery:[],starterKit:selectedKit.id}:{}),...(daily?{rewardDraft:PYRAMID_REWARD_DRAFT_VERSION,entryDay:entry.day,rewardEligible:entry.eligible}:{}),floor:1,act:1,actFloor:1,room:1,cleared:0,clearedAct:0,champions:[],boons:[],boonOffers:[],boonUses:{},relics:[],phase:"boon",team,nodes:[],reward:null,
     supplies:{...(isCollection?selectedKit.supplies:PYRAMID_START_SUPPLIES)},money:0,moneyEarned:0,moneySpent:0,bankedBP:0,unbankedBP:0,cappedBP:0,history:[]};
   const state=pyramidOf(p);
   if(isCollection)collectionRecords(p);
@@ -586,8 +614,8 @@ const opponentPool=(floor,connected=false)=>speciesList.filter(s=>!legendaryName
   // Keep encounters at natural base stage until players can develop moves;
   // the first two floors avoid common hard immunities/resistances.
   (!connected||floor>4||!parents.has(s.name))&&(!connected||floor>2||!s.types.some(t=>["Ghost","Steel","Rock"].includes(t))));
-function foeTeam(p,run,kind) {
-  const rand=floorRandom(p,run,0x2232b21f);
+function foeTeam(p,run,kind,node) {
+  const rand=floorRandom(p,run,0x2232b21f,node);
   const average=Math.round(run.team.reduce((sum,m)=>sum+m.level,0)/3);
   const act=pyramidAct(run.floor);
   const level=Math.min(PYRAMID_LEVEL_CAP,Math.max(5,average+(kind==="champion"?(run.rewardDraft?[1,3,5][act-1]:3+act):kind==="elite"?1:kind==="guardian"?2:-1)));
@@ -1032,7 +1060,7 @@ export function pyramidBattleSetup(p,run,nodeId,lead,now=Date.now()){
   const healthy=run.team.filter(m=>m.hp>0);
   const first=lead?healthy.find(m=>m.id===lead):healthy[0];
   if(!first)throw Error("Choose a healthy Pokémon to lead.");
-  const foes=foeTeam(p,run,kind);
+  const foes=foeTeam(p,run,kind,node);
   const trainer={id:`pyramid-${run.floor}-${run.room}`,name:kind==="champion"?championName(run.floor):kind==="guardian"?`Pyramid Guardian ${run.floor}`:kind==="elite"?"Elite Explorer":kind==="wild"?"Wild Pokémon":"Pyramid Explorer",pic:kind==="champion"?CHAMPIONS[run.act-1].pic:kind==="guardian"?"sinnoh_veteran":kind==="elite"?"sinnoh_ace_trainer_male":"sinnoh_ruin_maniac",...(kind==="champion"?{kind:"champion",pyramidChampion:true,pyramidAct:run.act}:{})};
   const setup={node,trainer,foes,playerTeam:[first,...run.team.filter(m=>m.id!==first.id)].map(pyramidSet),opponentTeam:foes.map(pyramidSet),
     ai:kind==="wild"?AI.CHECK_BAD_MOVE:trainerAiFlags({kind:isBoss(kind)?"champion":"elite"})|(kind==="champion"?AI.TOWER_MATCHUP|AI.SETUP_FIRST_TURN:0)};
@@ -1185,6 +1213,28 @@ function canExtract(run){return (run.phase==="reward"&&(run.rewardDraft||run.roo
 export function pyramidAction(p,body,now=Date.now()){
   const run=requirePyramidRun(p,body.id,body.revision), action=body.action;
   if(action==="abandon")return finish(p,run,"abandoned",now);
+  if(action==="nickname"){
+    if(run.phase==="battle")throw Error("Finish this battle first.");
+    const m=member(run,body.targetId);
+    if(typeof body.nickname!=="string")throw Error("Enter a nickname.");
+    const value=body.nickname.trim().normalize("NFC");
+    if([...value].length>12||/[\p{Cc}\p{Cf}<>|]/u.test(value))throw Error("Use a nickname of up to 12 characters.");
+    // Only the separate Pyramid family record is changed. Legacy runs without
+    // a family record can rename their run copy, but never their owned Pokémon.
+    const row=run.collectionVersion===PYRAMID_COLLECTION_VERSION&&m.masterySpecies?collectionRecords(p)[m.masterySpecies]:null;
+    if(row){if(value)row.nickname=value;else delete row.nickname;}
+    const affected=row?run.team.filter(x=>x.masterySpecies===m.masterySpecies):[m];
+    for(const target of affected){
+      if(value)target.nickname=value;else delete target.nickname;
+      target.name=value||target.species;
+    }
+    if(row&&run.reward?.recruit?.masterySpecies===m.masterySpecies){
+      const recruit=run.reward.recruit;
+      if(value)recruit.nickname=value;else delete recruit.nickname;
+      recruit.name=value||recruit.species;
+    }
+    return change(run);
+  }
   if(run.rewardDraft&&run.reward?.draftPending&&!["catch","recruit","skipCatch"].includes(action))throw Error("Resolve the defeated wild Pokémon before choosing a reward.");
   if(run.rewardDraft&&run.reward?.draftOffers?.length&&!["draft","skipDraft","draftSkip"].includes(action))throw Error("Choose or skip one reward before continuing.");
   if(run.rewardDraft&&["catch","recruit","skipCatch"].includes(action)&&!run.reward?.draftPending)throw Error("No defeated wild Pokémon is available.");
@@ -1233,7 +1283,7 @@ export function pyramidAction(p,body,now=Date.now()){
     const offer=reward.evolutions.find(x=>x.id===body.targetId),cost=offer?.costs?.[body.species];
     if(cost===undefined||run.supplies.evolutionToken<cost)throw Error("That evolution is not available.");
     const m=member(run,body.targetId),from=m.species,oldMax=m.maxhp;
-    run.supplies.evolutionToken-=cost;m.species=body.species;if(m.name===from)m.name=m.species;
+    run.supplies.evolutionToken-=cost;m.species=body.species;if(!m.nickname&&m.name===from)m.name=m.species;
     if(hasForms(m.species))m.form=formOf(m.species,m.form);else delete m.form;
     const d=dataOf(m);m.ability=d.abilities[m.abilitySlot]||d.abilities[0];
     if(m.species==="Shedinja")m.gender="N";
@@ -1259,7 +1309,7 @@ export function pyramidAction(p,body,now=Date.now()){
       const recruit=structuredClone(p.pyramidPrivate.meta.foes[0]);recruit.id=`${run.id}-recruit-${run.floor}-${run.room}`;
       recruit.hp=Math.max(1,Math.ceil(recruit.maxhp*(hasRelic(run,"relic-nestSigil") ? .75 : .5)));recruit.item=null;refreshTraitView(recruit);
       reward.collectionUnlock=unlockPyramidSpecies(p,recruit.species);
-      if(run.collectionVersion===PYRAMID_COLLECTION_VERSION){recruit.masterySpecies=reward.collectionUnlock.species;recruit.acquiredMoves=recruit.moves.map(m=>m.id);}
+      if(run.collectionVersion===PYRAMID_COLLECTION_VERSION){recruit.masterySpecies=reward.collectionUnlock.species;recruit.acquiredMoves=recruit.moves.map(m=>m.id);const nickname=collectionRecords(p)[recruit.masterySpecies]?.nickname;if(nickname){recruit.nickname=nickname;recruit.name=nickname;}}
       reward.recruit=recruit;reward.catchOutcome="caught";reward.catch=null;
       record(run,reward.collectionUnlock.new?`Caught ${recruit.species}. Unlocked ${reward.collectionUnlock.species} in the Pyramid collection.`:`Caught ${recruit.species} for this run.`);
     }else if(rand(100)<Math.round(fleeRisk*100)){

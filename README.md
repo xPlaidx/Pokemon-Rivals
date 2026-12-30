@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.6.0" src="https://img.shields.io/badge/Main-5.6.0-275775">
-  <img alt="Beta 5.6.7" src="https://img.shields.io/badge/Beta-5.6.7-4b81a5">
+  <img alt="Beta 5.6.8" src="https://img.shields.io/badge/Beta-5.6.8-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -54,16 +54,21 @@ Classic pixel-art battlefields, animated attacks, trainer and legendary introduc
 
 ### Battle Pyramid (Beta)
 
-A daily seeded 30-floor roguelike with its own collectible roster, permanent family mastery, 41 relics, tiered starter supplies, randomized routes, and monthly rankings. Catch defeated wild Pokémon, choose one of three weighted rewards, and climb through three Acts. Free practice keeps mastery progressing after the first BP-eligible daily attempt.
+A daily seeded 30-floor roguelike with its own collectible roster, permanent family mastery, 41 relics, tiered starter supplies, randomized routes, and monthly rankings. Catch defeated wild Pokémon, choose one of three weighted rewards, and climb through three Acts. Repeat climbs generate fresh routes and encounters, and keep mastery progressing after the first BP-eligible daily attempt.
 
 <p align="center"><img src="docs/images/latest-5.6.6/Pyramid-entry.png" width="193" alt="Pyramid entry"><img src="docs/images/latest-5.6.6/Pyramid-collection.png" width="193" alt="Pyramid collection"><img src="docs/images/latest-5.6.6/Pyramid-team.png" width="193" alt="Pyramid team"></p>
 <p align="center"><img src="docs/images/latest-5.6.6/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.6/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.6/Pyramid-rewards.png" width="193" alt="Pyramid rewards"></p>
 <p align="center"><img src="docs/images/latest-5.6.6/Pyramid-mastery.png" width="193" alt="Pyramid mastery"><img src="docs/images/latest-5.6.6/Pyramid-relics.png" width="193" alt="Pyramid relics"><img src="docs/images/latest-5.6.6/Pyramid-seasons.png" width="193" alt="Pyramid seasons"></p>
 
-Latest Beta adds animated captures, a clearer Act map and facility guides and rankings.
+Beta adds animated captures, a clearer Act map and facility guides and rankings.
 
 <p align="center"><img src="docs/images/latest-5.6.7/Frontier-cards.png" width="193" alt="Frontier cards"><img src="docs/images/latest-5.6.7/Facility-guide.png" width="193" alt="Facility guide"><img src="docs/images/latest-5.6.7/Friend-rankings.png" width="193" alt="Friend rankings"></p>
-<p align="center"><img src="docs/images/latest-5.6.7/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
+<p align="center"><img src="docs/images/latest-5.6.8/Capture-motion.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
+
+Latest Beta adds independent repeat-climb routes, persistent Pyramid nicknames, direct item targeting and redesigned extraction receipts.
+
+<p align="center"><img src="docs/images/latest-5.6.8/Repeat-climb.png" width="193" alt="Repeat climb"><img src="docs/images/latest-5.6.8/Climb-controls.png" width="193" alt="Climb controls"><img src="docs/images/latest-5.6.8/Extraction-receipt.png" width="193" alt="Extraction receipt"></p>
+<p align="center"><img src="docs/images/latest-5.6.8/Item-target.png" width="193" alt="Item target"><img src="docs/images/latest-5.6.8/Pyramid-nickname.png" width="193" alt="Pyramid nickname"><img src="docs/images/latest-5.6.8/Nature-popup.png" width="193" alt="Nature popup"><img src="docs/images/latest-5.6.8/Capture-motion.png" width="193" alt="Capture motion"></p>
 
 **[View the complete screenshot gallery →](docs/SHOWCASE.md)**
 
@@ -74,8 +79,8 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.6.0** | 579 | Stable private release |
-| Beta | **5.6.7** | 593 | Private test release |
-| Shared game server | 5.6.7 | 592 | Active |
+| Beta | **5.6.8** | 595 | Private test release |
+| Shared game server | 5.6.8 | 594 | Active |
 
 Updated December 29, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
 

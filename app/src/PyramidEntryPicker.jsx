@@ -54,12 +54,12 @@ function StarterLoadout({row,choice,onChange}){
   <p className="muted small">Choose traits for your next run.</p>
   <div className="pyramid-loadout-card"><label><strong>Nature</strong><select aria-label="Starting nature" value={nature} onChange={event=>update("nature",event.target.value)}>{natures.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
    <small>{effect?.plus&&effect?.minus?<><span className="pyramid-nature-up">↑ {statName[effect.plus]||effect.plus}</span> · <span className="pyramid-nature-down">↓ {statName[effect.minus]||effect.minus}</span></>:"Neutral nature"}</small>
-
+   
   </div>
   <div className="pyramid-loadout-card"><label><strong>Ability</strong><select aria-label="Starting ability" value={ability?.slot??0} onChange={event=>update("abilitySlot",Number(event.target.value))}>{abilities.length?abilities.map(a=><option key={a.slot} value={a.slot}>{a.name}</option>):<option value={0}>Default ability</option>}</select></label>{allAbilities.some(a=>a.available===false)&&<small>An unlocked lineage ability is unavailable on the base species; it cannot be selected at entry.</small>}</div>
   <div className="pyramid-loadout-card"><label><strong>Remembered move</strong><select aria-label="Remembered move" value={memory?.move||""} onChange={event=>update("memoryMove",event.target.value||null)}><option value="">None</option>{unlocked.map(m=><option key={m.move} value={m.move}>{m.name||moveName(m.move)}</option>)}</select></label>
    {memory&&<><small className="pyramid-memory-gate">Offered later · {memoryGate(memory,row.species)}</small>{memory.learnableBy?.length>0&&<small>Learnable forms: {memory.learnableBy.map(v=>speciesLabel(v.species)+" (Lv. "+v.level+")").join(", ")}</small>}</>}
-
+   
   </div>
   <details className="pyramid-trait-help"><summary>How to unlock more traits</summary><p>Use a Nature Mint or Ability Pill, then clear the next checkpoint. Learn a move and successfully use it in five different battles to remember it for future runs.</p></details>
   <h3>Move memories</h3>
@@ -114,7 +114,7 @@ function MasteryDetail({row,onClose,choice,onChange}){
    <section className="pyramid-next-rank" aria-label="Next mastery rank">{next&&rank<10?<><header><strong>Next rank</strong><span>+2 IVs</span></header><b>{next.label}</b><div><div className="pyramid-mastery-track-meter"><i style={{width:next.progress+"%"}}/></div><small>{next.detail}</small></div></>:<strong>Maximum mastery · Perfect starting IVs</strong>}</section>
    <h3>Permanent milestones</h3>
    <div className="pyramid-mastery-tracks"><MilestoneTrack label="Expeditions" value={row.runs} levels={thresholds.runs} description="Reach a checkpoint (Floor 3+) while in the team."/><ContributionTrack row={row}/><MilestoneTrack label="Deepest floor" value={row.bestFloor} levels={thresholds.bestFloor} description="Best cleared floor with this family in the team."/></div>
-   <p className="muted small">Each earned tier adds 2 starting IVs to future runs. Daily and practice runs build the same permanent mastery.</p></>}
+   <p className="muted small">Each earned tier adds 2 starting IVs to future runs. All climbs build the same permanent mastery.</p></>}
    </div><div className="pyramid-dialog-footer"><button type="button" className="btn primary" onClick={onClose}>Done</button></div>
   </section>
  </div>,document.body);
@@ -122,11 +122,11 @@ function MasteryDetail({row,onClose,choice,onChange}){
 function EntryCard({row,index=-1,disabled,toggle,inspect,configured}){
  const selected=index>=0,name=speciesLabel(row.species),types=speciesData(row.species)?.types||[];
  if(!toggle)return <article className="ct-build-pick pyramid-collection-mon pyramid-build-card pyramid-browse-card" style={{"--tint":buildTintOf({species:row.species})}} data-selected="false">
-  <button type="button" className="pyramid-collection-select" aria-label={"Inspect "+name} onClick={inspect}><Sprite species={row.species} size={42}/><span className="pyramid-build-copy"><strong>{name}</strong>{types.length>0&&<span className="ct-types pyramid-card-types" aria-label={types.join(" and ")+" type"}>{types.map(type=><span key={type} className={`type ${type.toLowerCase()}`}>{type}</span>)}</span>}<small className="pyramid-browse-rank">Rank {rankOf(row)}{configured&&<i className="pyramid-loadout-dot" title="Starter loadout selected"/>}</small></span><Icon name="chevron" size={16}/></button>
+  <button type="button" className="pyramid-collection-select" aria-label={"Inspect "+name} onClick={inspect}><Sprite species={row.species} size={42}/><span className="pyramid-build-copy"><strong title={name}>{row.nickname||name}</strong>{types.length>0&&<span className="ct-types pyramid-card-types" aria-label={types.join(" and ")+" type"}>{types.map(type=><span key={type} className={`type ${type.toLowerCase()}`}>{type}</span>)}</span>}<small className="pyramid-browse-rank">Rank {rankOf(row)}{configured&&<i className="pyramid-loadout-dot" title="Starter loadout selected"/>}</small></span><Icon name="chevron" size={16}/></button>
  </article>;
  return <article className="ct-build-pick pyramid-collection-mon pyramid-build-card" style={{"--tint":buildTintOf({species:row.species})}} data-selected={selected}>
   <button type="button" className="pyramid-collection-select" aria-label={toggle?(selected?"Remove ":"Select ")+name+" from Pyramid team":"Inspect "+name} aria-pressed={toggle?selected:undefined} disabled={disabled} onClick={toggle||inspect}>
-   <Sprite species={row.species} size={37}/><span className="pyramid-build-copy"><strong>{name}</strong>{types.length?<span className="ct-types pyramid-card-types" aria-label={types.join(" and ")+" type"}>{types.map(type=><span key={type} className={`type ${type.toLowerCase()}`}>{type}</span>)}</span>:<small>Lv. 5</small>}</span>{selected&&<span className="team-picked-order pyramid-collection-order" aria-hidden="true">{index+1}</span>}
+   <Sprite species={row.species} size={37}/><span className="pyramid-build-copy"><strong title={name}>{row.nickname||name}</strong>{types.length?<span className="ct-types pyramid-card-types" aria-label={types.join(" and ")+" type"}>{types.map(type=><span key={type} className={`type ${type.toLowerCase()}`}>{type}</span>)}</span>:<small>Lv. 5</small>}</span>{selected&&<span className="team-picked-order pyramid-collection-order" aria-hidden="true">{index+1}</span>}
   </button>
   <button type="button" className="pyramid-collection-rank" onClick={inspect} aria-label={"View "+name+" mastery, Rank "+rankOf(row)+", "+ivOf(row)+" IVs"}><span>Rank {rankOf(row)}{configured&&<i className="pyramid-loadout-dot" title="Starter loadout selected"/>}</span><Icon name="chevron" size={17}/></button>
  </article>;
@@ -147,7 +147,7 @@ function isConfigured(choices,row){const c=choices[row.species];return !!(c&&(c.
 function PyramidCollection({roster,choices,names=[],toggle,inspect,busy=false,showHeading=true,inline=false}){
  const [query,setQuery]=useState(""),[type,setType]=useState(""),[limit,setLimit]=useState(6);
  const types=useMemo(()=>[...new Set(roster.flatMap(row=>speciesData(row.species)?.types||[]))].sort(),[roster]);
- const filtered=roster.filter(row=>speciesLabel(row.species).toLowerCase().includes(query.trim().toLowerCase())&&(!type||(speciesData(row.species)?.types||[]).includes(type)));
+ const filtered=roster.filter(row=>(speciesLabel(row.species)+" "+(row.nickname||"")).toLowerCase().includes(query.trim().toLowerCase())&&(!type||(speciesData(row.species)?.types||[]).includes(type)));
  return <section className="pyramid-roster" aria-label="Pyramid collection">
   {showHeading&&<header><div><h3>Collection</h3><small>{roster.length} unlocked</small></div></header>}
   {roster.length>3&&<div className="pyramid-roster-filters"><label className="pyramid-roster-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} placeholder="Search Pokémon" aria-label="Search Pyramid collection"/></label><select aria-label="Filter Pyramid collection by type" value={type} onChange={e=>{setType(e.target.value);setLimit(6)}}><option value="">All types</option>{types.map(t=><option key={t} value={t}>{t}</option>)}</select></div>}
@@ -179,7 +179,7 @@ function LastClimb({last}){
  if(!last)return null;
  const date=climbDate(last.entryDay)||climbDate(Number.isFinite(last.at)?gameDay(last.at):null);
  const cleared=Math.max(0,Math.min(30,Number(last.cleared)||0)),summit=cleared===30;
- return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div><span>{last.rewardEligible===false?"Practice · No BP":(Number(last.bankedBP)||0)+" BP secured"}</span></section>;
+ return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div><span>{last.rewardEligible===false?"No BP":(Number(last.bankedBP)||0)+" BP secured"}</span></section>;
 }
 function KitDetails({kits,current,locked}){
  return <div className="pyramid-mastery-scroll pyramid-kit-list pyramid-journal-kit" aria-label="Starter kit details"><div className="pyramid-kit-current"><strong>{current.label} · {locked?"Locked for this climb":"Current starter kit"}</strong></div><p className="muted small">Complete every milestone and previous tier to upgrade permanently. Your highest tier is provided automatically on the next climb.</p>
@@ -193,7 +193,7 @@ function KitDetails({kits,current,locked}){
 function FeaturedTeam({rows,inspect,lastUsed,choices}){
  return <div className="pyramid-featured-team" aria-label={lastUsed?"Last used team":"Starter team"}>
  <div className="pyramid-featured-team-label"><span><Icon name="battle" size={15}/>{lastUsed?"Last used team":"Starter team"}</span><small>Lv. 5 at entry</small></div>
- <div className="pyramid-featured-team-grid">{rows.map((row,index)=><button type="button" key={row.species} aria-label={"Inspect "+speciesLabel(row.species)} onClick={()=>inspect(row.species)}><span className="pyramid-featured-order" data-lead={index===0}>{index===0?"Lead":index+1}</span><Sprite species={row.species} size={52}/><strong>{speciesLabel(row.species)}</strong><span className="ct-types">{(speciesData(row.species)?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</span><small>Rank {rankOf(row)}{isConfigured(choices,row)&&" · ✦"}</small></button>)}</div>
+ <div className="pyramid-featured-team-grid">{rows.map((row,index)=><button type="button" key={row.species} aria-label={"Inspect "+speciesLabel(row.species)} onClick={()=>inspect(row.species)}><span className="pyramid-featured-order" data-lead={index===0}>{index===0?"Lead":index+1}</span><Sprite species={row.species} size={52}/><strong title={speciesLabel(row.species)}>{row.nickname||speciesLabel(row.species)}</strong><span className="ct-types">{(speciesData(row.species)?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</span><small>Rank {rankOf(row)}{isConfigured(choices,row)&&" · ✦"}</small></button>)}</div>
  </div>;
 }
 export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,fromSeason=false}){

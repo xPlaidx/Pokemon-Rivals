@@ -5,10 +5,29 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.7** | **593** |
-| Shared game server | 5.6.7 | 592 |
+| Beta | **5.6.8** | **595** |
+| Shared game server | 5.6.8 | 594 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.7 refines the Pyramid, introduces ordinary Frontier Friend Rankings and first-visit facility guides, and improves Messages navigation. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.8 adds varied repeat climbs, improved capture motion, familiar Pokémon details, item targeting and extraction receipts. Earlier entries are historical.
+
+## Beta 5.6.8 — build 595
+
+**App and shared server**
+- **Repeat climb variety:** The first ranked daily challenge shares a stable seed. Each free repeat climb gets a fresh private saved seed; paths use independent encounter and reward rolls, including shops, relics, events and capture outcomes. Existing active climbs keep their original deterministic content; repeat climbs cannot earn BP or ranked Season credit.
+- **Pyramid nicknames:** Tap a Pokémon’s name for the same editor used in regular Rivals. Set a separate family nickname that persists through future climbs, recruitment and evolution, or clear it to use the species name. No owned Pokémon are renamed.
+
+**App**
+- **Capture choreography:** Smoothly restore an eligible defeated wild Pokémon after victory narration, then animate the ball throw, absorption, shakes and authoritative outcome. The ball disappears before breakout, remains visible on success, and zero-ball encounters remain fainted.
+- **Cleaner climb controls:** Only one contextual bottom End run or Abandon run action; safe extraction preserves eligible BP, abandonment warns about unbanked BP. Removed redundant carry-forward text; compact Expedition details.
+- **Expedition results:** Segmented floor progress, best floor, Champions, relics, secured BP, family mastery rows, unlocks and expandable run-money breakdown. Distinct safe extraction, abandonment and summit receipts.
+- **Run item targeting:** Tap a team member to select it without changing the battle lead; tap again for details. Use compatible supply tiles directly, or choose a move for Ether.
+- **Familiar details:** Regular Pokémon identity layout, nickname editor and native nature/ability popups now appear in Pyramid, with run-only item costs and legal options.
+- **No BP labels:** Repeat climbs are identified by No BP rather than a separate mode label; they still advance permanent collection and mastery.
+
+**Verification:** 111 exact release engine/API tests passed, 19 final integrated browser checks passed, signed app/widget and private OTA verified. Across 700 seeded maps, same-kind branch encounter duplicates decreased from 100% to 0.91%; Vulpix appeared 7 times out of 1,874 first-floor sampled encounter draws. Shop stock, weighted rarity and catch odds remained consistent with configured rates. Physical iPhone motion and keyboard retesting remain recommended.
+
+<p align="center"><img src="images/latest-5.6.8/Repeat-climb.png" width="193" alt="Repeat climb"><img src="images/latest-5.6.8/Climb-controls.png" width="193" alt="Climb controls"><img src="images/latest-5.6.8/Extraction-receipt.png" width="193" alt="Extraction receipt"></p>
+<p align="center"><img src="images/latest-5.6.8/Item-target.png" width="193" alt="Item target"><img src="images/latest-5.6.8/Pyramid-nickname.png" width="193" alt="Pyramid nickname"><img src="images/latest-5.6.8/Nature-popup.png" width="193" alt="Nature popup"><img src="images/latest-5.6.8/Capture-motion.png" width="193" alt="Capture motion"></p>
 
 ## Beta 5.6.7 — build 593
 

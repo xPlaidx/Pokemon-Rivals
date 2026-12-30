@@ -59,14 +59,14 @@ export default function FrontierFriendRankingsPage({onBack,loadRanks}){
      <button type="button" className="icon-button" aria-label="About Friend Rankings" aria-expanded={info} onClick={()=>setInfo(v=>!v)}><Icon name="info" size={22}/></button>
    </header>
    {info&&<aside className="panel friend-frontier-rank-info" aria-label="Ranking rules">
-     <p>Compare all-time ordinary win streaks. Featured ranked Season attempts are excluded. Pyramid shows your best cleared floor on any climb, including practice.</p>
+     <p>Compare all-time ordinary win streaks. Featured ranked Season attempts are excluded. Pyramid shows your best cleared floor on any climb, including repeat climbs.</p>
      <p>Only you and accepted friends appear. Ties share their place; unverified old records are shown as a minimum (≥) or a dash.</p>
    </aside>}
    <div className="friend-frontier-rank-filters">
      <AppSelect label="Facility" hideLabel value={facility} onChange={e=>{setFacility(e.target.value);if(!FRIEND_RANK_FACILITIES.find(f=>f.id===e.target.value)?.formats.includes(format))setFormat("singles")}}>
        {FRIEND_RANK_FACILITIES.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
      </AppSelect>
-     {selected.formats.length>1?<FrontierFormat value={format} onChange={setFormat}/>:<span className="friend-frontier-format-label">{facility==="pyramid"?"All climbs · Practice included":"Singles"}</span>}
+     {selected.formats.length>1?<FrontierFormat value={format} onChange={setFormat}/>:<span className="friend-frontier-format-label">{facility==="pyramid"?"All climbs":"Singles"}</span>}
    </div>
    <section className="panel friend-frontier-rank-board" aria-label={selected.name+" "+(selected.metric==="floors"?"best floor":"best streak")+" rankings"} aria-busy={loading}>
      <header className="friend-frontier-rank-board-head">

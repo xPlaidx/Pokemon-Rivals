@@ -4,7 +4,7 @@ import {ItemIcon} from "./item-art";
 import {catalog,speciesLabel} from "../shared/game-data.js";
 
 const moveName=id=>catalog.moves[id]?.name||id;
-const monName=m=>m?speciesLabel(m.species):"Pokémon";
+const monName=m=>m?(m.nickname||speciesLabel(m.species)):"Pokémon";
 const currentPP=mon=>(mon.moves||[]).reduce((n,m)=>n+(m.pp||0),0);
 const maxPP=mon=>(mon.moves||[]).reduce((n,m)=>n+(m.maxpp||0),0);
 const targeted=new Set(["held","growth","move","heal","pp"]);

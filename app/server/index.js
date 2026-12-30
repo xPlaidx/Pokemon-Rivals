@@ -1,6 +1,6 @@
 import { createPyramidDailySeedStore } from "./pyramid-daily-seed.js";
 import {createCooperativeResearchStore} from "./cooperative-research.js";
-import { PYRAMID_VERSION, PYRAMID_REWARD_DRAFT_VERSION, PYRAMID_DAILY_SEED_VERSION, PYRAMID_COLLECTION_VERSION, PYRAMID_STARTER_KIT_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
+import { PYRAMID_VERSION, PYRAMID_REWARD_DRAFT_VERSION, PYRAMID_DAILY_SEED_VERSION, PYRAMID_COLLECTION_VERSION, PYRAMID_STARTER_KIT_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, pyramidDailyEntry, pyramidBattleSeed, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { claimEliteCache } from "../shared/elite-expeditions.js";
 import { PREMIUM_SERVICES_VERSION, premiumServiceAction } from "../shared/premium-services.js";
@@ -2167,7 +2167,11 @@ app.post("/api/pyramid/start",(req,res)=>{
   try{
     const now=Date.now(),body=req.body||{};
     if(!Array.isArray(body.collectionSpecies))throw Error("Update the app to choose your separate Pyramid collection.");
-    startPyramid(p,body,body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION?pyramidDailySeed(now):randomInt(0x100000000),now);
+    // Every player's first accepted Daily Challenge shares today's seed.
+    // Practice gets a fresh private seed for the whole run, so repeatedly
+    // playing today does not regenerate the same map and opponents.
+    const ranked=body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION&&pyramidDailyEntry(p,now).eligible;
+    startPyramid(p,body,ranked?pyramidDailySeed(now):randomInt(0x100000000),now);
     if(current){current.battle.destroy();battles.delete(p.name);}
     save(p);pyramidResponse(p,res,req);
   }catch(error){fail(res,400,error.message);}
@@ -2184,7 +2188,7 @@ app.post("/api/pyramid/action",(req,res)=>{
       if(setup){
         // The battle seed is exact and private; save the whole state before
         // a turn can be requested. Subsequent actions/requests never reroll.
-        const salt=(p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x9e3779b9))>>>0;
+        const salt=pyramidBattleSeed(p,run);
         const b=armBattleBreakdown(new Battle({formatid:"gen4customgame",seed:[salt&65535,salt>>>16,(salt^0x713a)&65535,(salt>>>16)^0x1234]}),{hpUnit:"hp",trackSuccessfulMoves:true});
         b.setPlayer("p1",{name:p.name,team:setup.playerTeam});
         b.setPlayer("p2",{name:setup.trainer.name===p.name?"CPU · "+setup.trainer.name:setup.trainer.name,team:setup.opponentTeam});

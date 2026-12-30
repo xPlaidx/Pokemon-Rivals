@@ -81,7 +81,7 @@ test("actual Frontier landing and friend rankings before Season: ties, formats, 
  await photo(page,"friend-rankings-tower-doubles");
  const facility=screen.getByRole("combobox",{name:"Facility"});
  await facility.selectOption("pyramid");await expect(screen.getByRole("button",{name:"Doubles"})).toHaveCount(0);
- await expect(screen.getByText("All climbs · Practice included")).toBeVisible();
+ await expect(screen.getByText("All climbs")).toBeVisible();
  await expect(screen.getByRole("heading",{name:"Best floor"})).toBeVisible();
  await expect.poll(()=>scoreList(page)).toEqual(["23","20","18","13"]);
  await photo(page,"friend-rankings-pyramid");

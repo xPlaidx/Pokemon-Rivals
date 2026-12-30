@@ -11,7 +11,7 @@ export function pyramidStageBattle(battle,run){
 export function restoredPyramidCapture(run,trainer){
   const scene=run?.reward?.captureScene;
   if(run?.phase!=="reward"||!scene?.self||!scene?.opponent)return null;
-  return {...scene,kind:"tower",format:"singles",environment:PYRAMID_ENVIRONMENT,side:"p1",turn:2,events:[],ended:true,winner:trainer,
+  return {...scene,kind:"tower",pyramidRestored:true,format:"singles",environment:PYRAMID_ENVIRONMENT,side:"p1",turn:2,events:[],ended:true,winner:trainer,
     tower:{facility:"pyramid",runId:run.id,revision:run.revision,battle:run.floor,room:run.room,result:{won:true,cleared:run.cleared,summary:run.reward.summary,rewardEligible:run.rewardEligible}}};
 }
 export function pyramidCaptureAnimation(run,ball,trainer){

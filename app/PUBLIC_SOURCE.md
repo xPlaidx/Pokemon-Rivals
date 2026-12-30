@@ -1,4 +1,4 @@
-# Public source snapshot — Beta 5.6.7 (build 593)
+# Public source snapshot — Beta 5.6.8 (build 595)
 
 Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
 
