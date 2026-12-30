@@ -103,7 +103,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
         document.addEventListener("pointerdown", cleanup, true);
         document.addEventListener("touchstart", cleanup, true);
         const timer = setTimeout(cleanup, 350);
-        const finish=()=>{reset(false);committing=false;flushSync(()=>latest.current?.());};
+        const finish=()=>{reset(false);committing=false;flushSync(()=>latest.current?.({source:"swipe"}));};
         if(target&&!reduced.matches){
           target.style.transition="transform 145ms ease-out";
           target.style.transform=`translate3d(${width}px,0,0)`;
@@ -132,7 +132,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const keyboardChanged = () => {
       if(!keyboardActive())return;
       if(drag){drag.keyboard=true; if(drag.target){reset(false);drag.target=null;}}
-      if(committing){clearTimeout(commitTimer);reset(false);committing=false;flushSync(()=>latest.current?.());}
+      if(committing){clearTimeout(commitTimer);reset(false);committing=false;flushSync(()=>latest.current?.({source:"swipe"}));}
     };
     const shield = e => {
       if(committing || (drag?.moved && !cover.contains(e.target))){

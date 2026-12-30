@@ -85,3 +85,6 @@ test('button labels stay inside their buttons at 320px', async ({ page }) => {
     expect(await btn.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height < 70)).toBe(true);
   }
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

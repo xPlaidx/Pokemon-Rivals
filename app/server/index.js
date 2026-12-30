@@ -20,6 +20,7 @@ import { startTournament, worldMatchPreview, isCompetitiveWorld, cupBattleSetup,
 import { towerPlayerTeam } from "../shared/battle-tower.js";
 import { applyBuild as seasonApplyBuild } from "../shared/builds.js";
 import {seasonStandings,annualFromFinal} from "./season-standings.js";
+import { FRONTIER_FRIEND_RANKINGS_VERSION, parseFriendRankBoard, frontierFriendRankRows } from "../shared/frontier-friend-rankings.js";
 import { seasonsEnabled, prepareSeasonStart, seasonSeed, commitSeasonStart, runOf as seasonRunOf, recordSeasonWin, recordSeasonSwap, seasonView, claimSeasonGoal, claimSeasonRibbon, acknowledgeSeasonAnnouncement, rankRows, seasonCrowns, annualRanks, seasonById } from "../shared/frontier-seasons.js";
 import { grantLivingWorldCatch, livingWorldCatchMessage, markLivingWorldEncounter } from "../shared/living-world.js";
 import { snapshotLegacyTeam, pruneTrainerLegacy } from "../shared/trainer-legacy.js";
@@ -36,7 +37,7 @@ import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
 import { applyMoveSplitTo } from "../shared/move-split.js";
 import { applyCustomSimItemsTo } from "../shared/custom-sim-items.js";
 import { claimFrontierGoals } from "../shared/frontier-goals.js";
-import { towerOf, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
+import { towerOf, towerOpen, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { EXPANSION_FACILITIES, startExpansionRun, castleService, stopArcadeBoard } from "../shared/frontier-expansion.js";
 import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
@@ -305,7 +306,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -510,7 +511,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1,
+    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1,
     tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
@@ -2444,6 +2445,35 @@ for (const [path, handler] of [
     }
   });
 }
+// Lifetime ordinary Frontier friend leaderboard. Read only accepted friends
+// and the few profile fields required for a score; never load friend saves
+// via load(), which can settle unrelated gameplay or mutate progression.
+const friendRankProfile=db.prepare(`SELECT name,
+ json_extract(data,'$.avatar') AS avatar,
+ json_extract(data,'$.tower') AS tower,
+ json_extract(data,'$.frontierSeasons') AS seasons
+ FROM users WHERE name=? AND json_valid(data)
+ AND COALESCE(json_extract(data,'$.simulated'),0)=0
+ AND json_type(data,'$.friends')='array'
+ AND EXISTS(SELECT 1 FROM json_each(data,'$.friends') WHERE type='text' AND value=?)
+`);
+app.get("/api/frontier/friend-rankings",(req,res)=>{
+  const p=req.p,board=String(req.query.board??"tower:singles");
+  if(p.simulated||!towerOpen(p))return fail(res,403,"Become Kanto Champion to open Frontier Friend Rankings.");
+  const parsed=parseFriendRankBoard(board);
+  if(!parsed)return fail(res,400,"Unknown Frontier board.");
+  const players=[{name:p.name,avatar:AVATAR_IDS.includes(p.avatar)?p.avatar:"red",tower:p.tower,frontierSeasons:p.frontierSeasons}];
+  for(const name of new Set(Array.isArray(p.friends)?p.friends:[])){
+    if(typeof name!=="string"||name===p.name)continue;
+    const row=friendRankProfile.get(name,p.name);
+    if(!row)continue;
+    try {
+      players.push({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",tower:JSON.parse(row.tower||"null"),frontierSeasons:JSON.parse(row.seasons||"null")});
+    } catch {/* malformed historical profile is not a rank candidate */}
+  }
+  res.set("Cache-Control","private, no-store");
+  res.json({version:FRONTIER_FRIEND_RANKINGS_VERSION,board,metric:parsed.facility.metric,friends:players.length-1,rows:frontierFriendRankRows(players,board,p.name)});
+});
 // Read-only public leaderboard contains only names, avatars, rankings and scores.
 app.get("/api/frontier/seasons/status",(req,res)=>res.json(seasonPortal(req.p)));
 app.get("/api/frontier/seasons", (req,res)=>{

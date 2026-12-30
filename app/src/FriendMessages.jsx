@@ -54,7 +54,8 @@ export default function FriendMessages({
   const drafts = useRef(new Map());
   const sendInFlight = useRef(false);
   const preserveScroll = useRef(null);
-  const composer = useRef(null);
+  const composer = useRef(null), focusInboxSearch = useRef(false);
+  const friendNow = useRef(friend); friendNow.current=friend;
   const inboxScroll = useRef(0);
   const sheet = useRef(null), surface = useRef(null);
   const closing = useRef(false), closeTimer = useRef(0);
@@ -276,10 +277,29 @@ export default function FriendMessages({
     finishWhenClear();
   };
   const closeScreen = () => afterKeyboard(() => closeNow.current());
-  const goBack = () => {
+  const goBack = (navigation) => {
     if (closing.current) return;
     if (creating) { afterKeyboard(()=>{setCreating(false);setError("");});return; }
-    if (friend && !directOnly) { afterKeyboard(()=>{setLeaving(false);setFriend("");});return; }
+    if (friend && !directOnly) {
+      const returnToInbox=()=>{setLeaving(false);setFriend("");};
+      const root=document.documentElement;
+      const keyboardUp=sheet.current?.dataset.chatKeyboard==="true"||root.dataset.rivalsNativeKeyboard==="up";
+      if(navigation?.source==="swipe"&&keyboardUp){
+        // A completed edge gesture returns directly to the live inbox. Keep
+        // the active native responder (or focus the real browser search
+        // field during this same gesture) instead of hiding and reopening the
+        // software keyboard. The chat draft belongs to this friend only.
+        const origin=friend,previous=drafts.current.get(origin);
+        if(nativeEditor.transferMessageToSearch(value=>{
+          const current=drafts.current.get(origin);
+          if(current!==previous&&current!==undefined)return;
+          drafts.current.set(origin,value);
+          if(friendNow.current===origin)setDraft(value);
+        })) {returnToInbox();return;}
+        if(!nativeEditor.supported){focusInboxSearch.current=true;returnToInbox();return;}
+      }
+      afterKeyboard(returnToInbox);return;
+    }
     closeScreen();
   };
   const screenKey = creating ? "compose" : friend || "inbox";
@@ -554,6 +574,10 @@ export default function FriendMessages({
   useLayoutEffect(()=>{
     // Both the swipe preview and the actual returning inbox must use the
     // last position, not the top of a newly mounted list.
+    if(focusInboxSearch.current&&screenKey==="inbox"){
+      focusInboxSearch.current=false;
+      surface.current?.querySelector('input[type="search"]')?.focus({preventScroll:true});
+    }
     const el=sheet.current;
     for(const list of el?.querySelectorAll(".message-inbox-list")||[])list.scrollTop=inboxScroll.current;
   },[screenKey]);

@@ -1,6 +1,21 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.6 (591) · shared server 5.6.6 (590).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.7 (593) · shared server 5.6.7 (592).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.7 — build 593
+
+**App and shared server**
+- **Pyramid capture:** Eligible defeated wild Pokémon reappear in the battle arena with normal Poké Ball animation and authoritative outcomes; unresolved catches can be restored. Wild encounters no longer have an opposing trainer throw.
+- **Frontier Friend Rankings:** Compare ordinary all-time streaks by facility and format with accepted friends. Pyramid best-floor rankings include practice. Season competition remains separate; ties share placement and historical scores are conservative when ordinary and ranked history cannot be distinguished.
+
+**App**
+- **Pyramid presentation:** Flatter floor summaries, a compact capture card, ball-count pill, centered catch/flee odds, and a dash when no BP is earned. The route map distinguishes past, current and reachable next rooms; Full Act map opens in a popup. The original team selection screen stays unchanged.
+- **Facility guides:** Each facility displays its how-to guide on first entry; reopen via the information button. Acknowledgement leads to setup, not an automatic paid run.
+- **Frontier cards:** Consistent single-column tiles retain names, entry status and records, without redundant descriptions or Pyramid collection/run-type labels. Two-column concepts remain unimplemented.
+- **Season rankings:** Uses the familiar themed in-game selector.
+- **Messages:** Native keyboard stays open during a back swipe from a conversation to inbox Search, without discarding drafts.
+
+**Verification:** 97 release-candidate server tests passed, along with 25 guide and compatibility browser checks, prior integrated Pyramid and Messages checks, production build, app/widget signature and OTA verification. Physical iPhone keyboard and capture animation retesting remains recommended.
 
 ## Beta 5.6.6 — build 591
 

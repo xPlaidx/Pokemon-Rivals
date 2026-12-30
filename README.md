@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
 <p align="center">
   <img alt="Main 5.6.0" src="https://img.shields.io/badge/Main-5.6.0-275775">
-  <img alt="Beta 5.6.6" src="https://img.shields.io/badge/Beta-5.6.6-4b81a5">
+  <img alt="Beta 5.6.7" src="https://img.shields.io/badge/Beta-5.6.7-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -38,15 +38,15 @@ Classic pixel-art battlefields, animated attacks, trainer and legendary introduc
 
 ## Beyond the League
 
-- **Battle Frontier:** Tower, Factory, Hall, Castle and Arcade with distinct rules, streaks, symbols, BP, Hyper Training, rewards and Frontier Passport. Twelve monthly ranked Seasons begin January 1, 2027, with themed challenges and rotating rewards.
+- **Battle Frontier:** Tower, Factory, Hall, Castle and Arcade with distinct rules, streaks, symbols, BP, Hyper Training, rewards and Frontier Passport. Twelve monthly ranked Seasons begin January 1, 2027, with themed challenges and rotating rewards. Beta adds ordinary friend leaderboards and first-visit facility guides.
 - **World Tournament:** Regional cups and a World Championship with competitive teams and unlockable titles.
-- **Friend battles:** Singles, Doubles, Triples and Quads, private roster preview and build locking, 1× spectating and winner screen.
+- **Friend battles:** Singles, Doubles, Triples and Quads, private roster preview and build locking, 1× Main / 1.25× Beta spectating and winner screen.
 - **Idle expeditions:** Standard, Elite and Master tiers, preferred Poké Ball loadouts, bike and ticket use, research-unlocked parallel expeditions, and Training, Wildlife and Resource Focus.
 - **Goals, Journal and Research:** Daily and weekly quests, permanent milestones, legendary investigations, research projects, RP exchanges, Habitat Scanner, Egg Research and endgame services.
 - **Trainer legacy and social:** Trainer ID, Hall of Fame, Adventure Log, Trophy Room, Pokémon Memories, ribbons and customizable Home cards. Friend and group messaging includes unread badges and an in-battle shortcut.
 
 <p align="center">
-  <img src="docs/images/latest-5.5.4/Frontier.png" width="190" alt="Battle Frontier facilities">
+  <img src="docs/images/latest-5.6.7/Frontier-cards.png" width="190" alt="Battle Frontier facilities">
   <img src="docs/images/latest-5.5.4/training.png" width="190" alt="Expedition Focus training">
   <img src="docs/images/latest-5.5.4/Research.png" width="190" alt="Oak's research projects">
   <img src="docs/images/latest-5.6.0/Trainer-ID.png" width="190" alt="Redesigned collectible Trainer ID">
@@ -60,6 +60,11 @@ A daily seeded 30-floor roguelike with its own collectible roster, permanent fam
 <p align="center"><img src="docs/images/latest-5.6.6/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.6/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.6/Pyramid-rewards.png" width="193" alt="Pyramid rewards"></p>
 <p align="center"><img src="docs/images/latest-5.6.6/Pyramid-mastery.png" width="193" alt="Pyramid mastery"><img src="docs/images/latest-5.6.6/Pyramid-relics.png" width="193" alt="Pyramid relics"><img src="docs/images/latest-5.6.6/Pyramid-seasons.png" width="193" alt="Pyramid seasons"></p>
 
+Latest Beta adds animated captures, a clearer Act map and facility guides and rankings.
+
+<p align="center"><img src="docs/images/latest-5.6.7/Frontier-cards.png" width="193" alt="Frontier cards"><img src="docs/images/latest-5.6.7/Facility-guide.png" width="193" alt="Facility guide"><img src="docs/images/latest-5.6.7/Friend-rankings.png" width="193" alt="Friend rankings"></p>
+<p align="center"><img src="docs/images/latest-5.6.7/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="docs/images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="docs/images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
+
 **[View the complete screenshot gallery →](docs/SHOWCASE.md)**
 
 Gallery captures use actual promoted gameplay UI and synthetic accounts and saves. Beta previews newer features before promotion to Main. They do not contain private player profiles or conversations.
@@ -69,8 +74,8 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 | Channel | Version | Build | Status |
 | --- | --- | --- | --- |
 | Main | **5.6.0** | 579 | Stable private release |
-| Beta | **5.6.6** | 591 | Private test release |
-| Shared game server | 5.6.6 | 590 | Active |
+| Beta | **5.6.7** | 593 | Private test release |
+| Shared game server | 5.6.7 | 592 | Active |
 
 Updated December 29, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
 

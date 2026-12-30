@@ -1747,7 +1747,7 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             field.keyboardType = .default
             field.keyboardAppearance = payload["dark"] as? Bool == true ? .dark : .light
             field.inputAccessoryView = nil
-            field.accessibilityLabel = multiline ? "Message" : "Text entry"
+            field.accessibilityLabel = multiline ? "Message" : (payload["maxLength"] as? Int == 250 ? "Search conversations" : "Text entry")
             field.isScrollEnabled = true
             parent.addSubview(field)
             layout(payload, web: web, field: field)
@@ -1763,6 +1763,32 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
                     self.close(notify: false); self.event("failed", id: token, web: web)
                 }
             }
+        } else if action == "transfer" {
+            // Navigation within Messages can change what the keyboard edits
+            // without resigning first responder. Retarget the existing UIKit
+            // view to the inbox search rather than close/open (which briefly
+            // hides the keyboard and shifts WebKit's viewport).
+            guard let previous = payload["previousId"] as? String,
+                  previous == id, self.web === web, let field = editor,
+                  field.isFirstResponder else {
+                event("failed", id: token, web: web); return
+            }
+            if field.markedTextRange != nil { field.unmarkText() }
+            let finalText = String(field.text.prefix(maximum))
+            // Commit the original conversation's final text under its old ID.
+            // All subsequent callbacks belong to the search session.
+            self.id = token
+            maximum = min(1000, max(1, payload["maxLength"] as? Int ?? 250))
+            multiline = payload["multiline"] as? Bool ?? false
+            field.text = String((payload["text"] as? String ?? "").prefix(maximum))
+            field.selectedRange = NSRange(location: field.text.utf16.count, length: 0)
+            field.autocapitalizationType = multiline ? .sentences : .none
+            field.returnKeyType = multiline ? .default : .done
+            field.accessibilityLabel = multiline ? "Message" : "Search conversations"
+            layout(payload, web: web, field: field)
+            web.evaluateJavaScript("document.documentElement.dataset.rivalsMessageEditor='active';document.documentElement.dataset.rivalsMessageEditorId=\(String(reflecting:token));")
+            event("transferred", text: finalText, id: previous, web: web)
+            event("opened", id: token, web: web)
         } else if token == id, let field = editor {
             switch action {
             case "layout": layout(payload, web: web, field: field)

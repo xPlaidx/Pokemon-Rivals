@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import {Icon,TrainerPortrait} from "./art";
 import {ItemIcon} from "./item-art";
 import FamilyCandy from "./FamilyCandy";
-import {BackButton} from "./ui";
+import {AppSelect,BackButton} from "./ui";
 import {SEASONS,seasonById,stateFor,goalProgress,seasonFamilies} from "../shared/frontier-seasons.js";
 import { pyramidSeasonSideNote } from "../shared/pyramid-seasons.js";
 import "./frontier-seasons.css";
@@ -69,7 +69,7 @@ function Rankings({p,s,api,initialBoard="featured"}) {
  useEffect(()=>{let live=true;setData(null);setError("");api(s.id,board).then(x=>{if(live)setData(x)}).catch(e=>{if(live)setError(e.message||"Couldn't load rankings.")});return()=>{live=false}},[s.id,board]);
  const rows=scope==="friends"?data?.friendRows:data?.rows;
  return <>
- <select aria-label="Leaderboard" value={board} onChange={e=>setBoard(e.target.value)}><option value="featured">Featured challenge</option><option value="annual">Annual standings</option>{p.seasonView?.pyramid?.version===1&&<option value="pyramid">Daily Pyramid</option>}{["tower","factory","castle","arcade","hall"].flatMap(f=>(f==="hall"?["singles"]:["singles","doubles"]).map(format=><option value={f+":"+format} key={f+":"+format}>{f[0].toUpperCase()+f.slice(1)} · {format[0].toUpperCase()+format.slice(1)}</option>))}</select>
+ <AppSelect label="Leaderboard" hideLabel value={board} onChange={e=>setBoard(e.target.value)}><option value="featured">Featured challenge</option><option value="annual">Annual standings</option>{p.seasonView?.pyramid?.version===1&&<option value="pyramid">Daily Pyramid</option>}{["tower","factory","castle","arcade","hall"].flatMap(f=>(f==="hall"?["singles"]:["singles","doubles"]).map(format=><option value={f+":"+format} key={f+":"+format}>{f[0].toUpperCase()+f.slice(1)} · {format[0].toUpperCase()+format.slice(1)}</option>))}</AppSelect>
  <section className="panel season-rank"><header><h3>{board==="annual"?"2027 standings":board==="featured"?s.title:board==="pyramid"?"Daily Pyramid":"Ordinary Frontier"}</h3><span className="status-chip">{board==="annual"?"Points":board==="pyramid"?"Best floor":"Best streak"}</span></header>
  <div className="season-scope">{["friends","all"].map(x=><button key={x} className={scope===x?"selected":""} onClick={()=>setScope(x)}>{x==="friends"?"Friends":"All trainers"}</button>)}</div>
  {!data?<p className="muted">{error||"Loading rankings…"}</p>:!rows?.length?<p className="muted">No scores yet.</p>:rows.map(r=><div key={r.name} className={"season-rank-row"+(r.name===p.name?" you":"")}><span className={"season-rank-number r"+r.rank}>{r.rank}</span><span className="season-trainer"><TrainerPortrait avatar={r.avatar}/></span><div><strong>{r.name}{r.name===p.name?" (you)":""}</strong></div><span className="season-score"><strong>{r.score}</strong><small>{board==="annual"?"points":board==="pyramid"?"floors":"wins"}</small></span></div>)}

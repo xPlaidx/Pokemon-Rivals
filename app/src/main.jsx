@@ -32,7 +32,9 @@ import RetrainPanel from "./RetrainPanel";
 import FormPanel from "./FormPanel";
 import {PyramidHub} from "./PyramidEntryPicker";
 import BattleFrontier, { FrontierFacilities, TowerResult } from "./BattleFrontier";
+import FrontierFriendRankingsPage from "./FrontierFriendRankings";
 import BattlePyramid, { PyramidBattleResult } from "./BattlePyramid";
+import { pyramidStageBattle, pyramidCaptureAnimation } from "./pyramid-capture-presentation";
 import {SeasonNotice} from "./FrontierSeasons";
 import {gameDay as seasonGameDay} from "../shared/reset-clock.js";
 import WorldTournament, { WorldTournamentCard, WorldTournamentResult } from "./WorldTournament";
@@ -1210,7 +1212,7 @@ function App() {
     setLegacyStack([]);
     goBack(origin?.from || "home");
   };
-  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", "battle-stats": "Battle Stats", rivalry: "Head-to-head", frontier: "Battle Frontier", pyramid: "Battle Pyramid", "pyramid-hub":"Battle Pyramid", "world-tournament": "World Tournament", "frontier-rewards": "Frontier Rewards", "frontier-passport": "Frontier Passport", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
+  const PAGE_NAMES = { home: "Home", collection: "My Pokémon", mart: "Poké Mart", explore: "Expeditions", friends: "Battles", "battle-stats": "Battle Stats", rivalry: "Head-to-head", frontier: "Battle Frontier", pyramid: "Battle Pyramid", "pyramid-hub":"Battle Pyramid", "world-tournament": "World Tournament", "frontier-rewards": "Frontier Rewards", "frontier-passport": "Frontier Passport", "frontier-rankings": "Friend Rankings", builds: "Competitive Teams", items: "Items", "pokemon-detail": "Pokémon", eggs: "Eggs", daycare: "Day Care", account: "Settings", research: "Journal", "research-points": "Research", goals: "Goals", pokedex: "Pokédex", trade: "Trade", battle: "Battle" };
   // "Back to <the page you came from>".
   const backLabel = (fallback) => {
     const from = navStack.current.at(-1);
@@ -3497,7 +3499,16 @@ function App() {
     // authoritative reward state changes; never replay the actual battle.
     const keepResult=page==="battle"&&battle?.ended&&battle?.tower?.facility==="pyramid"&&path==="pyramid/action"&&["catch","recruit","skipCatch","draft","draftSkip","skipDraft"].includes(body?.action);
     const response=await run(async()=>{
-      const d=await api(path,body);
+      if(page==="pyramid"&&body?.action==="catch")document.querySelector(".pyramid-saved-capture-stage")?.scrollIntoView({block:"nearest",behavior:"instant"});
+      const animate=(keepResult||page==="pyramid")&&body?.action==="catch"&&document.querySelector(".battle-canvas[data-ready=true]")
+        ? pyramidCaptureAnimation(playerNow.current?.tower?.pyramid?.run,body.ball,playerNow.current?.name) : null;
+      let d;
+      try {d=await api(path,body);} catch(error){await animate?.finish({error:true});throw error;}
+      if(animate){
+        const receipt=d?.player?.tower?.pyramid?.run,outcome=receipt?.reward?.catchOutcome;
+        await animate.finish(receipt?.id===body.id&&["caught","failed","fled","exhausted"].includes(outcome)
+          ? {caught:outcome==="caught",fled:outcome==="fled",exhausted:outcome==="exhausted"} : {error:true});
+      }
       if(!Array.isArray(d?.player?.party)||!d.player.tower?.pyramid)throw Error("The expedition could not be loaded.");
       if(d.battle&&!d.battle.ended&&d.battle.tower?.facility==="pyramid"){
         setResumePyramidSummary(false);
@@ -3509,6 +3520,7 @@ function App() {
         setP(d.player);
         const restoredRun=d.player.tower.pyramid.run;
         if(keepResult&&restoredRun?.id===body.id&&restoredRun.phase==="reward")return;
+
         if(!liveBattleRef.current||battle?.tower?.facility==="pyramid"){setBattle(null);setBattleResult(null);setGrowth(null);}setPage("pyramid");
       }
     },{reportError:false});
@@ -4301,6 +4313,7 @@ function App() {
     frontier: () => setPage("friends"),
     "frontier-rewards": () => setPage("frontier"),
     "frontier-passport": () => setPage("frontier"),
+    "frontier-rankings": () => goBack("frontier"),
     pyramid: () => setPage("frontier"),
     "pyramid-hub": () => setPage("frontier"),
     builds: () => { if (!handleBuildsBack()) setPage(collectionBuildPokemon ? "collection" : "friends"); },
@@ -4624,7 +4637,7 @@ function App() {
           gestureKey={page === "builds" ? buildsGesture(buildsDeep, collectionBuildPokemon ? "collection" : "friends", !!buildsStartView).gestureKey : page}
           backKey={
             page === "builds" ? buildsGesture(buildsDeep, collectionBuildPokemon ? "collection" : "friends", !!buildsStartView).backKey
-             : ["frontier","world-tournament"].includes(page) ? "friends" : ["frontier-rewards","frontier-passport","pyramid","pyramid-hub"].includes(page) ? "frontier" : navStack.current.at(-1) || settingsBackKey
+             : ["frontier","world-tournament"].includes(page) ? "friends" : ["frontier-rewards","frontier-passport","frontier-rankings","pyramid","pyramid-hub"].includes(page) ? "frontier" : navStack.current.at(-1) || settingsBackKey
           }
           confirmBack={page === "battle" || (page === "builds" && buildsGesture(buildsDeep, collectionBuildPokemon ? "collection" : "friends", !!buildsStartView).confirmBack)}
           back={p ? pageBack : null}
@@ -5807,7 +5820,7 @@ function App() {
                         huntShutter={inWildHunt || huntShutter !== "idle" ? huntShutter : null}
                         // A friend's singles battle is a trainer battle on screen: the friend's trainer stands across the field,
                         // wearing the picture they chose, and throws each ball (a room's snapshot has no kind of its own).
-                        battle={normalizedFriendBattle ? { ...activeBattle, kind: activeBattle.kind || "friend", opponentAvatar: friendsData.friends.find((f) => f.name === activeBattle.opponent?.trainer)?.avatar || SIMULATED_AVATARS[String(activeBattle.opponent?.trainer || "").toLowerCase()] } : activeBattle}
+                        battle={normalizedFriendBattle ? { ...activeBattle, kind: activeBattle.kind || "friend", opponentAvatar: friendsData.friends.find((f) => f.name === activeBattle.opponent?.trainer)?.avatar || SIMULATED_AVATARS[String(activeBattle.opponent?.trainer || "").toLowerCase()] } : pyramidStageBattle(activeBattle,p.tower?.pyramid?.run)}
                         actionMessage={switchLockMessage}
                         playIntro={battleIntro}
                         skipInitialSelfEntry={huntMode && battle?.kind === "wild" && !friendBattle}
@@ -5850,7 +5863,8 @@ function App() {
                         ) : showFrontierResult ? (
                           <section className="battle-post-turn" aria-label="Battle progression">
                             {facilityOf(activeBattle)==="pyramid" ? (
-                              <PyramidBattleResult result={activeBattle.tower.result} run={p.tower?.pyramid?.run} busy={busy} error={pyramidError} onAction={pyramidAction} onDone={finishBattleResult}/>
+                              <><PyramidBattleResult result={activeBattle.tower.result} run={p.tower?.pyramid?.run} busy={busy} error={pyramidError} onAction={pyramidAction} onDone={finishBattleResult}/>
+                              {showSoloBreakdown&&<SoloBattleBreakdown breakdown={activeBattle.breakdown} opponentRecap={activeBattle.opponentRecap} player={p?.name}/>}</>
                             ) : !activeBattle.tower.result ? (
                               <section className="panel battle-rewards-card frontier-result" aria-label={`${facilityName(activeBattle)} result`}>
                                 <p role="status">Result details are unavailable. Check your streak and BP at the Frontier.</p>
@@ -6196,7 +6210,7 @@ function App() {
                             )}
                           </>
                         )}
-                        {showSoloBreakdown && (showFrontierResult || resultRematch || !battleResult?.showingRewards) &&
+                        {showSoloBreakdown && !(showFrontierResult && facilityOf(activeBattle)==="pyramid") && (showFrontierResult || resultRematch || !battleResult?.showingRewards) &&
                           <SoloBattleBreakdown breakdown={activeBattle.breakdown} opponentRecap={activeBattle.opponentRecap} player={p?.name} />}
                         {!presenting && currentRoom?.battle?.ended &&
                           (!resultRematch || (showFrontierResult && activeBattle.tournament && !["ffa", "quads"].includes(activeBattle.format))) &&
@@ -6314,10 +6328,11 @@ function App() {
                 />
               )}
               {["frontier","pyramid-hub"].includes(page) && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
-                  onOpenRewards={() => pushRefreshedPage(() => setPage("frontier-rewards"))} onOpenPassport={() => pushRefreshedPage(() => setPage("frontier-passport"))} expansion={expansionActions} {...frontierActions} initialSeason={openSeason} seasonActions={seasonActions}
+                  onOpenRewards={() => pushRefreshedPage(() => setPage("frontier-rewards"))} onOpenPassport={() => pushRefreshedPage(() => setPage("frontier-passport"))} onOpenRankings={!guest&&!p.simulated&&p.frontierFriendRankings===1?()=>pushRefreshedPage(() => setPage("frontier-rankings")):undefined} expansion={expansionActions} {...frontierActions} initialSeason={openSeason} seasonActions={seasonActions}
                   pyramidActions={!guest&&p.pyramidVersion===1&&p.tower?.pyramid?pyramidActions:null} />}
-              {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices)=>{const result=await pyramidActions.start(species,choices);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
+              {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} account={p} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices)=>{const result=await pyramidActions.start(species,choices);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
               {page==="pyramid"&&<BattlePyramid player={p} pyramid={p.tower?.pyramid} busy={busy} error={pyramidError} resumeSummary={resumePyramidSummary} onSummaryDone={()=>setResumePyramidSummary(false)} onAction={pyramidAction} onBack={()=>{setPyramidError("");setPage("frontier");}} onResume={()=>loadPyramid()}/>}
+              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board))} />}
               {page === "frontier-passport" && <FrontierPassportPage player={p} onBack={() => goBack("frontier")} />}
               {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
                   onClaim={async ids => {
@@ -6931,7 +6946,7 @@ function App() {
                     ? "collection"
                   : pg === "builds" && collectionBuildPokemon
                     ? "collection"
-                  : ["trade", "frontier", "frontier-rewards", "frontier-passport", "pyramid", "pyramid-hub", "builds", "battle-stats", "rivalry"].includes(pg)
+                  : ["trade", "frontier", "frontier-rewards", "frontier-passport", "frontier-rankings", "pyramid", "pyramid-hub", "builds", "battle-stats", "rivalry"].includes(pg)
                     ? "friends"
                   : ["research", "research-points", "shiny-chain", "goals"].includes(pg)
                   ? "home"

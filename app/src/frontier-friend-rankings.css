@@ -1,0 +1,66 @@
+html body .frontier-friend-rankings-tile.panel {
+  display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:10px;
+  align-items:center; text-align:left; width:100%; min-width:0;
+  min-height:66px; padding:10px 13px; border-radius:18px;
+  color:var(--text); border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));
+  background:color-mix(in srgb,var(--accent) 4%,var(--surface));
+}
+.frontier-friend-rankings-emblem {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:12px;
+  color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--well)); border:1px solid var(--line);
+}
+.frontier-friend-rankings-tile-copy { display:grid; gap:3px; min-width:0; }
+.frontier-friend-rankings-tile-copy strong { font-size:1rem; line-height:1.15; }
+.frontier-friend-rankings-tile-copy small { color:var(--muted); font-size:.76rem; line-height:1.2; }
+.frontier-friend-rankings-tile>svg:last-child { color:var(--muted); }
+.frontier-friend-rankings-page { display:grid; gap:12px; min-width:0; }
+.frontier-friend-rankings-page .subpage-heading { gap:9px; }
+html body .frontier-friend-rankings-page .subpage-heading>.page-title { min-width:0; flex:1; font-size:clamp(1.13rem,5vw,1.4rem); white-space:normal; }
+.frontier-friend-rankings-page .subpage-heading>.icon-button { flex:none; }
+.friend-frontier-rank-filters { display:grid; gap:9px; min-width:0; }
+.friend-frontier-rank-filters .app-select-field,.friend-frontier-rank-filters .app-select-control,.friend-frontier-rank-filters select { min-width:0; width:100%; }
+.friend-frontier-rank-filters .app-select-control select { min-height:44px; }
+.friend-frontier-rank-filters .frontier-format { margin:0; min-width:0; }
+.friend-frontier-format-label { font-size:.82rem; color:var(--muted); padding:2px 4px; }
+html body .friend-frontier-rank-info.panel { display:grid; gap:9px; padding:12px 14px; font-size:.83rem; line-height:1.45; color:var(--muted); }
+.friend-frontier-rank-info p { margin:0; }
+html body .friend-frontier-rank-board.panel { display:grid; gap:10px; min-width:0; padding:14px; border-radius:20px; }
+.friend-frontier-rank-board-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.friend-frontier-rank-board-head h2 { margin:0; line-height:1.2; font-size:1.16rem; }
+.friend-frontier-rank-board-head>div { display:grid; gap:4px; min-width:0; }
+.friend-frontier-rank-board-head small,.friend-frontier-rank-count { font-size:.76rem; color:var(--muted); }
+.friend-frontier-rank-board-head .icon-button { width:44px; height:44px; flex:none; }
+.friend-frontier-rank-count { display:flex; justify-content:space-between; gap:8px; padding:0 3px; }
+.friend-frontier-rank-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; min-width:0; }
+.friend-frontier-rank-row { display:grid; grid-template-columns:28px 42px minmax(0,1fr) minmax(45px,auto); align-items:center; gap:9px; min-width:0; border:1px solid var(--line); border-radius:12px; padding:8px 9px; background:var(--well); }
+.friend-frontier-rank-row[data-self=true] { border-color:color-mix(in srgb,var(--accent) 64%,var(--line)); background:color-mix(in srgb,var(--accent) 12%,var(--well)); }
+.friend-frontier-rank-position { font-weight:780; text-align:center; color:var(--muted); font-size:.95rem; font-variant-numeric:tabular-nums; }
+.friend-frontier-rank-position[data-place] { display:grid; place-items:center; min-height:28px; border-radius:9px; }
+.friend-frontier-rank-position[data-place="1"] { color:#f3d28b; background:#7a5a2d4a; border:1px solid #c9a65873; }
+.friend-frontier-rank-position[data-place="2"] { color:var(--text); background:#839bb638; border:1px solid #9cb4cb6a; }
+.friend-frontier-rank-position[data-place="3"] { color:#e1a884; background:#a562423b; border:1px solid #b98b6b70; }
+.friend-frontier-rank-avatar { width:42px; height:42px; border-radius:50%; background:var(--surface); overflow:hidden; display:grid; place-items:center; }
+.friend-frontier-rank-avatar .trainer-portrait { width:39px; height:39px; }
+.friend-frontier-rank-name,.friend-frontier-rank-score { min-width:0; display:grid; gap:3px; }
+.friend-frontier-rank-name strong { overflow-wrap:anywhere; font-size:.9rem; line-height:1.15; }
+.friend-frontier-rank-name small { color:var(--accent); font-size:.7rem; font-weight:650; }
+.friend-frontier-rank-score { text-align:right; }
+.friend-frontier-rank-score strong { font-weight:760; font-size:1.2rem; font-variant-numeric:tabular-nums; line-height:1.05; color:var(--accent); }
+.friend-frontier-rank-score small { color:var(--muted); font-size:.69rem; line-height:1.2; }
+.friend-frontier-rank-row[data-ranked=false] .friend-frontier-rank-score strong { color:var(--muted); }
+.friend-frontier-rank-state { display:grid; justify-items:center; gap:10px; padding:20px 4px; text-align:center; color:var(--muted); }
+.friend-frontier-rank-state strong { color:var(--text); }
+.friend-frontier-rank-state p,.friend-frontier-rank-empty { margin:0; color:var(--muted); font-size:.8rem; line-height:1.4; text-align:center; }
+.friend-frontier-rank-empty { padding:7px 2px; }
+@media(max-width:350px){
+ html body .friend-frontier-rank-board.panel { padding:10px; }
+ .friend-frontier-rank-row { grid-template-columns:24px 33px minmax(0,1fr) minmax(40px,auto); gap:6px; padding:7px; }
+ .friend-frontier-rank-avatar { width:33px; height:33px; }
+ .friend-frontier-rank-avatar .trainer-portrait { width:31px; height:31px; }
+ .friend-frontier-rank-name strong { font-size:.83rem; }
+ .friend-frontier-rank-score strong { font-size:1rem; }
+ .friend-frontier-rank-score small { font-size:.64rem; }
+}
+@media(orientation:landscape) and (min-width:640px){
+ .frontier-friend-rankings-page>.friend-frontier-rank-info,.frontier-friend-rankings-page>.friend-frontier-rank-filters,.frontier-friend-rankings-page>.friend-frontier-rank-board { width:min(100%,620px); align-self:center; justify-self:center; }
+}

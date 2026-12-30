@@ -5,7 +5,7 @@ import { noteCoopCounter } from "./cooperative-research.js";
 // and the compact attempt record change. The seed and simulator checkpoint
 // live in a separate server-private field, never in the player response.
 import { catalog, speciesData } from "./game-data.js";
-import { movesFor } from "./battle.js";
+import { movesFor, snapshot } from "./battle.js";
 import { totalExperience } from "./pokemon-growth.js";
 import { applyBuild, pickBuilds } from "./builds.js";
 import { idleReservationIds } from "./idle-sessions.js";
@@ -1123,6 +1123,13 @@ export function settlePyramidBattle(p,e,now=Date.now()){
   // Loot from this victory may itself award a ball. Decide eligibility
   // after settlement, but never manufacture an offer at zero stock.
   if(kind==="wild"&&!pyramidBallCount(run)){reward.catch=null;reward.catchOutcome=null;}
+  // Persist only the public on-field Pokémon, not the private simulator/log.
+  // A reload can reopen that exact defeated encounter without replaying a fight.
+  if(reward.catch){
+    const {self,opponent}=snapshot(e.battle);
+    reward.captureScene={self,opponent};
+    Object.assign(reward.catch,{...(opponent?.form!==undefined?{form:opponent.form}:{}),...(opponent?.gender!==undefined?{gender:opponent.gender}:{}),shiny:!!opponent?.shiny});
+  }
   if(run.rewardDraft){
     // Recruitment comes first, with the balls already owned at settlement.
     // A Poké Ball drafted later can only be used on a future wild Pokémon.

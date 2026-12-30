@@ -1,0 +1,32 @@
+/* Compact, shared facility help. Keep the explanatory content scrollable,
+   header and footer in their own rows, including short landscape viewports. */
+.frontier-guide-backdrop{z-index:10000}
+.frontier-guide, .frontier-guide-header{box-sizing:border-box}
+.frontier-guide{display:flex;flex-direction:column;gap:12px;width:min(100%,29rem);max-height:min(90dvh,48rem);overflow:hidden}
+.frontier-guide-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin:0;padding-bottom:10px}
+.frontier-guide-header h2{margin:0;font-size:1.2rem}
+.frontier-guide-header small{display:block;color:var(--muted);margin-top:2px}
+.frontier-guide-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}
+.frontier-guide-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.frontier-guide-row:first-child{padding-top:2px}
+.frontier-guide-row:last-child{border-bottom:0;padding-bottom:0}
+.frontier-guide-row>span{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.frontier-guide-row strong{display:block;font-size:.98rem;line-height:1.25}
+.frontier-guide-row p{margin:4px 0 0;line-height:1.4;font-size:.85rem;color:var(--muted)}
+.frontier-guide-footer{flex:none;padding-top:8px}
+.frontier-guide-footer .btn{width:100%;min-height:44px}
+.frontier-guide-button{flex:none;min-width:44px;min-height:44px}
+.frontier-guide-controls{display:flex;align-items:center;gap:8px;margin-left:auto}
+.frontier-active-help{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.frontier-active-help h3{margin:0}
+.frontier-location-help{margin-right:auto}
+html body .catch-summary.frontier-guide .frontier-guide-header{padding:0 0 12px;justify-content:space-between;text-align:left;border-bottom:1px solid var(--line)}
+html body .catch-summary.frontier-guide .frontier-guide-header>div{min-width:0;text-align:left}
+html body .catch-summary.frontier-guide .frontier-guide-header small{text-align:left}
+html body .catch-summary.frontier-guide .frontier-guide-row{padding:10px 0;gap:11px;border-bottom:1px solid var(--line);text-align:left}
+html body .catch-summary.frontier-guide .frontier-guide-row:last-child{border-bottom:0}
+html body .catch-summary.frontier-guide .frontier-guide-row :is(div,strong,p){text-align:left;margin-inline:0}
+html body .catch-summary.frontier-guide .frontier-guide-row strong{font-size:.94rem}
+html body .catch-summary.frontier-guide .frontier-guide-row p{font-size:.82rem;line-height:1.38;margin:4px 0 0}
+html body .catch-summary.frontier-guide .frontier-guide-footer{border-top:1px solid var(--line);padding-top:10px}
+@media(orientation:landscape) and (min-width:640px){html body .catch-summary-backdrop>.frontier-guide[data-popup-layout="framed"]{padding:10px 14px;gap:6px;width:min(100%,640px);max-height:calc(100dvh - 20px)}html body .catch-summary.frontier-guide .frontier-guide-header{padding-bottom:7px}html body .catch-summary.frontier-guide .frontier-guide-footer{padding-top:7px}}

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.6 · build 591** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.7 · build 593** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,14 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.6
+### New in Beta 5.6.7
+
+Ordinary Frontier Friend Rankings, first-visit guides, compact facility cards, readable Act maps, animated Pyramid captures and a themed Season selector.
+
+<p align="center"><img src="images/latest-5.6.7/Frontier-cards.png" width="193" alt="Frontier cards"><img src="images/latest-5.6.7/Facility-guide.png" width="193" alt="Facility guide"><img src="images/latest-5.6.7/Friend-rankings.png" width="193" alt="Friend rankings"></p>
+<p align="center"><img src="images/latest-5.6.7/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
+
+### Introduced in Beta 5.6.6
 
 Daily seeded Battle Pyramid, separate collection, permanent mastery, weighted rewards, relics, starter kit progression and Season rankings.
 

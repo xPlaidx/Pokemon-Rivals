@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, ShinyMark } from "./art";
 import GenderIcon from "./GenderIcon";
@@ -12,12 +12,15 @@ import FrontierFacilityCard from "./FrontierFacilityCard";
 import FrontierResultCard from "./FrontierResultCard";
 import PyramidRewardDraft, {pendingDraft,PyramidRarity,pyramidRarityOf} from "./PyramidRewardDraft";
 import PyramidRouteMap from "./PyramidRouteMap";
+import BattleStage from "./BattleStage";
+import { restoredPyramidCapture,pyramidStageBattle } from "./pyramid-capture-presentation";
 import { speciesLabel, speciesData, catalog } from "../shared/game-data.js";
 import { ITEMS } from "../shared/items.js";
 import { PYRAMID_START_SUPPLIES, pyramidStarterKitLabel, pyramidBallCount, pyramidBallOptions, PYRAMID_BALL_TYPES } from "../shared/battle-pyramid.js";
 import { nextReset } from "../shared/reset-clock.js";
 import { NATURE_NAMES, natureEffect } from "../shared/natures.js";
 import "./battle-pyramid.css";
+import "./pyramid-summary.css";
 
 const FULL=30, ACT_LENGTH=10;
 const ACT_ROMAN=["I","II","III"];
@@ -95,13 +98,10 @@ export function PyramidDailyEntry({pyramid,legendaryCount=0,showLegendaryLimit=t
 }
 export function PyramidTile({busy,pyramid,onOpen}){
  const daily=hasPyramidDaily(pyramid),available=pyramidDailyAvailable(pyramid),collectionReady=pyramid.collectionVersion===1&&Array.isArray(pyramid.collection);
- const mode=pyramid.run?.rewardEligible,activeMode=typeof mode==="boolean",practice=mode===false;
  return <FrontierFacilityCard facility="pyramid" name="Battle Pyramid" art={<PyramidArt/>} busy={busy||(!pyramid.unlocked&&!pyramid.run)} onOpen={onOpen}>
  <span className="frontier-facility-content">
    <span className="frontier-facility-heading"><span className="frontier-facility-title">Battle Pyramid</span><span className="frontier-facility-cost">{pyramid.run?"Resume":!pyramid.unlocked?"Locked":!collectionReady?"Update needed":daily?(available?"BP eligible":"Practice"):pyramid.freeToday?"Free run":"1 ticket"}</span><Icon name="chevron" size={20} className="frontier-facility-chevron"/></span>
-   <span className="frontier-facility-subtitle">{!pyramid.unlocked&&!pyramid.run?"Unlock after becoming Sinnoh Champion.":activeMode?(practice?"Practice run · Free · No BP":"BP eligible · Free"):!pyramid.run&&!collectionReady?"Update the game server for the new Pyramid collection.":daily&&!pyramid.run?(available?"30 floors · 3 Acts · Free entry":"30 floors · 3 Acts · Free practice"):"Three Acts. Grow stronger and defeat each Champion."}</span>
-   {daily&&collectionReady&&pyramid.unlocked&&!pyramid.run&&<DailyTimer entry={pyramid.dailyEntry}/>}
-   {collectionReady&&<span className="pyramid-tile-collection">Pyramid collection · {pyramid.collection.length} unlocked</span>}
+   {!pyramid.unlocked&&!pyramid.run&&<span className="frontier-facility-subtitle">Unlock after becoming Sinnoh Champion.</span>}
    <span className="frontier-facility-stats"><span><small>Best floor</small><strong>{pyramid.best||"—"}</strong></span><span><small>Depth</small><strong>30 floors</strong></span><span><small>Acts</small><strong>{(pyramid.champions||[]).length||0}/3</strong></span></span>
  {["silver","gold"].some(m=>pyramid.symbols?.[m])&&<span className="frontier-passport-marks facility-earned-marks">{["silver","gold"].filter(m=>pyramid.symbols?.[m]).map(m=><span key={m} data-metal={m}>{m==="silver"?"Silver":"Gold"} Print</span>)}</span>}
  </span></FrontierFacilityCard>;
@@ -245,15 +245,17 @@ function SupplyShop({run,busy,onAction}){
 // Capture is a post-defeat decision, never a path/reward-card action.
 const pendingRecruit=run=>Boolean(run?.phase==="reward"&&(run.reward?.recruit||run.reward?.catch&&pyramidBallCount(run)>0));
 function PyramidRecruit({run,busy,onAction}){
- const reward=run?.reward||{},team=asTeam(run),recruit=reward.recruit,offer=reward.catch,balls=pyramidBallCount(run);
+ const reward=run?.reward||{},team=asTeam(run),recruit=reward.recruit,offer=reward.catch,balls=pyramidBallCount(run),unlock=reward.collectionUnlock?.new?reward.collectionUnlock:null;
  const options=pyramidBallOptions(run),[chosen,setChosen]=useState(null),selected=options.find(b=>b.id===chosen)||options[0];
- if(recruit)return <section className="pyramid-recruit-result" aria-label="Caught wild Pokémon">
-   <div className="pyramid-recruit-hero"><Sprite species={recruit.species} form={recruit.form} shiny={recruit.shiny} size={54}/><div><strong>{monLabel(recruit)} · Lv. {recruit.level}</strong><small>Caught! Swap one team member or keep your current team.</small></div></div>
+ if(recruit)return <section className="pyramid-recruit-result pyramid-caught-result" aria-label="Caught wild Pokémon">
+   <div className="pyramid-recruit-hero"><Sprite species={recruit.species} form={recruit.form} shiny={recruit.shiny} size={50}/><div><strong>{monLabel(recruit)} · Lv. {recruit.level}</strong><small className="pyramid-caught-label">Caught!</small></div></div>
+   {unlock&&<div className="pyramid-unlock-inline" role="status" aria-label="Permanent Pyramid collection unlock"><Icon name="check" size={17}/><div><strong>{speciesLabel(unlock.species)} unlocked permanently</strong><small>Available in future climbs, even if you keep your current team.</small></div></div>}
+   <h4 className="pyramid-swap-heading">Swap into your team?</h4>
    <div className="pyramid-recruit-swap">{team.map(m=><button type="button" key={m.id} className="pyramid-cache-option" disabled={busy||team.some(other=>other.id!==m.id&&other.species===recruit.species)} onClick={()=>onAction("recruit",{targetId:m.id})}><Sprite species={m.species} form={m.form} shiny={m.shiny} size={32}/><span><strong>Replace {monLabel(m)}</strong><small>Lv. {m.level} · {m.hp}/{m.maxhp} HP</small></span><Icon name="chevron" size={16}/></button>)}</div>
-   <button type="button" className="btn secondary" disabled={busy} onClick={()=>onAction("skipCatch")}>Keep current team</button>
+   <button type="button" className="btn secondary pyramid-keep-team" disabled={busy} onClick={()=>onAction("skipCatch")}>Keep current team</button>
  </section>;
  if(offer&&balls>0)return <section className="pyramid-recruit-result" aria-label="Recruit defeated wild Pokémon">
-  <div className="pyramid-recruit-hero"><Sprite species={offer.species} form={offer.form} shiny={offer.shiny} size={54}/><div><strong>{speciesLabel(offer.species)} · Lv. {offer.level}</strong><small aria-live="polite">{offer.attempts?"Broke free! Still nearby.":"Defeated · Available to recruit"}</small></div><span className="pyramid-ball-count"><ItemIcon id={itemSprite(selected.id)} size={20}/> ×{selected.count}</span></div>
+  <div className="pyramid-recruit-hero"><Sprite species={offer.species} form={offer.form} shiny={offer.shiny} size={50}/><div><strong>{speciesLabel(offer.species)} · Lv. {offer.level}</strong><small aria-live="polite">{offer.attempts?"Broke free!":"Ready to catch"}</small></div><span className="pyramid-ball-count"><ItemIcon id={itemSprite(selected.id)} size={20}/> ×{selected.count}</span></div>
   {options.length>1&&<div className="pyramid-ball-options" aria-label="Choose run Poké Ball">{options.map(b=><button key={b.id} type="button" className="btn secondary" aria-pressed={b.id===selected.id} disabled={busy} onClick={()=>setChosen(b.id)}><ItemIcon id={itemSprite(b.id)} size={22}/><span>{b.name} ×{b.count}<small>{pct(b.chance)}%</small></span></button>)}</div>}
   <div className="pyramid-recruit-odds"><span>Catch <b>{pct(selected.chance)}%</b></span><span>Flee on break <b>{pct(offer.fleeChance??.15)}%</b></span></div>
   <div className="pyramid-recruit-actions"><button type="button" className="btn primary" disabled={busy} onClick={()=>onAction("catch",selected.id==="ball"?{}:{ball:selected.id})}><ItemIcon id={itemSprite(selected.id)} size={20}/>{offer.attempts&&selected.id==="ball"?"Throw again":"Throw "+selected.name}</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>onAction("skipCatch")}>Leave wild Pokémon</button></div>
@@ -272,6 +274,8 @@ function PyramidRewardPicker({run,busy,error,onAction,onDone}){
 }
 export function PyramidBattleResult({result,run,busy,error,onAction,onDone}){
  const [pickerOpen,setPickerOpen]=useState(false);
+ const summaryRef=useRef(null),recruiting=Boolean(run?.reward?.recruit);
+ useLayoutEffect(()=>{const controls=summaryRef.current?.closest(".battle-controls");if(controls){controls.scrollTop=0;const inner=summaryRef.current?.closest(".battle-post-turn");if(inner)inner.scrollTop=0;}},[recruiting]);
  const newDraft=Boolean(run?.rewardDraft),needsPicker=pendingDraft(run),capturePending=pendingRecruit(run)||Boolean(run?.reward?.draftPending);
  const summary=run?.reward?.summary||result?.summary;
  const mode=run?.rewardEligible??result?.rewardEligible??summary?.rewardEligible,practice=mode===false;
@@ -286,20 +290,18 @@ export function PyramidBattleResult({result,run,busy,error,onAction,onDone}){
  const team=tally?.team||[],xp=team.reduce((sum,m)=>sum+(m.xpGained||0),0);
  const supplies=tally?.supplies||[],held=summary?.heldItems||[],moves=summary?.moves||[],evolutions=summary?.evolutions||[],relics=summary?.relicOffers||[];
  const title=lost?"Expedition ended":champion?actLabel(Math.ceil(floor/10))+" Champion defeated":floorCleared?"Floor "+floor+" complete":"Battle complete";
- return <section className="panel battle-rewards-card frontier-result pyramid-battle-result" aria-label="Pyramid battle result">
-   <header className="pyramid-result-head"><span className={"pyramid-result-medal "+(lost?"lost":"")}><Icon name={lost?"shield":"check"} size={23}/></span><div><h3>{title}</h3><small>{floor>0?"Floor "+floor+(room&&!run?.rewardDraft?" · Room "+room:""):"Battle Pyramid"}{floorTotals?" · "+tally.battles+" battles":""}{typeof mode==="boolean"?(practice?" · Practice":" · BP eligible"):""}</small></div></header>
-   {!lost&&<>{(money>0||xp>0||earnedBP>0||securedBP>0)&&<div className="pyramid-result-gains" aria-label="Battle rewards">
+ return <section ref={summaryRef} className="pyramid-battle-result pyramid-summary-flat" aria-label="Pyramid battle result">
+   <header className="pyramid-result-head"><Icon name={lost?"shield":"check"} size={24}/><div><h3>{title}</h3>{floorTotals&&<small>{tally.battles} battles</small>}{!floorCleared&&!lost&&room&&!run?.rewardDraft&&<small>Floor {floor} · Room {room}</small>}</div></header>
+   {!lost&&<>{(money>0||xp>0||earnedBP>0||securedBP>0||typeof mode==="boolean")&&<div className="pyramid-result-gains" aria-label="Battle rewards">
     {money>0&&<span><strong>+{formatMoney(money)}</strong><small>Run money</small></span>}
     {xp>0&&<span><strong>+{xp.toLocaleString()}</strong><small>Team EXP</small></span>}
-    {!practice&&earnedBP>0&&<span><strong>+{earnedBP} BP</strong><small>Floor reward</small></span>}
+    {(typeof mode==="boolean"||earnedBP>0)&&<span className="pyramid-summary-bp" aria-label={practice||!earnedBP?"No Battle Points awarded":"Battle Points earned"}><strong>{practice||!earnedBP?"–":"+"+earnedBP+" BP"}</strong><small>Floor reward</small></span>}
     {!practice&&securedBP>0&&<span><strong>{securedBP} BP</strong><small>Secured now</small></span>}
    </div>}
-   {practice&&<small className="pyramid-result-cap">Practice run · No BP awarded.</small>}
    {!practice&&tally?.bpCapped>0&&<small className="pyramid-result-cap">{tally.bpCapped} BP exceeded today's cap.</small>}
-   {run?.reward?.collectionUnlock?.new&&<div className="pyramid-collection-unlock" role="status" aria-label="Permanent Pyramid collection unlock"><Sprite species={run.reward.collectionUnlock.species} size={44}/><div><strong>{speciesLabel(run.reward.collectionUnlock.species)} unlocked permanently</strong><small>Available for future Pyramid teams, even if you keep your current team.</small></div></div>}
+   {!recruiting&&run?.reward?.collectionUnlock?.new&&<div className="pyramid-unlock-inline" role="status" aria-label="Permanent Pyramid collection unlock"><Icon name="check" size={17}/><div><strong>{speciesLabel(run.reward.collectionUnlock.species)} unlocked permanently</strong><small>Available for future Pyramid teams.</small></div></div>}
    <MasteryUnlocks reward={run?.reward}/>
    <PyramidRecruit run={run} busy={busy} onAction={onAction}/>
-   {newDraft&&(capturePending||needsPicker)&&<p className="pyramid-result-cap">{capturePending?"Resolve the wild encounter, then choose your reward.":"Continue to choose your encounter reward."}</p>}
    {!!team.length&&<section className="pyramid-result-team" aria-label="Pokémon growth"><h4>{floorTotals?"Floor growth":"Team growth"}</h4><div>{team.map(m=><span key={m.id}><Sprite species={m.species} form={m.form} gender={m.gender} shiny={m.shiny} size={32}/><strong>{speciesLabel(m.species)}</strong><small>{m.levelBefore!==m.levelAfter?<>Lv. {m.levelBefore} <b>→ {m.levelAfter}</b></>:"Lv. "+m.levelAfter}</small>{m.xpGained>0&&<small className="pyramid-xp">+{m.xpGained.toLocaleString()} EXP</small>}</span>)}</div></section>}
    {run?.reward?.memoryOffers?.length>0&&<p className="pyramid-result-cap">Remembered move ready after the encounter reward.</p>}
    {(supplies.length>0||held.length>0||moves.length>0||evolutions.length>0||relics.length>0)&&<div className="pyramid-result-loot" aria-label="Loot and choices"><h4>Loot & growth choices</h4><div>{supplies.map(v=><span key={v.id}><ItemIcon id={itemSprite(v.id)} size={21}/> {itemLabel(v.id)} ×{v.quantity}</span>)}{held.map(id=><span key={id}><ItemIcon id={id} size={20}/> {itemLabel(id)}</span>)}{moves.length>0&&<span>{moves.length} new {moves.length===1?"move":"moves"}</span>}{evolutions.length>0&&<span>{evolutions.length} {evolutions.length===1?"evolution":"evolutions"}</span>}{relics.length>0&&<span><Icon name="star" size={16}/> Relic choice</span>}</div></div>}
@@ -380,6 +382,11 @@ function ProgressActions({run,busy,onAction}){
  <button type="button" className="btn secondary" disabled={busy} onClick={()=>setConfirm(null)}>Stay here</button></section></div>,document.body)}
  </section>;
 }
+function SavedPyramidCapture({player,run,children}){
+ const capture=restoredPyramidCapture(run,player.name);
+ const [playing,setPlaying]=useState(!!capture);
+ return <>{capture&&<div className="pyramid-saved-capture-stage"><BattleStage battleKey={run.id+":"+run.floor+":capture"} battle={pyramidStageBattle(capture,run)} playIntro={false} onPresentationChange={setPlaying}/></div>}{children(!!capture&&playing)}</>;
+}
 export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack,onResume,resumeSummary=false,onSummaryDone}){
  const run=pyramid?.run,last=pyramid?.lastRun;
  const [leadId,setLeadId]=useState(null),[confirm,setConfirm]=useState(false),[detail,setDetail]=useState(null);
@@ -387,14 +394,24 @@ export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack
  const [resumeResult,setResumeResult]=useState(()=>pendingDraft(run)||pendingRecruit(run)||resumeSummary?summaryKey:null);
  useEffect(()=>{if(summaryKey&&(pendingDraft(run)||pendingRecruit(run)||resumeSummary))setResumeResult(summaryKey);},[summaryKey,run?.reward?.draftOffers,run?.reward?.catch,run?.reward?.recruit,resumeSummary]);
  const resultVisible=!!summaryKey&&resumeResult===summaryKey;
+ const pageRef=useRef(null);
+ // A new room or reward is a new page state. Restore its top position before
+ // painting instead of inheriting the previous map or shop scrolling offset.
+ useLayoutEffect(()=>{
+  const page=pageRef.current;if(!page)return;
+  for(let el=page.parentElement;el;el=el.parentElement){
+   if(/auto|scroll/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight){el.scrollTop=0;return;}
+  }
+  if(document.scrollingElement)document.scrollingElement.scrollTop=0;
+ },[run?.id,run?.floor,run?.room,run?.phase,resultVisible]);
  const doneSummary=()=>{setResumeResult(null);onSummaryDone?.();};
  const showDetails=(id,mode="details")=>setDetail({id,mode});
  const detailMon=run?.team?.find(m=>m.id===detail?.id);
  const lead=run?.team?.find(m=>m.id===leadId&&m.hp>0)?.id||run?.team?.find(m=>m.hp>0)?.id;
- return <section className="region-browser pyramid-page"><header className="subpage-heading pyramid-page-heading"><BackButton label="Back to Battle Frontier" onClick={onBack}/><h1 className="page-title"><Icon name="battle" size={24}/> Battle Pyramid</h1></header>
+ return <section ref={pageRef} className="region-browser pyramid-page"><header className="subpage-heading pyramid-page-heading"><BackButton label="Back to Battle Frontier" onClick={onBack}/><h1 className="page-title"><Icon name="battle" size={24}/> Battle Pyramid</h1></header>
  {error&&<p role="alert" className="battle-action-error">{error}</p>}
  {!run?last?<FrontierResultCard label="Pyramid expedition result" title={last.reason==="defeat"||last.reason==="abandoned"?"Expedition ended":last.reason==="victory"?"Summit conquered":"Safe extraction"} subtitle={(typeof last.rewardEligible==="boolean"?(last.rewardEligible?"BP-eligible climb · ":"Practice run · "):"")+"Completed "+last.cleared+" floors · "+(last.champions||[]).length+"/3 Champions"} bp={last.rewardEligible===false?0:last.bankedBP||0} total={last.rewardEligible===false?undefined:player.tower?.bp} progress={{total:3,done:(last.champions||[]).length,text:last.cleared+" of "+FULL+" floors cleared"}} streak={last.cleared} best={pyramid.best||last.cleared} statsLabels={["Floors cleared","Best floor"]} notes={[...(Array.isArray(last.mastery)?last.mastery.filter(m=>m.runs||m.damage||m.bestFloor||m.eliteWins||m.championWins||m.knockouts||m.supportMoves||m.acts?.length).map(m=>"Mastery · "+speciesLabel(m.species)+": "+[m.runs?m.runs+" expedition":null,m.damage?m.damage.toLocaleString()+" damage":null,m.bestFloor?"floor "+m.bestFloor:null,m.eliteWins?m.eliteWins+" Elite wins":null,m.championWins?m.championWins+" Champion wins":null,m.knockouts?m.knockouts+" KOs":null,m.supportMoves?m.supportMoves+" support moves":null,m.acts?.length?"Act "+m.acts.join(", "):null,m.naturesUnlocked?.length?"new natures: "+m.naturesUnlocked.join(", "):null,m.abilitiesUnlocked?.length?"new abilities: "+m.abilitiesUnlocked.map(slot=>speciesData(m.species)?.abilities?.[slot]||"lineage slot "+(slot+1)).join(", "):null,m.memoriesUnlocked?.length?"move memories: "+m.memoriesUnlocked.map(moveLabel).join(", "):null].filter(Boolean).join(" · ")):[]),...(last.rewardEligible===false?["Practice attempt · No BP awarded"]:[]),...((last.relics||[]).length?["Relics discovered: "+last.relics.length]:[]),...((last.champions||[]).length?[(last.champions||[]).map(a=>actLabel(a)+" Champion").join(" • ")+" defeated"]:[]),...(last.forfeitedBP?[`${last.forfeitedBP} unbanked BP forfeited`]:[]),...(last.cappedBP?[`${last.cappedBP} BP exceeded the daily cap` ]:[]),...(Number.isFinite(last.moneyEarned)?["Run money earned "+formatMoney(last.moneyEarned)+" · spent "+formatMoney(last.moneySpent)]:[]),...(last.moneyDiscarded?["Unspent "+formatMoney(last.moneyDiscarded)+" left behind"]:[])]} footnote="Your Pokémon, personal Bag and wallet are unchanged. Remaining Pyramid supplies and money stay behind." onDone={onBack} doneLabel="Return to Frontier"/>:<section className="panel pyramid-event"><h2>No expedition active</h2><button className="btn primary" onClick={onBack}>Back to Frontier</button></section>:<>
- {resultVisible?<section className="pyramid-saved-summary" aria-label="Saved battle summary"><PyramidBattleResult run={run} busy={busy} error={error} onAction={onAction} onDone={doneSummary}/></section>:<>
+ {resultVisible?<section className="pyramid-saved-summary" aria-label="Saved battle summary"><SavedPyramidCapture key={summaryKey} player={player} run={run}>{playing=><PyramidBattleResult run={run} busy={busy||playing} error={error} onAction={onAction} onDone={doneSummary}/>}</SavedPyramidCapture></section>:<>
  <FloorHero run={run}/><ProgressActions key={run.floor+":"+run.room+":"+run.phase} run={run} busy={busy} onAction={onAction}/><div className="pyramid-content-grid"><div className="pyramid-main-column">
  {run.phase==="boon"&&<BoonSelect key={actOf(run)} run={run} busy={busy} onAction={onAction}/>}
  {run.phase==="route"&&<Route run={run} busy={busy} onAction={onAction} lead={lead}/>}

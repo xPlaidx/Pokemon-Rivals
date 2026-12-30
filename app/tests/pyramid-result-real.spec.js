@@ -1,10 +1,12 @@
+import {auditPyramidSpacing} from "./support/pyramid-spacing-audit.js";
 import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {Battle} from "@pkmn/sim";
 import {useBasePP} from "../shared/battle.js";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
 import {startPyramid,pyramidAction,pyramidBattleSetup,settlePyramidBattle,applyPyramidConditions,PYRAMID_START_SUPPLIES,PYRAMID_COLLECTION_START_SUPPLIES} from "../shared/battle-pyramid.js";
-const photo=(page,key)=>process.env.PYRAMID_QA&&page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});
+const originalPhoto=(page,key)=>process.env.PYRAMID_QA&&page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});
+const photo=async(page,key)=>{await auditPyramidSpacing(page,key);return originalPhoto(page,key);};
 function seed(p,species=["Charizard","Garchomp","Machamp"]){
  p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=7;
  for(const [i,s] of species.entries())Object.assign(p.party[i],{species:s,level:70,nature:"Modest",ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},moveIds:[s==="Mewtwo"?"confusion":"tackle"],heldItem:"leftovers",abilitySlot:0});

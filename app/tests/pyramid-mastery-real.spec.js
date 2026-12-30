@@ -1,3 +1,4 @@
+import {auditPyramidSpacing} from "./support/pyramid-spacing-audit.js";
 import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
@@ -7,7 +8,8 @@ import {Battle} from "@pkmn/sim";
 import {useBasePP} from "../shared/battle.js";
 import {startPyramid,pyramidAction,pyramidBattleSetup,settlePyramidBattle,applyPyramidConditions,PYRAMID_RELICS,PYRAMID_STARTER_KITS,PYRAMID_COLLECTION_START_SUPPLIES,earliestPyramidSpecies,pyramidContributionRanks} from "../shared/battle-pyramid.js";
 
-const photo=async(page,key)=>{await page.waitForTimeout(250);if(process.env.PYRAMID_QA)await page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});};
+const originalPhoto=async(page,key)=>{await page.waitForTimeout(250);if(process.env.PYRAMID_QA)await page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});};
+const photo=async(page,key)=>{await auditPyramidSpacing(page,key);return originalPhoto(page,key);};
 const defaults=["Charmander","Squirtle","Bulbasaur"];
 const masteryRow=(species,runs=0,damage=0,bestFloor=0)=>{
  const rank=[5,15,30].filter(x=>runs>=x).length+[250,1000,3000].filter(x=>damage>=x).length+[5,10,20,30].filter(x=>bestFloor>=x).length;
@@ -19,8 +21,8 @@ function seed(p,expanded=false){
   p.tower.pyramid={collection:{"Charmander":masteryRow("Charmander",8,1250,12),"Squirtle":masteryRow("Squirtle",0,0,0),"Bulbasaur":masteryRow("Bulbasaur",2,280,5),...Object.fromEntries(["Pichu","Gastly","Machop","Mew","Mewtwo","Eevee","Pidgey","Geodude","Abra"].map(n=>[n,masteryRow(n)]))}};
  }
 }
-async function ui(page,f,{transform,onStartRequest,beforeEnter}={}){
- const profile=await f.ok("me",undefined,0);await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
+async function ui(page,f,{transform,onStartRequest,beforeEnter,movingClock=false}={}){
+ const profile=await f.ok("me",undefined,0);if(movingClock)await page.addInitScript(time=>{const NativeDate=Date,offset=time-NativeDate.now();class MovingDate extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}}window.Date=MovingDate;},Date.parse("2026-12-12T16:00:00Z"));else await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
  await page.route("**/api/**",async route=>{const req=route.request(),u=new URL(req.url());
    if(u.pathname==="/api/pyramid/start")onStartRequest?.(req.postDataJSON());
    const r=await f.call(u.pathname.slice(5)+u.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));
@@ -106,7 +108,7 @@ function captureFixture(p){
 test("Successful real API capture unlocks the base starter even when keeping current team, and persists in future picker",async({page})=>{
  test.setTimeout(120000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer:p=>captureFixture(p)});
- const before=await ui(page,f);const saved=page.getByRole("region",{name:"Saved battle summary"});await expect(saved).toBeVisible();
+ const before=await ui(page,f,{movingClock:true});const saved=page.getByRole("region",{name:"Saved battle summary"});await expect(saved).toBeVisible();
  let run=before.tower.pyramid.run,throws=0;while(run.reward.catch&&throws++<5){const throwButton=saved.getByRole("button",{name:/^Throw (Poké Ball|again)$/});await throwButton.click();await expect.poll(async()=>{const p=await f.ok("me",undefined,0);return p.tower.pyramid.run.supplies.ball;}).toBe(5-throws);run=(await f.ok("me",undefined,0)).tower.pyramid.run;}
  expect(run.reward.collectionUnlock.new).toBe(true);const species=run.reward.collectionUnlock.species,notice=saved.getByLabel("Permanent Pyramid collection unlock");
  await expect(notice).toContainText(species+" unlocked permanently");await expect(notice).toContainText("even if you keep your current team");await photo(page,"capture-permanent-unlock");
@@ -261,7 +263,7 @@ test("Difficult starter kit tiers automatically grant better supplies and stay l
 test("Upgraded ball gets a distinct catch chance and consumes only the selected upgraded supply in the actual battle summary",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){captureFixture(p);const r=p.tower.pyramid.run;r.supplies.greatBall=2;r.starterKit="tier2";}});
- const before=await ui(page,f),saved=page.getByRole("region",{name:"Saved battle summary"});await expect(saved).toBeVisible();await expect(page.getByRole("dialog",{name:"Saved battle summary"})).toHaveCount(0);await expect(saved.locator(".pyramid-recruit-result")).toBeVisible();
+ const before=await ui(page,f,{movingClock:true}),saved=page.getByRole("region",{name:"Saved battle summary"});await expect(saved).toBeVisible();await expect(page.getByRole("dialog",{name:"Saved battle summary"})).toHaveCount(0);await expect(saved.locator(".pyramid-recruit-result")).toBeVisible();
  const run=before.tower.pyramid.run;
  await saved.getByRole("button",{name:/Great Ball ×2/}).click();await expect(saved.getByRole("button",{name:"Throw Great Ball",exact:true})).toBeEnabled();await expect(saved.locator(".pyramid-recruit-odds")).toContainText(Math.round(run.reward.catch.chances.greatBall*100)+"%");await photo(page,"tier2-great-ball-odds");
  await saved.getByRole("button",{name:"Throw Great Ball",exact:true}).click();await expect.poll(async()=>(await f.ok("me",undefined,0)).tower.pyramid.run.supplies.greatBall).toBe(1);const after=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(after.supplies.ball).toBe(run.supplies.ball);

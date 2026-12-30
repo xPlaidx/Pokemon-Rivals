@@ -1,3 +1,4 @@
+import {auditPyramidSpacing} from "./support/pyramid-spacing-audit.js";
 import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {Battle} from "@pkmn/sim";
@@ -5,7 +6,8 @@ import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
 import {useBasePP} from "../shared/battle.js";
 import {startPyramid,pyramidBattleSetup,pyramidAction,applyPyramidConditions,settlePyramidBattle} from "../shared/battle-pyramid.js";
 const now=Date.UTC(2026,11,12,16);
-const shot=(page,label)=>process.env.PYRAMID_QA&&page.screenshot({path:`${process.env.PYRAMID_QA}/${label}.png`,scale:"css",animations:"disabled"});
+const originalShot=(page,label)=>process.env.PYRAMID_QA&&page.screenshot({path:`${process.env.PYRAMID_QA}/${label}.png`,scale:"css",animations:"disabled"});
+const shot=async(page,key)=>{await auditPyramidSpacing(page,key);return originalShot(page,key);};
 const action=(p,r,action,extra={})=>pyramidAction(p,{id:r.id,revision:r.revision,action,...extra},now);
 function win(p,r,kind){
  const node=r.nodes.find(n=>n.kind===kind),selected=pyramidBattleSetup(p,r,node.id,undefined,now);

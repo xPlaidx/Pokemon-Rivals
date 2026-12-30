@@ -1,5 +1,6 @@
 import { FrontierFormat } from "./FrontierFormat";
 import FrontierFacilityCard from "./FrontierFacilityCard";
+import {FrontierGuideButton} from "./FrontierGuide";
 import React, { useEffect, useState } from "react";
 import { Icon, Sprite } from "./art";
 import { BackButton } from "./ui";
@@ -194,7 +195,7 @@ export function ExpansionFacility({ facility, player, busy, onRequestTeam, onNex
   return (
     <FrontierFacilityCard facility={facility} name={name} art={<ExpansionArt facility={facility} />} busy={busy}
       expanded={run ? expanded : undefined} onOpen={() => run ? setExpanded(!expanded) : onRequestTeam(facility)}
-      retire={run ? () => onLeave(facility) : null}
+      retire={run ? () => onLeave(facility) : null} activeHelp={run&&<FrontierGuideButton facility={facility} account={player} busy={busy}/>}
       details={run && expanded ? <div className="frontier-expansion-prep" key={`${run.id}-${run.wins}`}>
         <h3>Round {Math.floor(run.wins / BATTLES_PER_ROUND) + 1} · Battle {(run.wins % BATTLES_PER_ROUND) + 1} of {BATTLES_PER_ROUND}</h3>
         {castle && run.phase === "ready" && <CastleDesk run={run} player={player} busy={busy} onService={onService} />}
@@ -210,7 +211,6 @@ export function ExpansionFacility({ facility, player, busy, onRequestTeam, onNex
             <span className="frontier-facility-cost">{run ? "In progress" : expansionFreeToday(player, facility) ? "Free run" : "1 ticket"}</span>
             <Icon name="chevron" size={18} className="frontier-facility-chevron" />
           </span>
-          <span className="frontier-facility-subtitle">{castle ? "Manage HP and PP across a streak." : "Stop the board before choosing your lead."}</span>
           <span className="frontier-facility-stats">
             <span><small>Current streak</small><strong>{run?.wins || 0}</strong></span>
             <span><small>Best streak</small><strong>{(doubles?record?.doubles?.best:record?.best) || 0}</strong></span>

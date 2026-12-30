@@ -113,24 +113,26 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  await touchEdge(page,top,60,true);
  await expect(compose).toBeVisible();
  await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
- // Keyboard stays simulated up for the whole swipe; it is dismissed by blur,
- // with an opaque cover throughout delayed native dismissal.
- await edge(page,top,160);
- await expect(compose).toBeVisible();
- await expect.poll(()=>page.evaluate(()=>document.activeElement?.matches("input,textarea"))).toBe(false);
+ // This committed edge gesture immediately returns to the live inbox
+ // without dropping the keyboard or the conversation's draft.
+ await touchEdge(page,top,160);
+ const search=dialog.getByRole("searchbox",{name:"Search conversations"});
+ await expect(search).toBeVisible();
+ await expect(search).toBeFocused();
+ await expect(search).toHaveValue("");
  await checkCover(page,dialog,keyboardHeight,top,height);
  await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
  await expect(page.locator(".swipe-peek")).toHaveCount(0);
  if(qa)await page.screenshot({path:`${qa}/swipe-inbox-${width}.png`,scale:"css",animations:"disabled"});
- // Native reports down before WKWebView has corrected its old bounds.
+ await search.fill("Trainer");
+ await expect(dialog.getByRole("button",{name:/Open conversation with Second Friend/})).toHaveCount(0);
+ await dialog.getByRole("button",{name:/Open conversation with Trainer Friend/}).click();
+ // Navigating into a conversation is still an intentional exit from search.
  await keyboard(page,keyboardHeight,top,"down");
  await page.waitForTimeout(150);
- await expect(compose).toBeVisible();
+ await expect(search).toBeVisible();
  await keyboard(page,null,0,"down");
- await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
- await checkCover(page,dialog,height,0,height);
- if(qa)await page.screenshot({path:`${qa}/restored-inbox-${width}.png`,scale:"css",animations:"disabled"});
- await openChat(dialog);
+ await expect(compose).toBeVisible();
  await expect(compose).toHaveValue("Draft retained");
  await expect(compose).not.toBeFocused();
  // Normal button back then a real committed touch swipe with no keyboard.
@@ -160,13 +162,19 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  expect(writes.filter(path=>/^(battle|tower\/move|tower\/next|expedition|flee)$/.test(path))).toEqual([]);
 });
 
-test("native UIKit editor receives the real draft, keeps focus through Send, and waits for the keyboard on swipe",async({page})=>{
+test("native UIKit keeps its responder through the inbox swipe, retargets Search and retains the final draft",async({page})=>{
  await page.setViewportSize({width:393,height:852});
  await page.addInitScript(()=>{
   window.nativeCalls=[];window.webkit={messageHandlers:{rivalsMessageEditor:{postMessage(body){
    window.nativeCalls.push(body);
    if(body.action==="open"){
     window.nativeEditorId=body.id;document.documentElement.dataset.rivalsMessageEditor="active";
+   }
+   if(body.action==="transfer"){
+    const from=window.nativeEditorId;
+    if(body.previousId!==from)throw Error("Wrong native session");
+    window.nativeEditorId=body.id;
+    window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:from,type:"transferred",text:"Native draft retained, final composition"}}));
    }
    if(body.action==="close"){
     delete document.documentElement.dataset.rivalsMessageEditor;
@@ -194,14 +202,32 @@ test("native UIKit editor receives the real draft, keeps focus through Send, and
  await expect(compose).toHaveValue("Native draft retained");
  await checkCover(page,dialog,460,0,852);
  await expect.poll(()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="layout").at(-1)?.y||0)).toBeGreaterThan(300);
- await edge(page,0,170);
- await expect(compose).toBeVisible();
- await expect.poll(()=>page.evaluate(()=>window.nativeCalls.some(x=>x.action==="close"))).toBe(true);
+ await touchEdge(page,0,60,true);
+ await expect(compose).toHaveAttribute("data-native-editing","true");
+ expect(await page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="transfer").length)).toBe(0);
+ await touchEdge(page,0,170);
+ const search=dialog.getByRole("searchbox",{name:"Search conversations"});
+ await expect(search).toHaveAttribute("data-native-editing","true");
+ await expect(search).toHaveValue("");
+ await checkCover(page,dialog,460,0,852);
+ const transfer=await page.evaluate(()=>window.nativeCalls.find(x=>x.action==="transfer"));
+ expect(transfer).toMatchObject({text:"",multiline:false,maxLength:250});
+ expect(transfer.sendButton).toBeUndefined();
+ const box=await search.boundingBox();
+ expect(Math.abs(transfer.y-box.y)).toBeLessThanOrEqual(2);
+ expect(await page.evaluate(()=>window.nativeCalls.filter(x=>["open","close","transfer"].includes(x.action)).map(x=>x.action))).toEqual(["open","transfer"]);
+ await page.evaluate(({previousId,id})=>{
+  // Late callbacks from the departed composer cannot populate the inbox.
+  window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:previousId,type:"text",text:"stale old draft"}}));
+  window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id,type:"text",text:"Trainer"}}));
+ },transfer);
+ await expect(search).toHaveValue("Trainer");
+ await expect(dialog.getByRole("button",{name:/Open conversation with Second Friend/})).toHaveCount(0);
+ if(qa)await page.screenshot({path:`${qa}/native-search-retained.png`,scale:"css",animations:"disabled"});
+ await dialog.getByRole("button",{name:/Open conversation with Trainer Friend/}).click();
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.some(x=>x.action==="close"&&x.id===window.nativeEditorId))).toBe(true);
  await keyboard(page,null,0,"down");
- await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
- await checkCover(page,dialog,852,0,852);
- await openChat(dialog);
- await expect(compose).toHaveValue("Native draft retained");
+ await expect(compose).toHaveValue("Native draft retained, final composition");
  // No keyboard: swipe shows the actual inbox, never an empty underlay.
  await page.mouse.move(5,70);await page.mouse.down();await page.mouse.move(105,70,{steps:6});
  await expect(page.locator(".message-inbox-peek")).toHaveCSS("visibility","visible");

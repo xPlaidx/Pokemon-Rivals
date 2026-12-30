@@ -87,7 +87,7 @@ test("Saved competitive team reorder writes the same slot/build pairs in new ord
 test("Factory rental ordering keeps the same three rental indexes and starts real battle",async({page})=>{
  const clean=[];try{
  const f=await battleRoomFixture(fn=>clean.push(fn),{seedPlayer:seed});await ui(page,f);await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Factory",exact:true}).getByRole("button").first().click();
- const format=page.getByRole("dialog",{name:"Choose your rental format"});if(await format.isVisible())await format.getByRole("button",{name:"Choose rentals"}).click();
+ const format=page.getByRole("dialog",{name:"Choose your rental format"});await expect(format).toBeVisible();await format.getByRole("button",{name:"Choose rentals"}).click();
  const d=page.getByRole("dialog",{name:"Choose your rentals"});await expect(d).toBeVisible();const rentals=d.getByRole("list",{name:"Rental Pokémon"}).getByRole("button");for(let i=0;i<3;i++)await rentals.nth(i).click();await d.getByRole("button",{name:"Reorder team"}).click();const m=modal(page);const names=await order(m);await swap(m,0,2);expect(await order(m)).toEqual([names[2],names[1],names[0]]);await photo(page,"factory-rental-reorder");await m.getByRole("button",{name:"Done"}).click();const req=page.waitForRequest(r=>new URL(r.url()).pathname==="/api/factory/pick");await d.getByRole("button",{name:"Start the first battle"}).click();expect((await req).postDataJSON().indexes).toEqual([2,1,0]);await expect(page.locator(".battle-tower-progress")).toContainText("Battle 1");
  }finally{for(const fn of clean.reverse())await fn();}
 });
@@ -110,3 +110,6 @@ test("World private match reorder keeps registered six and existing choice; oppo
  const req=page.waitForRequest(r=>new URL(r.url()).pathname==="/api/tournament/solo/next");await d.getByRole("button",{name:"Start match"}).click();expect((await req).postDataJSON().ids).toEqual([ids[2],ids[1],ids[0]]);await expect(page.getByRole("button",{name:"Fight",exact:true})).toBeVisible();const run=(await f.ok("me",undefined,0)).tournament.run;expect(run.team.map(m=>m.id)).toEqual(ids);expect(run.team[0].build).toBe(builds.find(b=>b.name==="World set").id);
  }finally{for(const fn of clean.reverse())await fn();}
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

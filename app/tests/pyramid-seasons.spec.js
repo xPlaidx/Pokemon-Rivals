@@ -41,6 +41,21 @@ test("actual Seasons: separate daily Pyramid card, private ranking scope, unchan
   await side.getByRole("button",{name:"View Pyramid rankings",exact:true}).click();
   await expect(page.getByRole("combobox",{name:"Leaderboard"})).toHaveValue("pyramid");
   await expect(page.getByRole("heading",{name:"Daily Pyramid",exact:true})).toBeVisible();
+  const leaderboard=page.getByRole("combobox",{name:"Leaderboard"});
+  // The board uses the shared Rivals selector rather than an unstyled native pill.
+  for(const viewport of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
+    await page.setViewportSize(viewport);
+    const bounds=await leaderboard.boundingBox();
+    const appearance=await leaderboard.evaluate(el=>({appearance:getComputedStyle(el).appearance,border:getComputedStyle(el).borderTopStyle,background:getComputedStyle(el).backgroundColor,icon:!!el.closest(".app-select-control")?.querySelector("svg")}));
+    expect(appearance.appearance).toBe("none");expect(appearance.border).toBe("solid");expect(appearance.background).not.toBe("rgba(0, 0, 0, 0)");expect(appearance.icon).toBe(true);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(viewport.width+1);
+    await leaderboard.selectOption("featured");await expect(page.getByRole("heading",{name:"Opening Bell",exact:true})).toBeVisible();
+    if(out)await page.screenshot({path:out+"/Featured rankings "+viewport.width+".png",scale:"css",animations:"disabled"});
+    await leaderboard.selectOption("annual");await expect(page.getByRole("heading",{name:"2027 standings",exact:true})).toBeVisible();
+    await leaderboard.selectOption("tower:singles");await expect(page.getByRole("heading",{name:"Ordinary Frontier",exact:true})).toBeVisible();
+    await leaderboard.selectOption("pyramid");await expect(page.getByRole("heading",{name:"Daily Pyramid",exact:true})).toBeVisible();
+  }
+  await page.setViewportSize({width:393,height:852});
   await expect(page.getByText("PyramidFriend",{exact:true})).toBeVisible();
   await expect(page.getByText("PyramidOther",{exact:true})).toHaveCount(0);
   if(out)await page.screenshot({path:out+"/Season Pyramid rankings.png",scale:"css",animations:"disabled"});

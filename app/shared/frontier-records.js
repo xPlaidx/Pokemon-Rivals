@@ -1,5 +1,6 @@
 import {noteCoopCounter} from "./cooperative-research.js";
-import { formatRecord } from "./frontier-formats.js";
+import { formatOf, formatRecord } from "./frontier-formats.js";
+import { SEASONS } from "./season-calendar.js";
 import { addLegacyEvent } from "./trainer-legacy.js";
 // The win records are tracked separately from BP so battles still count at the daily cap.
 export const frontierFacilityRecord = (p, venue, format="singles") => {
@@ -7,6 +8,45 @@ export const frontierFacilityRecord = (p, venue, format="singles") => {
  return format==="doubles" ? base?.doubles : base;
 };
 export const frontierBestWins = record => Math.max(0, record?.best || 0, record?.run?.format==="doubles"?0:record?.run?.wins || 0);
+
+const winsOf = n => Number.isSafeInteger(n) && n > 0 ? n : 0;
+
+// The existing best streak is a career record that may include the featured
+// ranked Season challenge. Ordinary friend rankings deliberately exclude
+// those attempts. Seed older pre-Season records without changing the career
+// record. If a legacy ranked score could account for the career high, only
+// retain verifiable ordinary scores from the season's ordinary boards.
+export function ordinaryFrontierBestInfo(p,venue,format="singles") {
+  const base=frontierFacilityRecord(p,venue),record=frontierFacilityRecord(p,venue,format);
+  const run=base?.run,matching=formatOf(run)===format,activeOrdinary=matching&&!run?.season?.ranked?winsOf(run?.wins):0;
+  const boards=p.frontierSeasons?.records||{};
+  const ordinaryMonthly=Math.max(0,...SEASONS.map(s=>winsOf(boards[s.id]?.boards?.[venue+":"+format])));
+  let ceiling,score;
+  if(Number.isSafeInteger(record?.ordinaryBest)&&record.ordinaryBest>=0){
+    score=Math.max(record.ordinaryBest,activeOrdinary,ordinaryMonthly);
+    ceiling=winsOf(record.ordinaryBestCeiling);
+  }else{
+    // A ranked run can survive a monthly cutoff and continue increasing the
+    // career record even though its Season board stopped recording. Any prior
+    // ranked entry is therefore evidence of possible mixing, not just a tie
+    // against the known featured score.
+    const rankedHistory=!!(matching&&run?.season?.ranked)||SEASONS.some(s=>s.facility===venue&&s.battleFormat===format&&
+      (typeof boards[s.id]?.entryDay==="string"||winsOf(boards[s.id]?.boards?.featured)>0));
+    const career=winsOf(record?.best);
+    score=Math.max(activeOrdinary,ordinaryMonthly,rankedHistory?0:career);
+    ceiling=rankedHistory?career:0;
+  }
+  return {score,ceiling:ceiling>score?ceiling:0};
+}
+export const ordinaryFrontierBest=(p,venue,format="singles")=>ordinaryFrontierBestInfo(p,venue,format).score;
+
+export function seedOrdinaryFrontierBest(p,venue,format="singles") {
+  const record=formatRecord(frontierFacilityRecord(p,venue),format);
+  const regular=ordinaryFrontierBestInfo(p,venue,format);
+  record.ordinaryBest=regular.score;
+  if(regular.ceiling)record.ordinaryBestCeiling=regular.ceiling;
+  else delete record.ordinaryBestCeiling;
+}
 
 export function frontierCareerWins(p, venue, format="singles") {
   const record = frontierFacilityRecord(p, venue,format);
@@ -19,6 +59,12 @@ export function frontierCareerWins(p, venue, format="singles") {
 export function recordFrontierWin(p, venue, now = Date.now(), format="singles") {
   const base=frontierFacilityRecord(p,venue);
   const record = formatRecord(base,format);
+  // Capture the ordinary best *before* settlement updates the aggregate
+  // record, including on the first ranked win. No other progression changes.
+  const regular=ordinaryFrontierBestInfo(p,venue,format);
+  record.ordinaryBest=base.run?.season?.ranked?regular.score:Math.max(regular.score,winsOf(base.run?.wins)+1);
+  if(regular.ceiling>record.ordinaryBest)record.ordinaryBestCeiling=regular.ceiling;
+  else delete record.ordinaryBestCeiling;
   record.totalWins = frontierCareerWins(p, venue,format) + 1;
   noteCoopCounter(p,"frontier",1,now);
   const streak = (base.run?.wins || 0) + 1;

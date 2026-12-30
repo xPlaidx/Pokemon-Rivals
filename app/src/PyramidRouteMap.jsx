@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
+import {createPortal} from "react-dom";
 import {Icon} from "./art";
 
 const visuals={
@@ -36,50 +37,76 @@ function nodeTone(n){return visuals[n.kind]||visuals.event;}
 function layerLabel(row,run){
  const n=row.nodes[0];return n?.floor!=null?"F"+n.floor+(n.room!=null&&run.map?.roomLayers?"·"+n.room:""):""+(row.id+1);
 }
-function PathNode({node,current,visited,reachable,busy,onSelect,selected,next}){
+function PathNode({node,current,visited,reachable,busy,onSelect,selected,next,past,readOnly}){
  const art=nodeTone(node),status=current?"available":visited?"completed":reachable?"ahead":"unreachable";
  const label=node.label||art.label;
  const content=<><span className="pyramid-graph-node-icon">{node.kind==="event"?<b>?</b>:<Icon name={art.icon} size={22}/>}</span><span className="pyramid-graph-node-name">{art.label}</span>{visited&&<span className="pyramid-graph-check"><Icon name="check" size={12}/></span>}</>;
- return current?<button type="button" className="pyramid-graph-node" data-node-id={node.id} data-status={status} data-tone={art.tone} disabled={busy} aria-label={label+(node.description?", "+node.description:"")} aria-pressed={selected} data-selected={selected} onClick={()=>onSelect(node.id)}>{content}</button>:<span className="pyramid-graph-node" role="img" data-node-id={node.id} data-status={status} data-next={next} data-tone={art.tone} title={label+" · "+status} aria-label={label+", "+status}>{content}</span>;
+ const attrs={"data-node-id":node.id,"data-status":status,"data-tone":art.tone,"data-selected":selected,"data-next":next,"data-past":past};
+ const description=label+(current?(selected?", selected current path":", available current path"):visited?", cleared":next?", next floor destination":past?", previous floor, not taken":reachable?", upcoming":", unreachable");
+ return current&&!readOnly?<button type="button" className="pyramid-graph-node" {...attrs} disabled={busy} aria-label={label+(node.description?", "+node.description:"")} aria-pressed={selected} onClick={()=>onSelect(node.id)}>{content}</button>:<span className="pyramid-graph-node" role="img" {...attrs} title={description} aria-label={description}>{content}</span>;
+}
+function MapLegend(){
+ return <div className="pyramid-graph-key" aria-label="Map legend"><span><i className="done"/>Past</span><span><i className="current"/>Current</span><span><i className="next"/>Next · selected path</span><span><i/>Other</span></div>;
+}
+function RouteGraph({run,graph,selected,next,busy,onSelect,full=false,currentRow}){
+ const {rows,edges,cols,minCol,current,visited,reachable,currentIndex}=graph;
+ const from=full?0:Math.max(0,currentIndex-1),to=full?rows.length:Math.min(rows.length,currentIndex+2);
+ const shown=rows.slice(from,to),indices=new Map(shown.map((r,i)=>[r.id,i]));
+ const byId=new Map(shown.flatMap(r=>r.nodes.map(n=>[n.id,n])));
+ const cx=n=>GUTTER+(colOf(n)-minCol+.5)*(VIEW_W-GUTTER)/cols;
+ const cy=n=>indices.get(rowOf(n))*POS_H+POS_H/2;
+ const lines=edges.filter(e=>byId.has(e.from)&&byId.has(e.to));
+ return <div className="pyramid-graph" style={{"--graph-cols":cols,"--graph-h":shown.length*POS_H+"px"}}>
+  <svg className="pyramid-graph-lines" viewBox={`0 0 ${VIEW_W} ${shown.length*POS_H}`} preserveAspectRatio="none" aria-hidden="true">{lines.map(e=>{
+   const a=byId.get(e.from),b=byId.get(e.to),x=cx(a),y=cy(a),x2=cx(b),y2=cy(b),mid=(y+y2)/2;
+   const done=visited.has(e.from)&&visited.has(e.to),highlight=e.from===selected?.id;
+   return <path key={e.from+"-"+e.to} data-line={highlight?"selected":done?"done":"muted"} data-from={e.from} data-to={e.to} d={`M${x},${y} C${x},${mid} ${x2},${mid} ${x2},${y2}`}/>;
+  })}</svg>
+  {shown.map((row,i)=>{
+   const relative=from+i-currentIndex,state=relative<0?"past":relative===0?"current":relative===1?"next":"future";
+   return <div key={row.id} className="pyramid-graph-row" ref={relative===0?currentRow:null} data-current={relative===0} data-floor-state={state} style={{"--graph-row":i+1}}>
+    <span className="pyramid-graph-layer"><b>{layerLabel(row,run)}</b>{state!=="future"&&<small>{state==="past"?"Past":state==="current"?"Now":"Next"}</small>}</span>
+    {Array.from({length:cols},(_,col)=>{const n=row.nodes.find(n=>colOf(n)-minCol===col);return <div key={col} className="pyramid-graph-cell">{n&&<PathNode node={n} current={current.has(n.id)} visited={visited.has(n.id)} reachable={reachable.has(n.id)} busy={busy} onSelect={onSelect} selected={selected?.id===n.id} next={next.has(n.id)} past={relative<0} readOnly={full}/>}</div>})}
+   </div>;
+  })}
+ </div>;
+}
+function FullActMap({run,graph,selected,next,onClose}){
+ const dialog=useRef(null),scroller=useRef(null),row=useRef(null);
+ const act=run.act||Math.ceil((run.floor||1)/10),label="Act "+(["I","II","III"][act-1]||act)+" map";
+ useEffect(()=>{
+  const el=dialog.current,box=scroller.current,target=row.current;
+  el.showModal();
+  if(target&&box)box.scrollTop=Math.max(0,target.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight-target.clientHeight)/2);
+  return ()=>{if(el.open)el.close();};
+ },[]);
+ return createPortal(<dialog ref={dialog} className="panel pyramid-full-map-dialog" aria-label={label} onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const b=e.currentTarget.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)onClose();}}}>
+  <header className="pyramid-full-map-head"><div><h2>{label}</h2><p>Floor {run.floor} · View-only route</p></div><button type="button" className="btn ghost" aria-label="Close full Act map" onClick={onClose}><Icon name="close" size={21}/></button></header>
+  <MapLegend/>
+  <div ref={scroller} className="pyramid-full-map-scroll" aria-label="Full Act connected paths"><RouteGraph run={run} graph={graph} selected={selected} next={next} full currentRow={row}/></div>
+  <button className="btn secondary pyramid-full-map-done" type="button" onClick={onClose}>Done</button>
+ </dialog>,document.body);
 }
 /** Route graph previews only the node categories that the server published.
  * The server's current run.nodes allow-list alone can start a room. */
 export default function PyramidRouteMap({run,busy,onChoose}){
  const graph=useMemo(()=>graphOf(run),[run.map,run.pathMap,run.nodes]);
- const [expanded,setExpanded]=useState(false),[selectedId,setSelectedId]=useState(null),scroller=useRef(null),currentRow=useRef(null);
- useEffect(()=>{if(expanded&&currentRow.current&&scroller.current){const row=currentRow.current,box=scroller.current;box.scrollTop=Math.max(0,row.offsetTop-(box.clientHeight-row.clientHeight)/2);}},[expanded]);
+ const [expanded,setExpanded]=useState(false),[selectedId,setSelectedId]=useState(null),openButton=useRef(null);
  if(!graph)return null;
- const {rows,edges,cols,minCol,current,visited,reachable,currentIndex}=graph;
- const from=expanded?0:Math.max(0,currentIndex-1),to=expanded?rows.length:Math.min(rows.length,currentIndex+2);
- const shown=rows.slice(from,to);
- const indices=new Map(shown.map((r,i)=>[r.id,i]));
- const byId=new Map(shown.flatMap(r=>r.nodes.map(n=>[n.id,n])));
- const cx=n=>GUTTER+(colOf(n)-minCol+.5)*(VIEW_W-GUTTER)/cols;
- const cy=n=>indices.get(rowOf(n))*POS_H+POS_H/2;
- const lines=edges.filter(e=>byId.has(e.from)&&byId.has(e.to));
  const choices=run.nodes||[],selected=choices.find(n=>n.id===selectedId)||choices[0];
- const next=new Set(edges.filter(e=>e.from===selected?.id).map(e=>e.to));
+ const next=new Set(graph.edges.filter(e=>e.from===selected?.id).map(e=>e.to));
  const destinations=graph.nodes.filter(n=>next.has(n.id)).sort((a,b)=>colOf(a)-colOf(b));
  const destinationLabel=n=>{const same=destinations.filter(v=>v.kind===n.kind).length>1;return (same?["Left ","Middle ","Right "][colOf(n)]||"":"")+nodeTone(n).label;};
+ function closeMap(){setExpanded(false);requestAnimationFrame(()=>openButton.current?.focus({preventScroll:true}));}
  return <section className="panel pyramid-route pyramid-connected-map" aria-label="Choose your next room">
-  <header className="pyramid-panel-heading"><h2>Choose your path</h2><button type="button" className="btn ghost pyramid-map-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Compact map":"Full Act map"}<Icon name={expanded?"down":"chevron"} size={15}/></button></header>
-  <div className="pyramid-graph-key" aria-label="Map legend"><span><i className="done"/>Cleared</span><span><i className="current"/>Selected path</span><span><i/>Other paths</span></div>
-  <div ref={scroller} className={"pyramid-graph-scroll"+(expanded?" is-expanded":"")} aria-label="Connected expedition paths">
-   <div className="pyramid-graph" style={{"--graph-cols":cols,"--graph-h":shown.length*POS_H+"px"}}>
-    <svg className="pyramid-graph-lines" viewBox={`0 0 ${VIEW_W} ${shown.length*POS_H}`} preserveAspectRatio="none" aria-hidden="true">{lines.map(e=>{
-     const a=byId.get(e.from),b=byId.get(e.to),x=cx(a),y=cy(a),x2=cx(b),y2=cy(b),mid=(y+y2)/2;
-     const done=visited.has(e.from)&&visited.has(e.to),highlight=e.from===selected?.id;
-     return <path key={e.from+"-"+e.to} data-line={highlight?"selected":done?"done":"muted"} data-from={e.from} data-to={e.to} d={`M${x},${y} C${x},${mid} ${x2},${mid} ${x2},${y2}`}/>;
-    })}</svg>
-    {shown.map((row,i)=><div key={row.id} className="pyramid-graph-row" ref={from+i===currentIndex?currentRow:null} data-current={from+i===currentIndex} style={{"--graph-row":i+1}}>
-     <span className="pyramid-graph-layer">{layerLabel(row,run)}</span>
-     {Array.from({length:cols},(_,col)=>{const n=row.nodes.find(n=>colOf(n)-minCol===col);return <div key={col} className="pyramid-graph-cell">{n&&<PathNode node={n} current={current.has(n.id)} visited={visited.has(n.id)} reachable={reachable.has(n.id)} busy={busy} onSelect={setSelectedId} selected={selected?.id===n.id} next={next.has(n.id)}/>}</div>})}
-    </div>)}
-   </div>
+  <header className="pyramid-panel-heading"><h2>Choose your path</h2><button ref={openButton} type="button" className="btn ghost pyramid-map-expand" aria-haspopup="dialog" aria-expanded={expanded} onClick={()=>setExpanded(true)}>Full Act map<Icon name="chevron" size={15}/></button></header>
+  <MapLegend/>
+  <div className="pyramid-graph-scroll" aria-label="Connected expedition paths">
+   <RouteGraph run={run} graph={graph} selected={selected} next={next} busy={busy} onSelect={setSelectedId}/>
   </div>
   {selected&&<div className="pyramid-path-preview"><div className="pyramid-path-selected"><Icon name={nodeTone(selected).icon} size={20}/><div><strong>{selected.label}</strong><small>{selected.description}</small></div></div>
   {destinations.length>0&&<div className="pyramid-path-destinations"><small>Next floor from here</small><div>{destinations.map(n=><span key={n.id} data-destination={n.id}><Icon name={nodeTone(n).icon} size={16}/>{destinationLabel(n)}</span>)}</div></div>}
   <button className="btn primary" type="button" disabled={busy} onClick={()=>onChoose(selected.id)}>Enter {selected.label}<Icon name="chevron" size={17}/></button></div>}
-
+  {expanded&&<FullActMap run={run} graph={graph} selected={selected} next={next} onClose={closeMap}/>}
  </section>;
 }

@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.6. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.7. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -70,7 +70,7 @@ Saved competitive builds retain a Pokémon's selected moves, held item, active E
 
 ## Battle Frontier
 
-Open the Frontier under Battles after your first League victory. Each facility has its own streak and reward rules. Tower has regular rounds and Frontier Brain battles; Factory rents Pokémon, Hall tests individual opponents by type, Castle carries HP and PP and uses Castle Points for services, and Arcade sets opening battle conditions. BP from normal play is subject to the shared daily limit; achievements and seasonal goals have separate rewards. Check the Frontier Passport or result screen for streaks, symbols, BP and next actions.
+Open the Frontier under Battles after your first League victory. Each facility has its own streak and reward rules. Tower has regular rounds and Frontier Brain battles; Factory rents Pokémon, Hall tests individual opponents by type, Castle carries HP and PP and uses Castle Points for services, and Arcade sets opening battle conditions. BP from normal play is subject to the shared daily limit; achievements and seasonal goals have separate rewards. Check the Frontier Passport or result screen for streaks, symbols, BP and next actions. In Beta, first-visit guides explain the rules before setup. Open Friend Rankings to compare ordinary best win streaks by facility and format, or Pyramid best floor, with accepted friends; these records are separate from Seasons.
 
 ### Frontier Seasons
 
@@ -105,7 +105,7 @@ For friend battles, open **Battles → Battle Rooms** or challenge a friend. Sel
 <img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="190" alt="Battle messages shortcut">
 </p>
 
-Open the envelope in Battles, from a friend's Message button, the optional Home card or the envelope during a solo/Frontier battle. The inbox shows friend and group chats, previews and unread counts; search to find a conversation. Tap a message for reaction options, use + for quick replies, and open the conversation menu for supported controls. Closing the screen returns to the existing battle or previous page. The Battles tab shows unread message totals while keeping the separate social alert indicator. In Beta, Send retains the native keyboard and keeps in-flight draft edits; the chat follows the keyboard’s opening and closing animation.
+Open the envelope in Battles, from a friend's Message button, the optional Home card or the envelope during a solo/Frontier battle. The inbox shows friend and group chats, previews and unread counts; search to find a conversation. Tap a message for reaction options, use + for quick replies, and open the conversation menu for supported controls. Closing the screen returns to the existing battle or previous page. The Battles tab shows unread message totals while keeping the separate social alert indicator. In Beta, Send retains the native keyboard and keeps in-flight draft edits; the chat follows the keyboard’s opening and closing animation. Swiping from a conversation to the inbox keeps the keyboard open for Search and preserves unsent drafts.
 
 ## Goals, Journal and research
 
@@ -131,7 +131,7 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 ## Battle Pyramid and Cooperative Research (Beta)
 
 - **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
-- **Battle Pyramid (current Beta):** Unlock after becoming Sinnoh Champion. Start with Charmander, Squirtle and Bulbasaur in a separate Pyramid collection; every successful catch permanently unlocks that family. Use Select Team to choose three level-5 starters, reorder directly, and select legal mastered traits. Daily seeded paths span 30 floors across three Acts, with Champions at 10, 20 and 30. Only the first valid attempt per day earns BP and Season credit; later attempts are free practice. Catch eligible defeated wild Pokémon before choosing one of three rarity-weighted rewards. Permanent family mastery increases starting IVs and unlocks traits and memories, while relic effects and supplies reset each climb. Four difficult starter kit milestones improve supplies for future climbs. View 41 relics and Pyramid Season rankings.
+- **Battle Pyramid (current Beta):** Unlock after becoming Sinnoh Champion. Start with Charmander, Squirtle and Bulbasaur in a separate Pyramid collection; every successful catch permanently unlocks that family. Use Select Team to choose three level-5 starters, reorder directly, and select legal mastered traits. Daily seeded paths span 30 floors across three Acts, with Champions at 10, 20 and 30. Only the first valid attempt per day earns BP and Season credit; later attempts are free practice. Catch eligible defeated wild Pokémon before choosing one of three rarity-weighted rewards. Permanent family mastery increases starting IVs and unlocks traits and memories, while relic effects and supplies reset each climb. Four difficult starter kit milestones improve supplies for future climbs. View 41 relics and Pyramid Season rankings. Eligible defeated wild Pokémon return to the arena for animated capture, then choose the floor reward. Read the map by muted past rooms, current path and amber next branches; the Full Act map is a popup.
 - **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
 - **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
 

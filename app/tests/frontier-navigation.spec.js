@@ -231,3 +231,6 @@ test('BP shop purchases ask for confirmation (cancel, outside tap, confirm) at t
   await expect(liechi).toContainText(`You have ${before + 1}`);
   await expect(shop.getByRole('heading', { name: '19 Battle Points' })).toBeVisible();
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

@@ -1,5 +1,6 @@
 import React, {useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
+import {frontierGuideSeen,readFrontierGuide} from "./FrontierGuide";
 import {Icon,Sprite} from "./art";
 import {speciesLabel,speciesData,catalog} from "../shared/game-data.js";
 import {ItemIcon} from "./item-art";
@@ -195,17 +196,17 @@ function FeaturedTeam({rows,inspect,lastUsed,choices}){
  <div className="pyramid-featured-team-grid">{rows.map((row,index)=><button type="button" key={row.species} aria-label={"Inspect "+speciesLabel(row.species)} onClick={()=>inspect(row.species)}><span className="pyramid-featured-order" data-lead={index===0}>{index===0?"Lead":index+1}</span><Sprite species={row.species} size={52}/><strong>{speciesLabel(row.species)}</strong><span className="ct-types">{(speciesData(row.species)?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</span><small>Rank {rankOf(row)}{isConfigured(choices,row)&&" · ✦"}</small></button>)}</div>
  </div>;
 }
-export function PyramidHub({pyramid,busy,onBack,onStart,onResume,fromSeason=false}){
- const roster=usePyramidRoster(pyramid),supported=collectionSupported(pyramid),[screen,setScreen]=useState("overview"),[detail,setDetail]=useState(null),[choices,setChoices]=useState(()=>pyramid?.lastStarterTeam?.choices||{}),[guideRead,setGuideRead]=useState(false);
+export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,fromSeason=false}){
+ const roster=usePyramidRoster(pyramid),supported=collectionSupported(pyramid),[screen,setScreen]=useState("overview"),[detail,setDetail]=useState(null),[choices,setChoices]=useState(()=>pyramid?.lastStarterTeam?.choices||{}),[guideRead,setGuideRead]=useState(()=>frontierGuideSeen("pyramid",account));
  const row=roster.find(r=>r.species===detail),run=pyramid?.run,rows=pyramid?.relicJournal||[];
  const kits=pyramid?.starterKitVersion===2&&Array.isArray(pyramid.starterKits)?pyramid.starterKits:[];
  const selectedKit=run?kits.find(k=>k.id===(run.starterKit||"tier1"))||kits[0]:pyramid?.starterKitVersion===2?pyramid.starterKit:null;
  const date=climbDate(run?.entryDay)||climbDate(pyramid?.dailyEntry?.day)||climbDate(gameDay()),lastUsed=!!savedStarterTeam(pyramid);
- const firstClimb=supported&&!run&&!lastUsed&&!pyramid?.lastRun?.collectionVersion&&!guideRead;
+ const firstClimb=supported&&!run&&!guideRead;
  const overview=()=>setScreen("overview");
  const begin=()=>{if(run)return onResume();setScreen(firstClimb?"first":"picker");};
  if(screen==="picker")return <PyramidEntryPicker pyramid={pyramid} busy={busy} selectedKit={selectedKit} choices={choices} setChoices={setChoices} onClose={overview} onConfirm={async(species,starterChoices)=>{const result=await onStart(species,starterChoices);if(result?.ok)overview();return result;}}/>;
- if(screen==="first"||screen==="manual")return <PyramidGuide first={screen==="first"} onClose={overview} onContinue={()=>{setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
+ if(screen==="first"||screen==="manual")return <PyramidGuide first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
  if(screen==="collection")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-entry-redesign pyramid-browse-popup" data-popup-layout="framed" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Browse Pyramid Collection">
   <PyramidDialogHeader title="Pyramid Collection" subtitle={roster.length+" unlocked"} onClose={overview} closeLabel="Close Pyramid Collection"/>
   <PyramidCollection roster={roster} choices={choices} inspect={setDetail} showHeading={false}/>

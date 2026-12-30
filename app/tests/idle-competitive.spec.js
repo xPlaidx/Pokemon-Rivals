@@ -46,3 +46,6 @@ test("two active idle trips visibly disable saved builds and collection picks",a
  await dialog.getByRole("button",{name:/Start/}).click();
  await expect.poll(()=>page.evaluate(key=>{const p=JSON.parse(localStorage.getItem(key)).player;return [p.idleExpedition?.id,p.idleSecond?.id,p.tower?.run?.team?.map(m=>m.id)]},GUEST_KEY)).toEqual(["idle0","idle1",["qa-2","qa-3","qa-4"]]);
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

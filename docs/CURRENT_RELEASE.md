@@ -5,10 +5,28 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.6.0** | **579** |
-| Beta | **5.6.6** | **591** |
-| Shared game server | 5.6.6 | 590 |
+| Beta | **5.6.7** | **593** |
+| Shared game server | 5.6.7 | 592 |
 
-The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.6 expands Battle Pyramid into a daily roguelike with permanent progression and Season rankings. Earlier entries are historical.
+The public repository documents privately distributed releases. Main retains 5.6.0. Beta 5.6.7 refines the Pyramid, introduces ordinary Frontier Friend Rankings and first-visit facility guides, and improves Messages navigation. Earlier entries are historical.
+
+## Beta 5.6.7 — build 593
+
+**App and shared server**
+- **Pyramid capture:** Eligible defeated wild Pokémon reappear in the battle arena with normal Poké Ball animation and authoritative outcomes; unresolved catches can be restored. Wild encounters no longer have an opposing trainer throw.
+- **Frontier Friend Rankings:** Compare ordinary all-time streaks by facility and format with accepted friends. Pyramid best-floor rankings include practice. Season competition remains separate; ties share placement and historical scores are conservative when ordinary and ranked history cannot be distinguished.
+
+**App**
+- **Pyramid presentation:** Flatter floor summaries, a compact capture card, ball-count pill, centered catch/flee odds, and a dash when no BP is earned. The route map distinguishes past, current and reachable next rooms; Full Act map opens in a popup. The original team selection screen stays unchanged.
+- **Facility guides:** Each facility displays its how-to guide on first entry; reopen via the information button. Acknowledgement leads to setup, not an automatic paid run.
+- **Frontier cards:** Consistent single-column tiles retain names, entry status and records, without redundant descriptions or Pyramid collection/run-type labels. Two-column concepts remain unimplemented.
+- **Season rankings:** Uses the familiar themed in-game selector.
+- **Messages:** Native keyboard stays open during a back swipe from a conversation to inbox Search, without discarding drafts.
+
+**Verification:** 97 release-candidate server tests passed, along with 25 guide and compatibility browser checks, prior integrated Pyramid and Messages checks, production build, app/widget signature and OTA verification. Physical iPhone keyboard and capture animation retesting remains recommended.
+
+<p align="center"><img src="images/latest-5.6.7/Frontier-cards.png" width="193" alt="Frontier cards"><img src="images/latest-5.6.7/Facility-guide.png" width="193" alt="Facility guide"><img src="images/latest-5.6.7/Friend-rankings.png" width="193" alt="Friend rankings"></p>
+<p align="center"><img src="images/latest-5.6.7/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="images/latest-5.6.7/Pyramid-map.png" width="193" alt="Pyramid map"><img src="images/latest-5.6.7/Season-selector.png" width="193" alt="Season selector"></p>
 
 ## Beta 5.6.6 — build 591
 

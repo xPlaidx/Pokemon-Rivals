@@ -47,7 +47,7 @@ test("the Passport is inside the Frontier and reads a historical streak without 
   await page.setViewportSize({ width: 393, height: 852 });
   await openFrontier(page);
   const entry = page.getByRole("button",{name:/Frontier Passport/});
-  await expect(entry).toContainText("1/10");
+  await expect(entry).toContainText("1/18");
   const goals = page.getByRole("button",{name:/Goals & Achievements/});
   const tower = page.getByRole("button",{name:/Battle Tower.*Best streak/});
   const radii = await Promise.all([goals,entry,tower].map(el=>el.evaluate(e=>getComputedStyle(e.closest(".frontier-location-card") || e).borderTopLeftRadius)));
@@ -168,4 +168,10 @@ test("Arcade moving marker can be stopped on a visible Rain tile", async ({ page
   await prep.getByRole("button", { name: "Dragonite", exact: true }).click();
   await prep.locator(".frontier-expansion-prep").scrollIntoViewIfNeeded();
   await shot(page, "battle-arcade-rain");
+});
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{
+ await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());
+ await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:"Snowpoint Lights",exact:true})}).getByRole("button",{name:"Got it",exact:true}),button=>button.click());
 });

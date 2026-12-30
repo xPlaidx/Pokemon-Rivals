@@ -8,6 +8,7 @@ import {speciesAvailable} from "./species-availability.js";
 import { ticketCapacity } from "./ticket-capacity.js";
 import { STACK_MAX } from "./stack.js";
 import { towerOpen } from "./battle-tower.js";
+import { seedOrdinaryFrontierBest } from "./frontier-records.js";
 import { formatOf } from "./frontier-formats.js";
 import { ITEMS } from "./items.js";
 
@@ -67,6 +68,12 @@ export function seasonSeed(meta, fallback) {
 }
 export function commitSeasonStart(p,run,meta) {
   if(!meta||!run) return;
+  // Save the pre-ranked ordinary history before marking this ranked entry.
+  // Otherwise a first ever Season start could make old career highs ambiguous.
+  if(meta.ranked){
+    const season=seasonById(meta.id);
+    if(season)seedOrdinaryFrontierBest(p,season.facility,formatOf(run));
+  }
   run.season=meta;
   if(meta.ranked) {
     const r=recordFor(p,meta.id);r.entryDay=meta.day;

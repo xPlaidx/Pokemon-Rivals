@@ -23,7 +23,7 @@ test("real authenticated API: daily welcome, concurrent entry guard, battle sett
  const {store}=setup(),fixture=JSON.parse(store.getItem(GUEST_KEY)).player;
  const db=new DatabaseSync(join(dir,"game.sqlite"));
  const p=JSON.parse(db.prepare("SELECT data FROM users WHERE name=?").get(name).data);
- p.trainerBattles={rival:{done:["champion"]}};p.party=fixture.party.map(m=>({...m,heldItem:null}));p.teamIds=p.party.slice(0,3).map(m=>m.id);p.starterPending=false;p.rivalPending=false;p.tower={bp:22,best:3};p.tickets=0;
+ p.trainerBattles={rival:{done:["champion"]}};p.party=fixture.party.map(m=>({...m,heldItem:null}));p.teamIds=p.party.slice(0,3).map(m=>m.id);p.starterPending=false;p.rivalPending=false;p.tower={bp:22,best:0};p.tickets=0;
  db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p),name);
  const first=await call("me",undefined,token);
  assert.equal(first.seasonView.current,"2027-01");assert.equal(first.seasonView.announcement.kind,"welcome");
@@ -41,6 +41,10 @@ test("real authenticated API: daily welcome, concurrent entry guard, battle sett
  assert.equal(state.battle.tower.result.won,true);
  assert.equal(state.player.frontierSeasons.records["2027-01"].boards.featured,1);
  assert.equal(state.player.tower.bp,23);
+ assert.equal(state.player.tower.best,1);
+ assert.equal(state.player.tower.ordinaryBest,0);
+ const regular=await call("frontier/friend-rankings?board=tower:singles",undefined,token);
+ assert.equal(regular.rows[0].score,0);assert.equal(regular.rows[0].rank,null);
  const ranks=await call("frontier/seasons?id=2027-01&board=featured",undefined,token);
  assert.deepEqual(ranks.rows,[{name,avatar:state.player.avatar||"red",score:1,rank:1}]);
  await call("tower/leave",{},token);
@@ -52,5 +56,16 @@ test("real authenticated API: daily welcome, concurrent entry guard, battle sett
  const r=await call("frontier/seasons/claim",{id:"2027-01",goal:0},token);
  assert.equal(r.tower.bp,58);
  await call("frontier/seasons/claim",{id:"2027-01",goal:0},token,400);
- assert.equal((await call("me",undefined,token)).tower.bp,58);db.close();
+ assert.equal((await call("me",undefined,token)).tower.bp,58);
+ // A matching ordinary run immediately places on the lifetime board and
+ // the monthly ordinary board, while the featured score remains separate.
+ let ordinary=await call("tower/start",{ids:p.teamIds,format:"singles"},token);
+ for(let i=0;!ordinary.battle.ended&&i<100;i++)ordinary=await call("move",{choice:battleChoice(ordinary.battle)},token);
+ assert.equal(ordinary.battle.tower.result.won,true);
+ assert.equal(ordinary.player.tower.ordinaryBest,1);
+ assert.equal(ordinary.player.frontierSeasons.records["2027-01"].boards["tower:singles"],1);
+ assert.equal(ordinary.player.frontierSeasons.records["2027-01"].boards.featured,7);
+ const ordinaryRank=await call("frontier/friend-rankings?board=tower:singles",undefined,token);
+ assert.deepEqual(ordinaryRank.rows.map(row=>[row.score,row.rank]),[[1,1]]);
+ db.close();
 });

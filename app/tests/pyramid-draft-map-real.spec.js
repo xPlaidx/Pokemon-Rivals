@@ -1,3 +1,4 @@
+import {auditPyramidSpacing} from "./support/pyramid-spacing-audit.js";
 import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {Battle} from "@pkmn/sim";
@@ -5,7 +6,8 @@ import {gameDay} from "../shared/reset-clock.js";
 import {useBasePP} from "../shared/battle.js";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
 import {startPyramid,pyramidAction,pyramidBattleSetup,settlePyramidBattle,applyPyramidConditions,PYRAMID_START_SUPPLIES} from "../shared/battle-pyramid.js";
-const photo=async(page,key)=>{await page.waitForTimeout(250);return process.env.PYRAMID_QA&&page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});};
+const originalPhoto=async(page,key)=>{await page.waitForTimeout(250);return process.env.PYRAMID_QA&&page.screenshot({path:process.env.PYRAMID_QA+"/"+key+".png",scale:"css",animations:"disabled"});};
+const photo=async(page,key)=>{await auditPyramidSpacing(page,key);return originalPhoto(page,key);};
 function seed(p,species=["Charizard","Garchomp","Machamp"]){
  p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=7;
  for(const [i,s] of species.entries())Object.assign(p.party[i],{species:s,level:70,nature:"Modest",ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},moveIds:[s==="Mewtwo"?"confusion":"tackle"],heldItem:"leftovers",abilitySlot:0});
@@ -22,8 +24,8 @@ function win(p,r,kind){
  const n=r.nodes.find(n=>n.kind===kind),setup=pyramidBattleSetup(p,r,n.id);
  const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"Pyramid CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();
 }
-async function ui(page,f,{fixedTime=new Date("2026-12-12T16:00:00Z"),transform}={}){
- const profile=await f.ok("me",undefined,0);await page.clock.setFixedTime(fixedTime);await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
+async function ui(page,f,{fixedTime=new Date("2026-12-12T16:00:00Z"),transform,movingClock=false}={}){
+ const profile=await f.ok("me",undefined,0);if(movingClock)await page.addInitScript(time=>{const NativeDate=Date,offset=time-NativeDate.now();class MovingDate extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}}window.Date=MovingDate;},fixedTime.valueOf());else await page.clock.setFixedTime(fixedTime);await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
  await page.route("**/api/**",async route=>{const req=route.request(),u=new URL(req.url());const r=await f.call(u.pathname.slice(5)+u.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));if(r.data?.seasonView)r.data.seasonView.announcement=null;if(u.pathname==="/api/frontier/seasons/status"&&r.data)r.data.announcement=null;if(transform)transform(u,r);return route.fulfill(r.status===204?{status:204}:{status:r.status,json:r.data});});
  await page.addInitScript(({token,id})=>{Object.assign(localStorage,{"rivals.token":token,"rivals.token.server":"","rivals.palette":"rivals","rivals.appearance":"dark","rivals.whats-changed.v1":"999.9.9","rivals.refreshed-motion.v1":"0","rivals.game-preferences.v1":JSON.stringify({battleSpeed:3,textSpeed:"instant",muteByDefault:true,visualStyle:"gen3"}),"rivals.tipsSeen.v1":JSON.stringify(["pokemon","research","journal","quests","friends","battle","battle-shortcut","oak-lab","trainers","idle"])});localStorage.setItem("rivals.welcome.v1:"+id,"1");},{token:f.tokens[0],id:profile.trainerId||profile.name});
  await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}),b=>b.click());
@@ -70,8 +72,12 @@ test("Connected Act path: actual map and floor reward draft; one choice, real ne
  expect(await map.locator(".pyramid-graph-lines path").count()).toBeGreaterThan(0);
  await expect(page.getByRole("region",{name:"Floor 1 of 30"})).not.toContainText("Room 1");
  await photo(page,"map-floor1-portrait");
- await map.getByRole("button",{name:"Full Act map"}).click();await expect(map.locator("[data-node-id]").last()).toHaveAttribute("aria-label",/Champion/);await map.locator("[data-node-id]").last().scrollIntoViewIfNeeded();await photo(page,"map-act-champion");
- await map.getByRole("button",{name:"Compact map"}).click();
+ await map.getByRole("button",{name:"Full Act map"}).click();const full=page.getByRole("dialog",{name:"Act I map",exact:true});
+ await expect(full).toBeVisible();await expect(full.locator(".pyramid-graph-row")).toHaveCount(10);await expect(full.locator(".pyramid-graph-node[role=img]")).toHaveCount(r.map.nodes.length);
+ await expect(full.locator("[data-node-id]").last()).toHaveAttribute("aria-label",/Champion/);
+ await full.locator("[data-node-id]").last().scrollIntoViewIfNeeded();await photo(page,"map-act-champion");
+ await full.getByRole("button",{name:"Done",exact:true}).click();await expect(full).toHaveCount(0);
+ expect((await runOf(f)).revision).toBe(r.revision);
  await page.setViewportSize({width:852,height:393});await map.scrollIntoViewIfNeeded();await photo(page,"map-landscape");await page.setViewportSize({width:393,height:852});
  const chosen=nextNodeOf(r);expect(r.nodes.some(n=>n.id!==chosen.id&&JSON.stringify(n.nextIds)!==JSON.stringify(chosen.nextIds))).toBe(true);
  const {result,b}=await combat(page,f,chosen);await expect(result).toContainText("Floor 1 complete");await expect(result).not.toContainText("Room 1");
@@ -98,7 +104,17 @@ test("Connected Act path: actual map and floor reward draft; one choice, real ne
  await expect(page.getByRole("button",{name:"Descend to Floor 2"})).toBeEnabled();await expect(result).toHaveCount(0);await photo(page,"draft-growth-chosen");
  await page.getByRole("button",{name:"Descend to Floor 2"}).click();await expect(map).toBeVisible();const next=await runOf(f);expect(next.floor).toBe(2);expect(next.map.visited).toEqual([chosen.id]);expect(new Set(next.map.current)).toEqual(new Set(chosen.nextIds));
  expect(await map.locator("button.pyramid-graph-node").evaluateAll(els=>els.map(el=>el.dataset.nodeId).sort())).toEqual([...chosen.nextIds].sort());await expect(map.locator(`[data-node-id="${chosen.id}"]`)).toHaveAttribute("data-status","completed");
+ await expect(map.locator(".pyramid-graph-row[data-floor-state=past]")).toHaveCount(1);await expect(map.locator(".pyramid-graph-row[data-floor-state=current]")).toContainText("Now");
+ await expect(map.locator(".pyramid-graph-row[data-floor-state=next]")).toContainText("Next");
+ const chosenNext=next.nodes[0];await map.locator('button[data-node-id="'+chosenNext.id+'"]').click();await expect(map.locator("[data-next=true]")).toHaveCount(chosenNext.nextIds.length);
+ const distinct=await map.locator(".pyramid-graph-node[data-past=true], .pyramid-graph-node[data-selected=true], .pyramid-graph-node[data-next=true]").evaluateAll(nodes=>nodes.map(n=>({past:n.dataset.past,selected:n.dataset.selected,next:n.dataset.next,opacity:getComputedStyle(n).opacity,border:getComputedStyle(n).borderTopStyle})));
+ expect(distinct.some(n=>n.past==="true"&&+n.opacity<0.8)).toBe(true);expect(distinct.some(n=>n.selected==="true"&&n.border==="solid")).toBe(true);expect(distinct.some(n=>n.next==="true"&&n.border==="dashed")).toBe(true);
  await photo(page,"map-floor2-connected");
+ await map.getByRole("button",{name:"Full Act map"}).click();await expect(full).toBeVisible();await expect(full.locator(".pyramid-graph-node[data-selected=true]")).toHaveCount(1);
+ await photo(page,"map-full-act-portrait");await page.setViewportSize({width:852,height:393});await expect(full.getByRole("button",{name:"Done"})).toBeInViewport();await photo(page,"map-full-act-landscape");
+ await full.getByRole("button",{name:"Close full Act map"}).click();await expect(full).toHaveCount(0);await page.setViewportSize({width:393,height:852});
+ expect((await runOf(f)).revision).toBe(next.revision);await expect(map.locator('button[data-node-id="'+chosenNext.id+'"]')).toHaveAttribute("aria-pressed","true");
+ await map.getByRole("button",{name:"Full Act map"}).click();await expect(full).toBeVisible();await page.keyboard.press("Escape");await expect(full).toHaveCount(0);await expect(map.getByRole("button",{name:"Full Act map"})).toBeFocused();
  const enter=map.getByRole("button",{name:/^Enter /});
  const nav=page.getByRole("navigation",{name:"Main navigation"});
  let bounds=await enter.boundingBox(),navBounds=await nav.boundingBox();
@@ -130,9 +146,9 @@ test("Zero-ball victory has no capture; ball reward is for future encounters and
 test("Catch happens on the actual battle summary before a separate reward popup; reload retains encounter",async({page})=>{
  test.setTimeout(180000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){stage(p,40,4);}});
- const p=await ui(page,f),start=p.tower.pyramid.run;const {result}=await combat(page,f,nextNodeOf(start));const before=await runOf(f);
+ const p=await ui(page,f,{movingClock:true}),start=p.tower.pyramid.run;const {result}=await combat(page,f,nextNodeOf(start));const before=await runOf(f);
  expect(before.reward.catch).toBeTruthy();expect(before.reward.draftPending).toBe(true);expect(before.reward.draftOffers).toHaveLength(0);
- await expect(result.getByRole("button",{name:"Throw Poké Ball"})).toBeEnabled();await expect(page.getByRole("dialog",{name:"Saved battle summary"})).toHaveCount(0);await expect(result.getByRole("button",{name:"Continue",exact:true})).toBeDisabled();await expect(draftRegion(page)).toHaveCount(0);await result.scrollIntoViewIfNeeded();expect(await result.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe("0px");await photo(page,"battle-summary-catch-first");
+ await expect(result.getByRole("button",{name:"Throw Poké Ball"})).toBeEnabled();await expect(page.getByRole("dialog",{name:"Saved battle summary"})).toHaveCount(0);await expect(result.getByRole("button",{name:"Continue",exact:true})).toBeDisabled();await expect(draftRegion(page)).toHaveCount(0);await result.scrollIntoViewIfNeeded();expect(await result.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe("0px");expect(await result.evaluate(el=>getComputedStyle(el).boxShadow)).toBe("none");expect(await result.evaluate(el=>getComputedStyle(el.closest(".battle-controls")).boxShadow)).toBe("none");await expect(result.locator(".panel")).toHaveCount(0);expect(await result.locator(".pyramid-recruit-result").evaluate(el=>({border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow}))).toEqual({border:"1px",shadow:"none"});const align=await result.locator(".pyramid-recruit-result").evaluate(el=>{const a=[...el.querySelectorAll(".pyramid-recruit-odds>span")].map(x=>x.getBoundingClientRect());const b=[...el.querySelectorAll(".pyramid-recruit-actions>button")].map(x=>x.getBoundingClientRect());const pill=getComputedStyle(el.querySelector(".pyramid-ball-count"));return {centerDiff:a.map((r,i)=>Math.abs(r.x+r.width/2-b[i].x-b[i].width/2)),pillBorder:pill.borderTopWidth,pillRadius:pill.borderRadius}});expect(align.centerDiff.every(d=>d<1)).toBe(true);expect(align.pillBorder).toBe("1px");expect(align.pillRadius).toBe("999px");await expect(result.getByText("BP eligible",{exact:true})).toHaveCount(0);await expect(result.getByRole("region",{name:"Pokémon growth"})).toBeVisible();await expect(result.getByText("Resolve the wild encounter, then choose your reward.")).toHaveCount(0);await photo(page,"battle-summary-catch-first");
  await page.reload();await expect(page.locator(".opening-animation")).toHaveCount(0,{timeout:15000});if(!(await page.getByRole("region",{name:"Saved battle summary"}).isVisible()))await openPyramid(page);
  const saved=page.getByRole("region",{name:"Saved battle summary"});await expect(saved.getByRole("button",{name:"Throw Poké Ball"})).toBeEnabled();await expect(page.getByRole("dialog",{name:"Saved battle summary"})).toHaveCount(0);await photo(page,"saved-summary-inline-catch");
  await saved.getByRole("button",{name:"Throw Poké Ball"}).click();await expect.poll(async()=>(await runOf(f)).supplies.ball).toBe(3);
@@ -209,19 +225,24 @@ test("Daily entry requires no tickets; the same map remains available for unlimi
  const first=await pick("Start Climb");expect(first.rewardEligible).toBe(true);expect(first.entryDay).toBe(gameDay());
  await page.getByRole("button",{name:"Abandon run",exact:true}).click();await page.getByRole("button",{name:"Abandon expedition"}).click();
  await page.getByRole("button",{name:"Return to Frontier"}).click();
- const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile).toContainText("Free practice");await tile.scrollIntoViewIfNeeded();await photo(page,"daily-practice-tile");await tile.getByRole("button").click();await clickPyramidHubAction(page);
+ const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile.locator(".frontier-facility-cost")).toHaveText("Practice");await expect(tile.locator(".frontier-facility-subtitle,.pyramid-tile-collection,.pyramid-daily-timer")).toHaveCount(0);await tile.scrollIntoViewIfNeeded();await photo(page,"daily-practice-tile");await tile.getByRole("button").click();await clickPyramidHubAction(page);
  await expect(picker.getByRole("region",{name:"Practice run entry"})).toContainText("No BP");await photo(page,"daily-practice-entry");
  const second=await pick("Start Climb");expect(second.rewardEligible).toBe(false);expect(second.map.nodes).toEqual(first.map.nodes);
  expect(second.boonOffers).toEqual(first.boonOffers);expect((await f.ok("me",undefined,0)).tickets).toBe(0);
  const boon=page.getByRole("region",{name:"Choose your boon"});await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();
  const hero=page.getByRole("region",{name:"Floor 1 of 30"});await expect(hero).toContainText("Practice run · No BP");await photo(page,"practice-map");
+ await page.getByRole("button",{name:"Save & pause"}).click();await expect(tile.locator(".frontier-facility-cost")).toHaveText("Resume");
+ await expect(tile.locator(".frontier-facility-subtitle,.pyramid-tile-collection,.pyramid-daily-timer")).toHaveCount(0);
+ await tile.scrollIntoViewIfNeeded();await photo(page,"active-practice-frontier-tile");
+ await tile.getByRole("button").click();await expect(page.getByRole("button",{name:"Resume Climb"})).toBeVisible();
+
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
 test("Practice actual battle summary awards no BP while preserving normal run progress and reward popup",async({page})=>{
  test.setTimeout(180000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){stage(p,18,0,true);}});
  const p=await ui(page,f),r=p.tower.pyramid.run;expect(r.rewardEligible).toBe(false);
- const {result,b}=await combat(page,f,nextNodeOf(r));await expect(result).toContainText("Practice run · No BP awarded");await expect(result).not.toContainText("+2 BP");await photo(page,"practice-battle-summary");
+ const {result,b}=await combat(page,f,nextNodeOf(r));await expect(result.getByLabel("No Battle Points awarded")).toContainText("–");await expect(result.getByText("BP eligible",{exact:true})).toHaveCount(0);await expect(result).not.toContainText("Practice run · No BP awarded");await expect(result).not.toContainText("+2 BP");await photo(page,"practice-battle-summary");
  expect(b.tower.result.summary.bpEarned).toBe(0);await result.getByRole("button",{name:"Continue",exact:true}).click();await draftRegion(page).getByRole("button",{name:"Skip this reward"}).click();
  await expect(page.getByRole("button",{name:"Descend to Floor 2"})).toBeEnabled();expect((await f.ok("me",undefined,0)).tower.bp).toBe(p.tower.bp);
  await expect(page.getByRole("button",{name:"End practice run"})).toBeVisible();

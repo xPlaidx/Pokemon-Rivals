@@ -73,3 +73,6 @@ test("existing Tower result shows starting held items and moves under Opponent",
   await panel.evaluate(el=>el.scrollIntoView({block:"end",behavior:"instant"}));
   await shot(page,"Battle Tower - Opponent recap");
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

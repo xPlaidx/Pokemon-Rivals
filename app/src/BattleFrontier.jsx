@@ -2,6 +2,7 @@ import { PyramidTile } from "./BattlePyramid";
 import { FrontierFormat,TeamLeadLabels } from "./FrontierFormat";
 import { formatTeamSize } from "../shared/frontier-formats.js";
 import FrontierFacilityCard from "./FrontierFacilityCard";
+import {useFrontierGuide,FrontierGuideButton} from "./FrontierGuide";
 import BattleItems, { battleChoices } from "./BattleItems";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,6 +18,7 @@ import TeamPicker from "./TeamPicker";
 import RosterOrder,{rosterMonView} from "./RosterOrder";
 import { FactoryFacility, HallFacility, HallSetup } from "./FactoryHall";
 import {SeasonTile,SeasonPage} from "./FrontierSeasons";
+import {FrontierFriendRankingsTile} from "./FrontierFriendRankings";
 import {rosterFacts,themedRosterProblem} from "../shared/frontier-seasons.js";
 import { ExpansionFacility, FacilityMarks, FrontierPassport } from "./FrontierExpansion";
 import { EXPANSION_FACILITIES, EXPANSION_NAMES, expansionEntryProblem, expansionFreeToday } from "../shared/frontier-expansion.js";
@@ -125,8 +127,9 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
 }
 
 // Frontier destinations use the same wide, scenic cards as region selection.
-export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onOpenPassport, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave, expansion, seasonCard = null, seasonActions=null, initialSeason=false, pyramidActions=null }) {
+export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave, busy, onOpenRewards, onOpenPassport, onOpenRankings, onFactoryStart, onFactoryPick, onFactoryNext, onFactoryLeave, onHallStart, onHallNext, onHallLeave, expansion, seasonCard = null, seasonActions=null, initialSeason=false, pyramidActions=null }) {
   const [picking, setPicking] = useState(null);
+  const guide=useFrontierGuide(p);
   const pyramid=p.tower?.pyramid;
   const [seasonOpen,setSeasonOpen]=useState(initialSeason),[ranked,setRanked]=useState(null),[resumeFacility,setResumeFacility]=useState(null);
   const t = towerOf({ ...p, tower: p.tower });
@@ -134,7 +137,7 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
   const closeSeason=()=>{setSeasonOpen(false);seasonActions?.onClose?.();if(!towerOpen(p))onBack();};
   const enterRanked=async(s,resume)=>{
     if(resume){setResumeFacility(s.facility);closeSeason();if(s.facility==="tower")onNext();return;}
-    setRanked(s);
+    guide.request(s.facility,false,()=>setRanked(s));
   };
   async function confirmRanked(ids,builds,format,type){
     const response=await seasonActions.start(ranked,ids,builds,format,type);
@@ -144,7 +147,8 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
   const openSeasonPyramid=()=>pyramidActions?.hub(true);
   if(seasonOpen&&seasonActions&&p.seasonView)return <>
     <SeasonPage player={p} initialSeasonId={typeof initialSeason==="string"?initialSeason:null} onBack={closeSeason} onEnter={enterRanked} onClaim={seasonActions.claim} onRibbon={seasonActions.ribbon} loadRanks={seasonActions.ranks} busy={busy} onPyramid={pyramidActions?openSeasonPyramid:undefined} />
-    {ranked?.facility==="factory"?createPortal(<div className="catch-summary-backdrop"><section className="panel catch-summary" role="dialog" aria-modal="true" aria-label="Ranked rental entry"><span className="eyebrow">RANKED ENTRY</span><h2>{ranked.title}</h2><p>Choose three from today's six seeded rentals. Confirming uses today's free ranked entry.</p><button className="btn primary" disabled={busy} onClick={()=>confirmRanked([],{},"singles")}>Choose rentals · Free entry</button><button className="btn secondary" onClick={()=>setRanked(null)}>Cancel</button></section></div>,document.body):ranked?.facility==="hall"?<HallSetup player={p} busy={busy} ranked onClose={()=>setRanked(null)} onConfirm={(id,builds)=>confirmRanked([id],builds,"singles")}/>:ranked&&<TowerSetup player={p} facility={ranked.facility} busy={busy} ranked={ranked} onClose={()=>setRanked(null)} onConfirm={confirmRanked}/>}
+    {guide.modal}
+    {ranked?.facility==="factory"?createPortal(<div className="catch-summary-backdrop"><section className="panel catch-summary" role="dialog" aria-modal="true" aria-label="Ranked rental entry"><div className="frontier-active-help"><span className="eyebrow">RANKED ENTRY</span><FrontierGuideButton facility="factory" account={p} busy={busy}/></div><h2>{ranked.title}</h2><p>Choose three from today's six seeded rentals. Confirming uses today's free ranked entry.</p><button className="btn primary" disabled={busy} onClick={()=>confirmRanked([],{},"singles")}>Choose rentals · Free entry</button><button className="btn secondary" onClick={()=>setRanked(null)}>Cancel</button></section></div>,document.body):ranked?.facility==="hall"?<HallSetup player={p} busy={busy} ranked onClose={()=>setRanked(null)} onConfirm={(id,builds)=>confirmRanked([id],builds,"singles")}/>:ranked&&<TowerSetup player={p} facility={ranked.facility} busy={busy} ranked={ranked} onClose={()=>setRanked(null)} onConfirm={confirmRanked}/>}
   </>;
   return (
     <section className="region-browser frontier-facilities">
@@ -157,8 +161,9 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         <FrontierGoals player={p} onOpen={onOpenRewards} compact />
         <FrontierPassport player={p} onOpen={onOpenPassport} />
       </div> : <FrontierGoals player={p} onOpen={onOpenRewards} />}
+      {onOpenRankings&&<FrontierFriendRankingsTile onOpen={onOpenRankings}/>}
       {seasonCard||seasonActions&&<SeasonTile player={p} onOpen={()=>setSeasonOpen(true)}/>}
-      <FrontierFacilityCard facility="tower" name="Battle Tower" art={<TowerArt />} busy={busy} onOpen={() => t.run ? onNext() : setPicking("tower")} retire={t.run ? onLeave : null}>
+      <FrontierFacilityCard facility="tower" name="Battle Tower" art={<TowerArt />} busy={busy} onOpen={() => guide.request("tower",!!t.run,()=>t.run ? onNext() : setPicking("tower"))} retire={t.run ? onLeave : null} activeHelp={t.run&&<FrontierGuideButton facility="tower" account={p} busy={busy}/>}>
         <span className="frontier-facility-content">
           <span className="frontier-facility-heading">
             <span className="frontier-facility-title">Battle Tower{t.run?.format==="doubles"?" · Doubles":""}</span>
@@ -174,10 +179,11 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
         </span>
       </FrontierFacilityCard>
       {pyramidActions&&pyramid&&<PyramidTile busy={busy} pyramid={pyramid} onOpen={()=>pyramidActions.hub(false)}/>}
-      {onFactoryStart && <FactoryFacility player={p} busy={busy} autoOpen={resumeFacility==="factory"} onAutoOpen={()=>setResumeFacility(null)} onStart={onFactoryStart} onPick={onFactoryPick} onNext={onFactoryNext} onLeave={onFactoryLeave} />}
-      {onHallStart && <HallFacility player={p} busy={busy} autoOpen={resumeFacility==="hall"} onAutoOpen={()=>setResumeFacility(null)} onStart={onHallStart} onNext={onHallNext} onLeave={onHallLeave} />}
+      {onFactoryStart && <FactoryFacility requestGuide={guide.request} player={p} busy={busy} autoOpen={resumeFacility==="factory"} onAutoOpen={()=>setResumeFacility(null)} onStart={onFactoryStart} onPick={onFactoryPick} onNext={onFactoryNext} onLeave={onFactoryLeave} />}
+      {onHallStart && <HallFacility requestGuide={guide.request} player={p} busy={busy} autoOpen={resumeFacility==="hall"} onAutoOpen={()=>setResumeFacility(null)} onStart={onHallStart} onNext={onHallNext} onLeave={onHallLeave} />}
       {expansion && p.frontierExpansion === 1 && EXPANSION_FACILITIES.map(facility => <ExpansionFacility key={facility} facility={facility} player={p} busy={busy}
-        onRequestTeam={setPicking} onNext={expansion.onNext} onLeave={expansion.onLeave} onStop={expansion.onStop} onService={expansion.onService} />)}
+        onRequestTeam={facility=>guide.request(facility,false,()=>setPicking(facility))} onNext={expansion.onNext} onLeave={expansion.onLeave} onStop={expansion.onStop} onService={expansion.onService} />)}
+      {guide.modal}
       {picking && <TowerSetup facility={picking} player={p} busy={busy} onClose={() => setPicking(null)} onConfirm={async(ids, builds,format) => {
         if (picking === "tower") onStart(ids, builds,format); else expansion.onStart(picking, ids, builds,format);
         setPicking(null);
@@ -212,7 +218,7 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
       <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label={`Enter the ${name}`} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{name.toUpperCase()}</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <div className="frontier-guide-controls"><FrontierGuideButton facility={facility} account={p} busy={busy}/><button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
         </div>
         <div className="tower-setup-scroll">
           <h2>Pick your team</h2>

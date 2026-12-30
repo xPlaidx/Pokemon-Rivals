@@ -236,13 +236,27 @@ export default function Arena({
         this.game.events.on("snapshot", this.repaint, this);
         this.events.once("shutdown", () => {
           clearTimeout(this.holdTimer);
+          clearTimeout(this.pyramidRevealTimer);
           this.captureComplete?.();
           window.removeEventListener("rivals:throw-ball", this.catchListener);
           this.game.events.off("battle-events", this.receive, this);
           this.game.events.off("snapshot", this.repaint, this);
         });
       }
-      async capture({ ball: kind, trainer, outcome, complete, species }) {
+      showPyramidRecruit(show){
+        const target=this.fighters.opponent;
+        if(!target?.active)return;
+        this.tweens.killTweensOf(target);
+        if(target.homeY!==undefined)target.setY(target.homeY);
+        target.setX(528).setDisplaySize(192,192).clearTint().setAlpha(1).setVisible(show);
+        if(ref.current)ref.current.dataset.pyramidRecruitVisible=String(show);
+      }
+      async capture({ ball: kind, trainer, outcome, complete, species, pyramid=false }) {
+        if(pyramid){
+          if(this.capturing||!this.game.registry.get("battle")?.pyramidCapture){complete();return;}
+          this.capturing=true;this.captureComplete=complete;
+          this.showPyramidRecruit(true);
+        }
         const foe = species ? String(species).toUpperCase() : "The Pokémon";
         const delay = (ms) =>
           new Promise((resolve) => this.time.delayedCall(ms, resolve));
@@ -256,7 +270,7 @@ export default function Arena({
         const texture = await loadThrownBall(this, kind);
         const target = this.fighters.opponent;
         if (!target) {
-          complete();
+          this.capturing=false;this.captureComplete=null;complete();
           return;
         }
         // Settle the Pokémon: a move animation or entry frame still running would carry it off its spot (or put its size
@@ -266,6 +280,7 @@ export default function Arena({
         const baseScale = target.scaleX;
         if (target.homeY !== undefined) target.setY(target.homeY);
         target.setAlpha(1).clearTint();
+        if(pyramid)target.setVisible(true);
         const endX = target.x,
           standY = target.y,
           // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
@@ -279,6 +294,7 @@ export default function Arena({
         ref.current.dataset.ballThrow = "true";
         ref.current.dataset.captureBall = kind;
         ref.current.dataset.capturePhase = "throw";
+        delete ref.current.dataset.captureRocks;
         playBattleEffect("se_ball_throw");
         haptic("light");
         try {
@@ -318,6 +334,7 @@ export default function Arena({
               duration: 200,
             });
             target.setVisible(false);
+            if(pyramid)ref.current.dataset.pyramidRecruitVisible="false";
             await tween({
               targets: ball,
               y: landedBallY,
@@ -327,10 +344,12 @@ export default function Arena({
           } else {
             ball.setPosition(endX, landedBallY);
             target.setVisible(false);
+            if(pyramid)ref.current.dataset.pyramidRecruitVisible="false";
           }
           const result = await outcome;
           if (result.error) {
             target.setVisible(true).setAlpha(1).setScale(baseScale).setY(standY).clearTint();
+            if(pyramid)ref.current.dataset.pyramidRecruitVisible="true";
             return;
           }
           ref.current.dataset.capturePhase = "rocking";
@@ -362,7 +381,7 @@ export default function Arena({
             ball.setTint(0xe2e8c7);
             if (!this.reduced)
               this.shinyStars({ x: endX, y: ground + 65, active: true });
-            await delay(this.reduced ? 100 : 320);
+            await delay(this.reduced ? 100 : pyramid?Math.max(320,textHoldMs(`Gotcha! ${foe} was caught!`,false,false,false)*this.battleSpeed):320);
           } else {
             ref.current.dataset.capturePhase = "breakout";
             playBattleEffect("se_ball_open");
@@ -379,9 +398,21 @@ export default function Arena({
                 duration: 220,
               });
             this.announce(`Oh no! ${foe} broke free!`);
+            if(pyramid){
+              ref.current.dataset.pyramidRecruitVisible="true";
+              await delay(this.reduced?80:Math.max(450,textHoldMs(`Oh no! ${foe} broke free!`,false,false,false)*this.battleSpeed));
+              if(result.fled){
+                ref.current.dataset.capturePhase="fled";
+                this.announce(`${foe} fled!`);
+                if(!this.reduced)await tween({targets:target,x:830,alpha:0,duration:360,ease:"Cubic.easeIn"});
+                this.showPyramidRecruit(false);
+                await delay(this.reduced?80:Math.max(350,textHoldMs(`${foe} fled!`,false,false,false)*this.battleSpeed));
+              }else if(result.exhausted)this.showPyramidRecruit(false);
+            }
           }
         } finally {
           ball.destroy();
+          this.capturing=false;
           this.captureComplete = null;
           complete();
         }
@@ -649,7 +680,7 @@ export default function Arena({
         });
       }
       playNext() {
-        if (this.playing) return;
+        if (this.playing || this.capturing) return;
         // Do not replace the line on screen before it has finished typing: battle speed only speeds up the animations.
         const wait = (this.holdUntil || 0) - performance.now();
         if (wait > 0) {
@@ -689,6 +720,18 @@ export default function Arena({
                 : `What will\n${(state.self?.name || state.self?.species || "your Pokémon").toUpperCase()} do?`,
           );
           // The prompt is not a line that has to be read before the next events can play.
+          if(state.pyramidWild&&state.ended&&state.pyramidCapture&&!this.pyramidRevealed){
+            this.pyramidRevealed=true;
+            this.playing=true;
+            // Finish the final victory line before restoring the defeated wild
+            // sprite. Controls remain covered by the ordinary playback lock.
+            this.pyramidRevealTimer=setTimeout(()=>{
+              this.playing=false;this.holdUntil=0;
+              this.showPyramidRecruit(true);
+              callbacks.current.onPresentationChange(false,this.lastEventId);
+            },this.reduced?0:Math.max(0,this.holdUntil-performance.now()));
+            return;
+          }
           this.holdUntil = 0;
           callbacks.current.onPresentationChange(false, this.lastEventId);
           return;
@@ -1007,6 +1050,7 @@ export default function Arena({
         if (e.kind === "faint") {
           const faintHandoff = who === "opponent" && useFaintHandoff(state.kind, e, this.pending[0], playbackPreferences(gamePreferences(), !!state.spectator), this.reduced);
           this.fainted[who] = true;
+          if(who==="opponent"&&state.pyramidWild)ref.current.dataset.pyramidRecruitVisible="false";
           this.hiddenMons[who] = false;
           if (isDoll(a)) hideDoll(this, a);
           this.subs[who] = false;
@@ -1127,6 +1171,11 @@ export default function Arena({
         const unplayed = (state?.events || []).some(
           (e) => e.id > this.lastEventId && ["move", "switch", "faint", "message", "form", "sub", "-heal", "-damage"].includes(e.kind),
         );
+        if(this.capturing)return;
+        if(state?.pyramidWild&&state.ended&&this.pyramidRevealed&&!unplayed&&!this.playing){
+          this.showPyramidRecruit(!!state.pyramidCapture);
+          return;
+        }
         if (unplayed || this.pending?.length || this.playing) {
           this.repaintAfter = true;
           return;
@@ -1221,6 +1270,10 @@ export default function Arena({
           if (this.subs[side]) showDoll(this, image, { back, size: 192, baseY: y });
           if (this.hiddenMons?.[back ? "self" : "opponent"]) image.setAlpha(0);
           this.fighters[back ? "self" : "opponent"] = image;
+          if(side==="opponent"&&state?.pyramidWild&&state.ended&&!this.playing&&!this.pending?.length){
+            image.setVisible(!!(state.pyramidCapture&&this.pyramidRevealed));
+            ref.current.dataset.pyramidRecruitVisible=String(image.visible);
+          }
           if (this.intro && !this.revealed.has(side)) {
             image.setVisible(false);
             ref.current.dataset[
@@ -1306,6 +1359,7 @@ export default function Arena({
     battle?.opponent?.species,
     battle?.self?.shiny,
     battle?.opponent?.shiny,
+    battle?.pyramidCapture,
   ]);
   useEffect(() => {
     const g = gameRef.current;

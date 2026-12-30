@@ -156,3 +156,6 @@ test("ordinary wild results never show a breakdown", async ({ page }) => {
   expect(state.final().battle.breakdown).toBeUndefined();
   await expect(page.getByRole("region", { name: "Battle Breakdown", exact: true })).toHaveCount(0);
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

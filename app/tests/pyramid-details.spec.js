@@ -1,8 +1,10 @@
+import {auditPyramidSpacing} from "./support/pyramid-spacing-audit.js";
 import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {setup} from "../server/test-support/hoenn-journey.js";
 import {GUEST_KEY} from "../src/guest.js";
-const photo=(page,key)=>process.env.PYRAMID_QA&&page.screenshot({path:`${process.env.PYRAMID_QA}/${key}.png`,scale:"css",animations:"disabled"});
+const originalPhoto=(page,key)=>process.env.PYRAMID_QA&&page.screenshot({path:`${process.env.PYRAMID_QA}/${key}.png`,scale:"css",animations:"disabled"});
+const photo=async(page,key)=>{await auditPyramidSpacing(page,key);return originalPhoto(page,key);};
 const mons=[
  {id:"ri",species:"Riolu",level:14,hp:31,maxhp:40,nature:"Hardy",ability:"Steadfast",abilityOptions:["Steadfast","Inner Focus"],stats:{hp:40,atk:28,def:19,spa:18,spd:19,spe:25},moves:[{id:"quickattack",pp:19,maxpp:30},{id:"counter",pp:0,maxpp:20},{id:"forcepalm",pp:9,maxpp:10}],item:"blackbelt"},
  {id:"gi",species:"Gible",level:14,hp:0,maxhp:49,nature:"Adamant",ability:"Sand Veil",abilityOptions:["Sand Veil"],stats:{hp:49,atk:30,def:22,spa:15,spd:22,spe:19},moves:[{id:"tackle",pp:24,maxpp:35}],item:null},

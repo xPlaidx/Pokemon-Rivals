@@ -1,0 +1,67 @@
+import React,{useState} from "react";
+import {createPortal} from "react-dom";
+import {Icon} from "./art";
+import {tipSeen,markTips} from "./Tips";
+import "./frontier-guide.css";
+
+const team = "Choose three Pokémon in Singles, or four in Doubles (the first two lead). Battle at Lv. 50. No duplicate species or held items, and no Bag items.";
+const entry = "The first ordinary run in this facility each day is free; another costs one expedition ticket. Ranked Season rules are shown separately.";
+const GUIDE = {
+ tower:{name:"Battle Tower",rows:[
+ ["collection","Build a team",team],
+ ["battle","Keep your streak","Fight seven trainers per round. Your team is restored between battles. One defeat ends the streak."],
+ ["star","Earn Battle Points","Earn 1 BP per win and 5 bonus BP for finishing a round, subject to the daily Frontier cap. Defeat Anabel at wins 35 and 70 for Silver and Gold Symbols."],
+ ["clock","Entry & resuming",entry+" Rest between battles to resume the same streak. Retiring ends it."]
+ ]},
+ factory:{name:"Battle Factory",rows:[
+ ["collection","Choose rentals","Choose three of six Lv. 50 rentals in Singles, or four in Doubles (the first two lead). Your own Collection is not used."],
+ ["battle","Swap after each victory","Choose one of your rentals and one of the defeated trainer's Pokémon to swap, or keep your team. Rentals are restored between battles."],
+ ["star","Build a streak","Complete seven-battle rounds for BP. Thorton challenges you at wins 21 and 49 for Silver and Gold Symbols. A loss ends the streak."],
+ ["clock","Entry & resuming",entry+" Resume a saved rental selection, swap or battle; rentals never enter your Collection."]
+ ]},
+ hall:{name:"Battle Hall",rows:[
+ ["collection","Choose one Pokémon","Enter with one Pokémon at its own level. You keep it for your entire run; Bag items are unavailable."],
+ ["battle","Choose a type","Choose which of the 17 types to face before each battle. Victories raise that type's rank up to 10; challengers get stronger as you advance."],
+ ["star","Earn Battle Points","Earn BP after every ten wins, subject to the daily Frontier cap. Argenta awaits at wins 50 and 170 for Silver and Gold Symbols."],
+ ["clock","Entry & resuming",entry+" Rest or resume the streak; one defeat ends it."]
+ ]},
+ castle:{name:"Battle Castle",rows:[
+ ["collection","Set your lineup",team],
+ ["shield","Manage your team","HP, PP and status carry between battles. Choose healthy leads before each fight; supplies from your normal Bag cannot be used."],
+ ["bag","Spend Castle Points","Win battles to earn 8 Castle Points. At the desk, spend 6 to heal, 4 to restore PP, 3 to scout, or 4 to borrow a Sitrus Berry for the next battle."],
+ ["star","Build a streak","Seven battles per round; BP for wins and completed rounds. Darach awaits at wins 21 and 49 for Silver and Gold Symbols. "+entry]
+ ]},
+ arcade:{name:"Battle Arcade",rows:[
+ ["collection","Set your lineup",team],
+ ["battle","Stop the board","Before each fight, stop the moving marker to determine the starting condition: neutral, rain, sun, sand or hail. The effect applies to both sides."],
+ ["shield","Choose your leads","After the condition is set, choose your lead Pokémon. Your team is restored between battles; one defeat ends the streak."],
+ ["star","Build a streak","Seven battles per round; BP for wins and completed rounds. Dahlia awaits at wins 21 and 49 for Silver and Gold Symbols. "+entry]
+ ]}
+};
+export const frontierGuideKey=(facility,account)=>"frontier-how-to.v1:"+facility+":"+String(account?.trainerId||((account?.guest?"guest:":account?.simulated?"simulated:":"trainer:")+(account?.name||"local")));
+export const frontierGuideSeen=(facility,account)=>tipSeen(frontierGuideKey(facility,account));
+export const readFrontierGuide=(facility,account)=>markTips(frontierGuideKey(facility,account));
+
+export function FrontierGuide({facility,first=false,onClose,onContinue}){
+ const info=GUIDE[facility];if(!info)return null;
+ return createPortal(<div className="catch-summary-backdrop frontier-guide-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <section className="panel catch-summary frontier-guide" role="dialog" aria-modal="true" aria-label={"How to play "+info.name} data-popup-layout="framed">
+   <header className="catch-summary-heading frontier-guide-header"><div><h2>{info.name}</h2><small>How to play</small></div><button type="button" className="icon-button" aria-label="Close guide" onClick={onClose}><Icon name="close"/></button></header>
+   <div className="frontier-guide-scroll">{info.rows.map(([icon,title,copy])=><div className="frontier-guide-row" key={title}><span><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
+   <footer className="frontier-guide-footer"><button type="button" className="btn primary" onClick={onContinue}>{first?"Continue":"Done"}</button></footer>
+  </section>
+ </div>,document.body);
+}
+export function FrontierGuideButton({facility,account,busy=false}){
+ const [visible,setVisible]=useState(false);const info=GUIDE[facility];if(!info)return null;
+ return <><button type="button" className="icon-button frontier-guide-button" disabled={busy} aria-label={"How to play "+info.name} onClick={()=>setVisible(true)}><Icon name="info" size={20}/></button>{visible&&<FrontierGuide facility={facility} onClose={()=>setVisible(false)} onContinue={()=>{readFrontierGuide(facility,account);setVisible(false)}}/>}</>;
+}
+export function useFrontierGuide(account){
+ const [pending,setPending]=useState(null);
+ const request=(facility,resuming,continuation)=>{
+  if(resuming||frontierGuideSeen(facility,account))return continuation();
+  setPending({facility,continuation});
+ };
+ const modal=pending&&<FrontierGuide facility={pending.facility} first onClose={()=>setPending(null)} onContinue={()=>{const proceed=pending.continuation;readFrontierGuide(pending.facility,account);setPending(null);proceed();}}/>;
+ return {request,modal};
+}
