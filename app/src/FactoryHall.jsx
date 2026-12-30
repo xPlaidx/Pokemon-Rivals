@@ -1,3 +1,4 @@
+import RosterOrder from "./RosterOrder";
 import { FrontierFormat } from "./FrontierFormat";
 import { formatOf,formatTeamSize } from "../shared/frontier-formats.js";
 import FrontierFacilityCard from "./FrontierFacilityCard";
@@ -200,6 +201,7 @@ function RentalPicker({ run, busy, onClose, onConfirm }) {
   return (
     <FrontierDialog label="Choose your rentals" eyebrow="BATTLE FACTORY" onClose={onClose}>
       <p className="muted small">Pick {size} of these 6 rental Pokémon. {formatOf(run)==="doubles"?"First two selected lead. ":""}They are Lv. 50 and yours for this run only. After each win you may swap one for a Pokémon the beaten trainer used.</p>
+      {picked.length>=2&&<div className="roster-order-action"><small>{picked.length}/{size} selected</small><RosterOrder ids={picked} getMon={i=>{const v=frontierMonView("factory",run.rentals[i]);return {...v,label:speciesLabel(v.species),subtitle:v.item};}} onOrder={setPicked} busy={busy} leadCount={formatOf(run)==="doubles"?2:1}/></div>}
       <ul className="frontier-rentals" aria-label="Rental Pokémon">
         {run.rentals.map((mon, i) => {
           const v = frontierMonView("factory", mon);

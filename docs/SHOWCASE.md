@@ -2,7 +2,7 @@
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.5 · build 589** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+**Main 5.6.0 · build 579 and Beta 5.6.6 · build 591** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 29, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
 
 ## 1. Home and the living world
 
@@ -36,7 +36,15 @@ Cartridge-style battle presentation with traditional HP bars, battle text, sprit
 </p>
 <p align="center"><img src="images/latest-5.5.4/Battle-Tower-landscape.png" width="740" alt="Landscape battle"></p>
 
-### New in Beta 5.6.5
+### New in Beta 5.6.6
+
+Daily seeded Battle Pyramid, separate collection, permanent mastery, weighted rewards, relics, starter kit progression and Season rankings.
+
+<p align="center"><img src="images/latest-5.6.6/Pyramid-entry.png" width="193" alt="Pyramid entry"><img src="images/latest-5.6.6/Pyramid-collection.png" width="193" alt="Pyramid collection"><img src="images/latest-5.6.6/Pyramid-team.png" width="193" alt="Pyramid team"></p>
+<p align="center"><img src="images/latest-5.6.6/Pyramid-map.png" width="193" alt="Pyramid map"><img src="images/latest-5.6.6/Pyramid-capture.png" width="193" alt="Pyramid capture"><img src="images/latest-5.6.6/Pyramid-rewards.png" width="193" alt="Pyramid rewards"></p>
+<p align="center"><img src="images/latest-5.6.6/Pyramid-mastery.png" width="193" alt="Pyramid mastery"><img src="images/latest-5.6.6/Pyramid-relics.png" width="193" alt="Pyramid relics"><img src="images/latest-5.6.6/Pyramid-seasons.png" width="193" alt="Pyramid seasons"></p>
+
+### Introduced in Beta 5.6.5
 
 Simpler Pyramid access, cleaner Research and room invitations, and more stable Messages navigation.
 

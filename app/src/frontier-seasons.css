@@ -123,3 +123,12 @@ html body .season-notice>small {font-size:.72rem;line-height:1.2}
 /* Keep every reward the same size while centering an unpaired final chip. */
 .season-goal-rewards>.season-reward-pill{grid-column:span 2}
 .season-goal-rewards>.season-reward-pill:last-child:nth-child(odd){grid-column:2 / span 2}
+
+/* Secondary daily board, visually distinct from the monthly featured challenge. */
+.season-pyramid{border-color:#79b8bd9c!important;gap:10px;background:linear-gradient(145deg,#25424b,#182c3c)!important}
+.season-pyramid .season-feature-top{margin-bottom:-7px}
+.season-pyramid .season-pyramid-icon{color:#a8e6d9;display:grid;place-items:center;width:40px;height:35px;border-radius:10px;background:#1a3546}
+.season-pyramid h3{margin:0}
+.season-pyramid .season-best strong{color:#d1f4e8}
+.season-side-note{display:flex;align-items:flex-start;gap:5px;color:var(--muted);font-size:.76rem;line-height:1.35}
+.season-side-note svg{flex:none;color:#a8e6d9}

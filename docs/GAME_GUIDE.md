@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.5. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
+Updated December 29, 2026 for Main 5.6.0 and Beta 5.6.6. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
 
@@ -131,14 +131,14 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 ## Battle Pyramid and Cooperative Research (Beta)
 
 - **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
-- **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
+- **Battle Pyramid (current Beta):** Unlock after becoming Sinnoh Champion. Start with Charmander, Squirtle and Bulbasaur in a separate Pyramid collection; every successful catch permanently unlocks that family. Use Select Team to choose three level-5 starters, reorder directly, and select legal mastered traits. Daily seeded paths span 30 floors across three Acts, with Champions at 10, 20 and 30. Only the first valid attempt per day earns BP and Season credit; later attempts are free practice. Catch eligible defeated wild Pokémon before choosing one of three rarity-weighted rewards. Permanent family mastery increases starting IVs and unlocks traits and memories, while relic effects and supplies reset each climb. Four difficult starter kit milestones improve supplies for future climbs. View 41 relics and Pyramid Season rankings.
 - **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
 - **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
 
 
 ## Research and room improvements (Beta)
 
-- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. All other entry rules and rewards remain unchanged.
+- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. In current Beta the Pyramid uses its dedicated collection and daily mastery progression.
 
 **App**
 - **Research Projects:** Oak's Lab progress summary comes first, followed by active requests and a clear divider before long-term projects. Removed redundant Daily/Permanent headings and the claimed-request drawer.

@@ -1,3 +1,4 @@
+import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {Battle} from "@pkmn/sim";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
@@ -20,7 +21,7 @@ async function open(page,f,p){
  await page.route("**/api/**",async route=>{const req=route.request(),url=new URL(req.url()),r=await f.call(url.pathname.slice(5)+url.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));if(r.data?.seasonView)r.data.seasonView.announcement=null;return route.fulfill(r.status===204?{status:204}:{status:r.status,json:r.data});});
  await page.addInitScript(({token,id})=>{Object.assign(localStorage,{"rivals.token":token,"rivals.token.server":"","rivals.palette":"rivals","rivals.appearance":"dark","rivals.whats-changed.v1":"999.9.9","rivals.refreshed-motion.v1":"0","rivals.tipsSeen.v1":JSON.stringify(["pokemon","research","journal","quests","friends","battle","oak-lab"])});localStorage.setItem("rivals.welcome.v1:"+id,"1");},{token:f.tokens[0],id:p.trainerId||p.name});
  await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}),b=>b.click());await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:/Champion of Hoenn|Champion of Sinnoh|Grand Champion|Season/})}).getByRole("button",{name:"Continue",exact:true}),b=>b.click(),{noWaitAfter:true});
- await page.goto("/",{waitUntil:"domcontentloaded"});await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();
+ await page.goto("/",{waitUntil:"domcontentloaded"});await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await clickPyramidHubAction(page);
 }
 for(const floor of [1,3])test(`Actual Supply Shop wallet, limits, stock and familiar detail · floor ${floor}`,async({page})=>{
  test.setTimeout(90000);const cleanup=[];
@@ -61,10 +62,10 @@ for(const floor of [1,3])test(`Actual Supply Shop wallet, limits, stock and fami
    expect(await dialog.locator("th.nature-up").evaluate(el=>getComputedStyle(el).color)).toBe("rgb(255, 107, 107)");expect(await dialog.locator("th.nature-down").evaluate(el=>getComputedStyle(el).color)).toBe("rgb(111, 168, 255)");
    const m=(await read()).team[0];await expect(dialog).toContainText(m.moves[0].pp+"/"+m.moves[0].maxpp+" PP");await shot(page,"familiar-detail");
    await page.setViewportSize({width:852,height:393});await shot(page,"familiar-detail-landscape");await page.setViewportSize({width:393,height:852});
-   await dialog.getByRole("button",{name:/Mint ×1/}).click();await dialog.getByLabel("New nature").selectOption("Jolly");await shot(page,"familiar-mint");await dialog.getByRole("button",{name:"Use Nature Mint"}).click();await expect(dialog.locator("th.nature-up")).toContainText("Speed");await expect(dialog.getByRole("button",{name:/Mint ×0/})).toBeDisabled();expect((await read()).team[0].nature).toBe("Jolly");await dialog.getByRole("button",{name:"Close Pokémon details"}).click();
+   await dialog.getByRole("button",{name:/Mint ×1/}).click();await dialog.getByLabel("New nature").selectOption("Jolly");await shot(page,"familiar-mint");await dialog.getByRole("button",{name:"Use Nature Mint"}).click();await expect(dialog.locator("th.nature-up")).toContainText("Speed");await expect(dialog.getByRole("button",{name:/Mint ×0/})).toHaveCount(0);expect((await read()).team[0].nature).toBe("Jolly");await dialog.getByRole("button",{name:"Close Pokémon details"}).click();
  }
  // Pause/resume keeps stock and run wallet, without changing the actual trainer wallet.
- const beforePause=await read();await page.getByRole("button",{name:"Save & pause"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await expect(shop).toBeVisible();expect(await read()).toEqual(beforePause);
+ const beforePause=await read();await page.getByRole("button",{name:"Save & pause"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await clickPyramidHubAction(page);await expect(shop).toBeVisible();expect(await read()).toEqual(beforePause);
  await page.getByRole("button",{name:"Continue to Room 3"}).click();if(await page.getByRole("dialog",{name:"Continue without rewards?"}).isVisible())await page.getByRole("button",{name:"Continue anyway"}).click();await expect(shop).toHaveCount(0);
  const final=await f.ok("me",undefined,0);expect(final.money).toBe(original.money);expect(final.items).toEqual(original.items);
  const stableParty=party=>party.map(m=>({...m,condition:m.condition&&Object.fromEntries(Object.entries(m.condition).filter(([k])=>k!=="asOf"))}));expect(stableParty(final.party)).toEqual(stableParty(original.party));

@@ -1,3 +1,4 @@
+import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
 const photo=(page,key)=>process.env.PYRAMID_QA&&page.screenshot({path:`${process.env.PYRAMID_QA}/real-${key}.png`,scale:"css",animations:"disabled"});
@@ -34,15 +35,15 @@ test("Real account, actual Pyramid battle renderer, revision-scoped moves, route
  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
  await page.getByRole("button",{name:"Explore the Frontier"}).click();
  const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile).toBeVisible();await tile.scrollIntoViewIfNeeded();await photo(page,"01-tile");
- await tile.getByRole("button").click();const picker=page.getByRole("dialog",{name:"Enter the Battle Pyramid"});
- for(const n of ["Charizard","Blastoise","Venusaur"])await picker.getByRole("button",{name:new RegExp("^"+n+", level")}).click();
- await expect(picker.getByRole("button",{name:"Enter Pyramid · Free run"})).toBeEnabled();await photo(page,"02-picker");await picker.getByRole("button",{name:"Enter Pyramid · Free run"}).click();
+ await tile.getByRole("button").click();await clickPyramidHubAction(page);const picker=page.getByRole("dialog",{name:"Enter the Battle Pyramid"});
+ await expect(picker.getByRole("region",{name:"Your Pyramid team"})).toContainText("3/3 selected");
+ await expect(picker.getByRole("button",{name:"Start Climb"})).toBeEnabled();await photo(page,"02-picker");await picker.getByRole("button",{name:"Start Climb"}).click();
  const boon=page.getByRole("region",{name:"Choose your boon"});await expect(boon).toBeVisible();await photo(page,"02b-act1-boon");await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();
  const route=page.getByRole("region",{name:"Choose your next room"});await expect(route).toBeVisible();
  const team=page.getByRole("region",{name:"Expedition team"});await expect(team).toContainText("Charmander");await expect(team).toContainText("Squirtle");await expect(team).toContainText("Bulbasaur");
  await photo(page,"03-map");await page.setViewportSize({width:852,height:393});await photo(page,"03b-landscape");await page.setViewportSize({width:393,height:852});
  let state=(await fixture.ok("me",undefined,0)).tower.pyramid.run;expect(state.team.map(m=>m.level)).toEqual([5,5,5]);expect(state.team.every(m=>!m.item)).toBe(true);
- await route.getByRole("button",{name:/Wild chamber/}).click();
+ await route.locator("button[data-node-id]").first().click();await route.getByRole("button",{name:/^Enter /}).click();
  const moves=page.locator(".battle-controls .battle-move");await expect(moves.first()).toBeEnabled({timeout:30000});await photo(page,"04-battle");
  const turnBefore=(await fixture.ok("battle",undefined,0)).turn;
  await moves.first().click();await expect.poll(async()=>{const b=await fixture.ok("battle",undefined,0);return b?.turn>turnBefore||b?.ended;},{timeout:15000}).toBeTruthy();

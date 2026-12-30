@@ -1,3 +1,4 @@
+import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {setup} from "../server/test-support/hoenn-journey.js";
 import {GUEST_KEY} from "../src/guest.js";
@@ -13,17 +14,13 @@ test("Pyramid authoritative renderer contract: starter roster, route, wild recru
  p.party.forEach((c,i)=>Object.assign(c,{species:names[i],nickname:null,level:65,heldItem:null}));
  p.tower={bp:76,best:35,symbols:{silver:true},run:null,pyramid:{unlocked:true,best:0,freeToday:true,run:null}};
  const actions=[];
- let state=null;
+ let state={id:"qa-run",revision:1,floor:1,room:1,cleared:0,phase:"route",team:[mk("ri","Riolu",5,["quickattack","endure","foresight"]),mk("gi","Gible",5,["tackle","sandattack"]),mk("ro","Rotom",5,["astonish","thunderwave","thundershock","confuseray"])],nodes,reward:null,supplies:{potion:2,ether:1,revive:1,antidote:1,ball:2,evolutionToken:0},bankedBP:0,unbankedBP:0,history:[]};p.tower.pyramid.run=state;
  const change=(patch)=>{state={...state,...patch,revision:state.revision+1};p.tower.pyramid.run=state};
  await page.route("**/api/**",async route=>{
  const req=route.request(),path=new URL(req.url()).pathname.slice(5),body=req.method()==="POST"?req.postDataJSON():null;
  if(path==="me")return route.fulfill({json:p});
  if(path==="battle")return route.fulfill({json:null});
- if(path==="pyramid/start"){
-  expect(body.ids).toEqual(p.party.slice(0,3).map(m=>m.id));expect(body.builds).toEqual({});
-  state={id:"qa-run",revision:1,floor:1,room:1,cleared:0,phase:"route",team:[mk("ri","Riolu",5,["quickattack","endure","foresight"]),mk("gi","Gible",5,["tackle","sandattack"]),mk("ro","Rotom",5,["astonish","thunderwave","thundershock","confuseray"])],nodes,reward:null,supplies:{potion:2,ether:1,revive:1,antidote:1,ball:2,evolutionToken:0},bankedBP:0,unbankedBP:0,history:[]};
-  p.tower.pyramid.run=state;return route.fulfill({json:{player:p,battle:null}});
- }
+ if(path==="pyramid/start")throw Error("Legacy saved run must not start a new expedition");
  if(path==="pyramid")return route.fulfill({json:{player:p,battle:null}});
  if(path==="pyramid/action"){
   expect(body.id).toBe(state.id);expect(body.revision).toBe(state.revision);actions.push(body.action);
@@ -49,22 +46,20 @@ test("Pyramid authoritative renderer contract: starter roster, route, wild recru
  await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:/Champion of Hoenn|Champion of Sinnoh|Grand Champion|Season/})}).getByRole("button",{name:"Continue",exact:true}),b=>b.click(),{noWaitAfter:true});
  await page.goto("/",{waitUntil:"domcontentloaded"});console.log("Navigated",await page.title());await page.waitForTimeout(1000);await photo(page,"00-start");await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();
  const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await expect(tile).toBeVisible();await tile.scrollIntoViewIfNeeded();await photo(page,"01-tile");
- await tile.getByRole("button").click();const picker=page.getByRole("dialog",{name:"Enter the Battle Pyramid"});
- for(const n of names.slice(0,3))await picker.getByRole("button",{name:new RegExp("^"+n+", level")}).click();
- await expect(picker.getByRole("button",{name:"Enter Pyramid · Free run"})).toBeEnabled();await photo(page,"02-picker");await picker.getByRole("button",{name:"Enter Pyramid · Free run"}).click();
+ await tile.getByRole("button").click();await clickPyramidHubAction(page);
  const route=page.getByRole("region",{name:"Choose your next room"});await expect(route).toBeVisible();await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Riolu");await photo(page,"03-map");
  await page.setViewportSize({width:852,height:393});await photo(page,"03b-map-landscape");await page.setViewportSize({width:393,height:852});
  await route.getByRole("button",{name:/Wild Pokémon/}).click();await expect(page.getByRole("button",{name:"Throw Poké Ball"})).toBeEnabled();await photo(page,"04-catch");
- await page.getByRole("button",{name:"Throw Poké Ball"}).click();await expect(page.getByRole("heading",{name:"Swap a team member"})).toBeVisible();await photo(page,"05-swap");
- await page.getByRole("button",{name:/Replace Rotom/}).click();await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Mareep");
+ await page.getByRole("button",{name:"Throw Poké Ball"}).click();await expect(page.getByRole("region",{name:"Caught wild Pokémon"})).toBeVisible();await photo(page,"05-swap");
+ await page.getByRole("button",{name:/Replace Rotom/}).click();await page.getByRole("button",{name:"Continue to Pyramid"}).click();await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Mareep");
  await page.getByRole("button",{name:"Continue to Room 2"}).click();
  await expect(route.getByRole("button",{name:/Elite trainer/})).toBeVisible();await photo(page,"06-event-elite");
  await route.getByRole("button",{name:/Supply room/}).click();await page.getByRole("button",{name:/Oran Berry/}).click();await page.getByRole("button",{name:"Equip Oran Berry"}).click();await page.getByRole("button",{name:"Continue to Room 3"}).click();await route.getByRole("button",{name:/Guardian/}).click();
- await expect(page.getByRole("heading",{name:"Grow your team"})).toBeVisible();await page.getByRole("button",{name:/Counter/}).click();await photo(page,"07-growth");
+ await expect(page.getByRole("region",{name:"Growth rewards"})).toBeVisible();await page.getByRole("button",{name:/Counter/}).click();await photo(page,"07-growth");
  await page.getByRole("button",{name:"Learn in empty slot"}).click();
  await page.getByRole("button",{name:/Black Belt/}).click();await photo(page,"08-held-item");await page.getByRole("button",{name:"Equip Black Belt"}).click();
- await page.getByRole("button",{name:"Save & pause"}).click();await expect(tile).toContainText("Resume");await tile.getByRole("button").click();
- await page.getByRole("button",{name:/Extract · \+2 BP/}).click();await page.getByRole("button",{name:"Extract",exact:true}).click();
+ await page.getByRole("button",{name:"Save & pause"}).click();await expect(tile).toContainText("Resume");await tile.getByRole("button").click();await clickPyramidHubAction(page);
+ await page.getByRole("region",{name:"Expedition progression"}).getByRole("button",{name:"Extract",exact:true}).click();await page.getByRole("dialog",{name:"Confirm extraction"}).getByRole("button",{name:"Extract",exact:true}).click();
  await expect(page.getByRole("region",{name:"Pyramid expedition result"})).toContainText("+2 BP earned");await photo(page,"09-result");
  expect(actions).toContain("recruit");expect(actions).toContain("learn");expect(actions).toContain("extract");expect(errors).toEqual([]);
 });

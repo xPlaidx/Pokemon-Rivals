@@ -1,3 +1,4 @@
+import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {setup} from "../server/test-support/hoenn-journey.js";
 import {GUEST_KEY} from "../src/guest.js";
@@ -40,25 +41,26 @@ test("Run-only details, explicit lead choice, trait item selections, repeated ca
  await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:/Champion of Hoenn|Champion of Sinnoh|Grand Champion|Season/})}).getByRole("button",{name:"Continue",exact:true}),b=>b.click(),{noWaitAfter:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto("/",{waitUntil:"domcontentloaded"});await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();
- const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await tile.getByRole("button").click();
+ const tile=page.getByRole("region",{name:"Battle Pyramid",exact:true});await tile.getByRole("button").click();await clickPyramidHubAction(page);
+ await page.locator(".pyramid-page").evaluate(el=>el.scrollIntoView({block:"start"}));
+ await expect(page.locator(".pyramid-recruit-odds")).toContainText("15%");await photo(page,"04-first-catch");
+ await page.getByRole("button",{name:"Throw Poké Ball",exact:true}).click();await expect(page.getByRole("button",{name:"Throw again"})).toBeEnabled();await expect(page.locator(".pyramid-recruit-odds")).toContainText("30%");await expect(page.locator(".pyramid-recruit-odds")).toContainText("48%");await expect(page.getByRole("region",{name:"Recruit defeated wild Pokémon"})).toContainText("Broke free!");await photo(page,"05-retry");
+ await page.getByRole("button",{name:"Throw again"}).click();await expect(page.getByRole("region",{name:"Caught wild Pokémon"})).toBeVisible();await photo(page,"06-caught");
+ await page.getByRole("button",{name:/Replace Rotom/}).click();await page.getByRole("button",{name:"Continue to Pyramid"}).click();
  const team=page.getByRole("region",{name:"Expedition team"});await expect(team).toBeVisible();
- await expect(team.getByRole("button",{name:"Riolu is lead"})).toHaveAttribute("aria-pressed","true");await team.getByRole("button",{name:"Set Rotom as lead"}).click();await expect(team.getByRole("button",{name:"Rotom is lead"})).toHaveAttribute("aria-pressed","true");
+ await expect(team.getByRole("button",{name:"Riolu is lead"})).toHaveAttribute("aria-pressed","true");await team.getByRole("button",{name:"Set Mareep as lead"}).click();await expect(team.getByRole("button",{name:"Mareep is lead"})).toHaveAttribute("aria-pressed","true");
  await team.getByRole("button",{name:/View Gible/}).click();let dialog=page.getByRole("dialog",{name:/Gible · Pyramid Pokémon/});
  await expect(dialog).toContainText("0/49 HP");await expect(dialog.getByRole("button",{name:/Pill/})).toBeDisabled();await dialog.getByRole("button",{name:"Close Pokémon details"}).click();
  await team.getByRole("button",{name:/View Riolu/}).click();dialog=page.getByRole("dialog",{name:/Riolu · Pyramid Pokémon/});
  await expect(dialog).toContainText("19/30 PP");await expect(dialog).toContainText("0/20 PP");await expect(dialog).toContainText("Hardy");await expect(dialog).toContainText("Steadfast");await expect(dialog).toContainText("Black Belt");await photo(page,"01-details");
  await page.setViewportSize({width:852,height:393});await photo(page,"01b-details-landscape");await page.setViewportSize({width:393,height:852});
  await dialog.getByRole("button",{name:/Mint ×1/}).click();await dialog.getByLabel("New nature").selectOption("Jolly");await photo(page,"02-nature-mint");await dialog.getByRole("button",{name:"Use Nature Mint"}).click();
- await expect(dialog).toContainText("Jolly");await expect(dialog.getByRole("button",{name:/Mint ×0/})).toBeDisabled();await expect(dialog.locator(".pyramid-familiar-stats")).toContainText("27");
+ await expect(dialog).toContainText("Jolly");await expect(dialog.getByRole("button",{name:/Mint ×0/})).toHaveCount(0);await expect(dialog.locator(".pyramid-familiar-stats")).toContainText("27");
  await dialog.getByRole("button",{name:/Pill ×1/}).click();await expect(dialog.getByRole("button",{name:"Inner Focus"})).toHaveAttribute("aria-pressed","true");await photo(page,"03-ability-pill");await dialog.getByRole("button",{name:"Use Ability Pill"}).click();
- await expect(dialog).toContainText("Inner Focus");await expect(dialog.getByRole("button",{name:/Pill ×0/})).toBeDisabled();
- await dialog.getByRole("button",{name:"Close Pokémon details"}).click();await expect(team.getByRole("button",{name:"Rotom is lead"})).toHaveAttribute("aria-pressed","true");
- await page.locator(".pyramid-page").evaluate(el=>el.scrollIntoView({block:"start"}));
- await expect(page.locator(".pyramid-catch-odds")).toContainText("15%");await photo(page,"04-first-catch");
- await page.getByRole("button",{name:"Throw Poké Ball",exact:true}).click();await expect(page.getByRole("button",{name:"Throw another Poké Ball"})).toBeEnabled();await expect(page.locator(".pyramid-catch-odds")).toContainText("30%");await expect(page.locator(".pyramid-catch-odds")).toContainText("48%");await expect(page.getByRole("status").filter({hasText:"still here"})).toBeVisible();await photo(page,"05-retry");
- await page.getByRole("button",{name:"Throw another Poké Ball"}).click();await expect(page.getByRole("heading",{name:"Swap a team member"})).toBeVisible();await photo(page,"06-caught");
- await page.getByRole("button",{name:/Replace Gible/}).click();await expect(team).toContainText("Mareep");expect(actions.filter(a=>a.action==="catch")).toHaveLength(2);expect(actions.filter(a=>a.action==="item")).toHaveLength(2);expect(errors).toEqual([]);
+ await expect(dialog).toContainText("Inner Focus");await expect(dialog.getByRole("button",{name:/Pill ×0/})).toHaveCount(0);
+ await dialog.getByRole("button",{name:"Close Pokémon details"}).click();await expect(team.getByRole("button",{name:"Mareep is lead"})).toHaveAttribute("aria-pressed","true");
+ await expect(team).toContainText("Mareep");expect(actions.filter(a=>a.action==="catch")).toHaveLength(2);expect(actions.filter(a=>a.action==="item")).toHaveLength(2);expect(errors).toEqual([]);
  // Explicit terminal states from server, no fabricated rethrow or lost ball.
- for(const outcome of ["fled","exhausted","left"]){state.reward.catch=null;state.reward.catchOutcome=outcome;await page.reload();if(!(await page.locator(".pyramid-page").isVisible())){await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await tile.getByRole("button").click();}
- await expect(page.locator(".pyramid-recruit-outcome")).toContainText(outcome==="fled"?"fled":outcome==="exhausted"?"No Poké Balls remain":"left");await expect(page.getByRole("button",{name:/Throw.*Poké Ball/})).toHaveCount(0);if(outcome!=="left")await photo(page,"07-"+outcome);}
+ for(const outcome of ["fled","exhausted","left"]){state.reward.catch=null;state.reward.catchOutcome=outcome;await page.reload();if(!(await page.locator(".pyramid-page").isVisible())){await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await tile.getByRole("button").click();await clickPyramidHubAction(page);}
+ await expect(page.locator(".pyramid-page .pyramid-recruit-outcome")).toHaveCount(0);await expect(page.getByRole("button",{name:/Throw.*Poké Ball/})).toHaveCount(0);if(outcome!=="left")await photo(page,"07-"+outcome);}
 });

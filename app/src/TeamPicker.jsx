@@ -14,7 +14,7 @@ import { storageSlots, BOX_SIZE } from "../shared/storage.js";
 // The Collection screen as a team chooser: the party across the top, the boxes under it, a short preview of the Pokémon you
 // touch, and the same search, favorites and sort controls. It is generic: any number of picks (`max`), any battle format.
 // A tap picks (or drops) a Pokémon and previews it. `canPick(c)` marks who is unavailable (e.g. away on an expedition).
-export default function TeamPicker({ player: p, selected, max, onToggle, canPick: allowed = () => true, note, busy = false, levelNote }) {
+export default function TeamPicker({ player: p, selected, max, onToggle, canPick: allowed = () => true, note, busy = false, levelNote, entryPreview }) {
   const canPick=c=>!competitiveUnavailableReason(p,c.id)&&allowed(c);
   const [box, setBox] = useCollectionBox(p);
   const [previewId, setPreviewId] = useState(null);
@@ -39,22 +39,24 @@ export default function TeamPicker({ player: p, selected, max, onToggle, canPick
   const tile = (c, key, inParty) => {
     const at = selected.indexOf(c.id);
     const blocked = !canPick(c);
+    const entry = entryPreview?.(c);
+    const shown = entry || c;
     return (
       <button
         type="button"
         key={key}
         className={`${inParty ? "" : "box-slot "}${c.heldItem ? "has-held-item " : ""}${blocked ? "is-away unavailable " : ""}${!filters.matches(c) ? "collection-nonmatch " : ""}${at >= 0 ? "selected team-picked" : ""}${previewId === c.id ? " previewing" : ""}`}
         aria-pressed={at >= 0}
-        aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${c.heldItem ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${c.favorite ? ", favorite" : ""}${blocked ? `, ${reasonOf(c)}` : at >= 0 ? `, team slot ${at + 1}` : ""}`}
+        aria-label={`${c.nickname || speciesLabel(c.species)}, level ${c.level}${entry ? `, enters as ${speciesLabel(entry.species)} level 5` : ""}${c.heldItem&&!entry ? `, holding ${ITEMS[c.heldItem]?.name || c.heldItem}` : ""}${c.favorite ? ", favorite" : ""}${blocked ? `, ${reasonOf(c)}` : at >= 0 ? `, team slot ${at + 1}` : ""}`}
         onClick={() => tap(c)}
       >
-        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={52} />
+        <Sprite species={shown.species} form={shown.form} gender={shown.gender} shiny={shown.shiny} size={52} />
         {c.favorite && <FavoriteMark />}
-        <HeldItemMark item={c.heldItem} />
-        <small>
-          Lv. {c.level}
+        {!entry&&<HeldItemMark item={c.heldItem} />}
+        {entry?<><small className="pyramid-picker-base" title={speciesLabel(entry.species)}>{speciesLabel(entry.species)}</small><small className="pyramid-picker-level">Lv. {entry.level}{c.shiny&&<> <ShinyMark/></>}</small></>:<small>
+          Lv. {shown.level}
           {c.shiny && <> <ShinyMark /></>}
-        </small>
+        </small>}
         {at >= 0 && <span className="team-picked-order" aria-hidden="true">{at + 1}</span>}
       </button>
     );
@@ -64,6 +66,8 @@ export default function TeamPicker({ player: p, selected, max, onToggle, canPick
   const party = (p.teamIds || []).map(mon);
   const chosen = mon(previewId);
   const chosenAt = chosen ? selected.indexOf(chosen.id) : -1;
+  const chosenEntry = chosen && entryPreview?.(chosen);
+  const preview = chosenEntry || chosen;
   const anyMatch = (p.party || []).some(filters.matches);
   return (
     <div className="storage-board team-picker">
@@ -105,9 +109,10 @@ export default function TeamPicker({ player: p, selected, max, onToggle, canPick
       {chosen && (
         <section className="storage-selection team-preview" aria-label={`${chosen.nickname || speciesLabel(chosen.species)}, preview`}>
           <div className="storage-selection-title">
-            <Sprite species={chosen.species} form={chosen.form} gender={chosen.gender} shiny={chosen.shiny} size={48} />
+            <Sprite species={preview.species} form={preview.form} gender={preview.gender} shiny={preview.shiny} size={48} />
             <strong>
-              {chosen.nickname || speciesLabel(chosen.species)} · Lv. {chosen.level}
+              {chosenEntry?speciesLabel(preview.species):chosen.nickname||speciesLabel(chosen.species)} · {chosenEntry?"Lv.\u00a0"+preview.level:"Lv. "+preview.level}
+              {chosenEntry&&<small className="team-preview-level">From {chosen.nickname||speciesLabel(chosen.species)} · {"Lv.\u00a0"+chosen.level}</small>}
               {levelNote && <small className="team-preview-level">{levelNote}</small>}
             </strong>
             <button type="button" className="btn secondary storage-party-button" disabled={busy || !canPick(chosen) || (chosenAt < 0 && full)} onClick={() => onToggle(chosen.id)}>
@@ -115,12 +120,14 @@ export default function TeamPicker({ player: p, selected, max, onToggle, canPick
             </button>
           </div>
           <ul className="storage-selection-facts" aria-label="Details">
+            {chosenEntry?<li>Run copy · Starter moves, no held item</li>:<>
             {(chosen.types || []).map((t) => <li key={t} className={`type ${t.toLowerCase()}`}>{t}</li>)}
             {chosen.nature && <li>{chosen.nature} nature</li>}
             {chosen.ability && <li>Ability: {typeof chosen.ability === "string" ? chosen.ability : chosen.ability.name}</li>}
             <li className="storage-selection-item">
               {chosen.heldItem ? <><ItemIcon id={chosen.heldItem} size={20} /> {ITEMS[chosen.heldItem]?.name || chosen.heldItem}</> : "No held item"}
             </li>
+            </>}
             {!canPick(chosen) && <li>{reasonOf(chosen)}</li>}
           </ul>
         </section>

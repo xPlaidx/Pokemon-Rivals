@@ -1,3 +1,4 @@
+import {hubOf,clickPyramidHubAction} from "./support/pyramid-hub.js";
 import {test,expect} from "@playwright/test";
 import {Battle} from "@pkmn/sim";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
@@ -18,7 +19,7 @@ async function init(page,f,p){
  await page.route("**/api/**",async route=>{const req=route.request(),url=new URL(req.url()),r=await f.call(url.pathname.slice(5)+url.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));if(r.data?.seasonView)r.data.seasonView.announcement=null;return route.fulfill(r.status===204?{status:204}:{status:r.status,json:r.data});});
  await page.addInitScript(({token,id})=>{Object.assign(localStorage,{"rivals.token":token,"rivals.token.server":"","rivals.palette":"rivals","rivals.appearance":"dark","rivals.whats-changed.v1":"999.9.9","rivals.refreshed-motion.v1":"0","rivals.game-preferences.v1":JSON.stringify({battleSpeed:3,textSpeed:"instant",muteByDefault:true}),"rivals.tipsSeen.v1":JSON.stringify(["pokemon","research","journal","quests","friends","battle","oak-lab"])});localStorage.setItem("rivals.welcome.v1:"+id,"1");},{token:f.tokens[0],id:p.trainerId||p.name});
  await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}),b=>b.click());await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:/Champion of Hoenn|Champion of Sinnoh|Grand Champion|Season/})}).getByRole("button",{name:"Continue",exact:true}),b=>b.click(),{noWaitAfter:true});
- await page.goto("/",{waitUntil:"domcontentloaded"});await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();
+ await page.goto("/",{waitUntil:"domcontentloaded"});await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await clickPyramidHubAction(page);
 }
 function fixtureSeed(mode){return (p,i)=>{
  if(i!==0)return;
@@ -43,7 +44,7 @@ for(const [floor,act] of [[1,1],[11,2],[21,3]])test(`Act ${act} real API distinc
  await shot(page,"act-"+act+"-boons");
  await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();
  const after=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(after.boons).toHaveLength(act);expect(after.boons.at(-1).id).toBe(before.boonOffers[0].id);expect(after.boonOffers).toHaveLength(0);
- await page.locator(".pyramid-active-boons summary").click();await expect(page.locator(".pyramid-active-boons")).toContainText(after.boons.at(-1).label);await shot(page,"act-"+act+"-active");
+ await page.getByLabel("Expedition details").locator("summary").first().click();await page.locator(".pyramid-active-boons summary").click();await expect(page.locator(".pyramid-active-boons")).toContainText(after.boons.at(-1).label);await shot(page,"act-"+act+"-active");
  }finally{for(const fn of cleanup.reverse())await fn();}
 });
 test("Champion node starts existing cinematic and real cartridge battle",async({page})=>{
@@ -66,10 +67,10 @@ test("Champion reward Continue sits directly below Floor card, confirms skipped 
  await relicOffer.scrollIntoViewIfNeeded();await shot(page,"relic-choice");
  const firstName=p.tower.pyramid.run.reward.relicOffers[0].label;
  await relicOffer.locator(".pyramid-relic-choice").first().click();await relicOffer.getByRole("button",{name:"Take "+firstName}).click();
- const strip=page.getByRole("region",{name:"Active Pyramid Relics"});await expect(strip).toBeVisible();await page.removeLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}));await strip.getByRole("button",{name:"Inspect "+firstName}).click();const relicDialog=page.getByRole("dialog",{name:firstName});await expect(relicDialog).toContainText(p.tower.pyramid.run.reward.relicOffers[0].description);await shot(page,"relic-inspect");await relicDialog.getByRole("button",{name:"Got it"}).click();await shot(page,"relic-active");
+ await page.getByLabel("Expedition details").locator("summary").first().click();const strip=page.getByRole("region",{name:"Active Pyramid Relics"});await expect(strip).toBeVisible();await page.removeLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}));await strip.getByRole("button",{name:"Inspect "+firstName}).click();const relicDialog=page.getByRole("dialog",{name:firstName});await expect(relicDialog).toContainText(p.tower.pyramid.run.reward.relicOffers[0].description);await shot(page,"relic-inspect");await relicDialog.getByRole("button",{name:"Got it"}).click();await shot(page,"relic-active");
  await progress.getByRole("button",{name:"Continue to Act II"}).click();
  if(await page.getByRole("dialog",{name:"Continue without rewards?"}).isVisible()){await shot(page,"skip-confirmation");await page.getByRole("button",{name:"Stay here"}).click();await expect(progress).toBeVisible();await progress.getByRole("button",{name:"Continue to Act II"}).click();await page.getByRole("button",{name:"Continue anyway"}).click();}
- await expect(page.getByRole("region",{name:"Choose your boon"})).toBeVisible();const r=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(r.floor).toBe(11);expect(r.act).toBe(2);expect(r.champions).toEqual([1]);expect(r.relics.some(x=>x.label===firstName)).toBe(true);await expect(page.getByRole("button",{name:/Extract ·/})).toBeVisible();
+ await expect(page.getByRole("region",{name:"Choose your boon"})).toBeVisible();const r=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(r.floor).toBe(11);expect(r.act).toBe(2);expect(r.champions).toEqual([1]);expect(r.relics.some(x=>x.label===firstName)).toBe(true);await expect(page.getByRole("button",{name:"Extract",exact:true})).toBeVisible();
  }finally{for(const fn of cleanup.reverse())await fn();}
 });
 test("Shop Continue visible immediately beneath Floor card and stays reachable while scrolling",async({page})=>{
@@ -89,7 +90,7 @@ test("Rare shop Relic is a one-time run purchase with no quantity picker or bag 
  const route=page.getByRole("region",{name:"Choose your next room"});await route.getByRole("button",{name:/Supply Shop/}).click();
  const read=async()=>(await f.ok("me",undefined,0)).tower.pyramid.run,run=await read(),offer=run.reward.shop.items.find(x=>x.kind==="relic");expect(offer.id).toBe("relic-oakJournal");expect(offer.stock).toBe(1);
  const shop=page.getByRole("region",{name:"Supply Shop",exact:true});await shop.getByRole("button",{name:"Select "+offer.label}).click();const details=shop.getByRole("region",{name:"Buy "+offer.label});await expect(details).toContainText(offer.description);await expect(details.locator(".quantity-stepper")).toHaveCount(0);
- await shot(page,"relic-shop");await details.getByRole("button",{name:/Buy 1 /}).click();await expect.poll(async()=>(await read()).money).toBe(run.money-offer.price);const after=await read();expect(after.relics.some(r=>r.id===offer.id&&r.source==="shop")).toBe(true);expect(after.supplies).toEqual(run.supplies);await expect(details.getByRole("button",{name:/Buy 1 /})).toBeDisabled();await expect(page.getByRole("region",{name:"Active Pyramid Relics"})).toContainText(offer.label);
+ await shot(page,"relic-shop");await details.getByRole("button",{name:/Buy 1 /}).click();await expect.poll(async()=>(await read()).money).toBe(run.money-offer.price);const after=await read();expect(after.relics.some(r=>r.id===offer.id&&r.source==="shop")).toBe(true);expect(after.supplies).toEqual(run.supplies);await expect(details.getByRole("button",{name:/Buy 1 /})).toBeDisabled();await page.getByLabel("Expedition details").locator("summary").first().click();await expect(page.getByRole("region",{name:"Active Pyramid Relics"})).toContainText(offer.label);
  const final=await f.ok("me",undefined,0);expect(final.money).toBe(p.money);expect(final.items).toEqual(p.items);await shot(page,"relic-shop-purchased");
  }finally{for(const fn of cleanup.reverse())await fn();}
 });

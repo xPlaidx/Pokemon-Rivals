@@ -2,6 +2,7 @@ import BattleItems, { battleChoices } from "./BattleItems";
 import { FRIEND_BATTLE_LEVEL, FRIEND_TEAM_SIZE, friendPool, fillFriendTeam, competitiveUnavailable, competitiveUnavailableReason, isFullTeamFriendFormat, isDoublesFriendFormat } from "../shared/friend-battle.js";
 import React, { useState } from "react";
 import TeamPicker from "./TeamPicker";
+import RosterOrder,{rosterMonView} from "./RosterOrder";
 import { RoomRoster, RoomSizeOptions, baseRoomFormat, canChooseRoomSize } from "./BattleRooms";
 import { SourceTabs, CompetitivePicker, BuildChooser, buildsOf } from "./Builds";
 import { createPortal } from "react-dom";
@@ -12,7 +13,7 @@ import { ITEMS } from "../shared/items.js";
 import "./friend-roster-lock.css";
 
 // Choose a public roster or private lineup from the player’s party and boxes.
-export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {}, lockedBuilds = null, roomPhase, allowedRoster = [], opponentRosters = [], showSeriesChoice = false, series = null, fullTeamRooms = false, chooseTeamSize = false }) {
+export default function BattleSetup({ title, player, busy, onConfirm, onClose, initialStyle = "singles", lockStyle = false, friends = [], readyRoom = false, initialTeam = [], initialChoices = {}, lockedBuilds = null, roomPhase, allowedRoster = [], opponentRosters = [], showSeriesChoice = false, series = null, fullTeamRooms = false, chooseTeamSize = false, orderLocked=false }) {
   const first = Object.hasOwn(FRIEND_TEAM_SIZE,initialStyle) ? initialStyle : "singles";
   const [style, setStyle] = useState(first);
   const [bestOf, setBestOf] = useState(1);
@@ -123,6 +124,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
           </section>)}
           {short && <p className="small battle-setup-short" role="status">You need at least {squadSize.min} Pokémon available for a friend battle.</p>}
           {liningUp && !lockedBuilds && <p className="small battle-setup-short" role="status">The game server must support locked builds before you can choose your lineup.</p>}
+          {picked.length>=2&&<div className="roster-order-action"><small>{picked.length}/{size.max} selected</small><RosterOrder ids={picked} getMon={id=>rosterMonView(player,id,{builds,items,lockedBuilds:liningUp?lockedBuilds:null})} onOrder={setPicked} busy={busy} disabled={orderLocked||(liningUp&&!lockedBuilds)} leadCount={revealing?0:isDoublesFriendFormat(style)?2:1}/></div>}
           {!liningUp && <SourceTabs value={tab} onChange={setTab} />}
           {liningUp ? (
             <section className="friend-private-roster">
@@ -174,7 +176,7 @@ export default function BattleSetup({ title, player, busy, onConfirm, onClose, i
         </div>
         <div className="battle-setup-actions">
           <button type="button" className="btn secondary team-setup-close" onClick={onClose}>Close</button>
-          <button type="button" className="btn primary" disabled={busy || short || picked.length !== size.min || picked.some(id=>!pool.some(c=>c.id===id&&canPick(c))) || (liningUp && !lockedBuilds)} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, ...(allowSeries && bestOf === 3 ? { bestOf: 3 } : {}), builds: liningUp ? {} : battleChoices(picked, builds, items), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
+          <button type="button" className="btn primary" disabled={busy || orderLocked || short || picked.length !== size.min || picked.some(id=>!pool.some(c=>c.id===id&&canPick(c))) || (liningUp && !lockedBuilds)} onClick={() => onConfirm({ mode: "owned", team: picked, source: "collection", style, ...(allowSeries && bestOf === 3 ? { bestOf: 3 } : {}), builds: liningUp ? {} : battleChoices(picked, builds, items), ...(style === "ffa" ? { third } : style === "quads" ? { partner, third } : {}) })}>
             {picked.length === size.min ? `${action} · ${size.min} of ${size.max}` : `Pick ${size.min - picked.length} more · ${picked.length} of ${size.max}`}
           </button>
         </div>

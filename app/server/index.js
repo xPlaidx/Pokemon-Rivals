@@ -1,5 +1,6 @@
+import { createPyramidDailySeedStore } from "./pyramid-daily-seed.js";
 import {createCooperativeResearchStore} from "./cooperative-research.js";
-import { PYRAMID_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
+import { PYRAMID_VERSION, PYRAMID_REWARD_DRAFT_VERSION, PYRAMID_DAILY_SEED_VERSION, PYRAMID_COLLECTION_VERSION, PYRAMID_STARTER_KIT_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { claimEliteCache } from "../shared/elite-expeditions.js";
 import { PREMIUM_SERVICES_VERSION, premiumServiceAction } from "../shared/premium-services.js";
@@ -234,6 +235,7 @@ const dataDir =
   fileURLToPath(new URL("./data/", import.meta.url));
 mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
+const pyramidDailySeed=createPyramidDailySeedStore(db);
 migrateAccounts(db);
 db.exec("CREATE TABLE IF NOT EXISTS frontier_season_final (id TEXT PRIMARY KEY, data TEXT NOT NULL)");
 const giftDesk = createGiftDesk(db);
@@ -303,7 +305,7 @@ let serverBuild = null;
 try {
   serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
 } catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -498,7 +500,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
   // raw Pokémon data (and the simulated-condition flag); never trust a client
   // revision unless it exactly matches the current save. Old clients get the
   // same full player object they always did.
-  const collectionRevision=p.tower?.run||knownPartyRevision
+  const collectionRevision=p.tower?.run||p.tower?.pyramid?.run||knownPartyRevision
     ? createHash("sha256").update(JSON.stringify([!!p.simulated,p.party])).digest("hex") : null;
   const partyUnchanged=!!(collectionRevision&&knownPartyRevision===collectionRevision);
   return {
@@ -508,7 +510,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, cooperativeResearchVersion: 1,
+    frontierExpansion: 1, frontierDoubles: 1, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1,
     tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
@@ -2162,7 +2164,9 @@ app.post("/api/pyramid/start",(req,res)=>{
   if(towerGuard(p,res))return;
   if(current&&!current.battle.ended)return fail(res,409,"Finish your current battle first.");
   try{
-    startPyramid(p,req.body||{},randomInt(0x100000000));
+    const now=Date.now(),body=req.body||{};
+    if(!Array.isArray(body.collectionSpecies))throw Error("Update the app to choose your separate Pyramid collection.");
+    startPyramid(p,body,body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION?pyramidDailySeed(now):randomInt(0x100000000),now);
     if(current){current.battle.destroy();battles.delete(p.name);}
     save(p);pyramidResponse(p,res,req);
   }catch(error){fail(res,400,error.message);}
@@ -2180,7 +2184,7 @@ app.post("/api/pyramid/action",(req,res)=>{
         // The battle seed is exact and private; save the whole state before
         // a turn can be requested. Subsequent actions/requests never reroll.
         const salt=(p.pyramidPrivate.seed^Math.imul(run.floor,0x6d2b79f5)^Math.imul(run.room,0x9e3779b9))>>>0;
-        const b=armBattleBreakdown(new Battle({formatid:"gen4customgame",seed:[salt&65535,salt>>>16,(salt^0x713a)&65535,(salt>>>16)^0x1234]}),{hpUnit:"hp"});
+        const b=armBattleBreakdown(new Battle({formatid:"gen4customgame",seed:[salt&65535,salt>>>16,(salt^0x713a)&65535,(salt>>>16)^0x1234]}),{hpUnit:"hp",trackSuccessfulMoves:true});
         b.setPlayer("p1",{name:p.name,team:setup.playerTeam});
         b.setPlayer("p2",{name:setup.trainer.name===p.name?"CPU · "+setup.trainer.name:setup.trainer.name,team:setup.opponentTeam});
         useBasePP(b);applyPyramidConditions(b,run);
@@ -2445,10 +2449,10 @@ app.get("/api/frontier/seasons/status",(req,res)=>res.json(seasonPortal(req.p)))
 app.get("/api/frontier/seasons", (req,res)=>{
   const p=req.p,id=String(req.query.id||""),board=String(req.query.board||"featured");
   if(!seasonsEnabled()||!seasonView(p)||!seasonById(id))return fail(res,404,"Season not available.");
-  if(!/^(featured|annual|(tower|factory|castle|arcade):(singles|doubles)|hall:singles)$/.test(board))return fail(res,400,"Unknown board.");
+  if(!/^(featured|annual|pyramid|(tower|factory|castle|arcade):(singles|doubles)|hall:singles)$/.test(board))return fail(res,400,"Unknown board.");
   const players=readSeasonPlayers(),final=seasonStandings(db,players);
   const names=new Set(players.map(q=>q.name));
-  const rows=(board==="annual"?annualFromFinal(final,players):final[id]?.boards[board]||rankRows(players,id,board)).filter(r=>names.has(r.name));
+  const rows=(board==="annual"?annualFromFinal(final,players):(board==="pyramid"&&final[id]?(final[id].boards?.pyramid||[]):final[id]?.boards[board]||rankRows(players,id,board))).filter(r=>names.has(r.name));
   const crowns=(final[id]?.crowns||[]).filter(r=>names.has(r.name));
   const friends=new Set([p.name,...players.filter(q=>p.friends?.includes(q.name)&&q.friends?.includes(p.name)).map(q=>q.name)]);
   res.json({rows,friendRows:rows.filter(r=>friends.has(r.name)),crowns});
@@ -2502,7 +2506,9 @@ app.post("/api/move", (req, res) => {
     advanceAI(e.battle);run.revision++;e.pyramidRevision=run.revision;
     if(e.battle.ended){settlePyramidBattle(p,e);e.pyramidRevision=run.revision;}
     else checkpointPyramidBattle(p,e);
-    save(p);return res.json({battle:localView(e),player:player(p,sendDexReference(req))});
+    save(p);
+    const knownRevision=!e.battle.ended&&typeof req.query.collectionRevision==="string"&&/^[a-f0-9]{64}$/.test(req.query.collectionRevision)?req.query.collectionRevision:null;
+    return res.json({battle:localView(e),player:player(p,sendDexReference(req),knownRevision)});
   }
   const doubles = e.battle.gameType === "doubles";
   if (!validChoice(choice, doubles)) return fail(res, 400, battleChoiceError(e.battle, "p1", choice, ""));

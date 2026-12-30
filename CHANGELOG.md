@@ -1,6 +1,22 @@
 # Pokémon Rivals changelog
 
-**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.5 (589) · shared server 5.6.5 (588).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 29, 2026: Main 5.6.0 (579) · Beta 5.6.6 (591) · shared server 5.6.6 (590).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.6 — build 591
+
+**App and shared server**
+- **Battle Pyramid:** A dedicated collection starts with Charmander, Squirtle and Bulbasaur. Catch defeated wild Pokémon to permanently unlock their base families, even if you keep your current team.
+- **Daily climb:** Everyone shares a seeded 30-floor map with three Acts. Only the first valid climb each day awards BP and Season credit; unlimited free practice still advances permanent mastery.
+- **Choose your path:** Branching randomized rooms, trainer and Elite battles, shops, recovery, events, and Champions at floors 10, 20 and 30. Bank BP at checkpoints, and pause/resume without losing the run.
+- **Rewards:** Catch defeated wild Pokémon before you choose one of three encounter rewards. Common, Uncommon and Rare rewards have distinct colors and weighted drop rates.
+- **Pyramid mastery:** Family milestones permanently improve starting IVs and unlock natures, abilities and remembered moves. Select legal unlocked traits before the climb.
+- **Starter supplies:** Four automatic kit tiers improve medicines and Poké Balls through demanding permanent milestones. Discover 41 unique run-only relics; review discoveries and kit progress in the Relic Journal.
+- **Pyramid entry:** A compact popup shows your last-used team, starter kit, daily BP eligibility and separate Collection and Relic Journal buttons. Select Team, drag cards to reorder, then Start Climb.
+- **Pyramid Seasons:** Track monthly Pyramid rankings in Friends and All Trainers. Existing featured Season goals also remain available.
+- **Team order:** Reorder selected rosters before locking across Friend Battles, Frontier facilities, saved competitive teams and tournament registration.
+- **Performance:** Smaller Pyramid turn responses, clearer post-battle growth summaries, and reliable capture, reward, and saved-climb recovery.
+
+**Verification:** 93 integrated engine/API and Season tests passed, plus focused browser playthroughs, signature and asset verification. Physical iPhone and long human Act III testing remain outstanding.
 
 ## Beta 5.6.5 — build 589
 
