@@ -79,4 +79,4 @@ const newRelicDescriptions={
  "relic-stockLedger":"Potions, Ethers and Status Cures cost 15% less at future Supply Shops (40% total discount cap).",
 };
 export const expeditionRelic=(run,relic)=>revisedExpedition(run)&&newRelicDescriptions[relic.id]?{...relic,description:newRelicDescriptions[relic.id]}:relic;
-export const expeditionBoon=(run,boon)=>revisedExpedition(run)&&boon.id==="rescue"?{...boon,description:"Once per climb, revive the first fainted teammate to 25% HP after a Guardian or Champion victory."}:boon;
+export const expeditionBoon=(run,boon)=>run.lootVersion===1&&boon.id==="medic"?{...boon,description:"Living active Pokémon recover 4% max HP after each victory."}:revisedExpedition(run)&&boon.id==="rescue"?{...boon,description:"Once per climb, revive the first fainted teammate to 25% HP after a Guardian or Champion victory."}:boon;

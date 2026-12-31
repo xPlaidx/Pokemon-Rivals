@@ -64,3 +64,21 @@ html body .friend-frontier-rank-board.panel { display:grid; gap:10px; min-width:
 @media(orientation:landscape) and (min-width:640px){
  .frontier-friend-rankings-page>.friend-frontier-rank-info,.frontier-friend-rankings-page>.friend-frontier-rank-filters,.frontier-friend-rankings-page>.friend-frontier-rank-board { width:min(100%,620px); align-self:center; justify-self:center; }
 }
+
+/* Multiple boards share the selected facility and format. Compact rows leave
+   room for the next metric without losing names or the viewer's own record. */
+.friend-frontier-rank-boards {display:grid;gap:12px;min-width:0;}
+.friend-frontier-rank-boards .friend-frontier-rank-board.panel {padding:12px;gap:8px;}
+.friend-frontier-rank-boards .friend-frontier-rank-row {grid-template-columns:26px 32px minmax(0,1fr) minmax(45px,auto);padding:6px 8px;gap:8px;}
+.friend-frontier-rank-boards .friend-frontier-rank-avatar {width:32px;height:32px;}
+.friend-frontier-rank-boards .friend-frontier-rank-avatar .trainer-portrait {width:30px;height:30px;}
+.friend-frontier-rank-boards .friend-frontier-rank-score strong {font-size:1.12rem;}
+@media(max-width:350px){
+ .friend-frontier-rank-boards .friend-frontier-rank-board.panel {padding:9px;}
+ .friend-frontier-rank-boards .friend-frontier-rank-row {grid-template-columns:24px 29px minmax(0,1fr) minmax(36px,auto);gap:5px;padding:6px;}
+ .friend-frontier-rank-boards .friend-frontier-rank-avatar {width:29px;height:29px;}
+ .friend-frontier-rank-boards .friend-frontier-rank-avatar .trainer-portrait {width:27px;height:27px;}
+}
+@media(orientation:landscape) and (min-width:640px){
+ .frontier-friend-rankings-page>.friend-frontier-rank-boards {width:100%;max-width:1100px;justify-self:center;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+}

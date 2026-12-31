@@ -5,7 +5,7 @@ import { groupReleaseNotes } from "../src/release-note-groups.js";
 const entry=v=>changelog.find(e=>e.version===v);
 const groups=v=>groupReleaseNotes(entry(v).items,v);
 test("recent Pyramid-only and mixed notes are grouped by feature, not incidental words",()=>{
- assert.deepEqual(groups("5.8.0").map(g=>[g.label,g.notes.length]),[["Battle Pyramid",4],["Battle Frontier",1],["Messages",1],["Friend battles",1]]);
+ assert.deepEqual(groups("5.8.0").map(g=>[g.label,g.notes.length]),[["Battle Pyramid",4],["Messages",1],["Friend battles",1]]);
  assert.deepEqual(groups("5.7.4").map(g=>[g.label,g.notes.length]),[["Battle Pyramid",4],["Interface",2],["What’s New",1]]);
  for(const v of ["5.7.3","5.7.2","5.6.8"]) assert.deepEqual(groups(v).map(g=>[g.label,g.notes.length]),[["Battle Pyramid",entry(v).items.length]]);
  assert.deepEqual(groups("5.7.1").map(g=>g.label),["Battle Frontier","Battle Pyramid","Friends & Messages","Battles"]);

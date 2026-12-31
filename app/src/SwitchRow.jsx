@@ -1,4 +1,5 @@
 import React from "react";
+import { normalizeHudStatus, statusColors, statusTextColor } from "./battle-hud.js";
 import { Sprite } from "./art";
 import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
@@ -8,7 +9,8 @@ import { ITEMS } from "../shared/items.js";
 // matching party entry from the battle snapshot.
 export default function SwitchRow({ c, mate, disabled, onClick }) {
   const fainted = /\bfnt\b/.test(String(c.condition || ""));
-  const [hpText, status] = String(c.condition || "0/1").split(" ");
+  const [hpText, code] = String(c.condition || "0/1").trim().split(/\s+/);
+  const status = normalizeHudStatus(code);
   const held = c.item || mate?.item;
   const [cur, max] = hpText.split("/").map(Number);
   const level = mate?.level || c.details?.match(/L(\d+)/)?.[1];
@@ -29,7 +31,12 @@ export default function SwitchRow({ c, mate, disabled, onClick }) {
         <small>
           {c.active ? "Active · " : ""}
           {fainted ? "Fainted" : `${hpText} HP`}
-          {status && !fainted ? ` · ${status.toUpperCase()}` : ""}
+          {status && !fainted && cur > 0 && (
+            <span data-status-pill={status} style={{ background: statusColors[status], color: statusTextColor,
+              borderRadius: "1em", marginInlineStart: ".4em", padding: ".05em .45em", fontWeight: 700 }}>
+              {status.toUpperCase()}
+            </span>
+          )}
         </small>
       </span>
       {held && (

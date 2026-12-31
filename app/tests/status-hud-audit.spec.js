@@ -32,17 +32,26 @@ for(const style of ["gen3","gen4"])for(const stale of [false,true])test(`Tower F
  await page.getByRole("button",{name:/Battle Tower.*Current streak/}).click();
  const protect=page.locator(".move-grid").getByRole("button",{name:/Protect/});
  await expect(protect).toBeEnabled({timeout:19000});
- const region=style==="gen4"?[32,20,24,8]:[13,16,18,8];
- const before=await page.locator(".hp-panel.ally canvas").evaluate((c,r)=>Array.from(c.getContext("2d").getImageData(...r).data),region);
+ const pill = page.locator(".hp-panel.ally [data-status-pill]");
+ await expect(pill).toHaveCount(0);
  await protect.click();
  await expect.poll(()=>snapshot?.self?.status,{timeout:10000}).toBe("brn");
  console.log("APP SNAPSHOT",JSON.stringify({self:snapshot.self,condition:snapshot.request.side.pokemon[0].condition,events:snapshot.events.slice(-9)}));
  await expect(protect).toBeEnabled({timeout:25000});
  await expect(page.locator(".hp-panel.ally footer")).toContainText("BRN");
- const after=await page.locator(".hp-panel.ally canvas").evaluate((c,r)=>Array.from(c.getContext("2d").getImageData(...r).data),region);
- expect(after).not.toEqual(before);
+ await expect(pill).toBeVisible();
+ await expect(pill).toHaveText("BRN");
+ await expect(pill).toHaveAttribute("data-status-pill", "brn");
+ // Losing the drawing surface cannot erase the separate status label.
+ const canvas = page.locator(".hp-panel.ally > canvas");
+ await canvas.evaluate(c => c.getContext("2d").clearRect(0, 0, c.width, c.height));
+ await expect(pill).toBeVisible();
+ await canvas.evaluate(c => c.dispatchEvent(new Event("contextrestored")));
+ await expect.poll(() => canvas.evaluate(c =>
+   c.getContext("2d").getImageData(45, 16, 30, 10).data.some((v, i) => i % 4 === 3 && v > 0)
+ )).toBe(true);
  await page.locator(".battle-tabs").getByRole("button",{name:"Pokémon",exact:true}).click();
- await expect(page.locator(".switch-row").first()).toContainText("BRN");
+ await expect(page.locator(".switch-row").first().locator('[data-status-pill="brn"]')).toHaveText("BRN");
  await expect(page.locator(".hp-panel.ally footer")).toContainText("BRN");
  await page.screenshot({path:`../qa/tower-burn-${style}-${stale?"stale":"actual"}.png`});
 });

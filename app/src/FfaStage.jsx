@@ -3,7 +3,7 @@ import { orderedBattleSeats } from "./battle-target-stability.js";
 // own with a name tag and an HP card above its Pokémon so "which foe?" is never a guess, and you at the bottom. Played back from
 // the battle's events like the double-battle stage, with the same cartridge move animations (see FfaArena).
 import React, { lazy, Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
-import { markFaintedBall, applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyHudStatus, entryHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import { Health, BallRow, BattleText } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
@@ -98,8 +98,8 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       const now = latest.current.seats.find((s) => s.side === event.actor)?.active;
       // The log says whether it is shiny ("Species, L50, M, shiny"), so a Pokémon the state no longer holds still sparkles.
       const shiny = /(^|,)\s*shiny\s*(,|$)/i.test(event.details || "");
-      const mon = now && spriteName(now) === species ? { ...now, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
-      if(event.statusAfter!==undefined)mon.status=event.statusAfter;
+      const mon = now && spriteName(now) === species && (!event.nick || event.nick === (now.name || now.species)) ? { ...now, fainted: false, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
+      mon.status = entryHudStatus(mon, event, upcoming);
       if (event.hpAfter != null) {
         mon.hp = event.hpAfter;
         mon.maxhp = event.maxhpAfter || mon.maxhp;
@@ -154,6 +154,12 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       if (to != null) patch(side, (m2) => ({ ...m2, hp: to, maxhp: m2.maxhp || event.maxhpAfter }));
       await Promise.all([event.residual && tSpot ? field("hit", tSpot) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || event.maxhpAfter || 100) + pauseMs(150,true) : 0)]);
     } else if (event.kind === "-heal") {
+      // Item healing has its own cartridge line before the bar rises.
+      // A consumed berry already announced itself, so its heal carries no text.
+      if (event.residualText) {
+        setText(event.residualText);
+        await dwell(event.residualText, 600);
+      }
       const side = event.target, hit = shownRef.current[side]?.active;
       if (hit && event.hpAfter != null) {
         trace("heal", { side, from: hit.hp, to: event.hpAfter });

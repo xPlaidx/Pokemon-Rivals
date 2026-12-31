@@ -1,3 +1,4 @@
+import BattleVenue from "./BattleVenue";
 import { competitiveUnavailable, competitiveUnavailableReason } from "../shared/friend-battle.js";
 import { currentBuildTraining, applyBuildTraining, EV_KEYS } from "../shared/build-training.js";
 import TrainedBuildPreview from "./TrainedBuildPreview.jsx";
@@ -669,13 +670,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // The Competitive Teams card on the Battles tab: tap it to open the full screen.
 export function BuildsCard({ player: p, onOpen }) {
-  const teams = liveTeams(p), builds = liveBuilds(p);
-  const lead = (teams[0]?.slots || []).map(s => p.party.find(c => c.id === s.pokemonId)).filter(Boolean).slice(0, BUILD_TEAM_SLOTS);
-  return <HeroCard tone="teams" eyebrow="YOUR LINEUPS" title="Competitive Teams"
-    shortcuts={[
-      { name: "Teams", count: teams.length, go: () => onOpen("teams") },
-      { name: "Builds", count: builds.length, go: () => onOpen("builds") },
-    ]} previews={lead.map(c => sprite(c, lead.length > 4 ? 33 : 44))} onClick={() => onOpen(null)} />;
+  return <BattleVenue kind="teams" title="Competitive Teams" glyph="collection" artwork={<HeroArt tone="teams"/>} onOpen={()=>onOpen(null)}/>;
 }
 
 function Confirm({ label, name, onYes, disabled }) {

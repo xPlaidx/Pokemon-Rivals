@@ -14,8 +14,8 @@ export function pyramidSeasonInfo(p){
 }
 
 export function pyramidSeasonSideNote(s){
- if(s?.n===1)return "Battle wins on your BP-eligible daily Pyramid expedition also count.";
- if(s?.n===12)return "Clear an Act on a BP-eligible daily Pyramid expedition to count the Pyramid as one facility.";
+ if(s?.n===1)return "Battle wins on your BP-eligible Ascension 0 daily Pyramid expedition also count.";
+ if(s?.n===12)return "Clear an Act on a BP-eligible Ascension 0 daily Pyramid expedition to count the Pyramid as one facility.";
  return "";
 }
 
@@ -23,7 +23,7 @@ export function pyramidSeasonSideNote(s){
 // floor/Act advancement, in the same save as that progression. Do not count
 // practice, legacy, pre-season or prior-season runs, or duplicate settlements.
 export function recordPyramidSeasonProgress(p,run,{combat=false,kind=""}={},now=Date.now()){
- if(!enabled()||p?.simulated||run?.rewardDraft!==1||run.rewardEligible!==true||
+ if(!enabled()||p?.simulated||run?.coopMode||run?.rewardDraft!==1||run.rewardEligible!==true||(run.ascension||0)>0||
     typeof run.id!=="string"||typeof run.entryDay!=="string"||
     !Number.isFinite(run.startedAt)||gameDay(run.startedAt)!==run.entryDay||
     p.tower?.pyramid?.run?.id!==run.id)return false;

@@ -1,4 +1,4 @@
-# Public source snapshot — Main 5.8.1 (build 619)
+# Public source snapshot — Main 5.9.0 (build 635)
 
 Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
 
@@ -10,3 +10,5 @@ Public-safe game source for the verified privately distributed iOS version. Main
 - [Current release information](../docs/CURRENT_RELEASE.md) · [Changelog](../CHANGELOG.md).
 
 Current screened game source excludes any unverified captures, private host/configuration, signed app and all recordings. The release notes distinguish live Main and Beta features.
+
+Main 5.9.0 promotes the previously screened Beta 5.8.6 code, plus consolidated release-tour metadata and native version settings. This source update is code and documentation only: no new media, installers, private configuration or deployment artifacts. The shared server remains 5.8.5 (632), while web now matches Main 5.9.0.

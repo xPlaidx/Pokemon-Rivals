@@ -1,10 +1,10 @@
 // Only prune when no reachable future room could use a relic. Earlier acts
 // still have undisclosed routes, so keep their full discovery pool.
 const triggers={
- wild:"hunterCrest apricornCharm captureSeal smokeTag nestSigil cleanseSeal ballScrip",
+ wild:"hunterCrest apricornCharm captureSeal smokeTag nestSigil cleanseSeal ballScrip secondCast",
  trainer:"tacticianSeal fieldScholar ironRation",
  elite:"bulwarkBadge oakJournal sunBadge antidoteKit",
- supply:"merchantToken traderBadge bargainTicket stockLedger safePassage",
+ supply:"merchantToken traderBadge bargainTicket stockLedger safePassage marketLedger",
  recovery:"restStone campfireToken etherRing",
  event:"ancientMap shrinePurse"
 };
@@ -24,7 +24,7 @@ export function reachableRelics(run,pool){
  return pool.filter(({id})=>{
    const key=id.slice(6),kind=rooms.get(key);
    if(key==="campfireToken"&&(run.relicUses?.campfireClimb||run.relicUses?.campfireAct===run.act)&&run.act)return false;
-   if(["goldenPurse","victorPurse","shrinePurse"].includes(key)&&!counts.supply)return false;
+   if(["goldenPurse","victorPurse","shrinePurse","salvagePouch","cleanFinish"].includes(key)&&!counts.supply)return false;
    if(kind)return (counts[kind]||0)>=({ballScrip:3,ironRation:2}[key]||1);
    if(["ppCharm","supplyCompass"].includes(key)&&!counts.guardian)return false;
    if(["sitrusCrest","victorPurse"].includes(key)&&!counts.elite)return false;
@@ -32,7 +32,8 @@ export function reachableRelics(run,pool){
    if(key==="amberFlask")return (counts.trainer||0)+(counts.elite||0)+(counts.wild||0)>=3&&run.floor<=26;
    if(key==="evolutionSeal")return run.floor<26;
    if(run.floor===29){
-     if(["championWard","desperateFeather"].includes(key))return true;
+     if(["championWard","desperateFeather","bareGuard"].includes(key))return true;
+     if(key==="poulticeRoll")return ["potion","superpotion","hyperpotion","maxpotion"].some(item=>run.supplies?.[item]>0||run.reward?.draftOffers?.some(o=>o.item===item));
      const item={firstAidBadge:"revive",medicBadge:"potion",purifyCharm:"antidote",reserveCapsule:"ether"}[key];
      return !!item&&(run.supplies?.[item]>0||run.reward?.draftOffers?.some(o=>o.item===item));
    }
@@ -49,8 +50,8 @@ export function noteRelic(run,key,detail){
 }
 
 // Once per victory, derived from the battle ledger that survives a resume.
-export function tacticalRelics(run,rows,moveType){
- const allies=rows.filter(r=>r.side==="p1");
+export function tacticalRelics(run,rows,moveType,side="p1"){
+ const allies=rows.filter(r=>r.side===side);
  const roster=[...(run.team||[]),...(run.expeditionVersion===1?run.reserve||[]:[])];
  const moves=allies.flatMap(r=>r.moves);
  const effects=[

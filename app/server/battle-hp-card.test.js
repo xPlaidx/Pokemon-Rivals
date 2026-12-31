@@ -8,7 +8,9 @@ const css = readFileSync(new URL("../src/atlas.css", import.meta.url), "utf8");
 
 test("the player's HP card is the same height and layout whether or not the EXP bar applies", () => {
   // One canvas height for yours (no branch on `experience`), and no compact (cropped) variant: the level cap only empties the strip.
-  assert.match(stage, /height=\{doubles \? 28 : opponent \? 40 : 48\}/);
+  assert.match(stage, /const height = doubles \? \(hudTheme === "sinnoh" \? 40 : 28\) : opponent \? 40 : 48/);
+  assert.match(stage, /<CartridgeCanvas\s+width=\{128\}\s+height=\{height\}/);
+  assert.match(stage, /<HealthStatus [^>]*height=\{height\}/);
   assert.match(stage, /compact: false/);
   assert.match(stage, /progress: experience \? progress : 0/);
   assert.doesNotMatch(stage, /experience \|\| hudTheme === "sinnoh" \? 48 : 34/);

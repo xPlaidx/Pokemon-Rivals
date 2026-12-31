@@ -4,12 +4,46 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.8.1** | **619** |
-| Beta | **5.8.3** | **626** |
-| Shared game server | 5.8.3 | 625 |
-| Web | 5.8.3 | — |
+| Main | **5.9.0** | **635** |
+| Beta | **5.8.6** | **634** |
+| Shared game server | 5.8.5 | 632 |
+| Web | 5.9.0 | 635 |
 
-This is the public game showcase and screened reference for privately distributed releases. The Main and Beta channels have distinct feature sets.
+This is the public game showcase and screened reference for privately distributed releases. Main 5.9.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+
+## Main 5.9.0
+
+### Battle Pyramid
+
+- Doubles co-op: Climb alongside a friend with independent Pokémon, rewards and supplies. Vote on the shared route, battle as partners and pause or resume the expedition together.
+- Ascensions: Reach the summit with a starting trio to unlock A1–A10. Higher ranks offer stronger opponents, larger floor BP potential and summit bonuses. Expand the compact rank picker to review difficulty.
+- Relics, rewards and shops: Discover 56 relics with permanent drop-pool unlocks, tactical rewards, premium rotating supplies and held items, paid training and move tutors.
+- Expedition strategy: Store or transfer held items, use compact Bag tiles and fully recover surviving Pokémon after Act I and II Champions. Manage the searchable permanent starting-move library and loadout.
+- Daily variety and route flow: Daily seeds rotate Champions, trainers, encounters and loot; earlier runs keep their saved rules. Choose a connected room directly, with pending actions prioritized ahead of the map.
+- Progress and recap: See earned, at-risk and secured run BP distinctly, recruit catches to reserves and review relics, floor log, Act progress, final team and mastery milestones in the expedition recap.
+
+### Battle Frontier
+
+- Redesigned Battles hub: Centered gold BP wallet, compact venues and dedicated Battle Rooms and Stats. Larger Battle and Trade actions, active-trainer discovery and a shared Messages inbox.
+- Rankings and Castle: Compare ordinary best streaks and career wins by format, Hall type records and verified Pyramid Ascension clears. Castle Doubles now awards 12 CP per win; Singles still awards 8.
+
+### Pokémon details
+
+- Nature and ability training: Use Nature Mints or Ability Pills directly from the Pokémon details. Choose a new nature from a dropdown, or switch unlocked traits for free without changing saved builds.
+
+### Battle presentation
+
+- Cartridge feedback: Status tags retain correct colors and Pokémon identity. Held-item activations, consumption, healing and recoil appear in actual battle dialogue; move names and resumed sprites remain readable.
+
+### Safari
+
+- Encounter odds: Time-window arrows identify Pokémon with higher normal encounter odds in Johto and the Great Marsh. Static zones retain area advantages; catch and encounter rules themselves are unchanged.
+
+### Navigation
+
+- Stable swipe-back: Battles cards retain their layout while dragging back from venues or stats. Cancel or complete without changing tab bar position, card sizing or saved scroll.
+
+Verification: 33 backend smoke checks, 9 release metadata checks, 14 integrated renderer checks and 3 release-tour checks passed. Signed native Main and matching web release verified. Two extended older Pyramid UI fixtures did not pass; physical-device testing remains outstanding. Shared server unchanged.
 
 ## Main 5.8.1
 
@@ -27,7 +61,7 @@ This is the public game showcase and screened reference for privately distribute
 - Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
 - Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.
 
-Latest Beta verification: 205 backend checks and 25 browser checks passed; signed app and matching web deployment verified. Physical-device testing remains recommended.
+5.8.3 verification: 205 backend checks and 25 browser checks passed; signed app and matching web deployment verified. Physical-device testing remains recommended.
 
 
 ## 5.8.1 screenshots

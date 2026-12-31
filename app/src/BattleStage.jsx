@@ -1,7 +1,7 @@
 import NeutralBattleFilm from "./NeutralBattleFilm";
 import { createBattleImageCache } from "./battle-image-cache.js";
 import { evYieldText } from "./hunt-session.js";
-import { markFaintedBall, applyImpact, applyPresentationEnd,applyHudStatus,normalizeHudStatus,reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyImpact, applyPresentationEnd, applyHudStatus, hudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import React, {
   lazy,
   Suspense,
@@ -28,6 +28,7 @@ import {
   CartridgeCanvas,
   drawDialogue,
   drawHealth,
+  HealthStatus,
   loadArt,
   loadTrayArt,
   BattleThemeContext,
@@ -285,15 +286,14 @@ export function Health({
     mon = { ...mon, hp: mon.hp > 0 ? mon.hp + (newMax - mon.maxhp) : 0, maxhp: newMax };
   const displayedHp = useDisplayedHp(mon, fixedMatch);
   if (!mon) return null;
-  const status=normalizeHudStatus(mon.status);
-  mon={...mon,status};
+  const status = hudStatus(mon);
+  const height = doubles ? (hudTheme === "sinnoh" ? 40 : 28) : opponent ? 40 : 48;
   return (
-    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} data-hud-theme={hudTheme || "emerald"} data-species={mon.species} data-hp={displayedHp} data-major-status={status||"healthy"}>
+    <div className={`hp-panel cartridge-health ${opponent ? "enemy" : "ally"}`} style={doubles ? { position: "relative", inset: "auto" } : undefined}
+      data-hud-theme={hudTheme || "emerald"} data-species={mon.species} data-hp={displayedHp} data-major-status={status||"healthy"}>
       <CartridgeCanvas
-        paintKey={`${mon.id||mon.species}:${status||"healthy"}`}
         width={128}
-        // Your card is always the full height, with the EXP strip row (empty at the level cap), so it never moves or gets clipped.
-        height={doubles ? (hudTheme === "sinnoh" ? 40 : 28) : opponent ? 40 : 48}
+        height={height}
         draw={(ctx, assets) =>
           drawHealth(ctx, assets, {
             mon,
@@ -301,13 +301,14 @@ export function Health({
             hp: displayedHp,
             level: level ?? mon.level,
             progress: experience ? progress : 0,
-            owned,
+            owned: owned && (!status || hudTheme === "sinnoh"),
             compact: false,
             doubles,
             trim,
           })
         }
       />
+      {status && <HealthStatus status={status} theme={hudTheme} height={height} opponent={opponent} doubles={doubles} />}
       {opponent && evYield && <span className="wild-ev-indicator">EV: {evYieldText(evYield, true)}</span>}
       {opponent && balls?.length > 1 && <PartyBalls balls={balls} visible={ballsVisible} />}
       {ballRow?.length > 0 && (
@@ -319,9 +320,9 @@ export function Health({
         <strong>{mon.name || mon.species}</strong>
         <span>Lv. {level ?? mon.level}</span>
       </div>
-      {(!opponent || mon.status) && (
+      {(!opponent || status) && (
         <footer className="sr-only">
-          {mon.status && mon.status.toUpperCase()}
+          {status && status.toUpperCase() + " "}
           {!opponent && (mon.publicHp ? `${mon.hp}% HP` : `${mon.hp} / ${mon.maxhp}`)}
         </footer>
       )}
@@ -350,7 +351,7 @@ function BroadcastMon({mon}) {
   const hp = useDisplayedHp(mon, true);
   if (!mon) return null;
   const percent = Math.max(0, Math.min(100, Math.round((hp ?? mon.hp ?? 0) / (mon.maxhp || 100) * 100)));
-  const status = normalizeHudStatus(mon.status);
+  const status = hudStatus(mon);
   return <div className="broadcast-mon" data-fainted={percent === 0}>
     <FitSprite species={mon.species} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={34} pad={1}/>
     <div><div className="broadcast-mon-name"><strong>{mon.name || mon.species}</strong><small>Lv. {mon.level}</small></div>
@@ -505,7 +506,7 @@ function SingleBattle({
   // Bring a side's HUD up to date mid-animation: damage (same Pokémon), a faint
   // (empty the bar of the Pokémon that fell, even if the newest state already
   // holds its replacement) or a send-out (show the Pokémon now on stage).
-  function impact(side, kind = "hit", hpFraction = null,statusAfter = undefined) {
+  function impact(side, kind = "hit", hpFraction = null, statusAfter, entry) {
     if (kind === "faint") {
       if (side === "opponent") setBalls(markFaintedBall);
       setTeamBalls(prev => ({ ...prev, [side]: markFaintedBall(prev[side]) }));
@@ -519,7 +520,7 @@ function SingleBattle({
       clearTimeout(ballsTimer.current);
       ballsTimer.current = setTimeout(() => setBallsVisible(false), 1800);
     }
-    setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current, hpFraction,statusAfter));
+    setShown((s) => applyImpact(s, latest.current, side, kind, awaiting.current, hpFraction, statusAfter, entry));
   }
   const environment = battle.environment?.background || "tall-grass",
     // Sinnoh places use Platinum's backdrops for the time of day; everything else the Emerald ones.

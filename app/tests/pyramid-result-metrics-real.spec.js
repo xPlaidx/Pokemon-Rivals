@@ -115,7 +115,7 @@ for(const [label,repeat,six] of [["ranked",false,false],["repeat",true,true]])te
   const strip=page.locator(".pyramid-reward-strip");
   if(repeat){await expect(strip).toHaveCount(0);await expect(page.locator(".pyramid-secured-bp")).toHaveCount(0);}else{
    for(const [width,height] of [[393,852],[320,568],[852,393]]){
-    await page.setViewportSize({width,height});await expect(strip).toBeVisible();await expect(strip.locator("small")).toHaveText(["Earned","At risk","Next checkpoint"]);await expect(page.locator(".pyramid-hero .pyramid-secured-bp")).toHaveText("Secured0 BP");await expect(strip).toContainText("+2 BP");await expect(page.locator(":is(.pyramid-progress-actions,.pyramid-connected-map[data-advance-mode=true]) + .pyramid-reward-strip + .pyramid-content-grid")).toHaveCount(1);
+    await page.setViewportSize({width,height});await expect(strip).toBeVisible();await expect(strip.locator("small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);await expect(page.locator(".pyramid-reward-strip .pyramid-secured-bp")).toHaveText("Secured0 BP");await expect(strip).toContainText("+2 BP");await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
     const layout=await strip.evaluate(el=>{
      const r=el.getBoundingClientRect(),children=[...el.children],edges=children.map(c=>c.getBoundingClientRect());
      const prev=el.previousElementSibling?.getBoundingClientRect(),next=el.nextElementSibling?.getBoundingClientRect();

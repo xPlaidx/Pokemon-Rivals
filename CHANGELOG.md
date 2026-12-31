@@ -1,3 +1,66 @@
+# Main 5.9.0 (build 635) — December 31, 2026
+
+### Battle Pyramid
+
+- Doubles co-op: Climb alongside a friend with independent Pokémon, rewards and supplies. Vote on the shared route, battle as partners and pause or resume the expedition together.
+- Ascensions: Reach the summit with a starting trio to unlock A1–A10. Higher ranks offer stronger opponents, larger floor BP potential and summit bonuses. Expand the compact rank picker to review difficulty.
+- Relics, rewards and shops: Discover 56 relics with permanent drop-pool unlocks, tactical rewards, premium rotating supplies and held items, paid training and move tutors.
+- Expedition strategy: Store or transfer held items, use compact Bag tiles and fully recover surviving Pokémon after Act I and II Champions. Manage the searchable permanent starting-move library and loadout.
+- Daily variety and route flow: Daily seeds rotate Champions, trainers, encounters and loot; earlier runs keep their saved rules. Choose a connected room directly, with pending actions prioritized ahead of the map.
+- Progress and recap: See earned, at-risk and secured run BP distinctly, recruit catches to reserves and review relics, floor log, Act progress, final team and mastery milestones in the expedition recap.
+
+### Battle Frontier
+
+- Redesigned Battles hub: Centered gold BP wallet, compact venues and dedicated Battle Rooms and Stats. Larger Battle and Trade actions, active-trainer discovery and a shared Messages inbox.
+- Rankings and Castle: Compare ordinary best streaks and career wins by format, Hall type records and verified Pyramid Ascension clears. Castle Doubles now awards 12 CP per win; Singles still awards 8.
+
+### Pokémon details
+
+- Nature and ability training: Use Nature Mints or Ability Pills directly from the Pokémon details. Choose a new nature from a dropdown, or switch unlocked traits for free without changing saved builds.
+
+### Battle presentation
+
+- Cartridge feedback: Status tags retain correct colors and Pokémon identity. Held-item activations, consumption, healing and recoil appear in actual battle dialogue; move names and resumed sprites remain readable.
+
+### Safari
+
+- Encounter odds: Time-window arrows identify Pokémon with higher normal encounter odds in Johto and the Great Marsh. Static zones retain area advantages; catch and encounter rules themselves are unchanged.
+
+### Navigation
+
+- Stable swipe-back: Battles cards retain their layout while dragging back from venues or stats. Cancel or complete without changing tab bar position, card sizing or saved scroll.
+
+---
+
+# Beta 5.8.6 (build 634) — December 31, 2026
+
+- Navigation / Battles swipe-back: Swipe back from Frontier, World Tournament, Competitive Teams and Battle Stats without the Battles cards changing size or stacking.
+- Navigation / Stable gesture layout: The bottom tab bar remains anchored while the previous screen is revealed, with the same layout and scroll position when you release.
+
+---
+
+# Beta 5.8.5 (build 633) — December 31, 2026
+
+- Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.
+- Battles / Friends & rooms: Larger Battle and Trade controls, a common Messages inbox, and a dedicated Battle Rooms and Battle Stats panel.
+- Battles / Add friends: Find recently active eligible trainers directly under the Friends header, or add by exact trainer name.
+- Pokémon details / Nature & ability: Unlock natures with a Nature Mint from the details screen using a dropdown, and unlock a legal alternate ability with an Ability Pill. Previously unlocked traits switch freely; saved builds stay unchanged.
+- Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
+- Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
+- Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.
+
+---
+
+# Beta 5.8.4 (build 631) — December 31, 2026
+
+- Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.
+- Battle Pyramid / Ascension: Centered unlocked-rank badge; choose difficulty in Select Team and expand to see opponent strength, rank options and BP potential.
+- Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
+- Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
+- Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+---
+
 # December 31, 2026 — current releases
 
 ## Main 5.8.1 (619)
@@ -20,7 +83,124 @@
 
 # Pokémon Rivals changelog
 
-**Live December 28, 2026: Main 5.6.0 (579) · Beta 5.6.0 (580) · shared server 5.5.6 (577).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+**Live December 30, 2026: Main 5.6.0 (579) · Beta 5.6.9 (597) · shared server 5.6.9 (596).** These are privately distributed app builds, not public IPA releases. Historical descriptions reflect the rules when shipped. See [current release](docs/CURRENT_RELEASE.md) for the latest rules and screenshots.
+
+## Beta 5.6.9 — build 597
+
+**App and shared server**
+- **Pyramid entry:** Your first daily climb costs 1 expedition ticket and remains eligible for BP and Season ranking. Repeat climbs are free; resuming never spends a ticket.
+- **Slower Pyramid progression:** New climbs cap the three Acts at Lv. 25, 45 and 65; Elite and Champion difficulty follows the slower growth curve. Existing climbs retain their original progression.
+- **Automatic evolution:** Pokémon with unambiguous free evolutions evolve after earned EXP. See their stat gains, and choose or skip a separate legal evolution move. Branch and shard evolutions remain optional.
+- **Elite encounters:** New climbs feature named Gym Leaders from four regions with specialty-themed, randomized lineups and battle intros.
+
+**App**
+- **Frontier facilities:** Six compact two-column location cards, centered Free / 1 Ticket / Resume pills, and the best record for each facility. Goals, Passport, Rankings and Seasons stay above the locations.
+- **Room rewards:** Short event descriptions and readable reward pills show actual supplies, recovery, trap damage, money, relics, learned moves and BP. Repeated BP labels are removed from repeat-climb screens.
+- **Resume and navigation:** Resume an active saved climb directly. Follow connected nodes on the map without repeat destination text.
+- **Pyramid details:** Tap or hold moves for familiar effect descriptions and current PP. No inset header shadow, ineligible supplies are dimmed when a Pokémon is selected, and Descend spacing is even.
+- **Frontier guides:** Cleaner first-visit and manual how-to transitions, with one continuous backdrop and stable popup/header geometry across supported orientations.
+
+**Verification:** 109 server tests and seven integrated guide transition browser checks passed; signed private OTA verified. Physical iPhone retesting remains recommended.
+
+## Beta 5.6.8 — build 595
+
+**App and shared server**
+- **Repeat climb variety:** The first ranked daily challenge shares a stable seed. Each free repeat climb gets a fresh private saved seed; paths use independent encounter and reward rolls, including shops, relics, events and capture outcomes. Existing active climbs keep their original deterministic content; repeat climbs cannot earn BP or ranked Season credit.
+- **Pyramid nicknames:** Tap a Pokémon’s name for the same editor used in regular Rivals. Set a separate family nickname that persists through future climbs, recruitment and evolution, or clear it to use the species name. No owned Pokémon are renamed.
+
+**App**
+- **Capture choreography:** Smoothly restore an eligible defeated wild Pokémon after victory narration, then animate the ball throw, absorption, shakes and authoritative outcome. The ball disappears before breakout, remains visible on success, and zero-ball encounters remain fainted.
+- **Cleaner climb controls:** Only one contextual bottom End run or Abandon run action; safe extraction preserves eligible BP, abandonment warns about unbanked BP. Removed redundant carry-forward text; compact Expedition details.
+- **Expedition results:** Segmented floor progress, best floor, Champions, relics, secured BP, family mastery rows, unlocks and expandable run-money breakdown. Distinct safe extraction, abandonment and summit receipts.
+- **Run item targeting:** Tap a team member to select it without changing the battle lead; tap again for details. Use compatible supply tiles directly, or choose a move for Ether.
+- **Familiar details:** Regular Pokémon identity layout, nickname editor and native nature/ability popups now appear in Pyramid, with run-only item costs and legal options.
+- **No BP labels:** Repeat climbs are identified by No BP rather than a separate mode label; they still advance permanent collection and mastery.
+
+**Verification:** 111 exact release engine/API tests passed, 19 final integrated browser checks passed, signed app/widget and private OTA verified. Across 700 seeded maps, same-kind branch encounter duplicates decreased from 100% to 0.91%; Vulpix appeared 7 times out of 1,874 first-floor sampled encounter draws. Shop stock, weighted rarity and catch odds remained consistent with configured rates. Physical iPhone motion and keyboard retesting remain recommended.
+
+## Beta 5.6.7 — build 593
+
+**App and shared server**
+- **Pyramid capture:** Eligible defeated wild Pokémon reappear in the battle arena with normal Poké Ball animation and authoritative outcomes; unresolved catches can be restored. Wild encounters no longer have an opposing trainer throw.
+- **Frontier Friend Rankings:** Compare ordinary all-time streaks by facility and format with accepted friends. Pyramid best-floor rankings include practice. Season competition remains separate; ties share placement and historical scores are conservative when ordinary and ranked history cannot be distinguished.
+
+**App**
+- **Pyramid presentation:** Flatter floor summaries, a compact capture card, ball-count pill, centered catch/flee odds, and a dash when no BP is earned. The route map distinguishes past, current and reachable next rooms; Full Act map opens in a popup. The original team selection screen stays unchanged.
+- **Facility guides:** Each facility displays its how-to guide on first entry; reopen via the information button. Acknowledgement leads to setup, not an automatic paid run.
+- **Frontier cards:** Consistent single-column tiles retain names, entry status and records, without redundant descriptions or Pyramid collection/run-type labels. Two-column concepts remain unimplemented.
+- **Season rankings:** Uses the familiar themed in-game selector.
+- **Messages:** Native keyboard stays open during a back swipe from a conversation to inbox Search, without discarding drafts.
+
+**Verification:** 97 release-candidate server tests passed, along with 25 guide and compatibility browser checks, prior integrated Pyramid and Messages checks, production build, app/widget signature and OTA verification. Physical iPhone keyboard and capture animation retesting remains recommended.
+
+## Beta 5.6.6 — build 591
+
+**App and shared server**
+- **Battle Pyramid:** A dedicated collection starts with Charmander, Squirtle and Bulbasaur. Catch defeated wild Pokémon to permanently unlock their base families, even if you keep your current team.
+- **Daily climb:** Everyone shares a seeded 30-floor map with three Acts. Only the first valid climb each day awards BP and Season credit; unlimited free practice still advances permanent mastery.
+- **Choose your path:** Branching randomized rooms, trainer and Elite battles, shops, recovery, events, and Champions at floors 10, 20 and 30. Bank BP at checkpoints, and pause/resume without losing the run.
+- **Rewards:** Catch defeated wild Pokémon before you choose one of three encounter rewards. Common, Uncommon and Rare rewards have distinct colors and weighted drop rates.
+- **Pyramid mastery:** Family milestones permanently improve starting IVs and unlock natures, abilities and remembered moves. Select legal unlocked traits before the climb.
+- **Starter supplies:** Four automatic kit tiers improve medicines and Poké Balls through demanding permanent milestones. Discover 41 unique run-only relics; review discoveries and kit progress in the Relic Journal.
+- **Pyramid entry:** A compact popup shows your last-used team, starter kit, daily BP eligibility and separate Collection and Relic Journal buttons. Select Team, drag cards to reorder, then Start Climb.
+- **Pyramid Seasons:** Track monthly Pyramid rankings in Friends and All Trainers. Existing featured Season goals also remain available.
+- **Team order:** Reorder selected rosters before locking across Friend Battles, Frontier facilities, saved competitive teams and tournament registration.
+- **Performance:** Smaller Pyramid turn responses, clearer post-battle growth summaries, and reliable capture, reward, and saved-climb recovery.
+
+**Verification:** 93 integrated engine/API and Season tests passed, plus focused browser playthroughs, signature and asset verification. Physical iPhone and long human Act III testing remain outstanding.
+
+## Beta 5.6.5 — build 589
+
+**App + shared server**
+- **Battle Pyramid:** The Sinnoh Champion unlock no longer requires a Silver Frontier Mark. All other entry rules and rewards remain unchanged.
+
+**App**
+- **Research Projects:** Oak's Lab progress summary comes first, followed by active requests and a clear divider before long-term projects. Removed redundant Daily/Permanent headings and the claimed-request drawer.
+- **Co-op:** Prefetch project data on Research entry; the displayed real project remains visible during updates. A slow cold connection shows a neutral placeholder, and failures can be retried. Account data remains isolated.
+- **Friend rooms:** Open a compact invite sheet with portraits, online-first availability and individual Invite buttons. Pending and unavailable friends are marked; a sent invite can be cancelled from the seat.
+- **Messages:** Keyboard interruption no longer leaves a shifted swipe surface. Returning to the inbox preserves search, scroll position and header actions.
+- **Message badges:** The unread count fits inside Battles and active-battle header controls, including 99+.
+
+All six changes passed the combined production build; 35 integrated server/cache tests and 15 Messages browser checks passed, alongside focused Pyramid, Co-op and room invite browser tests. Physical iPhone navigation still needs retesting. Shared server 5.6.5 (588); Main remains 5.6.0 (579).
+
+## Beta 5.6.4 — build 587
+
+**App + shared server**
+- **Cooperative Research:** Private groups of 3–4 friends can complete rotating weekly projects. Standard, Advanced and Master objectives and rewards vary; individual contributions determine reward eligibility. Daily requests are now at the top of Projects.
+- **Battle Pyramid:** Three Acts spanning 30 floors. Start with three owned Pokémon or builds in their earliest form at level 5. Earn EXP, learn and swap moves, evolve, equip items, recruit defeated wild Pokémon and progress through branching room choices. Keep run-only supplies and money separate from your collection.
+- **Pyramid progression:** Act Champions on floors 10, 20 and 30; one persistent Boon at each Act start; unique passive Relics. Elite battles, shops, recovery and random events. Bank up to 120 BP at checkpoints (subject to the shared daily cap). Nature/ability changes only affect the current run.
+- **Day Care (app):** Small corner X withdraws a Pokémon immediately, without losing its held item or queued egg. Gender symbols remain; slot labels are removed.
+
+The integrated new modes passed 101 targeted server checks and 19 browser checks; the Day Care update passed 11 browser checks. Signed app and widget verified; shared server 5.6.4 (586). Main remains 5.6.0 (579). Physical iPhone and a complete human 90-room run remain to be tested.
+
+## Beta 5.6.3 — build 585
+
+**App only:**
+- **Battle presentation:** Existing controls stay visible but inactive throughout damage, faint animation and battle narration. Replacement choices and outcome indicators appear only when their events have been presented, including in doubles, multiplayer and restored battles.
+- **Messages:** Chat layout follows native keyboard opening and closing, ignores duplicate or stale frame updates, and keeps the header and composer aligned; sending keeps keyboard focus and drafts.
+
+The battle and messaging regression suites passed, including 10 battle timeline checks, 9 Messages browser checks, native iOS compilation and two integrated renderer checks. The physical iPhone keyboard animation still needs retesting. No server restart is required; the shared server stays 5.6.2 (583), and Main remains 5.6.0 (579).
+
+## Beta 5.6.2 — build 584
+
+**App + server:** Accurate switch rejection messages preserve the battle engine's reason. Trapping is explained only in the battle dialogue; no duplicate control alert. Taunt alone does not prevent switching.
+
+**App improvements:**
+- Centered Battle Rooms titles. When all lineups lock, both trainers enter automatically from Battles; a Battle Ready popup offers Enter or Later elsewhere without interrupting active encounters or Messages.
+- After the six-Pokémon reveal, only the six locked Pokémon/builds appear for private lineup and lead order. No extra Collection or Competitive tabs.
+- Friend battles and spectating share 1.25× playback across formats; solo settings are unchanged.
+- Max selects the useful family candies for the selected EV stat, capped by stock and available capacity. Use applies the selection.
+- Sending keeps the native iOS keyboard open and preserves edits while a message is sending.
+
+30 focused server tests and 6 current-build browser checks passed, plus the earlier combined battle-room, Messages and interface regression suites. The signed app and widget were verified; shared server 5.6.2 (583) is active. Main remains 5.6.0 (579). Physical iPhone keyboard animation still needs a device retest.
+
+## Beta 5.6.1 — build 582
+
+**App + server:** Full-team 6v6 Singles and Doubles alongside 3v3 Singles and 4v4 Doubles. Choose Single match or Best of Three, then team size inside the preview roster. Competitive opens first, builds lock on reveal, and the shorter roster instructions expand via an information button. Portrait build cards use two compact columns. Existing Triples and Quads remain unchanged.
+
+**App improvements:** Continue is above Rest in portrait (left in landscape) in Frontier; rename an imported competitive build before saving; successful item use gives a bottom notification and haptic feedback without an extra confirmation; Move Learner searches all compatible sources including Tutor and Day Care, with the header visible above the keyboard.
+
+15 combined browser and 6 focused server/unit checks passed. App and widget signed and verified; shared server 5.6.1 (581) is active. Both players need the updated app for 6v6. Main remains 5.6.0 (579).
 
 ## Rivals 5.6.0 — Main and Beta
 

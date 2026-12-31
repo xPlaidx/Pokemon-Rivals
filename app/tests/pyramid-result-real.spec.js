@@ -64,12 +64,12 @@ test("Separate Pyramid starters, free starter pouch and accessible controls igno
  await picker.getByRole("button",{name:"Start Climb"}).click();
 
  const boon=page.getByRole("region",{name:"Choose your boon"});await expect(boon).toBeVisible();
- const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("free starter pack");await expect(bag.locator(".pyramid-supply-grid>span")).toHaveCount(4);
+ const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("free starter pack");await expect(bag.locator(".pyramid-supply-grid[aria-label='Supplies'] > *")).toHaveCount(4);
  const r=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(r.supplies).toEqual(PYRAMID_COLLECTION_START_SUPPLIES);expect(r.team.every(m=>!m.sourceId&&!m.sourceBuildName)).toBe(true);expect(r.team.map(m=>m.level)).toEqual([5,5,5]);
  await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();
  await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Charmander");
- for(const loc of [bag.getByRole("button",{name:"Open bag"}),page.getByRole("button",{name:"Set Squirtle as lead"}),page.getByRole("button",{name:"Save & pause"}),page.getByRole("button",{name:"Abandon run"})])expect((await loc.boundingBox()).height).toBeGreaterThanOrEqual(44);
- await bag.getByRole("button",{name:"Open bag"}).click();await expect(bag.getByRole("button",{name:/Use /})).toHaveCount(3);await expect(bag).not.toContainText("×0");
+ for(const loc of [bag.getByRole("button",{name:"Use Potion",exact:true}),page.getByRole("button",{name:"Set Squirtle as lead"}),page.getByRole("button",{name:"Save & pause"}),page.getByRole("button",{name:"Abandon run"})])expect((await loc.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await expect(bag.getByRole("button",{name:/Use /})).toHaveCount(3);await expect(bag.getByRole("button",{name:"Open bag"})).toHaveCount(0);await expect(bag).not.toContainText("×0");
  await bag.scrollIntoViewIfNeeded();await photo(page,"run-bag-open");
  expect((await f.ok("me",undefined,0)).items).toEqual(before.items);
  }finally{for(const fn of cleanup.reverse())await fn()}

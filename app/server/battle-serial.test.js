@@ -21,9 +21,11 @@ test("a second battle on the same screen gets a new screen, a battle in progress
 
 test("both Tower battle starts give the battle screen a new key", () => {
   const main = readFileSync(new URL("../src/main.jsx", import.meta.url), "utf8");
-  for (const name of ["startTower", "nextTower"]) {
+  assert.match(main, /const nextTower = \(\) => frontierBattle\("tower\/next"/);
+  for (const name of ["startTower", "frontierBattle"]) {
     const start = main.indexOf(`async function ${name}(`);
-    const body = main.slice(start, main.indexOf(`api("tower/`, start));
-    assert.match(body, /setWildBattleSequence/, name);
+    assert.notEqual(start, -1, name);
+    const body = main.slice(start, main.indexOf("\n  }", start));
+    assert.match(body, /setWildBattleSequence\(\(sequence\) => sequence \+ 1\)[\s\S]*setBattle\(d\.battle\)/, name);
   }
 });

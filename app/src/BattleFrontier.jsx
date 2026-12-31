@@ -14,7 +14,8 @@ import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import FrontierGoals from "./FrontierGoals";
 import FrontierResultCard from "./FrontierResultCard";
-import FrontierBanner, { TowerArt } from "./FrontierBanner";
+import { TowerArt } from "./FrontierBanner";
+import BattleVenue from "./BattleVenue";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import TeamPicker from "./TeamPicker";
 import RosterOrder,{rosterMonView} from "./RosterOrder";
@@ -46,7 +47,7 @@ function Medal({ kind }) {
 export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
-  if (!p || !towerOpen(p)) return null;
+  if (!p || !towerOpen(p)) return overview ? <h2 className="battles-venue-heading">Battle venues</h2> : null;
   const t = towerOf({ ...p, tower: p.tower });
   const run = t.run;
   const next = run ? towerNext(run) : null;
@@ -64,12 +65,16 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
     </span>
   );
   const shopPopup = shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />;
-  if (overview) return (
-    <FrontierBanner title="Battle Frontier" action="Explore the Frontier" onAction={onOpen}
-      utilities={<>{balance}<button type="button" className="btn secondary frontier-overview-shop" onClick={() => setShop(true)}>
-        <Icon name="bag" size={15} /> BP Shop
-      </button></>}>{shopPopup}</FrontierBanner>
-  );
+  if (overview) return <>
+    <section className="panel battle-bp-wallet" aria-label="Battle Points wallet">
+      <h2>Battle Points</h2>
+      <span className="battle-bp-balance" aria-label={`${t.bp||0} Battle Points`}><b>{t.bp||0}</b> BP</span>
+      <button type="button" className="btn secondary battle-bp-shop" onClick={()=>setShop(true)}><Icon name="bag" size={19}/> BP Shop</button>
+      {shopPopup}
+    </section>
+    <h2 className="battles-venue-heading">Battle venues</h2>
+    <BattleVenue kind="frontier" title="Battle Frontier" glyph="shield" artwork={<TowerArt/>} label="Explore the Frontier" onOpen={onOpen}/>
+  </>;
   return (
     <section className="panel frontier-card" aria-label="Battle Tower">
       <TowerArt />
@@ -266,6 +271,7 @@ const SHOP_COLLAPSED_KEY = "rivals.bpShop.collapsed.v1";
 const readCollapsedGroups = () => { try { const v = JSON.parse(localStorage.getItem(SHOP_COLLAPSED_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
 
 function TowerShop({ player: p, busy, onClose, onBuy }) {
+  const [showBPInfo, setShowBPInfo] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [pending, setPending] = useState(null);
   const [collapsed, setCollapsed] = useState(readCollapsedGroups);
@@ -282,10 +288,13 @@ function TowerShop({ player: p, busy, onClose, onBuy }) {
       <div className="panel catch-summary battle-setup frontier-shop" role="dialog" aria-modal="true" aria-label="Battle Points shop" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BP SHOP</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <div className="frontier-shop-header-actions">
+            <button type="button" className="icon-button" aria-label="How Battle Points work" aria-expanded={showBPInfo} aria-controls="frontier-bp-info" onClick={() => setShowBPInfo(v => !v)}><Icon name="info" size={22}/></button>
+            <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          </div>
         </div>
-        <h2>{t.bp || 0} Battle Points</h2>
-        <p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, {BP_PER_ROUND} extra for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round ({FACTORY_BRAIN_BP} for Thorton, {HALL_BRAIN_BP} for Argenta). {p.frontierExpansion === 1 && `Castle and Arcade pay 1 BP per win plus ${BP_PER_ROUND} for a round clear. `}You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p>
+        <h2 className="frontier-shop-balance" aria-label={`${t.bp || 0} Battle Points`}><span className="status-chip frontier-bp">{(t.bp || 0).toLocaleString()} BP</span></h2>
+        <section id="frontier-bp-info" className="frontier-bp-info panel" aria-label="Battle Points rules" hidden={!showBPInfo}><strong>How Battle Points work</strong><p className="muted small">Earn Battle Points in the Battle Frontier. The Tower pays 1 for each win, {BP_PER_ROUND} extra for finishing a round and 10 for beating the Frontier Brain; the Factory and the Hall pay when you finish a round ({FACTORY_BRAIN_BP} for Thorton, {HALL_BRAIN_BP} for Argenta). {p.frontierExpansion === 1 && `Castle and Arcade pay 1 BP per win plus ${BP_PER_ROUND} for a round clear. `}You can earn {left} more today. After that, Tower wins pay ₽{CAPPED_MONEY_PER_WIN} each, plus ₽{CAPPED_MONEY_PER_ROUND.toLocaleString()} every 7th win, and Factory and Hall rounds pay Pokédollars too.</p></section>
         {[...new Set(Object.values(TOWER_SHOP).map((e) => e.group))].map((group) => {
           const open = !collapsed.includes(group);
           return (

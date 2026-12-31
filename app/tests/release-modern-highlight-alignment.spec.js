@@ -11,7 +11,7 @@ for (const size of [{width:393,height:852}, {width:320,height:568}, {width:852,h
     const {store}=setup(), data=JSON.parse(store.getItem(GUEST_KEY));
     await page.route("**/api/**", route=>route.abort());
     await page.addInitScript(({key,data})=>{
-      Object.assign(localStorage, {"rivals.mode":"guest","rivals.whats-changed.v1":"5.7.0","rivals.tipsSeen.v1":JSON.stringify(["items","journal","research","pokemon","quests"])});
+      Object.assign(localStorage, {"rivals.mode":"guest","rivals.whats-changed.v1":"5.7.4","rivals.tipsSeen.v1":JSON.stringify(["items","journal","research","pokemon","quests"])});
       localStorage.setItem(key,JSON.stringify(data));
     },{key:GUEST_KEY,data});
     await page.clock.setFixedTime(new Date("2026-12-20T15:00:00Z"));

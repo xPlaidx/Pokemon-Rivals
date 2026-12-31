@@ -20,7 +20,7 @@ import { startTournament, worldMatchPreview, isCompetitiveWorld, cupBattleSetup,
 import { towerPlayerTeam } from "../shared/battle-tower.js";
 import { applyBuild as seasonApplyBuild } from "../shared/builds.js";
 import {seasonStandings,annualFromFinal} from "./season-standings.js";
-import { FRONTIER_FRIEND_RANKINGS_VERSION, parseFriendRankBoard, frontierFriendRankRows } from "../shared/frontier-friend-rankings.js";
+import { FRONTIER_FRIEND_RANKINGS_VERSION, parseFriendRankBoard, frontierFriendRankRows, friendRankMetricBoards } from "../shared/frontier-friend-rankings.js";
 import { seasonsEnabled, prepareSeasonStart, seasonSeed, commitSeasonStart, runOf as seasonRunOf, recordSeasonWin, recordSeasonSwap, seasonView, claimSeasonGoal, claimSeasonRibbon, acknowledgeSeasonAnnouncement, rankRows, seasonCrowns, annualRanks, seasonById } from "../shared/frontier-seasons.js";
 import { grantLivingWorldCatch, livingWorldCatchMessage, markLivingWorldEncounter } from "../shared/living-world.js";
 import { snapshotLegacyTeam, pruneTrainerLegacy } from "../shared/trainer-legacy.js";
@@ -41,6 +41,18 @@ import { towerOf, towerOpen, startTowerRun, beginTowerBattle, towerBattleSetup, 
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { EXPANSION_FACILITIES, startExpansionRun, castleService, stopArcadeBoard } from "../shared/frontier-expansion.js";
 import { friendChoiceVersion, staleFriendChoice } from "./friend-choice-version.js";
+import { createPyramidCoopPreview } from "./pyramid-coop-preview.js";
+// Prototype available only to disposable test servers, not production.
+const pyramidCoopPreviewEnabled = process.env.NODE_ENV === "test" && process.env.RIVALS_PYRAMID_COOP_PREVIEW === "1";
+import {pyramidCoopProductionEnabled} from "./pyramid-coop-enable.js";
+// `build` is the app version this server was packaged with (scripts/package-server.sh writes server/build-info.json).
+let serverBuild = null;
+try {
+  serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
+} catch {}
+const pyramidCoopOptedIn=pyramidCoopProductionEnabled(process.env,serverBuild);
+let coopPyramid=null;
+
 import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
@@ -208,7 +220,8 @@ import {
 } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, basename, sep } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
 import { cleanUpdate } from "../shared/app-update.js";
@@ -238,6 +251,11 @@ const dataDir =
   process.env.RIVALS_DATA_DIR ||
   fileURLToPath(new URL("./data/", import.meta.url));
 mkdirSync(dataDir, { recursive: true });
+// The account-writing integration is doubly gated and accepts only a
+// disposable fixture directory, never the normal server's data directory.
+const pyramidCoopAccountPreviewEnabled=pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_ACCOUNT_TEST==="1"&&process.env.RIVALS_TEST_REGISTRATION==="1"&&!!process.env.RIVALS_DATA_DIR&&resolve(dataDir).startsWith(resolve(tmpdir())+sep)&&basename(dataDir).startsWith("rivals-battle-rooms-");
+const pyramidCoopAccountEnabled=pyramidCoopAccountPreviewEnabled||pyramidCoopOptedIn;
+const pyramidCoopEnabled=pyramidCoopPreviewEnabled||pyramidCoopOptedIn;
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 const pyramidDailySeed=createPyramidDailySeedStore(db);
 migrateAccounts(db);
@@ -304,12 +322,7 @@ for (const channel of ["main", "beta"]) app.get(channel === "beta" ? "/app-updat
   res.set("Cache-Control", channel === "beta" ? "no-store" : "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
-// `build` is the app version this server was packaged with (scripts/package-server.sh writes server/build-info.json).
-let serverBuild = null;
-try {
-  serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
-} catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(pyramidCoopEnabled?{pyramidCoopVersion:1}:{}), ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -376,6 +389,10 @@ const userDataByName = db.prepare("SELECT data FROM users WHERE name=?");
 const cooperativeResearch = createCooperativeResearchStore(db,{readProfile:name=>{const row=userDataByName.get(name);return row?JSON.parse(row.data):null},saveProfile:save});
 const writeUserData = db.prepare("UPDATE users SET data=? WHERE name=?");
 const writeChangedData = db.prepare("UPDATE users SET data=:data WHERE name=:name AND data IS NOT :data");
+function readCoopAccount(name){const row=userDataByName.get(name);if(!row)return null;const p=JSON.parse(row.data);p.trainerId??="trainer-"+p.name;return p;}
+function writeCoopAccount(p){writeUserData.run(JSON.stringify(p),p.name);}
+function canEnterCoop(p){return !!p&&!p.encounter&&!p.gymRun?.active&&!p.leagueRun?.active&&!p.tournament?.run&&!(battles.get(p.name)?.battle&&!battles.get(p.name).battle.ended)&&![...rooms.values()].some(r=>r.names.includes(p.name)&&r.battle&&!r.battle.ended);}
+
 function load(name, adoptRetiredItems = false) {
   const row = userDataByName.get(name);
   if (!row) return null;
@@ -527,8 +544,9 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, cooperativeResearchVersion: 1,
+    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1,
     tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
+    ...(pyramidCoopEnabled ? {pyramidCoopVersion:1,pyramidCoopStatus:coopPyramid?.status(p)||null,...(pyramidCoopPreviewEnabled?{pyramidCoopPreviewVersion:1,pyramidCoopAccountPreview:pyramidCoopAccountPreviewEnabled}:{})} : {}),
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
     savedPartiesVersion: 1,
@@ -560,6 +578,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
 // reference data. All owned Pokémon and battle state still come from the server.
 const sendDexReference = (req) => req.query.dex !== "local-v1";
 function occupied(name) {
+  if(pyramidCoopAccountEnabled&&coopPyramid?.activeBattle(readCoopAccount(name)))return true;
   const room = [...rooms.values()].find(
     (r) => r.names.includes(name) && r.battle && !r.battle.ended,
   );
@@ -739,6 +758,7 @@ app.use("/api", (req, res, next) => {
   req.p = load(session.name, req.query.retiredItems === String(RETIRED_ITEMS_VERSION));
   try {
     if (req.method === "POST") assertGymAction(req.p, req.path.replace(/^\//, ""));
+    if(pyramidCoopAccountEnabled&&coopPyramid?.activeBattle(req.p)&&req.method==="POST"&&/^(?:\/battle$|\/expedition$|\/trainer\/battle$|\/pyramid\/(?:start|action)$|\/tower\/(?:start|next)$|\/(?:factory|hall|castle|arcade)\/(?:start|next|battle)$|\/tournament\/solo\/(?:start|next)$|\/rooms(?:\/join|\/[^/]+\/accept)?$|\/battle-rooms(?:\/[^/]+\/(?:join|ready))?$)/.test(req.path))throw Error("Pause your shared Pyramid battle first.");
     // A live Pyramid room is an authoritative private simulator checkpoint.
     // Restore before any authenticated operation that could replace a battle.
     const expedition=req.p.tower?.pyramid?.run?.expeditionVersion===1;
@@ -754,6 +774,27 @@ app.use("/api", (req, res, next) => {
   if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
   next();
 });
+// Isolated prototype; intentionally unavailable in all non-test environments.
+if(pyramidCoopEnabled){
+ coopPyramid=createPyramidCoopPreview(db,load,{
+   ...(pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_TEST_SEED!==undefined?{seedGenerator:()=>Number(process.env.RIVALS_PYRAMID_COOP_TEST_SEED)}:{}),
+   ...(pyramidCoopAccountEnabled?{readAccount:readCoopAccount,writeAccount:writeCoopAccount,canEnter:canEnterCoop,production:pyramidCoopOptedIn}:{})
+ });
+ const coopRoutes=pyramidCoopPreviewEnabled?["/api/pyramid/coop","/api/pyramid-coop-preview"]:["/api/pyramid/coop"];
+ app.get(coopRoutes,(req,res)=>{
+  try{res.json({room:coopPyramid.get(req.p),collection:coopPyramid.collection(req.p),pyramid:coopPyramid.entry(req.p),friends:(req.p.friends||[]).filter(n=>load(n)?.friends?.includes(req.p.name))});}
+  catch(e){fail(res,400,e.message);}
+ });
+ app.post(coopRoutes,(req,res)=>{
+  try{
+   const before=coopPyramid.status(req.p),room=coopPyramid.action(req.p,req.body);
+   if(pyramidCoopOptedIn&&req.body?.action==="invite"&&room?.id!==before?.id&&room?.phase==="invite")
+     push.notify(room.guest,{title:"Pyramid invitation",body:`${req.p.name} invited you to a Doubles co-op climb.`,screen:"friends"});
+   res.json({room});
+  }
+  catch(e){fail(res,409,e.message);}
+ });
+}
 // Cooperative research requests are authenticated by the middleware above.
 app.get("/api/coop/research",(req,res)=>res.json(cooperativeResearch.view(req.p)));
 app.post("/api/coop/research",(req,res)=>{
@@ -797,6 +838,7 @@ app.post("/api/account/delete", (req, res) => {
     messages.forget(name);
     groupMessages.forget(name);
     cooperativeResearch.forget(name);
+    if(pyramidCoopAccountEnabled)coopPyramid?.forget(req.p);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -929,6 +971,34 @@ app.get("/api/friends", (req, res) => {
       .map((r) => ({ id: r.id, trainers: r.names, style: r.styles?.[r.names[0]] || "singles" })),
   });
 });
+// Discover only recently active eligible trainers. Do not send session timestamps,
+ // account IDs, emails, save data, or other private fields in this response.
+const DISCOVERY_ACTIVE_WINDOW = 24 * 60 * 60_000;
+const discoverActiveTrainers = db.prepare(`
+  SELECT u.name, json_extract(u.data,'$.avatar') AS avatar,
+         MAX(s.last_used_at) AS seen
+  FROM sessions s JOIN users u ON u.name=s.name
+  WHERE s.last_used_at>? AND s.expires_at>? AND u.name<>?
+    AND COALESCE(json_extract(u.data,'$.simulated'),0)=0
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friends') WHERE value=?)
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friendRequests.incoming') WHERE value=?)
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friendRequests.outgoing') WHERE value=?)
+    AND (COALESCE(json_array_length(u.data,'$.friends'),0)<?)
+    AND (COALESCE(json_array_length(u.data,'$.friendRequests.incoming'),0)<?)
+  GROUP BY u.name ORDER BY seen DESC,u.name COLLATE NOCASE
+`);
+app.get("/api/friends/discover", (req, res) => {
+  const p=req.p, fr=requestsOf(p);
+  res.set("Cache-Control","private, no-store");
+  if(p.simulated) return fail(res,403,"Trainer discovery requires an account.");
+  if(p.friends.length>=MAX_FRIENDS || fr.outgoing.length>=MAX_PENDING) return res.json({trainers:[]});
+  const excluded=new Set([...p.friends,...fr.incoming,...fr.outgoing]);
+  const now=Date.now();
+  const trainers=discoverActiveTrainers.all(now-DISCOVERY_ACTIVE_WINDOW,now,p.name,p.name,p.name,p.name,MAX_FRIENDS,MAX_PENDING*2)
+    .filter(row=>!excluded.has(row.name))
+    .map(row=>({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",online:now-row.seen<ONLINE_WINDOW}));
+  res.json({trainers});
+});
 app.post("/api/friends/trade-wishlist", (req, res) => {
   let tradeWishlist;
   try { tradeWishlist = setTradeWishlist(req.p, req.body?.species); }
@@ -959,6 +1029,7 @@ app.get("/api/alerts", (req, res) => {
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
+    ...(pyramidCoopEnabled?{pyramidCoopStatus:coopPyramid?.status(p)||null}:{}),
     // Share only the ID on the existing alerts poll; the app refreshes the full save on a new gift.
     giftPending: Object.values(p.giftDeskReceipts || {}).find(gift => !gift.seen)?.id ?? null,
     // Who this trainer asked and who their friends are, so the app can announce "X accepted your request".
@@ -2544,7 +2615,8 @@ for (const [path, handler] of [
 const friendRankProfile=db.prepare(`SELECT name,
  json_extract(data,'$.avatar') AS avatar,
  json_extract(data,'$.tower') AS tower,
- json_extract(data,'$.frontierSeasons') AS seasons
+ json_extract(data,'$.frontierSeasons') AS seasons,
+ json_extract(data,'$.quests.extra.life.towerWins') AS towerWins
  FROM users WHERE name=? AND json_valid(data)
  AND COALESCE(json_extract(data,'$.simulated'),0)=0
  AND json_type(data,'$.friends')='array'
@@ -2555,17 +2627,17 @@ app.get("/api/frontier/friend-rankings",(req,res)=>{
   if(p.simulated||!towerOpen(p))return fail(res,403,"Become Kanto Champion to open Frontier Friend Rankings.");
   const parsed=parseFriendRankBoard(board);
   if(!parsed)return fail(res,400,"Unknown Frontier board.");
-  const players=[{name:p.name,avatar:AVATAR_IDS.includes(p.avatar)?p.avatar:"red",tower:p.tower,frontierSeasons:p.frontierSeasons}];
+  const players=[{name:p.name,avatar:AVATAR_IDS.includes(p.avatar)?p.avatar:"red",tower:p.tower,frontierSeasons:p.frontierSeasons,quests:{extra:{life:{towerWins:p.quests?.extra?.life?.towerWins}}}}];
   for(const name of new Set(Array.isArray(p.friends)?p.friends:[])){
     if(typeof name!=="string"||name===p.name)continue;
     const row=friendRankProfile.get(name,p.name);
     if(!row)continue;
     try {
-      players.push({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",tower:JSON.parse(row.tower||"null"),frontierSeasons:JSON.parse(row.seasons||"null")});
+      players.push({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",tower:JSON.parse(row.tower||"null"),frontierSeasons:JSON.parse(row.seasons||"null"),quests:{extra:{life:{towerWins:row.towerWins}}}});
     } catch {/* malformed historical profile is not a rank candidate */}
   }
   res.set("Cache-Control","private, no-store");
-  res.json({version:FRONTIER_FRIEND_RANKINGS_VERSION,board,metric:parsed.facility.metric,friends:players.length-1,rows:frontierFriendRankRows(players,board,p.name)});
+  res.json({version:FRONTIER_FRIEND_RANKINGS_VERSION,board,metric:parsed.facility.metric,friends:players.length-1,rows:frontierFriendRankRows(players,board,p.name),...(req.query.metrics==="all"?{boards:friendRankMetricBoards(players,board,p.name)}:{})});
 });
 // Read-only public leaderboard contains only names, avatars, rankings and scores.
 app.get("/api/frontier/seasons/status",(req,res)=>res.json(seasonPortal(req.p)));
@@ -3939,7 +4011,27 @@ app.post("/api/rooms/:id/leave", (req, res) => {
 app.get("/api/roster", (req, res) =>
   res.json(roster.map((s) => ({ name: s.name, num: s.num, types: s.types }))),
 );
-app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+// Only immutable, content-fingerprinted Vite bundles can be cached across
+// releases. Keep the HTML entrypoint, auth/API responses and OTA metadata
+// no-store; do not cache unhashed artwork or any private player content.
+const webDist = fileURLToPath(new URL("../dist/", import.meta.url));
+const immutableWebBundle = /^[A-Za-z0-9][A-Za-z0-9_.-]*-[A-Za-z0-9_-]{8}\.(?:js|css)$/;
+const compressWebBundle = compression({
+  level: 3,
+  brotli: { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 3 } },
+});
+app.use("/assets", (req,res,next) => {
+  // Check the relative mount path before Express restores the full request URL.
+  if (req.headers.range || !immutableWebBundle.test(req.path.slice(1))) return next();
+  return compressWebBundle(req,res,next);
+});
+app.use(express.static(webDist, {
+  setHeaders(res, path) {
+    if (path === join(webDist,"assets",basename(path)) && immutableWebBundle.test(basename(path))) {
+      res.setHeader("Cache-Control","public, max-age=31536000, immutable");
+    }
+  },
+}));
 app.use((err, req, res, next) => {
   if (err.type === "entity.too.large")
     return fail(res, 413, "Request is too large.");

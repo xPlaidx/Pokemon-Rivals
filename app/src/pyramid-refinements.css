@@ -31,6 +31,12 @@
  padding:8px 10px;border:1px solid var(--line);border-radius:14px;
  background:var(--well);color:var(--text);text-align:left
 }
+/* Evolution comparison shares the offer's typography and full-word wrapping.
+   Keep the same icon column even on moves that aren't currently selected. */
+.pyramid-evolution-choice .pyr-evo-compare .move-card-surface{grid-template-columns:minmax(0,1fr) auto 20px}
+@media(max-width:350px){
+ .pyramid-evolution-choice .pyr-evo-compare .move-card-surface{grid-template-columns:minmax(0,1fr) auto 18px;gap:4px 6px;padding-inline:8px}
+}
 .pyr-evo-compare button.move-card-surface[aria-pressed=true]{
  border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--well))
 }

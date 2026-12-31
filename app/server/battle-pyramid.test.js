@@ -890,6 +890,19 @@ test("initial balls prompt catch before draft; retry reload/swap generates three
  assert.ok(found);
 });
 
+test("explicit relic skip persists without granting rewards and cannot replay",()=>{
+ const p=fixture(),r=draftRun(p,5),elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite");
+ const first=r.nodes.find(n=>n.nextIds.includes(elite.id));
+ win(p,r,choose(p,r,first));action(p,r,"skipDraft");action(p,r,"descend");
+ win(p,r,choose(p,r,elite));assert.ok(r.reward.relicOffers.length);
+ assert.throws(()=>action(p,r,"skipRelic"),/Choose or skip one reward before continuing/);
+ action(p,r,"skipDraft");const before=structuredClone(r.relics),bp=r.bankedBP+r.unbankedBP,offer=r.reward.relicOffers[0],revision=r.revision;
+ action(p,r,"skipRelic");assert.equal(r.reward.relicSkipped,true);assert.deepEqual(r.reward.relicOffers,[]);assert.deepEqual(r.relics,before);assert.equal(r.bankedBP+r.unbankedBP,bp);assert.ok(r.revision>revision);
+ assert.throws(()=>action(p,r,"skipRelic"),/No pending relic reward/);
+ assert.throws(()=>action(p,r,"relic",{relicId:offer.id}),/Choose one of the offered Pyramid Relics/);
+ const saved=JSON.parse(JSON.stringify(p));assert.equal(saved.tower.pyramid.run.reward.relicSkipped,true);
+});
+
 test("draft mode reserves relics for elites/champions/event, no shop relic",()=>{
  const p=fixture(),r=draftRun(p,5);
  const elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite");
@@ -1516,8 +1529,8 @@ function reachNode(p,r,kind){
    const e=choose(p,r,r.nodes[0]);if(e){win(p,r,e);leaveDraft(p,r);}action(p,r,"descend");}
  return null;
 }
-test("expanded collection relic catalog has 44 distinct valid icons/categories; acquisition and journal remain run-only",()=>{
- assert.equal(PYRAMID_RELICS.length,44);assert.equal(new Set(PYRAMID_RELICS.map(r=>r.id)).size,44);
+test("expanded collection relic catalog has 56 distinct valid icons/categories; acquisition and journal remain run-only",()=>{
+ assert.equal(PYRAMID_RELICS.length,56);assert.equal(new Set(PYRAMID_RELICS.map(r=>r.id)).size,56);
  assert.ok(PYRAMID_RELICS.every(r=>ITEMS[r.icon]&&r.category&&r.description));
  let discovered=false;
  for(let seed=1;seed<=25&&!discovered;seed++){
@@ -1627,7 +1640,7 @@ test("actual authenticated expanded relic acquisition persists journal once and 
 
 test("rarity catalog is stable and meaningful; weights sum to 100 and improve modestly at depth and Elite/Champion",()=>{
  const totals=PYRAMID_RELICS.reduce((n,r)=>(n[r.rarity]=(n[r.rarity]||0)+1,n),{});
- assert.deepEqual(totals,{uncommon:18,rare:8,common:18});
+ assert.deepEqual(totals,{uncommon:25,rare:9,common:22});
  assert.equal(PYRAMID_RELICS.find(x=>x.id==="relic-healingStone").rarity,"rare");
  assert.equal(PYRAMID_RELICS.find(x=>x.id==="relic-ancientMap").rarity,"common");
  for(const floor of [1,11,21])for(const kind of ["wild","trainer","elite","champion"]){
@@ -2169,6 +2182,27 @@ test("actual authenticated Day Care room selection and service persists across r
  assert.equal(result.player.money,before.money);assert.equal(result.player.tower.bp,opened.player.tower.bp);
  assert.equal((await f.call("pyramid/action",body,0)).status,400);
  assert.deepEqual((await f.ok("me",undefined,0)).tower.pyramid.run.reward.daycare.claimed,after.reward.daycare.claimed);
+});
+
+test("Champions restore every surviving active and reserve only between Acts",()=>{
+ for(const floor of [9,10,20,30]){
+   const p=fixture(),r=startPyramid(p,{...collectionBody,expeditionVersion:1},floor+13,now);chooseBoon(p,r);r.boons=[];r.relics=[];
+   r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+   const alive={...structuredClone(r.team[0]),id:"qa-recovery-reserve",species:"Pidgey",name:"Pidgey",masterySpecies:"Pidgey",hp:1,status:"par",sleepTime:0};
+   const fainted={...structuredClone(r.team[0]),id:"qa-fainted-reserve",species:"Rattata",name:"Rattata",masterySpecies:"Rattata",hp:0};
+   for(const m of [...r.team,alive,fainted])for(const move of m.moves)move.pp=1;
+   r.reserve=[alive,fainted];r.team[0].hp=1;r.team[0].status="par";
+   const kind=floor===9?"trainer":"champion",node={id:floor+"-1-lane-0",kind,floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+   win(p,r,choose(p,r,node));const receipt=r.reward.championRecovery;
+   if(floor===10||floor===20){
+    assert.equal(receipt.survivors,4);assert.equal(receipt.fainted,1);assert.ok(receipt.hpRestored>0);assert.ok(receipt.ppRestored>0);assert.ok(receipt.statusCured>0);
+    assert.ok([...r.team,...r.reserve].filter(m=>m.hp>0).every(m=>m.hp===m.maxhp&&!m.status&&m.moves.every(x=>x.pp===x.maxpp)));
+    assert.deepEqual(r.reward.summary.championRecovery,receipt);
+    assert.equal(r.history.filter(x=>x.detail?.kind==="championRecovery").length,1);
+    assert.deepEqual(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.championRecovery,receipt);
+   }else{assert.equal(receipt,undefined);assert.ok(alive.hp<alive.maxhp);}
+   assert.equal(fainted.hp,0);assert.ok(fainted.moves.every(x=>x.pp===1));
+ }
 });
 
 test("new expedition relic reward rules: two Elite choices, three Act I/II Champions; previously saved summit journal persists",()=>{

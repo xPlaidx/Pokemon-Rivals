@@ -36,7 +36,7 @@ async function ui(page,f,{hubOnly=false,fixedTime=new Date("2026-12-12T16:00:00Z
 }
 async function openPyramid(page,hubOnly=false){await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();if(!hubOnly)await clickPyramidHubAction(page);}
 
-for(const choice of ["train","teach","heal"])test("actual Pyramid Day Care "+choice+" route and one-service receipt",async({page})=>{
+for(const choice of ["train","teach","heal","skip"])test("actual Pyramid Day Care "+choice+" route and one-service receipt",async({page})=>{
  const cleanup=[];test.setTimeout(90000);
  try{
   const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){
@@ -52,6 +52,7 @@ for(const choice of ["train","teach","heal"])test("actual Pyramid Day Care "+cho
    r.map.nodes=r.map.nodes.map(v=>v.id===node.id?node:v);r.nodes=[node];r.map.current=[node.id];
   }});
   const profile=await ui(page,f),r=profile.tower.pyramid.run,map=page.getByRole("region",{name:"Choose your next room"});
+  await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);await expect(page.locator(".pyramid-reward-strip")).toHaveCount(1);
   await map.getByRole("button",{name:"Full Act map"}).click();
   await expect(page.getByRole("dialog",{name:"Act I map"}).getByRole("img",{name:/Day Care/})).toBeVisible();
   await page.getByRole("button",{name:"Close full Act map"}).click();
@@ -60,15 +61,29 @@ for(const choice of ["train","teach","heal"])test("actual Pyramid Day Care "+cho
   const panel=page.getByRole("region",{name:"Day Care services"});await expect(panel).toBeVisible();
   const award=(await f.ok("me",undefined,0)).tower.pyramid.run.reward.floorAward;
   expect(award.bpEarned).toBe(3);expect(award.bpSecured).toBeGreaterThan(0);
-  await expect(page.getByRole("region",{name:"Growth rewards",exact:true})).not.toContainText(/\bBP\b/);
+  await expect(page.getByRole("region",{name:"Day Care",exact:true})).not.toContainText(/\bBP\b/);
+  expect(await page.locator(".pyramid-daycare-priority").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-connected-map[data-advance-mode=true]")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(page.locator(".pyramid-daycare-priority")).toHaveCount(1);
   await expect(page.locator(".pyramid-reward-strip")).toContainText("+3 BP");
   await expect(page.locator(".pyramid-secured-bp")).toContainText(award.bankedBP+" BP");
-  await expect(page.locator(":is(.pyramid-progress-actions,.pyramid-connected-map[data-advance-mode=true]) + .pyramid-reward-strip + .pyramid-content-grid")).toHaveCount(1);
-  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Next checkpoint"]);
+  await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
+  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);
   await expect(page.getByRole("button",{name:/Ascend to Floor 7 · Skip choices/})).toBeVisible();
   await expect(page.locator(".pyramid-progress-note")).toHaveCount(0);
   await expect(page.getByText(/optional reward types? left\./)).toHaveCount(0);
   await page.setViewportSize({width:393,height:852});await photo(page,"daycare-no-bp-"+choice);
+  if(choice==="skip"){
+   await panel.getByRole("button",{name:"Skip service"}).click();
+   const result=page.getByRole("region",{name:"Day Care result"});await expect(result).toContainText("Day Care · Skipped");
+   await expect(result.locator("details")).not.toHaveAttribute("open","");
+   await expect(panel).toHaveCount(0);
+   await expect(page.getByRole("button",{name:"Ascend to Floor 7",exact:true})).toBeEnabled();
+   expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.daycare.skipped).toBe(true);
+   await photo(page,"daycare-skipped");
+   await page.reload();if(!await result.isVisible()&&!await page.locator(".pyramid-page").isVisible())await openPyramid(page);
+   await expect(result).toBeVisible();await expect(result.locator("details")).not.toHaveAttribute("open","");
+   return;
+  }
   if(choice==="train"){
    await panel.getByRole("button",{name:/^Train.*reserve/i}).click();
    await panel.getByRole("button",{name:/Bulbasaur/}).click();
@@ -131,8 +146,14 @@ for(const choice of ["train","teach","heal"])test("actual Pyramid Day Care "+cho
   const result=page.getByRole("region",{name:"Day Care result"});await expect(result).toContainText("Service completed");
   const after=(await f.ok("me",undefined,0)).tower.pyramid.run;
   expect(after.reward.daycare.claimed.kind).toBe(choice);
+  await expect(panel).toHaveCount(0);
+  const details=result.locator("details");await expect(details).not.toHaveAttribute("open","");
+  expect((await result.boundingBox()).height).toBeLessThan(75);
+  expect(await result.evaluate(el=>Boolean(document.querySelector(".pyramid-connected-map[data-advance-mode=true]").compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(page.locator(".pyramid-connected-map[data-advance-mode=true]")).toBeVisible();
   await result.scrollIntoViewIfNeeded();await photo(page,"daycare-receipt-"+choice);
+  await details.locator("summary").click();await expect(details).toHaveAttribute("open","");await expect(details.locator(".pyramid-room-pills")).toBeVisible();await details.locator("summary").click();await expect(details).not.toHaveAttribute("open","");
   await page.reload();if(!await result.isVisible()&&!await page.locator(".pyramid-page").isVisible())await openPyramid(page);
-  await expect(result).toBeVisible();expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.daycare.claimed).toEqual(after.reward.daycare.claimed);
+  await expect(result).toBeVisible();await expect(result.locator("details")).not.toHaveAttribute("open","");expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.daycare.claimed).toEqual(after.reward.daycare.claimed);
  }finally{for(const fn of cleanup.reverse())await fn();}
 });

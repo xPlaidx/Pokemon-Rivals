@@ -1,5 +1,6 @@
 {
-  "app": "5.8.1",
-  "build": 618,
-  "revision": "friend-battle-and-pyramid-recap"
+  "app": "5.8.5",
+  "build": 632,
+  "revision": "battle-hub-friends-frontier-rankings-castle-doubles",
+  "pyramidCoopEnabled": true
 }

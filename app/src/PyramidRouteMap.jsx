@@ -10,14 +10,11 @@ const relevant={
  recovery:["restStone","campfireToken","etherRing"]
 };
 function RoomIntel({run,kind}){
- const bag=run.supplies||{},combat=["wild","trainer","elite","guardian","champion"].includes(kind);
  const bonus=(run.relics||[]).filter(r=>relevant[kind]?.includes(r.id.slice(6))&&!(r.id==="relic-campfireToken"&&(run.relicUses?.campfireClimb||run.relicUses?.campfireAct===run.act)));
- const balls=pyramidBallCount(run);
- if(!combat&&!bonus.length)return null;
+ const noBalls=kind==="wild"&&!pyramidBallCount(run);
+ if(!noBalls&&!bonus.length)return null;
  return <div className="pyr-intel">
-  
-  {combat&&<span>In bag: {kind==="wild"?balls+(balls===1?" ball":" balls"):[bag.potion,bag.superpotion,bag.hyperpotion,bag.maxpotion].reduce((n,v)=>n+(v||0),0)+" potions"} · {(bag.revive||0)+(bag.maxrevive||0)} revives</span>}
-  {kind==="wild"&&!balls&&<strong>No balls in your bag</strong>}
+  {noBalls&&<strong>No Poké Balls</strong>}
   {bonus.length>0&&<strong>{bonus.map(r=>r.label).join(" · ")}</strong>}
  </div>;
 }
@@ -128,7 +125,7 @@ export default function PyramidRouteMap({run,busy,battleBlocked=false,onChoose,n
   </div>
   {selected&&!readOnly&&<div className="pyramid-path-preview"><div className="pyramid-path-selected"><Icon name={nodeTone(selected).icon} size={20}/><div><strong>{selected.label}</strong><small>{selected.description}</small></div></div>
   <RoomIntel run={run} kind={selected.kind}/>
-  <>{needsLineup&&<small className="pyramid-lineup-needed" role="status">Choose healthy active battlers below before entering battle.</small>}</><button className="btn primary" type="button" disabled={busy||needsLineup||actionBlocked} onClick={()=>onChoose(selected.id)}>{advancing?<><Icon name="stairs" size={17} data-floor-glyph="true"/>Ascend to Floor {run.floor+1}{skipChoices?" · Skip choices":""}</>:<>Enter {selected.label}</>}<Icon name="chevron" size={17}/></button></div>}
+  <>{needsLineup&&<small className="pyramid-lineup-needed" role="status">Complete your active lineup before entering battle.</small>}</><button className="btn primary" type="button" disabled={busy||needsLineup||actionBlocked} onClick={()=>onChoose(selected.id)}>{advancing?<><Icon name="stairs" size={17} data-floor-glyph="true"/>Ascend to Floor {run.floor+1}{skipChoices?" · Skip choices":""}</>:<>Enter {selected.label}</>}<Icon name="chevron" size={17}/></button></div>}
   {expanded&&<FullActMap run={run} graph={graph} selected={selected} next={next} onClose={closeMap} advancing={advancing}/>}
  </section>;
 }

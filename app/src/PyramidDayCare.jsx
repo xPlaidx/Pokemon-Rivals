@@ -38,14 +38,17 @@ export default function PyramidDayCare({run,busy,onAction}){
  if(!care)return null;
  if(care.claimed||care.skipped){
   const receipt=care.claimed;
+  const receiptLabel=receipt&&(receipt.kind==="train"?"Lv. "+receipt.levelBefore+" → "+receipt.levelAfter:receipt.kind==="teach"?"Learned "+moveName(receipt.move):"Rested");
   return <section className="pyramid-daycare-result" aria-label="Day Care result">
-   <strong><Icon name="check" size={17}/>{receipt?"Service completed":"Day Care skipped"}</strong>
-   {receipt&&<div className="pyramid-room-pills">
+   <details className="pyramid-daycare-completed">
+    <summary><Icon name={receipt?"check":"chevron"} size={20}/><span><strong>Day Care · {receipt?"Service completed":"Skipped"}</strong>{receipt&&<small>{receipt.name} · {receiptLabel}</small>}</span>{receipt&&<Sprite species={receipt.species} size={32}/>}<Icon name="chevron" size={16} className="pyramid-daycare-disclosure"/></summary>
+   {receipt?<div className="pyramid-room-pills">
     <span className="pyramid-room-pill"><Sprite species={receipt.species} size={25}/><span>{receipt.name}</span><b>{receipt.kind==="train"?"Lv. "+receipt.levelBefore+" → "+receipt.levelAfter:receipt.kind==="teach"?moveName(receipt.move):"Rested"}</b></span>
     {receipt.kind==="train"&&<span className="pyramid-room-pill"><Icon name="star" size={16}/><b>+{receipt.xp} XP</b></span>}
     {receipt.kind==="heal"&&receipt.hp>0&&<span className="pyramid-room-pill"><Icon name="heart" size={16}/><b>+{receipt.hp} HP</b></span>}
     {receipt.kind==="heal"&&receipt.pp>0&&<span className="pyramid-room-pill"><Icon name="battle" size={16}/><b>+{receipt.pp} PP</b></span>}
-   </div>}
+   </div>:<p className="muted small">No service used.</p>}
+   </details>
   </section>;
  }
  const service=services.find(s=>s.id===selected)||services.find(s=>eligible(s.id).length)||services[0];

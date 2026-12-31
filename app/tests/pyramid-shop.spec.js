@@ -97,11 +97,20 @@ test("Current shop keeps inventory, floor BP and mastery but hides redundant rec
   await expect(growth).not.toContainText(/\bBP\b/);
   await expect(page.locator(".pyramid-reward-strip")).toContainText("+"+cleared.reward.floorAward.bpEarned+" BP");
   await expect(page.locator(".pyramid-reward-strip")).toContainText(cleared.unbankedBP+" BP");
-  await expect(page.locator(".pyramid-hero .pyramid-secured-bp")).toHaveText("Secured6 BP");
+  await expect(page.locator(".pyramid-reward-strip .pyramid-secured-bp")).toHaveText("Secured6 BP");
   await expect(page.locator(".pyramid-hero-art [data-pyramid-door]")).toHaveCount(0);
-  await expect(page.locator(".pyramid-reward-strip")).not.toContainText("Secured");
-  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Next checkpoint"]);
-  await expect(page.locator(":is(.pyramid-progress-actions,.pyramid-connected-map[data-advance-mode=true]) + .pyramid-reward-strip + .pyramid-content-grid")).toHaveCount(1);
+  await expect(page.locator(".pyramid-hero")).not.toContainText("Secured");
+  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);
+  await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
+  const map=page.getByRole("region",{name:"Choose your next room"});await expect(map).toBeVisible();
+  await expect(shop.getByRole("button",{name:"Done shopping"})).toHaveCount(0);
+  expect(await shop.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-connected-map"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.setViewportSize({width:393,height:852});await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await originalShot(page,"shop-before-map-393");
+  const done=growth.getByRole("button",{name:"Done shopping"});await done.click();await expect(shop).toHaveCount(0);
+  const reopen=page.getByRole("button",{name:/Supply Shop Reopen/});await expect(reopen).toBeVisible();expect(await map.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-shop-reopen"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await originalShot(page,"shop-done-map-priority");
+  const snapshot=await f.ok("me",undefined,0);await reopen.click();await expect(shop).toBeVisible();expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.shop).toEqual(snapshot.tower.pyramid.run.reward.shop);
+
   await expect(growth.locator(".pyramid-room-cleared [data-floor-glyph=true]")).toHaveCount(1);
   await expect(page.locator(".pyramid-hero [data-floor-glyph=true]")).toHaveCount(1);
   await expect(page.locator(":is(.pyramid-progress-actions,.pyramid-connected-map[data-advance-mode=true]) button.btn.primary [data-floor-glyph=true]")).toHaveCount(1);
@@ -109,7 +118,8 @@ test("Current shop keeps inventory, floor BP and mastery but hides redundant rec
    await page.setViewportSize({width,height});await shop.scrollIntoViewIfNeeded();
    expect(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
    expect(await page.locator(".pyramid-hero").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-   const contained=await page.locator(".pyramid-hero-foot").evaluate(el=>{const a=el.getBoundingClientRect();return [...el.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
+   await expect(page.locator(".pyramid-hero-foot")).toHaveCount(0);
+   const contained=await page.locator(".pyramid-reward-strip").evaluate(el=>{const a=el.getBoundingClientRect();return [...el.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
    expect(contained).toBe(true);
    await originalShot(page,"clean-shop-"+width);
   }

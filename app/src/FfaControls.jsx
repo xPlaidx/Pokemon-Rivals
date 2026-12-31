@@ -30,7 +30,7 @@ export function quadsTargets(kind, battle) {
 
 // One bubble per trainer still in the battle: a green check once they have chosen, a pulsing dot while they are still choosing.
 export function ReadyBubbles({ battle, avatarOf }) {
-  const seats = (battle.seats || []).filter((s) => !s.out);
+  const seats = (battle.seats || []).filter((s) => !s.out && (!battle.coopMode||!s.ai));
   if (battle.ended || seats.length < 2) return null;
   return (
     <div className="ffa-ready" aria-label="Who has chosen">
@@ -139,7 +139,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
     return (
       <div className="doubles-controls ffa-controls waiting-state">
         <ReadyBubbles battle={battle} avatarOf={avatarOf} />
-        <p className="ffa-waiting-line"><span className="live-dot" /> Waiting for {(battle.seats || []).filter((x) => !x.out && !x.ready && !x.self && x.choosing !== false).map((x) => x.trainer).join(" and ") || waitingFor || "the other trainers"}…</p>
+        <p className="ffa-waiting-line"><span className="live-dot" /> Waiting for {(battle.seats || []).filter((x) => !x.out && !x.ready && !x.self && x.choosing !== false && (!battle.coopMode||!x.ai)).map((x) => x.trainer).join(" and ") || waitingFor || "the other trainers"}…</p>
         {shortcuts}
       </div>
     );
@@ -209,7 +209,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
       </div>
     );
   } else {
-    title = `What will ${battle.seats?.find((s) => s.self)?.active?.name || "your Pokémon"} do?`;
+    title = battle.coopMode?null:`What will ${battle.seats?.find((s) => s.self)?.active?.name || "your Pokémon"} do?`;
     const moves = request.active?.[0]?.moves || [];
     body = (
       <div className="move-grid">
@@ -238,7 +238,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
       </div>
     );
   }
-  const tabs = [["fight", "Fight", "battle"], ["team", "Pokémon", "collection"], ["run", "Forfeit", "arrow"]];
+  const tabs = [["fight", "Fight", "battle"], ["team", "Pokémon", "collection"], ["run", battle.coopMode?"Quit":"Forfeit", "arrow"]];
   return (
     <div className={`doubles-controls ffa-controls${quads ? " quads-controls" : ""}`}>
       {error && <p className="battle-action-error" role="alert">{error}</p>}
@@ -276,7 +276,7 @@ export default function FfaControls({ battle, busy, presenting, error, waitingFo
       )}
       {forced && (
         <div className="button-row">
-          <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>Forfeit</button>
+          <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>{battle.coopMode?"Quit":"Forfeit"}</button>
         </div>
       )}
     </div>

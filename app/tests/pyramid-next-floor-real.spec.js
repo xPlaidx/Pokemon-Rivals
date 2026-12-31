@@ -51,6 +51,26 @@ function stageCleared(p){
  }
  throw Error("No seeded next-floor paths");
 }
+for(const repeat of [false,true])test("expedition hero rank above run money; no cleared label "+(repeat?"repeat":"ranked"),async({page})=>{
+ const cleanup=[];try{
+ const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i===0){stageCleared(p);const r=p.tower.pyramid.run;r.rewardEligible=!repeat;r.money=218;r.ascensionVersion=1;r.ascension=0;}}});
+ await ui(page,f);
+ const hero=page.locator(".pyramid-hero"),rank=hero.locator(".pyramid-ascension-run-pill"),money=hero.locator(".pyramid-run-wallet");
+ await expect(rank).toContainText("Ascension 0");await expect(money).toContainText("218");await expect(hero.getByText("Cleared",{exact:true})).toHaveCount(0);
+ await expect(hero.locator(".pyramid-secured-bp")).toHaveCount(0);
+ const strip=page.locator(".pyramid-hero + .pyramid-reward-strip");
+ await expect(strip).toHaveCount(repeat?0:1);
+ if(!repeat){await expect(strip.locator(".pyramid-secured-bp")).toContainText("0 BP");await expect(strip.locator("small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);}
+ await expect(hero.locator(".pyramid-hero-foot")).toHaveCount(0);
+ for(const size of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
+ await page.setViewportSize(size);await hero.scrollIntoViewIfNeeded();
+ const g=await hero.evaluate(e=>{const rect=q=>e.querySelector(q).getBoundingClientRect(),r=rect(".pyramid-ascension-run-pill"),m=rect(".pyramid-run-wallet"),floor=rect(".pyramid-hero-floor"),h=e.getBoundingClientRect();return{gap:m.top-r.bottom,right:Math.abs(m.right-r.right),width:Math.abs(m.width-r.width),leftGap:r.left-floor.right,moneyEdge:m.right<=h.right,overflow:e.scrollWidth>e.clientWidth+1};});
+ expect(g.gap).toBeGreaterThanOrEqual(3);expect(g.right).toBeLessThan(1);expect(g.width).toBeLessThan(.25);expect(g.leftGap).toBeGreaterThanOrEqual(0);expect(g.moneyEdge).toBe(true);expect(g.overflow).toBe(false);
+ if(!repeat){const bp=await strip.evaluate(e=>({widths:[...e.children].map(c=>c.getBoundingClientRect().width),overflow:e.scrollWidth>e.clientWidth+1||[...e.children].some(c=>c.scrollWidth>c.clientWidth+1)}));expect(Math.max(...bp.widths)-Math.min(...bp.widths)).toBeLessThan(.25);expect(bp.overflow).toBe(false);}
+ await photo(page,"pyramid-hero-"+(repeat?"repeat":"ranked")+"-"+size.width);
+ }
+ }finally{await page.unrouteAll({behavior:"wait"});await page.close();for(const fn of cleanup.reverse())await fn();}
+});
 for(const openCombat of [false,true])test("cleared floor map one ascent to "+(openCombat?"battle":"safe room"),async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i===0)stageCleared(p);}});
@@ -58,15 +78,17 @@ for(const openCombat of [false,true])test("cleared floor map one ascent to "+(op
  const r=p.tower.pyramid.run,choices=pyramidNextFloorNodes(r),target=choices.find(n=>safe(n)!==openCombat);
  const map=page.getByRole("region",{name:"Choose your next room"});await expect(map).toHaveAttribute("data-advance-mode","true");
  await expect(map.getByRole("heading",{name:"Choose next floor"})).toBeVisible();
- const strip=page.locator(".pyramid-connected-map[data-advance-mode=true] + .pyramid-reward-strip");
- await expect(strip.locator("small")).toHaveText(["Earned","At risk","Next checkpoint"]);
- await expect(strip).toContainText("+2 BP");await expect(page.locator(".pyramid-hero .pyramid-secured-bp")).toContainText("0 BP");
- await expect(page.locator(".pyramid-hero-foot")).not.toContainText("+2 BP");
+ const strip=page.locator(".pyramid-hero + .pyramid-reward-strip");
+ await expect(strip.locator("small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);
+ await expect(strip).toContainText("+2 BP");await expect(page.locator(".pyramid-reward-strip .pyramid-secured-bp")).toContainText("0 BP");
+ await expect(page.locator(".pyramid-hero-foot")).toHaveCount(0);
  await expect(map.locator('[data-node-id="'+r.selected.id+'"]')).toHaveAttribute("data-status","completed");
  expect(await map.locator("button.pyramid-graph-node").evaluateAll(a=>a.map(e=>e.dataset.nodeId).sort())).toEqual(choices.map(n=>n.id).sort());
  await map.locator('[data-node-id="'+target.id+'"]').click();await expect(map.locator('[data-node-id="'+target.id+'"]')).toHaveAttribute("aria-pressed","true");
  await expect(map.locator(".pyramid-path-selected")).toContainText(target.label);
- if(!openCombat){await expect(map).not.toContainText(/potions|revives/);}else{await expect(map.locator(".pyr-intel")).toContainText("In bag:");}
+ await expect(map).not.toContainText(/In bag:|potions|revives/i);
+ if(target.kind==="wild")await expect(map.locator(".pyr-intel")).toContainText("No Poké Balls");
+ else await expect(map.locator(".pyr-intel")).toHaveCount(0);
  await expect(map.getByRole("button",{name:"Ascend to Floor 2",exact:true})).toBeEnabled();
  expect((await runOf(f)).revision).toBe(r.revision);
  await map.getByRole("button",{name:"Full Act map"}).click();await expect(page.getByRole("dialog",{name:"Act I map"})).toBeVisible();await page.getByRole("button",{name:"Done",exact:true}).click();

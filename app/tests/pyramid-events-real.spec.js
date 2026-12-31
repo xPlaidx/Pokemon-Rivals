@@ -66,6 +66,7 @@ for(const [id,heading,labels] of [
   expect(after.tower.pyramid.run.reward.floorAward.bpEarned).toBe(3);
   await expect(area).not.toContainText(/\bBP\b/);
   await expect(page.locator(".pyramid-reward-strip")).toContainText("+3 BP");
+  const relicPopup=page.getByRole("dialog",{name:"Relic reward"});if(after.tower.pyramid.run.reward.relicOffers?.length){await expect(relicPopup).toBeVisible();await relicPopup.getByRole("button",{name:"Skip this relic"}).click();await expect(relicPopup).toHaveCount(0);}
   for(const width of [320,393,852]){
    await page.setViewportSize({width,height:852});
    const geometry=await area.evaluate(n=>{const h=n.querySelector("header"),heading=n.querySelector(".pyramid-room-heading"),p=h.querySelector("p"),pill=h.querySelector(".pyramid-room-cleared");return {headerWidth:h.getBoundingClientRect().width,descriptionWidth:p.getBoundingClientRect().width,descriptionTop:p.getBoundingClientRect().top,headingBottom:heading.getBoundingClientRect().bottom,pillRight:pill?.getBoundingClientRect().right,headerRight:h.getBoundingClientRect().right};});
@@ -75,6 +76,13 @@ for(const [id,heading,labels] of [
   }
   await page.setViewportSize({width:393,height:852});
   await area.scrollIntoViewIfNeeded();await photo(page,"mystery-"+id);
+  expect(await area.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-connected-map"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await photo(page,"mystery-priority-"+id);
+  const done=page.getByRole("region",{name:"Growth rewards",exact:true}).getByRole("button",{name:"Done",exact:true});await done.click();await expect(area).toHaveCount(0);
+  const reopen=page.getByRole("button",{name:heading+" View result"});await expect(reopen).toBeVisible();expect(await map.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-shop-reopen"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await photo(page,"mystery-map-priority-"+id);
+  await reopen.click();await expect(area).toBeVisible();expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.roomReceipt).toEqual(receipt);
+
   await page.reload();if(!await area.isVisible()&&!await page.locator(".pyramid-page").isVisible())await openPyramid(page);
   await expect(area.getByRole("heading",{name:heading})).toBeVisible();
   expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.roomReceipt).toEqual(receipt);

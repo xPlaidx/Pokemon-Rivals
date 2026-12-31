@@ -6581,6 +6581,13 @@ html {
   overflow-x: clip;
   overscroll-behavior-x: none;
 }
+/* A translated main can extend the mobile layout viewport even with the
+   document clipped. Clip the shell while a full-page back preview exists so
+   sticky headers and fixed navigation retain the real viewport dimensions.
+   clip (not hidden/auto) does not create a new vertical scroll container. */
+.main-shell:has(.swipe-peek) {
+  overflow-x: clip;
+}
 /* Touch action stops at the first scrolling ancestor. These nested scrollers
    must also reserve horizontal input for their enclosing SwipePage. */
 .dex-habitats ul,
@@ -8063,8 +8070,8 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 .idle-hp-bar.hp-red i { background: #f85838; }
 .idle-party-grid li.fainted .idle-party-state { color: #e05252; font-weight: 700; }
 
-/* Battles tab: resume card spacing above Practice battle */
-.page-friends .resume-banner {
+/* Battles tab: resume spacing applies to the live screen and its swipe snapshot. */
+.screen-friends .resume-banner {
   margin-bottom: 10px;
 }
 
@@ -14131,7 +14138,7 @@ html body .tower-setup .idle-storage-picker .box-slot > small { font-size: .62re
 .frontier-card .frontier-head h3 { font-size: 1.7rem; font-weight: 900; letter-spacing: .01em; text-transform: uppercase;
   background: linear-gradient(180deg, #fff 20%, #ffd86b 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 6px #000a); }
-.frontier-card .frontier-bp, .frontier-result .frontier-bp { background: linear-gradient(180deg, #ffe48a, #f2b53c); border: 0; color: #3a2600; box-shadow: 0 0 14px #ffd86b88, inset 0 1px 0 #fff9; font-weight: 800; }
+.frontier-card .frontier-bp, .frontier-result .frontier-bp, .frontier-shop .frontier-bp { background: linear-gradient(180deg, #ffe48a, #f2b53c); border: 0; color: #3a2600; box-shadow: 0 0 14px #ffd86b88, inset 0 1px 0 #fff9; font-weight: 800; }
 .frontier-card .frontier-bp b, .frontier-result .frontier-bp b { color: #3a2600; }
 .frontier-card .frontier-stats > span { background: #0a1030b3; border: 1px solid #ffd86b38; backdrop-filter: blur(6px); }
 .frontier-card .frontier-stats small { display: inline-flex; align-items: center; gap: 4px; color: #ffd86b; font-weight: 700; letter-spacing: .04em; }
@@ -15849,3 +15856,50 @@ html body .storage-transfer .party-slots > button > .pokerus-slot-mark { z-index
 .rn-feature-group .rn-text strong{font-size:.9rem}
 .rn-feature-group .rn-text span{font-size:.83rem;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.rn-feature-group{animation:none}}
+
+
+/* Browser guest limitations remain visible before starting the adventure. */
+.welcome-v2 .guest-limit-notice {
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 12px 13px;
+  background: color-mix(in srgb, var(--surface) 91%, var(--text) 9%);
+  text-align: left;
+}
+.guest-limit-notice h3 {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .96rem; font-weight: 800; margin: 0 0 8px; color: var(--text);
+}
+.guest-limit-notice ul {
+  margin: 0; padding: 0 0 0 1.1em; display: grid; gap: 6px;
+  color: var(--muted); font-size: .81rem; line-height: 1.42;
+}
+.guest-limit-notice li strong { color: var(--text); font-weight: 750; }
+
+
+/* BP Shop: keep balance and inventory visible; explain rewards on demand. */
+html body .frontier-shop > .catch-summary-heading {
+  padding-bottom: 12px;
+  gap: 8px;
+}
+.frontier-shop-header-actions {
+  margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none;
+}
+.frontier-shop .frontier-shop-header-actions .icon-button {
+  margin-left: 0; min-width: 44px; min-height: 44px;
+}
+.frontier-shop .frontier-shop-header-actions .icon-button[aria-expanded="true"] {
+  border-color: var(--accent); color: var(--accent);
+}
+.frontier-shop .frontier-bp-info {
+  text-align: left; padding: 12px; margin: 4px 0 8px;
+  border-radius: 13px; border: 1px solid var(--line); background: var(--well);
+}
+.frontier-shop .frontier-bp-info[hidden] { display: none !important; }
+.frontier-shop .frontier-bp-info p { line-height: 1.5; margin-bottom: 0; }
+
+/* Center the primary wallet badge in the space between the header and product list. */
+.frontier-shop .frontier-shop-balance {display:flex;justify-content:center;align-items:center;margin:14px auto 0;}
+:root:root body .frontier-shop .frontier-shop-balance .frontier-bp {display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:10px 24px;min-width:132px;font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;}
+.frontier-shop #frontier-bp-info[hidden]+.frontier-shop-group h3 {margin-top:0;}

@@ -6,27 +6,27 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 
-export async function battleRoomFixture(cleanup, { seedPlayer } = {}) {
+export async function battleRoomFixture(cleanup, { seedPlayer, processEnv } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "rivals-battle-rooms-"));
-  const child = spawn(process.execPath, ["server/index.js"], { env:{...process.env,
-    NODE_ENV:"test", PORT:"0", RIVALS_HOST:"127.0.0.1", RIVALS_DATA_DIR:dir,
-    RIVALS_TRUSTED_PROXY_IPS:"", RIVALS_TEST_REGISTRATION:"1", RIVALS_NO_EVENTS:"1",
-  }, stdio:["ignore","pipe","pipe"] });
-  const errors = [];
-  child.stderr.on("data", chunk => errors.push(String(chunk)));
-  cleanup(async () => {
-    if (child.exitCode === null) { child.kill(); await once(child, "exit"); }
-    await rm(dir, {recursive:true,force:true});
-  });
-  const base = await new Promise((resolve,reject) => {
-    const timer = setTimeout(() => reject(Error("Local account server timed out.")),15000);
-    child.once("error", reject);
-    child.once("exit", code => { clearTimeout(timer); reject(Error(`Server exited: ${code} ${errors.join("")}`)); });
-    child.stdout.on("data", chunk => {
-      const m = String(chunk).match(/127\.0\.0\.1:(\d+)/);
-      if (m) { clearTimeout(timer); resolve(`http://127.0.0.1:${m[1]}/api/`); }
+  let child, base, nodeEnv="test",extraEnv={};
+  async function stop(){
+    if(child?.exitCode===null){const exited=once(child,"exit");child.kill();await exited;}
+  }
+  async function start(){
+    child=spawn(process.execPath,["server/index.js"],{env:{...process.env,...(processEnv||{}),...extraEnv,
+      NODE_ENV:nodeEnv,PORT:"0",RIVALS_HOST:"127.0.0.1",RIVALS_DATA_DIR:dir,
+      RIVALS_TRUSTED_PROXY_IPS:"",RIVALS_TEST_REGISTRATION:"1",RIVALS_NO_EVENTS:"1",
+    },stdio:["ignore","pipe","pipe"]});
+    const errors=[];child.stderr.on("data",chunk=>errors.push(String(chunk)));
+    base=await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error("Local account server timed out.")),15000);
+      child.once("error",reject);
+      child.once("exit",code=>{clearTimeout(timer);reject(Error(`Server exited: ${code} ${errors.join("")}`));});
+      child.stdout.on("data",chunk=>{const m=String(chunk).match(/127\.0\.0\.1:(\d+)/);if(m){clearTimeout(timer);resolve(`http://127.0.0.1:${m[1]}/api/`);}});
     });
-  });
+  }
+  cleanup(async()=>{await stop();await rm(dir,{recursive:true,force:true});});
+  await start();
   const names = ["LobbyHost","LobbyRival","LobbyPartner","LobbyFourth","LobbyStranger"];
   const tokens = [];
   const call = async (path, body, player, token = tokens[player]) => {
@@ -59,5 +59,5 @@ export async function battleRoomFixture(cleanup, { seedPlayer } = {}) {
     db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p),name);
   }
   db.close();
-  return { call, ok, names, tokens, base, dataDir:dir };
+  return {call,ok,names,tokens,get base(){return base;},dataDir:dir,async restart(options={}){await stop();nodeEnv=options.nodeEnv||nodeEnv;extraEnv={...extraEnv,...options.env};await start();}};
 }

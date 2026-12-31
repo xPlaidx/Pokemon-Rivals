@@ -117,7 +117,7 @@ import {
 import MainTabs from "./MainTabs";
 import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
-import { openRegionsOf } from "../shared/region-content.js";
+import { itemUsable, openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
 import CatchSummary from "./CatchSummary";
 import { caughtDexEntry } from "./catch-dex-entry.js";
@@ -216,6 +216,7 @@ import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeI
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
+import "./battles-venue-layout.css";
 import "./popups.css";
 import "./search-fields.css";
 import "./objectives.css";
@@ -470,6 +471,7 @@ function App() {
   }
   const [changedOpen, setChangedOpen] = useState(false);
   const [openSeason,setOpenSeason]=useState(false);
+  const [pyramidCoopEntry,setPyramidCoopEntry]=useState(false);
   const [pyramidError,setPyramidError]=useState("");
   const [resumePyramidSummary,setResumePyramidSummary]=useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -1065,9 +1067,9 @@ function App() {
   const onDevice = IN_APP && !serverUrl;
   const authModes = [
     ...(onDevice ? [] : ["register", "login"]),
-    // Guest is a test/offline mode: it shares the hidden test entry (five quick taps on the version label)
-    // with Simulated, unless the app has no server at all.
-    ...(onDevice || devModes ? ["guest"] : []),
+    // Browser visitors can try a local guest adventure before creating an account.
+    // Connected native apps retain the existing hidden test entry.
+    ...(!IN_APP || onDevice || devModes ? ["guest"] : []),
     ...(devModes ? ["simulated"] : []),
   ];
   // Remember each page's scroll so a back navigation returns to the same spot
@@ -1402,7 +1404,7 @@ function App() {
     else if (huntHandoff === "opening") revealHuntWhenDrawn();
     if (huntHandoff === "opening" && (page !== "battle" || !holdHuntControls)) setHuntHandoff(null);
   }, [page, huntHandoff, battleIntro, huntShutter, holdHuntControls]);
-  const showSoloBreakdown = !presenting && activeBattle?.ended && activeBattle.kind !== "wild" &&
+  const showSoloBreakdown = !presenting && activeBattle?.ended && activeBattle.kind !== "wild" && facilityOf(activeBattle)!=="pyramid" &&
     !normalizedFriendBattle && (showFrontierResult || (battleResult && (battleResult.showingRewards || !growth?.stats?.length)));
   // Fix the pace for friend battles, including the simulated friend formats, without changing saved settings.
   // Set it before the stage mounts so the opening animations use the same pace as the rest of the battle.
@@ -2140,7 +2142,7 @@ function App() {
         a.friends = a.friends || [];
         a.challenges = [...new Map(a.challenges.map(c => [c.id,c])).values()];
         setAlerts(a);
-        const keys = [...(a.groupMessages || []).map(m => `g:${m.group}:${m.lastId}`), ...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`), ...a.outgoing.map((n) => `o:${n}`), ...a.friends.map((n) => `f:${n}`)];
+        const keys = [...(a.pyramidCoopStatus?.incoming?["pc:"+a.pyramidCoopStatus.id]:[]),...(a.groupMessages || []).map(m => `g:${m.group}:${m.lastId}`), ...(a.messages || []).map(m => `m:${m.friend}:${m.lastId}`), ...a.requests.map((n) => `r:${n}`), ...a.challenges.map((c) => `c:${c.id}`), ...(a.trades || []).map((t) => `t:${t.id}:${t.status}`), ...a.outgoing.map((n) => `o:${n}`), ...a.friends.map((n) => `f:${n}`)];
         if ((a.trades || []).length) loadTrades();
         // The first check only records what is already waiting; after that, anything new is announced.
         if (alertsSeen.current) {
@@ -2151,6 +2153,8 @@ function App() {
           for (const m of a.groupMessages || [])
             if (!alertsSeen.current.has(`g:${m.group}:${m.lastId}`) && prefs.friendNotices !== false && prefs.appFriends !== false && messageWithRef.current !== `group:${m.group}`)
               pushNotice(`New messages in ${m.name}.`, { title: "Group message", category: "social", action: { page: "friends", group: m.group } });
+          if(a.pyramidCoopStatus?.incoming&&!alertsSeen.current.has("pc:"+a.pyramidCoopStatus.id)&&prefs.friendNotices!==false&&prefs.appFriends!==false)
+            pushNotice(a.pyramidCoopStatus.partner+" invited you to a Doubles co-op climb.",{title:"Pyramid invitation",category:"social",action:"go:friends"});
           for (const c of a.challenges)
             if (!alertsSeen.current.has(`c:${c.id}`) && prefs.friendNotices !== false && prefs.appFriends !== false)
               pushNotice(`${c.host} wants to battle you in a ${c.mode === "rental" ? "rental" : "friendly"} battle!`, { title: "Battle request", category: "social", action: { page: "friends", invite: c.id } });
@@ -3513,7 +3517,7 @@ function App() {
     // Capture/recruit actions settle through the existing revision-scoped API
     // after the encounter ends. Keep the finished stage on screen while the
     // authoritative reward state changes; never replay the actual battle.
-    const keepResult=page==="battle"&&battle?.ended&&battle?.tower?.facility==="pyramid"&&path==="pyramid/action"&&["catch","recruit","skipCatch","draft","draftSkip","skipDraft","learnEvolutionMove","skipEvolutionMove","roster"].includes(body?.action);
+    const keepResult=page==="battle"&&battle?.ended&&battle?.tower?.facility==="pyramid"&&path==="pyramid/action"&&["catch","recruit","skipCatch","draft","draftSkip","skipDraft","learnEvolutionMove","skipEvolutionMove","relic","skipRelic","roster"].includes(body?.action);
     const response=await run(async()=>{
       if(page==="pyramid"&&body?.action==="catch")document.querySelector(".pyramid-saved-capture-stage")?.scrollIntoView({block:"nearest",behavior:"instant"});
       const animate=(keepResult||page==="pyramid")&&body?.action==="catch"&&document.querySelector(".battle-canvas[data-ready=true]")
@@ -3598,7 +3602,8 @@ function App() {
     if(!result.ok){try{const next=await api("me");if(next?.tower?.pyramid)setP(next);}catch{}}
     return result;
   };
-  const pyramidActions={hub:async fromSeason=>{
+  const pyramidActions={coop:()=>{setPyramidCoopEntry(true);setOpenSeason(false);setPage("pyramid-hub");},hub:async fromSeason=>{
+    setPyramidCoopEntry(false);
     // Resume the authoritative existing run with a read only. This restores
     // an in-progress battle, unresolved capture/reward, or the route directly.
     // A new climb still opens the overview and requires its usual explicit start.
@@ -3609,7 +3614,7 @@ function App() {
     }
     if(fromSeason)setOpenSeason(v=>v||true);else setOpenSeason(false);
     setPage("pyramid-hub");
-  },open:()=>loadPyramid(),start:(collectionSpecies,starterChoices={})=>playerNow.current?.tower?.pyramid?.collectionVersion===1?loadPyramid("pyramid/start",{collectionSpecies,rewardDraft:1,...(playerNow.current?.tower?.pyramid?.expeditionVersion===1?{expeditionVersion:1}:{}),...(playerNow.current?.tower?.pyramid?.startingLoadoutVersion===1?{startingLoadoutVersion:1}:{}),...(Object.keys(starterChoices).length?{starterChoices}:{})}):Promise.resolve({ok:false,error:"Update the game server to start a Pyramid expedition."})};
+  },open:()=>loadPyramid(),start:(collectionSpecies,starterChoices={},ascension)=>playerNow.current?.tower?.pyramid?.collectionVersion===1?loadPyramid("pyramid/start",{collectionSpecies,rewardDraft:1,...(playerNow.current?.tower?.pyramid?.lootVersion===1?{lootVersion:1}:{}),...(playerNow.current?.tower?.pyramid?.ascensionVersion===1&&ascension!==undefined?{ascensionVersion:1,ascension}:{}),...(playerNow.current?.tower?.pyramid?.expeditionVersion===1?{expeditionVersion:1}:{}),...(playerNow.current?.tower?.pyramid?.startingLoadoutVersion===1?{startingLoadoutVersion:1}:{}),...(Object.keys(starterChoices).length?{starterChoices}:{})}):Promise.resolve({ok:false,error:"Update the game server to start a Pyramid expedition."})};
   const frontierActions = {
     onFactoryStart: format => frontierSetup("factory/start", format==="doubles"?{format}:{}),
     onFactoryPick: (indexes) => frontierBattle("factory/pick", { indexes }),
@@ -4769,7 +4774,7 @@ function App() {
                         : m === "simulated"
                           ? "Simulated"
                           : m === "guest"
-                            ? "Local"
+                            ? (IN_APP ? "Local" : "Guest")
                             : "Sign in"}
                     </button>
                   ))}
@@ -4781,6 +4786,16 @@ function App() {
                       ? "Jump right in."
                       : "Welcome back, Trainer."}
                 </h2>
+                {!IN_APP && authMode === "guest" && (
+                  <section className="guest-limit-notice" aria-labelledby="guest-limit-title">
+                    <h3 id="guest-limit-title"><Icon name="info" size={18} /> Playing as a guest</h3>
+                    <ul>
+                      <li><strong>Solo adventure.</strong> Explore, catch, train and battle locally.</li>
+                      <li><strong>Account required.</strong> Friend battles, trading, messaging, co-op, Battle Pyramid, Seasons and online rankings.</li>
+                      <li><strong>Browser-only save.</strong> No device sync or account transfer. Clearing browser data can erase your progress.</li>
+                    </ul>
+                  </section>
+                )}
                 {authMode === "simulated" && (
                   <p className="muted">
                     Test locally with unlimited tickets and a stocked Bag.
@@ -4827,19 +4842,19 @@ function App() {
                           ? "Play simulated"
                           : authMode === "guest"
                             ? hasGuestSave
-                              ? "Continue local adventure"
-                              : "Play locally"
+                              ? (IN_APP ? "Continue local adventure" : "Continue as guest")
+                              : (IN_APP ? "Play locally" : "Play as guest")
                             : "Continue adventure"}
                   </Button>
                 </form>
                 )}
-                <p className="fine-print">
+                {(IN_APP || authMode !== "guest") && <p className="fine-print">
                   {authMode === "simulated"
                     ? "Simulated progress stays in a separate local save."
                     : authMode === "guest"
                       ? "No account needed. Your progress is saved on this device. An existing local save resumes automatically."
                       : "Account progress saves to the game server. You stay signed in on this device."}
-                </p>
+                </p>}
                 <p
                   className="wv2-footer"
                   onClick={() => {
@@ -5565,7 +5580,11 @@ function App() {
                     onCandies={() => setDetailPanel("candies")}
                     evAllocationBlocked={!!(p.encounter || (activeBattle && !activeBattle.ended) || p.gymRun?.active || p.leagueRun?.active || inDaycare(p, chosen.id) || idleReserved(p, chosen.id))}
                     traitBlocked={!!(p.encounter || (activeBattle && !activeBattle.ended) || p.gymRun?.active || p.leagueRun?.active || inDaycare(p, chosen.id) || idleReserved(p, chosen.id))}
-                    onSelectTrait={p.activeTraitSelection === 1 ? async (kind, value) => run(async()=>setP(await api("pokemon/active-trait",{id:chosen.id,kind,value}))) : undefined}
+                    traitItems={{nature:itemUsable(p,"naturemint")?(p.items?.naturemint||0):0,ability:itemUsable(p,"abilitypill")?(p.items?.abilitypill||0):0}}
+                    onSelectTrait={p.activeTraitSelection === 1 ? async (kind, value, unlock) => run(async()=>{
+                      if(unlock) await applyItemAction("items/candy",{id:chosen.id,item:kind==="nature"?"naturemint":"abilitypill",quantity:1,...(kind==="nature"?{stat:value}:{})});
+                      else setP(await api("pokemon/active-trait",{id:chosen.id,kind,value}));
+                    },{reportError:false}) : undefined}
                     onAllocateEVs={p.activeEVAllocation === 1 ? async (evs) => {
                       let saved = false;
                       await run(async () => {
@@ -5779,7 +5798,7 @@ function App() {
                           : !activeBattle && (huntRetry || huntHatchBreak) ? "Hunt" : "Battle"
                     }
                     subtitle={
-                      activeBattle?.tower?.facility==="pyramid"&&(activeBattle?.trainer?.pyramidChampion||activeBattle?.trainer?.pyramidElite) ? activeBattle.trainer.name :
+                      activeBattle?.tower?.facility==="pyramid"&&(activeBattle?.trainer?.pyramidChampion||activeBattle?.trainer?.pyramidElite||activeBattle?.trainer?.pyramidTrainer) ? activeBattle.trainer.name :
                       normalizedFriendBattle || /^simulated-/.test(battle?.kind || "")
                         ? null
                         : battle?.kind === "trainer"
@@ -5925,8 +5944,7 @@ function App() {
                         ) : showFrontierResult ? (
                           <section className="battle-post-turn" aria-label="Battle progression">
                             {facilityOf(activeBattle)==="pyramid" ? (
-                              <><PyramidBattleResult result={activeBattle.tower.result} run={p.tower?.pyramid?.run} last={p.tower?.pyramid?.lastRun} busy={busy} error={pyramidError} onAction={pyramidAction} onDone={finishBattleResult}/>
-                              {showSoloBreakdown&&<SoloBattleBreakdown breakdown={activeBattle.breakdown} opponentRecap={activeBattle.opponentRecap} player={p?.name}/>}</>
+                              <PyramidBattleResult result={activeBattle.tower.result} run={p.tower?.pyramid?.run} last={p.tower?.pyramid?.lastRun} busy={busy} error={pyramidError} onAction={pyramidAction} onDone={finishBattleResult}/>
                             ) : !activeBattle.tower.result ? (
                               <section className="panel battle-rewards-card frontier-result" aria-label={`${facilityName(activeBattle)} result`}>
                                 <p role="status">Result details are unavailable. Check your streak and BP at the Frontier.</p>
@@ -6335,22 +6353,23 @@ function App() {
                   )}
                 </>
               )}
-              {page === "friends" && (
+              {page==="friends"&&p.pyramidCoopVersion===1&&(Object.hasOwn(alerts,"pyramidCoopStatus")?alerts.pyramidCoopStatus:p.pyramidCoopStatus)&&<section className="panel resume-banner pyramid-coop-alert"><Icon name="stairs" size={32}/><span><strong>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"Pyramid invitation":"Shared Pyramid expedition"}</strong><small>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).partner} · Floor {(alerts.pyramidCoopStatus||p.pyramidCoopStatus).floor}</small></span><button className="btn primary" disabled={busy} onClick={pyramidActions.coop}>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"View invite":"Resume"}</button></section>}
+              {page === "friends" && <div className="battles-venue-grid">
                 <BattleFrontier overview onOpen={() => pushRefreshedPage(() => setPage("frontier"))} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
-              )}
-              {page === "friends" && hasTournament && <WorldTournamentCard busy={busy} invites={tournamentInvites} onOpen={()=>{
+              {hasTournament && <WorldTournamentCard busy={busy} invites={tournamentInvites} onOpen={()=>{
                 setTournamentMode(tournamentInvites ? "friends" : "solo");
                 pushRefreshedPage(()=>setPage("world-tournament"));
               }}/>}
-              {page === "world-tournament" && hasTournament && <WorldTournament player={p} busy={busy} signedIn={tournamentAvailable && !guest && !p.simulated}
-                brackets={tournamentBrackets} friends={friendsData.friends} initialMode={tournamentMode}
-                onBack={()=>goBack("friends")} onSetup={tournamentSetup} onPlay={tournamentPlay} onFriend={tournamentFriend} onRoom={tournamentRoom}/>}
-              {page === "friends" && p && <BuildsCard player={p} onOpen={(view) => pushRefreshedPage(() => {
+              {p && <BuildsCard player={p} onOpen={(view) => pushRefreshedPage(() => {
                 setCollectionBuildPokemon(null);
                 setBuildsStartView(view);
                 setBuildsDeep(view ? 1 : 0);
                 setPage("builds");
               })} />}
+              </div>}
+              {page === "world-tournament" && hasTournament && <WorldTournament player={p} busy={busy} signedIn={tournamentAvailable && !guest && !p.simulated}
+                brackets={tournamentBrackets} friends={friendsData.friends} initialMode={tournamentMode}
+                onBack={()=>goBack("friends")} onSetup={tournamentSetup} onPlay={tournamentPlay} onFriend={tournamentFriend} onRoom={tournamentRoom}/>}
               {page === "builds" && p && (
                 <BuildsPage
                   player={p}
@@ -6387,9 +6406,9 @@ function App() {
               {["frontier","pyramid-hub"].includes(page) && <FrontierFacilities player={p} busy={busy} onBack={() => goBack("friends")} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))}
                   onOpenRewards={() => pushRefreshedPage(() => setPage("frontier-rewards"))} onOpenPassport={() => pushRefreshedPage(() => setPage("frontier-passport"))} onOpenRankings={!guest&&!p.simulated&&p.frontierFriendRankings===1?()=>pushRefreshedPage(() => setPage("frontier-rankings")):undefined} expansion={expansionActions} {...frontierActions} initialSeason={openSeason} seasonActions={seasonActions}
                   pyramidActions={!guest&&p.pyramidVersion===1&&p.tower?.pyramid?pyramidActions:null} />}
-              {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} onSaveMoves={savePyramidMoves} account={p} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices)=>{const result=await pyramidActions.start(species,choices);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
+              {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} coopApi={p.pyramidCoopVersion===1&&!guest&&!p.simulated?api:null} initialCoop={pyramidCoopEntry} onSaveMoves={savePyramidMoves} account={p} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices,ascension)=>{const result=await pyramidActions.start(species,choices,ascension);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
               {page==="pyramid"&&<BattlePyramid player={p} pyramid={p.tower?.pyramid} busy={busy} error={pyramidError} resumeSummary={resumePyramidSummary} onSummaryDone={()=>setResumePyramidSummary(false)} onAction={pyramidAction} onBack={()=>{setPyramidError("");setPage("frontier");}} onResume={()=>loadPyramid()}/>}
-              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board))} />}
+              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board)+"&metrics=all")} />}
               {page === "frontier-passport" && <FrontierPassportPage player={p} onBack={() => goBack("frontier")} />}
               {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
                   onClaim={async ids => {
@@ -6534,8 +6553,9 @@ function App() {
                     unread={alerts.messages || []}
                     unreadCount={unreadMessages()}
                   />
+                  {(!p.simulated || showRivals) && <section className="panel friend-battle-panel" aria-label="Friend battle controls">
                   {!p.simulated && roomSync !== "ready" && (
-                    <section className="panel battle-rooms" aria-label="Active battles">
+                    <section className="battle-rooms" aria-label="Active battles">
                       <p role="status">{roomSync === "error"
                         ? "Couldn’t refresh your active battles and invites."
                         : "Checking active battles and invites…"}</p>
@@ -6553,6 +6573,7 @@ function App() {
                     onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam} fullTeamRooms={fullTeamRooms}
                     onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} onDecline={declineLobby} friends={friendsData.friends} onInvite={inviteOpenLobby} rivalsAvailable={showRivals} inviteFocus={battleInviteFocus && { ...battleInviteFocus, clear: () => setBattleInviteFocus(null) }} />}
                   {showRivals && <BattleStatsCard data={rivalsStats} onOpen={() => pushRefreshedPage(() => setPage("battle-stats"))} />}
+                  </section>}
                   {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your battles</h3>
                     {!myRooms.length ? null : (
@@ -7001,7 +7022,7 @@ function App() {
             onLongPress={{ friends: openSettings }}
             live={{ friends: battleInProgress }}
             numberedBadges={{ friends: guest || p.simulated ? 0 : unreadMessages() }}
-            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) }}
+            badges={{ home: readyGoals(p).length + readyLongTermGoals(p).length + readyResearchField(p).length + readyOakRequests(p).length + newness.projects.length + newness.quests.length, items: newExchanges, explore: newAreas(p).length, friends: guest || p.simulated ? 0 : alerts.requests.length + alerts.challenges.length + (alerts.trades?.length || 0) + (alerts.pyramidCoopStatus?.incoming?1:0) }}
             active={(() => {
               // Which tab a page belongs to. Settings pages keep the tab they were opened from.
               const tabOf = (pg) =>
@@ -7965,7 +7986,7 @@ function App() {
             <h2 id="logout-title">Log out of Pokémon Rivals?</h2>
             <p className="muted">
               {guest
-                ? "Your progress stays saved on this device. Choose Local on the sign-in screen to carry on where you left off."
+                ? (IN_APP ? "Your progress stays saved on this device. Choose Local on the sign-in screen to carry on where you left off." : "Your guest progress stays saved in this browser. Choose Guest on the sign-in screen to continue.")
                 : "Your progress is saved. Sign back in with your trainer name and password to carry on."}
             </p>
             <div className="button-row">

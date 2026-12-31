@@ -88,6 +88,83 @@ const CHARGE_NARRATION = {
   "Bounce": n => `${n} sprang up!`,
   "Shadow Force": n => `${n} vanished instantly!`,
 };
+// Only narrate items explicitly revealed by the engine's public protocol.
+const itemSource = parts => parts.find(x => x.startsWith("[from] item: "))?.slice(13) || null;
+const itemActor = ident => ident?.split(": ").slice(1).join(": ") || "The Pokémon";
+const revealedItem = parts => (parts[3] || "").replace(/^item: /, "");
+const itemEventActor = parts => ({ actor: parts[2]?.slice(0, 2), actorSlot: parts[2]?.slice(2, 3) });
+const priorItemConsumption = (log, id, ident, item) => {
+  // Scan back through this action only. Leppa/Custap's second [consumed]
+  // cue and resist-berry [weaken] lines can describe an already-announced
+  // consumption; a later, recycled berry is a distinct activation.
+  for (let i = id - 1; i >= 0; i--) {
+    const p = log[i].split("|");
+    if (["move","switch","drag","faint","turn","upkeep"].includes(p[1])) break;
+    if (!log[i - 1]?.startsWith("|split|") && p[1] === "-enditem" && p[2] === ident && revealedItem(p) === item &&
+        !p.includes("[silent]") && !p.includes("[weaken]")) return true;
+  }
+  return false;
+};
+function heldItemActivation(log, id, parts) {
+  const kind = parts[1], item = kind === "-start" ? itemSource(parts) : revealedItem(parts), name = itemActor(parts[2]);
+  if (!item || !parts[2] || parts.includes("[silent]")) return null;
+  let text, preDamage = false;
+  if (kind === "-enditem") {
+    // Trick and Switcheroo retain their dedicated item-exchange lines.
+    if (parts.includes("[from] move: Trick") || parts.includes("[from] move: Switcheroo")) return null;
+    const from = parts.find(x => x.startsWith("[from]"));
+    if (parts.includes("[eat]")) {
+      text = `${name} ate its ${item}!`;
+      preDamage = log.slice(id + 1, id + 5).some(line => {
+        const next = line.split("|");
+        return next[1] === "-enditem" && next[2] === parts[2] && revealedItem(next) === item && next.includes("[weaken]");
+      });
+    } else if (parts.includes("[weaken]")) {
+      if (priorItemConsumption(log, id, parts[2], item)) return null;
+      text = `${name}'s ${item} weakened the attack!`;
+      preDamage = true;
+    } else if (from === "[from] stealeat") {
+      const eater = itemActor(parts.find(x => x.startsWith("[of] "))?.slice(5));
+      text = `${eater} ate ${name}'s ${item}!`;
+    } else if (from === "[from] move: Fling") {
+      text = `${name} flung its ${item}!`;
+    } else if (from?.startsWith("[from] move: ")) {
+      // A revealed knock-off/removal is not an item activation.
+      text = `${name} lost its ${item}!`;
+    } else if (from) {
+      // Unknown protocol sources need their own semantic rule, not a guess.
+      return null;
+    } else if (item === "Focus Sash") {
+      text = `${name} hung on using Focus Sash!`;
+    } else if (item === "Power Herb") {
+      text = `${name} used its Power Herb!`;
+      preDamage = true;
+    } else if (item === "White Herb") {
+      text = `${name}'s White Herb restored its stats!`;
+    } else if (item === "Micle Berry") {
+      // An actual second effect on the next attack, not a second eating.
+      text = `${name}'s Micle Berry boosted its aim!`;
+      preDamage = true;
+    } else {
+      text = `${name} used its ${item}!`;
+    }
+  } else if (kind === "-activate" && parts[3]?.startsWith("item: ")) {
+    if (parts.includes("[consumed]") && priorItemConsumption(log, id, parts[2], item)) return null;
+    text = item === "Focus Band"
+      ? `${name} hung on using Focus Band!`
+      : `${name}'s ${item} activated!`;
+    preDamage = item === "Focus Band";
+  } else if (kind === "-item" && parts.includes("[from] move: Recycle")) {
+    text = `${name} recovered its ${item}!`;
+  } else if (kind === "-start" && item === "Destiny Knot" && /^(move: )?Attract$/.test(parts[3])) {
+    const holder = itemActor(parts.find(x => x.startsWith("[of] "))?.slice(5));
+    text = `${holder}'s Destiny Knot infatuated ${name}!`;
+  } else return null;
+  return { id, kind: "message", ...itemEventActor(parts), text, itemActivation: {
+    item, side: parts[2]?.slice(0, 2), slot: parts[2]?.slice(2, 3), preDamage
+  }};
+}
+
 export function statusNarration(parts, viewerSide = null) {
   const bare = parts[2]?.split(": ")[1] || "The Pokémon";
   // The other trainer's Pokémon read "Foe NAME", as on the cartridge.
@@ -111,6 +188,10 @@ export function statusNarration(parts, viewerSide = null) {
       stat = STAT_NAMES[parts[3]] || String(parts[3] || "").toUpperCase(),
       up = kind === "-boost";
     return `${name}'s ${stat} ${n >= 2 ? (up ? "sharply rose" : "harshly fell") : up ? "rose" : "fell"}!`;
+  }
+  if (kind === "-status" && itemSource(parts)) {
+    const item = itemSource(parts), inflicted = {par:"paralyzed",brn:"burned",psn:"poisoned",tox:"badly poisoned",frz:"frozen",slp:"put to sleep"}[parts[3]];
+    if (inflicted) return `${bare.toUpperCase()} was ${inflicted} by ${item}!`;
   }
   if (kind === "-status" && MAJOR[parts[3]]) return MAJOR[parts[3]](name);
   if (kind === "-curestatus" && CURED[parts[3]]) return CURED[parts[3]](name);
@@ -181,7 +262,10 @@ export function residualNarration(parts, viewerSide) {
   const key = from.replace("[from]", "").replace(/^\s*(move|ability|item): /i, "").trim().toLowerCase();
   const bare = parts[2]?.split(": ")[1] || "The Pokémon";
   const foe = viewerSide && parts[2] && !parts[2].startsWith(viewerSide);
-  return RESIDUAL[key]?.(foe ? `Foe ${bare.toUpperCase()}` : bare.toUpperCase()) ?? null;
+  const name = foe ? `Foe ${bare.toUpperCase()}` : bare.toUpperCase();
+  const item = itemSource(parts);
+  if (item) return `${bare.toUpperCase()} was hurt by ${item}!`;
+  return RESIDUAL[key]?.(name) ?? null;
 }
 const damageHp = (text, own) => {
   const m = String(text || "").match(/^(\d+)(?:\/(\d+))?/);
@@ -233,6 +317,10 @@ export function battleEvents(b, side, teammate = null) {
         // screen shows it entering exactly like a switch.
         if (parts[1] === "drag") parts[1] = "switch";
         const kind = parts[1];
+        // A split HP line's exact branch is useful for the owner's bar, but
+        // any new source-item name must come from the visible public branch.
+        const publicParts = b.log[id - 1]?.startsWith("|split|") ? b.log[id + 1]?.split("|") || [] : parts;
+        const publicItem = publicParts[1] === kind && publicParts[2] === parts[2] ? itemSource(publicParts) : null;
         if (kind === "-formechange")
           return [
             {
@@ -261,19 +349,12 @@ export function battleEvents(b, side, teammate = null) {
         // A multi-hit move says how many times it hit, as on the cartridge.
         if (kind === "-hitcount" && Number(parts[3]) > 0)
           return [{ id, kind: "message", text: `Hit ${Number(parts[3])} time(s)!` }];
-        if (kind === "-enditem" && parts.includes("[eat]")) {
-          const name = parts[2]?.split(": ")[1] || "The Pokémon";
-          // A resist berry also emits [weaken] before its damage line, not a heal.
-          // Keep its real position in the protocol and identify the activation for playback.
-          const weakened = b.log.slice(id + 1, id + 5).some((line) => {
-            const next = line.split("|");
-            return next[1] === "-enditem" && next[2] === parts[2] && next[3] === parts[3] && next.includes("[weaken]");
-          });
-          return [
-            { id, kind: "message", text: `${name} ate its ${parts[3]}!`,
-              itemActivation: { item: parts[3], side: parts[2]?.slice(0, 2), slot: parts[2]?.slice(2, 3), preDamage: weakened } },
-          ];
-        }
+        // Simulator split markers expose a private branch followed by the
+        // public one. Held-item announcements use the public branch only.
+        const itemProtocol = ["-enditem", "-activate", "-item"].includes(kind) || kind === "-start" && !!itemSource(parts);
+        if (itemProtocol && b.log[id - 1]?.startsWith("|split|")) return [];
+        const activation = itemProtocol ? heldItemActivation(b.log, id, parts) : null;
+        if (activation) return [activation];
         // The substitute doll: it appears (on its move), takes hits, and breaks. The screen draws it from these events.
         const subPhase =
           /^(move: )?Substitute$/.test(parts[3] || "") &&
@@ -350,12 +431,18 @@ export function battleEvents(b, side, teammate = null) {
         }
         if (kind === "-activate" && parts[3] === "move: Bide")
           return [{ id, kind: "message", text: `${parts[2]?.startsWith(side) ? "" : "Foe "}${parts[2]?.split(": ")[1]?.toUpperCase() || "POKÉMON"} is storing energy!` }];
+        // The usual status text is still safe if a private split does not
+        // publicly attribute the status to its item. Never show two lines.
+        if (kind === "-status" && id > 1 && b.log[id - 2]?.startsWith("|split|") &&
+            b.log[id - 1].split("|")[1] === kind && b.log[id - 1].split("|")[2] === parts[2]) return [];
+        const narrationParts = kind === "-status" && itemSource(parts) !== publicItem
+          ? [...parts.filter(x => !x.startsWith("[from] item: ")), ...(publicItem ? ["[from] item: " + publicItem] : [])] : parts;
         const narration =
           {
             "-crit": "A critical hit!",
             "-supereffective": "It's super effective!",
             "-resisted": "It's not very effective…",
-          }[kind] || statusNarration(parts, side);
+          }[kind] || statusNarration(narrationParts, side);
         if (narration) {
           const statusChange = ["-status","-curestatus"].includes(kind) && ["psn","tox","par","slp","frz","brn"].includes(parts[3])
             ? { side:parts[2]?.slice(0,2), slot:parts[2]?.slice(2,3), nick:parts[2]?.split(": ")[1], status:kind==="-status"?parts[3]:"" } : null;
@@ -412,8 +499,13 @@ export function battleEvents(b, side, teammate = null) {
             ...(kind === "move" ? { targetType: Dex.moves.get(parts[3] || "")?.target, ...(isSequentialGen4Spread(b, (b.dex || Dex).moves.get(parts[3] || "")) ? { sequentialSpread: true } : {}), targetName: parts[4]?.split(": ")[1], preparing, ...(parts.includes("[still]") && !preparing && !immediateRelease ? { still: true } : {}) } : {}),
             // The target's HP right after this hit ("63/110"; a foe's is out of 100, as in the snapshot), so a turn with two
             // hits on one Pokémon can show each bar step instead of jumping to the end.
-            ...(kind === "-heal" ? damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))) : {}),
-            ...(kind === "-damage" ? { ...damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(parts, side) } : {}) } : {}),
+            ...(kind === "-heal" ? {
+              ...damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))),
+              ...(publicItem && !priorItemConsumption(b.log, id, parts[2], publicItem) ? {
+                residualText: `${itemActor(parts[2])}'s ${publicItem} restored HP!`
+              } : {}),
+            } : {}),
+            ...(kind === "-damage" ? { ...damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(itemSource(parts) !== publicItem ? [...parts.filter(x=>!x.startsWith("[from] item: ")),...(publicItem?["[from] item: "+publicItem]:[])] : parts, side) } : {}) } : {}),
             // Who came out, as the log says it ("Species, L50, M, shiny"), so the screen draws that Pokémon even when
             // the battle state has already moved on to the next one.
             details: kind === "switch" ? parts[3] : undefined,
@@ -425,10 +517,10 @@ export function battleEvents(b, side, teammate = null) {
       })
       .slice(-80);
 }
-export function snapshot(b, side = "p1") {
+export function snapshot(b, side = "p1", foeSide = side === "p1" ? "p2" : "p1") {
   useBasePP(b);
   const s = b[side],
-    enemy = b[side === "p1" ? "p2" : "p1"];
+    enemy = b[foeSide];
   const a = s.active[0],
     e = enemy.active[0];
   return {

@@ -3,15 +3,15 @@
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.8.1" src="https://img.shields.io/badge/Main-5.8.1-275775">
-  <img alt="Beta 5.8.3" src="https://img.shields.io/badge/Beta-5.8.3-4b81a5">
+  <img alt="Main 5.9.0" src="https://img.shields.io/badge/Main-5.9.0-275775">
+  <img alt="Beta 5.8.6" src="https://img.shields.io/badge/Beta-5.8.6-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
 
 > **Unofficial, non-commercial fan project.** Pokémon Rivals is privately distributed to invited testers; it is not a public App Store release. This repository is the public game showcase. See [credits and legal information](docs/CREDITS.md).
 
-<p align="center"><img src="docs/images/latest-5.8.1/recap.png" width="193" alt="Current expedition summary"><img src="docs/images/latest-5.8.1/summit.png" width="193" alt="Current Pyramid progress"></p>
+<p align="center"><img src="docs/images/latest-5.8.1/recap.png" width="193" alt="Expedition recap from 5.8.1"><img src="docs/images/latest-5.8.1/summit.png" width="193" alt="Pyramid progress from 5.8.1"></p>
 
 ### Established game features (historical captures)
 
@@ -62,7 +62,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.8.1** (619), Beta **5.8.3** (626), shared server **5.8.3** (625), web **5.8.3**. [Release details](docs/CURRENT_RELEASE.md).
+Main **5.9.0** (635), Beta **5.8.6** (634), shared server **5.8.5** (632), web **5.9.0** (635). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -86,13 +86,36 @@ The [screened source snapshot](app) is provided for reference. Private operation
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
 
-## Current Battle Pyramid highlights
+## Main 5.9.0 — a new chapter for the Battle Pyramid
 
-- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
-- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
-- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
-- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+### Battle Pyramid
 
-<p align="center"><img src="docs/images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="docs/images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="docs/images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
+- Doubles co-op: Climb alongside a friend with independent Pokémon, rewards and supplies. Vote on the shared route, battle as partners and pause or resume the expedition together.
+- Ascensions: Reach the summit with a starting trio to unlock A1–A10. Higher ranks offer stronger opponents, larger floor BP potential and summit bonuses. Expand the compact rank picker to review difficulty.
+- Relics, rewards and shops: Discover 56 relics with permanent drop-pool unlocks, tactical rewards, premium rotating supplies and held items, paid training and move tutors.
+- Expedition strategy: Store or transfer held items, use compact Bag tiles and fully recover surviving Pokémon after Act I and II Champions. Manage the searchable permanent starting-move library and loadout.
+- Daily variety and route flow: Daily seeds rotate Champions, trainers, encounters and loot; earlier runs keep their saved rules. Choose a connected room directly, with pending actions prioritized ahead of the map.
+- Progress and recap: See earned, at-risk and secured run BP distinctly, recruit catches to reserves and review relics, floor log, Act progress, final team and mastery milestones in the expedition recap.
 
-[Full current release details](docs/CURRENT_RELEASE.md) · [All screenshots](docs/SHOWCASE.md)
+### Battle Frontier
+
+- Redesigned Battles hub: Centered gold BP wallet, compact venues and dedicated Battle Rooms and Stats. Larger Battle and Trade actions, active-trainer discovery and a shared Messages inbox.
+- Rankings and Castle: Compare ordinary best streaks and career wins by format, Hall type records and verified Pyramid Ascension clears. Castle Doubles now awards 12 CP per win; Singles still awards 8.
+
+### Pokémon details
+
+- Nature and ability training: Use Nature Mints or Ability Pills directly from the Pokémon details. Choose a new nature from a dropdown, or switch unlocked traits for free without changing saved builds.
+
+### Battle presentation
+
+- Cartridge feedback: Status tags retain correct colors and Pokémon identity. Held-item activations, consumption, healing and recoil appear in actual battle dialogue; move names and resumed sprites remain readable.
+
+### Safari
+
+- Encounter odds: Time-window arrows identify Pokémon with higher normal encounter odds in Johto and the Great Marsh. Static zones retain area advantages; catch and encounter rules themselves are unchanged.
+
+### Navigation
+
+- Stable swipe-back: Battles cards retain their layout while dragging back from venues or stats. Cancel or complete without changing tab bar position, card sizing or saved scroll.
+
+Earlier synthetic screenshots remain labeled by release. [Full release details](docs/CURRENT_RELEASE.md).

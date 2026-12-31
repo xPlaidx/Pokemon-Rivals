@@ -13,15 +13,10 @@ import { CompetitivePicker, SourceTabs } from "./Builds";
 import { cupLabel, cupOpen, CUP_ROUNDS, REGIONAL_CUPS, tournamentOpponents, tournamentTeam, isCompetitiveWorld, TOURNAMENT_COMPETITIVE_RULES } from "../shared/world-tournament.js";
 import { tournamentStrategy } from "../shared/tournament-competitive-rosters.js";
 import "./world-tournament.css";
+import BattleVenue from "./BattleVenue";
 
 export function WorldTournamentCard({ busy, invites, onOpen }) {
-  return <section className="panel frontier-card frontier-overview tournament-card" aria-label="World Tournament">
-    <div className="tournament-orbit" aria-hidden="true"><Icon name="battle" size={82} /></div>
-    <header className="frontier-head"><h3>World Tournament</h3>
-      {invites > 0 && <div className="frontier-overview-utilities"><span className="status-chip">{`${invites} invite${invites === 1 ? "" : "s"}`}</span></div>}
-    </header>
-    <button type="button" className="btn primary frontier-overview-open" disabled={busy} onClick={onOpen}>View tournaments <Icon name="chevron" size={16} /></button>
-  </section>;
+  return <BattleVenue kind="tournament" title="World Tournament" glyph="crown" artwork={<span className="tournament-orbit"><Icon name="battle" size={82}/></span>} label="View tournaments" disabled={busy} invites={invites} onOpen={onOpen}/>;
 }
 function TournamentTeamPicker({ player, busy, onClose, onPick, size:initialSize = 3,cup=null,lockedFormat=null }) {
   const canChoose=player.frontierDoubles===1&&lockedFormat==null;

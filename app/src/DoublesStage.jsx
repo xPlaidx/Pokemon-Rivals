@@ -7,7 +7,7 @@ import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
-import { markFaintedBall, applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyHudStatus, entryHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import { Health, BattleText, CinematicScoreboard, cinematicCamera } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
@@ -119,11 +119,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       const now = stateMon(side, i);
       // The log says whether it is shiny ("Species, L50, M, shiny"), so a Pokémon the state no longer holds still sparkles.
       const shiny = /(^|,)\s*shiny\s*(,|$)/i.test(event.details || "");
-      const base = now && spriteName(now) === species ? { ...now, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
+      const base = now && spriteName(now) === species && (!event.nick || event.nick === (now.name || now.species)) ? { ...now, fainted: false, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
       // It comes in with the HP it had then, not what a hit later this turn left it with (that hit drains the bar).
       const entering = event.hpAfter != null ? { ...base, hp: event.hpAfter, maxhp: event.maxhpAfter || base.maxhp } : base;
       if (b.spectator) entering.publicHp = true;
-      put(side, i, event.statusAfter!==undefined?{...entering,status:event.statusAfter}:entering);
+      put(side, i, { ...entering, status: entryHudStatus(entering, event, upcoming) });
       const line = side === "self" && !b.spectator ? `Go! ${String(entering.name).toUpperCase()}!` : `${String(entering.name).toUpperCase()} was sent out!`;
       setText(line);
       const finalCue = side === "opponent" ? finalOpponentCue(b, upcoming) : null;
@@ -164,11 +164,17 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       // whatever the battle state says now (events from an older server).
       const to = hit && event.hpAfter != null ? event.hpAfter : hit && now && now.species === hit.species ? now.hp : null;
       trace("hit", { side: tSide, slot: t, from: hit?.hp, to });
-      if (to != null) put(tSide, t, { ...(event.hpAfter != null ? hit : now), hp: to, ...(event.hpAfter != null && !hit.maxhp && event.maxhpAfter ? { maxhp: event.maxhpAfter } : {}) });
+      if (to != null) put(tSide, t, { ...hit, hp: to, ...(event.hpAfter != null && !hit.maxhp && event.maxhpAfter ? { maxhp: event.maxhpAfter } : {}) });
       // The hit's HP bar finishes draining before the next thing (a faint, the next move) starts.
       // Direct target reactions are already played above; residual damage flickers independently.
       await Promise.all([event.residual ? field("hit", tSide, t) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || now?.maxhp || 100) + pauseMs(150, fixedMatch) : 0)]);
     } else if (event.kind === "-heal") {
+      // Item healing has its own cartridge line before the bar rises.
+      // A consumed berry already announced itself, so its heal carries no text.
+      if (event.residualText) {
+        setText(event.residualText);
+        await dwell(event.residualText, 600);
+      }
       const hit = shownRef.current[tSide][t];
       if (hit && event.hpAfter != null) {
         trace("heal", { side: tSide, slot: t, from: hit.hp, to: event.hpAfter });

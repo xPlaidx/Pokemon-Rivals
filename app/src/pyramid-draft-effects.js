@@ -9,6 +9,12 @@ const gen4=Dex.forGen(4);
 const relic=(run,id)=>run?.relics?.some(r=>r.id===id);
 const supplyEffect=(item,run)=>{
  switch(item){
+  case "greatBall":return "Higher capture chance than a Poké Ball.";
+  case "ultraBall":return "Higher capture chance than a Great Ball.";
+  case "superpotion":return "Restores at least 50 HP or 50% max HP, whichever is greater.";
+  case "hyperpotion":return "Restores at least 120 HP or 75% max HP, whichever is greater.";
+  case "maxpotion":return "Fully restores HP.";
+  case "maxether":return "Fully restores PP on one move.";
   case "ball":return "Attempt to recruit a defeated wild Pokémon.";
   case "potion":return "Restores at least 20 HP or "+(relic(run,"relic-medicBadge")?"40":"30")+"% of max HP, whichever is greater.";
   case "ether":return "Restores up to "+(relic(run,"relic-reserveCapsule")?15:10)+" PP to one move.";

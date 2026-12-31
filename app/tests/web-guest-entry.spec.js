@@ -1,0 +1,35 @@
+import {test, expect} from "@playwright/test";
+test("public welcome exposes guest play and retains account modes",async({page})=>{
+  await page.route("**/api/**",r=>r.abort());
+  await page.goto("/");
+  await expect(page.getByRole("button",{name:"New trainer",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Welcome back, Trainer."})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Playing as a guest"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Guest",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Play as guest",exact:true})).toBeVisible();
+  const notice=page.getByRole("region",{name:"Playing as a guest"});
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("Friend battles, trading, messaging, co-op, Battle Pyramid, Seasons and online rankings");
+  await expect(notice).toContainText("No device sync or account transfer");
+  await expect(notice).toContainText("Clearing browser data can erase your progress");
+  expect((await notice.boundingBox()).y+(await notice.boundingBox()).height).toBeLessThan((await page.getByRole("button",{name:"Play as guest",exact:true}).boundingBox()).y);
+  await expect(page.getByRole("button",{name:"Simulated",exact:true})).toHaveCount(0);
+  if(process.env.GUEST_SCREENSHOT)await page.screenshot({path:process.env.GUEST_SCREENSHOT,animations:"disabled"});
+  await page.getByRole("button",{name:"Play as guest",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("rivals.guest.v1")||"null")?.player?.guest)).toBe(true);
+  const id=await page.evaluate(()=>JSON.parse(localStorage.getItem("rivals.guest.v1")).player.trainerId);
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("rivals.mode"))).toBe("guest");
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("rivals.guest.v1")).player.trainerId)).toBe(id);
+  await expect(page.getByRole("button",{name:"Play as guest",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Sign in",exact:true})).toHaveCount(0);
+});
+test("narrow guest login fits without horizontal overflow",async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.route("**/api/**",r=>r.abort());
+  await page.goto("/");
+  await page.getByRole("button",{name:"Guest",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Play as guest",exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});

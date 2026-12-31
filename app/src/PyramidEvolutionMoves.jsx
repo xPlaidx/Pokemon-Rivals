@@ -22,9 +22,9 @@ function Choice({offer,mon,busy,onAction}){
    <div className="pyramid-evolution-sprites"><Sprite species={offer.from} gender={mon.gender} shiny={mon.shiny} size={54}/><Icon name="chevron" size={20}/><Sprite species={offer.to} form={mon.form} gender={mon.gender} shiny={mon.shiny} size={62}/></div>
    <div className="pyramid-evolution-name"><strong>{speciesLabel(offer.from)} → {speciesLabel(offer.to)}</strong><small>Lv. {offer.level}</small></div>
   </div>
-  {!move?<div className="pyramid-evolution-move-list">{offer.moves.map(id=><button key={id} className="pyramid-evolution-move move-card-surface" aria-label={"Choose "+moveLabel(id)} disabled={busy} type="button" onClick={()=>setSelected(id)}><MoveCardContent move={displayMove(id)}/><Icon name="chevron" size={17}/></button>)}</div>:<>
+  {!move?<div className="pyramid-evolution-move-list">{offer.moves.map(id=><button key={id} className="pyramid-evolution-move move-card-surface" aria-label={"Choose "+moveLabel(id)} disabled={busy} type="button" onClick={()=>setSelected(id)}><MoveCardContent move={displayMove(id)}/><span className="move-card-info" aria-hidden="true"><Icon name="chevron" size={17}/></span></button>)}</div>:<>
    {mon.moves.length>=4?<PyramidMoveCompare key={move} mon={mon} move={move} busy={busy} onReplace={apply}/>:<>
-    <div className="pyramid-evolution-move move-card-surface is-selected"><MoveCardContent move={displayMove(move)}/><Icon name="check" size={17}/></div>
+    <div className="pyramid-evolution-move move-card-surface is-selected"><MoveCardContent move={displayMove(move)}/><span className="move-card-info" aria-hidden="true"><Icon name="check" size={17}/></span></div>
     {descriptions[move]&&<p className="pyramid-evolution-description muted small">{descriptions[move]}</p>}
     <button className="btn primary" type="button" disabled={busy} onClick={()=>apply()}>Learn {moveLabel(move)}</button>
    </>}

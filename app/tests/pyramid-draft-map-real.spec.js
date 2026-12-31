@@ -24,9 +24,9 @@ function win(p,r,kind){
  const n=r.nodes.find(n=>n.kind===kind),setup=pyramidBattleSetup(p,r,n.id);
  const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"Pyramid CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();
 }
-async function ui(page,f,{fixedTime=new Date("2026-12-12T16:00:00Z"),transform,movingClock=false}={}){
+async function ui(page,f,{fixedTime=new Date("2026-12-12T16:00:00Z"),transform,movingClock=false,modernMap=false}={}){
  const profile=await f.ok("me",undefined,0);if(movingClock)await page.addInitScript(time=>{const NativeDate=Date,offset=time-NativeDate.now();class MovingDate extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}}window.Date=MovingDate;},fixedTime.valueOf());else await page.clock.setFixedTime(fixedTime);await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
- await page.route("**/api/**",async route=>{const req=route.request(),u=new URL(req.url());const r=await f.call(u.pathname.slice(5)+u.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));if(r.data?.seasonView)r.data.seasonView.announcement=null;if(r.data?.pyramidNextFloorVersion)delete r.data.pyramidNextFloorVersion;if(r.data?.player?.pyramidNextFloorVersion)delete r.data.player.pyramidNextFloorVersion;if(u.pathname==="/api/frontier/seasons/status"&&r.data)r.data.announcement=null;if(transform)transform(u,r);return route.fulfill(r.status===204?{status:204}:{status:r.status,json:r.data});});
+ await page.route("**/api/**",async route=>{const req=route.request(),u=new URL(req.url());const r=await f.call(u.pathname.slice(5)+u.search,req.method()==="GET"?undefined:req.postDataJSON(),undefined,req.headers().authorization?.replace(/^Bearer /,""));if(r.data?.seasonView)r.data.seasonView.announcement=null;if(!modernMap){if(r.data?.pyramidNextFloorVersion)delete r.data.pyramidNextFloorVersion;if(r.data?.player?.pyramidNextFloorVersion)delete r.data.player.pyramidNextFloorVersion;}if(u.pathname==="/api/frontier/seasons/status"&&r.data)r.data.announcement=null;if(transform)transform(u,r);return route.fulfill(r.status===204?{status:204}:{status:r.status,json:r.data});});
  await page.addInitScript(({token,id})=>{Object.assign(localStorage,{"rivals.token":token,"rivals.token.server":"","rivals.palette":"rivals","rivals.appearance":"dark","rivals.whats-changed.v1":"999.9.9","rivals.refreshed-motion.v1":"0","rivals.game-preferences.v1":JSON.stringify({battleSpeed:3,textSpeed:"instant",muteByDefault:true,visualStyle:"gen3"}),"rivals.tipsSeen.v1":JSON.stringify(["pokemon","research","journal","quests","friends","battle","battle-shortcut","oak-lab","trainers","idle"])});localStorage.setItem("rivals.welcome.v1:"+id,"1");},{token:f.tokens[0],id:profile.trainerId||profile.name});
  await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}),b=>b.click());
  await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:/Champion of Hoenn|Champion of Sinnoh|Grand Champion|Season/})}).getByRole("button",{name:"Continue",exact:true}),b=>b.click(),{noWaitAfter:true});
@@ -125,6 +125,10 @@ test("Connected Act path: actual map and floor reward draft; one choice, real ne
  expect(hit).toBe(true);await photo(page,"map-320-enter-visible");
  const safe=next.nodes.find(n=>n.kind==="recovery");expect(safe).toBeTruthy();await map.locator(`button[data-node-id="${safe.id}"]`).click();await map.getByRole("button",{name:/^Enter /}).click();
  const floorAward=page.getByLabel("Floor rewards",{exact:true});await expect(floorAward).toContainText("Floor 2 complete");await expect(floorAward).not.toContainText(/\bBP\b/);await expect(page.locator(".pyramid-reward-strip")).toContainText("+2 BP");expect((await runOf(f)).reward.floorAward.bpEarned).toBe(2);await expect(draftRegion(page)).toHaveCount(0);await photo(page,"safe-floor-recovery");
+ expect(await floorAward.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-connected-map,.pyramid-progress-actions"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ const recoverySnapshot=(await runOf(f)).reward.roomReceipt;await page.getByRole("region",{name:"Growth rewards",exact:true}).getByRole("button",{name:"Done",exact:true}).click();await expect(floorAward).toHaveCount(0);
+ const reopen=page.getByRole("button",{name:recoverySnapshot.title+" View result"});await expect(reopen).toBeVisible();await reopen.click();await expect(floorAward).toBeVisible();expect((await runOf(f)).reward.roomReceipt).toEqual(recoverySnapshot);
+
  await page.getByRole("button",{name:"Ascend to Floor 3"}).click();const third=await runOf(f);expect(third.floor).toBe(3);expect(new Set(third.map.current)).toEqual(new Set(safe.nextIds));expect((await f.ok("me",undefined,0)).items).toEqual(before.items);
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
@@ -204,10 +208,51 @@ for(const rewardKind of ["held","move"])test(`Backend-generated ${rewardKind} dr
 test("Elite draft and independent relic choice, no relic from ordinary wild battle",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){const r=stage(p,5,0),elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite"),first=r.nodes.find(n=>n.nextIds.includes(elite.id));const n=r.nodes.find(x=>x.id===first.id);const setup=pyramidBattleSetup(p,r,n.id);const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();if(r.reward.relicOffers.length)throw Error("Ordinary node must not grant relic");act(p,r,"skipDraft");act(p,r,"descend");win(p,r,"elite");}});
- await ui(page,f);await page.getByRole("region",{name:"Saved battle summary"}).getByRole("button",{name:"Continue",exact:true}).click();const saved=page.getByRole("dialog",{name:"Encounter reward"}),r=await runOf(f);expect(r.reward.relicOffers.length).toBeGreaterThan(0);await saved.getByRole("button",{name:"Skip this reward"}).click();
+ await ui(page,f,{modernMap:true});await page.getByRole("region",{name:"Saved battle summary"}).getByRole("button",{name:"Continue",exact:true}).click();const saved=page.getByRole("dialog",{name:"Encounter reward"}),r=await runOf(f);expect(r.reward.relicOffers.length).toBeGreaterThan(0);await saved.getByRole("button",{name:"Skip this reward"}).click();
  if((await runOf(f)).reward.catch)await saved.getByRole("button",{name:"Leave wild Pokémon"}).click();
- await expect(saved).toHaveCount(0);const relics=page.getByRole("region",{name:"Choose a Pyramid Relic"});await expect(relics).toBeVisible();await photo(page,"elite-relic-choice");const offer=r.reward.relicOffers[0];await relics.getByRole("button",{name:new RegExp(offer.label)}).first().click();await relics.getByRole("button",{name:"Take "+offer.label}).click();expect((await runOf(f)).relics.some(x=>x.id===offer.id&&x.source==="elite")).toBe(true);
+ await expect(saved).toHaveCount(0);const relics=page.getByRole("region",{name:"Choose a Pyramid Relic"});await expect(relics).toBeVisible();
+ const popup=page.getByRole("dialog",{name:"Relic reward"}),map=page.getByRole("region",{name:"Choose your next room"});
+ await expect(popup).toBeVisible();await expect(popup.getByRole("heading",{name:"Choose One Relic"})).toBeVisible();await expect(popup).toHaveClass(/pyramid-relic-reward-picker/);await expect(popup.locator(".pyramid-relic-medallion")).toBeVisible();await expect(popup.locator(".pyramid-relic-origin")).toContainText("Elite reward");await expect(page.locator(".pyramid-reward-picker-backdrop")).toHaveCount(1);
+ await expect(map).toHaveCount(0);
+ for(const [width,height] of [[393,852],[320,568],[852,393]]){
+  await page.setViewportSize({width,height});
+  expect(await popup.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await expect(popup.getByRole("button",{name:"Skip this relic"})).toBeVisible();
+  await photo(page,"elite-relic-popup-"+width);
+ }
+ await page.setViewportSize({width:393,height:852});await photo(page,"elite-relic-choice");
+ const offer=r.reward.relicOffers[0];await relics.getByRole("button",{name:new RegExp(offer.label)}).first().click();await relics.getByRole("button",{name:"Take "+offer.label}).click();expect((await runOf(f)).relics.some(x=>x.id===offer.id&&x.source==="elite")).toBe(true);
+ await expect(popup).toHaveCount(0);await expect(map).toBeVisible();
+ await expect(page.getByRole("region",{name:"Relic received"})).toHaveCount(0);
+ const log=page.getByLabel("Expedition log",{exact:true});await log.locator(":scope > summary").click();const entry=log.locator(".pyramid-log-row[data-log-kind=relic]").filter({hasText:offer.label});
+ await expect(entry).toHaveCount(1);await entry.getByRole("button").click();const detail=entry.getByRole("region");await expect(detail).toContainText(offer.description);await expect(detail).toContainText(offer.rarity[0].toUpperCase()+offer.rarity.slice(1));await entry.evaluate(el=>el.scrollIntoView({block:"center"}));await photo(page,"relic-log-open");if(process.env.PYRAMID_QA)await entry.screenshot({path:process.env.PYRAMID_QA+"/relic-log-detail-card.png",scale:"css",animations:"disabled"});
+ await entry.getByRole("button").click();await expect(detail).toHaveCount(0);
+ await photo(page,"elite-relic-map-restored");
+
  }finally{for(const fn of cleanup.reverse())await fn()}
+});
+
+test("Live Elite victory keeps battle mounted through floor reward and relic popup",async({page})=>{
+ test.setTimeout(120000);const cleanup=[];
+ try{
+ const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0)return;const r=stage(p,5,0),elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite"),first=r.nodes.find(n=>n.nextIds.includes(elite.id));
+ const setup=pyramidBattleSetup(p,r,first.id);const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();
+ if(r.reward.catch)act(p,r,"skipCatch");act(p,r,"skipDraft");act(p,r,"descend");
+ r.team[0].level=25;
+ }});
+ const profile=await ui(page,f,{modernMap:true}),node=profile.tower.pyramid.run.nodes.find(n=>n.kind==="elite");expect(node).toBeTruthy();
+ const {result}=await combat(page,f,node);await expect(result).toBeVisible();await expect(page.getByText("Battle Breakdown",{exact:true})).toHaveCount(0);
+ const before=await runOf(f);expect(before.reward.relicOffers).toHaveLength(2);
+ await result.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByRole("dialog",{name:"Encounter reward"}).getByRole("button",{name:"Skip this reward"}).click();
+ const relic=page.getByRole("dialog",{name:"Relic reward"});await expect(relic).toBeVisible();
+ await expect(result).toBeVisible();await expect(page.locator(".pyramid-reward-picker-backdrop")).toHaveCount(1);
+ await photo(page,"elite-live-after-battle-popup");
+ const offer=before.reward.relicOffers[0];await relic.locator(".pyramid-relic-choice").first().click();
+ await relic.getByRole("button",{name:"Take "+offer.label}).click();
+ await expect(relic).toHaveCount(0);await expect(result).toHaveCount(0);await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();
+ expect((await runOf(f)).relics.filter(r=>r.id===offer.id)).toHaveLength(1);
+ }finally{for(const fn of cleanup.reverse())await fn();}
 });
 
 test("Daily entry costs one ticket; repeat climbs have fresh maps and remain free",async({page})=>{
@@ -276,9 +321,14 @@ test("At daily reset the open entry dialog refreshes eligibility once and preser
 test("Optional relics may be explicitly skipped in one tap; extract warns about cap and does not imply duplicate BP",async({page})=>{
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){const r=stage(p,5,0),elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite"),first=r.nodes.find(n=>n.nextIds.includes(elite.id));const setup=pyramidBattleSetup(p,r,first.id);const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();act(p,r,"skipDraft");act(p,r,"descend");win(p,r,"elite");act(p,r,"skipDraft");}});
- await ui(page,f);const progress=page.getByRole("region",{name:"Expedition progression"});await expect(progress.getByRole("button",{name:"Ascend to Floor 3 · Skip choices",exact:true})).toBeEnabled();
+ await ui(page,f);const progress=page.getByRole("region",{name:"Expedition progression"}),popup=page.getByRole("dialog",{name:"Relic reward"});
+ await expect(popup).toBeVisible();await expect(progress.getByRole("button",{name:"Ascend to Floor 3 · Skip choices",exact:true})).toBeDisabled();
  await photo(page,"skip-choice-direct");const before=await runOf(f);expect(before.reward.relicOffers.length).toBeGreaterThan(0);
- await progress.getByRole("button",{name:"Ascend to Floor 3 · Skip choices",exact:true}).click();await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();expect((await runOf(f)).floor).toBe(3);await expect(page.getByRole("dialog",{name:"Continue without rewards?"})).toHaveCount(0);
+ await page.reload();await openPyramid(page);await expect(popup).toBeVisible();
+ expect((await runOf(f)).reward.relicOffers).toEqual(before.reward.relicOffers);
+ await popup.getByRole("button",{name:"Skip this relic"}).click();await expect(popup).toHaveCount(0);
+ const skipped=await runOf(f);expect(skipped.reward.relicSkipped).toBe(true);expect(skipped.reward.relicOffers).toEqual([]);expect(skipped.relics).toEqual(before.relics);
+ await progress.getByRole("button",{name:"Ascend to Floor 3",exact:true}).click();await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();expect((await runOf(f)).floor).toBe(3);await expect(page.getByRole("dialog",{name:"Continue without rewards?"})).toHaveCount(0);
  const extract=page.getByRole("button",{name:"End run",exact:true});await expect(extract).toBeEnabled();await extract.click();
  const confirm=page.getByRole("dialog",{name:"Confirm extraction"});await expect(confirm).toContainText("subject to the daily cap");await expect(confirm).toContainText("already secured");await photo(page,"extract-confirmation-cap");
  await confirm.getByRole("button",{name:"Extract",exact:true}).click();await expect(page.getByRole("region",{name:"Pyramid expedition result"})).toBeVisible();const result=await f.ok("me",undefined,0);expect(result.tower.pyramid.run).toBeNull();expect(result.tower.pyramid.lastRun.reason).toBe("extracted");expect(result.tower.bp).toBe(result.tower.pyramid.lastRun.bankedBP);
@@ -437,6 +487,28 @@ test("A player with no expedition ticket sees the paid daily entry and cannot ac
  }finally{for(const fn of cleanup.reverse())await fn();}
 });
 
+test("Modern Act I Champion result displays guaranteed party recovery before relic popup",async({page})=>{
+ const cleanup=[];try{
+ const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0)return;seed(p);
+ const r=startPyramid(p,{collectionSpecies:["Charmander","Squirtle","Bulbasaur"],rewardDraft:1,expeditionVersion:1},22,Date.now());act(p,r,"boon",{boonId:r.boonOffers[0].id,expeditionVersion:1});
+ r.boons=[];r.relics=[];r.floor=10;r.act=1;r.actFloor=10;r.team[0].hp=1;r.team[0].status="par";
+ for(const m of r.team)for(const move of m.moves)move.pp=1;
+ const node={id:"10-1-lane-0",kind:"champion",floor:10,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+ win(p,r,"champion");
+ }});
+ const p=await ui(page,f),run=p.tower.pyramid.run;
+ expect(run.reward.championRecovery?.hpRestored).toBeGreaterThan(0);expect(run.reward.championRecovery?.ppRestored).toBeGreaterThan(0);
+ const summary=page.getByRole("region",{name:"Saved battle summary"}),receipt=summary.getByRole("region",{name:"Champion recovery"});
+ await expect(receipt).toContainText("Party restored");await expect(receipt).toContainText("Full HP & PP");
+ await expect(summary.getByText("Battle Breakdown",{exact:true})).toHaveCount(0);
+ await photo(page,"champion-party-recovery");await summary.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByRole("dialog",{name:"Encounter reward"}).getByRole("button",{name:"Skip this reward"}).click();
+ await expect(page.getByRole("dialog",{name:"Relic reward"})).toBeVisible();
+ await page.getByRole("button",{name:"Skip this relic"}).click();await expect(page.getByRole("dialog",{name:"Relic reward"})).toHaveCount(0);
+ expect((await runOf(f)).team.every(m=>m.hp===m.maxhp&&m.moves.every(x=>x.pp===x.maxpp))).toBe(true);
+ }finally{for(const fn of cleanup.reverse())await fn()}
+});
+
 for(const floor of [10,20,30])test((floor===30?"Saved b612":"Modern")+" Champion Floor "+floor+" presents three distinct relics and records one discovery",async({page})=>{
  test.setTimeout(90000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){
@@ -450,7 +522,7 @@ for(const floor of [10,20,30])test((floor===30?"Saved b612":"Modern")+" Champion
  }});
  const p=await ui(page,f),section=page.getByRole("region",{name:"Choose a Pyramid Relic"}),offers=p.tower.pyramid.run.reward.relicOffers;
  expect(offers).toHaveLength(3);await expect(section).toBeVisible();const cards=section.locator(".pyramid-relic-choice");await expect(cards).toHaveCount(3);
- await expect(section).toContainText("Choose one of 3");if(floor===30)await expect(section).toContainText("discover in your Journal");
+ await expect(section).toContainText("Choose One Relic");if(floor===30)await expect(section).toContainText(/Discover one relic in your Journal/);
  for(const size of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
    await page.setViewportSize(size);await section.scrollIntoViewIfNeeded();
    expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);

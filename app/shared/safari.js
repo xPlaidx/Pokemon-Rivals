@@ -206,12 +206,49 @@ export function safariFinds(areaId, mode, location = SAFARI_AREA_ID, view = null
     })
     .sort((a, b) => b.share - a.share);
 }
-// Species that turn up clearly more often in this area than they do across the Safari Zone as a whole.
-export function safariBoosted(areaId, mode, location = SAFARI_AREA_ID, view = null) {
-  const areas = safariAreas(location).filter((a) => safariPool(a.id, mode, location, view).length);
-  const shares = areas.map((a) => new Map(safariFinds(a.id, mode, location, view).map((f) => [f.species, f.share])));
-  const here = shares[areas.findIndex((a) => a.id === areaId)] || new Map();
-  return new Set([...here].filter(([species, share]) => share >= 1.4 * (shares.reduce((n, m) => n + (m.get(species) || 0), 0) / shares.length)).map(([species]) => species));
+// Display only. An arrow is encounter frequency, never Safari Ball catch
+// chance. In a timed Safari, compare the SAME habitat and method across the
+// three periods. A best period may tie another, but must improve on at least
+// one; an always-present species with identical shares gets no arrow.
+const SAFARI_WINDOWS = ["morning", "day", "night"];
+const shareMap = (area, mode, location, view) => new Map(safariFinds(area, mode, location, view).filter(f=>f.share>0).map(f=>[f.species,f.share]));
+const SHARE_EPSILON = 1e-10;
+export function safariBoostReasons(areaId, mode, location = SAFARI_AREA_ID, view = null, player = null) {
+  const available = safariAreas(location, player);
+  if (!available.some(a=>a.id===areaId) || (player && safariModeBlock(player,location,mode))) return new Map();
+  const here = shareMap(areaId, mode, location, view);
+  const boosts = new Map();
+  const timed = location === "johto-safari-zone" || location === GREAT_MARSH_ID;
+  const clock = typeof view === "string" ? {time:view} : view || {};
+  if (timed) {
+    if (!SAFARI_WINDOWS.includes(clock.time)) return boosts;
+    const windows = SAFARI_WINDOWS.map(time=>shareMap(areaId,mode,location,{...clock,time}));
+    for (const [species,share] of here) {
+      const shares = windows.map(m=>m.get(species)||0);
+      if (share >= Math.max(...shares)-SHARE_EPSILON && share > Math.min(...shares)+SHARE_EPSILON)
+        boosts.set(species,"window");
+    }
+    // The Marsh replaces two ordinary land slots with a daily visitor.
+    // A visitor that does not actually raise the current share is not a boost.
+    if (location === GREAT_MARSH_ID && mode === "grass" && clock.day != null) {
+      const visitor = marshDailySpecies(clock.day,areaId,clock.national);
+      const baseline = shareMap(areaId,mode,location,{...clock,day:null});
+      if ((here.get(visitor)||0) > (baseline.get(visitor)||0)+SHARE_EPSILON)
+        boosts.set(visitor,"daily");
+    }
+    return boosts;
+  }
+  // Static Kanto/Hoenn habitats keep their genuine area differences, relative
+  // only to habitats that are unlocked and have this same search method.
+  const shares=available.map(a=>shareMap(a.id,mode,location,view)).filter(m=>m.size);
+  for (const [species,share] of here) {
+    const average=shares.reduce((sum,m)=>sum+(m.get(species)||0),0)/shares.length;
+    if (share > average+SHARE_EPSILON && share >= 1.4*average-SHARE_EPSILON) boosts.set(species,"area");
+  }
+  return boosts;
+}
+export function safariBoosted(areaId, mode, location = SAFARI_AREA_ID, view = null, player = null) {
+  return new Set(safariBoostReasons(areaId,mode,location,view,player).keys());
 }
 const draw = (areaId, mode, randomInt, rustle = false, location = SAFARI_AREA_ID, view = null) => {
   const pool = safariPool(areaId, mode, location, view).map((s) => ({ ...s })),

@@ -97,7 +97,11 @@ test("Manual evolution using a shard reopens independent move dialog and preserv
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0)return;const r=stage(p,"trainer",["Mewtwo","Eevee","Squirtle"]);r.team[0].level=18;r.team[1].level=15;r.team[1].moves=["tackle","tailwhip"].map(row);r.team[1].learned=r.team[1].moves.map(x=>x.id);r.supplies.evolutionToken=2;
  const setup=pyramidBattleSetup(p,r,r.nodes[0].id),b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();act(p,r,"skipDraft");}});
  await ui(page,f);
- const before=await readRun(f);await page.getByRole("button",{name:/Eevee → Vaporeon/}).click();
+ const before=await readRun(f);
+ const choices=page.locator(".pyramid-growth[data-priority-action=true]");await expect(choices).toContainText("Growth choices");
+ expect(await choices.evaluate(el=>{const next=document.querySelector(".pyramid-progress-actions,.pyramid-connected-map");return !!next&&Boolean(el.compareDocumentPosition(next)&Node.DOCUMENT_POSITION_FOLLOWING);})).toBe(true);
+ await photo(page,"growth-before-map");
+ await page.getByRole("button",{name:/Eevee → Vaporeon/}).click();
  await expect(evo(page)).toBeVisible();await expect(evo(page)).toContainText("Vaporeon");await photo(page,"manual-evolution-choice");
  const r=await readRun(f),o=r.reward.evolutionMoveOffers[0],move=o.moves[0];expect(r.supplies.evolutionToken).toBe(before.supplies.evolutionToken-1);
  await evo(page).getByRole("button",{name:"Choose "+moveName(move),exact:true}).click();await expect(evo(page).getByRole("button",{name:"Learn "+moveName(move),exact:true})).toBeVisible();await photo(page,"manual-evolution-empty-slot");

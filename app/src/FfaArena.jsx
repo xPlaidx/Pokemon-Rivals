@@ -5,6 +5,7 @@
 // Spots are "foe0" (top left), "foe1" (top right) and "mine" (bottom).
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
+import { installBattleCanvasRecovery } from "./battle-canvas-recovery.js";
 import { spriteId, spriteKey, spriteUrl, battleFrame, spriteName } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
@@ -363,10 +364,12 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
     const refit = () => {
       if (gameRef.current === game && game.scale) game.scale.refresh();
     };
+    const disposeRecovery = installBattleCanvasRecovery(game, ref.current, refit, () => gameRef.current === game);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     return () => {
+      disposeRecovery();
       observer?.disconnect();
       timers.forEach(clearTimeout);
       scene.current = null;

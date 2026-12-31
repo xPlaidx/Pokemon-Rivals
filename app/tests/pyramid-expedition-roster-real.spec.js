@@ -51,7 +51,7 @@ test("expedition six roster: saved route automatically benches fallen active; ch
  const routeBox=await map.boundingBox(),choiceBox=await page.getByLabel("Choose active reserves").boundingBox();expect(routeBox.y).toBeGreaterThanOrEqual(choiceBox.y+choiceBox.height);
  await map.scrollIntoViewIfNeeded();await photo(page,"route-no-duplicate-393");
  const combatNodes=page.locator(".pyramid-graph-node").filter({hasText:/Wild|Trainer|Elite|Champion/});
- if(await combatNodes.count()){const candidate=combatNodes.first();if(await candidate.isEnabled()){await candidate.click();await expect(map.getByRole("button",{name:/^Enter /})).toBeDisabled();await expect(map.getByText("Choose healthy active battlers below before entering battle.")).toBeVisible();}}
+ if(await combatNodes.count()){const candidate=combatNodes.first();if(await candidate.isEnabled()){await candidate.click();await expect(map.getByRole("button",{name:/^Enter /})).toBeDisabled();await expect(map.getByText("Complete your active lineup before entering battle.")).toBeVisible();}}
  const team=page.getByRole("region",{name:"Expedition team"});
  await expect(team.locator(".pyramid-reserve-grid").getByText("Pidgey",{exact:true})).toBeVisible();
  await expect(team.locator(".pyramid-reserve-grid").getByText("Charmander",{exact:true})).toBeVisible();
@@ -109,7 +109,7 @@ test("new capture is full health, compare actual stats and moves before adding t
   await photo(page,"expedition-recruit-compare-"+size.width);
  }
  await page.setViewportSize({width:393,height:852});await dialog.getByRole("button",{name:"Close comparison"}).click();await expect(dialog).not.toBeVisible();
- await panel.getByRole("button",{name:"Add to expedition"}).click();await expect(panel).not.toBeVisible();
+ await expect(panel.getByRole("button",{name:"Collection only",exact:true})).toBeVisible();await expect(panel.getByText("Expedition roster · 3/6",{exact:true})).toBeVisible();await expect(panel.getByRole("button",{name:"Add to expedition",exact:true})).toHaveCount(0);await panel.getByRole("button",{name:"Add to reserves",exact:true}).click();await expect(panel).not.toBeVisible();
  const r=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(r.team).toHaveLength(3);expect(r.reserve).toHaveLength(1);expect(r.reserve[0].id).toBe(captured.id);
  }finally{for(const fn of cleanup.reverse())await fn();}
 });

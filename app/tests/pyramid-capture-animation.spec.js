@@ -62,7 +62,7 @@ const runOf=f=>f.ok("me",undefined,0).then(p=>p.tower.pyramid.run);
 const draftRegion=page=>page.getByRole("region",{name:"Choose one encounter reward"});
 const nextNodeOf=r=>r.nodes.find(n=>n.kind==="wild")||r.nodes[0];
 
-test("real Pyramid wild entrance does not throw an enemy ball; defeated wild reappears then ordinary capture phases and restore",async({page})=>{
+test("real Pyramid wild entrance does not throw an enemy ball; defeated wild remains visible then ordinary capture phases and restore",async({page})=>{
  test.setTimeout(180000);page.on("pageerror",e=>console.log("PAGEERROR",e.stack));page.on("console",m=>{if(m.type()==="error")console.log("CONSOLE",m.text());});const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p){stage(p,40,4);}});
  const profile=await ui(page,f),start=profile.tower.pyramid.run;
@@ -74,9 +74,10 @@ test("real Pyramid wild entrance does not throw an enemy ball; defeated wild rea
  expect(phases.some(p=>p[0]==="data-introduction"&&(p[1]==="wild"||p[2]==="wild"))).toBeTruthy();
  expect(phases.filter(p=>p[0]==="data-trainer-sendout").some(p=>p.includes("opponent"))).toBeFalsy();
  const motion=phases.filter(p=>p[0]==="data-pyramid-recruit-phase").map(p=>p[2]);
- expect(motion).toEqual(expect.arrayContaining(["fainted","victory","recovering","available"]));
- expect(motion.indexOf("fainted")).toBeLessThan(motion.indexOf("victory"));expect(motion.indexOf("victory")).toBeLessThan(motion.indexOf("recovering"));expect(motion.indexOf("recovering")).toBeLessThan(motion.indexOf("available"));
- expect(motion.filter(p=>p==="recovering")).toHaveLength(1);
+ expect(motion).toEqual(expect.arrayContaining(["weakened","victory","available"]));
+ expect(motion.indexOf("weakened")).toBeLessThan(motion.indexOf("victory"));expect(motion.indexOf("victory")).toBeLessThan(motion.indexOf("available"));
+ expect(motion).not.toContain("fainted");expect(motion).not.toContain("recovering");
+ const weakened=phases.findIndex(p=>p[0]==="data-pyramid-recruit-phase"&&p[2]==="weakened");expect(phases.slice(weakened).filter(p=>p[0]==="data-pyramid-recruit-visible"&&p[2]==="false")).toHaveLength(0);
  const before=await runOf(f);expect(before.reward.captureScene.opponent.species).toBe(b.opponent.species);
  await photo(page,"wild-reappeared");
  const button=result.getByRole("button",{name:"Throw Poké Ball"});
@@ -108,7 +109,10 @@ test("restored wild Great Ball breaks free and Ultra Ball catches after shakes; 
  const saved=page.getByRole("region",{name:"Saved battle summary"}),arena=saved.locator(".battle-canvas");
  await expect(arena).toHaveAttribute("data-pyramid-recruit-visible","true");await expect(arena).toHaveAttribute("data-pyramid-recruit-phase","available");
  const seen=await arena.evaluateHandle(el=>{const a=[];new MutationObserver(rs=>{for(const r of rs)a.push([r.attributeName,r.oldValue,el.getAttribute(r.attributeName)]);}).observe(el,{attributes:true,attributeOldValue:true,attributeFilter:["data-capture-phase","data-capture-rocks"]});return a;});
- await saved.getByRole("button",{name:/Great Ball ×2/}).click();
+ await expect(saved.locator(".pyramid-ball-count")).toHaveCount(0);const ballOptions=saved.locator(".pyramid-ball-options"),great=ballOptions.getByRole("button",{name:/Great Ball ×2/});
+ const basic=ballOptions.getByRole("button",{name:/Poké Ball ×1/});await expect(basic).toHaveAttribute("aria-pressed","true");await great.click();await expect(great).toHaveAttribute("aria-pressed","true");await expect(basic).toHaveAttribute("aria-pressed","false");
+ const styles=await ballOptions.getByRole("button").evaluateAll(nodes=>nodes.map(n=>({selected:n.getAttribute("aria-pressed"),background:getComputedStyle(n).backgroundColor,color:getComputedStyle(n).color})));expect(styles.filter(v=>v.selected==="true")).toHaveLength(1);await expect(ballOptions).not.toContainText(/Poké Ball|Great Ball|Ultra Ball|%/);await expect(saved.locator(".pyramid-recruit-odds")).toContainText(Math.round(original.reward.catch.chances.greatBall*100)+"%");await expect(great.locator(".pyramid-ball-choice-top")).toContainText("×2");await expect(great.locator(".pyramid-ball-choice-top .item-icon")).toBeVisible();await expect(saved.getByRole("button",{name:"Throw Great Ball"})).toHaveText("Throw");expect(styles.find(v=>v.selected==="true").background).not.toBe(styles.find(v=>v.selected==="false").background);await photo(page,"great-selected");
+
  await saved.getByRole("button",{name:"Throw Great Ball"}).click();
  await expect(arena).toHaveAttribute("data-capture-ball","great");
  await expect.poll(()=>seen.jsonValue()).toEqual(expect.arrayContaining([expect.arrayContaining(["data-capture-phase","rocking"])]));

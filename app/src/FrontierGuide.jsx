@@ -2,6 +2,7 @@ import React,{useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {Icon} from "./art";
 import {tipSeen,markTips} from "./Tips";
+import {CASTLE_POINTS_PER_WIN,CASTLE_DOUBLES_POINTS_PER_WIN} from "../shared/frontier-expansion.js";
 import "./frontier-guide.css";
 
 const team = "Choose three Pokémon in Singles, or four in Doubles (the first two lead). Battle at Lv. 50. No duplicate species or held items, and no Bag items.";
@@ -28,7 +29,7 @@ const GUIDE = {
  castle:{name:"Battle Castle",rows:[
  ["collection","Set your lineup",team],
  ["shield","Manage your team","HP, PP and status carry between battles. Choose healthy leads before each fight; supplies from your normal Bag cannot be used."],
- ["bag","Spend Castle Points","Win battles to earn 8 Castle Points. At the desk, spend 6 to heal, 4 to restore PP, 3 to scout, or 4 to borrow a Sitrus Berry for the next battle."],
+ ["bag","Spend Castle Points",`Earn ${CASTLE_POINTS_PER_WIN} Castle Points per Singles win or ${CASTLE_DOUBLES_POINTS_PER_WIN} per Doubles win. At the desk, spend 6 to heal or revive, 4 to restore PP, 3 to scout, or 4 to borrow a Sitrus Berry for the next battle.`],
  ["star","Build a streak","Seven battles per round; BP for wins and completed rounds. Darach awaits at wins 21 and 49 for Silver and Gold Symbols. "+entry]
  ]},
  arcade:{name:"Battle Arcade",rows:[

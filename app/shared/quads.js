@@ -66,12 +66,13 @@ export function armQuads(b) {
 
 // trainers: four of { name, team, ai? } in seat order p1, p2, p3, p4. p1 and p3 are partners. `ai` is the AI flag set for a seat a
 // trainer AI plays (null for a person).
-export function createQuadsBattle(trainers, { seed } = {}) {
+export function createQuadsBattle(trainers, { seed, hpUnit="percent", trackSuccessfulMoves=false, pve=false } = {}) {
   if (trainers.length !== 4) throw new Error("A Quads battle needs four trainers.");
-  const b = armBattleBreakdown(armQuads(new Battle({ format: format(), ...(seed ? { seed } : {}) })), { hpUnit:"percent", sides:QUADS_SEATS });
+  const b = armBattleBreakdown(armQuads(new Battle({ format: format(), ...(seed ? { seed } : {}) })), { hpUnit, sides:QUADS_SEATS, trackSuccessfulMoves });
   trainers.forEach((t, i) => b.setPlayer(QUADS_SEATS[i], { name: t.name, team: t.team }));
   b.rivalsQuads = {
     ai: Object.fromEntries(trainers.map((t, i) => [QUADS_SEATS[i], t.ai ?? null])),
+    ...(pve?{pve:true}:{}),
     out: [], // elimination order: { side, turn }
     commits: 0, // turns and replacement rounds played (the room's turn timer restarts after each)
     strikes: {}, // consecutive turns a person let the timer run out (see `expireQuadsTurn`)
@@ -112,7 +113,7 @@ export function commitQuads(b) {
   for (const id of QUADS_SEATS) if (!f.timedOut?.includes(id)) f.strikes[id] = 0;
   f.timedOut = [];
   afterTurn(b);
-  if (!b.ended && b.turn > QUADS_TURN_CAP) capQuads(b);
+  if (!b.ended && !f.pve && b.turn > QUADS_TURN_CAP) capQuads(b);
 }
 
 // Leaves the battle: that trainer is out at once and their partner fights on alone (the battle ends only when the whole team is out).

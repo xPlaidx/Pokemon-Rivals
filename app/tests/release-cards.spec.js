@@ -22,7 +22,7 @@ test("grouped release notes use title-and-description cards in the update prompt
     localStorage.setItem(key, JSON.stringify(data));
     localStorage.setItem("rivals.whats-changed.v1", seen);
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "research", "journal", "quests"]));
-  }, { key: GUEST_KEY, data, seen: "5.7.0" });
+  }, { key: GUEST_KEY, data, seen: "5.7.4" });
   await page.route("**/api/**", route => route.abort());
   await page.goto("/");
   const latest = changelog[0];
@@ -30,7 +30,7 @@ test("grouped release notes use title-and-description cards in the update prompt
   await expect(dialog.getByRole("heading", { name: releaseLabel(latest.version) })).toBeVisible();
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   await expect(dialog.locator(".rn-item")).toHaveCount(latest.items.length);
-  await expect(dialog.locator(".rn-feature-group")).toHaveCount(4);
+  await expect(dialog.locator(".rn-feature-group")).toHaveCount(3);
   await expect(dialog.getByRole("heading",{name:"Battle Pyramid",exact:true})).toHaveCount(1);
   await expect(dialog.getByRole("region",{name:"Battle Pyramid",exact:true}).locator(".rn-item")).toHaveCount(4);
   if(process.env.RIVALS_NOTES_QA) await dialog.screenshot({path:process.env.RIVALS_NOTES_QA+"/grouped-update-393.png",scale:"css",animations:"disabled"});
@@ -42,7 +42,7 @@ test("grouped release notes use title-and-description cards in the update prompt
   await page.getByRole("button", { name: /^What's New/ }).click();
   const entries = page.locator(".whats-new-entry");
   await expect(entries.first().locator(".rn-item")).toHaveCount(latest.items.length);
-  await expect(entries.first().locator(".rn-feature-group")).toHaveCount(4);
+  await expect(entries.first().locator(".rn-feature-group")).toHaveCount(3);
   const prior=entries.filter({has:page.getByRole("heading",{name:"Version 5.7.3",exact:true})});
   await expect(prior.locator(".rn-feature-group")).toHaveCount(1);
   await expect(prior.getByRole("region",{name:"Battle Pyramid",exact:true}).locator(".rn-item")).toHaveCount(5);

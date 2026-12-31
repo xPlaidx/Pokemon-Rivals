@@ -276,8 +276,8 @@ export function towerPlayerTeam(p, run, toSet) {
   if (run.season?.ranked && run.seasonSets) return structuredClone(run.seasonSets);
   return run.team.map((m) => friendBattleSet(toSet(applyBuild(p, p.party.find((c) => c.id === m.id), m.build))));
 }
-export function applyTowerState(b, run) {
-  for (const mon of b.p1.pokemon) {
+export function applyTowerState(b, run, side = "p1") {
+  for (const mon of b[side].pokemon) {
     const st = run.team.find((m) => m.id === mon.set.rivalsId)?.state;
     if (!st) continue;
     mon.hp = Math.max(0, Math.min(mon.maxhp, st.hp));
@@ -290,7 +290,7 @@ export function applyTowerState(b, run) {
     }
     for (const slot of new Set([...mon.moveSlots, ...mon.baseMoveSlots])) if (st.pp?.[slot.id] != null) slot.pp = Math.max(0, Math.min(slot.maxpp, st.pp[slot.id]));
   }
-  b.p1.pokemonLeft = b.p1.pokemon.filter((m) => !m.fainted).length;
+  b[side].pokemonLeft = b[side].pokemon.filter((m) => !m.fainted).length;
   if (b.requestState && !b.ended) b.makeRequest(b.requestState);
 }
 // Creates the battle entry's opposing side; both engines call this with their own Battle class and set builder.

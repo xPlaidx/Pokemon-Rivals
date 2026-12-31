@@ -3,6 +3,7 @@
 // (send out, move, hit, faint); every call returns a promise that settles when the animation is done.
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
+import { installBattleCanvasRecovery } from "./battle-canvas-recovery.js";
 import { spriteId, spriteKey, spriteUrl, battleFrame, spriteName } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect, startFinalMusic } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
@@ -354,10 +355,12 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
     const refit = () => {
       if (gameRef.current === game && game.scale) game.scale.refresh();
     };
+    const disposeRecovery = installBattleCanvasRecovery(game, ref.current, refit, () => gameRef.current === game);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     return () => {
+      disposeRecovery();
       observer?.disconnect();
       timers.forEach(clearTimeout);
       scene.current = null;

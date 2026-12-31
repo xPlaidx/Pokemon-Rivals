@@ -1,3 +1,5 @@
+import { PYRAMID_ASCENSION_VERSION, pyramidAscensionRank, pyramidTrioKey, validatePyramidAscension, completePyramidAscension, pyramidFloorBP, pyramidAscensionEV, pyramidAscensionLevelBonus, earnedPyramidSummitBonus } from "./pyramid-ascension.js";
+export { PYRAMID_BP } from "./pyramid-ascension.js";
 import {PYRAMID_NEW_BOONS,expandedBoonActive as hasNewBoon} from "./pyramid-boons.js";
 import {reachableRelics,tacticalRelics,noteRelic} from "./pyramid-refinements.js";
 import { revisedExpedition,expeditionAverageLevel,expeditionWildMoves,expeditionWildPick,spendRevivalOpportunity,expeditionDangerReviveChance,pyramidExpeditionKit,expeditionRelic,expeditionBoon } from "./pyramid-expedition-balance.js";
@@ -9,7 +11,7 @@ import { noteCoopCounter } from "./cooperative-research.js";
 // one disposable expedition. Outside the run only entry tickets, marks, BP
 // and the compact attempt record change. The seed and simulator checkpoint
 // live in a separate server-private field, never in the player response.
-import { gymLeadersOf } from "./trainers.js";
+import { gymLeadersOf,leagueStepsOf,rivalStepsOf,routeTrainers } from "./trainers.js";
 import { catalog, speciesData, tutorMoveIds } from "./game-data.js";
 import { movesFor, snapshot } from "./battle.js";
 import { totalExperience } from "./pokemon-growth.js";
@@ -72,7 +74,6 @@ export function pyramidBallOptions(run){
  return PYRAMID_BALL_TYPES.filter(b=>(run?.supplies?.[b.id]||0)>0).map(b=>({...b,count:run.supplies[b.id],chance:b.id==="ball"?(offer?.chance??0):(offer?.chances?.[b.id]??offer?.chance??0)}));
 }
 
-export const PYRAMID_BP = [2,2,2,3,3,3,4,4,4,6, 3,3,3,3,3,4,4,4,4,8, 4,4,4,4,4,4,4,5,5,10];
 export const PYRAMID_CHECKPOINTS = [3,6,10,13,16,20,23,26,30];
 export const pyramidAct = floor => Math.floor((floor-1)/10)+1;
 export const pyramidActFloor = floor => (floor-1)%10+1;
@@ -83,7 +84,23 @@ const CHAMPIONS=[
   {name:"Summit",pic:"sinnoh_black_belt"},
 ];
 const isBoss=kind=>kind==="guardian"||kind==="champion";
-const championName=floor=>`Act ${ACT_ROMAN[pyramidAct(floor)-1]} Champion · ${CHAMPIONS[pyramidAct(floor)-1].name}`;
+// Separate, versioned identity streams never perturb the room's existing
+// foe, loot, catch, or path PRNGs. Save the chosen leaders with the climb.
+const PYRAMID_REGIONS=["kanto","johto","hoenn","sinnoh"];
+const trainerIdentity=({id,name,pic})=>({id,name,pic});
+const uniqueNames=rows=>[...new Map(rows.filter(x=>x?.id&&x.name&&x.pic).map(x=>[x.name,trainerIdentity(x)])).values()];
+const leaguePool=PYRAMID_REGIONS.flatMap(region=>leagueStepsOf(region));
+const summitLeaders=uniqueNames([...leaguePool.filter(x=>x.kind==="champion"),...rivalStepsOf("hoenn").filter(x=>x.id==="hoenn-steven")]);
+const actLeaders=uniqueNames(leaguePool.filter(x=>x.kind==="elite"&&!summitLeaders.some(m=>m.name===x.name)));
+const explorerPool=uniqueNames(Object.values(routeTrainers).flat());
+function pyramidSeedProfile(seed){
+ const rand=rng((seed^0xa286d14f)>>>0),available=[...actLeaders];
+ const champions=[available.splice(rand(available.length),1)[0],available.splice(rand(available.length),1)[0],summitLeaders[rand(summitLeaders.length)]];
+ const rates=rng((seed^0x66de92ad)>>>0),rare=rates(3)-1,common=rates(5)-2;
+ return {seedContentVersion:1,championLineup:champions,lootBias:{common,uncommon:-common-rare,rare},trainerVisits:[]};
+}
+const championFor=(run,floor)=>run?.seedContentVersion===1&&run.championLineup?.[pyramidAct(floor)-1]||CHAMPIONS[pyramidAct(floor)-1];
+const championName=(floor,run)=>`Act ${ACT_ROMAN[pyramidAct(floor)-1]} Champion · ${championFor(run,floor).name}`;
 export const PYRAMID_BOONS = Object.freeze([
   {id:"medic",label:"Field Medic",description:"Living Pokémon recover 8% max HP after each victory."},
   {id:"merchant",label:"Merchant’s Favor",description:"15% off Supply Shop prices (rounded up to a whole Pokédollar)."},
@@ -142,15 +159,27 @@ export const PYRAMID_RELICS=Object.freeze([
   {id:"relic-relayPin",rarity:"uncommon",category:"Combat",label:"Relay Pin",description:"Field at least two teammates in a victory to restore 5% HP to living allies.",icon:"quickclaw"},
   {id:"relic-sageBell",rarity:"uncommon",category:"Combat",label:"Sage Bell",description:"Win after a successful status move to restore 1 PP per move to living allies.",icon:"shellbell"},
   {id:"relic-prismStone",rarity:"rare",category:"Combat",label:"Prism Stone",description:"Deal damage with two different move types in a victory to heal living allies by 6%.",icon:"hardstone"},
+  {"id":"relic-bareGuard","rarity":"rare","category":"Combat","label":"Unburdened Crest","description":"A lead without a held item gains +1 Defense and Special Defense at battle start.","icon":"metalpowder"},
+  {"id":"relic-riskBanner","rarity":"uncommon","category":"Combat","label":"Vanguard Ribbon","description":"In Trainer and Elite battles, your lead starts with +1 Attack and −1 Defense.","icon":"muscleband"},
+  {"id":"relic-stillwaterLens","rarity":"uncommon","category":"Combat","label":"Stillwater Lens","description":"In Trainer and Elite battles, your lead starts with +1 Special Attack and −1 Speed.","icon":"powerlens"},
+  {"id":"relic-cleanFinish","rarity":"common","category":"Economy","label":"Clean Finish","description":"Win without taking damage to earn ₽60 extra (before Floor 29).","icon":"stardust"},
+  {"id":"relic-steadyHand","rarity":"uncommon","category":"Recovery","label":"Steady Hand","description":"Use two different successful status moves in a victory to heal the most injured living teammate by 8%.","icon":"quickpowder"},
+  {"id":"relic-comebackRibbon","rarity":"common","category":"Recovery","label":"Comeback Ribbon","description":"After a victory, the most injured living active Pokémon at 25% HP or less heals 12% max HP.","icon":"focussash"},
+  {"id":"relic-reserveBlanket","rarity":"common","category":"Recovery","label":"Reserve Blanket","description":"After Trainer or Elite victories, living reserves recover 8% max HP.","icon":"aspearberry"},
+  {"id":"relic-precisionToken","rarity":"uncommon","category":"Recovery","label":"Precision Token","description":"Deal damage using three different move types in a victory to restore 1 PP per move on the most depleted living Pokémon.","icon":"zoomlens"},
+  {"id":"relic-salvagePouch","rarity":"common","category":"Economy","label":"Salvage Pouch","description":"Skip a floor reward before Floor 29 to receive ₽35 + ₽3 per floor.","icon":"tinymushroom"},
+  {"id":"relic-poulticeRoll","rarity":"uncommon","category":"Recovery","label":"Poultice Roll","description":"Healing an injured Pokémon with a Potion also clears its status.","icon":"whiteherb"},
+  {"id":"relic-secondCast","rarity":"uncommon","category":"Capture","label":"Second Cast Charm","description":"After a failed first throw, if the wild Pokémon remains, later throws gain 5 catch percentage points (up to 95%).","icon":"quickball"},
+  {"id":"relic-marketLedger","rarity":"uncommon","category":"Supplies","label":"Market Ledger","description":"The first medicine purchase at each shop grants a Status Cure if the bag has space.","icon":"luxuryball"},
 ]);
 // Milestones unlock the chance of finding relics, not ownership or a guaranteed drop.
 // Existing discoveries are grandfathered. Prior checkpoint-family run counts are
 // a safe lower bound for historical qualifying climbs (never sum across families).
 export const PYRAMID_RELIC_MILESTONES=Object.freeze([
- {id:"threeClimbs",kind:"climbs",goal:3,label:"Reach Floor 3 in 3 climbs",relics:["relayPin","nestSigil","stockLedger"]},
- {id:"actI",kind:"floor",goal:10,label:"Defeat the Act I Champion",relics:["sageBell","studyLens","medicBadge"]},
- {id:"actII",kind:"floor",goal:20,label:"Defeat the Act II Champion",relics:["prismStone","moveArchive","healingStone"]},
- {id:"summit",kind:"floor",goal:30,label:"Conquer the summit",relics:["campfireToken","fieldScholar","evolutionSeal"]},
+ {id:"threeClimbs",kind:"climbs",goal:3,label:"Reach Floor 3 in 3 climbs",relics:["relayPin","nestSigil","stockLedger","reserveBlanket","secondCast"]},
+ {id:"actI",kind:"floor",goal:10,label:"Defeat the Act I Champion",relics:["sageBell","studyLens","medicBadge","steadyHand","poulticeRoll"]},
+ {id:"actII",kind:"floor",goal:20,label:"Defeat the Act II Champion",relics:["prismStone","moveArchive","healingStone","precisionToken"]},
+ {id:"summit",kind:"floor",goal:30,label:"Conquer the summit",relics:["campfireToken","fieldScholar","evolutionSeal","bareGuard"]},
 ]);
 const historicalRelicClimbs=state=>Math.max(0,...Object.values(state?.collection||{}).map(m=>safeCount(m?.runs)));
 function relicClimbCount(state){return Number.isSafeInteger(state?.relicQualifiedClimbs)?safeCount(state.relicQualifiedClimbs):historicalRelicClimbs(state);}
@@ -162,23 +191,26 @@ export function pyramidRelicMilestoneView(p){
   return {...m,relics:m.relics.map(key=>{const r=PYRAMID_RELICS.find(x=>x.id==="relic-"+key);return {id:r.id,label:r.label,icon:r.icon,rarity:r.rarity,unlocked:met||safeCount(state.relicJournal?.[r.id])>0};}),progress,met};
  });
 }
-export function pyramidRelicDropPool(p){
+export function pyramidRelicDropPool(p,{legacy=false}={}){
  const locked=new Set(pyramidRelicMilestoneView(p).flatMap(m=>m.relics.filter(r=>!r.unlocked).map(r=>r.id)));
- return PYRAMID_RELICS.filter(r=>!locked.has(r.id)).map(r=>r.id);
+ return (legacy?PYRAMID_RELICS.slice(0,44):PYRAMID_RELICS).filter(r=>!locked.has(r.id)).map(r=>r.id);
 }
 const hasRefinements=run=>run.refinementVersion===1;
+const freshLoot=run=>run.lootVersion===1;
 const hasRelic=(run,id)=>!!run.relics?.some(relic=>relic.id===id);
 const relicOf=id=>PYRAMID_RELICS.find(relic=>relic.id===id);
 // Existing imported/legacy runs retain their original seeded eight-item
 // pool. The separate collection mode is the expanded current experience.
-const unownedRelics=run=>(run.collectionVersion?(hasRefinements(run)?PYRAMID_RELICS.filter(r=>!Array.isArray(run.relicDropPool)||run.relicDropPool.includes(r.id)):PYRAMID_RELICS.slice(0,41)):PYRAMID_RELICS.slice(0,8)).filter(relic=>!hasRelic(run,relic.id)).map(relic=>expeditionRelic(run,relic));
+const unownedRelics=run=>(run.collectionVersion?(hasRefinements(run)?(freshLoot(run)?PYRAMID_RELICS:PYRAMID_RELICS.slice(0,44)).filter(r=>!Array.isArray(run.relicDropPool)||run.relicDropPool.includes(r.id)):PYRAMID_RELICS.slice(0,41)):PYRAMID_RELICS.slice(0,8)).filter(relic=>!hasRelic(run,relic.id)).map(relic=>expeditionRelic(run,relic));
 // Tiers are selected before candidates, so having more common items in a
 // catalog never changes the roll percentages. If the current viable pool
 // lacks a tier, only that tier's weight is omitted (not a wasted offer).
-export function pyramidRarityWeights(floor,kind){
+export function pyramidRarityWeights(floor,kind,run){
   const act=Math.max(1,Math.min(3,pyramidAct(floor))),major=kind==="elite"||kind==="champion";
   const weights=major?[[60,30,10],[54,34,12],[49,36,15]][act-1]:[[70,25,5],[65,28,7],[60,31,9]][act-1];
-  return {common:weights[0],uncommon:weights[1],rare:weights[2]};
+  // Shared doubles is deliberately a separate balance mode, not ranked daily solo.
+  const bias=run?.seedContentVersion===1&&run.lootVersion===1&&!run.coopMode?run.lootBias:null;
+  return {common:weights[0]+(bias?.common||0),uncommon:weights[1]+(bias?.uncommon||0),rare:weights[2]+(bias?.rare||0)};
 }
 function weightedTier(rand,weights,available){
   const tiers=Object.entries(weights).filter(([tier])=>available.includes(tier));
@@ -219,13 +251,13 @@ const naturalMoves = (species, level) => movesFor(species, level).filter(id=>cat
 const ppOf = id => catalog.moves[id]?.pp || 1;
 const moveRow = id => ({id,name:catalog.moves[id]?.name||id,pp:ppOf(id),maxpp:ppOf(id)});
 const dataOf = m => speciesData(m.species,m.form);
-const maxhp = m => m.species==="Shedinja" ? 1 : Math.floor((2*dataOf(m).baseStats.hp+(m.ivs?.hp??0))*m.level/100)+m.level+10;
+const maxhp = m => m.species==="Shedinja" ? 1 : Math.floor((2*dataOf(m).baseStats.hp+(m.ivs?.hp??0)+Math.floor((m.ascensionEVs?.hp||0)/4))*m.level/100)+m.level+10;
 // Generation IV combat stats, outside temporary battle boosts/held-item effects.
 // The Pyramid never imports an owned EV allocation, so its run copies use EV 0.
 function runStat(m,key){
   if(key==="hp")return maxhp(m);
   const {plus,minus}=natureEffect(m.nature);
-  const base=Math.floor((2*dataOf(m).baseStats[key]+(m.ivs?.[key]??0))*m.level/100)+5;
+  const base=Math.floor((2*dataOf(m).baseStats[key]+(m.ivs?.[key]??0)+Math.floor((m.ascensionEVs?.[key]||0)/4))*m.level/100)+5;
   return Math.floor(base*(key===plus ? 1.1 : key===minus ? 0.9 : 1));
 }
 function refreshTraitView(m){
@@ -266,8 +298,8 @@ export function pyramidAccess(p,now=Date.now()) {
  const collection=pyramidCollectionView(p),relicJournal=pyramidRelicJournal(p),starterKits=pyramidStarterKitView(p,collection,relicJournal);
  const starterKit=starterKits.filter(k=>k.unlocked).at(-1)||starterKits[0];
  const expeditionStarterKits=starterKits.map(pyramidExpeditionKit),expeditionStarterKit=pyramidExpeditionKit(starterKit),expeditionRelicJournal=relicJournal.map(relic=>expeditionRelic({expeditionVersion:1},relic));
- const dailyEntry=pyramidDailyEntry(p,now),entryTickets=!p.simulated&&dailyEntry.eligible?1:0;
- return {expeditionVersion:PYRAMID_EXPEDITION_VERSION,masteryVersion:PYRAMID_FULL_MASTERY_VERSION,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION,startSupplies:starterKit.supplies,starterKitVersion:PYRAMID_STARTER_KIT_VERSION,starterKits,starterKit,relicJournal,relicMilestones:pyramidRelicMilestoneView(p),relicDropCount:pyramidRelicDropPool(p).length,expeditionStarterKits,expeditionStarterKit,expeditionRelicJournal,lastStarterTeam:lastStarterTeam(p,collection),collectionVersion:PYRAMID_COLLECTION_VERSION,collection,dailySeedVersion:PYRAMID_DAILY_SEED_VERSION,dailyEntry,rewardDraftVersion:PYRAMID_REWARD_DRAFT_VERSION,unlocked:pyramidUnlocked(p),freeToday:entryTickets===0,entryTickets,canAffordEntry:entryTickets===0||p.tickets>=entryTickets,bpLeft:bpLeftToday(p,now)};
+ const dailyEntry=pyramidDailyEntry(p,now),entryTickets=!p.simulated&&dailyEntry.eligible?1:0,active=p.tower?.pyramid?.run;
+ return {...(active?{run:{...active,heldStash:{...(active.heldStash||{})}}}:{}),lootVersion:1,ascensionVersion:PYRAMID_ASCENSION_VERSION,expeditionVersion:PYRAMID_EXPEDITION_VERSION,masteryVersion:PYRAMID_FULL_MASTERY_VERSION,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION,startSupplies:starterKit.supplies,starterKitVersion:PYRAMID_STARTER_KIT_VERSION,starterKits,starterKit,relicJournal,relicMilestones:pyramidRelicMilestoneView(p),relicDropCount:pyramidRelicDropPool(p).length,expeditionStarterKits,expeditionStarterKit,expeditionRelicJournal,lastStarterTeam:lastStarterTeam(p,collection),collectionVersion:PYRAMID_COLLECTION_VERSION,collection,dailySeedVersion:PYRAMID_DAILY_SEED_VERSION,dailyEntry,rewardDraftVersion:PYRAMID_REWARD_DRAFT_VERSION,unlocked:pyramidUnlocked(p),freeToday:entryTickets===0,entryTickets,canAffordEntry:entryTickets===0||p.tickets>=entryTickets,bpLeft:bpLeftToday(p,now)};
 }
 const parents=new Map();
 for(const s of Object.values(catalog.pokemon))for(const e of s.evolutions||[])if(speciesData(e.target))parents.set(e.target,s.name);
@@ -391,13 +423,13 @@ function addMasteryCounter(progress,total,key,n){
   progress[key]=Math.min(Number.MAX_SAFE_INTEGER,safeCount(progress[key])+n);
   total[key]=Math.min(Number.MAX_SAFE_INTEGER,safeCount(total[key])+n);
 }
-function recordMasteryDamage(p,run,b){
+function recordMasteryDamage(p,run,b,side="p1"){
   if(run.collectionVersion!==PYRAMID_COLLECTION_VERSION||b.rivalsBreakdown?.hpUnit!=="hp")return;
   const records=collectionRecords(p),countedMemories=new Set();
-  for(const mon of b.p1.pokemon){
+  for(const mon of b[side].pokemon){
     const member=run.team.find(m=>m.id===mon.set.rivalsId),species=member?.masterySpecies;
     const row=b.rivalsBreakdown.rows[mon.rivalsBreakdownId];
-    if(!species||!Object.hasOwn(records,species)||row?.side!=="p1")continue;
+    if(!species||!Object.hasOwn(records,species)||row?.side!==side)continue;
     const progress=runMasteryRow(run,species),total=records[species];
     const damage=row.moves.filter(m=>!m.support&&Number.isSafeInteger(m.damage)&&m.damage>0).reduce((a,m)=>a+m.damage,0);
     addMasteryCounter(progress,total,"damage",damage);
@@ -545,7 +577,7 @@ function makeActMap(p,run){
       const choices=combatRows.has(depth)?["wild","trainer","trainer","elite"]:ordinary;
       let kind=depth===10?"champion":choices[rand(choices.length)];
       if(depth===1&&kind==="elite")kind="trainer";
-      return {id:`${offset+depth}-1-lane-${column}`,kind,...draftBranchDefs[kind],...(kind==="event"&&run.eventVersion===1?{label:"Mystery event",description:"An unexpected discovery, helpful encounter or hazard"}:{}),floor:offset+depth,room:1,column,nextIds:[],...(kind==="champion"?{label:championName(offset+depth)}:{})};
+      return {id:`${offset+depth}-1-lane-${column}`,kind,...draftBranchDefs[kind],...(kind==="event"&&run.eventVersion===1?{label:"Mystery event",description:"An unexpected discovery, helpful encounter or hazard"}:{}),floor:offset+depth,room:1,column,nextIds:[],...(kind==="champion"?{label:championName(offset+depth,run)}:{})};
     });
     if(depth===shopRow||depth===restRow){
       const i=rand(row.length),kind=depth===shopRow?"supply":"recovery";
@@ -646,11 +678,11 @@ function route(p,run) {
   const kinds=run.room===3?[pyramidActFloor(run.floor)===10?"champion":"guardian"]:run.room===1
     ?["wild","trainer","elite"]
     :[["wild","trainer"][rand(2)],"elite",[2,5,8].includes(pyramidActFloor(run.floor))?"supply":["supply","event","recovery"][rand(3)]];
-  return kinds.map(kind=>({id:`${run.floor}-${run.room}-${kind}`,kind,...branchDefs[kind],...(kind==="champion"?{label:championName(run.floor)}:{})}));
+  return kinds.map(kind=>({id:`${run.floor}-${run.room}-${kind}`,kind,...branchDefs[kind],...(kind==="champion"?{label:championName(run.floor,run)}:{})}));
 }
 function record(run,message,detail){run.history.push({floor:run.floor,room:run.room,text:message,...(detail?{detail:JSON.parse(JSON.stringify(detail))}:{})});}
 const logMon=m=>m&&({species:m.species,name:m.nickname||m.name,form:m.form,gender:m.gender,shiny:!!m.shiny});
-const rewardLogDetail=(receipt,target)=>({kind:"reward",reward:{id:receipt.id,kind:receipt.kind,label:receipt.label,item:receipt.item,move:receipt.move,quantity:receipt.quantity,targetName:receipt.targetName,target:logMon(target),xpGained:receipt.xpGained,levelBefore:receipt.levelBefore,levelAfter:receipt.levelAfter,hpRestored:receipt.hpRestored,ppRestored:receipt.ppRestored,replace:receipt.replace}});
+const rewardLogDetail=(receipt,target)=>({kind:"reward",reward:{id:receipt.id,kind:receipt.kind,label:receipt.label,item:receipt.item,move:receipt.move,quantity:receipt.quantity,targetName:receipt.targetName,target:logMon(target),stashed:receipt.stashed,replacedItem:receipt.replacedItem,xpGained:receipt.xpGained,levelBefore:receipt.levelBefore,levelAfter:receipt.levelAfter,hpRestored:receipt.hpRestored,ppRestored:receipt.ppRestored,replace:receipt.replace,supplies:receipt.supplies,statusCured:receipt.statusCured}});
 function preserveCurrentRewardLog(run){
  const receipt=run.reward?.draftClaimed;
  if(!receipt||run.history.some(r=>r.floor===run.floor&&r.room===run.room&&r.detail?.kind==="reward"&&r.detail.reward?.id===receipt.id))return;
@@ -689,6 +721,7 @@ export function startPyramid(p,body,seed,now=Date.now()) {
   const isCollection=body?.collectionSpecies!==undefined,newLoadout=body?.startingLoadoutVersion===PYRAMID_STARTING_LOADOUT_VERSION;
   if(body.expeditionVersion!==undefined&&(body.expeditionVersion!==1||!isCollection||body.rewardDraft!==1))throw Error("Update the app to start this expedition.");
   const newExpedition=body.expeditionVersion===1;
+  if(body.lootVersion!==undefined&&(body.lootVersion!==1||!newExpedition))throw Error("Update the app to use this loot version.");
   let owned,builds={},starterChoices={},selectedKit=PYRAMID_STARTER_KITS[0];
   if(body?.starterKit!==undefined||body?.starterKitTier!==undefined)throw Error("Starter kit upgrades are automatic.");
   if(isCollection){
@@ -721,6 +754,8 @@ export function startPyramid(p,body,seed,now=Date.now()) {
     const reserved=frontierRosterProblem(p,ids,"pyramid");if(reserved)throw Error(reserved);
     builds=pickBuilds(p,ids,body.builds);
   }
+  const startingFamilies=isCollection?owned.map(c=>earliestPyramidSpecies(c.species)).sort():null;
+  const ascension=validatePyramidAscension(body,p.tower?.pyramid?.ascensions,startingFamilies);
   const daily=body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION;
   // An upgraded account cannot bypass one daily paid attempt by using an
   // older app to start legacy runs. Existing legacy runs remain resumable.
@@ -747,13 +782,13 @@ export function startPyramid(p,body,seed,now=Date.now()) {
     return {...makeMon(source,preview.species,preview.level,`${id}-${i}`,rand,true),sourceId:c.id,...(build?{sourceBuildId:build.id,sourceBuildName:build.name}:{})};
   });
   if(new Set(team.map(m=>m.species)).size!==3)throw Error("Choose three different evolutionary families.");
-  const run={id,previousBest:pyramidOf(p).best||0,revision:1,startedAt:now,...(isCollection?{collectionVersion:PYRAMID_COLLECTION_VERSION,randomVersion:PYRAMID_RANDOM_VERSION,eliteVersion:1,eliteLeaders:[],progressionVersion:PYRAMID_PROGRESSION_VERSION,act1BalanceVersion:1,eventVersion:1,eventHistory:[],mastery:[],starterKit:selectedKit.id}:{}),...(daily?{rewardDraft:PYRAMID_REWARD_DRAFT_VERSION,entryDay:entry.day,rewardEligible:entry.eligible}:{}),floor:1,act:1,actFloor:1,room:1,cleared:0,clearedAct:0,champions:[],boons:[],boonOffers:[],boonUses:{},relics:[],phase:"boon",team,...(newExpedition?{expeditionVersion:1,relicRewardVersion:1,boonDeckVersion:1,refinementVersion:1,reserve:[]}:{}),nodes:[],reward:null,
-    supplies:{...(isCollection?(newExpedition?pyramidExpeditionKit(selectedKit).supplies:selectedKit.supplies):PYRAMID_START_SUPPLIES)},money:0,moneyEarned:0,moneySpent:0,bankedBP:0,pendingSecuredBP:0,unbankedBP:0,cappedBP:0,history:[]};
+  const run={id,previousBest:pyramidOf(p).best||0,revision:1,startedAt:now,...(isCollection?{ascensionVersion:PYRAMID_ASCENSION_VERSION,ascension,startingFamilies}:{}),...(isCollection?{collectionVersion:PYRAMID_COLLECTION_VERSION,randomVersion:PYRAMID_RANDOM_VERSION,eliteVersion:1,eliteLeaders:[],progressionVersion:PYRAMID_PROGRESSION_VERSION,act1BalanceVersion:1,eventVersion:1,eventHistory:[],mastery:[],starterKit:selectedKit.id}:{}),...(daily?{rewardDraft:PYRAMID_REWARD_DRAFT_VERSION,entryDay:entry.day,rewardEligible:entry.eligible}:{}),floor:1,act:1,actFloor:1,room:1,cleared:0,clearedAct:0,champions:[],boons:[],boonOffers:[],boonUses:{},relics:[],phase:"boon",team,...(newExpedition?{...pyramidSeedProfile(seed),expeditionVersion:1,relicRewardVersion:1,boonDeckVersion:1,refinementVersion:1,...(body.lootVersion===1?{lootVersion:1}:{}),reserve:[]}:{}),nodes:[],reward:null,
+    heldStash:{},supplies:{...(isCollection?(newExpedition?pyramidExpeditionKit(selectedKit).supplies:selectedKit.supplies):PYRAMID_START_SUPPLIES)},money:0,moneyEarned:0,moneySpent:0,bankedBP:0,pendingSecuredBP:0,unbankedBP:0,cappedBP:0,history:[]};
   const state=pyramidOf(p);
   if(isCollection){collectionRecords(p);if(newLoadout)migrateLegacyStartingLoadouts(p);}
   if(newExpedition){
     if(!Number.isSafeInteger(state.relicQualifiedClimbs))state.relicQualifiedClimbs=historicalRelicClimbs(state);
-    run.relicDropPool=pyramidRelicDropPool(p);
+    run.relicDropPool=pyramidRelicDropPool(p,{legacy:!freshLoot(run)});
   }
   p.pyramidPrivate={seed:seed>>>0,floorLedger:{floor:1,complete:true,rooms:[]}};
   beginAct(p,run);
@@ -852,7 +887,10 @@ function foeTeam(p,run,kind,node) {
     const diverse=kind==="champion"?choices.filter(s=>!chosen.some(m=>dataOf(m).types[0]===s.types[0])):[];
     const candidates=diverse.length?diverse:choices;
     const s=candidates[rand(candidates.length)];
-    const mon=makeMon(null,s.name,level,`${run.id}-foe-${run.floor}-${run.room}-${i}`,rand);
+    const rank=kind==="wild"?0:pyramidAscensionRank(run.ascension);
+    const enemyLevel=Math.min(100,level+pyramidAscensionLevelBonus(rank,run.floor));
+    const mon=makeMon(null,s.name,enemyLevel,`${run.id}-foe-${run.floor}-${run.room}-${i}`,rand);
+    if(rank){mon.ascensionEVs=Object.fromEntries(STAT_KEYS.map(k=>[k,pyramidAscensionEV(rank)]));mon.hp=mon.maxhp=maxhp(mon);refreshTraitView(mon);}
     if(kind==="champion"){
       const held=(act===1?heldBasic:heldAdvanced).filter(item=>!chosen.some(m=>m.item===item));
       mon.item=held[rand(held.length)];
@@ -863,6 +901,58 @@ function foeTeam(p,run,kind,node) {
 }
 const heldBasic=["oranberry","sitrusberry","cheriberry","chestoberry","lumberry","blackbelt","charcoal","mysticwater","magnet","miracleseed","sharpbeak","silkscarf","hardstone","nevermeltice"];
 const heldAdvanced=["leftovers","shellbell","expertbelt","lifeorb","choicescarf","choiceband","choicespecs","focussash","scopeLens".toLowerCase(),"wiseglasses","muscleband","lightclay"];
+// The held-item bag is entirely run-local; its units are separate from
+// consumable supplies and from equipped items. Legacy saved runs start empty.
+const requirePyramidHeldItem=id=>{
+ if(typeof id!=="string"||!Object.hasOwn(ITEMS,id)||ITEMS[id].kind!=="held")throw Error("Choose a valid run held item.");
+ return id;
+};
+const heldQty=(run,id)=>{
+ const count=run.heldStash?.[id];
+ return Number.isSafeInteger(count)&&count>0?count:0;
+};
+export function addPyramidHeldItem(run,itemId,qty=1){
+ requirePyramidHeldItem(itemId);
+ const old=heldQty(run,itemId);
+ if(!Number.isSafeInteger(qty)||qty<1||!Number.isSafeInteger(old+qty))throw Error("Choose a valid held item quantity.");
+ (run.heldStash??={})[itemId]=old+qty;
+ return old+qty;
+}
+function takePyramidHeldItem(run,id){
+ requirePyramidHeldItem(id);
+ const count=heldQty(run,id);
+ if(!count)throw Error("That held item is not in your run Bag.");
+ if(count===1)delete run.heldStash[id];else run.heldStash[id]=count-1;
+}
+function equipPyramidGrantedItem(run,target,id){
+ requirePyramidHeldItem(id);
+ if(target.item===id)throw Error("That Pokémon already holds this item.");
+ const replaced=target.item||null;
+ if(replaced)addPyramidHeldItem(run,replaced);
+ target.item=id;
+ return replaced;
+}
+function managePyramidHeldItem(run,body){
+ const target=member(run,body.targetId);
+ if(body.action==="heldUnequip"){
+   if(!target.item)throw Error("That Pokémon has no held item.");
+   const item=target.item;
+   addPyramidHeldItem(run,item);target.item=null;
+   record(run,`${ITEMS[item].name} returned to the Bag from ${target.name}.`);
+ }else if(body.action==="heldEquip"){
+   const item=requirePyramidHeldItem(body.item);
+   if(!heldQty(run,item))throw Error("That held item is not in your run Bag.");
+   equipPyramidGrantedItem(run,target,item);
+   takePyramidHeldItem(run,item);
+   record(run,`${target.name} equipped ${ITEMS[item].name} from the Bag.`);
+ }else{
+   const source=member(run,body.sourceId),item=requirePyramidHeldItem(body.item);
+   if(source===target||source.item!==item)throw Error("Choose a different Pokémon holding that item.");
+   equipPyramidGrantedItem(run,target,item);
+   source.item=null;
+   record(run,`${ITEMS[item].name} transferred from ${source.name} to ${target.name}.`);
+ }
+}
 const traitSupplyNames={natureMint:"Nature Mint",abilityPill:"Ability Pill"};
 export const pyramidFleeChance=(attempts,reduction=0)=>Math.max(5,Math.min(75,15*(Math.max(0,attempts)+1))-reduction)/100;
 const fleeChance=(run,attempts)=>pyramidFleeChance(attempts,(hasBoon(run,"calming")?10:0)+(hasRelic(run,"relic-apricornCharm")?5:0)+(hasRelic(run,"relic-smokeTag")?10:0));
@@ -901,7 +991,7 @@ function relicOffers(p,run,kind,reward){
   }
   while(offers.length<limit&&pool.length){
     // Imported legacy runs preserve their original seeded eight-item draws.
-    const weights=pyramidRarityWeights(run.floor,kind);
+    const weights=pyramidRarityWeights(run.floor,kind,run);
     if(hasRefinements(run)&&kind==="elite"&&run.eliteCommonPair&&offers.length===1&&offers[0].rarity==="common"&&pool.some(r=>r.rarity!=="common"))weights.common=0;
     const index=run.collectionVersion?weightedRelicIndex(rand,pool,weights):rand(pool.length);
     const pick=pool.splice(index,1)[0];offers.push({...pick});
@@ -951,17 +1041,19 @@ const SHOP_BASE={
   antidote:{label:"Status Cure",price:70},revive:{label:"Revive",price:190},
   evolutionToken:{label:"Evolution shard",price:260},natureMint:{label:"Nature Mint",price:400},
   abilityPill:{label:"Ability Pill",price:450},
+  greatBall:{label:"Great Ball",price:100},ultraBall:{label:"Ultra Ball",price:160},
+  superpotion:{label:"Super Potion",price:150},hyperpotion:{label:"Hyper Potion",price:250},maxpotion:{label:"Max Potion",price:360},maxether:{label:"Max Ether",price:210},
 };
 function openSupplyShop(p,run){
   const rand=floorRandom(p,run,0x5a77b12e),items=[];
   const discount=(hasBoon(run,"merchant")?15:0)+(hasRelic(run,"relic-merchantToken")?10:0);
-  const add=(id,stock,relic=null)=>{
-    const base=relic?{label:relic.label,price:700}:SHOP_BASE[id];
+  const add=(id,stock,relic=null,held=null)=>{
+    const base=relic?{label:relic.label,price:700}:held||SHOP_BASE[id];
     const listPrice=Math.ceil(base.price*(100+8*(run.floor-1)+20*(pyramidAct(run.floor)-1))/500)*5;
     const specialized=(!relic&&["ball","potion"].includes(id)&&hasRelic(run,"relic-bargainTicket")?10:0)+(!relic&&(revisedExpedition(run)?["potion","ether","antidote"].includes(id):id==="revive")&&hasRelic(run,"relic-stockLedger")?15:0);
     const boonDiscount=!relic&&["potion","ether","antidote"].includes(id)&&hasNewBoon(run,"pocketTrader")?20:0;
     const price=Math.ceil(listPrice*(100-Math.min(40,discount+specialized+boonDiscount))/100);
-    items.push({id,label:base.label,price,stock,...(price!==listPrice?{listPrice}: {}),...(relic?{kind:"relic",description:relic.description,icon:relic.icon,rarity:relic.rarity}:{})});
+    items.push({id,label:base.label,price,stock,...(price!==listPrice?{listPrice}: {}),...(relic?{kind:"relic",description:relic.description,icon:relic.icon,rarity:relic.rarity}:held?{kind:"held",rarity:held.rarity}:{}),...(held?.service?{kind:held.service,targets:held.targets,description:held.description}:{})});
   };
   if(hasRefinements(run)&&revisedExpedition(run)){
     // A shop always covers basic healing and catching, with at least one
@@ -974,6 +1066,24 @@ function openSupplyShop(p,run){
       if(utility!==1)rows.push(["antidote",1+rand(3)]);
       if(run.floor>=2&&rand(2)===0)rows.push(["evolutionToken",1]);
       if(run.floor>=2&&rand(4)===0)rows.push([rand(2)===0?"natureMint":"abilityPill",1]);
+      if(freshLoot(run)){
+        const act=pyramidAct(run.floor);
+        if(run.floor>=7&&rand(100)<[10,25,40][act-1])rows.push(["ultraBall",1+rand(2)]);
+        else if(run.floor>=3&&rand(100)<45)rows.push(["greatBall",1+rand(3)]);
+        if(act===3&&rand(100)<10)rows.push(["maxpotion",1]);
+        else if(run.floor>=5&&rand(100)<[10,25,40][act-1])rows.push(["hyperpotion",1]);
+        else if(rand(100)<40)rows.push(["superpotion",1+rand(2)]);
+        if(run.floor>=5&&rand(100)<[12,25,35][act-1])rows.push(["maxether",1]);
+        if(rand(100)<[30,45,55][act-1]){
+          const candidates=(run.floor>=5?heldBasic.concat(heldAdvanced):heldBasic);
+          if(candidates.length){const tier=weightedTier(rand,pyramidRarityWeights(run.floor,"trainer",run),candidates.map(item=>draftRarity({kind:"held",item})));const pool=candidates.filter(item=>draftRarity({kind:"held",item})===tier);rows.push([pool[rand(pool.length)],1,"held"]);}
+        }
+        // Paid services provide a meaningful alternative to buying all supplies.
+        // A service is committed once for one targeted expedition member.
+        const cap=runLevelCap(run),members=pyramidRoster(run).filter(m=>m.hp>0);
+        if(run.floor>=3&&members.some(m=>m.level<cap)&&rand(100)<[45,60,65][act-1])rows.push(["shopTraining",1,"training"]);
+        if(run.floor>=3&&members.some(m=>daycareLegalMoves(run,m).length)&&rand(100)<[45,55,65][act-1])rows.push(["shopTutor",1,"tutor"]);
+      }
       return rows;
     };
     const fingerprint=rows=>rows.map(([id,stock])=>id+":"+stock).join("|");
@@ -982,7 +1092,19 @@ function openSupplyShop(p,run){
     // Total guarantee, even if a deterministic stream repeats every reroll.
     if(fingerprint(rows)===run.lastShopAssortment)rows[0][1]=rows[0][1]%5+1;
     run.lastShopAssortment=fingerprint(rows);
-    for(const [id,stock] of rows)add(id,stock+(id==="ball"&&hasRelic(run,"relic-traderBadge")?1:0));
+    for(const [id,stock,kind] of rows){
+      const rarity=kind==="held"?draftRarity({kind,item:id}):null;
+      let special=kind==="held"?{label:ITEMS[id]?.name||id,price:{common:450,uncommon:650,rare:900}[rarity],rarity}:null;
+      if(kind==="training"){
+        const levels=pyramidAct(run.floor)===1?1:2,cap=runLevelCap(run);
+        special={service:kind,label:"Training session",price:550,description:`Train one living Pokémon up to ${levels} level${levels===1?"":"s"}, within the current floor cap.`,targets:pyramidRoster(run).filter(m=>m.hp>0&&m.level<cap).map(m=>({id:m.id,levelBefore:m.level,levelAfter:Math.min(cap,m.level+levels)}))};
+      }
+      if(kind==="tutor"){
+        const randTutor=floorRandom(p,run,0x9d36ee21);
+        special={service:kind,label:"Move Tutor",price:650,description:"Teach one offered legal move to a living Pokémon. Choose a move to replace if all four slots are filled.",targets:pyramidRoster(run).filter(m=>m.hp>0).flatMap(m=>{const pool=daycareLegalMoves(run,m);if(!pool.length)return [];const scored=pool.map(id=>({id,score:upgradeScore(m,id)})).sort((a,b)=>b.score-a.score),chosen=[];if(scored[0].score>0)chosen.push(scored[0].id);const rest=pool.filter(id=>!chosen.includes(id));while(chosen.length<3&&rest.length)chosen.push(rest.splice(randTutor(rest.length),1)[0]);return [{id:m.id,moves:chosen}];})};
+      }
+      add(id,stock+(id==="ball"&&hasRelic(run,"relic-traderBadge")?1:0),null,special);
+    }
   }else{
     add("ball",2+rand(3)+(hasRelic(run,"relic-traderBadge")?1:0));add("potion",2+rand(2));add("ether",1+rand(2));add("antidote",1+rand(2));if(!revisedExpedition(run))add("revive",1);
     if(run.floor>=2){
@@ -994,20 +1116,44 @@ function openSupplyShop(p,run){
   if(!run.rewardDraft&&run.floor>=3&&pool.length&&relicRand(6)===0){const relic=pool[relicRand(pool.length)];add(relic.id,1,relic);}
   return {items};
 }
+// PREVIEW STASH HELPER (integration patch omits; supplied by stash agent)
+// END PREVIEW STASH HELPER
 function shopPurchase(p,run,body){
   const row=run.reward?.shop?.items.find(item=>item.id===body.item);
   const qty=body.quantity===undefined?1:body.quantity;
   const relic=row?.kind==="relic"?relicOf(row.id):null;
-  if(!row||(!relic&&!Object.hasOwn(SHOP_BASE,row.id)))throw Error("That item is not in this Supply Shop.");
+  const held=row?.kind==="held"&&freshLoot(run);
+  const service=freshLoot(run)&&["training","tutor"].includes(row?.kind);
+  if(!row||(!relic&&!held&&!service&&!Object.hasOwn(SHOP_BASE,row.id)))throw Error("That item is not in this Supply Shop.");
   if(!Number.isSafeInteger(qty)||qty<1||qty>row.stock)throw Error("Choose a quantity available in this shop.");
   if(relic){if(qty!==1||hasRelic(run,relic.id))throw Error("You can carry only one of each Pyramid Relic.");}
-  else if((run.supplies[row.id]||0)+qty>9)throw Error("Your run bag can hold at most 9 of each supply.");
+  const target=service?member(run,body.targetId):null,offer=service?row.targets.find(x=>x.id===target.id):null;
+  if((held||service)&&qty!==1)throw Error("Choose one purchase.");
+  if(service&&(!offer||target.hp<=0))throw Error("Choose an eligible living Pokémon.");
+  if(row.kind==="training"&&(target.level!==offer.levelBefore||offer.levelAfter>runLevelCap(run)||offer.levelAfter<=target.level))throw Error("That training is no longer available.");
+  if(row.kind==="tutor"&&(!offer.moves.includes(body.move)||!daycareLegalMoves(run,target).includes(body.move)||target.moves.length>=4&&!target.moves.some(x=>x.id===body.replace)))throw Error("Choose an offered legal move and replacement if needed.");
+  if(!held&&!relic&&!service&&(run.supplies[row.id]||0)+qty>9)throw Error("Your run bag can hold at most 9 of each supply.");
   const total=row.price*qty;
   if(!Number.isSafeInteger(total)||total<=0||(run.money||0)<total)throw Error("Not enough run Pokédollars.");
+  if(held)addPyramidHeldItem(run,row.id,qty);
   run.money-=total;run.moneySpent=(run.moneySpent||0)+total;row.stock-=qty;
   if(relic)addRelic(p,run,{...relic,rarity:row.rarity||"common"},"shop");
-  else supply(run,row.id,qty);
-  record(run,`Bought ${qty} × ${row.label} for ₽${total}.`,{kind:"purchase",item:row.id,icon:row.icon,label:row.label,quantity:qty,cost:total});
+  else if(row.kind==="training"){
+    const old=target.level,oldMax=target.maxhp,gain=totalExperience(target.species,offer.levelAfter)-totalExperience(target.species,old);
+    target.level=offer.levelAfter;target.earnedXP+=gain;target.maxhp=maxhp(target);target.hp=Math.min(target.maxhp,target.hp+Math.max(0,target.maxhp-oldMax));refreshTraitView(target);
+    autoEvolveAfterGrowth(run,run.reward,new Set([target.id]));
+    record(run,`Training: ${target.name} Lv. ${old} → ${target.level}.`,{kind:"growth",mon:logMon(target),level:target.level,xp:gain});
+  }else if(row.kind==="tutor"){
+    if(target.moves.length>=4)target.moves[target.moves.findIndex(x=>x.id===body.replace)]=moveRow(body.move);
+    else target.moves.push(moveRow(body.move));
+    if(!target.learned.includes(body.move))target.learned.push(body.move);
+    if(!target.acquiredMoves?.includes(body.move))(target.acquiredMoves??=[]).push(body.move);
+    record(run,`Move Tutor: ${target.name} learned ${catalog.moves[body.move].name}.`,{kind:"reward",reward:{kind:"move",label:catalog.moves[body.move].name,move:body.move,targetName:target.name,target:logMon(target),replace:body.replace}});
+  }else if(!held&&!relic)supply(run,row.id,qty);
+  if(freshLoot(run)&&hasRelic(run,"relic-marketLedger")&&["potion","superpotion","hyperpotion","maxpotion","ether","maxether","antidote"].includes(row.id)&&!run.reward.shop.ledgerUsed){
+    run.reward.shop.ledgerUsed=true;if((run.supplies.antidote||0)<9){supply(run,"antidote");noteRelic(run,"marketLedger","+1 Status Cure");record(run,"Market Ledger found a Status Cure.");}
+  }
+  record(run,`Bought ${qty} × ${row.label} for ₽${total}.`,{kind:"purchase",item:row.id,icon:row.icon,label:row.label,quantity:qty,cost:total,target:logMon(target),service:service?row.kind:undefined});
   evolveOffers(run,run.reward);
 }
 
@@ -1049,6 +1195,7 @@ const uncommonHeld=new Set(["sitrusberry","lumberry","shellbell","expertbelt","s
 const rareMoves=new Set(["dragonrage","sonicboom","fissure","guillotine","horndrill","sheercold","swordsdance","dragondance","nastyplot","calmmind","bellydrum","recover","roost","slackoff","softboiled","milkdrink","rest","synthesis","moonlight","morningsun","substitute","spore"]);
 const uncommonMoves=new Set(["agility","rockpolish","bulkup","curse","amnesia","barrier","irondefense","willowisp","thunderwave","toxic","hypnosis","sleeppowder","leechseed","protect","detect","lightscreen","reflect","trickroom","encore","taunt","stealthrock","spikes","toxicspikes","seismictoss","nightshade","counter","mirrorcoat"]);
 function draftRarity(offer){
+  if(offer.lootRarity)return offer.lootRarity;
   if(offer.kind==="supply")return supplyRarity[offer.item]||"common";
   if(offer.kind==="held")return rareHeld.has(offer.item)?"rare":uncommonHeld.has(offer.item)?"uncommon":"common";
   if(offer.kind==="growth"){
@@ -1147,10 +1294,16 @@ function draftOffers(p,run,kind){
   if(!revisedExpedition(run))ordinary.push(offerSupply("revive",1));
   if(run.floor>=3)ordinary.push(offerSupply("evolutionToken",1));
   if(major&&(!hasRefinements(run)||kind!=="champion")&&run.floor>=3&&rand(12)===0)ordinary.push(offerSupply(rand(2)===0?"natureMint":"abilityPill",1));
+  if(freshLoot(run)){
+    if(run.floor>=3&&!finale)ordinary.push(offerSupply("greatBall",major?2:1));
+    if(run.floor>=4)ordinary.push(offerSupply("superpotion",1));
+    if(run.floor>=11){ordinary.push(offerSupply("hyperpotion",1),offerSupply("maxether",1));if(!finale)ordinary.push(offerSupply("ultraBall",1));}
+    if(run.floor>=21)ordinary.push(offerSupply("maxpotion",1));
+  }
   const supplies=ordinary.filter(Boolean);if(supplies.length)pools.push(supplies);
   const held=(run.floor>=5||major?heldBasic.concat(heldAdvanced):heldBasic).map(item=>{
     const targets=pyramidRoster(run).filter(m=>m.item!==item).map(m=>m.id);
-    return targets.length?{kind:"held",item,targets,label:ITEMS[item]?.name||item,description:"Equip one run Pokémon, replacing its current held item."}:null;
+    return targets.length?{kind:"held",item,targets,label:ITEMS[item]?.name||item,description:"Equip a run Pokémon or store in the run Bag."}:null;
   }).filter(Boolean);if(held.length)pools.push(held);
   const levels=major?3:2,cap=runLevelCap(run);
   const targets=pyramidRoster(run).filter(m=>m.hp>0&&m.level<cap).map(m=>{
@@ -1164,6 +1317,17 @@ function draftOffers(p,run,kind){
   if(wounded.length)pools.push([{kind:"heal",percent:major?50:35,targets:wounded,label:"Field recovery",description:`Restore ${major?50:35}% max HP to one injured Pokémon.`}]);
   const depleted=pyramidRoster(run).filter(m=>m.hp>0&&m.moves.some(x=>x.pp<x.maxpp)).map(m=>m.id);
   if(depleted.length)pools.push([{kind:"pp",quantity:major?3:2,targets:depleted,label:"Move reserve",description:`Restore ${major?3:2} PP to each known move on one Pokémon.`}]);
+  if(freshLoot(run)){
+    const roster=pyramidRoster(run).filter(m=>m.hp>0);
+    if(wounded.length>=2)pools.push([{kind:"teamHeal",percent:major?20:12,lootRarity:"uncommon",label:"Camp rations",description:`Restore ${major?20:12}% max HP to each living Pokémon, including reserves.`}]);
+    if(depleted.length>=2)pools.push([{kind:"teamPP",quantity:major?2:1,lootRarity:"uncommon",label:"Tactical reset",description:`Restore ${major?2:1} PP to every known move on each living Pokémon.`}]);
+    const ill=roster.filter(m=>m.status).map(m=>m.id);
+    if(ill.length)pools.push([{kind:"cleanse",percent:major?25:15,lootRarity:"common",targets:ill,label:"First aid",description:`Cure a status condition and restore ${major?25:15}% max HP to one living Pokémon.`}]);
+    const both=wounded.filter(id=>depleted.includes(id));
+    if(both.length)pools.push([{kind:"mend",percent:20,quantity:2,lootRarity:"uncommon",targets:both,label:"Second wind",description:"Restore 20% max HP and 2 PP to each known move on one Pokémon."}]);
+    const kit=["potion","ether","antidote"].filter(id=>(run.supplies[id]||0)<9);
+    if(kit.length===3)pools.push([{kind:"bundle",supplies:Object.fromEntries(kit.map(id=>[id,1])),lootRarity:"uncommon",label:"Field kit",description:"Add a Potion, Ether and Status Cure to your run bag."}]);
+  }
   const quantity=major?180+run.floor*12:80+run.floor*8;
   if(!finale)pools.push([{kind:"money",quantity,label:`₽${quantity} bonus`,description:"Add bonus Pokédollars to your run-only wallet."}]);
   const offers=[];
@@ -1203,7 +1367,7 @@ function draftOffers(p,run,kind){
   if(hasRelic(run,"relic-moveArchive"))reserve(moves);
   if(offers.some(o=>o.kind==="growth"))noteRelic(run,"studyLens","Training offered");
   if(offers.some(o=>o.kind==="move"))noteRelic(run,"moveArchive","Move offered");
-  const weights=pyramidRarityWeights(run.floor,kind);
+  const weights=pyramidRarityWeights(run.floor,kind,run);
   while(offers.length<3&&pools.length){
     if(run.collectionVersion)offers.push(weightedDraftChoice(rand,pools,weights));
     else{const choices=pools.splice(rand(pools.length),1)[0];offers.push(choices[rand(choices.length)]);}
@@ -1232,7 +1396,7 @@ function draftOffers(p,run,kind){
       pools.flat().find(o=>o.kind==="pp"&&pyramidRoster(run).some(m=>m.hp>0&&m.moves.some(x=>x.pp===0)))||
       held.find(o=>o.item==="sitrusberry"&&pyramidRoster(run).some(m=>m.hp>0&&o.targets.includes(m.id)))||
       held.find(o=>o.item==="lumberry")||trainingPool[0];
-    if(fallback&&!offers.some(o=>["growth","heal","pp"].includes(o.kind)||
+    if(fallback&&!offers.some(o=>["growth","heal","pp","teamHeal","teamPP","cleanse","mend","bundle"].includes(o.kind)||
       ["potion","ether","revive","sitrusberry","lumberry","oranberry","leftovers","natureMint","abilityPill"].includes(o.item)||o.kind==="move"&&upgradeScore(pyramidRoster(run).find(m=>m.id===o.targetId),o.move)>0)){
       const same=offers.findIndex(o=>o.kind===fallback.kind);
       const replace=offers.findLastIndex(o=>!["move","growth"].includes(o.kind)&&!["abilityPill","natureMint"].includes(o.item));
@@ -1247,7 +1411,9 @@ function resolveDraft(p,run,reward,body){
     const offer=reward.draftOffers.find(x=>x.id===body.offerId);
     if(!offer)throw Error("Choose one of the offered rewards.");
     let target,receipt={...offer,rarity:offer.rarity||"common"};
-    if(["held","growth","heal","pp","move"].includes(offer.kind)){
+    if(offer.kind==="held"&&body.stash===true){
+      if(body.targetId!=null)throw Error("Choose either a Pokémon or the run Bag.");
+    }else if(["held","growth","heal","pp","move","cleanse","mend"].includes(offer.kind)){
       target=member(run,body.targetId||offer.targetId);
       const allowed=offer.targetId===target.id||offer.targets?.some(x=>(typeof x==="string"?x:x.id)===target.id);
       if(!allowed)throw Error("Choose an eligible Pokémon for this reward.");
@@ -1257,8 +1423,12 @@ function resolveDraft(p,run,reward,body){
       if((run.supplies[offer.item]||0)+offer.quantity>9)throw Error("Your run bag cannot hold this reward.");
       supply(run,offer.item,offer.quantity);
     }else if(offer.kind==="held"){
-      if(target.item===offer.item)throw Error("That Pokémon already holds this item.");
-      target.item=offer.item;
+      if(body.stash===true){
+        addPyramidHeldItem(run,offer.item);receipt.stashed=true;
+      }else{
+        const replaced=equipPyramidGrantedItem(run,target,offer.item);
+        if(replaced)receipt.replacedItem=replaced;
+      }
     }else if(offer.kind==="growth"){
       const row=offer.targets.find(x=>x.id===target.id),before=target.level,oldMax=target.maxhp;
       if(target.hp<=0||row.levelAfter<=before||row.levelAfter>runLevelCap(run))throw Error("That Pokémon cannot gain these levels.");
@@ -1281,11 +1451,24 @@ function resolveDraft(p,run,reward,body){
     }else if(offer.kind==="pp"){
       if(target.hp<=0||!target.moves.some(x=>x.pp<x.maxpp))throw Error("Choose a Pokémon with missing PP.");
       let restored=0;for(const move of target.moves){const old=move.pp;move.pp=Math.min(move.maxpp,move.pp+offer.quantity);restored+=move.pp-old;}receipt.ppRestored=restored;
+    }else if(["teamHeal","teamPP","cleanse","mend"].includes(offer.kind)){
+      if(!freshLoot(run)||target&&target.hp<=0)throw Error("Choose a living Pokémon.");
+      const list=target?[target]:pyramidRoster(run).filter(m=>m.hp>0);
+      if(offer.kind==="cleanse"&&!target.status)throw Error("Choose a Pokémon with a status condition.");
+      let hp=0,pp=0;for(const m of list){
+        if(offer.percent){const before=m.hp;healPercent(m,offer.percent);hp+=m.hp-before;}
+        if(offer.quantity)for(const move of m.moves){const before=move.pp;move.pp=Math.min(move.maxpp,move.pp+offer.quantity);pp+=move.pp-before;}
+        if(offer.kind==="cleanse"){receipt.statusCured=m.status;m.status="";m.sleepTime=0;}
+      }
+      Object.assign(receipt,{hpRestored:hp,ppRestored:pp});
+    }else if(offer.kind==="bundle"){
+      if(!freshLoot(run)||Object.entries(offer.supplies).some(([id,n])=>(run.supplies[id]||0)+n>9))throw Error("Your run bag cannot hold this reward.");
+      for(const [id,n] of Object.entries(offer.supplies))supply(run,id,n);
     }else if(offer.kind==="money"){run.money+=offer.quantity;run.moneyEarned+=offer.quantity;}
     else throw Error("Unknown reward.");
     reward.draftClaimed=receipt;record(run,`Chose reward: ${offer.label}.`,rewardLogDetail(receipt,target));
     evolveOffers(run,reward);
-  }else{reward.draftSkipped=true;record(run,"Skipped the reward draft.");}
+  }else{reward.draftSkipped=true;record(run,"Skipped the reward draft.");if(freshLoot(run)&&run.floor<29&&hasRelic(run,"relic-salvagePouch")){const money=35+3*run.floor;run.money+=money;run.moneyEarned+=money;noteRelic(run,"salvagePouch","+₽"+money);record(run,"Salvage Pouch found ₽"+money+".");}}
   reward.draftOffers=[];
 }
 // Only after the optional catch/swap decision has resolved is the reward
@@ -1305,7 +1488,7 @@ function periodicRelicSupply(run,id,interval,item){
 }
 function winBoons(p,run,kind){
   let stoneHP=0,charmPP=0;
-  const hpPercent=(hasBoon(run,"medic")?8:0)+(hasRelic(run,"relic-healingStone")?5:0);
+  const hpPercent=(hasBoon(run,"medic")?(freshLoot(run)?4:8):0)+(hasRelic(run,"relic-healingStone")?5:0);
   const ppBonus=(hasBoon(run,"reserves")?1:0)+(isBoss(kind)&&hasRelic(run,"relic-ppCharm")?2:0);
   for(const m of run.team)if(m.hp>0){
     if(hasRelic(run,"relic-healingStone"))stoneHP+=Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*hpPercent/100))-Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*(hpPercent-5)/100));
@@ -1498,14 +1681,24 @@ function finish(p,run,reason,now,secure=false){
   // Reservations consumed their daily allowance when earned, which may
   // have been yesterday. Settlement credits only the pending amount, never
   // consumes the allowance again and never repeats a pre-update checkpoint.
-  const bpTransfer=transferPyramidSecuredBP(towerOf(p),run);
+  const tower=towerOf(p),walletBefore=tower.bp||0;
+  const ordinaryTransfer=transferPyramidSecuredBP(tower,run);
+  const summitBonusBP=earnedPyramidSummitBonus(run,reason);
+  if(summitBonusBP)tower.bp=(tower.bp||0)+summitBonusBP;
+  const bpTransfer=summitBonusBP?{amount:(ordinaryTransfer?.amount||0)+summitBonusBP,before:walletBefore,after:tower.bp}:ordinaryTransfer;
+  // Pre-feature active collection runs may still have their immutable entry
+  // trio saved as the last successfully started team. Do not infer historical
+  // completed trios from a final team containing captures/evolutions.
+  const oldFamilies=!run.ascensionVersion&&run.collectionVersion&&state.lastStarterTeam?.species;
+  const ascensionRun=oldFamilies&&pyramidTrioKey(oldFamilies)?{...run,ascensionVersion:1,ascension:0,startingFamilies:[...oldFamilies].sort()}:run;
+  const ascensionUnlock=run.coopMode?null:completePyramidAscension(state,ascensionRun,reason);
   state.best=Math.max(state.best||0,run.cleared);state.bestAct=Math.max(state.bestAct||0,run.clearedAct||0);
-  state.lastRun={id:run.id,...(Number.isFinite(run.previousBest)?{newBest:run.cleared>run.previousBest}:{}),...(run.collectionVersion?{collectionVersion:run.collectionVersion,mastery:structuredClone(run.mastery),starterKit:run.starterKit||"tier1"}:{}),...(run.entryDay?{entryDay:run.entryDay,rewardEligible:run.rewardEligible}:{}),cleared:run.cleared,endedFloor:run.floor,act:run.act,clearedAct:run.clearedAct,finalTeam:pyramidRoster(run).map(m=>({id:m.id,species:m.species,form:m.form,gender:m.gender,shiny:!!m.shiny,level:m.level,hp:m.hp,maxhp:m.maxhp})),champions:[...run.champions],boons:run.boons.map(boon=>({...boon})),relics:run.relics.map(relic=>({...relic})),bankedBP:run.bankedBP,forfeitedBP:run.unbankedBP,cappedBP:run.cappedBP,moneyEarned:run.moneyEarned||0,moneySpent:run.moneySpent||0,moneyDiscarded:run.money||0,reason,at:now,...(bpTransfer?{bpTransfer}:{})};
+  state.lastRun={id:run.id,...(ascensionRun.ascensionVersion===1?{ascensionVersion:1,ascension:pyramidAscensionRank(ascensionRun.ascension),startingFamilies:[...ascensionRun.startingFamilies],...(ascensionUnlock?{ascensionUnlock}:{})}:{}),...(Number.isFinite(run.previousBest)?{newBest:run.cleared>run.previousBest}:{}),...(run.collectionVersion?{collectionVersion:run.collectionVersion,mastery:structuredClone(run.mastery),starterKit:run.starterKit||"tier1"}:{}),...(run.entryDay?{entryDay:run.entryDay,rewardEligible:run.rewardEligible}:{}),cleared:run.cleared,endedFloor:run.floor,act:run.act,clearedAct:run.clearedAct,finalTeam:pyramidRoster(run).map(m=>({id:m.id,species:m.species,form:m.form,gender:m.gender,shiny:!!m.shiny,level:m.level,hp:m.hp,maxhp:m.maxhp})),champions:[...run.champions],boons:run.boons.map(boon=>({...boon})),relics:run.relics.map(relic=>({...relic})),bankedBP:run.bankedBP,forfeitedBP:run.unbankedBP,cappedBP:run.cappedBP,moneyEarned:run.moneyEarned||0,moneySpent:run.moneySpent||0,moneyDiscarded:run.money||0,reason,at:now,...(summitBonusBP?{summitBonusBP}:{}),...(bpTransfer?{bpTransfer}:{})};
   if(run.collectionVersion&&run.cleared>=3){
     state.relicQualifiedClimbs=Number.isSafeInteger(state.relicQualifiedClimbs)?Math.min(Number.MAX_SAFE_INTEGER,state.relicQualifiedClimbs+1):historicalRelicClimbs(state);
   }
   if(Array.isArray(run.relicDropPool)){
-    const added=pyramidRelicDropPool(p).filter(id=>!run.relicDropPool.includes(id)).map(id=>relicOf(id));
+    const added=pyramidRelicDropPool(p,{legacy:!freshLoot(run)}).filter(id=>!run.relicDropPool.includes(id)).map(id=>relicOf(id));
     if(added.length)state.lastRun.relicUnlocks=added.map(({id,label,icon,rarity})=>({id,label,icon,rarity}));
   }
   state.run=null;delete p.pyramidPrivate;
@@ -1535,7 +1728,7 @@ function completeRoom(p,run,kind,now,reward=rewardFor(p,run,kind),combat=false){
   if(isBoss(kind)||run.rewardDraft){
     run.cleared=run.floor;
     recordMasteryFloor(p,run,kind,reward);
-    if(run.rewardEligible!==false)run.unbankedBP+=PYRAMID_BP[run.floor-1];
+    if(run.rewardEligible!==false)run.unbankedBP+=pyramidFloorBP(run.floor,run.ascension);
     const state=pyramidOf(p);state.best=Math.max(state.best||0,run.cleared);
     if(kind==="champion"){
       run.clearedAct=run.act;run.champions.push(run.act);
@@ -1548,7 +1741,7 @@ function completeRoom(p,run,kind,now,reward=rewardFor(p,run,kind),combat=false){
     if(PYRAMID_CHECKPOINTS.includes(run.cleared)){paid=bank(p,run,now);if(hasRelic(run,"relic-evolutionSeal"))supply(run,"evolutionToken");
       if(run.cleared<PYRAMID_FLOORS&&hasNewBoon(run,"checkpointCache")){supply(run,"potion");supply(run,"ether");record(run,"Checkpoint Cache found a Potion and an Ether.");}
     }
-    if(run.rewardDraft)reward.floorAward={rewardEligible:run.rewardEligible!==false,potentialBP:PYRAMID_BP[run.floor-1],bpEarned:run.rewardEligible===false?0:PYRAMID_BP[run.floor-1],bpSecured:paid,bpCapped:run.cappedBP-cappedBefore,bankedBP:run.bankedBP,unbankedBP:run.unbankedBP,checkpoint:PYRAMID_CHECKPOINTS.includes(run.floor)};
+    if(run.rewardDraft)reward.floorAward={rewardEligible:run.rewardEligible!==false,potentialBP:pyramidFloorBP(run.floor,run.ascension),bpEarned:run.rewardEligible===false?0:pyramidFloorBP(run.floor,run.ascension),bpSecured:paid,bpCapped:run.cappedBP-cappedBefore,bankedBP:run.bankedBP,unbankedBP:run.unbankedBP,checkpoint:PYRAMID_CHECKPOINTS.includes(run.floor)};
   }
   recordPyramidSeasonProgress(p,run,{combat,kind},now);
   if(!(hasRefinements(run)&&combat&&run.rewardDraft&&run.floor===29))relicOffers(p,run,kind,reward);
@@ -1774,7 +1967,7 @@ function nonCombat(p,run,kind,now){
 
 export function pyramidSet(m){
   return {rivalsId:m.id,name:m.name,species:formSpecies(m.species,m.form),level:m.level,gender:m.gender,nature:m.nature,ability:m.ability,
-    ivs:{...m.ivs},evs:Object.fromEntries(STAT_KEYS.map(k=>[k,0])),moves:m.moves.map(x=>x.id),item:m.item||"",shiny:m.shiny,happiness:128};
+    ivs:{...m.ivs},evs:Object.fromEntries(STAT_KEYS.map(k=>[k,m.ascensionEVs?.[k]||0])),moves:m.moves.map(x=>x.id),item:m.item||"",shiny:m.shiny,happiness:128};
 }
 export function pyramidBattleSetup(p,run,nodeId,lead,now=Date.now()){
   if(run.phase!=="route")throw Error("Choose a new room only after finishing this one.");
@@ -1790,23 +1983,27 @@ export function pyramidBattleSetup(p,run,nodeId,lead,now=Date.now()){
   const first=lead?healthy.find(m=>m.id===lead):healthy[0];
   if(!first)throw Error("Choose a healthy Pokémon to lead.");
   const {foes,elite}=foeTeam(p,run,kind,node);
-  const trainer={id:`pyramid-${run.floor}-${run.room}`,name:kind==="champion"?championName(run.floor):kind==="guardian"?`Pyramid Guardian ${run.floor}`:kind==="elite"?(elite?.name||"Elite Explorer"):kind==="wild"?"Wild Pokémon":"Pyramid Explorer",pic:kind==="champion"?CHAMPIONS[run.act-1].pic:kind==="guardian"?"sinnoh_veteran":kind==="elite"?(elite?.pic||"sinnoh_ace_trainer_male"):"sinnoh_ruin_maniac",...(kind==="champion"?{kind:"champion",pyramidChampion:true,pyramidAct:run.act}:{}),...(elite?{pyramidElite:true,region:elite.region,specialty:elite.specialty}: {})};
+  const pool=run.seedContentVersion===1&&["trainer","guardian"].includes(kind)?explorerPool:null;
+  const unused=pool?.filter(t=>!run.trainerVisits?.includes(t.id)),available=unused?.length?unused:pool;
+  const explorer=available?.length?available[floorRandom(p,run,0x93615fe7,node)(available.length)]:null;
+  const champion=kind==="champion"?championFor(run,run.floor):null;
+  const trainer={id:`pyramid-${run.floor}-${run.room}`,name:kind==="champion"?championName(run.floor,run):kind==="guardian"?(explorer?`Pyramid Guardian · ${explorer.name}`:`Pyramid Guardian ${run.floor}`):kind==="elite"?(elite?.name||"Elite Explorer"):kind==="wild"?"Wild Pokémon":(explorer?"Explorer "+explorer.name:"Pyramid Explorer"),pic:kind==="champion"?champion.pic:kind==="guardian"?(explorer?.pic||"sinnoh_veteran"):kind==="elite"?(elite?.pic||"sinnoh_ace_trainer_male"):(explorer?.pic||"sinnoh_ruin_maniac"),...(explorer?{pyramidTrainer:true,pyramidOpponentId:explorer.id}:{}),...(kind==="champion"?{kind:"champion",pyramidChampion:true,pyramidAct:run.act}:{}),...(elite?{pyramidElite:true,region:elite.region,specialty:elite.specialty}: {})};
   const setup={node,trainer,foes,playerTeam:[first,...run.team.filter(m=>m.id!==first.id)].map(pyramidSet),opponentTeam:foes.map(pyramidSet),
     ai:kind==="wild"?AI.CHECK_BAD_MOVE:trainerAiFlags({kind:isBoss(kind)?"champion":"elite"})|(kind==="champion"?AI.TOWER_MATCHUP|AI.SETUP_FIRST_TURN:0)};
   if(run.expeditionVersion===1)run.team=[first,...run.team.filter(m=>m.id!==first.id)];
-  commitMapNode(run,node);if(elite)(run.eliteLeaders??=[]).push(elite.id);run.phase="battle";run.nodes=[];run.selected=node;run.reward=null;change(run);
+  commitMapNode(run,node);if(explorer)(run.trainerVisits??=[]).push(explorer.id);if(elite)(run.eliteLeaders??=[]).push(elite.id);run.phase="battle";run.nodes=[];run.selected=node;run.reward=null;change(run);
   p.pyramidPrivate.meta={trainer,node,foes,ai:setup.ai};
   return setup;
 }
-export function applyPyramidConditions(b,run){
-  applyTowerState(b,{team:run.team.map(m=>({id:m.id,state:{hp:m.hp,maxhp:m.maxhp,pp:Object.fromEntries(m.moves.map(x=>[x.id,x.pp])),status:m.status}}))});
-  for(const mon of b.p1.pokemon){const m=run.team.find(x=>x.id===mon.set.rivalsId);if(m?.status==="slp"&&mon.statusState)m.sleepTime&&(mon.statusState.time=m.sleepTime);}
+export function applyPyramidConditions(b,run,side="p1"){
+  applyTowerState(b,{team:run.team.map(m=>({id:m.id,state:{hp:m.hp,maxhp:m.maxhp,pp:Object.fromEntries(m.moves.map(x=>[x.id,x.pp])),status:m.status}}))},side);
+  for(const mon of b[side].pokemon){const m=run.team.find(x=>x.id===mon.set.rivalsId);if(m?.status==="slp"&&mon.statusState)m.sleepTime&&(mon.statusState.time=m.sleepTime);}
   // Active opening stages are ordinary simulator stages, not permanent
   // stat changes. Each encounter can qualify for one room-specific crest
   // plus the low-HP Speed relic; a restored battle is never re-armed.
-  if(!b.rivalsPyramidOpeningApplied){
-    b.rivalsPyramidOpeningApplied=true;
-    const lead=b.p1.active?.[0],kind=run.selected?.kind;
+  if(!(side==="p1"?b.rivalsPyramidOpeningApplied:b.rivalsPyramidPartnerOpeningApplied)){
+    if(side==="p1")b.rivalsPyramidOpeningApplied=true;else b.rivalsPyramidPartnerOpeningApplied=true;
+    const lead=b[side].active?.[0],kind=run.selected?.kind;
     const crest={wild:["relic-hunterCrest","atk"],trainer:["relic-tacticianSeal","spa"],elite:["relic-bulwarkBadge","def"],champion:["relic-championWard","spd"]}[kind];
     const boost=(id,stat)=>{
       const relic=relicOf(id);if(lead?.hp>0&&hasRelic(run,id)){
@@ -1816,6 +2013,11 @@ export function applyPyramidConditions(b,run){
       }
     };
     if(crest)boost(...crest);
+    if(freshLoot(run)&&lead?.hp>0){
+      const opening=(key,stats)=>{if(!hasRelic(run,"relic-"+key))return;const relic=relicOf("relic-"+key);b.boost(stats,lead,lead,{id:"pyramidrelic",name:relic.label,fullname:"Pyramid Relic: "+relic.label,effectType:"Condition"});noteRelic(run,key,relic.description);};
+      if(!lead.item)opening("bareGuard",{def:1,spd:1});
+      if(["trainer","elite"].includes(kind)){opening("riskBanner",{atk:1,def:-1});opening("stillwaterLens",{spa:1,spe:-1});}
+    }
     if(lead?.hp>0&&lead.hp*3<=lead.maxhp)boost("relic-desperateFeather","spe");
     const boonBoost=(id,stat)=>{
       if(!lead?.hp||!hasNewBoon(run,id)||lead.boosts[stat]>=1)return;
@@ -1827,9 +2029,9 @@ export function applyPyramidConditions(b,run){
     if(lead?.hp>0&&lead.hp*2<=lead.maxhp)boonBoost("lastStand","spe");
   }
 }
-export function syncPyramidConditions(run,b){
+export function syncPyramidConditions(run,b,side="p1"){
   for(const m of run.team){
-    const mon=b.p1.pokemon.find(x=>x.set.rivalsId===m.id);
+    const mon=b[side].pokemon.find(x=>x.set.rivalsId===m.id);
     if(!mon)continue;
     m.hp=mon.hp;m.maxhp=mon.maxhp;m.status=mon.hp>0?(mon.status||""):"";
     m.sleepTime=m.status==="slp"?mon.statusState?.time||1:0;
@@ -1864,24 +2066,39 @@ function trackFloorSummary(p,run,summary){
     bpEarned:sum("bpEarned"),bpSecured:sum("bpSecured"),bpCapped:sum("bpCapped"),
     bankedBP:summary.bankedBP,unbankedBP:summary.unbankedBP,checkpoint:summary.checkpoint};
 }
-export function settlePyramidBattle(p,e,now=Date.now()){
+// Champion recovery is a single committed post-victory effect on modern
+// expeditions, never a separate claim or healing an already-fainted member.
+function recoverAfterChampion(run,reward,kind){
+  if(run.expeditionVersion!==1||kind!=="champion"||run.floor>=PYRAMID_FLOORS)return;
+  const receipt={hpRestored:0,ppRestored:0,statusCured:0,survivors:0,fainted:0};
+  for(const m of pyramidRoster(run)){
+    if(m.hp<=0){receipt.fainted++;continue;}
+    receipt.survivors++;receipt.hpRestored+=Math.max(0,m.maxhp-m.hp);m.hp=m.maxhp;
+    for(const move of m.moves){receipt.ppRestored+=Math.max(0,move.maxpp-move.pp);move.pp=move.maxpp;}
+    if(m.status)receipt.statusCured++;
+    m.status="";m.sleepTime=0;
+  }
+  reward.championRecovery=receipt;
+  record(run,"Champion recovery: surviving expedition Pokémon fully restored.",{kind:"championRecovery",receipt});
+}
+export function settlePyramidBattle(p,e,now=Date.now(),{side="p1",foeSide="p2",sharedWin}={}){
   const run=p.tower?.pyramid?.run;
   if(!run||run.phase!=="battle"||!e.battle.ended||e.settled)return false;
   e.settled=true;
-  if(run.rewardEligible!==false)eggWin(p); // Practice is run-only, not an unlimited external resource farm.
-  const won=e.battle.p2.pokemon.every(m=>m.fainted)&&e.battle.p1.pokemon.some(m=>!m.fainted);
+  if(run.rewardEligible!==false&&!run.coopMode)eggWin(p); // Practice is run-only, not an unlimited external resource farm.
+  const won=sharedWin??(e.battle[foeSide].pokemon.every(m=>m.fainted)&&e.battle[side].pokemon.some(m=>!m.fainted));
   const boss=p.pyramidPrivate.meta?.node?.kind==="champion";
-  syncPyramidConditions(run,e.battle);
-  recordMasteryDamage(p,run,e.battle);
+  syncPyramidConditions(run,e.battle,side);
+  recordMasteryDamage(p,run,e.battle,side);
   const before={team:pyramidRoster(run).map(m=>({id:m.id,level:m.level,earnedXP:m.earnedXP||0})),supplies:{...run.supplies},bankedBP:run.bankedBP,unbankedBP:run.unbankedBP,cappedBP:run.cappedBP};
   change(run);
   if(!won){const last=finish(p,run,"defeat",now);e.result={tower:{...(run.entryDay?{entryDay:run.entryDay,rewardEligible:run.rewardEligible}:{}),lost:true,won:false,cleared:last.cleared,act:run.act,actFloor:run.actFloor,champion:boss,clearedAct:last.clearedAct,champions:last.champions,bp:0,bankedBP:last.bankedBP,forfeitedBP:last.forfeitedBP,facility:"pyramid"}};return true;}
-  if(run.rewardEligible!==false)noteCoopCounter(p,"frontier",1,now);
+  if(run.rewardEligible!==false&&!run.coopMode)noteCoopCounter(p,"frontier",1,now);
   const meta=p.pyramidPrivate.meta,kind=meta.node.kind;
   record(run,kind==="wild"?`Defeated wild ${meta.foes[0].species}.`:`Defeated ${meta.trainer.name}.`,{kind:"battle",roomKind:kind,trainer:meta.trainer.name,foes:meta.foes.map(logMon)});
   const reward=rewardFor(p,run,kind);
   if(kind==="wild"){
-    const foe=meta.foes[0],target=e.battle.p2.pokemon[0];
+    const foe=meta.foes[0],target=e.battle[foeSide].pokemon[0];
     for(const move of foe.moves){const actual=target.baseMoveSlots.find(x=>x.id===move.id);if(actual)move.pp=actual.pp;}
     const bonus=(hasRelic(run,"relic-apricornCharm") ? .05 : 0)+(hasRelic(run,"relic-captureSeal") ? .08 : 0)+(hasNewBoon(run,"rapport") ? .08 : 0);
     const chances=Object.fromEntries(PYRAMID_BALL_TYPES.map(b=>[b.id,Math.min(.95,catchChance(foe.species,{hp:0,maxhp:target.maxhp,status:""},b.ball)+bonus)]));
@@ -1890,7 +2107,21 @@ export function settlePyramidBattle(p,e,now=Date.now()){
   }
   const paid=completeRoom(p,run,kind,now,reward,true);
   const battleRoster=pyramidRoster(run),battleActive=new Set(run.team.map(m=>m.id));
-  if(hasRefinements(run)&&run.floor<PYRAMID_FLOORS)tacticalRelics(run,e.battle.rivalsBreakdown?.rows||[],name=>catalog.moves[canon(name)]?.type);
+  if(hasRefinements(run)&&run.floor<PYRAMID_FLOORS)tacticalRelics(run,e.battle.rivalsBreakdown?.rows||[],name=>catalog.moves[canon(name)]?.type,side);
+  if(freshLoot(run)&&run.floor<PYRAMID_FLOORS){
+    const rows=(e.battle.rivalsBreakdown?.rows||[]).filter(row=>row.side===side),moves=rows.flatMap(row=>row.moves||[]);
+    const living=pyramidRoster(run).filter(m=>m.hp>0),injured=list=>list.filter(m=>m.hp<m.maxhp).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
+    const recover=(key,list,percent)=>{if(!hasRelic(run,"relic-"+key))return;let total=0;for(const m of list.filter(Boolean)){const before=m.hp;healPercent(m,percent);total+=m.hp-before;}if(total)noteRelic(run,key,"+"+total+" HP");};
+    if(new Set(moves.filter(m=>m.support&&m.successfulUses>0).map(m=>m.name)).size>=2)recover("steadyHand",[injured(living)],8);
+    recover("comebackRibbon",[injured(run.team.filter(m=>m.hp>0&&m.hp/m.maxhp<=.25))],12);
+    if(["trainer","elite"].includes(kind))recover("reserveBlanket",living.filter(m=>!run.team.includes(m)),8);
+    if(hasRelic(run,"relic-precisionToken")&&new Set(moves.filter(m=>m.damage>0).map(m=>catalog.moves[canon(m.name)]?.type).filter(Boolean)).size>=3){
+      const depleted=living.filter(m=>m.moves.some(x=>x.pp<x.maxpp)).sort((a,b)=>a.moves.reduce((n,x)=>n+x.pp,0)/a.moves.reduce((n,x)=>n+x.maxpp,0)-b.moves.reduce((n,x)=>n+x.pp,0)/b.moves.reduce((n,x)=>n+x.maxpp,0))[0];
+      let pp=0;for(const m of depleted?.moves||[])if(m.pp<m.maxpp){m.pp++;pp++;}if(pp)noteRelic(run,"precisionToken","+"+pp+" PP");
+    }
+    if(run.floor<29&&hasRelic(run,"relic-cleanFinish")&&rows.length&&rows.every(row=>row.stats?.damageTaken===0)){run.money+=60;run.moneyEarned+=60;reward.moneyEarned+=60;noteRelic(run,"cleanFinish","+₽60");record(run,"Clean Finish earned ₽60.");}
+  }
+  recoverAfterChampion(run,reward,kind);
   if(revisedExpedition(run)&&reward.catch)reward.catch.recruitLevel=expeditionAverageLevel(run);
   autoBenchPyramidFainted(run);
   delete p.pyramidPrivate.battleData;
@@ -1902,7 +2133,7 @@ export function settlePyramidBattle(p,e,now=Date.now()){
   // Persist only the public on-field Pokémon, not the private simulator/log.
   // A reload can reopen that exact defeated encounter without replaying a fight.
   if(reward.catch){
-    const {self,opponent}=snapshot(e.battle);
+    const {self,opponent}=snapshot(e.battle,side,foeSide);
     reward.captureScene={self,opponent};
     Object.assign(reward.catch,{...(opponent?.form!==undefined?{form:opponent.form}:{}),...(opponent?.gender!==undefined?{gender:opponent.gender}:{}),shiny:!!opponent?.shiny});
   }
@@ -1918,6 +2149,7 @@ export function settlePyramidBattle(p,e,now=Date.now()){
   }
   if(!reward.catch)delete p.pyramidPrivate.meta;
   reward.summary={
+    ...(reward.championRecovery?{championRecovery:structuredClone(reward.championRecovery)}:{}),
     ...(hasRefinements(run)?{relicFeedback:structuredClone(run.relicFeedback||[])}:{}),floor:run.floor,room:run.room,kind,won:true,
     team:battleRoster.map(m=>{
       const prior=before.team.find(x=>x.id===m.id);
@@ -1925,8 +2157,8 @@ export function settlePyramidBattle(p,e,now=Date.now()){
         ...(run.expeditionVersion===1&&!battleActive.has(m.id)?{reserve:true}:{}),levelBefore:prior.level,levelAfter:m.level,xpGained:(m.earnedXP||0)-prior.earnedXP};
     }),
     moneyEarned:reward.moneyEarned,
-    bpEarned:run.rewardEligible!==false&&(isBoss(kind)||run.rewardDraft)?PYRAMID_BP[run.floor-1]:0,
-    ...(run.entryDay?{rewardEligible:run.rewardEligible,potentialBP:PYRAMID_BP[run.floor-1]}:{}),bpSecured:run.bankedBP-before.bankedBP,bpCapped:run.cappedBP-before.cappedBP,
+    bpEarned:run.rewardEligible!==false&&(isBoss(kind)||run.rewardDraft)?pyramidFloorBP(run.floor,run.ascension):0,
+    ...(run.entryDay?{rewardEligible:run.rewardEligible,potentialBP:pyramidFloorBP(run.floor,run.ascension)}:{}),bpSecured:run.bankedBP-before.bankedBP,bpCapped:run.cappedBP-before.cappedBP,
     bankedBP:run.bankedBP,unbankedBP:run.unbankedBP,checkpoint:(isBoss(kind)||!!run.rewardDraft)&&PYRAMID_CHECKPOINTS.includes(run.floor),
     supplies:Object.entries(run.supplies).map(([id,n])=>({id,quantity:n-(before.supplies[id]||0)})).filter(x=>x.quantity>0),
     evolutionReceipts:structuredClone(reward.evolutionReceipts||[]),heldItems:[...reward.items],moves:structuredClone(reward.moves),evolutions:structuredClone(reward.evolutions),relicOffers:structuredClone(reward.relicOffers),
@@ -1943,6 +2175,7 @@ function itemAction(run,body){
     if(m.hp<=0||m.hp===m.maxhp)throw Error("Choose an injured Pokémon that can still battle.");
     const healed=k==="maxpotion"?m.maxhp:k==="hyperpotion"?Math.max(120,Math.ceil(m.maxhp*.75)):k==="superpotion"?Math.max(50,Math.ceil(m.maxhp*.5)):Math.max(20,Math.ceil(m.maxhp*(hasRelic(run,"relic-medicBadge") ? .4 : .3)));
     m.hp=Math.min(m.maxhp,m.hp+healed);
+    if(freshLoot(run)&&m.status&&hasRelic(run,"relic-poulticeRoll")){m.status="";m.sleepTime=0;noteRelic(run,"poulticeRoll",m.name+" cured");}
   }
   else if(k==="revive"||k==="maxrevive"){if(m.hp>0)throw Error("Choose a fainted Pokémon.");m.hp=k==="maxrevive"?m.maxhp:Math.max(1,Math.ceil(m.maxhp*(hasRelic(run,"relic-firstAidBadge") ? .75 : .5)));if(k==="maxrevive"){m.status="";m.sleepTime=0;}}
   else if(k==="antidote"){if(m.hp<=0||!m.status)throw Error("Choose a Pokémon with a status condition.");m.status="";m.sleepTime=0;if(hasRelic(run,"relic-purifyCharm"))healPercent(m,10);}
@@ -2002,6 +2235,7 @@ export function pyramidAction(p,body,now=Date.now()){
   }
   if(action==="extract"){if(!canExtract(run))throw Error("Clear the current floor before extracting.");return finish(p,run,run.cleared===PYRAMID_FLOORS?"victory":"extracted",now,true);}
   if(action==="item"){itemAction(run,body);autoBenchPyramidFainted(run);return change(run);}
+  if(["heldEquip","heldUnequip","heldTransfer"].includes(action)){managePyramidHeldItem(run,body);return change(run);}
   if(action==="boon"){selectBoon(p,run,body);return change(run);}
   if(run.phase==="boon")throw Error("Choose a Boon before entering this Act.");
   if(run.phase!=="reward")throw Error("Finish a room before claiming its rewards.");
@@ -2021,6 +2255,9 @@ export function pyramidAction(p,body,now=Date.now()){
     settleDayCare(run,reward,body);
   }else if(action==="draft"||action==="skipDraft"||action==="draftSkip"){
     resolveDraft(p,run,reward,body);
+  }else if(action==="skipRelic"){
+    if(!reward.relicOffers?.length)throw Error("No pending relic reward.");
+    reward.relicOffers=[];reward.relicSkipped=true;record(run,"Skipped the relic reward.");
   }else if(action==="relic"){
     const relic=reward.relicOffers?.find(x=>x.id===body.relicId);
     if(!relic||hasRelic(run,relic.id))throw Error("Choose one of the offered Pyramid Relics.");
@@ -2029,7 +2266,13 @@ export function pyramidAction(p,body,now=Date.now()){
     shopPurchase(p,run,body);
   }else if(action==="loot"){
     const i=reward.items.indexOf(body.item);if(i<0)throw Error("That loot is not available.");
-    const m=member(run,body.targetId);m.item=body.item;reward.items.splice(i,1);record(run,`${m.name} equipped ${body.item}.`);
+    if(body.stash===true){
+      if(body.targetId!=null)throw Error("Choose either a Pokémon or the run Bag.");
+      addPyramidHeldItem(run,body.item);record(run,`Stored ${ITEMS[body.item].name} in the run Bag.`);
+    }else{
+      const m=member(run,body.targetId);equipPyramidGrantedItem(run,m,body.item);record(run,`${m.name} equipped ${ITEMS[body.item].name}.`);
+    }
+    reward.items.splice(i,1);
   }else if(action==="learnMemory"){
     const m=member(run,body.targetId),offer=reward.memoryOffers?.find(x=>x.id===m.id&&x.move===body.move);
     if(!offer||m.memoryLearned||m.moves.some(x=>x.id===body.move))throw Error("That remembered move is not available yet.");
@@ -2086,6 +2329,7 @@ export function pyramidAction(p,body,now=Date.now()){
     }else{
       offer.attempts=attempts+1;offer.fleeChance=fleeChance(run,offer.attempts);
       if(revisedExpedition(run)&&offer.baseChances){offer.chances=offer.baseChances;offer.chance=offer.baseChances.ball;delete offer.baseChances;}
+      if(freshLoot(run)&&offer.attempts===1&&hasRelic(run,"relic-secondCast")){offer.chances=Object.fromEntries(Object.entries(offer.chances).map(([key,n])=>[key,Math.min(.95,n+.05)]));offer.chance=offer.chances.ball;noteRelic(run,"secondCast","+5 catch chance points");}
       reward.catchOutcome="failed";
       record(run,`${offer.species} broke free but is still nearby. Try another Poké Ball or leave.`);
     }
@@ -2095,20 +2339,20 @@ export function pyramidAction(p,body,now=Date.now()){
       const roster=pyramidRoster(run),recruit=reward.recruit;
       if(roster.some(m=>m.id!==body.targetId&&m.species===recruit.species))throw Error("You already have that species in this expedition.");
       if(body.targetId==null){
-        if(roster.length>=6)throw Error("Choose a member to replace in your full expedition.");
+        if(roster.length>=(run.coopMode?3:6))throw Error("Choose a member to replace in your full expedition.");
         (run.reserve??=[]).push(recruit);
         record(run,`${recruit.name} joined the expedition.`);
       }else{
         const list=run.team.some(m=>m.id===body.targetId)?run.team:run.reserve,i=list.findIndex(m=>m.id===body.targetId);
         if(i<0)throw Error("Choose a member to replace.");
-        const old=list[i];list[i]=recruit;reward.moves=reward.moves.filter(x=>x.id!==old.id);
+        const old=list[i];if(old.item)addPyramidHeldItem(run,old.item);list[i]=recruit;reward.moves=reward.moves.filter(x=>x.id!==old.id);
         record(run,`${recruit.name} replaced ${old.name}.`);
       }
       reward.recruit=null;autoBenchPyramidFainted(run);evolveOffers(run,reward);
     }else{
     const i=run.team.findIndex(m=>m.id===body.targetId);if(i<0)throw Error("Choose a member to swap.");
     if(run.team.some((m,j)=>j!==i&&m.species===reward.recruit.species))throw Error("You already have that species on the run team.");
-    const old=run.team[i];run.team[i]=reward.recruit;reward.recruit=null;
+    const old=run.team[i];if(old.item)addPyramidHeldItem(run,old.item);run.team[i]=reward.recruit;reward.recruit=null;
     reward.moves=reward.moves.filter(x=>x.id!==old.id);record(run,`${run.team[i].species} replaced ${old.name}.`);evolveOffers(run,reward);
     }
   }else if(action==="skipCatch"){if(!reward.catch&&!reward.recruit)throw Error("There is no wild Pokémon to leave.");reward.catch=null;reward.recruit=null;reward.catchOutcome="left";}

@@ -49,3 +49,21 @@ html body .pyramid-page .pyramid-daycare-actions>.btn{min-height:44px;margin:0;f
 @media(orientation:landscape) and (min-width:640px){
  .pyramid-daycare-targets{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
 }
+/* Resolve the current room before picking the next floor. Keep only a
+   compact, reopenable receipt after the server confirms a service or skip. */
+html body .pyramid-page .pyramid-daycare-priority.panel{min-width:0;gap:8px}
+html body .pyramid-page .pyramid-daycare-priority.is-complete{padding:4px 12px}
+.pyramid-daycare-priority .pyramid-daycare-result{border:0;padding:0;gap:0}
+.pyramid-daycare-completed{min-width:0}
+.pyramid-daycare-completed>summary{display:flex;align-items:center;gap:9px;min-height:48px;cursor:pointer;list-style:none;padding:4px 0}
+.pyramid-daycare-completed>summary::-webkit-details-marker{display:none}
+.pyramid-daycare-completed>summary>svg:first-child{color:var(--accent);flex:none}
+.pyramid-daycare-completed>summary>span{display:grid;min-width:0;flex:1;gap:2px}
+.pyramid-daycare-completed>summary strong{font-size:.84rem;line-height:1.15}
+.pyramid-daycare-completed>summary small{font-size:.73rem;color:var(--muted);line-height:1.2}
+.pyramid-daycare-completed>summary>.sprite{flex:none}
+.pyramid-daycare-disclosure{color:var(--muted);flex:none}
+.pyramid-daycare-completed[open] .pyramid-daycare-disclosure{transform:rotate(90deg)}
+.pyramid-daycare-completed[open]>.pyramid-room-pills{padding:8px 0;border-top:1px solid var(--line)}
+.pyramid-daycare-completed>p{padding:0 0 8px}
+@media(max-width:350px){.pyramid-daycare-completed>summary{gap:6px}.pyramid-daycare-completed>summary strong{font-size:.77rem}}
