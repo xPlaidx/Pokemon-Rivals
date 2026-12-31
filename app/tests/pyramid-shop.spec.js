@@ -97,10 +97,10 @@ test("Current shop keeps inventory, floor BP and mastery but hides redundant rec
   await expect(growth).not.toContainText(/\bBP\b/);
   await expect(page.locator(".pyramid-reward-strip")).toContainText("+"+cleared.reward.floorAward.bpEarned+" BP");
   await expect(page.locator(".pyramid-reward-strip")).toContainText(cleared.unbankedBP+" BP");
-  await expect(page.locator(".pyramid-hero .pyramid-secured-bp")).toHaveText("Run secured6 BP");
+  await expect(page.locator(".pyramid-reward-strip .pyramid-secured-bp")).toHaveText("Secured6 BP");
   await expect(page.locator(".pyramid-hero-art [data-pyramid-door]")).toHaveCount(0);
-  await expect(page.locator(".pyramid-reward-strip")).not.toContainText("Secured");
-  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Next checkpoint"]);
+  await expect(page.locator(".pyramid-hero")).not.toContainText("Secured");
+  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);
   await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
   const map=page.getByRole("region",{name:"Choose your next room"});await expect(map).toBeVisible();
   await expect(shop.getByRole("button",{name:"Done shopping"})).toHaveCount(0);
@@ -118,7 +118,8 @@ test("Current shop keeps inventory, floor BP and mastery but hides redundant rec
    await page.setViewportSize({width,height});await shop.scrollIntoViewIfNeeded();
    expect(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
    expect(await page.locator(".pyramid-hero").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-   const contained=await page.locator(".pyramid-hero-foot").evaluate(el=>{const a=el.getBoundingClientRect();return [...el.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
+   await expect(page.locator(".pyramid-hero-foot")).toHaveCount(0);
+   const contained=await page.locator(".pyramid-reward-strip").evaluate(el=>{const a=el.getBoundingClientRect();return [...el.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
    expect(contained).toBe(true);
    await originalShot(page,"clean-shop-"+width);
   }

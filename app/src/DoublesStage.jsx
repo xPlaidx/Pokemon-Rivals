@@ -169,6 +169,12 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       // Direct target reactions are already played above; residual damage flickers independently.
       await Promise.all([event.residual ? field("hit", tSide, t) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || now?.maxhp || 100) + pauseMs(150, fixedMatch) : 0)]);
     } else if (event.kind === "-heal") {
+      // Item healing has its own cartridge line before the bar rises.
+      // A consumed berry already announced itself, so its heal carries no text.
+      if (event.residualText) {
+        setText(event.residualText);
+        await dwell(event.residualText, 600);
+      }
       const hit = shownRef.current[tSide][t];
       if (hit && event.hpAfter != null) {
         trace("heal", { side: tSide, slot: t, from: hit.hp, to: event.hpAfter });

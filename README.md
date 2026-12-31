@@ -4,14 +4,14 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
   <img alt="Main 5.8.1" src="https://img.shields.io/badge/Main-5.8.1-275775">
-  <img alt="Beta 5.8.3" src="https://img.shields.io/badge/Beta-5.8.3-4b81a5">
+  <img alt="Beta 5.8.4" src="https://img.shields.io/badge/Beta-5.8.4-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
 
 > **Unofficial, non-commercial fan project.** Pokémon Rivals is privately distributed to invited testers; it is not a public App Store release. This repository is the public game showcase. See [credits and legal information](docs/CREDITS.md).
 
-<p align="center"><img src="docs/images/latest-5.8.3/summary.png" width="193" alt="Current expedition summary"><img src="docs/images/latest-5.8.3/relic.png" width="193" alt="Current Pyramid progress"></p>
+<p align="center"><img src="docs/images/latest-5.8.3/summary.png" width="193" alt="Expedition summary from 5.8.3"><img src="docs/images/latest-5.8.3/relic.png" width="193" alt="Pyramid progress from 5.8.3"></p>
 
 ### Established game features (historical captures)
 
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.8.1** (619), Beta **5.8.3** (626), shared server **5.8.3** (625), web **5.8.3**. [Release details](docs/CURRENT_RELEASE.md).
+Main **5.8.1** (619), Beta **5.8.4** (631), shared server **5.8.4** (630), web **5.8.4**. [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -110,7 +110,17 @@ The [screened source snapshot](app) is provided for reference. Private operation
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
 
-## Current Battle Pyramid highlights
+## Beta 5.8.4 — Ascension, mastery and battle text
+
+- Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.
+- Battle Pyramid / Ascension: Centered unlocked-rank badge; choose difficulty in Select Team and expand to see opponent strength, rank options and BP potential.
+- Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
+- Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
+- Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+Earlier screenshots illustrate the game’s established features.
+
+## Established Battle Pyramid highlights
 
 - Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
 - Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.

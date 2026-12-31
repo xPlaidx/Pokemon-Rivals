@@ -59,8 +59,8 @@
 .pyramid-supply-grid>span{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:3px;justify-content:center;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:4px 2px}
 .pyramid-supply-grid b{font-size:.76rem}
 .pyramid-supply-grid small{font-size:.6rem;color:var(--muted);text-align:center;grid-column:1/-1}
-.pyramid-reward-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;min-width:0;border:1px solid #e5bd765c;background:#293443;border-radius:12px;padding:8px 0;margin:0;box-sizing:border-box}
-.pyramid-reward-strip>span{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:3px;align-items:center;justify-items:center;text-align:center;padding-inline:7px;min-width:0}
+.pyramid-reward-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-width:0;border:1px solid #e5bd765c;background:#293443;border-radius:12px;padding:8px 0;margin:0;box-sizing:border-box}
+.pyramid-reward-strip>span{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:3px;align-items:center;justify-items:center;text-align:center;padding-inline:4px;min-width:0}
 .pyramid-reward-strip>span:not(:last-child){border-right:1px solid #9eb2be37}
 .pyramid-reward-strip small{color:#bacbd8;font-size:.61rem;line-height:1.14;grid-column:1/-1}
 .pyramid-reward-strip b{font-size:.9rem;color:#f7d59e;line-height:1.1;white-space:nowrap;grid-column:1/-1}
@@ -1838,9 +1838,8 @@ html body .pyramid-page[data-phase="route"] :is(.pyramid-hero,.pyramid-connected
 .pyramid-lineup-needed{color:var(--muted);font-size:.78rem;line-height:1.3}
 
 /* Banked BP is a floor-header balance, not a purchase or event reward. */
-.pyramid-hero-foot .pyramid-secured-bp{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;white-space:nowrap;color:#f3d39d}
-.pyramid-secured-bp small{font-size:.68rem;font-weight:600}
-.pyramid-secured-bp b{border-radius:999px;padding:4px 10px;background:linear-gradient(180deg,#ffe48a,#f2b53c);color:#3a2600;font-weight:800;font-size:.78rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.pyramid-reward-strip .pyramid-secured-bp small{font-size:.61rem}
+.pyramid-reward-strip .pyramid-secured-bp b{border-radius:999px;padding:3px 7px;background:linear-gradient(180deg,#ffe48a,#f2b53c);color:#3a2600;font-weight:800;font-size:.78rem;line-height:1.1;font-variant-numeric:tabular-nums}
 
 .pyramid-hero-cap{grid-column:1/-1;color:#f3d39d;font-size:.69rem;line-height:1.25}
 
@@ -2108,3 +2107,101 @@ html body .app.page-battle.has-battle .battle-controls.panel:has(.pyramid-final-
 .pyramid-final-battle .pyramid-final-team{gap:6px}
 .pyramid-final-battle .pyramid-final-team h3{font-size:.9rem}
 .pyramid-final-battle .pyramid-final-team article{padding:6px 3px;gap:2px}
+
+
+/* A read-only trio progress summary; the actual difficulty picker is in Select Team. */
+.pyramid-ascension-hub {display:grid;gap:6px;padding:10px 12px;text-align:center}
+.pyramid-ascension-hub>.pyramid-ascension-hub-heading {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.pyramid-ascension-hub-heading>strong{font-size:.87rem}
+.pyramid-ascension-hub-rank{display:inline-flex;align-items:center;white-space:nowrap;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-size:.76rem;font-weight:800}
+.pyramid-ascension-hub>small{line-height:1.35;display:block}
+
+/* Pyramid selection: one compact rank disclosure and a clear scrollbar lane. */
+.pyramid-ascension-picker{padding:8px 12px;gap:0}
+.pyramid-ascension-disclosure{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;color:var(--text);font:inherit;cursor:pointer}
+.pyramid-ascension-disclosure>strong{font-size:1.1rem;font-weight:750}
+.pyramid-ascension-disclosure-rank{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-size:1rem;font-weight:800}
+.pyramid-ascension-disclosure-rank>svg{color:var(--muted);transition:transform .15s ease}
+.pyramid-ascension-disclosure[aria-expanded=true] .pyramid-ascension-disclosure-rank>svg{transform:rotate(90deg)}
+.pyramid-ascension-disclosure:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.pyramid-ascension-details:not([hidden]){display:grid;gap:10px;padding-top:9px;border-top:1px solid var(--line)}
+.pyramid-ascension-details[hidden]{display:none}
+.pyramid-ascension-title>small{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.pyramid-ascension-details .pyramid-ascension-difficulty{border-top:0;padding-top:0}
+@media(orientation:portrait){
+ html body .pyramid-entry-redesign>.pyramid-entry-body.has-ascension-picker{padding:2px 12px 8px 0;margin-right:-10px;scrollbar-width:thin;scrollbar-gutter:stable}
+}
+@media(orientation:landscape) and (min-width:640px){
+ html body .pyramid-entry-redesign>.pyramid-entry-body.has-ascension-picker .pyramid-entry-side{padding-right:12px;scrollbar-width:thin;scrollbar-gutter:stable}
+ html body .pyramid-entry-redesign>.pyramid-entry-body.has-ascension-picker .pyramid-roster-scroll{padding-right:12px;scrollbar-gutter:stable}
+ .pyramid-ascension-title>small{white-space:normal}
+ .pyramid-ascension-details .pyramid-ascension-heading{flex-wrap:wrap}
+ .pyramid-ascension-details .pyramid-ascension-heading .app-select-field{width:100%;max-width:none}
+}
+@media(max-width:360px){.pyramid-ascension-disclosure>strong{font-size:1rem}.pyramid-ascension-title>small{font-size:.72rem}}
+
+.pyramid-ascension-details .pyramid-ascension-heading>.pyramid-ascension-difficulty{flex:1;min-width:0;gap:1px}
+.pyramid-ascension-details .pyramid-ascension-title{flex:none;min-width:0;gap:4px}
+.pyramid-ascension-details .pyramid-ascension-title>small{white-space:normal;line-height:1.2}
+.pyramid-ascension-details .pyramid-ascension-title .pyramid-ascension-info-button{min-width:26px;min-height:32px}
+.pyramid-ascension-details .pyramid-ascension-difficulty>strong{font-size:.86rem;overflow-wrap:normal}
+.pyramid-ascension-details .pyramid-ascension-heading .app-select-field{max-width:55%;flex:0 1 auto}
+@media(max-width:360px){.pyramid-ascension-details .pyramid-ascension-heading .app-select-field{max-width:52%}.pyramid-ascension-details .pyramid-ascension-difficulty>strong{font-size:.78rem}}
+@media(orientation:landscape) and (min-width:640px){.pyramid-ascension-details .pyramid-ascension-heading .app-select-field{width:100%;max-width:none;flex:1 0 100%}}
+/* Compact mastery: core progression and direct starting-move editing. */
+.pyramid-mastery-redesign>.pyramid-mastery-hero{gap:8px}
+.pyramid-mastery-redesign .pyramid-mastery-scroll{gap:10px;padding-right:11px;margin-right:-8px;scrollbar-gutter:stable}
+.pyramid-mastery-redesign .pyramid-mastery-scroll>h3{margin:1px 0}
+.pyramid-start-move-preview>button{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 8px;min-height:42px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:9px;text-align:left;font:inherit;min-width:0}
+.pyramid-start-move-preview>button>b{font-size:.79rem;overflow-wrap:normal;min-width:0}
+.pyramid-start-move-preview>button .type{flex:none}
+.pyramid-direct-loadout .pyramid-start-slots>header>strong{display:flex;align-items:center;gap:8px}
+.pyramid-order-toggle,.pyramid-library-back{display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--accent);min-height:36px;padding:0 3px;font:inherit;font-size:.79rem;font-weight:700;cursor:pointer}
+.pyramid-order-toggle[aria-pressed=true]{color:var(--text)}
+.pyramid-direct-loadout .pyramid-start-slot:not([data-ordering=true]){grid-template-columns:minmax(0,1fr)}
+.pyramid-direct-loadout .pyramid-start-slot-main{padding:5px 7px;min-height:50px;gap:8px}
+.pyramid-direct-loadout .pyramid-start-slot-main>span:nth-child(2){min-width:0;display:grid;gap:4px;flex:1}
+.pyramid-slot-chevron{flex:none;color:var(--muted);margin-left:auto}
+.pyramid-add-start-move{background:var(--surface);font:inherit;color:var(--accent);width:100%;min-height:44px;text-align:left;gap:8px;cursor:pointer}
+.pyramid-add-start-move>svg{margin-left:auto}
+.pyramid-open-move-library.btn{display:flex;align-items:center;gap:6px;text-align:left;min-height:44px;padding:6px 9px}
+.pyramid-open-move-library>small{margin-left:auto;color:var(--accent)}
+.pyramid-open-move-library>svg{flex:none}
+.pyramid-move-search{width:100%;min-width:0}
+.pyramid-move-search input{width:100%;min-width:0}
+.pyramid-start-library .pyramid-library-back{color:var(--text);text-align:left}
+.pyramid-start-library .pyramid-library-back>svg{flex:none;color:var(--accent)}
+.pyramid-starter-loadout:has(.pyramid-direct-loadout[data-choosing=true])>:not(.pyramid-direct-loadout){display:none}
+.pyramid-traits-card>header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pyramid-trait-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pyramid-trait-field,.pyramid-trait-memory{min-width:0;display:grid;gap:4px;align-content:start}
+.pyramid-trait-memory{border-top:1px solid var(--line);padding-top:8px}
+.pyramid-trait-grid select,.pyramid-trait-memory select{width:100%;min-width:0;font-size:.82rem}
+.pyramid-memory-disclosure{border:1px solid var(--line);border-radius:10px;background:var(--well);padding:7px 9px}
+.pyramid-memory-disclosure>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;min-height:40px}
+.pyramid-memory-disclosure>summary::-webkit-details-marker{display:none}
+.pyramid-memory-disclosure>summary>small{margin-left:auto;color:var(--muted);font-size:.75rem}
+.pyramid-memory-disclosure[open]>summary>svg{transform:rotate(90deg)}
+.pyramid-memory-disclosure>p{margin:5px 0}
+html body .pyramid-mastery-redesign>.pyramid-mastery-hero h2{margin:0;justify-self:start;text-align:left!important}
+.pyramid-move-search.pyramid-roster-search{display:flex;align-items:center;gap:7px;padding:0 9px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.pyramid-move-search>svg{flex:none;color:var(--muted)}
+.pyramid-move-search input{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:.83rem;outline:none}
+.pyramid-move-search:focus-within{border-color:var(--accent)}
+
+/* Expedition hero: rank and spendable run money share the top-right column. */
+.pyramid-hero-clean .pyramid-hero-content{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pyramid-hero-floor{display:grid;gap:6px;min-width:0;align-content:center}
+.pyramid-hero-floor h2{margin:0;white-space:nowrap}
+.pyramid-hero-wallet-stack{display:grid;justify-items:end;align-content:start;gap:5px;min-width:0}
+.pyramid-hero-wallet-stack .pyramid-ascension-run-pill{margin:0;white-space:nowrap;justify-self:stretch;width:100%;box-sizing:border-box;justify-content:center}
+.pyramid-hero-wallet-stack .pyramid-run-wallet{width:100%;min-width:90px;box-sizing:border-box}
+@media(max-width:360px){.pyramid-hero-clean .pyramid-hero-content{gap:5px}.pyramid-hero-floor h2{font-size:1.45rem}.pyramid-hero-floor h2 small{font-size:.85rem}.pyramid-hero-wallet-stack .pyramid-run-wallet{min-width:80px}.pyramid-hero-wallet-stack .pyramid-ascension-run-pill{font-size:.64rem;padding-inline:5px}}
+/* Keep the mastery sheet anchored while switching sections or narrowing a move search. */
+html body .catch-summary-backdrop>.pyramid-mastery-redesign[data-popup-layout="framed"]{height:min(724px,calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 36px))}
+html body .pyramid-direct-loadout .pyramid-move-search input{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;min-height:42px}
+
+/* Compact four-way BP settlement strip, retaining the gold crest for secured points. */
+.pyramid-reward-strip>span{grid-template-rows:minmax(0,1fr) minmax(22px,auto)}
+.pyramid-reward-strip .pyramid-floor-inline{gap:2px;justify-content:center}
+@media(max-width:360px){.pyramid-reward-strip>span{padding-inline:3px}.pyramid-reward-strip b{font-size:.79rem}.pyramid-reward-strip small,.pyramid-reward-strip .pyramid-secured-bp small{font-size:.58rem}.pyramid-reward-strip .pyramid-secured-bp b{padding-inline:5px;font-size:.75rem}.pyramid-reward-strip .pyramid-floor-inline svg{width:11px;height:11px;flex:none}}

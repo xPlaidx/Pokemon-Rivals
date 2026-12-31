@@ -1066,9 +1066,9 @@ function App() {
   const onDevice = IN_APP && !serverUrl;
   const authModes = [
     ...(onDevice ? [] : ["register", "login"]),
-    // Guest is a test/offline mode: it shares the hidden test entry (five quick taps on the version label)
-    // with Simulated, unless the app has no server at all.
-    ...(onDevice || devModes ? ["guest"] : []),
+    // Browser visitors can try a local guest adventure before creating an account.
+    // Connected native apps retain the existing hidden test entry.
+    ...(!IN_APP || onDevice || devModes ? ["guest"] : []),
     ...(devModes ? ["simulated"] : []),
   ];
   // Remember each page's scroll so a back navigation returns to the same spot
@@ -4773,7 +4773,7 @@ function App() {
                         : m === "simulated"
                           ? "Simulated"
                           : m === "guest"
-                            ? "Local"
+                            ? (IN_APP ? "Local" : "Guest")
                             : "Sign in"}
                     </button>
                   ))}
@@ -4785,6 +4785,16 @@ function App() {
                       ? "Jump right in."
                       : "Welcome back, Trainer."}
                 </h2>
+                {!IN_APP && authMode === "guest" && (
+                  <section className="guest-limit-notice" aria-labelledby="guest-limit-title">
+                    <h3 id="guest-limit-title"><Icon name="info" size={18} /> Playing as a guest</h3>
+                    <ul>
+                      <li><strong>Solo adventure.</strong> Explore, catch, train and battle locally.</li>
+                      <li><strong>Account required.</strong> Friend battles, trading, messaging, co-op, Battle Pyramid, Seasons and online rankings.</li>
+                      <li><strong>Browser-only save.</strong> No device sync or account transfer. Clearing browser data can erase your progress.</li>
+                    </ul>
+                  </section>
+                )}
                 {authMode === "simulated" && (
                   <p className="muted">
                     Test locally with unlimited tickets and a stocked Bag.
@@ -4831,19 +4841,19 @@ function App() {
                           ? "Play simulated"
                           : authMode === "guest"
                             ? hasGuestSave
-                              ? "Continue local adventure"
-                              : "Play locally"
+                              ? (IN_APP ? "Continue local adventure" : "Continue as guest")
+                              : (IN_APP ? "Play locally" : "Play as guest")
                             : "Continue adventure"}
                   </Button>
                 </form>
                 )}
-                <p className="fine-print">
+                {(IN_APP || authMode !== "guest") && <p className="fine-print">
                   {authMode === "simulated"
                     ? "Simulated progress stays in a separate local save."
                     : authMode === "guest"
                       ? "No account needed. Your progress is saved on this device. An existing local save resumes automatically."
                       : "Account progress saves to the game server. You stay signed in on this device."}
-                </p>
+                </p>}
                 <p
                   className="wv2-footer"
                   onClick={() => {
@@ -7969,7 +7979,7 @@ function App() {
             <h2 id="logout-title">Log out of Pokémon Rivals?</h2>
             <p className="muted">
               {guest
-                ? "Your progress stays saved on this device. Choose Local on the sign-in screen to carry on where you left off."
+                ? (IN_APP ? "Your progress stays saved on this device. Choose Local on the sign-in screen to carry on where you left off." : "Your guest progress stays saved in this browser. Choose Guest on the sign-in screen to continue.")
                 : "Your progress is saved. Sign back in with your trainer name and password to carry on."}
             </p>
             <div className="button-row">

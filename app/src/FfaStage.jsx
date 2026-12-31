@@ -154,6 +154,12 @@ export default function FfaStage({ battle, playIntro, onIntroStarted, onPresenta
       if (to != null) patch(side, (m2) => ({ ...m2, hp: to, maxhp: m2.maxhp || event.maxhpAfter }));
       await Promise.all([event.residual && tSpot ? field("hit", tSpot) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || event.maxhpAfter || 100) + pauseMs(150,true) : 0)]);
     } else if (event.kind === "-heal") {
+      // Item healing has its own cartridge line before the bar rises.
+      // A consumed berry already announced itself, so its heal carries no text.
+      if (event.residualText) {
+        setText(event.residualText);
+        await dwell(event.residualText, 600);
+      }
       const side = event.target, hit = shownRef.current[side]?.active;
       if (hit && event.hpAfter != null) {
         trace("heal", { side, from: hit.hp, to: event.hpAfter });

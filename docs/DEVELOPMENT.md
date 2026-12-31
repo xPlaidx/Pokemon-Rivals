@@ -1,6 +1,6 @@
 # Development
 
-**Current release:** Main 5.8.1 and Beta 5.8.3. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.8.1 and Beta 5.8.4. [Feature and release details](CURRENT_RELEASE.md).
 
 How Pokémon Rivals is built. The public app tree is synchronized to the corresponding live release’s game code with sanitized deployment configuration. The release is not a byte-for-byte copy of the signed app or server deployment; see [Public source notes](../app/PUBLIC_SOURCE.md). Third-party assets remain subject to their owners' rights; do not copy proprietary assets, server data, personal saves, signing assets or credentials into release documentation.
 

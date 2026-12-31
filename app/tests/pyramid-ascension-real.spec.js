@@ -55,10 +55,21 @@ for(const viewport of [{width:393,height:852},{width:320,height:568}])test(`actu
  const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer:seedBase});
  await page.setViewportSize(viewport);await open(page,f);
- await expect(hubOf(page).getByLabel("Trio ascension progress")).toContainText("Ascension 1 unlocked");
- await shot(page,"ascension-hub-"+viewport.width);
+ const overview=hubOf(page).getByLabel("Trio ascension progress");
+ await expect(overview.getByLabel("Ascension 1 unlocked")).toHaveText("A1 · Unlocked");
+ await expect(overview.locator("svg,button,select")).toHaveCount(0);
+ expect(await overview.evaluate(e=>{const r=e.getBoundingClientRect(),h=e.querySelector(".pyramid-ascension-hub-heading");const first=h.firstElementChild.getBoundingClientRect(),last=h.lastElementChild.getBoundingClientRect();return Math.abs((first.left+last.right-r.left-r.right)/2)<2&&getComputedStyle(e.querySelector("small")).textAlign==="center";})).toBe(true);
+ await shot(page,"ascension-hub-centered-"+viewport.width);
  await clickPyramidHubAction(page);
  const dialog=page.getByRole("dialog",{name:"Enter the Battle Pyramid"}),rank=dialog.getByRole("combobox",{name:"Select ascension"});
+ const disclosure=dialog.getByRole("button",{name:"Ascension A0",exact:true});
+ await expect(disclosure).toHaveAttribute("aria-expanded","false");
+ await expect(rank).toBeHidden();
+ const body=dialog.locator(".pyramid-entry-body");
+ const geometry=await body.evaluate(e=>{const edge=e.getBoundingClientRect().right;const right=Math.max(...[...e.querySelectorAll(".pyramid-direct-slot,.pyramid-ascension-picker,.pyramid-roster-filters,.pyramid-build-card")].map(n=>n.getBoundingClientRect().right));return {gap:edge-right,scroll:e.scrollHeight>e.clientHeight};});
+ expect(geometry.gap).toBeGreaterThanOrEqual(10);
+ await shot(page,"ascension-collapsed-"+viewport.width);
+ await disclosure.click();await expect(disclosure).toHaveAttribute("aria-expanded","true");await expect(rank).toBeVisible();
  await expect(rank).toHaveValue("0");await expect(rank.locator("option[value='1']")).not.toHaveAttribute("disabled","");await expect(rank.locator("option[value='2']")).toHaveAttribute("disabled","");
  const ascensionPanel=dialog.getByLabel("Ascension difficulty"),info=ascensionPanel.getByRole("button",{name:"Ascension and BP rules"}),rules=ascensionPanel.locator("#pyramid-ascension-rules");
  await expect(ascensionPanel.getByText("Difficulty",{exact:true})).toHaveCount(0);
@@ -77,6 +88,9 @@ for(const viewport of [{width:393,height:852},{width:320,height:568}])test(`actu
  await expect(dialog.getByLabel("Ascension difficulty")).toContainText("+1 level (max) · +8 EV per stat");
  await expect(dialog.getByRole("button",{name:"Start Climb"})).toBeInViewport();
  await shot(page,"ascension-picker-readable-"+viewport.width);
+ const selectedDisclosure=dialog.getByRole("button",{name:"Ascension A1",exact:true});
+ await selectedDisclosure.click();await expect(rank).toBeHidden();await expect(selectedDisclosure).toHaveAttribute("aria-expanded","false");await expect(dialog.getByRole("button",{name:"Start Climb"})).toBeInViewport();
+ await selectedDisclosure.click();await expect(rank).toHaveValue("1");
  // Replace a member; the old trio's unlocked difficulty must not follow it.
  const machop=dialog.getByRole("button",{name:/^Select Machop/});
  await machop.click();
@@ -106,5 +120,23 @@ test("actual summit receipt reveals A2 unlock and transfers separate eligible A1
  await expect(receipt).toContainText("Summit bonus +5 BP");await expect(receipt.getByRole("status",{name:"152 BP total in main wallet"})).toBeVisible();
  const after=await f.ok("me",undefined,0);expect(after.tower.bp).toBe(152);expect(after.tower.pyramid.lastRun.summitBonusBP).toBe(5);expect(after.tower.pyramid.lastRun.bankedBP).toBe(120);expect(after.tower.pyramid.ascensions[key]).toBe(1);
  await shot(page,"ascension-summit");
+ }finally{for(const fn of cleanup.reverse())await fn();}
+});
+
+for(const viewport of [{width:393,height:852},{width:320,height:700}])test(`uncleared trio status looks read-only at ${viewport.width}`,async({page})=>{
+ const cleanup=[];try{
+ const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer:p=>{seedBase(p);p.tower.pyramid.ascensions={};p.tower.pyramid.best=15;}});
+ await page.setViewportSize(viewport);await open(page,f);
+ const overview=hubOf(page).getByLabel("Trio ascension progress");
+ await expect(overview.getByLabel("Ascension 0 unlocked")).toHaveText("A0 · Normal");
+ await expect(overview).toContainText("Reach the summit with this trio to unlock A1.");
+ await expect(overview.locator("svg,button,select")).toHaveCount(0);
+ expect(await overview.evaluate(e=>{const r=e.getBoundingClientRect(),h=e.querySelector(".pyramid-ascension-hub-heading");const first=h.firstElementChild.getBoundingClientRect(),last=h.lastElementChild.getBoundingClientRect();return Math.abs((first.left+last.right-r.left-r.right)/2)<2&&getComputedStyle(e.querySelector("small")).textAlign==="center";})).toBe(true);
+ expect(await overview.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+ await shot(page,"ascension-hub-a0-centered-"+viewport.width);
+ await clickPyramidHubAction(page);
+ const picker=page.getByRole("combobox",{name:"Select ascension"});
+ await expect(picker).toBeHidden();await page.getByRole("button",{name:"Ascension A0",exact:true}).click();
+ await expect(picker).toHaveValue("0");await expect(picker.locator("option[value='1']")).toHaveAttribute("disabled","");
  }finally{for(const fn of cleanup.reverse())await fn();}
 });

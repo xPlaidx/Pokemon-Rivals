@@ -1,6 +1,6 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.8.1, Beta 5.8.3, shared server and web 5.8.3. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.8.1, Beta 5.8.4, shared server and web 5.8.4. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
@@ -166,7 +166,17 @@ Both channels now share the same game presentation. Actual promoted UI captures,
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
 
-## Current Battle Pyramid adventure
+## Beta 5.8.4 feature update
+
+- Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.
+- Battle Pyramid / Ascension: Centered unlocked-rank badge; choose difficulty in Select Team and expand to see opponent strength, rank options and BP potential.
+- Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
+- Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
+- Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+Prior-release screenshots remain labeled by version.
+
+## Established Battle Pyramid adventure
 
 - Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
 - Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.

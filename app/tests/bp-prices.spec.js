@@ -26,6 +26,28 @@ test("BP Shop shows exact revised prices and charges confirmed amount",async({pa
  await openBattles(page);
  await page.getByRole('button',{name:'BP shop'}).click();
  const shop=page.getByRole('dialog',{name:'Battle Points shop'});
+ await expect(shop.getByRole('heading',{name:'500 Battle Points'})).toBeVisible();
+ const crest=shop.locator(".frontier-shop-balance .frontier-bp");await expect(crest).toHaveText("500 BP");
+ expect(await crest.evaluate(e=>getComputedStyle(e).backgroundImage)).toContain("linear-gradient");
+ expect(await crest.evaluate(e=>getComputedStyle(e).borderRadius)).toBe("999px");
+ expect(await crest.evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(22);
+ const info=shop.getByRole('button',{name:'How Battle Points work'}),rules=shop.locator('#frontier-bp-info');
+ for(const viewport of [{width:393,height:852},{width:320,height:700},{width:852,height:393}]){
+   await page.setViewportSize(viewport);
+   await expect(info).toHaveAttribute('aria-expanded','false');
+   await expect(rules).toBeHidden();
+   const geometry=await shop.locator('.catch-summary-heading').evaluate(header=>{const rect=header.getBoundingClientRect(),x=header.querySelector('[aria-label="Close"]').getBoundingClientRect(),i=header.querySelector('[aria-label="How Battle Points work"]').getBoundingClientRect();return {padding:rect.bottom-x.bottom,gap:x.left-i.right,aligned:Math.abs(x.top-i.top)<1};});
+   expect(geometry.padding).toBeGreaterThanOrEqual(8); expect(geometry.gap).toBeGreaterThanOrEqual(4);expect(geometry.aligned).toBe(true);
+   const balanceGeometry=await shop.evaluate(e=>{const h=e.querySelector(".catch-summary-heading").getBoundingClientRect(),crest=e.querySelector(".frontier-shop-balance .frontier-bp").getBoundingClientRect(),label=e.querySelector(".frontier-shop-group-toggle span").getBoundingClientRect();return {above:crest.top-h.bottom,below:label.top-crest.bottom,width:crest.width,height:crest.height};});
+   console.log("Balance geometry",viewport.width,balanceGeometry);
+   expect(balanceGeometry.width).toBeGreaterThanOrEqual(132);expect(balanceGeometry.height).toBeGreaterThanOrEqual(40);
+   expect(Math.abs(balanceGeometry.above-balanceGeometry.below)).toBeLessThanOrEqual(6);
+   await page.screenshot({path:process.env.RIVALS_BP_PREVIEW+'/bp-shop-large-centered-'+viewport.width+'.png',animations:'disabled',scale:'css'});
+   await info.click();await expect(rules).toBeVisible();await expect(rules).toContainText('You can earn');await expect(info).toHaveAttribute('aria-expanded','true');
+   await page.screenshot({path:process.env.RIVALS_BP_PREVIEW+'/bp-shop-large-centered-info-'+viewport.width+'.png',animations:'disabled',scale:'css'});
+   await info.click();await expect(rules).toBeHidden();
+ }
+ await page.setViewportSize({width:393,height:852});
  const prices={"Silver Bottle Cap":25,"Gold Bottle Cap":100,"Nature Mint":40,"Ability Pill":40,"Macho Brace":15,"Rusty Bottle Cap":35,"Master Training Candy":150,"Competitive Training Kit":350};
  for(const [name,cost] of Object.entries(prices)){
   const item=shop.locator('li').filter({hasText:name});

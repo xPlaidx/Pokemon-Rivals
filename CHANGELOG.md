@@ -1,3 +1,13 @@
+# Beta 5.8.4 (build 631) — December 31, 2026
+
+- Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.
+- Battle Pyramid / Ascension: Centered unlocked-rank badge; choose difficulty in Select Team and expand to see opponent strength, rank options and BP potential.
+- Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
+- Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
+- Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+---
+
 # December 31, 2026 — current releases
 
 ## Main 5.8.1 (619)

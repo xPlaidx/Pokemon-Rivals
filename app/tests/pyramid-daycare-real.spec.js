@@ -67,7 +67,7 @@ for(const choice of ["train","teach","heal","skip"])test("actual Pyramid Day Car
   await expect(page.locator(".pyramid-reward-strip")).toContainText("+3 BP");
   await expect(page.locator(".pyramid-secured-bp")).toContainText(award.bankedBP+" BP");
   await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
-  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Next checkpoint"]);
+  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Secured","Next checkpoint"]);
   await expect(page.getByRole("button",{name:/Ascend to Floor 7 · Skip choices/})).toBeVisible();
   await expect(page.locator(".pyramid-progress-note")).toHaveCount(0);
   await expect(page.getByText(/optional reward types? left\./)).toHaveCount(0);

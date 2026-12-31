@@ -5,9 +5,9 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.8.1** | **619** |
-| Beta | **5.8.3** | **626** |
-| Shared game server | 5.8.3 | 625 |
-| Web | 5.8.3 | — |
+| Beta | **5.8.4** | **631** |
+| Shared game server | 5.8.4 | 630 |
+| Web | 5.8.4 | — |
 
 This is the public game showcase and screened reference for privately distributed releases. The Main and Beta channels have distinct feature sets.
 
@@ -18,6 +18,16 @@ This is the public game showcase and screened reference for privately distribute
 - Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
 - Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
 
+## Beta 5.8.4
+
+- Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.
+- Battle Pyramid / Ascension: Centered unlocked-rank badge; choose difficulty in Select Team and expand to see opponent strength, rank options and BP potential.
+- Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
+- Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
+- Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+Targeted verification: 34 backend checks and 18 browser checks passed, including real held-item battle dialogue. The signed app, matching web release and server health were verified.
+
 ## Beta 5.8.3 (includes 5.8.2)
 
 - Ascensions: clear a climb with a starting trio to unlock A1–A10, with progressively more challenging battles and summit BP bonuses.
@@ -27,7 +37,7 @@ This is the public game showcase and screened reference for privately distribute
 - Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
 - Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.
 
-Latest Beta verification: 205 backend checks and 25 browser checks passed; signed app and matching web deployment verified. Physical-device testing remains recommended.
+5.8.3 verification: 205 backend checks and 25 browser checks passed; signed app and matching web deployment verified. Physical-device testing remains recommended.
 
 
 ## 5.8.1 screenshots
