@@ -1,3 +1,15 @@
+# Beta 5.8.5 (build 633) — December 31, 2026
+
+- Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.
+- Battles / Friends & rooms: Larger Battle and Trade controls, a common Messages inbox, and a dedicated Battle Rooms and Battle Stats panel.
+- Battles / Add friends: Find recently active eligible trainers directly under the Friends header, or add by exact trainer name.
+- Pokémon details / Nature & ability: Unlock natures with a Nature Mint from the details screen using a dropdown, and unlock a legal alternate ability with an Ability Pill. Previously unlocked traits switch freely; saved builds stay unchanged.
+- Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
+- Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
+- Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.
+
+---
+
 # Beta 5.8.4 (build 631) — December 31, 2026
 
 - Battle Frontier / BP Shop: Larger centered gold BP balance, with earning rules moved into the information button.

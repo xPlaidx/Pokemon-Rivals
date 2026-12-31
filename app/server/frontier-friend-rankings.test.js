@@ -106,3 +106,46 @@ test("authenticated regular Friend Rankings API is friends-only, validates board
  stored.simulated=true;db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(stored),"LobbyPartner");
  assert.equal((await f.ok(endpoint+"tower:singles",undefined,0)).friends,0,"Simulated accounts do not rank");
 });
+
+test("multi-metric boards preserve A0 clears, ordinary Hall types and distinguish unverified career history",async()=>{
+ const {friendRankMetricBoards}=await import("../shared/frontier-friend-rankings.js");
+ const {ordinaryFrontierCareerInfo}=await import("../shared/frontier-records.js");
+ const trio="Bulbasaur|Charmander|Squirtle";
+ const p={name:"First",tower:{best:12,totalWins:37,run:null,pyramid:{best:30,ascensions:{[trio]:0}},hall:{bestTypeRanks:{Fire:7,Water:3},run:{season:{ranked:true},ranks:{Grass:10}}}}};
+ const q={name:"Second",tower:{best:30,totalWins:55,ordinaryBest:8,pyramid:{best:29,run:{floor:30,cleared:29,ascension:5,rewardEligible:false}},hall:{bestTypeRanks:{Ice:7,Flying:5},run:{ranks:{Poison:2}}}}};
+ const r={name:"Third",tower:{pyramid:{best:30,ascensions:{[trio]:0,"x":10}}}};
+ const asc=friendRankMetricBoards([p,q,r],"pyramid","First");
+ assert.deepEqual(asc[0].rows.map(r=>r.score),[30,30,29]);
+ assert.deepEqual(asc[1].rows.map(r=>[r.name,r.score,r.rank]),[["First",0,1],["Third",0,1],["Second",null,null]]);
+ const tower=friendRankMetricBoards([p,q,r],"tower:singles","First");
+ assert.deepEqual(tower[1].rows.map(r=>[r.name,r.score,!!r.incompleteHistory]),[["First",37,false],["Second",8,true],["Third",0,false]]);
+ const hall=friendRankMetricBoards([p,q,r],"hall:singles","First");
+ assert.deepEqual(hall[2].rows.map(r=>[r.name,r.score,r.rank]),[["First",7,1],["Second",7,1],["Third",0,null]]);
+ assert.deepEqual(hall[3].rows.map(r=>r.score),[3,2,0]);
+ const player={tower:{best:10,totalWins:21,run:{wins:0},symbols:{}}};
+ commitSeasonStart(player,player.tower.run,{id:SEASONS[0].id,ranked:true,day:"2027-01-05"});
+ for(let n=0;n<2;n++){recordFrontierWin(player,"tower",rankedTime);player.tower.run.wins++;};
+ assert.equal(ordinaryFrontierCareerInfo(player,"tower").score,21);
+ player.tower.run={wins:0};recordFrontierWin(player,"tower",ordinaryTime);
+ assert.equal(ordinaryFrontierCareerInfo(player,"tower").score,22);
+ assert.equal(player.tower.totalWins,24);
+});
+
+test("expanded API opts in; all categories are reciprocal friends only, and old clients keep their shape", {timeout:90000},async t=>{
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){
+  profile(p,i);
+  p.tower.totalWins=[44,32,55,9999,9999][i];
+  p.tower.pyramid.ascensions=i===0?{"Bulbasaur|Charmander|Squirtle":0}:i===1?{"Bulbasaur|Charmander|Squirtle":3}:{};
+  p.tower.hall.bestTypeRanks={Fire:i===0?9:5,Water:i===1?9:2};
+ }});
+ const old=await f.ok("frontier/friend-rankings?board=pyramid",undefined,0);
+ assert.equal(old.boards,undefined);assert.equal(old.version,1);
+ const expanded=await f.ok("frontier/friend-rankings?board=pyramid&metrics=all&scope=all",undefined,0);
+ assert.deepEqual(expanded.rows,old.rows);
+ assert.deepEqual(expanded.boards[1].rows.map(r=>[r.name,r.score,r.rank]),[["LobbyRival",3,1],["LobbyHost",0,2],["LobbyPartner",null,null]]);
+ for(const board of ["tower:singles","tower:doubles","factory:singles","factory:doubles","hall:singles","castle:singles","castle:doubles","arcade:singles","arcade:doubles"]){
+   const response=await f.ok("frontier/friend-rankings?metrics=all&board="+board,undefined,0);
+   assert.equal(response.boards.length,board.startsWith("hall")?4:2);
+   for(const b of response.boards)assert.deepEqual(b.rows.map(r=>r.name).sort(),["LobbyHost","LobbyPartner","LobbyRival"]);
+ }
+});

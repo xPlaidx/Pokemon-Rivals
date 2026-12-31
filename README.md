@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
   <img alt="Main 5.8.1" src="https://img.shields.io/badge/Main-5.8.1-275775">
-  <img alt="Beta 5.8.4" src="https://img.shields.io/badge/Beta-5.8.4-4b81a5">
+  <img alt="Beta 5.8.5" src="https://img.shields.io/badge/Beta-5.8.5-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.8.1** (619), Beta **5.8.4** (631), shared server **5.8.4** (630), web **5.8.4**. [Release details](docs/CURRENT_RELEASE.md).
+Main **5.8.1** (619), Beta **5.8.5** (633), shared server **5.8.5** (632), web **5.8.4**. [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -109,6 +109,16 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Beta 5.8.5 — Battles, friends, traits and Safari
+
+- Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.
+- Battles / Friends & rooms: Larger Battle and Trade controls, a common Messages inbox, and a dedicated Battle Rooms and Battle Stats panel.
+- Battles / Add friends: Find recently active eligible trainers directly under the Friends header, or add by exact trainer name.
+- Pokémon details / Nature & ability: Unlock natures with a Nature Mint from the details screen using a dropdown, and unlock a legal alternate ability with an Ability Pill. Previously unlocked traits switch freely; saved builds stay unchanged.
+- Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
+- Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
+- Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.
 
 ## Beta 5.8.4 — Ascension, mastery and battle text
 

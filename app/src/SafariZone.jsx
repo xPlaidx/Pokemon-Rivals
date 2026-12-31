@@ -9,7 +9,7 @@ import { spriteUrl } from "./sprites";
 import "./safari-continuous-results.css";
 import { speciesData } from "../shared/game-data.js";
 import {
-  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoosted, safariView, safariCues, safariModeBlock,
+  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoostReasons, safariView, safariCues, safariModeBlock,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -109,8 +109,20 @@ function RunHome({ p, run, busy, onStep }) {
     [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (!safariView(p, location)) return;
-    const timer = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(timer);
+    let timer;
+    // Align refreshes to local minute boundaries (all rotation changes occur
+    // on the hour). Refresh instantly after returning from the background.
+    const refresh=()=>{
+      clearTimeout(timer);
+      const current=Date.now();
+      setNow(current);
+      timer=setTimeout(refresh,60000-current%60000+20);
+    };
+    const visible=()=>{if(!document.hidden)refresh();};
+    refresh();
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",visible);
+    return ()=>{clearTimeout(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",visible);};
   }, [location]);
   const time = safariView(p, location, now);
   const info = areas.find((a) => a.id === area);
@@ -118,7 +130,8 @@ function RunHome({ p, run, busy, onStep }) {
   const seen = seenSet(p),
     caught = new Set(p.pokedex?.caught || []);
   const modes = Object.entries(SAFARI_MODES).filter(([id]) => (location !== SAFARI_AREA_ID || ["grass", "oldrod", "goodrod", "fishing"].includes(id)) && !safariModeBlock(p, location, id) && safariPool(area, id, location, time).length);
-  const boosted = safariBoosted(area, mode, location, time);
+  const boosts = safariBoostReasons(area, mode, location, time, p);
+  const boostLabel=reason=>reason==="window"?"Best encounter odds this time of day":reason==="daily"?"Increased encounter odds from today's visitor":"Higher encounter odds in this area";
   const rareHere = finds.filter((f) => f.rarity === "rare");
   const runArea = areas.some(a => a.id === run.area) ? run.area : areas[0].id;
   const travel = run.report.searches > 0 && runArea !== area ? SAFARI_TRAVEL : 0,
@@ -153,7 +166,7 @@ function RunHome({ p, run, busy, onStep }) {
           </button>
           {travel > 0 && <p className="small muted safari-travel">Going to {info.name} costs {SAFARI_TRAVEL} extra step.{run.searches < cost ? " Not enough steps left: stay in the current area for the last one." : ""}</p>}
         </div>
-        <h3 className="safari-finds-heading">Pokémon here <span>{finds.length}</span></h3>
+        <h3 className="safari-finds-heading">Pokémon here <span>{finds.length}</span>{boosts.size>0&&<small className="safari-boost-legend">↑ {time?"Higher encounter odds now":"Higher encounter odds here"}</small>}</h3>
         <ul className="safari-finds" aria-label="What might be here">
           {finds.map((f) => {
             const id = speciesData(f.species)?.id,
@@ -166,8 +179,8 @@ function RunHome({ p, run, busy, onStep }) {
                     <Icon name="ball" size={18} />
                   </span>
                 )}
-                {boosted.has(f.species) && (
-                  <span className="safari-boost" role="img" aria-label="Better odds in this area" title="Better odds in this area">
+                {boosts.has(f.species) && (
+                  <span className="safari-boost" role="img" aria-label={boostLabel(boosts.get(f.species))} title={boostLabel(boosts.get(f.species))}>
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
                   </span>
                 )}

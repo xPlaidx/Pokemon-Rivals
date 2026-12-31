@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current release:** Main 5.8.1 and Beta 5.8.4. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.8.1 and Beta 5.8.5. [Feature and release details](CURRENT_RELEASE.md).
 
 This is a living record of shipped features and testing priorities, not a promise of dates or new functionality. The iOS game remains a private non-commercial fan project. See [Current release](CURRENT_RELEASE.md) for the live versions and [Changelog](../CHANGELOG.md) for history.
 

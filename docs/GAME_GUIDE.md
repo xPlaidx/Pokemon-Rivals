@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.8.1 and Beta 5.8.4. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.8.1 and Beta 5.8.5. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -169,3 +169,13 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - Battle Pyramid / Expedition header: Matching Ascension and run-money widths and one four-part BP strip with a gold secured balance.
 - Battle Pyramid / Mastery and loadout: Streamlined progress and traits, direct starting-move editing, a searchable move library and reorder controls.
 - Battle presentation / Held-item dialogue: Berry consumption, healing, recoil, stat/status items and activations appear in cartridge dialogue in engine order.
+
+## Beta 5.8.5 refinements
+
+- Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.
+- Battles / Friends & rooms: Larger Battle and Trade controls, a common Messages inbox, and a dedicated Battle Rooms and Battle Stats panel.
+- Battles / Add friends: Find recently active eligible trainers directly under the Friends header, or add by exact trainer name.
+- Pokémon details / Nature & ability: Unlock natures with a Nature Mint from the details screen using a dropdown, and unlock a legal alternate ability with an Ability Pill. Previously unlocked traits switch freely; saved builds stay unchanged.
+- Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
+- Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
+- Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.

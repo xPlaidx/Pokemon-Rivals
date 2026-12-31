@@ -6,3 +6,5 @@
 .safari-find-art{display:grid;place-items:center;min-width:0}
 .safari-result-actions .safari-action:disabled{opacity:.4;filter:saturate(0)}
 .safari-zone .safari-encounter-info .safari-log{min-width:0;overflow-wrap:anywhere}
+
+.safari-finds-heading .safari-boost-legend {margin-left:auto;color:var(--muted);font-size:.7rem;font-weight:500;text-align:right;}

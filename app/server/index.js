@@ -20,7 +20,7 @@ import { startTournament, worldMatchPreview, isCompetitiveWorld, cupBattleSetup,
 import { towerPlayerTeam } from "../shared/battle-tower.js";
 import { applyBuild as seasonApplyBuild } from "../shared/builds.js";
 import {seasonStandings,annualFromFinal} from "./season-standings.js";
-import { FRONTIER_FRIEND_RANKINGS_VERSION, parseFriendRankBoard, frontierFriendRankRows } from "../shared/frontier-friend-rankings.js";
+import { FRONTIER_FRIEND_RANKINGS_VERSION, parseFriendRankBoard, frontierFriendRankRows, friendRankMetricBoards } from "../shared/frontier-friend-rankings.js";
 import { seasonsEnabled, prepareSeasonStart, seasonSeed, commitSeasonStart, runOf as seasonRunOf, recordSeasonWin, recordSeasonSwap, seasonView, claimSeasonGoal, claimSeasonRibbon, acknowledgeSeasonAnnouncement, rankRows, seasonCrowns, annualRanks, seasonById } from "../shared/frontier-seasons.js";
 import { grantLivingWorldCatch, livingWorldCatchMessage, markLivingWorldEncounter } from "../shared/living-world.js";
 import { snapshotLegacyTeam, pruneTrainerLegacy } from "../shared/trainer-legacy.js";
@@ -970,6 +970,34 @@ app.get("/api/friends", (req, res) => {
     liveBattles: [...rooms.values()].filter((r) => canSpectate(req.p, r) && !r.battle.ended)
       .map((r) => ({ id: r.id, trainers: r.names, style: r.styles?.[r.names[0]] || "singles" })),
   });
+});
+// Discover only recently active eligible trainers. Do not send session timestamps,
+ // account IDs, emails, save data, or other private fields in this response.
+const DISCOVERY_ACTIVE_WINDOW = 24 * 60 * 60_000;
+const discoverActiveTrainers = db.prepare(`
+  SELECT u.name, json_extract(u.data,'$.avatar') AS avatar,
+         MAX(s.last_used_at) AS seen
+  FROM sessions s JOIN users u ON u.name=s.name
+  WHERE s.last_used_at>? AND s.expires_at>? AND u.name<>?
+    AND COALESCE(json_extract(u.data,'$.simulated'),0)=0
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friends') WHERE value=?)
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friendRequests.incoming') WHERE value=?)
+    AND NOT EXISTS (SELECT 1 FROM json_each(u.data,'$.friendRequests.outgoing') WHERE value=?)
+    AND (COALESCE(json_array_length(u.data,'$.friends'),0)<?)
+    AND (COALESCE(json_array_length(u.data,'$.friendRequests.incoming'),0)<?)
+  GROUP BY u.name ORDER BY seen DESC,u.name COLLATE NOCASE
+`);
+app.get("/api/friends/discover", (req, res) => {
+  const p=req.p, fr=requestsOf(p);
+  res.set("Cache-Control","private, no-store");
+  if(p.simulated) return fail(res,403,"Trainer discovery requires an account.");
+  if(p.friends.length>=MAX_FRIENDS || fr.outgoing.length>=MAX_PENDING) return res.json({trainers:[]});
+  const excluded=new Set([...p.friends,...fr.incoming,...fr.outgoing]);
+  const now=Date.now();
+  const trainers=discoverActiveTrainers.all(now-DISCOVERY_ACTIVE_WINDOW,now,p.name,p.name,p.name,p.name,MAX_FRIENDS,MAX_PENDING*2)
+    .filter(row=>!excluded.has(row.name))
+    .map(row=>({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",online:now-row.seen<ONLINE_WINDOW}));
+  res.json({trainers});
 });
 app.post("/api/friends/trade-wishlist", (req, res) => {
   let tradeWishlist;
@@ -2587,7 +2615,8 @@ for (const [path, handler] of [
 const friendRankProfile=db.prepare(`SELECT name,
  json_extract(data,'$.avatar') AS avatar,
  json_extract(data,'$.tower') AS tower,
- json_extract(data,'$.frontierSeasons') AS seasons
+ json_extract(data,'$.frontierSeasons') AS seasons,
+ json_extract(data,'$.quests.extra.life.towerWins') AS towerWins
  FROM users WHERE name=? AND json_valid(data)
  AND COALESCE(json_extract(data,'$.simulated'),0)=0
  AND json_type(data,'$.friends')='array'
@@ -2598,17 +2627,17 @@ app.get("/api/frontier/friend-rankings",(req,res)=>{
   if(p.simulated||!towerOpen(p))return fail(res,403,"Become Kanto Champion to open Frontier Friend Rankings.");
   const parsed=parseFriendRankBoard(board);
   if(!parsed)return fail(res,400,"Unknown Frontier board.");
-  const players=[{name:p.name,avatar:AVATAR_IDS.includes(p.avatar)?p.avatar:"red",tower:p.tower,frontierSeasons:p.frontierSeasons}];
+  const players=[{name:p.name,avatar:AVATAR_IDS.includes(p.avatar)?p.avatar:"red",tower:p.tower,frontierSeasons:p.frontierSeasons,quests:{extra:{life:{towerWins:p.quests?.extra?.life?.towerWins}}}}];
   for(const name of new Set(Array.isArray(p.friends)?p.friends:[])){
     if(typeof name!=="string"||name===p.name)continue;
     const row=friendRankProfile.get(name,p.name);
     if(!row)continue;
     try {
-      players.push({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",tower:JSON.parse(row.tower||"null"),frontierSeasons:JSON.parse(row.seasons||"null")});
+      players.push({name:row.name,avatar:AVATAR_IDS.includes(row.avatar)?row.avatar:"red",tower:JSON.parse(row.tower||"null"),frontierSeasons:JSON.parse(row.seasons||"null"),quests:{extra:{life:{towerWins:row.towerWins}}}});
     } catch {/* malformed historical profile is not a rank candidate */}
   }
   res.set("Cache-Control","private, no-store");
-  res.json({version:FRONTIER_FRIEND_RANKINGS_VERSION,board,metric:parsed.facility.metric,friends:players.length-1,rows:frontierFriendRankRows(players,board,p.name)});
+  res.json({version:FRONTIER_FRIEND_RANKINGS_VERSION,board,metric:parsed.facility.metric,friends:players.length-1,rows:frontierFriendRankRows(players,board,p.name),...(req.query.metrics==="all"?{boards:friendRankMetricBoards(players,board,p.name)}:{})});
 });
 // Read-only public leaderboard contains only names, avatars, rankings and scores.
 app.get("/api/frontier/seasons/status",(req,res)=>res.json(seasonPortal(req.p)));

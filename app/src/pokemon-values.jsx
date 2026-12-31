@@ -2,7 +2,7 @@ import { PokerusMark } from "./PokerusMark";
 import ActiveTraitDialog from "./ActiveTraitDialog.jsx";
 import TrainedBuildPreview from "./TrainedBuildPreview.jsx";
 import ActionReviewDialog from "./ActionReviewDialog.jsx";
-import { currentBuildTraining } from "../shared/build-training.js";
+import { availableBuildTraining, currentBuildTraining } from "../shared/build-training.js";
 import {LegacyLink} from "./TrainerLegacy";
 import FamilyCandy from "./FamilyCandy";
 import BuildAdvice from "./BuildAdvice";
@@ -164,6 +164,7 @@ export function PokemonValues({
   evAllocationBlocked,
   onSelectTrait,
   traitBlocked,
+  traitItems,
   onHeldItem,
   onMoves,
   onMemories,
@@ -186,6 +187,11 @@ export function PokemonValues({
   const friendship = friendshipOf(c);
   // Lean battle responses omit this static catalog, which is already bundled.
   const reference = c.referenceData ?? speciesData(c.species, c.form);
+  const learnedTraits=availableBuildTraining(c);
+  const canEditTrait=label=>onSelectTrait&&!traitBlocked&&(
+    label==="Nature"&&(learnedTraits.natures.length>1||traitItems?.nature>0)||
+    label==="Ability"&&(learnedTraits.abilities.length>1||traitItems?.ability>0&&new Set(speciesData(c.species,c.form)?.abilities||[]).size===2)
+  );
   const unlockedTMs = buildPlayer ? unlockedTMMoves(buildPlayer, c) : [];
   const inspect = (m) => setMove(m);
   const hearts = (
@@ -236,7 +242,7 @@ export function PokemonValues({
             data-fact={label}
           >
             <dt>{label}</dt>
-            <dd>{onSelectTrait && ["Ability","Nature"].includes(label) ? (
+            <dd>{canEditTrait(label) ? (
               <button type="button" className="ability-info-button" aria-label={`Choose ${label.toLowerCase()}: ${value}`} aria-haspopup="dialog" onClick={()=>setTrait(label.toLowerCase())}>{value}</button>
             ) : label === "Ability" && abilityText[value] ? (
               <button type="button" className="ability-info-button" aria-label={`Read about ${value}`} aria-haspopup="dialog" onClick={() => setAbilityOpen(true)}>{value}</button>
@@ -244,7 +250,7 @@ export function PokemonValues({
           </div>
         ))}
       </dl>
-      {trait && <ActiveTraitDialog key={c.id+trait} pokemon={c} kind={trait} busy={busy} blocked={traitBlocked} onSave={onSelectTrait} onClose={()=>setTrait(null)}/>}
+      {trait && <ActiveTraitDialog key={c.id+trait} pokemon={c} kind={trait} itemStock={traitItems?.[trait]||0} busy={busy} blocked={traitBlocked} onSave={onSelectTrait} onClose={()=>setTrait(null)}/>}
       {abilityOpen &&
         createPortal(
           <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAbilityOpen(false)}>

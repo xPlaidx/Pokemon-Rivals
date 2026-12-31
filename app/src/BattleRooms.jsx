@@ -112,7 +112,7 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
   const options = lobbies.filter(room => baseRoomFormat(room.format) === group);
   const canEnter = available === true && !blocked && !mine && !busy;
   return (
-    <section className="panel battle-rooms" aria-label="Battle Rooms">
+    <section className="battle-rooms" aria-label="Battle Rooms">
       <h2><Icon name="battle" size={20} /> Battle Rooms</h2>
       {available === false ? <p role="status">Battle Rooms aren’t available on this server yet. You can still challenge a friend directly.</p> : <>
         <div className="battle-room-formats" role="group" aria-label="Room format">
@@ -122,12 +122,11 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
             return <button key={id} type="button" className={`btn ${active ? "primary" : "secondary"}`} aria-label={entry.label}
               aria-pressed={active} disabled={Boolean(mine && !active)}
               onClick={() => chooseFormat(active ? format : id)}>
-              <span>{entry.label}</span>
-              <small>{mine && active ? "Your room" : count ? `${count} open` : entry.seats.length === 2 ? (fullTeamRooms ? (id === "singles" ? "1 active Pokémon" : "2 active Pokémon") : `${FRIEND_TEAM_SIZE[id].max} Pokémon each`) : `${entry.seats.length} trainers`}</small>
+              <span className="battle-room-format-glyph" aria-hidden="true"><Icon name={id==="singles"||id==="doubles"?"collection":"friends"} size={23}/><small>{entry.seats.length===2?(id==="singles"?1:2):entry.seats.length}</small></span><span className="battle-room-format-copy"><strong>{entry.label}</strong>
+              <small>{mine && active ? "Your room" : count ? `${count} open` : entry.seats.length === 2 ? (fullTeamRooms ? (id === "singles" ? "1 active Pokémon" : "2 active Pokémon") : `${FRIEND_TEAM_SIZE[id].max} Pokémon each`) : `${entry.seats.length} trainers`}</small></span>
             </button>;
           })}
         </div>
-        {!format && <p className="muted small">Open a room or join a friend’s. The battle starts when every seat is filled and ready.</p>}
         {format && <div className="battle-room-list" aria-label={`${BATTLE_ROOM_FORMATS[format].label} rooms`}>
           {!mine && <div className="battle-room-start">
             <p className="muted small">{fullTeamRooms && canChooseRoomSize(format) ? (group === "singles" ? "One Pokémon at a time" : "Two Pokémon at a time") : BATTLE_ROOM_FORMATS[format].detail} · Lv. 50</p>

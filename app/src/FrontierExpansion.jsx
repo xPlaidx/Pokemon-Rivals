@@ -10,7 +10,7 @@ import { speciesLabel } from "../shared/game-data.js";
 import { BRAIN_BATTLES, BATTLES_PER_ROUND } from "../shared/battle-tower.js";
 import { FACILITIES, FACILITY_NAMES, FACTORY_BRAIN_BATTLES, HALL_BRAIN_BATTLES } from "../shared/frontier-facilities.js";
 import { frontierBestWins, frontierCareerWins, frontierFacilityRecord } from "../shared/frontier-records.js";
-import { ARCADE_TILES, CASTLE_PRICES, CASTLE_POINTS_PER_WIN, EXPANSION_NAMES, WINS_FOR_PRINT, expansionFreeToday } from "../shared/frontier-expansion.js";
+import { ARCADE_TILES, CASTLE_PRICES, castlePointsPerWin, EXPANSION_NAMES, WINS_FOR_PRINT, expansionFreeToday } from "../shared/frontier-expansion.js";
 import "./frontier-expansion.css";
 
 const PASSPORT_METALS = ["silver", "gold"];
@@ -160,7 +160,7 @@ function CastleDesk({ run, player, busy, onService }) {
   const mon = run.team.find(m => m.id === id);
   return <section className="castle-desk" aria-label="Castle service desk">
     <header><strong>Service desk</strong><span className="status-chip frontier-bp">{run.cp} CP</span></header>
-    <p className="muted small">HP and PP carry over. Earn {CASTLE_POINTS_PER_WIN} CP each win and spend them during this run.</p>
+    <p className="muted small">HP and PP carry over. Earn {castlePointsPerWin(run)} CP each win and spend them during this run.</p>
     <label className="castle-target"><span>Pokémon</span><select value={id} onChange={e => setTarget(e.target.value)}>
       {run.team.map(({ id }) => {
         const m = player.party.find(c => c.id === id);

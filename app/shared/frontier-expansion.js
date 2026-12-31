@@ -19,6 +19,9 @@ import { AI, trainerAiFlags } from "./trainer-ai.js";
 export const EXPANSION_FACILITIES = ["castle", "arcade"];
 export const EXPANSION_NAMES = { castle: "Battle Castle", arcade: "Battle Arcade" };
 export const CASTLE_POINTS_PER_WIN = 8;
+export const CASTLE_DOUBLES_POINTS_PER_WIN = 12;
+// Ranked and ordinary Castle use the same standard format-based payout.
+export const castlePointsPerWin = run => formatOf(run) === "doubles" ? CASTLE_DOUBLES_POINTS_PER_WIN : CASTLE_POINTS_PER_WIN;
 export const CASTLE_PRICES = { heal: 6, pp: 4, scout: 3, borrow: 4 };
 const CASTLE_BERRY = "sitrusberry";
 const unavailable = (p, id) => idleReservationIds(p).has(id) || daycareIds(p).includes(id);
@@ -219,8 +222,8 @@ export function settleExpansionBattle(p, e, now = Date.now()) {
       if (!mon) continue;
       m.state = { hp: mon.hp, maxhp: mon.maxhp, status: mon.status || "", pp: Object.fromEntries(mon.baseMoveSlots.filter(s => s.pp < s.maxpp).map(s => [s.id, s.pp])) };
     }
-    run.cp += CASTLE_POINTS_PER_WIN;
-    result.cp = CASTLE_POINTS_PER_WIN;
+    result.cp = castlePointsPerWin(run);
+    run.cp += result.cp;
     run.scouted = null;
     run.loan = null;
     run.phase = "ready";

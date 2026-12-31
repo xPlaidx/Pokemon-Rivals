@@ -38,7 +38,7 @@ async function enter(page,f,index=0,{failFirst=false}={}){
  return {tile};
 }
 const region=page=>page.getByRole("region",{name:"Frontier Friend Rankings",exact:true});
-const ranks=page=>region(page).getByRole("list",{name:"Ranked trainers"});
+const ranks=page=>region(page).getByRole("list",{name:"Ranked trainers",exact:true});
 const scoreList=page=>ranks(page).locator(".friend-frontier-rank-score strong").allTextContents();
 test("actual Frontier landing and friend rankings before Season: ties, formats, practice Pyramid, zero records, refresh and return",async({page})=>{
  const cleanup=[];try{
@@ -64,7 +64,7 @@ test("actual Frontier landing and friend rankings before Season: ties, formats, 
  await expect(ranks(page).locator(".friend-frontier-rank-position")).toHaveText(["1","1","3","4"]);
  await expect(ranks(page).locator("[data-self=true]")).toContainText("LobbyHost");
  await expect(ranks(page)).not.toContainText("LobbyStranger");
- await expect(screen.getByText("All-time · Friends only")).toBeVisible();
+ await expect(screen.getByText(/All-time · Friends only/)).toBeVisible();
  await photo(page,"friend-rankings-tower-singles");
  for(const size of [{width:320,height:568},{width:852,height:393}]){
    await page.setViewportSize(size);
@@ -82,7 +82,7 @@ test("actual Frontier landing and friend rankings before Season: ties, formats, 
  const facility=screen.getByRole("combobox",{name:"Facility"});
  await facility.selectOption("pyramid");await expect(screen.getByRole("button",{name:"Doubles"})).toHaveCount(0);
  await expect(screen.getByText("All climbs")).toBeVisible();
- await expect(screen.getByRole("heading",{name:"Best floor"})).toBeVisible();
+ await expect(screen.getByRole("heading",{name:"Highest floor cleared"})).toBeVisible();
  await expect.poll(()=>scoreList(page)).toEqual(["23","20","18","13"]);
  await photo(page,"friend-rankings-pyramid");
  await facility.selectOption("hall");await expect(screen.getByRole("button",{name:"Doubles"})).toHaveCount(0);

@@ -5,9 +5,9 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.8.1** | **619** |
-| Beta | **5.8.4** | **631** |
-| Shared game server | 5.8.4 | 630 |
-| Web | 5.8.4 | — |
+| Beta | **5.8.5** | **633** |
+| Shared game server | 5.8.5 | 632 |
+| Web | 5.8.4 | 631 |
 
 This is the public game showcase and screened reference for privately distributed releases. The Main and Beta channels have distinct feature sets.
 
@@ -17,6 +17,18 @@ This is the public game showcase and screened reference for privately distribute
 - Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
 - Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
 - Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+
+## Beta 5.8.5
+
+- Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.
+- Battles / Friends & rooms: Larger Battle and Trade controls, a common Messages inbox, and a dedicated Battle Rooms and Battle Stats panel.
+- Battles / Add friends: Find recently active eligible trainers directly under the Friends header, or add by exact trainer name.
+- Pokémon details / Nature & ability: Unlock natures with a Nature Mint from the details screen using a dropdown, and unlock a legal alternate ability with an Ability Pill. Previously unlocked traits switch freely; saved builds stay unchanged.
+- Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
+- Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
+- Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.
+
+Targeted verification: 51 backend checks and 9 browser smoke checks passed. The signed native Beta and shared server were verified. Web remains at 5.8.4; subsequent web updates follow Main releases only.
 
 ## Beta 5.8.4
 

@@ -117,7 +117,7 @@ import {
 import MainTabs from "./MainTabs";
 import { shownReadyGoals as readyGoals, shownReadyLongTermGoals as readyLongTermGoals, shownReadyOakRequests as readyOakRequests, shownReadyResearchField as readyResearchField, QUEST_SPECIES, questSprite } from "./quest-ready";
 import { getAvatar, useAvatar, setOpenAvatarRegions } from "./avatar";
-import { openRegionsOf } from "../shared/region-content.js";
+import { itemUsable, openRegionsOf } from "../shared/region-content.js";
 import { LEGENDARIES, questGoals, chainViews } from "../shared/research-quests.js";
 import CatchSummary from "./CatchSummary";
 import { caughtDexEntry } from "./catch-dex-entry.js";
@@ -216,6 +216,7 @@ import { Landscape, Sprite, FitSprite, Icon, TrainerPortrait, TrainerPic, BadgeI
 import "./style.css";
 import "./modern.css";
 import "./atlas.css";
+import "./battles-venue-layout.css";
 import "./popups.css";
 import "./search-fields.css";
 import "./objectives.css";
@@ -5579,7 +5580,11 @@ function App() {
                     onCandies={() => setDetailPanel("candies")}
                     evAllocationBlocked={!!(p.encounter || (activeBattle && !activeBattle.ended) || p.gymRun?.active || p.leagueRun?.active || inDaycare(p, chosen.id) || idleReserved(p, chosen.id))}
                     traitBlocked={!!(p.encounter || (activeBattle && !activeBattle.ended) || p.gymRun?.active || p.leagueRun?.active || inDaycare(p, chosen.id) || idleReserved(p, chosen.id))}
-                    onSelectTrait={p.activeTraitSelection === 1 ? async (kind, value) => run(async()=>setP(await api("pokemon/active-trait",{id:chosen.id,kind,value}))) : undefined}
+                    traitItems={{nature:itemUsable(p,"naturemint")?(p.items?.naturemint||0):0,ability:itemUsable(p,"abilitypill")?(p.items?.abilitypill||0):0}}
+                    onSelectTrait={p.activeTraitSelection === 1 ? async (kind, value, unlock) => run(async()=>{
+                      if(unlock) await applyItemAction("items/candy",{id:chosen.id,item:kind==="nature"?"naturemint":"abilitypill",quantity:1,...(kind==="nature"?{stat:value}:{})});
+                      else setP(await api("pokemon/active-trait",{id:chosen.id,kind,value}));
+                    },{reportError:false}) : undefined}
                     onAllocateEVs={p.activeEVAllocation === 1 ? async (evs) => {
                       let saved = false;
                       await run(async () => {
@@ -6349,22 +6354,22 @@ function App() {
                 </>
               )}
               {page==="friends"&&p.pyramidCoopVersion===1&&(Object.hasOwn(alerts,"pyramidCoopStatus")?alerts.pyramidCoopStatus:p.pyramidCoopStatus)&&<section className="panel resume-banner pyramid-coop-alert"><Icon name="stairs" size={32}/><span><strong>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"Pyramid invitation":"Shared Pyramid expedition"}</strong><small>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).partner} · Floor {(alerts.pyramidCoopStatus||p.pyramidCoopStatus).floor}</small></span><button className="btn primary" disabled={busy} onClick={pyramidActions.coop}>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"View invite":"Resume"}</button></section>}
-              {page === "friends" && (
+              {page === "friends" && <div className="battles-venue-grid">
                 <BattleFrontier overview onOpen={() => pushRefreshedPage(() => setPage("frontier"))} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
-              )}
-              {page === "friends" && hasTournament && <WorldTournamentCard busy={busy} invites={tournamentInvites} onOpen={()=>{
+              {hasTournament && <WorldTournamentCard busy={busy} invites={tournamentInvites} onOpen={()=>{
                 setTournamentMode(tournamentInvites ? "friends" : "solo");
                 pushRefreshedPage(()=>setPage("world-tournament"));
               }}/>}
-              {page === "world-tournament" && hasTournament && <WorldTournament player={p} busy={busy} signedIn={tournamentAvailable && !guest && !p.simulated}
-                brackets={tournamentBrackets} friends={friendsData.friends} initialMode={tournamentMode}
-                onBack={()=>goBack("friends")} onSetup={tournamentSetup} onPlay={tournamentPlay} onFriend={tournamentFriend} onRoom={tournamentRoom}/>}
-              {page === "friends" && p && <BuildsCard player={p} onOpen={(view) => pushRefreshedPage(() => {
+              {p && <BuildsCard player={p} onOpen={(view) => pushRefreshedPage(() => {
                 setCollectionBuildPokemon(null);
                 setBuildsStartView(view);
                 setBuildsDeep(view ? 1 : 0);
                 setPage("builds");
               })} />}
+              </div>}
+              {page === "world-tournament" && hasTournament && <WorldTournament player={p} busy={busy} signedIn={tournamentAvailable && !guest && !p.simulated}
+                brackets={tournamentBrackets} friends={friendsData.friends} initialMode={tournamentMode}
+                onBack={()=>goBack("friends")} onSetup={tournamentSetup} onPlay={tournamentPlay} onFriend={tournamentFriend} onRoom={tournamentRoom}/>}
               {page === "builds" && p && (
                 <BuildsPage
                   player={p}
@@ -6403,7 +6408,7 @@ function App() {
                   pyramidActions={!guest&&p.pyramidVersion===1&&p.tower?.pyramid?pyramidActions:null} />}
               {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} coopApi={p.pyramidCoopVersion===1&&!guest&&!p.simulated?api:null} initialCoop={pyramidCoopEntry} onSaveMoves={savePyramidMoves} account={p} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices,ascension)=>{const result=await pyramidActions.start(species,choices,ascension);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
               {page==="pyramid"&&<BattlePyramid player={p} pyramid={p.tower?.pyramid} busy={busy} error={pyramidError} resumeSummary={resumePyramidSummary} onSummaryDone={()=>setResumePyramidSummary(false)} onAction={pyramidAction} onBack={()=>{setPyramidError("");setPage("frontier");}} onResume={()=>loadPyramid()}/>}
-              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board))} />}
+              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board)+"&metrics=all")} />}
               {page === "frontier-passport" && <FrontierPassportPage player={p} onBack={() => goBack("frontier")} />}
               {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
                   onClaim={async ids => {
@@ -6548,8 +6553,9 @@ function App() {
                     unread={alerts.messages || []}
                     unreadCount={unreadMessages()}
                   />
+                  {(!p.simulated || showRivals) && <section className="panel friend-battle-panel" aria-label="Friend battle controls">
                   {!p.simulated && roomSync !== "ready" && (
-                    <section className="panel battle-rooms" aria-label="Active battles">
+                    <section className="battle-rooms" aria-label="Active battles">
                       <p role="status">{roomSync === "error"
                         ? "Couldn’t refresh your active battles and invites."
                         : "Checking active battles and invites…"}</p>
@@ -6567,6 +6573,7 @@ function App() {
                     onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam} fullTeamRooms={fullTeamRooms}
                     onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} onDecline={declineLobby} friends={friendsData.friends} onInvite={inviteOpenLobby} rivalsAvailable={showRivals} inviteFocus={battleInviteFocus && { ...battleInviteFocus, clear: () => setBattleInviteFocus(null) }} />}
                   {showRivals && <BattleStatsCard data={rivalsStats} onOpen={() => pushRefreshedPage(() => setPage("battle-stats"))} />}
+                  </section>}
                   {myRooms.length > 0 && <section className="challenge-list">
                     <h3>Your battles</h3>
                     {!myRooms.length ? null : (

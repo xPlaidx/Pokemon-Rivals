@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPortrait, BadgeIcon } from "./art";
 import { TipPopup, useTip } from "./Tips";
@@ -169,6 +169,11 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
   const [watching, setWatching] = useState(null);
   const [editingWishlist, setEditingWishlist] = useState(false);
   const bodyId = useId();
+  const addId = useId();
+  const [discovery, setDiscovery] = useState({status:"loading",trainers:[]});
+  const [discoveryRetry,setDiscoveryRetry] = useState(0);
+  const discoverApi = useRef(spectatorApi);
+  discoverApi.current = spectatorApi;
   const collapseKey = `rivals.friendsCollapsed.v1:${myName || ""}`;
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem(collapseKey) === "1"; } catch { return false; }
@@ -184,6 +189,29 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
   const tip = useTip("friends", { ready: loaded });
   const onlineCount = friends.filter((f) => f.online).length;
   const showAdd = !collapsed && (adding ?? (loaded && friends.length === 0));
+  useEffect(() => {
+    if(!showAdd || player?.simulated || !discoverApi.current) return;
+    let disposed=false, pending=false;
+    const refresh=async()=>{
+      if(pending || disposed) return;
+      pending=true;
+      try {
+        const result=await discoverApi.current("friends/discover");
+        if(!disposed) setDiscovery({status:"ready",trainers:result.trainers||[]});
+      } catch {
+        if(!disposed) setDiscovery({status:"error",trainers:[]});
+      } finally { pending=false; }
+    };
+    setDiscovery({status:"loading",trainers:[]});
+    refresh();
+    const interval=setInterval(refresh,30_000);
+    return ()=>{disposed=true;clearInterval(interval);};
+  },[showAdd,myName,player?.simulated,discoveryRetry]);
+  const unavailable=new Set([myName,...friends.map(f=>f.name),...incoming,...outgoing]);
+  const discoverable=discovery.trainers.filter(t=>!unavailable.has(t.name));
+  const sendDiscoveryRequest=async(name)=>{
+    if(await onRequest(name)) setDiscovery(prev=>({...prev,trainers:prev.trainers.filter(t=>t.name!==name)}));
+  };
   return (
     <section className="panel friends-panel">
       <TipPopup
@@ -200,15 +228,15 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
           <button type="button" className="friends-collapse" data-press-style="flat"
             aria-controls={bodyId} aria-expanded={!collapsed}
             aria-label={`Friends, ${onlineCount} ${onlineCount === 1 ? "friend" : "friends"} online`} onClick={toggleFriends}>
+            <span className="friends-heading-label">Friends</span>
             <Icon name={collapsed ? "chevron" : "down"} size={16} />
-            <span>Friends</span>
             <span className="status-chip friends-online" title="Friends online now" aria-hidden="true"><i />{onlineCount}</span>
           </button>
         </h3>
         <div className="friends-heading-actions">
           {onMessage && <MessageButton count={unreadCount} label="Messages and groups" icon="mail"
             className="btn secondary friends-messages-button" onClick={() => onMessage("")} />}
-          <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd}
+          <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd} aria-controls={addId}
             onClick={() => { if (collapsed) toggleFriends(); setAdding(!showAdd); }}>
             {showAdd ? "Close" : "+ Add"}
           </button>
@@ -216,6 +244,37 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
       </div>
 
       <div id={bodyId} className="friends-body" hidden={collapsed}>
+      {showAdd && (
+        <section id={addId} className="friends-add friends-discovery" aria-label="Add friends">
+          {!player?.simulated && <>
+            <div className="friends-discovery-title"><strong>Active trainers</strong><small>Last 24 hours</small></div>
+            {discovery.status==="loading" ? <p className="small muted" role="status">Finding trainers…</p> :
+              discovery.status==="error" ? <div className="friends-discovery-empty"><small role="status">Active trainers unavailable. You can still add by name.</small><button type="button" className="btn secondary" onClick={()=>setDiscoveryRetry(n=>n+1)}>Retry</button></div> :
+              discoverable.length===0 ? <p className="small muted" role="status">No new active trainers right now.</p> :
+              <div className="friends-discovery-list" aria-label="Eligible active trainers">
+              {discoverable.map(t=><div className="friends-discovery-row" key={t.name}>
+                <FriendAvatar name={t.name} avatar={t.avatar} size={36}/>
+                <span className="friend-name"><strong>{t.name}</strong><small className={t.online?"presence online":"presence"}><i aria-hidden="true"/><span>{t.online?"Online":"Recently active"}</span></small></span>
+                <button type="button" className="btn primary" disabled={busy} aria-label={`Add ${t.name}`} onClick={()=>sendDiscoveryRequest(t.name)}>Add</button>
+              </div>)}
+              </div>}
+          </>}
+          <form className="add-friend" onSubmit={async e=>{
+            e.preventDefault();
+            if(await onRequest(name.trim())) setName("");
+          }}>
+            <label>Add by trainer name
+              <span className="add-friend-row">
+                <input value={name} onChange={e=>setName(e.target.value)}
+                  placeholder="Name or Ash#4821" minLength={3} maxLength={29}
+                  autoCapitalize="none" autoCorrect="off" spellCheck={false} required/>
+                <button type="submit" className="btn secondary" disabled={busy||name.trim().length<3}>Add</button>
+              </span>
+            </label>
+          </form>
+          {myName && <div className="friends-discovery-own"><small>Your name: <strong>{myName}</strong></small><button type="button" className="btn ghost" onClick={()=>onCopyName?.(myName)}>Copy</button></div>}
+        </section>
+      )}
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
@@ -241,8 +300,7 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
                     <small className="record-line">{recordText(f.record) || "No battles yet"}</small>
                   </span>
                 </button>
-                <span className="friend-actions friend-quick-actions">
-                  {onMessage && <button type="button" className="btn secondary" disabled={busy} onClick={() => onMessage(f.name)} title="Message" aria-label={`Message ${f.name}`} aria-description={unreadFor(f.name) ? `${unreadFor(f.name)} unread messages` : undefined}><Icon name="mail" size={18} />{unreadFor(f.name) > 0 && <span className="friend-unread" aria-hidden="true">{unreadFor(f.name) > 99 ? "99+" : unreadFor(f.name)}</span>}</button>}
+                <span className="friend-actions friend-quick-actions expanded-friend-actions">
                   <button
                     type="button"
                     className="btn primary"
@@ -252,11 +310,11 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
                     disabled={busy || !canChallenge || openChallengeWith === f.name}
                     onClick={() => onChallenge(f.name)}
                   >
-                    <Icon name={openChallengeWith === f.name ? "clock" : "battle"} size={18} />
+                    <Icon name={openChallengeWith === f.name ? "clock" : "battle"} size={18} /><span>{openChallengeWith===f.name?"Waiting":"Battle"}</span>
                   </button>
                   {onTrade && (
                     <button type="button" className="btn secondary trade-button" aria-label={`Trade with ${f.name}`} title="Trade" disabled={busy} onClick={() => onTrade(f.name)}>
-                      <Icon name="handshake" size={18} />
+                      <Icon name="handshake" size={18} /><span>Trade</span>
                     </button>
                   )}
                 </span>
@@ -272,7 +330,7 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
         <p className="muted friends-empty">Loading friends…</p>
       ) : (
         <p className="muted friends-empty">
-          No friends yet. Share your name below, or add a friend by theirs, then battle them with one tap.
+          No friends yet. Add an active trainer or share your name to get started.
         </p>
       )}
 
@@ -323,49 +381,6 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
         </div>
       )}
 
-      {showAdd && (
-      <div className="friends-add">
-        {myName && (
-          <div className="my-friend-name">
-            <span>
-              <small>Your name for friends</small>
-              <strong>{myName}</strong>
-            </span>
-            <button type="button" className="btn ghost" onClick={() => onCopyName?.(myName)}>
-              Copy
-            </button>
-          </div>
-        )}
-        <form
-          className="add-friend"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const done = await onRequest(name.trim());
-            if (done) setName("");
-          }}
-        >
-          <label>
-            Add a friend by their name
-            <span className="add-friend-row">
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name, like Ash or Ash#4821"
-                minLength={3}
-                maxLength={29}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                required
-              />
-              <button type="submit" className="btn primary" disabled={busy || name.trim().length < 3}>
-                Add
-              </button>
-            </span>
-          </label>
-        </form>
-      </div>
-      )}
 
       {onSaveWishlist && (
         <div className="trade-wishlist-own">

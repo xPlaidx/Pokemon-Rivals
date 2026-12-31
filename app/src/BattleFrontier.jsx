@@ -14,7 +14,8 @@ import { ItemIcon } from "./item-art";
 import { ITEMS } from "../shared/items.js";
 import FrontierGoals from "./FrontierGoals";
 import FrontierResultCard from "./FrontierResultCard";
-import FrontierBanner, { TowerArt } from "./FrontierBanner";
+import { TowerArt } from "./FrontierBanner";
+import BattleVenue from "./BattleVenue";
 import { SourceTabs, CompetitivePicker } from "./Builds";
 import TeamPicker from "./TeamPicker";
 import RosterOrder,{rosterMonView} from "./RosterOrder";
@@ -46,7 +47,7 @@ function Medal({ kind }) {
 export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
-  if (!p || !towerOpen(p)) return null;
+  if (!p || !towerOpen(p)) return overview ? <h2 className="battles-venue-heading">Battle venues</h2> : null;
   const t = towerOf({ ...p, tower: p.tower });
   const run = t.run;
   const next = run ? towerNext(run) : null;
@@ -64,12 +65,16 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
     </span>
   );
   const shopPopup = shop && <TowerShop player={p} busy={busy} onClose={() => setShop(false)} onBuy={onBuy} />;
-  if (overview) return (
-    <FrontierBanner title="Battle Frontier" action="Explore the Frontier" onAction={onOpen}
-      utilities={<>{balance}<button type="button" className="btn secondary frontier-overview-shop" onClick={() => setShop(true)}>
-        <Icon name="bag" size={15} /> BP Shop
-      </button></>}>{shopPopup}</FrontierBanner>
-  );
+  if (overview) return <>
+    <section className="panel battle-bp-wallet" aria-label="Battle Points wallet">
+      <h2>Battle Points</h2>
+      <span className="battle-bp-balance" aria-label={`${t.bp||0} Battle Points`}><b>{t.bp||0}</b> BP</span>
+      <button type="button" className="btn secondary battle-bp-shop" onClick={()=>setShop(true)}><Icon name="bag" size={19}/> BP Shop</button>
+      {shopPopup}
+    </section>
+    <h2 className="battles-venue-heading">Battle venues</h2>
+    <BattleVenue kind="frontier" title="Battle Frontier" glyph="shield" artwork={<TowerArt/>} label="Explore the Frontier" onOpen={onOpen}/>
+  </>;
   return (
     <section className="panel frontier-card" aria-label="Battle Tower">
       <TowerArt />
