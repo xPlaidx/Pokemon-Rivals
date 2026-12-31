@@ -3,12 +3,13 @@
 // rooms/battles, awards account progression, or charges any ticket.
 import {randomUUID,randomInt} from "node:crypto";
 import {Battle} from "@pkmn/sim";
-import {startPyramid,pyramidAction,pyramidBattleSetup,pyramidCollectionView,pyramidAccess,PYRAMID_ENVIRONMENT,pyramidNextFloorNodes,pyramidUnlocked,pyramidRoster,pyramidLineupReady,applyPyramidConditions,syncPyramidConditions,settlePyramidBattle,pyramidDailyEntry,pyramidRankedStarterProblem,abandonPyramid} from "../shared/battle-pyramid.js";
+import {startPyramid,pyramidAction,pyramidBattleSetup,pyramidCollectionView,pyramidAccess,PYRAMID_ENVIRONMENT,pyramidNextFloorNodes,pyramidUnlocked,pyramidRoster,pyramidLineupReady,applyPyramidConditions,syncPyramidConditions,settlePyramidBattle,pyramidDailyEntry,markPyramidDailyEntry,pyramidRankedStarterProblem,abandonPyramid} from "../shared/battle-pyramid.js";
 import {PYRAMID_STARTING_LOADOUT_VERSION} from "../shared/pyramid-starting-loadout.js";
 import {createQuadsBattle,armQuads,quadsSnapshot,advanceQuadsAI,playQuadsTurn,winnerSeats} from "../shared/quads.js";
 import {armBattleBreakdown} from "../shared/battle-breakdown.js";
 import {mergeCoopAccounting,coopRecords} from "./pyramid-coop-account-preview.js";
 import {validBattleChoice} from "../shared/battle-choice.js";
+import {gameDay} from "../shared/reset-clock.js";
 
 const combatKinds=new Set(["wild","trainer","elite","champion","guardian"]);
 const clone=structuredClone;
@@ -18,7 +19,7 @@ const sideOf=(room,name)=>name===room.host?"p1":"p3";
 const members=room=>[room.host,room.guest];
 const starterView=m=>({id:m.id,species:m.species,name:m.name,level:m.level,hp:m.hp,maxhp:m.maxhp,status:m.status,item:m.item,moves:m.moves?.map(({id,pp,maxpp})=>({id,pp,maxpp}))});
 
-export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x100000000),readAccount=null,writeAccount=null,canEnter=()=>true,now=Date.now,production=false}={}) {
+export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x100000000),dailySeedGenerator=seedGenerator,readAccount=null,writeAccount=null,canEnter=()=>true,now=Date.now,production=false}={}) {
  const accountMode=!!readAccount&&!!writeAccount;
  const table=production?"pyramid_coop_runs":accountMode?"pyramid_coop_account_preview":"pyramid_coop_preview";
  const identity=p=>accountMode?p?.trainerId:p?.name;
@@ -63,6 +64,24 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
     }
   }
  };
+ // Older versions stored a single shared mark. Recover its actual co-op
+ // provenance from this trainer's committed room/receipt, not from a guess
+ // about the current partner. No migration writes occur on GET or invite.
+ function legacyDoublesDay(p){
+   const state=p?.tower?.pyramid,day=state?.dailyEntry?.day;
+   if(!accountMode||!day||state.dailyEntries?.version===1&&[state.dailyEntries.solo?.day,state.dailyEntries.doubles?.day].includes(day))return undefined;
+   if(state.coopRecords?.lastRun?.entryDay===day&&state.coopRecords.lastRun.rewardEligible===true)return day;
+   const after=Date.parse(day+"T00:00:00Z");
+   if(!Number.isFinite(after))return undefined;
+   const rows=db.prepare(`SELECT payload FROM ${table} WHERE (host=? OR guest=?) AND updated_at>=?`).all(p.name,p.name,after);
+   for(const row of rows){
+     const room=JSON.parse(row.payload),entry=room.rosters?.[p.name];
+     if(room.committedAt&&gameDay(room.committedAt)===day&&entry?.identity===identity(p)&&entry.accountCommitted&&
+       (entry.run?.rewardEligible===true||entry.state?.lastRun?.rewardEligible===true))return day;
+   }
+   return undefined;
+ }
+ const dailyEntry=(p,at=now())=>pyramidDailyEntry(p,at,"doubles",legacyDoublesDay(p));
  const restore=room=>armBattleBreakdown(armQuads(Battle.fromJSON(clone(room.battleData))),{restore:true});
  const saveBattle=(room,b)=>{room.battleData=JSON.parse(JSON.stringify(b.toJSON()));};
  const isMember=(room,name,p)=>!!room&&members(room).includes(name)&&(!accountMode||room.identities?.[name]===identity(p||readAccount(name)));
@@ -101,7 +120,7 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
   copy.simulated=true;copy.encounter=null;copy.gymRun=null;copy.leagueRun=null;
   if(copy.tournament)copy.tournament.run=null;
   copy.tower??={};copy.tower.pyramid??={};copy.tower.pyramid.run=null;
-  const run=startPyramid(copy,{collectionSpecies:body.species,starterChoices:body.choices||{},rewardDraft:1,expeditionVersion:1,lootVersion:1,ascensionVersion:1,ascension:0,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION},room.seed,now());
+  const run=startPyramid(copy,{collectionSpecies:body.species,starterChoices:body.choices||{},rewardDraft:1,expeditionVersion:1,lootVersion:1,ascensionVersion:1,ascension:0,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION},room.seed,now(),{mode:"doubles",legacyDoublesDay:legacyDoublesDay(p)});
   run.coopMode=1;run.rewardEligible=false; // disposable personal state; never reserve or pay actual BP.
   const state=copy.tower.pyramid;
   const previous=accountMode?p.tower?.pyramid?.coopRecords:null;
@@ -159,17 +178,20 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
    requireFriends(a,b);
    if(identity(a)!==room.identities[a.name]||identity(b)!==room.identities[b.name])throw Error("Trainer identity changed.");
    const at=now();
+   if(room.seedPolicyVersion===1&&room.seedDay!==gameDay(at))throw Error("The daily Doubles seed changed. Cancel this unstarted invitation and create a new one.");
+   const days=new Map([a,b].map(p=>[p.name,dailyEntry(p,at)]));
+   if(room.seedPolicyVersion===1&&room.seedKind!==([...days.values()].some(day=>day.eligible)?"daily":"repeat"))throw Error("Doubles daily eligibility changed. Cancel this unstarted invitation and create a new one.");
    for(const p of [a,b]){
      if(!canEnter(p))throw Error("Finish or pause your other active battle first.");
-     const entry=room.rosters[p.name],day=pyramidDailyEntry(p,at);
-     if(day.eligible&&p.tickets<1)throw Error(p.name+" needs 1 ticket for today's first Pyramid climb.");
+     const entry=room.rosters[p.name],day=days.get(p.name);
+     if(day.eligible&&p.tickets<1)throw Error(p.name+" needs 1 ticket for today's first Doubles climb.");
      if(day.eligible){const problem=pyramidRankedStarterProblem(entry.run.team);if(problem)throw Error(problem);}
    }
    for(const p of [a,b]){
      p.tower??={};p.tower.pyramid??={best:0,bestAct:0,champions:[],symbols:{},run:null};
      if(!Number.isSafeInteger(p.tower.pyramid.relicQualifiedClimbs))p.tower.pyramid.relicQualifiedClimbs=Math.max(0,...Object.values(p.tower.pyramid.collection||{}).map(row=>Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(row.runs)||0)))));
-     const entry=room.rosters[p.name],day=pyramidDailyEntry(p,at);
-     if(day.eligible){p.tickets--;p.tower.pyramid.dailyEntry={day:day.day};}
+     const entry=room.rosters[p.name],day=days.get(p.name);
+     if(day.eligible){p.tickets--;markPyramidDailyEntry(p,"doubles",at,legacyDoublesDay(p));}
      entry.accountCommitted=true;entry.run.coopMode=1;entry.run.entryDay=day.day;entry.run.rewardEligible=day.eligible;
      entry.run.startedAt=at;entry.run.previousBest=p.tower.pyramid.coopRecords?.best||0;
      writeAccount(p);
@@ -196,7 +218,7 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
   if(!isMember(room,name))return null;
   const self=room.rosters[name],partner=members(room).find(n=>n!==name);
   const run=self?.run;
-  const result={id:room.id,phase:room.phase,revision:room.revision,host:room.host,guest:room.guest,partner,floor:room.floor||1,won:room.won,accountMode,committed:!!room.committedAt,rewardEligible:run?.rewardEligible??self?.state?.lastRun?.rewardEligible,bpSecured:run?.bankedBP||0,bpAtRisk:run?.unbankedBP||0,paused:room.paused||{},endReason:room.endReason,
+  const result={...(room.seedPolicyVersion===1?{dailySeed:{day:room.seedDay,kind:room.seedKind,mode:"doubles"}}:{}),id:room.id,phase:room.phase,revision:room.revision,host:room.host,guest:room.guest,partner,floor:room.floor||1,won:room.won,accountMode,committed:!!room.committedAt,rewardEligible:run?.rewardEligible??self?.state?.lastRun?.rewardEligible,bpSecured:run?.bankedBP||0,bpAtRisk:run?.unbankedBP||0,paused:room.paused||{},endReason:room.endReason,
     rosters:members(room).map(n=>({name:n,ready:room.phase==="setup"?room.rosters[n]?.run?.phase==="route":!!room.ready?.[n],team:pyramidRoster(room.rosters[n]?.run).map(m=>({species:m.species,name:m.name,level:m.level}))})),
     ownTeam:pyramidRoster(run).map(starterView),personalRevision:run?.revision,personalRun:run?clone(run):null,boonOffers:run?.boonOffers||[],boons:run?.boons||[],boon:run?.boons?.at(-1)||null,
     reward:run?.reward||null,supplies:run?.supplies||{},money:run?.money||0,relics:run?.relics||[],lastRun:self?.state?.lastRun||null,
@@ -222,7 +244,8 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
       throw Error("Finish or close your other shared expedition first.");
     }
     if(current(other)&&live(current(other)))throw Error("That friend already has a shared expedition.");
-    const room={id:randomUUID(),host:name,guest:other.name,phase:"invite",floor:1,ready:{},paused:{},identities:{[name]:identity(p),[other.name]:identity(other)},seed:seedGenerator()>>>0,rosters:{},proposals:{},dismissed:[]};
+    const at=now(),day=gameDay(at),ranked=accountMode&&(dailyEntry(p,at).eligible||dailyEntry(other,at).eligible);
+    const room={id:randomUUID(),host:name,guest:other.name,phase:"invite",floor:1,ready:{},paused:{},identities:{[name]:identity(p),[other.name]:identity(other)},seed:(ranked?dailySeedGenerator(at):seedGenerator())>>>0,...(accountMode?{seedPolicyVersion:1,seedDay:day,seedKind:ranked?"daily":"repeat"}:{}),rosters:{},proposals:{},dismissed:[]};
     persist(room);return publicView(room,name);
   }
   const room=find(body.id);
@@ -330,7 +353,8 @@ export function createPyramidCoopPreview(db,load,{seedGenerator=()=>randomInt(0x
       const r=current(p);if(!r)return null;
       return {id:r.id,phase:r.phase,floor:r.floor||1,partner:members(r).find(n=>n!==p.name),incoming:r.phase==="invite"&&r.guest===p.name};
    },
-   entry(p){const {run,...access}=pyramidAccess(p);return {...access,ascensionVersion:undefined};},
+   entry(p){const {run,...access}=pyramidAccess(p,now(),{mode:"doubles",legacyDoublesDay:legacyDoublesDay(p)});return {...access,ascensionVersion:undefined};},
+   legacyDoublesDay,
    activeBattle(p){const m=membership(p);return !!(m?.phase==="battle"&&!m.paused);},
    collection(p){return pyramidCollectionView(p).map(({species,startingMoves,startingLoadout})=>({species,startingMoves:startingLoadout||startingMoves}));},
  };

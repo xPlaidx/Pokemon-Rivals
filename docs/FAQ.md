@@ -1,6 +1,6 @@
 # FAQ
 
-**Current release:** Main 5.9.0 and Beta 5.9.1. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.10.0 and Beta 5.10.1. [Feature and release details](CURRENT_RELEASE.md).
 
 **Which version is current?**  
 Main 5.6.0 (579), Beta 5.6.9 (597), shared server 5.6.9 (596), verified December 30, 2026. See [Current release](CURRENT_RELEASE.md); Beta is not yet promoted to Main.

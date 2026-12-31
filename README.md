@@ -3,8 +3,8 @@
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.9.0" src="https://img.shields.io/badge/Main-5.9.0-275775">
-  <img alt="Beta 5.9.1" src="https://img.shields.io/badge/Beta-5.9.1-4b81a5">
+  <img alt="Main 5.10.0" src="https://img.shields.io/badge/Main-5.10.0-275775">
+  <img alt="Beta 5.10.1" src="https://img.shields.io/badge/Beta-5.10.1-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.9.0** (635), Beta **5.9.1** (636), shared server **5.8.5** (632), web **5.9.0** (635). [Release details](docs/CURRENT_RELEASE.md).
+Main **5.10.0** (637), Beta **5.10.1** (639), shared server **5.10.1** (638), web **5.10.0** (637). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -109,6 +109,15 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Beta 5.10.1 — Separate Pyramid daily challenges
+
+### Battle Pyramid
+
+- Two daily challenges: Solo and Doubles co-op have separate shared daily seeds and independent BP-eligible first entries. Each first entry costs 1 Ticket, with free repeat climbs in that mode.
+- Shared personal BP cap: Both modes draw from the same 120 daily floor BP allowance. An eligible trainer can climb with a repeat partner; each trainer’s entry, rewards and cap are tracked independently.
+- Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
+- Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.
 
 ## Beta 5.9.1 — Competitive Workbench and expedition improvements
 

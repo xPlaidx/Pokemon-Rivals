@@ -4,14 +4,25 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.9.0** | **635** |
-| Beta | **5.9.1** | **636** |
-| Shared game server | 5.8.5 | 632 |
-| Web | 5.9.0 | 635 |
+| Main | **5.10.0** | **637** |
+| Beta | **5.10.1** | **639** |
+| Shared game server | 5.10.1 | 638 |
+| Web | 5.10.0 | 637 |
 
-This is the public game showcase and screened reference for privately distributed releases. Main 5.9.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+This is the public game showcase and screened reference for privately distributed releases. Main 5.10.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
 
-## Beta 5.9.1
+## Beta 5.10.1
+
+### Battle Pyramid
+
+- Two daily challenges: Solo and Doubles co-op have separate shared daily seeds and independent BP-eligible first entries. Each first entry costs 1 Ticket, with free repeat climbs in that mode.
+- Shared personal BP cap: Both modes draw from the same 120 daily floor BP allowance. An eligible trainer can climb with a repeat partner; each trainer’s entry, rewards and cap are tracked independently.
+- Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
+- Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.
+
+Verification: 15 backend real HTTP/simulator rule tests and 21 unique actual UI regressions, including 3 illustrated release-tour layout checks, passed. Native Beta and shared server verified. Physical-device verification remains outstanding. Web and Main unchanged.
+
+## Main 5.10.0
 
 ### Competitive Teams
 
@@ -32,7 +43,7 @@ This is the public game showcase and screened reference for privately distribute
 - Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
 - Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
 
-Verification: 38 targeted real-renderer checks, 3 daily seed checks and 3 release-tour checks passed; signed native Beta verified. Physical-device verification outstanding. Shared server and web unchanged.
+Verification: 10 fresh renderer checks (7 feature smoke and 3 walkthrough viewport checks) passed; prior 38 runtime and 3 seed tests remain applicable because runtime source is identical to Beta 5.9.1. Signed native Main and matching web release verified. Shared server unchanged. Physical-device testing remains outstanding.
 
 ## Main 5.9.0
 

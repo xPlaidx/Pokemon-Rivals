@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.9.0 and Beta 5.9.1. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.10.0 and Beta 5.10.1. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -205,3 +205,12 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 
 - Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
 - Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
+
+## Beta 5.10.1 refinements
+
+### Battle Pyramid
+
+- Two daily challenges: Solo and Doubles co-op have separate shared daily seeds and independent BP-eligible first entries. Each first entry costs 1 Ticket, with free repeat climbs in that mode.
+- Shared personal BP cap: Both modes draw from the same 120 daily floor BP allowance. An eligible trainer can climb with a repeat partner; each trainer’s entry, rewards and cap are tracked independently.
+- Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
+- Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.

@@ -1,4 +1,4 @@
-# Public source snapshot — Beta 5.9.1 (build 636)
+# Public source snapshot — Beta 5.10.1 (build 639)
 
 Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
 
@@ -18,3 +18,5 @@ The 5.8.5 public update is screened code and documentation only. The web channel
 The 5.8.6 public update is screened code and documentation only. Shared server and web are unchanged.
 
 The 5.9.1 public update is screened code and documentation only. Shared server remains 5.8.5; web follows the latest Main 5.9.0 release.
+
+The 5.10.1 public update is screened code and documentation only. Shared server 5.10.1 matches the deployed backend. Web follows the latest Main 5.10.0 release.

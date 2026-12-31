@@ -322,7 +322,7 @@ for (const channel of ["main", "beta"]) app.get(channel === "beta" ? "/app-updat
   res.set("Cache-Control", channel === "beta" ? "no-store" : "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(pyramidCoopEnabled?{pyramidCoopVersion:1}:{}), ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidDailyModesVersion: 1, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(pyramidCoopEnabled?{pyramidCoopVersion:1}:{}), ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -544,8 +544,8 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1,
-    tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
+    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidDailyModesVersion: 1, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1,
+    tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p,Date.now(),{legacyDoublesDay:coopPyramid?.legacyDoublesDay(p)})} },
     ...(pyramidCoopEnabled ? {pyramidCoopVersion:1,pyramidCoopStatus:coopPyramid?.status(p)||null,...(pyramidCoopPreviewEnabled?{pyramidCoopPreviewVersion:1,pyramidCoopAccountPreview:pyramidCoopAccountPreviewEnabled}:{})} : {}),
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
@@ -777,7 +777,8 @@ app.use("/api", (req, res, next) => {
 // Isolated prototype; intentionally unavailable in all non-test environments.
 if(pyramidCoopEnabled){
  coopPyramid=createPyramidCoopPreview(db,load,{
-   ...(pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_TEST_SEED!==undefined?{seedGenerator:()=>Number(process.env.RIVALS_PYRAMID_COOP_TEST_SEED)}:{}),
+   dailySeedGenerator:at=>pyramidDailySeed(at,"doubles"),
+   ...(pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_TEST_SEED!==undefined?{seedGenerator:()=>Number(process.env.RIVALS_PYRAMID_COOP_TEST_SEED),dailySeedGenerator:()=>Number(process.env.RIVALS_PYRAMID_COOP_TEST_SEED)}:{}),
    ...(pyramidCoopAccountEnabled?{readAccount:readCoopAccount,writeAccount:writeCoopAccount,canEnter:canEnterCoop,production:pyramidCoopOptedIn}:{})
  });
  const coopRoutes=pyramidCoopPreviewEnabled?["/api/pyramid/coop","/api/pyramid-coop-preview"]:["/api/pyramid/coop"];
@@ -2319,8 +2320,9 @@ app.post("/api/pyramid/start",(req,res)=>{
     // Every player's first accepted Daily Challenge shares today's seed.
     // Practice gets a fresh private seed for the whole run, so repeatedly
     // playing today does not regenerate the same map and opponents.
-    const ranked=body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION&&pyramidDailyEntry(p,now).eligible;
-    startPyramid(p,body,ranked?pyramidDailySeed(now):randomInt(0x100000000),now);
+    const legacyDoublesDay=coopPyramid?.legacyDoublesDay(p);
+    const ranked=body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION&&pyramidDailyEntry(p,now,"solo",legacyDoublesDay).eligible;
+    startPyramid(p,body,ranked?pyramidDailySeed(now):randomInt(0x100000000),now,{legacyDoublesDay});
     if(current){current.battle.destroy();battles.delete(p.name);}
     save(p);pyramidResponse(p,res,req);
   }catch(error){fail(res,400,error.message);}

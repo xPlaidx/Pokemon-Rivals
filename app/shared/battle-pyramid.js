@@ -270,11 +270,34 @@ const available = (p,id) => !idleReservationIds(p).has(id) && !daycareIds(p).inc
 export const pyramidUnlocked = p => !!p?.simulated || regionChampion(p,"sinnoh");
 export function pyramidOf(p) { return towerOf(p).pyramid ??= {best:0,bestAct:0,champions:[],symbols:{},run:null}; }
 export const pyramidFreeToday = (p,now=Date.now()) => !!p.simulated || p.tower?.pyramid?.free?.day!==gameDay(now);
-export function pyramidDailyEntry(p,now=Date.now()){
-  const day=gameDay(now),state=p.tower?.pyramid;
-  // A legacy attempt already started today also consumed today's first entry.
-  const used=state?.dailyEntry?.day===day||state?.free?.day===day;
-  return {day,used,eligible:!used,resetAt:nextReset(now)};
+// Mode-specific entry entitlements are separate from the shared Frontier
+// reserveBattlePoints ledger. Preserve legacy history until the first
+// successful start writes the new ledger. Legacy co-op provenance can be
+// supplied by the authenticated room store (including committed old rooms).
+const latestPyramidDay=(...days)=>days.filter(day=>typeof day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(day)).sort().at(-1);
+const earnedEntryDay=run=>run?.rewardEligible===true?run.entryDay:undefined;
+function pyramidEntryLedger(state,legacyDoublesDay){
+ const canonical=state?.dailyEntries?.version===1?state.dailyEntries:null;
+ const oldDay=state?.dailyEntry?.day;
+ if(canonical&&(!oldDay||oldDay===canonical.solo?.day||oldDay===canonical.doubles?.day))return canonical;
+ const doublesDay=latestPyramidDay(canonical?.doubles?.day,legacyDoublesDay,earnedEntryDay(state?.coopRecords?.lastRun));
+ const soloDay=latestPyramidDay(canonical?.solo?.day,oldDay!==doublesDay?oldDay:undefined,state?.free?.day,earnedEntryDay(state?.run),earnedEntryDay(state?.lastRun));
+ return {version:1,...(soloDay?{solo:{day:soloDay}}:{}),...(doublesDay?{doubles:{day:doublesDay}}:{})};
+}
+export function pyramidDailyEntry(p,now=Date.now(),mode="solo",legacyDoublesDay){
+ if(mode!=="solo"&&mode!=="doubles")throw Error("Unknown Pyramid daily mode.");
+ const day=gameDay(now),state=p.tower?.pyramid,ledger=pyramidEntryLedger(state,legacyDoublesDay);
+ const used=ledger[mode]?.day===day;
+ return {day,used,eligible:!used,resetAt:nextReset(now)};
+}
+export function markPyramidDailyEntry(p,mode,now=Date.now(),legacyDoublesDay){
+ const state=pyramidOf(p),day=gameDay(now),ledger=pyramidEntryLedger(state,legacyDoublesDay);
+ if(mode!=="solo"&&mode!=="doubles")throw Error("Unknown Pyramid daily mode.");
+ state.dailyEntries={...ledger,[mode]:{day}};
+ // The legacy alias remains a conservative same-day marker if an older
+ // server is restored. The versioned mode ledger is the authority here;
+ // older app clients receive the correct mode via pyramidAccess.
+ state.dailyEntry={day};
 }
 // The last successfully started trio is an account preference, not the
 // current expedition's evolving/recruited team. Old saves have no preference.
@@ -294,12 +317,12 @@ function lastStarterTeam(p,collection){
  }
  return {species:[...species],choices};
 }
-export function pyramidAccess(p,now=Date.now()) {
+export function pyramidAccess(p,now=Date.now(),{mode="solo",legacyDoublesDay}={}) {
  const collection=pyramidCollectionView(p),relicJournal=pyramidRelicJournal(p),starterKits=pyramidStarterKitView(p,collection,relicJournal);
  const starterKit=starterKits.filter(k=>k.unlocked).at(-1)||starterKits[0];
  const expeditionStarterKits=starterKits.map(pyramidExpeditionKit),expeditionStarterKit=pyramidExpeditionKit(starterKit),expeditionRelicJournal=relicJournal.map(relic=>expeditionRelic({expeditionVersion:1},relic));
- const dailyEntry=pyramidDailyEntry(p,now),entryTickets=!p.simulated&&dailyEntry.eligible?1:0,active=p.tower?.pyramid?.run;
- return {...(active?{run:{...active,heldStash:{...(active.heldStash||{})}}}:{}),lootVersion:1,ascensionVersion:PYRAMID_ASCENSION_VERSION,expeditionVersion:PYRAMID_EXPEDITION_VERSION,masteryVersion:PYRAMID_FULL_MASTERY_VERSION,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION,startSupplies:starterKit.supplies,starterKitVersion:PYRAMID_STARTER_KIT_VERSION,starterKits,starterKit,relicJournal,relicMilestones:pyramidRelicMilestoneView(p),relicDropCount:pyramidRelicDropPool(p).length,expeditionStarterKits,expeditionStarterKit,expeditionRelicJournal,lastStarterTeam:lastStarterTeam(p,collection),collectionVersion:PYRAMID_COLLECTION_VERSION,collection,dailySeedVersion:PYRAMID_DAILY_SEED_VERSION,dailyEntry,rewardDraftVersion:PYRAMID_REWARD_DRAFT_VERSION,unlocked:pyramidUnlocked(p),freeToday:entryTickets===0,entryTickets,canAffordEntry:entryTickets===0||p.tickets>=entryTickets,bpLeft:bpLeftToday(p,now)};
+ const dailyEntry=pyramidDailyEntry(p,now,mode,legacyDoublesDay),entryTickets=!p.simulated&&dailyEntry.eligible?1:0,active=p.tower?.pyramid?.run;
+ return {...(active?{run:{...active,heldStash:{...(active.heldStash||{})}}}:{}),lootVersion:1,ascensionVersion:PYRAMID_ASCENSION_VERSION,expeditionVersion:PYRAMID_EXPEDITION_VERSION,masteryVersion:PYRAMID_FULL_MASTERY_VERSION,startingLoadoutVersion:PYRAMID_STARTING_LOADOUT_VERSION,startSupplies:starterKit.supplies,starterKitVersion:PYRAMID_STARTER_KIT_VERSION,starterKits,starterKit,relicJournal,relicMilestones:pyramidRelicMilestoneView(p),relicDropCount:pyramidRelicDropPool(p).length,expeditionStarterKits,expeditionStarterKit,expeditionRelicJournal,lastStarterTeam:lastStarterTeam(p,collection),collectionVersion:PYRAMID_COLLECTION_VERSION,collection,dailySeedVersion:PYRAMID_DAILY_SEED_VERSION,dailyModesVersion:1,dailyMode:mode,dailyEntry,doublesDailyEntry:pyramidDailyEntry(p,now,"doubles",legacyDoublesDay),rewardDraftVersion:PYRAMID_REWARD_DRAFT_VERSION,unlocked:pyramidUnlocked(p),freeToday:entryTickets===0,entryTickets,canAffordEntry:entryTickets===0||p.tickets>=entryTickets,bpLeft:bpLeftToday(p,now)};
 }
 const parents=new Map();
 for(const s of Object.values(catalog.pokemon))for(const e of s.evolutions||[])if(speciesData(e.target))parents.set(e.target,s.name);
@@ -713,7 +736,7 @@ function selectBoon(p,run,body){
 
 function change(run){run.revision++;return run;}
 const hasOtherRun=p=>p.tournament?.run||p.gymRun?.active||p.leagueRun?.active||p.encounter;
-export function startPyramid(p,body,seed,now=Date.now()) {
+export function startPyramid(p,body,seed,now=Date.now(),{mode="solo",legacyDoublesDay}={}) {
   if(!pyramidUnlocked(p))throw Error("Become Sinnoh Champion first.");
   if(hasOtherRun(p)||p.tower?.pyramid?.run)throw Error("Finish your current run or encounter first.");
   if(body?.startingLoadoutVersion!==undefined&&body.startingLoadoutVersion!==PYRAMID_STARTING_LOADOUT_VERSION)throw Error("Update the app to use this starting moveset.");
@@ -759,8 +782,8 @@ export function startPyramid(p,body,seed,now=Date.now()) {
   const daily=body.rewardDraft===PYRAMID_REWARD_DRAFT_VERSION;
   // An upgraded account cannot bypass one daily paid attempt by using an
   // older app to start legacy runs. Existing legacy runs remain resumable.
-  if(!daily&&p.tower?.pyramid?.dailyEntry)throw Error("Update the app to start another Battle Pyramid run.");
-  const entry=pyramidDailyEntry(p,now);
+  if(!daily&&(p.tower?.pyramid?.dailyEntry||p.tower?.pyramid?.dailyEntries))throw Error("Update the app to start another Battle Pyramid run.");
+  const entry=pyramidDailyEntry(p,now,mode,legacyDoublesDay);
   const starterProblem=daily&&entry.eligible&&pyramidRankedStarterProblem(owned);
   if(starterProblem)throw Error(starterProblem);
   const free=daily?!!p.simulated||!entry.eligible:pyramidFreeToday(p,now);
@@ -792,7 +815,7 @@ export function startPyramid(p,body,seed,now=Date.now()) {
   }
   p.pyramidPrivate={seed:seed>>>0,floorLedger:{floor:1,complete:true,rooms:[]}};
   beginAct(p,run);
-  if(daily){if(!free)p.tickets--;state.dailyEntry={day:entry.day};}
+  if(daily){if(!free)p.tickets--;markPyramidDailyEntry(p,mode,now,legacyDoublesDay);}
   else if(!p.simulated){if(free)state.free={day:gameDay(now)};else p.tickets--;}
   state.run=run;
   if(isCollection)state.lastStarterTeam={species:owned.map(c=>c.species),choices:structuredClone(starterChoices)};

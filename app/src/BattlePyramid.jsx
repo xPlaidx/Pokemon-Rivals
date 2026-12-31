@@ -98,13 +98,13 @@ function DailyTimer({entry}){
  const seconds=Math.max(0,Math.ceil((reset-now)/1000)),template=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
  return <span className="pyramid-daily-timer" role="timer" aria-live="off">{expired?"Refreshing climb…":<>Resets in <strong>{template}</strong></>}</span>;
 }
-export function PyramidDailyEntry({pyramid,legendaryCount=0,showLegendaryLimit=true,compact=false,showTimer=true}){
+export function PyramidDailyEntry({pyramid,legendaryCount=0,showLegendaryLimit=true,compact=false,showTimer=true,showCap=false}){
  if(!hasPyramidDaily(pyramid))return null;
- const eligible=pyramidDailyAvailable(pyramid),entryCost=(pyramid.entryTickets??(eligible?1:0))>0?"1 Ticket":"Free";
- if(compact)return <section className="pyramid-entry-eligibility" aria-label={eligible?"BP-eligible climb entry":"Repeat climb entry"}><span className="pyramid-entry-bp" data-eligible={eligible}>{entryCost}</span>{showTimer&&<DailyTimer entry={pyramid.dailyEntry}/>}</section>;
+ const eligible=pyramidDailyAvailable(pyramid),mode=pyramid.dailyModesVersion===1?(pyramid.dailyMode==="doubles"?"Doubles":"solo"):null,entryCost=(pyramid.entryTickets??(eligible?1:0))>0?"1 Ticket":"Free";
+ if(compact)return <section className="pyramid-entry-eligibility" aria-label={eligible?"BP-eligible climb entry":"Repeat climb entry"}><span className="pyramid-entry-bp" data-eligible={eligible}>{entryCost}</span>{showTimer&&<DailyTimer entry={pyramid.dailyEntry}/>} {showCap&&pyramid.dailyModesVersion===1&&Number.isFinite(pyramid.bpLeft)&&<small className="pyramid-entry-cap">{pyramid.bpLeft} BP left · Shared cap</small>}</section>;
  return <section className="pyramid-daily-entry" aria-label={eligible?"BP-eligible climb entry":"Repeat climb entry"}>
    <header><strong>{eligible?"BP-eligible climb":"Repeat climb"}</strong><span className="pyramid-daily-mode" data-practice={!eligible}>{entryCost}</span></header>
-   <p>{eligible?"The first daily climb costs one ticket and can earn BP.":"Subsequent climbs are free and have fresh routes."}</p>
+   <p>{eligible?(mode?"Your first "+mode+" climb each day costs one ticket and can earn BP within the shared cap.":"The first daily climb costs one ticket and can earn BP."):"Subsequent climbs are free and have fresh routes."}</p>
    {eligible&&showLegendaryLimit&&<p role="status" className="small" style={{color:legendaryCount>1?"var(--danger, #f58a84)":undefined}}>Legendary / mythical starters: <strong>{legendaryCount}/1</strong></p>}
    <DailyTimer entry={pyramid.dailyEntry}/>
  </section>;
