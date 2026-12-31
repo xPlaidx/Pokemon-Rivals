@@ -7,7 +7,9 @@ import {areasOf,tablesFor} from "../shared/expeditions.js";
 import {areaUnlocked,unlockedMethods} from "../shared/trainer-progress.js";
 import {speciesData} from "../shared/game-data.js";
 
-const MAX=4, MIN=3, INVITE_MS=7*86400000;
+const MAX=4, MIN=3, INVITE_MS=7*86400000, COOLDOWN_MS=7*86400000;
+// Effective membership end is Monday midnight Central, not the UTC date or the leave request.
+const weekStart=week=>nextWeekReset(Date.parse(week+"T12:00:00Z")-86400000);
 const colors=["#9deaf2","#a5c4ff","#92d6b5","#e7b9f7"];
 const bad=(message)=>{throw Error(message)};
 function available(p){
@@ -35,6 +37,7 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
  CREATE INDEX IF NOT EXISTS coop_invitee ON coop_invites(invitee);
  CREATE TABLE IF NOT EXISTS coop_weeks(gid TEXT NOT NULL,week TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(gid,week));
  CREATE TABLE IF NOT EXISTS coop_claims(gid TEXT NOT NULL,week TEXT NOT NULL,mid TEXT NOT NULL,target INTEGER NOT NULL,PRIMARY KEY(gid,week,mid,target));
+ CREATE TABLE IF NOT EXISTS coop_weekly_receipts(trainer TEXT NOT NULL,week TEXT NOT NULL,tier INTEGER NOT NULL,gid TEXT NOT NULL,mid TEXT NOT NULL,PRIMARY KEY(trainer,week,tier));
  `);
  const get=(sql,...args)=>db.prepare(sql).get(...args), all=(sql,...args)=>db.prepare(sql).all(...args), run=(sql,...args)=>db.prepare(sql).run(...args);
  const weekNow=()=>gameWeek(now()), next=()=>shiftWeek(weekNow(),7), previous=()=>shiftWeek(weekNow(),-7);
@@ -42,7 +45,60 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
  const roster=(gid,week)=>all("SELECT * FROM coop_memberships WHERE gid=? AND start_week<=? AND (end_week IS NULL OR end_week>?) ORDER BY start_week,id",gid,week,week);
  const opted=(mid,week)=>!!(get("SELECT enabled FROM coop_optins WHERE mid=? AND week<=? ORDER BY week DESC LIMIT 1",mid,week)?.enabled??1);
  const group=gid=>get("SELECT * FROM coop_groups WHERE id=?",gid);
- const add=(gid,trainer,week)=>run("INSERT INTO coop_memberships(id,gid,trainer,start_week) VALUES(?,?,?,?)",randomUUID(),gid,trainer,week);
+ const add=(gid,trainer,week)=>{const id=randomUUID();run("INSERT INTO coop_memberships(id,gid,trainer,start_week) VALUES(?,?,?,?)",id,gid,trainer,week);return id};
+ // Existing ended memberships are the durable exit history. Withdrawn
+ // scheduled seats (start_week=end_week) never actually became memberships.
+ const lastExit=trainer=>{
+  const row=get("SELECT MAX(end_week) AS day FROM coop_memberships WHERE trainer=? AND end_week IS NOT NULL AND end_week>start_week",trainer);
+  return row?.day?weekStart(row.day):null;
+ };
+ function joinPolicy(trainer,at=now()){
+  const exit=lastExit(trainer),eligibleAt=exit===null?null:exit+COOLDOWN_MS;
+  return {version:2,eligibleAt,canJoin:eligibleAt===null||at>=eligibleAt,cooldownDays:7};
+ }
+ function requireJoin(trainer){
+  const policy=joinPolicy(trainer);
+  if(!policy.canJoin)bad("You can join another research group on "+new Date(policy.eligibleAt).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+". A full week outside a group is required.");
+ }
+ function enroll(gid,p,week){
+  const id=add(gid,p.name,week);
+  if(week===weekNow()){
+   // This field is server-authored and saved in the same transaction as
+   // membership. Retain source-timestamp-aware counters for the join week.
+   const at=now(),prior=p.cooperativeResearchJoin;
+   // During the fall DST transition seven elapsed days can end an hour
+   // before the next Monday. Preserve the former join-week counter while
+   // its previous-week rewards remain claimable.
+   if(prior?.mid&&prior.week>=previous()){
+    p.cooperativeResearchJoinHistory??={};
+    p.cooperativeResearchJoinHistory[prior.mid]={...prior,until:at};
+   }
+   if(p.cooperativeResearchJoinHistory)for(const [mid,joined] of Object.entries(p.cooperativeResearchJoinHistory))if(joined.week<previous())delete p.cooperativeResearchJoinHistory[mid];
+   p.cooperativeResearchJoin={mid:id,week,at,counters:{}};
+   saveProfile(p);
+   const row=get("SELECT data FROM coop_weeks WHERE gid=? AND week=?",gid,week);
+   if(row){
+    const snap=JSON.parse(row.data);snap.members.push({id});
+    run("UPDATE coop_weeks SET data=? WHERE gid=? AND week=?",JSON.stringify(snap),gid,week);
+   }
+  }
+  return id;
+ }
+ function valueFor(q,mid,week,key){
+  const joined=q?.cooperativeResearchJoin?.mid===mid?q.cooperativeResearchJoin:q?.cooperativeResearchJoinHistory?.[mid];
+  return joined?.mid===mid&&joined.week===week?Math.max(0,Number.isSafeInteger(joined.counters?.[key])?joined.counters[key]:0):coopCounter(q,week,key);
+ }
+ // Backfill historical receipts idempotently by rank in the frozen project
+ // roll, not by numeric milestone target (targets differ between groups).
+ // The original receipt stays intact for old clients and code rollback.
+ function backfillReceipts(){
+  const rows=all("SELECT c.gid,c.week,c.mid,c.target,m.trainer,w.data FROM coop_claims c JOIN coop_memberships m ON m.id=c.mid JOIN coop_weeks w ON w.gid=c.gid AND w.week=c.week WHERE c.week>=?",previous());
+  for(const row of rows){
+   const tier=JSON.parse(row.data).milestones.findIndex(x=>x.target===row.target);
+   if(tier>=0)run("INSERT OR IGNORE INTO coop_weekly_receipts VALUES(?,?,?,?,?)",row.trainer,row.week,tier,row.gid,row.mid);
+  }
+ }
+ db.exec("BEGIN IMMEDIATE");try{backfillReceipts();db.exec("COMMIT")}catch(error){db.exec("ROLLBACK");throw error}
  const validInvites=gid=>all("SELECT * FROM coop_invites WHERE gid=? AND at>=? ORDER BY at",gid,now()-INVITE_MS);
  const profile=(trainer,p)=>trainer===p?.name?p:readProfile(trainer);
  const isFriend=(p,other)=>!!(p.friends?.includes(other)&&readProfile(other)?.friends?.includes(p.name));
@@ -79,25 +135,26 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
   if(!s?.members.some(x=>x.id===m.id))return null;
   const members=s.members.map((entry,i)=>{
    const active=get("SELECT trainer FROM coop_memberships WHERE id=?",entry.id);
-   const q=active?profile(active.trainer,p):null,value=q?coopCounter(q,week,s.objective.id):(entry.departedValue||0);
-   return {id:entry.id,name:active?.trainer||"Former trainer",avatar:q?.avatar||"red",value,color:colors[i],you:entry.id===m.id};
+   const q=active?profile(active.trainer,p):null,value=q?valueFor(q,entry.id,week,s.objective.id):(entry.departedValue||0);
+   return {id:entry.id,name:active?.trainer||"Former trainer",avatar:q?.avatar||"red",value,color:colors[i%colors.length],you:entry.id===m.id};
   });
   const total=members.reduce((n,x)=>n+x.value,0),mine=members.find(x=>x.you)?.value||0;
   const claims=new Set(all("SELECT target FROM coop_claims WHERE gid=? AND week=? AND mid=?",m.gid,week,m.id).map(x=>x.target));
+  const receipts=new Set(all("SELECT tier FROM coop_weekly_receipts WHERE trainer=? AND week=?",p.name,week).map(x=>x.tier));
   const {members:_raw,...roll}=s;
-  return {...roll,members,total,mine,groupId:m.gid,milestones:s.milestones.map(x=>({...x,reward:shownRewards(p,x.reward),claimed:claims.has(x.target)}))};
+  return {...roll,members,total,mine,groupId:m.gid,milestones:s.milestones.map((x,tier)=>({...x,reward:shownRewards(p,x.reward),claimed:claims.has(x.target)||receipts.has(tier)}))};
  }
  function view(p){
   const current=weekNow(),following=next(),m=membership(p.name,current),upcoming=membership(p.name,following),own=m||upcoming;
   const g=own&&leader(own.gid);
   const incoming=all("SELECT * FROM coop_invites WHERE invitee=? AND at>=? ORDER BY at DESC",p.name,now()-INVITE_MS).flatMap(i=>{
-   const from=group(i.gid);return from&&isFriend(p,i.inviter)?[{groupId:i.gid,name:from.name,inviter:i.inviter,avatar:readProfile(i.inviter)?.avatar||"red"}]:[];
+   const from=group(i.gid);return from&&isFriend(p,i.inviter)?[{groupId:i.gid,name:from.name,inviter:i.inviter,avatar:readProfile(i.inviter)?.avatar||"red",starts:roster(i.gid,current).length>0&&roster(i.gid,current).length<MAX?current:following}]:[];
   });
   const nextRoster=g?roster(g.id,following):[], currentRoster=g?roster(g.id,current):[];
   const joined=g?[...new Map([...currentRoster,...nextRoster].map(x=>[x.id,x])).values()].map(x=>({id:x.id,name:x.trainer,avatar:profile(x.trainer,p)?.avatar||"red",leader:g.leader===x.trainer,you:x.trainer===p.name,active:currentRoster.some(y=>y.id===x.id),next:nextRoster.some(y=>y.id===x.id)&&opted(x.id,following)})):[];
   const invites=g&&g.leader===p.name?validInvites(g.id).map(i=>({name:i.invitee,avatar:readProfile(i.invitee)?.avatar||"red"})):[];
   const candidates=g&&g.leader===p.name?(p.friends||[]).filter(x=>isFriend(p,x)&&!membership(x,current)&&!membership(x,following)&&!invites.some(i=>i.name===x)).map(name=>({name,avatar:readProfile(name)?.avatar||"red"})):[];
-  return {week:current,resetAt:nextWeekReset(now()),group:g?{id:g.id,name:g.name,leader:g.leader,members:joined,capacity:MAX,nextSize:nextRoster.length,invites,candidates,canManage:g.leader===p.name,starts:own.start_week,leaving:!!m&&!upcoming,nextOptIn:!!upcoming&&opted(upcoming.id,following)}:null,incoming,project:project(m,current,p,true),previous:project(membership(p.name,previous()),previous(),p)};
+  return {week:current,resetAt:nextWeekReset(now()),membershipPolicy:joinPolicy(p.name),group:g?{id:g.id,name:g.name,leader:g.leader,members:joined,capacity:MAX,nextSize:nextRoster.length,invites,candidates,canManage:g.leader===p.name,starts:own.start_week,currentSize:currentRoster.length,departureEligibleAt:m&&!upcoming?weekStart(m.end_week)+COOLDOWN_MS:null,leaving:!!m&&!upcoming,nextOptIn:!!upcoming&&opted(upcoming.id,following)}:null,incoming,project:project(m,current,p,true),previous:project(membership(p.name,previous()),previous(),p)};
  }
  function action(p,body={}){
   if(p.simulated)bad("Cooperative research requires an online trainer account.");
@@ -112,8 +169,9 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
    switch(body.action){
     case "create":{
      if(own)bad("You already belong to a research group.");
+     requireJoin(p.name);
      const name=typeof body.name==="string"?body.name.trim():"";if(!name||name.length>24||/[\u0000-\u001f\u007f]/.test(name))bad("Choose a group name of 1–24 characters.");
-     const gid=randomUUID();run("INSERT INTO coop_groups VALUES(?,?,?)",gid,name,p.name);add(gid,p.name,following);
+     const gid=randomUUID();run("INSERT INTO coop_groups VALUES(?,?,?)",gid,name,p.name);enroll(gid,p,current);
      run("DELETE FROM coop_invites WHERE invitee=?",p.name);break;
     }
     case "invite":{
@@ -128,11 +186,16 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
     case "decline":run("DELETE FROM coop_invites WHERE gid=? AND invitee=?",body.groupId||"",p.name);break;
     case "accept":{
      if(own)bad("Leave your current group first.");
+     requireJoin(p.name);
      prune();const invite=get("SELECT * FROM coop_invites WHERE gid=? AND invitee=?",body.groupId||"",p.name);
      const invitedGroup=invite&&leader(invite.gid);
      if(!invite||!invitedGroup||!isFriend(p,invite.inviter))bad("That invitation is no longer available.");
      if(roster(invite.gid,following).length>=MAX)bad("That group is full.");
-     add(invite.gid,p.name,following);run("DELETE FROM coop_invites WHERE invitee=?",p.name);break;
+     const currentRoster=roster(invite.gid,current);
+     // Legacy queued groups/seats remain queued if the current week is
+     // already full or the group itself has not yet started. No fifth seat.
+     const starts=currentRoster.length>0&&currentRoster.length<MAX?current:following;
+     enroll(invite.gid,p,starts);run("DELETE FROM coop_invites WHERE invitee=?",p.name);break;
     }
     case "optIn":{
      needGroup();if(!upcoming||typeof body.enabled!=="boolean")bad("Your next-week membership is not active.");
@@ -156,10 +219,17 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
      const pr=project(member,week,p,week===current);
      if(!pr||pr.mine<pr.need)bad("Your personal contribution is not yet eligible.");
      const s=snapshot(member.gid,week,p);
-     for(const milestone of s.milestones){
+     for(const [tier,milestone] of s.milestones.entries()){
       if(milestone.target>pr.total)continue;
-      const receipt=run("INSERT OR IGNORE INTO coop_claims VALUES(?,?,?,?)",member.gid,week,member.id,milestone.target);
-      if(receipt.changes)claimed.push(grantRewards(p,milestone.reward));
+      // The original receipt is checked too, protecting old-server receipts
+      // even after rollback/redeploy; the canonical ledger limits each tier
+      // to one payout per trainer/week independent of group or target.
+      if(get("SELECT 1 FROM coop_claims WHERE gid=? AND week=? AND mid=? AND target=?",member.gid,week,member.id,milestone.target))continue;
+      const receipt=run("INSERT OR IGNORE INTO coop_weekly_receipts VALUES(?,?,?,?,?)",p.name,week,tier,member.gid,member.id);
+      if(receipt.changes){
+       run("INSERT INTO coop_claims VALUES(?,?,?,?)",member.gid,week,member.id,milestone.target);
+       claimed.push(grantRewards(p,milestone.reward));
+      }
      }
      if(claimed.length)saveProfile(p);
      break;
@@ -176,12 +246,13 @@ export function createCooperativeResearchStore(db,{readProfile,saveProfile,now=D
    for(const row of all("SELECT week,data FROM coop_weeks WHERE gid=? AND week>=?",m.gid,previous())){
     const snap=JSON.parse(row.data),entry=snap.members.find(x=>x.id===m.id);
     if(!entry)continue;
-    entry.departedValue=coopCounter(p,row.week,snap.objective.id);delete entry.name;
+    entry.departedValue=valueFor(p,m.id,row.week,snap.objective.id);delete entry.name;
     run("UPDATE coop_weeks SET data=? WHERE gid=? AND week=?",JSON.stringify(snap),m.gid,row.week);
    }
   }
   run("DELETE FROM coop_invites WHERE invitee=? OR inviter=?",name,name);
   run("DELETE FROM coop_optins WHERE mid IN (SELECT id FROM coop_memberships WHERE trainer=?)",name);
+  run("DELETE FROM coop_weekly_receipts WHERE trainer=?",name);
   run("DELETE FROM coop_claims WHERE mid IN (SELECT id FROM coop_memberships WHERE trainer=?)",name);
   run("DELETE FROM coop_memberships WHERE trainer=?",name);
   // Immutable snapshots keep their historical roster count; removed accounts

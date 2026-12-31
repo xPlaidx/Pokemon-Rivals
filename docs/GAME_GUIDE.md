@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.10.0 and Beta 5.10.1. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.10.0 and Beta 5.10.2. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -214,3 +214,11 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - Shared personal BP cap: Both modes draw from the same 120 daily floor BP allowance. An eligible trainer can climb with a repeat partner; each trainer’s entry, rewards and cap are tracked independently.
 - Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
 - Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.
+
+## Beta 5.10.2 refinements
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.

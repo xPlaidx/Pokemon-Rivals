@@ -4,7 +4,7 @@
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
   <img alt="Main 5.10.0" src="https://img.shields.io/badge/Main-5.10.0-275775">
-  <img alt="Beta 5.10.1" src="https://img.shields.io/badge/Beta-5.10.1-4b81a5">
+  <img alt="Beta 5.10.2" src="https://img.shields.io/badge/Beta-5.10.2-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.10.0** (637), Beta **5.10.1** (639), shared server **5.10.1** (638), web **5.10.0** (637). [Release details](docs/CURRENT_RELEASE.md).
+Main **5.10.0** (637), Beta **5.10.2** (641), shared server **5.10.2** (640), web **5.10.0** (637). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -109,6 +109,14 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Beta 5.10.2 — Co-op Research membership and rewards
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
 
 ## Beta 5.10.1 — Separate Pyramid daily challenges
 

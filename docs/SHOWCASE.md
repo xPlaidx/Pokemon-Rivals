@@ -1,6 +1,6 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.10.0, Beta 5.10.1, shared server 5.10.1 and web 5.10.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.10.0, Beta 5.10.2, shared server 5.10.2 and web 5.10.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
@@ -165,6 +165,14 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Beta 5.10.2 Co-op Research update
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
 
 ## Beta 5.10.1 daily challenges update
 

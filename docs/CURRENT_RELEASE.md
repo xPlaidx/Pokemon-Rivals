@@ -5,11 +5,21 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.10.0** | **637** |
-| Beta | **5.10.1** | **639** |
-| Shared game server | 5.10.1 | 638 |
+| Beta | **5.10.2** | **641** |
+| Shared game server | 5.10.2 | 640 |
 | Web | 5.10.0 | 637 |
 
 This is the public game showcase and screened reference for privately distributed releases. Main 5.10.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+
+## Beta 5.10.2
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+
+Verification: 12 backend checks and 5 real renderer checks including tour viewport tests passed. Signed native Beta and shared server verified; no physical-device test. Web and Main unchanged.
 
 ## Beta 5.10.1
 

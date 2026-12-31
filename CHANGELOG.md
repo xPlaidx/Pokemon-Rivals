@@ -1,3 +1,13 @@
+# Beta 5.10.2 (build 641) — December 31, 2026
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+
+---
+
 # Beta 5.10.1 (build 639) — December 31, 2026
 
 ### Battle Pyramid
