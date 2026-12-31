@@ -1,6 +1,6 @@
 import {SEASONS,rankRows,seasonCrowns,seasonsEnabled} from "../shared/frontier-seasons.js";
 import {gameDay} from "../shared/reset-clock.js";
-const BOARDS=["featured",...["tower","factory","castle","arcade"].flatMap(f=>[f+":singles",f+":doubles"]),"hall:singles"];
+const BOARDS=["featured","pyramid",...["tower","factory","castle","arcade"].flatMap(f=>[f+":singles",f+":doubles"]),"hall:singles"];
 export function seasonStandings(db,players,now=Date.now()){
  const ended=SEASONS.filter(s=>s.end<=gameDay(now));
  if(!seasonsEnabled()||!ended.length)return {};

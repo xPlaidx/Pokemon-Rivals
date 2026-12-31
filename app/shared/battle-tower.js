@@ -1,4 +1,4 @@
-import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds, frontierRosterProblem } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam, DOUBLES_ROSTER_COUNT, doublesDeckIndex } from "./frontier-doubles-rosters.js";
@@ -236,11 +236,12 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null, forma
   const size = formatTeamSize(format);
   if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
-  if (t.run || t.factory?.run || t.hall?.run || t.castle?.run || t.arcade?.run) return "You already have a streak going.";
+  if (t.run) return "You already have a Battle Tower streak going.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== size) return `Choose ${size} different Pokémon.`;
   const team = ids.map((id) => p.party.find((c) => c.id === id));
   if (team.some((c) => !c)) return "Choose Pokémon from your collection.";
+  const reserved = frontierRosterProblem(p, ids, "tower"); if (reserved) return reserved;
   if (ids.some(id => daycareIds(p).includes(id))) return "A chosen Pokémon is at the Day Care.";
   if (new Set(team.map((c) => c.species)).size < team.length) return "No two Pokémon may be the same species.";
   const held = team.map((c) => effectiveItem(p, c, builds?.[c.id])).filter(Boolean);
@@ -319,12 +320,18 @@ export const TOWER_ENVIRONMENT = { background: "building", location: "Battle Tow
 // What the screen needs about the battle in progress.
 export const towerBattleView = (e) => ({ kind: "trainer", trainer: e.trainer, ...(e.trainer?.visiting ? {opponentAvatar:e.trainer.avatar} : {}), tower: { battle: e.towerBattle, ...(e.result?.tower ? { result: e.result.tower } : {}) } });
 
-export const grantBattlePoints = (p, bp, now = Date.now()) => {
+// Reserve earnings against the shared daily allowance at the time they
+// become secure. Pyramid delays wallet credit until the expedition ends.
+export const reserveBattlePoints = (p, bp, now = Date.now()) => {
   const t = towerOf(p);
   const room = p.simulated ? bp : Math.min(bp, bpLeftToday(p, now));
   if (room <= 0) return 0;
-  t.bp = (t.bp || 0) + room;
   if (!p.simulated) t.daily = { day: day(now), bp: (t.daily?.day === day(now) ? t.daily.bp : 0) + room };
+  return room;
+};
+export const grantBattlePoints = (p, bp, now = Date.now()) => {
+  const room = reserveBattlePoints(p, bp, now);
+  if(room>0) { const t=towerOf(p); t.bp=(t.bp||0)+room; }
   return room;
 };
 // Call after each turn: records the result once the battle is over. Returns true when it just settled.

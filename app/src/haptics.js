@@ -14,12 +14,12 @@ export function setHapticLevel(level) {
 /** One tap. `strength` ("light" | "medium" | "strong") is capped by nothing
  * but the player's own setting: when haptics are off nothing is sent. */
 let lastTap = 0;
-export function haptic(strength) {
+export function haptic(strength, {distinct = false} = {}) {
   const level = hapticLevel();
   if (level === "off") return;
-  // Two taps within a few milliseconds are one (a popup and the celebration inside it both ask).
+  // Coalesce ordinary tap feedback, not an explicit confirmed-action receipt.
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (now - lastTap < 30) return;
+  if (!distinct && now - lastTap < 30) return;
   lastTap = now;
   try {
     window.webkit?.messageHandlers?.rivalsHaptic?.postMessage(strength || level);

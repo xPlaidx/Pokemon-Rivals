@@ -2,7 +2,7 @@
 const key = "rivals.resume.v1";
 const logKey = "rivals.transitions.v1";
 const safe = new Set(["home","collection","pokedex","items","friends","explore",
-  "research","research-points","goals","battle"]);
+  "research","research-points","goals","battle","pyramid"]);
 const ttl = 10 * 60_000;
 export function marker(kind, page) {
   try {

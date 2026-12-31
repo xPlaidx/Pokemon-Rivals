@@ -137,3 +137,39 @@ test("revised public move event enables sequential playback; old simulator does 
  const old=play("doubles",{unpatched:true});
  assert.equal(battleEvents(old.b,"p1").find(e=>e.kind==="move"&&e.move==="Rock Slide").sequentialSpread,undefined);
 });
+
+import {doublesMoveImpacts,sequentialDoublesTargets,nextSequentialDoublesHit,repeatsDoublesHit} from "../src/doubles-move-impacts.js";
+import {quadsAsDoubles} from "../src/quads-view.js";
+for(const format of ["doubles","ffa","quads"])for(const move of ["earthquake","surf"]){
+ test(format+": actual "+move+" public stream represents one attack with separate target impacts and unchanged KO order",()=>{
+  const r=play(format,{move,koFast:true});
+  const events=battleEvents(r.b,"p1"), name=move==="surf"?"Surf":"Earthquake";
+  const attacks=events.filter(e=>e.kind==="move"&&e.move===name);
+  assert.equal(attacks.length,1);
+  assert.equal(attacks[0].sequentialSpread,true);
+  const next=events.slice(events.indexOf(attacks[0])+1);
+  const boundary=next.findIndex(e=>["move","switch","faint"].includes(e.kind));
+  const action=boundary<0?next:next.slice(0,boundary);
+  const damage=action.filter(e=>e.kind==="-damage"&&!e.residual);
+  assert.equal(damage.length,format==="ffa"?2:3);
+  assert.equal(damage[0].hpAfter,0);
+  const plan=doublesMoveImpacts(attacks[0],next), pending=sequentialDoublesTargets(plan);
+  assert.equal(plan.primary.target,damage[0].target);
+  assert.equal(plan.primary.targetSlot,damage[0].targetSlot);
+  assert.equal(plan.repeatKey,null);
+  assert.equal(nextSequentialDoublesHit(pending,damage[0]),false);
+  const secondary=damage.slice(1).map(e=>nextSequentialDoublesHit(pending,e));
+  assert.deepEqual(secondary,Array(damage.length-1).fill(true));
+  assert.equal(pending.size,0);
+  assert.ok(damage.every(e=>!nextSequentialDoublesHit(pending,e)));
+  assert.ok(!repeatsDoublesHit({key:plan.repeatKey,seen:0},damage[0]));
+ });
+}
+test("Quads translates major-status narration's target to the proper Doubles HUD slot",()=>{
+ const seats=[{side:"p3",self:true},{side:"p1",ally:true},{side:"p2"},{side:"p4"}];
+ const events=seats.map((seat,i)=>({id:i,kind:"message",statusChange:{side:seat.side,slot:"a",nick:"Synthetic"+i,status:"par"}}));
+ const mapped=quadsAsDoubles({seats,events}).events;
+ assert.deepEqual(mapped.map(e=>[e.statusChange.side,e.statusChange.slot]),[["self","a"],["self","b"],["opponent","a"],["opponent","b"]]);
+ assert.deepEqual(mapped.map(e=>[e.statusChange.nick,e.statusChange.status]),events.map(e=>[e.statusChange.nick,e.statusChange.status]));
+ assert.equal(events[0].statusChange.side,"p3","never mutate server snapshot");
+});

@@ -1,8 +1,11 @@
-# Pokémon Rivals — screenshot showcase
+# Pokémon Rivals — gameplay showcase
+
+**Current live releases:** Main 5.8.1, Beta 5.8.3, shared server and web 5.8.3. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.0 · build 580** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 28, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+Historical gallery: screenshots from earlier released builds depict the game’s established systems. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing.
 
 ## 1. Home and the living world
 
@@ -94,3 +97,13 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Current Battle Pyramid adventure
+
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+
+<p align="center"><img src="images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
+<p align="center"><img src="images/latest-5.8.1/item.png" width="193" alt="Item"></p>

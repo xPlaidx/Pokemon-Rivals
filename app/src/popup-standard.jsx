@@ -13,6 +13,7 @@ export const BACKDROPS = ".modal-backdrop, .catch-summary-backdrop, .reward-back
 const GAP = 2;
 
 export function popupPanel(backdrop) {
+  if (!backdrop?.isConnected) return undefined;
   return [...backdrop.children].find((el) => !el.classList.contains("popup-bar") && el.matches('[role="dialog"], .panel, .modal'));
 }
 
@@ -79,6 +80,7 @@ function pinOwnControls(panel, scrolls) {
 }
 
 function sync(backdrop) {
+  if (!backdrop?.isConnected || !backdrop.matches(BACKDROPS) || backdrop.dataset.popupStandard === "off") return;
   const panel = popupPanel(backdrop);
   if (!panel || panel.closest("[data-popup-standard='off']") || backdrop.dataset.popupStandard === "off") return;
   const scrolls = popupScrolls(panel);
@@ -97,13 +99,23 @@ export function PopupStandard() {
     const seen = new WeakSet();
     const stopTracking = watchMotionTriggers();
     const retryTimers = new Set();
-    const resize = new ResizeObserver((entries) => entries.forEach((e) => sync(e.target.parentElement)));
+    const resize = new ResizeObserver((entries) => entries.forEach(({target}) => {
+      // A queued resize can arrive after React replaces a keyed modal panel.
+      // Never dereference its detached parent or retain an obsolete observer.
+      const backdrop = target.parentElement;
+      if (!target.isConnected || !backdrop?.matches(BACKDROPS)) {
+        resize.unobserve(target);
+        seen.delete(target);
+        return;
+      }
+      sync(backdrop);
+    }));
     let frame = 0;
     const scan = () => {
       frame = 0;
       document.querySelectorAll(BACKDROPS).forEach((backdrop) => {
         const panel = popupPanel(backdrop);
-        if (panel && !seen.has(panel)) {
+        if (panel && !panel.closest("[data-popup-standard='off']") && !seen.has(panel)) {
           seen.add(panel);
           resize.observe(panel);
           if (panel.getAttribute("data-refreshed-arrival") !== "local" && !panel.closest("[data-build-handoff],[data-popup-standard='off']")) {

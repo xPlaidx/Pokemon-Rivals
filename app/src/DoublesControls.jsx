@@ -17,7 +17,7 @@ const isFainted = (c) => /\bfnt\b/.test(String(c?.condition || ""));
 // carries the Pokémon's name (its nickname when it has one) and its sprite details.
 export function targetChoices(kind, slot, foes, mine) {
   const out = [];
-  const pick = (m, target, ally) => out.push({ target, ally, species: m.species, shiny: m.shiny, label: m.name || speciesLabel(m.species) });
+  const pick = (m, target, ally) => out.push({ target, ally, species: m.species, shiny: m.shiny, form: m.form, gender: m.gender, label: m.name || speciesLabel(m.species) });
   if (kind !== "adjacentAlly") foes.forEach((m, i) => m && !m.fainted && pick(m, i + 1, false));
   if (["normal", "any", "adjacentAlly", "adjacentAllyOrSelf"].includes(kind))
     mine.forEach((m, i) => {
@@ -28,7 +28,7 @@ export function targetChoices(kind, slot, foes, mine) {
   return out;
 }
 
-export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, player = {}, shortcuts = null }) {
+export default function DoublesControls({ battle, busy, presenting, error, waitingFor, onChoose, onForfeit, onDone, player = {}, shortcuts = null, frontierCanPause = false }) {
   const request = battle.request;
   const competitive = !!(battle.tower || battle.tournament);
   const mine = battle.selfActive || [];
@@ -195,6 +195,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
     const button = (c) => (
       <button
         key={c.target}
+        style={{ gridColumn: Math.abs(c.target) }}
         type="button"
         className={`btn secondary target-button${c.ally ? " is-ally" : ""}`}
         disabled={disabled}
@@ -240,7 +241,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
   }
   // The same four commands as a single battle: Fight and Bag over Pokémon and Forfeit.
   const tabs = competitive
-    ? [["fight", "Fight", "battle"], ["run", "Retire", "arrow"], ["team", "Pokémon", "collection"]]
+    ? [["fight", "Fight", "battle"], ["run", frontierCanPause?"Leave":"Retire", "arrow"], ["team", "Pokémon", "collection"]]
     : [["fight", "Fight", "battle"], ["bag", "Bag", "bag"], ["team", "Pokémon", "collection"], ["run", "Forfeit", "arrow"]];
   const menu = mode === "bagtarget" ? "bag" : mode;
   return (
@@ -271,7 +272,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
           {shortcuts}
         </div>
       )}
-      {title && <h2>{title}</h2>}
+      {title && <h2 className={forced ? "sr-only" : undefined} style={forced ? { margin: 0 } : undefined}>{title}</h2>}
       {body}
       {(picks.length > 0 || pending || ally) && mode !== "bagtarget" && !forced && (
         <div className="button-row">
@@ -280,7 +281,7 @@ export default function DoublesControls({ battle, busy, presenting, error, waiti
       )}
       {forced && (
         <div className="button-row">
-          <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>{competitive ? "Retire" : "Forfeit"}</button>
+          <button type="button" className="btn ghost danger" disabled={busy} onClick={onForfeit}>{competitive ? frontierCanPause?"Leave":"Retire" : "Forfeit"}</button>
         </div>
       )}
     </div>

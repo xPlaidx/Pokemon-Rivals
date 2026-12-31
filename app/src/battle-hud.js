@@ -78,3 +78,11 @@ export function applyPresentationEnd(shown, latest, awaiting) {
   }
   return next;
 }
+
+// The server may know about more than one KO in this turn; reveal just
+// one team counter when its individual faint has actually been presented.
+export function markFaintedBall(balls) {
+  if (!Array.isArray(balls)) return balls;
+  const first = balls.findIndex(value => value !== "fainted");
+  return first < 0 ? balls : balls.map((value, i) => i === first ? "fainted" : value);
+}

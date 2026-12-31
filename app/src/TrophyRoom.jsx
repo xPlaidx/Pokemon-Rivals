@@ -64,7 +64,7 @@ export default function TrophyRoom({player,onNavigate}) {
     </Shelf>
 
     <Shelf title="Frontier Records" icon={<Icon name="battle"/>} tone="violet">
-      {frontier.length ? <ul className="trophy-list">{frontier.map(row=><Row key={row.id} icon={<Icon name="battle" size={18}/>} title={`Battle ${row.name}`} detail={`Best streak: ${row.best}`} extra={row.symbols.length>0 && <span className="trophy-foil" aria-label={row.symbols.map(x=>`${x} symbol`).join(", ")}>{row.symbols.map(x=><span key={x} data-metal={x} title={`${x} symbol`}><Icon name="star" size={14}/></span>)}</span>}/>)}</ul> : <p>Frontier streaks and earned Symbols appear here.</p>}
+      {frontier.length ? <ul className="trophy-list">{frontier.map(row=><Row key={row.id} icon={<Icon name="battle" size={18}/>} title={`Battle ${row.name}`} detail={`Best ${row.id==="pyramid"?"floor":"streak"}: ${row.best}${row.id==="pyramid"?" · "+(row.champions||0)+"/3 Champions":""}`} extra={row.symbols.length>0 && <span className="trophy-foil" aria-label={row.symbols.map(x=>`${x} ${row.id==="pyramid"?"print":"symbol"}`).join(", ")}>{row.symbols.map(x=><span key={x} data-metal={x} title={`${x} ${row.id==="pyramid"?"print":"symbol"}`}><Icon name="star" size={14}/></span>)}</span>}/>)}</ul> : <p>Frontier streaks and earned Symbols appear here.</p>}
     </Shelf>
 
     <Shelf title="Pokédex Certificates" icon={<Icon name="journal"/>} tone="mint">

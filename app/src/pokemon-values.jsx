@@ -70,6 +70,90 @@ function ActiveEVEditor({pokemon, onSave, busy, blocked}) {
   </>;
 }
 
+// Shared by owned Pokémon and the separate Pyramid expedition team. The regular
+// details keep the same markup and behavior; only the run-specific data differs.
+export function PokemonIdentityHero({pokemon:c,actions,onEditNickname,editingNickname,nicknameDisabled,spriteSize=132,levelCap=100,className="",afterLevel,children}) {
+ return (<div className={`values-hero${className?" "+className:""}`}>
+        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={spriteSize} />
+        <div>
+          <h2>
+            {onEditNickname ? (
+              <button
+                type="button"
+                className="name-edit"
+                aria-label={`${c.nickname || speciesLabel(c.species, true)}: change nickname`}
+                aria-expanded={!!editingNickname}
+                disabled={nicknameDisabled}
+                onClick={onEditNickname}
+              >
+                {c.nickname || speciesLabel(c.species, true)}
+              </button>
+            ) : (
+              c.nickname || speciesLabel(c.species, true)
+            )}{" "}
+            <span className="pokemon-identity-marks">
+              <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
+              {c.shiny && <ShinyMark title="Shiny Pokémon" />}
+
+            </span>
+          </h2>
+          {c.nickname && (
+            <p className="species-name">{speciesWithForm(speciesLabel(c.species, true), c.form)}</p>
+          )}
+          <p>
+            #{String(c.number).padStart(3, "0")} · Level {c.level}{levelCap!=null?` / ${levelCap}`:""}
+          </p>
+          {afterLevel}
+          <div className="type-list">
+            {c.types.map((t) => (
+              <span className={`type ${t.toLowerCase()}`} key={t}>
+                {t}
+              </span>
+            ))}
+          </div>
+          {children}
+        </div>
+        {actions && <div className="pokemon-hero-actions">{actions}</div>}
+      </div>);
+}
+export function PokemonNicknameControl({pokemon:c,onNickname,onCloseNickname,busy,validate,error,className=""}) {
+ const [invalid,setInvalid]=useState("");
+ return (<div className={`nickname-control${className?" "+className:""}`}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const value = new FormData(e.currentTarget).get("nickname");
+              if (!validate?.(value) && await onNickname(value))
+                onCloseNickname();
+            }}
+          >
+            <label>
+              Nickname
+              <input
+                autoFocus
+                name="nickname"
+                defaultValue={c.nickname || ""}
+                maxLength={12}
+                onChange={validate ? e=>setInvalid(validate(e.target.value)) : undefined}
+                placeholder={speciesLabel(c.species, true)}
+              />
+            </label>
+            <button className="btn secondary" disabled={busy||!!invalid}>
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={onCloseNickname}
+            >
+              Cancel
+            </button>
+            <small>{invalid||`Leave blank to use ${speciesLabel(c.species,true)}.`}</small>
+            {error&&<p role="alert">{error}</p>}
+          </form>
+        </div>);
+}
+
 export function PokemonValues({
   pokemon: c,
   owner,
@@ -126,81 +210,8 @@ export function PokemonValues({
   );
   return (
     <div className="pokemon-values pokemon-detail-values">
-      <div className="values-hero">
-        <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={132} />
-        <div>
-          <h2>
-            {onEditNickname ? (
-              <button
-                type="button"
-                className="name-edit"
-                aria-label={`${c.nickname || speciesLabel(c.species, true)}: change nickname`}
-                aria-expanded={!!editingNickname}
-                onClick={onEditNickname}
-              >
-                {c.nickname || speciesLabel(c.species, true)}
-              </button>
-            ) : (
-              c.nickname || speciesLabel(c.species, true)
-            )}{" "}
-            <span className="pokemon-identity-marks">
-              <GenderIcon gender={c.gender} />{c.hatched && <EggMark />}
-              {c.shiny && <ShinyMark title="Shiny Pokémon" />}
-
-            </span>
-          </h2>
-          {c.nickname && (
-            <p className="species-name">{speciesWithForm(speciesLabel(c.species, true), c.form)}</p>
-          )}
-          <p>
-            #{String(c.number).padStart(3, "0")} · Level {c.level} / 100
-          </p>
-          <div className="type-list">
-            {c.types.map((t) => (
-              <span className={`type ${t.toLowerCase()}`} key={t}>
-                {t}
-              </span>
-            ))}
-          </div>
-          <PokerusMark mon={c} detail/>
-        </div>
-        {actions && <div className="pokemon-hero-actions">{actions}</div>}
-      </div>
-      {onNickname && editingNickname && (
-        <div className="nickname-control">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (
-                await onNickname(new FormData(e.currentTarget).get("nickname"))
-              )
-                onCloseNickname();
-            }}
-          >
-            <label>
-              Nickname
-              <input
-                autoFocus
-                name="nickname"
-                defaultValue={c.nickname || ""}
-                maxLength={12}
-                placeholder={speciesLabel(c.species, true)}
-              />
-            </label>
-            <button className="btn secondary" disabled={busy}>
-              Save
-            </button>
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={onCloseNickname}
-            >
-              Cancel
-            </button>
-            <small>Leave blank to use {speciesLabel(c.species, true)}.</small>
-          </form>
-        </div>
-      )}
+      <PokemonIdentityHero pokemon={c} actions={actions} onEditNickname={onEditNickname} editingNickname={editingNickname}><PokerusMark mon={c} detail/></PokemonIdentityHero>
+      {onNickname&&editingNickname&&<PokemonNicknameControl pokemon={c} onNickname={onNickname} onCloseNickname={onCloseNickname} busy={busy}/>}
       <dl className="pokemon-detail-facts">
         {[
           ["Nature", c.nature],

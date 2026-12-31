@@ -24,7 +24,7 @@ export const premiumOwned=(p,id)=>p?.premiumServices?.owned?.[id]===true;
 export const premiumEquipped=(p,id)=>premiumOwned(p,id)&&p?.premiumServices?.equipped?.[id]===true;
 const validId=s=>typeof s==="string"&&/^[a-zA-Z0-9_-]{8,80}$/.test(s);
 const state=p=>(p.premiumServices??={owned:{},equipped:{},receipts:[],camp:null});
-const activeRun=p=>!!(p.gymRun?.active||p.leagueRun?.active||p.encounter||p.tournament?.run||p.tower?.run||["factory","hall","castle","arcade"].some(f=>p.tower?.[f]?.run));
+const activeRun=p=>!!(p.gymRun?.active||p.leagueRun?.active||p.encounter||p.tournament?.run||p.tower?.run||["factory","hall","castle","arcade","pyramid"].some(f=>p.tower?.[f]?.run));
 export function campEligibility(p,c){
   if(!c || !speciesData(c.species,c.form))return "Choose an owned Pokémon.";
   if(!Number.isInteger(c.level)||c.level<1||c.level>=50)return "Only Pokémon below Lv. 50 qualify.";

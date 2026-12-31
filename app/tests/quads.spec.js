@@ -7,6 +7,7 @@ const nav = (page, name) => page.getByRole("navigation", { name: "Main navigatio
 function fixture() {
   const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(d.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
+  d.player.party.slice(1).forEach(mon=>mon.heldItem=null); // Friend item clause: one copy of Leftovers.
   return d;
 }
 async function enter(page, d, prefs = { battleSpeed: 3 }) {
@@ -80,8 +81,9 @@ for (const width of [320, 393, 430]) {
     const bubbles = await Promise.all((await page.locator(".ffa-ready-bubble").all()).map(box));
     expect(bubbles.length).toBe(4);
     for (let i = 1; i < bubbles.length; i++) expect(bubbles[i].x).toBeGreaterThanOrEqual(bubbles[i - 1].x + bubbles[i - 1].width - 1);
-    // Quads plays at the default speeds whatever is saved (these tests save 3x), says so, and leaves the saved settings alone.
-    await expect(page.getByText("Text and battle speed are set to the default for this battle.")).toBeVisible();
+    // Quads plays at the fixed match pace without showing a redundant description or altering the saved solo settings.
+    await expect(page.getByText("Text and battle speed are set to the default for this battle.")).toHaveCount(0);
+    await expect(page.locator(".battle-canvas")).toHaveAttribute("data-playback-speed","1.25");
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("rivals.game-preferences.v1")).battleSpeed)).toBe(3);
     await page.screenshot({ path: `work/quads/start-${width}.png` });
     // Targeting: foes are offered (a move that can hit your partner offers them too, as a separate, marked row).
@@ -96,7 +98,7 @@ for (const width of [320, 393, 430]) {
       await page.screenshot({ path: `work/quads/targets-${width}.png` });
       await aim.click();
     }
-    // Quads always plays at 1x now, so only the middle width plays a whole battle; the others play a few turns and check the layout.
+    // Quads always plays at the fixed friend-battle pace now, so only the middle width plays a whole battle; the others play a few turns and check the layout.
     await play(page, page.locator(".quads-teams"), width === 393 ? 400 : 3);
     if (width !== 393) {
       expect(errors).toEqual([]);

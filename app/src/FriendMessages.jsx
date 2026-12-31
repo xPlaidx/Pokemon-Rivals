@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMessageScreenSwipe } from "./message-screen-swipe";
 import { useMessageNativeEditor } from "./message-native-editor";
-import { fitMessageViewport, messageEditor, messageKeyboardSettled } from "./message-screen-viewport";
+import { fitMessageViewport, messageEditor, messageKeyboardSettled, sampleMessageKeyboardMotion, retargetMessageKeyboardMotion } from "./message-screen-viewport";
 import { Icon } from "./art";
 import { FriendAvatar } from "./Friends";
 import "./friend-messaging.css";
@@ -16,6 +16,7 @@ export default function FriendMessages({
   friends,
   initialFriend = "",
   directOnly = false,
+  scopedGroup = null,
   onClose,
   onRead,
   onConversation,
@@ -27,7 +28,7 @@ export default function FriendMessages({
   const [inboxReady, setInboxReady] = useState(false);
   const inboxCapability = useRef(null);
   const inboxBusy = useRef(false);
-  const [groups, setGroups] = useState([]),
+  const [groups, setGroups] = useState(()=>scopedGroup?[scopedGroup]:[]),
     [groupsReady, setGroupsReady] = useState(null),
     [creating, setCreating] = useState(false),
     [groupName, setGroupName] = useState(""),
@@ -53,8 +54,14 @@ export default function FriendMessages({
     [loadError, setLoadError] = useState("");
   const drafts = useRef(new Map());
   const sendInFlight = useRef(false);
+  const groupReactionPending = useRef(new Set());
+  const messageHold = useRef(null);
+  const cancelMessageHold = () => { clearTimeout(messageHold.current?.timer); messageHold.current = null; };
+  useEffect(() => cancelMessageHold, [friend]);
   const preserveScroll = useRef(null);
-  const composer = useRef(null);
+  const composer = useRef(null), focusInboxSearch = useRef(false);
+  const friendNow = useRef(friend); friendNow.current=friend;
+  const inboxScroll = useRef(0);
   const sheet = useRef(null), surface = useRef(null);
   const closing = useRef(false), closeTimer = useRef(0);
   const restingViewport = useRef({width:0,height:0,scrollX:0,scrollY:0});
@@ -226,7 +233,7 @@ export default function FriendMessages({
     observer.observe(el);
     return () => observer.disconnect();
   }, [friend, creating]);
-  const nativeEditor = useMessageNativeEditor(sheet, {message:{value:draft,change:value=>onDraft(value),maxLength:1000}, search:{value:search,change:setSearch,maxLength:250}, group:{value:groupName,change:setGroupName,maxLength:80}});
+  const nativeEditor = useMessageNativeEditor(sheet, {message:{value:draft,change:value=>onDraft(value),send:value=>send(null,undefined,undefined,value),maxLength:1000}, search:{value:search,change:setSearch,maxLength:250}, group:{value:groupName,change:setGroupName,maxLength:80}});
   const blurEditor = () => {
     const native = nativeEditor.dismiss();
     const editor = messageEditor(sheet.current);
@@ -275,22 +282,54 @@ export default function FriendMessages({
     finishWhenClear();
   };
   const closeScreen = () => afterKeyboard(() => closeNow.current());
-  const goBack = () => {
+  const goBack = (navigation) => {
     if (closing.current) return;
     if (creating) { afterKeyboard(()=>{setCreating(false);setError("");});return; }
-    if (friend && !directOnly) { afterKeyboard(()=>{setLeaving(false);setFriend("");});return; }
+    if (friend && !directOnly) {
+      const returnToInbox=()=>{setLeaving(false);setFriend("");};
+      const root=document.documentElement;
+      const keyboardUp=sheet.current?.dataset.chatKeyboard==="true"||root.dataset.rivalsNativeKeyboard==="up"||nativeEditor.pending();
+      if(navigation?.source==="swipe"&&keyboardUp){
+        // A completed edge gesture returns directly to the live inbox. Keep
+        // the active native responder (or focus the real browser search
+        // field during this same gesture) instead of hiding and reopening the
+        // software keyboard. The chat draft belongs to this friend only.
+        const origin=friend,previous=drafts.current.get(origin);
+        if(nativeEditor.transferMessageToSearch(value=>{
+          const current=drafts.current.get(origin);
+          if(current!==previous&&current!==undefined)return;
+          drafts.current.set(origin,value);
+          if(friendNow.current===origin)setDraft(value);
+        })) {returnToInbox();return;}
+        if(!nativeEditor.supported){focusInboxSearch.current=true;returnToInbox();return;}
+      }
+      afterKeyboard(returnToInbox);return;
+    }
     closeScreen();
   };
   const screenKey = creating ? "compose" : friend || "inbox";
   const suppressSwipeClick = useMessageScreenSwipe(surface, sheet, screenKey, goBack);
+  // Native edges are reported under the currently active editor session.
+  // A delayed callback from the conversation cannot also close the inbox
+  // or a newly opened Messages screen.
+  useLayoutEffect(() => {
+    const nativeBack = e => {
+      if (e.detail?.type === "edge-back" && nativeEditor.owns(e.detail.id)) goBack({source:"swipe"});
+    };
+    window.addEventListener("rivals:message-editor", nativeBack);
+    return () => window.removeEventListener("rivals:message-editor", nativeBack);
+  });
   useEffect(() => {
     const close = (e) => e.key === "Escape" && goBack();
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose, friend, creating, directOnly]);
-  const send = async (e, quick, kind) => {
+  const send = async (e, quick, kind, nativeDraft) => {
     e?.preventDefault?.();
-    const text = (quick ?? draft).trim();
+    // UIKit supplies the exact current draft, including any text just committed
+    // before tapping Send. Preserve edits typed while the request is pending.
+    const sentDraft = nativeDraft ?? draft;
+    const text = (quick ?? sentDraft).trim();
     if (busy || sendInFlight.current || !text || !friend || [...text].length > 500) return;
     sendInFlight.current = true;
     const key = generation.current;
@@ -320,7 +359,7 @@ export default function FriendMessages({
           ...new Map([...old, result.message].map((r) => [r.id, r])).values(),
         ].sort((a, b) => a.id - b.id),
       );
-      if (quick === undefined && drafts.current.get(friend) === draft) {
+      if (quick === undefined && drafts.current.get(friend) === sentDraft) {
         drafts.current.delete(friend);
         setDraft("");
       }
@@ -345,6 +384,21 @@ export default function FriendMessages({
   };
   const react = async (id, emoji) => {
     setSelected(null);
+    if (groupId) {
+      const key = generation.current, pendingKey = `${key}:${id}`;
+      if (groupReactionPending.current.has(pendingKey)) return;
+      groupReactionPending.current.add(pendingKey);
+      try {
+        const result = await apiNow.current("groups/react", { group: groupId, id, emoji });
+        if (generation.current === key)
+          setRows(old => old.map(row => row.id === id ? { ...row, reactions: result.reactions } : row));
+      } catch (e) {
+        if (generation.current === key) setError(e.message);
+      } finally {
+        groupReactionPending.current.delete(pendingKey);
+      }
+      return;
+    }
     try {
       await apiNow.current("messages/react", { name: friend, id, emoji });
       setRows((old) =>
@@ -443,7 +497,9 @@ export default function FriendMessages({
     const vv = window.visualViewport;
     let frame = 0;
     let retries = [];
-    let lastWidth = 0, baselineHeight = 0, previouslyOpen = false;
+    let lastWidth = 0, baselineHeight = 0, previouslyOpen = false, lastBounds=null;
+    let nativeMotion=null;
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
     const fit = () => {
       frame = 0;
       if (!el?.isConnected) return;
@@ -452,26 +508,46 @@ export default function FriendMessages({
       if(restingViewport.current.width!==root.clientWidth){restingViewport.current={width:root.clientWidth,height:layoutHeight,scrollX:window.scrollX,scrollY:window.scrollY};}
       const width = root.clientWidth;
       const nativeState = root.dataset.rivalsNativeKeyboard, editing = !!messageEditor(el);
-      if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; }
+      if (lastWidth !== width) { lastWidth = width; baselineHeight = layoutHeight; previouslyOpen = false; nativeMotion=null; }
       else if (!editing && nativeState !== "up" && Math.abs((vv?.height || layoutHeight)-layoutHeight) < 40)
         baselineHeight = layoutHeight;
       else baselineHeight = Math.max(layoutHeight, baselineHeight);
+      const nativeFrame=sampleMessageKeyboardMotion(nativeMotion,performance.now());
       const bounds = fitMessageViewport({
         layoutHeight, baselineHeight, visualHeight: vv?.height, visualTop: vv?.offsetTop,
-        nativeState, nativeVisibleHeight: root.dataset.rivalsMessageEditor === "active" || el.dataset.chatNativeEditor === "true" ? Number(root.dataset.rivalsNativeKeyboardHeight) : undefined, editing, previouslyOpen,
+        nativeState, nativeVisibleHeight: root.dataset.rivalsMessageEditor === "active" || el.dataset.chatNativeEditor === "true" ? Number(root.dataset.rivalsNativeKeyboardHeight) : undefined, nativeFrame, editing, previouslyOpen,
       });
+      lastBounds=bounds;
       previouslyOpen = bounds.keyboard;
       el.style.setProperty("--chat-cover-height", `${bounds.cover}px`);
       el.style.setProperty("--chat-visible-height", `${bounds.height}px`);
       el.style.setProperty("--chat-visible-top", `${bounds.top}px`);
+      el.style.setProperty("--chat-keyboard-occlusion", `${Math.max(0,bounds.cover-bounds.height-bounds.top)}px`);
       el.dataset.chatKeyboard = String(bounds.keyboard);
-      el.dataset.chatCompact = String(bounds.height < 560);
+      // Do not rebuild the header/avatar when a portrait keyboard crosses
+      // an arbitrary height. Keep compact chrome for short landscape screens.
+      el.dataset.chatCompact = String(width > baselineHeight && bounds.height < 560);
       el.dataset.chatNativeEditor = String(root.dataset.rivalsMessageEditor === "active" || (el.dataset.chatNativeEditor === "true" && bounds.keyboard));
-      requestAnimationFrame(nativeEditor.layout);
+      nativeEditor.layout();
       if (list.current && bottom.current) list.current.scrollTop = list.current.scrollHeight;
+      if(nativeFrame?.moving)queue();
+      else if(nativeFrame&&!bounds.keyboard&&nativeState!=="up"&&!nativeEditor.pending()&&root.dataset.rivalsMessageEditor!=="active")nativeMotion=null;
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(fit);
+    };
+    const motion = event => {
+      const root=document.documentElement, d=event.detail;
+      // Only the native Messages editor needs keyboard interpolation. A
+      // browser field follows the actual visualViewport events instead.
+      if(!d||!Number.isFinite(d.height)|| (Number.isFinite(d.viewportWidth)&&Math.abs(d.viewportWidth-root.clientWidth)>12) || (!nativeEditor.pending()&&root.dataset.rivalsMessageEditor!=="active"&&el.dataset.chatNativeEditor!=="true"&&!nativeMotion))return;
+      // A keyboard frame can arrive ahead of the resize RAF on rotation.
+      // Drop the old orientation's trajectory, not the new orientation's
+      // first keyboard event.
+      if(lastWidth!==root.clientWidth){lastWidth=root.clientWidth;baselineHeight=Math.max(window.innerHeight,root.clientHeight);nativeMotion=null;lastBounds=null;}
+      const currentHeight=lastBounds?.height||Math.max(window.innerHeight,root.clientHeight);
+      nativeMotion=retargetMessageKeyboardMotion(nativeMotion,d,performance.now(),currentHeight,reduce.matches);
+      queue();
     };
     const settle = () => {
       queue();
@@ -485,6 +561,7 @@ export default function FriendMessages({
     window.addEventListener("resize", queue);
     window.addEventListener("scroll", queue);
     window.addEventListener("rivals:native-keyboard", settle);
+    window.addEventListener("rivals:message-keyboard-motion", motion);
     window.addEventListener("rivals:message-editor-state", settle);
     el?.addEventListener("focusin", settle);
     el?.addEventListener("focusout", settle);
@@ -494,6 +571,7 @@ export default function FriendMessages({
       window.removeEventListener("resize", queue);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("rivals:native-keyboard", settle);
+      window.removeEventListener("rivals:message-keyboard-motion", motion);
       window.removeEventListener("rivals:message-editor-state", settle);
       el?.removeEventListener("focusin", settle);
       el?.removeEventListener("focusout", settle);
@@ -519,7 +597,20 @@ export default function FriendMessages({
     : `${row.last.sender === me ? "You: " : row.group ? row.last.sender + ": " : ""}${row.last.text}`
     : row.group ? row.members?.join(", ") || "Group conversation" : "Start a conversation";
   const filteredChats = chatRows.filter(row => !search.trim() || (row.name+" "+preview(row)).toLowerCase().includes(search.trim().toLowerCase()));
-  const openChat = key => afterKeyboard(()=>{setLeaving(false);setFriend(key);setSearch("");});
+  const rememberInbox = () => {
+    if(!friend&&!creating)inboxScroll.current=surface.current?.querySelector(".message-inbox-list")?.scrollTop||0;
+  };
+  const openChat = key => {rememberInbox();afterKeyboard(()=>{setLeaving(false);setFriend(key);});};
+  useLayoutEffect(()=>{
+    // Both the swipe preview and the actual returning inbox must use the
+    // last position, not the top of a newly mounted list.
+    if(focusInboxSearch.current&&screenKey==="inbox"){
+      focusInboxSearch.current=false;
+      surface.current?.querySelector('input[type="search"]')?.focus({preventScroll:true});
+    }
+    const el=sheet.current;
+    for(const list of el?.querySelectorAll(".message-inbox-list")||[])list.scrollTop=inboxScroll.current;
+  },[screenKey]);
   const currentFriend= friends.find(f=>f.name===friend);
   const unreadTotal=chatRows.reduce((n,row)=>n+(row.unread||0),0);
   const renderInbox = peek => <>
@@ -542,13 +633,13 @@ export default function FriendMessages({
   return createPortal(
     <div
       ref={sheet}
-      className="modal-backdrop message-sheet messages-screen"
+      className={`modal-backdrop message-sheet messages-screen${scopedGroup?" spectator-group-chat":""}`}
       data-popup-standard="off"
       data-swipe-full-screen=""
       onClickCapture={suppressSwipeClick}
     >
       {(friend || creating) && !directOnly && <section className="panel modal friend-messages message-inbox-peek" aria-hidden="true" inert={true}>
-        <header className="message-topbar message-inbox-header"><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div></header>
+        <header className="message-topbar message-inbox-header"><button type="button" className="icon-button message-back" tabIndex={-1}><Icon name="chevron" size={23}/></button><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div><div className="message-header-actions"><button type="button" className="icon-button" disabled={busy || !groupsReady || !friends.length}><Icon name="friends" size={21}/></button></div></header>
         {renderInbox(true)}
       </section>}
       <section
@@ -562,9 +653,9 @@ export default function FriendMessages({
         aria-labelledby="friend-messages-title"
       >
         <header className={`message-topbar ${!friend && !creating ? "message-inbox-header" : "message-conversation-header"}`}>
-          {(friend || creating) && <button type="button" className="icon-button message-back" aria-label={directOnly ? "Back" : "Back to conversations"} onClick={goBack}>
+          <button type="button" className="icon-button message-back" aria-label={!directOnly && (friend || creating) ? "Back to conversations" : "Back"} onClick={goBack}>
             <Icon name="chevron" size={23} />
-          </button>}
+          </button>
           <div className="message-title">
             <h2 id="friend-messages-title" className={friend || creating ? "sr-only" : undefined}>Messages</h2>
             {creating ? <strong>New group</strong> : friend ? <>
@@ -576,16 +667,15 @@ export default function FriendMessages({
           <div className="message-header-actions">
             {!directOnly && !creating && !friend && <button type="button" className="icon-button" aria-label="New group" title="New group"
               disabled={busy || !groupsReady || !friends.length}
-              onClick={() => afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");})}>
+              onClick={() => {rememberInbox();afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");});}}>
               <Icon name="friends" size={21} />
             </button>}
-            {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"
+            {!!friend && !creating && !scopedGroup && <button type="button" className="icon-button message-options" aria-label="Conversation options"
               aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}>•••</button>}
-            <button type="button" className="icon-button" onClick={closeScreen} aria-label="Close messages"><Icon name="close" size={19} /></button>
           </div>
         </header>
         {!creating && toolsOpen && (
-          <div className="message-chat-tools" aria-label="Conversation options">
+          <div className="message-chat-tools" data-gesture-lock="" aria-label="Conversation options">
             {friend && <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
               {muted ? "Unmute" : "Mute"}
             </button>}
@@ -726,7 +816,7 @@ export default function FriendMessages({
                 )}
                 {rows.map((r, index) => {
                   const mine = r.sender === me,
-                    open = selected === r.id && !groupId && !r.deleted;
+                    open = selected === r.id && !r.deleted;
                   const grouped = {};
                   for (const x of r.reactions || []) (grouped[x.emoji] ||= []).push(x.user);
                   const previous=rows[index-1];
@@ -743,8 +833,28 @@ export default function FriendMessages({
                         <p className="muted"><em>Message deleted</em></p>
                       ) : (
                         <p
-                          onClick={() => !groupId && setSelected(open ? null : r.id)}
-                          style={groupId ? undefined : { cursor: "pointer" }}
+                          onClick={() => {
+                            const held = messageHold.current?.id === r.id && messageHold.current?.held;
+                            cancelMessageHold();
+                            setSelected(held ? r.id : open ? null : r.id);
+                          }}
+                          style={{ cursor: "pointer", ...(groupId && { WebkitTouchCallout: "none", userSelect: "none" }) }}
+                          {...(groupId && {
+                            onContextMenu: event => { event.preventDefault(); setSelected(r.id); },
+                            onPointerDown: event => {
+                              if (event.pointerType !== "touch") return;
+                              cancelMessageHold();
+                              const hold = { id: r.id, x: event.clientX, y: event.clientY, held: false };
+                              hold.timer = setTimeout(() => { hold.held = true; setSelected(r.id); }, 450);
+                              messageHold.current = hold;
+                            },
+                            onPointerMove: event => {
+                              const hold = messageHold.current;
+                              if (hold && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10) cancelMessageHold();
+                            },
+                            onPointerUp: () => clearTimeout(messageHold.current?.timer),
+                            onPointerCancel: cancelMessageHold,
+                          })}
                         >
                           {r.text}
                         </p>
@@ -770,13 +880,13 @@ export default function FriendMessages({
                         </div>
                       )}
                       {open && (
-                        <div className="message-actions" role="group" aria-label="Message actions">
+                        <div className="message-actions" data-gesture-lock="" role="group" aria-label="Message actions">
                           {REACTIONS.map((emoji) => (
                             <button key={emoji} type="button" className="btn secondary" aria-label={`React ${emoji}`} onClick={() => react(r.id, emoji)}>
                               {emoji}
                             </button>
                           ))}
-                          {mine && (
+                          {mine && !groupId && (
                             <button type="button" className="btn danger" onClick={() => remove(r.id)}>
                               Delete
                             </button>
@@ -801,7 +911,7 @@ export default function FriendMessages({
             </div>
             {typing && !groupId && <small className="muted message-typing">{friend} is typing…</small>}
             {repliesOpen && !!friend && (
-              <div className="message-quick-replies" role="group" aria-label="Quick replies">
+              <div className="message-quick-replies" data-gesture-lock="" role="group" aria-label="Quick replies">
                 {QUICK_REPLIES.map((q) => (
                   <button key={q} type="button" className="btn secondary" disabled={busy} onClick={() => send(null, q)}>{q}</button>
                 ))}
@@ -823,7 +933,7 @@ export default function FriendMessages({
                 aria-label="Message"
               />
               <button className="btn primary message-send" aria-label="Send"
-                onPointerDown={(e) => { if (document.activeElement === composer.current) e.preventDefault(); }}
+                onPointerDown={(e) => { if (nativeEditor.active === "message" || document.activeElement === composer.current) e.preventDefault(); }}
                 disabled={busy || !friend || !draft.trim() || [...draft.trim()].length > 500}>
                 <span aria-hidden="true">↑</span>
               </button>

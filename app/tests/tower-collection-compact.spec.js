@@ -50,3 +50,6 @@ test("Compact Tower turn keeps party data, controls and subsequent moves usable"
  await expect.poll(()=>compactCalls).toBe(2);
  await expect(protect).toBeEnabled({timeout:25000});
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

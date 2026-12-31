@@ -88,3 +88,32 @@ test("the turn timer plays for an idle person, a second timeout forfeits, a save
   assert.deepEqual(expireQuadsTurn(b), [{ side: "p1", forfeited: true }]);
   assert.equal(alive(b, "p1"), false);
 });
+
+test("Quads public event HP matches exact own/ally snapshots and keeps foes percent-only", () => {
+  const b = four([[mon("Swampert", ["earthquake"])], [mon("Snorlax", ["splash"])],
+    [{...mon("Snorlax", ["splash"]), item:"Sitrus Berry"}], [mon("Snorlax", ["splash"])]], [null,null,null,null], [1,2,3,4]);
+  b.p3.active[0].hp=Math.ceil(b.p3.active[0].maxhp*.58);
+  for(const id of QUADS_SEATS)assert.ok(b[id].choose("move 1"));
+  b.commitChoices();
+  const rawBefore=JSON.stringify(b.log), hpBefore=b.getAllActive().map(p=>p.hp);
+  for(const viewer of QUADS_SEATS){
+    const snap=quadsSnapshot(b,viewer);
+    const hpEvents=snap.events.filter(e=>["switch","-damage","-heal"].includes(e.kind));
+    assert.ok(hpEvents.some(e=>e.kind==="-heal"&&e.target==="p3"),"fixture must show the ally's berry");
+    for(const event of hpEvents){
+      const target=event.target,raw=b.log[event.id].split("|");
+      const [hp,max]=raw[event.kind==="switch"?4:3].split(" ")[0].split("/").map(Number);
+      assert.ok(max>100, "fixture needs distinguishable exact and percent HP");
+      const exact=target===viewer||target===partnerOf(viewer);
+      assert.equal(event.maxhpAfter,exact?max:100);
+      assert.equal(event.hpAfter,exact?hp:Math.ceil(100*hp/max));
+    }
+    for(const seat of snap.seats.filter(s=>s.active)){
+      const last=hpEvents.filter(e=>e.target===seat.side).at(-1);
+      assert.equal(last.hpAfter,seat.active.hp);
+      assert.equal(last.maxhpAfter,seat.active.maxhp);
+    }
+  }
+  assert.equal(JSON.stringify(b.log),rawBefore,"serializing does not mutate battle log");
+  assert.deepEqual(b.getAllActive().map(p=>p.hp),hpBefore,"serializing does not mutate combat HP");
+});

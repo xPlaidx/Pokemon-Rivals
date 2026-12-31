@@ -72,12 +72,12 @@ test('Frontier overview, BP shop and Tower facility navigation', async ({ page }
   await expect(tower).toBeVisible();
   await expect(tower).toContainText('Current streak');
   await expect(tower).toContainText('Highest floor');
-  await expect(tower).toContainText('Free run');
+  await expect(tower).toContainText('Free');
   await expect(tower).not.toContainText('Three Pokémon');
   await expect(tower).toContainText('≥14');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left && Math.abs(title.top + title.height / 2 - cost.top - cost.height / 2) < 2; })).toBe(true);
+    expect(await tower.evaluate(el => { const r=el.getBoundingClientRect(), title=el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost=el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.bottom <= cost.top && Math.abs((r.left+r.right-cost.left-cost.right)/2) < 1; })).toBe(true);
   }
   await tower.click();
   await expect(page.getByRole('dialog', { name: 'Enter the Battle Tower' })).toBeVisible();
@@ -98,7 +98,7 @@ test('an existing Tower run remains accessible through Frontier', async ({ page 
     expect(await overview.locator('.frontier-head-right').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Explore the Frontier' }).click();
-  await expect(page.getByRole('button', { name: 'Retire from Tower' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manage Battle Tower run' })).toBeVisible();
   await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
   await expect(page.locator('.battle-tower-progress')).toBeVisible();
 });
@@ -231,3 +231,6 @@ test('BP shop purchases ask for confirmation (cancel, outside tap, confirm) at t
   await expect(liechi).toContainText(`You have ${before + 1}`);
   await expect(shop.getByRole('heading', { name: '19 Battle Points' })).toBeVisible();
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

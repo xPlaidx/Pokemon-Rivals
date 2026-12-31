@@ -114,13 +114,20 @@ test("tower singles shows full controls and nonoverlapping results",async({page}
   await expect(result.getByRole("button",{name:"Continue to next battle"})).toBeInViewport();
   const rest=await result.getByRole("button",{name:"Rest for now"}).boundingBox();
   const next=await result.getByRole("button",{name:"Continue to next battle"}).boundingBox();
-  expect(rest.x+rest.width).toBeLessThanOrEqual(next.x);
+  expect(next.x+next.width).toBeLessThanOrEqual(rest.x);
+  expect(next.width).toBeGreaterThan(rest.width);
   expect(Math.abs(rest.y-next.y)).toBeLessThan(2);
  }
  await page.setViewportSize({width:393,height:852});
  const restPortrait=await result.getByRole("button",{name:"Rest for now"}).boundingBox();
  const nextPortrait=await result.getByRole("button",{name:"Continue to next battle"}).boundingBox();
- expect(restPortrait.y+restPortrait.height).toBeLessThanOrEqual(nextPortrait.y);
+ expect(nextPortrait.y+nextPortrait.height).toBeLessThanOrEqual(restPortrait.y);
+ await expect(result.getByRole("button",{name:"Continue to next battle"})).toHaveClass(/primary/);
+ await expect(result.getByRole("button",{name:"Rest for now"})).toHaveClass(/secondary/);
+ await page.addStyleTag({content:":root{--sai-l:0px;--sai-r:0px}"});
+ await result.getByRole("button",{name:"Rest for now"}).scrollIntoViewIfNeeded();
+ await snap(page,"Tower result portrait");
+ await page.addStyleTag({content:":root{--sai-l:50px;--sai-r:0px}"});
  await page.setViewportSize({width:852,height:393});await panel.evaluate(e=>e.scrollTop=0);await snap(page,"Tower result top");
  await result.getByRole("button",{name:"Continue to next battle"}).scrollIntoViewIfNeeded();
  await expect(result.getByRole("button",{name:"Continue to next battle"})).toBeInViewport();

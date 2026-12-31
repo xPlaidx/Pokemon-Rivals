@@ -1,8 +1,11 @@
+import RosterOrder from "./RosterOrder";
 import { FrontierFormat } from "./FrontierFormat";
 import { formatOf,formatTeamSize } from "../shared/frontier-formats.js";
 import FrontierFacilityCard from "./FrontierFacilityCard";
+import {FrontierGuideButton} from "./FrontierGuide";
 import { FacilityMarks } from "./FrontierExpansion";
 import React, { useState } from "react";
+import { frontierReservationReason } from "../shared/idle-sessions.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import FrontierResultCard from "./FrontierResultCard";
@@ -15,7 +18,7 @@ import {
 } from "../shared/frontier-facilities.js";
 
 export const facilityOf = (battle) => battle?.tower?.facility || "tower";
-export const facilityName = (battle) => FACILITY_NAMES[facilityOf(battle)];
+export const facilityName = (battle) => facilityOf(battle)==="pyramid"?"Battle Pyramid":FACILITY_NAMES[facilityOf(battle)];
 
 // The Battle Factory: a lit production hall with a conveyor belt of rental Poké Balls.
 export function FactoryArt() {
@@ -69,27 +72,26 @@ export function HallArt() {
 }
 
 // A facility card on the Frontier page: same look as the Tower's.
-function FacilityCard({ facility, art, title, cost, stats, busy, onClick, note, symbols, retire, error }) {
+function FacilityCard({ facility, art, title, cost, stats, busy, onClick, symbols, retire, error, onDismissError, activeHelp, format }) {
   return (
-    <FrontierFacilityCard facility={facility} name={title} art={art} busy={busy} onOpen={onClick} retire={retire} error={error}>
+    <FrontierFacilityCard facility={facility} name={title} art={art} busy={busy} onOpen={onClick} retire={retire} error={error} onDismissError={onDismissError} activeHelp={activeHelp} format={format}>
       <span className="frontier-facility-content">
         <span className="frontier-facility-heading">
-          <span className="frontier-facility-title">{title}</span>
+          <span className="frontier-facility-title">{title.replace(/ · Doubles$/,"")}{format==="doubles"&&<span className="frontier-hidden-format"> · Doubles</span>}</span>
           <span className="frontier-facility-cost">{cost}</span>
           <Icon name="chevron" size={20} className="frontier-facility-chevron" />
         </span>
-        {note && <span className="frontier-facility-subtitle">{note}</span>}
         <span className="frontier-facility-stats">
-          {stats.map(([label, value]) => <span key={label}><small>{label}</small><strong>{value}</strong></span>)}
+          {stats.map(([label, value]) => <span key={label} data-primary={label==="Best streak"?"true":undefined}><small>{label}</small><strong>{value}</strong></span>)}
         </span>
         <FacilityMarks symbols={symbols} facility={facility}/>
       </span>
     </FrontierFacilityCard>
   );
 }
-const costLabel = (p, facility) => (p.simulated || frontierFreeToday(p, facility) ? "Free run" : `${FRONTIER_TICKETS} ticket`);
+const costLabel = (p, facility) => (p.simulated || frontierFreeToday(p, facility) ? "Free" : `${FRONTIER_TICKETS} Ticket`);
 
-export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLeave, autoOpen=false, onAutoOpen }) {
+export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLeave, autoOpen=false, onAutoOpen, requestGuide }) {
   const f = factoryOf({ ...p, tower: p.tower });
   const run = f.run;
   const [dialog, setDialog] = useState(null); // "pick" | "swap"
@@ -100,30 +102,27 @@ export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLe
     if (!run) {
       const problem = facilityEntryProblem(p, "factory", null);
       if (problem) return setError(problem);
-      if(p.frontierDoubles===1){setFormat("singles");setDialog("format");return;}
-      await onStart();
-      setDialog("pick");
+      setFormat("singles");setDialog("format");return;
     } else if (run.phase === "pick") setDialog("pick");
     else if (run.phase === "swap") setDialog("swap");
     else onNext(null);
   };
   React.useEffect(()=>{if(autoOpen&&run){if(run.phase==="pick")setDialog("pick");else if(run.phase==="swap")setDialog("swap");else onNext(null);onAutoOpen?.();}},[autoOpen,run?.id]);
-  const note = !run ? null : run.phase === "pick" ? "Choose your rentals" : run.phase === "swap" ? `${run.wins} win${run.wins === 1 ? "" : "s"} · swap a Pokémon or fight on` : `Streak: ${run.wins} win${run.wins === 1 ? "" : "s"} · next battle`;
   return (
     <>
       <FacilityCard
-        facility="factory" retire={run ? onLeave : null} error={error} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Streak going" : costLabel(p, "factory")} busy={busy} onClick={click} note={note}
+        facility="factory" retire={run ? onLeave : null} error={error} onDismissError={()=>setError("")} format={run?.format} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Resume" : costLabel(p, "factory")} busy={busy} onClick={()=>requestGuide?requestGuide("factory",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="factory" account={p} busy={busy}/> }
         stats={[["Current streak", run?.wins || 0], ["Best streak", (run?.format==="doubles"?f.doubles?.best:f.best)||0], ["Swaps", (run?.format==="doubles"?f.doubles?.trades:f.trades)||0]]}
       />
-      {dialog==="format" && !run && <FrontierDialog label="Choose your rental format" eyebrow="BATTLE FACTORY" onClose={()=>setDialog(null)}>
-       <FrontierFormat value={format} onChange={setFormat} disabled={busy}/>
+      {dialog==="format" && !run && <FrontierDialog label="Choose your rental format" eyebrow="BATTLE FACTORY" facility="factory" account={p} onClose={()=>setDialog(null)}>
+       {p.frontierDoubles===1&&<FrontierFormat value={format} onChange={setFormat} disabled={busy}/>}
        <p className="muted small">{format==="doubles"?"Four":"Three"} rentals at Lv. 50. {format==="doubles"?"First two lead. ":""}One swap after every victory.</p>
        <small className="frontier-format-summary">Best streak: {(format==="doubles"?f.doubles?.best:f.best)||0}</small>
        <button className="btn primary" disabled={busy} onClick={async()=>{const response=await onStart(format);if(response?.ok)setDialog("pick")}}>Choose rentals</button>
       </FrontierDialog>}
-      {dialog === "pick" && run?.phase === "pick" && <RentalPicker run={run} busy={busy} onClose={() => setDialog(null)} onConfirm={(indexes) => { setDialog(null); onPick(indexes); }} />}
+      {dialog === "pick" && run?.phase === "pick" && <RentalPicker account={p} run={run} busy={busy} onClose={() => setDialog(null)} onConfirm={(indexes) => { setDialog(null); onPick(indexes); }} />}
       {dialog === "swap" && run?.phase === "swap" && (
-        <FrontierDialog label="Swap a Pokémon" eyebrow="BATTLE FACTORY" onClose={() => setDialog(null)}>
+        <FrontierDialog label="Swap a Pokémon" eyebrow="BATTLE FACTORY" facility="factory" account={p} onClose={() => setDialog(null)}>
           <FactorySwap run={run} busy={busy} onNext={(swap) => { setDialog(null); onNext(swap); }} />
         </FrontierDialog>
       )}
@@ -131,7 +130,7 @@ export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLe
   );
 }
 
-export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOpen=false, onAutoOpen }) {
+export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOpen=false, onAutoOpen, requestGuide }) {
   const h = hallOf({ ...p, tower: p.tower });
   const run = h.run;
   const [dialog, setDialog] = useState(null); // "setup" | "type"
@@ -147,17 +146,15 @@ export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOp
   const beaten = HALL_TYPES.filter(t =>
     Math.max(h.bestTypeRanks?.[t] || 0, run && !run.season?.ranked ? hallRankOf(run,t) : 0) > 0
   ).length;
-  const c = run && p.party.find((x) => x.id === run.team[0].id);
-  const note = run ? `${c ? speciesLabel(c.species) : "Your Pokémon"} · ${run.wins} win${run.wins === 1 ? "" : "s"} · pick a type` : null;
   return (
     <>
       <FacilityCard
-        facility="hall" retire={run ? onLeave : null} symbols={p.frontierExpansion === 1 ? h.symbols : undefined} art={<HallArt />} title="Battle Hall" cost={run ? "Streak going" : costLabel(p, "hall")} busy={busy} onClick={click} note={note}
+        facility="hall" retire={run ? onLeave : null} symbols={p.frontierExpansion === 1 ? h.symbols : undefined} art={<HallArt />} title="Battle Hall" cost={run ? "Resume" : costLabel(p, "hall")} busy={busy} onClick={()=>requestGuide?requestGuide("hall",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="hall" account={p} busy={busy}/> }
         stats={[["Current streak", run?.wins || 0], ["Best streak", h.best || 0], ["Types beaten", `${beaten}/${HALL_TYPES.length}`]]}
       />
       {dialog === "setup" && <HallSetup player={p} busy={busy} onClose={() => setDialog(null)} onConfirm={async (id, builds) => { setDialog(null); await onStart([id], builds); setDialog("type"); }} />}
       {dialog === "type" && run && (
-        <FrontierDialog label="Choose a type" eyebrow="BATTLE HALL" onClose={() => setDialog(null)}>
+        <FrontierDialog label="Choose a type" eyebrow="BATTLE HALL" facility="hall" account={p} onClose={() => setDialog(null)}>
           <HallTypeChoice player={p} run={run} busy={busy} onPick={(type) => { setDialog(null); onNext(type); }} />
         </FrontierDialog>
       )}
@@ -165,13 +162,13 @@ export function HallFacility({ player: p, busy, onStart, onNext, onLeave, autoOp
   );
 }
 
-function FrontierDialog({ label, eyebrow, onClose, children }) {
+function FrontierDialog({ label, eyebrow, facility, account, onClose, children }) {
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup frontier-dialog" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
+    <div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={onClose}>
+      <div className="panel catch-summary battle-setup frontier-dialog" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">{eyebrow}</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <div className="frontier-guide-controls">{facility&&<FrontierGuideButton facility={facility} account={account}/>}<button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
         </div>
         <h2>{label}</h2>
         {children}
@@ -193,13 +190,14 @@ function MonDetails({ facility, mon }) {
 }
 
 // Pick 3 of the 6 rental Pokémon (all Lv. 50).
-function RentalPicker({ run, busy, onClose, onConfirm }) {
+function RentalPicker({ run, account, busy, onClose, onConfirm }) {
   const [picked, setPicked] = useState([]);
   const size=formatTeamSize(formatOf(run));
   const toggle = (i) => setPicked((now) => (now.includes(i) ? now.filter((x) => x !== i) : now.length >= size ? now : [...now, i]));
   return (
-    <FrontierDialog label="Choose your rentals" eyebrow="BATTLE FACTORY" onClose={onClose}>
+    <FrontierDialog label="Choose your rentals" eyebrow="BATTLE FACTORY" facility="factory" account={account} onClose={onClose}>
       <p className="muted small">Pick {size} of these 6 rental Pokémon. {formatOf(run)==="doubles"?"First two selected lead. ":""}They are Lv. 50 and yours for this run only. After each win you may swap one for a Pokémon the beaten trainer used.</p>
+      {picked.length>=2&&<div className="roster-order-action"><small>{picked.length}/{size} selected</small><RosterOrder ids={picked} getMon={i=>{const v=frontierMonView("factory",run.rentals[i]);return {...v,label:speciesLabel(v.species),subtitle:v.item};}} onOrder={setPicked} busy={busy} leadCount={formatOf(run)==="doubles"?2:1}/></div>}
       <ul className="frontier-rentals" aria-label="Rental Pokémon">
         {run.rentals.map((mon, i) => {
           const v = frontierMonView("factory", mon);
@@ -265,20 +263,20 @@ export function HallSetup({ player: p, busy, onClose, onConfirm, ranked=false })
   const toggle = (id) => { setBuilds({}); setPicked((now) => (now.includes(id) ? [] : [id])); };
   const problem = picked.length === 1 ? facilityEntryProblem(p, "hall", picked,Date.now(),ranked) : "Choose 1 Pokémon.";
   return createPortal(
-    <div className="catch-summary-backdrop" onClick={onClose}>
-      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
+    <div className="catch-summary-backdrop" data-frontier-entry-surface="true" data-gesture-lock onClick={onClose}>
+      <div className="panel catch-summary battle-setup tower-setup frontier-team-picker" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Enter the Battle Hall" onClick={(e) => e.stopPropagation()}>
         <div className="catch-summary-heading">
           <span className="eyebrow">BATTLE HALL</span>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <div className="frontier-guide-controls"><FrontierGuideButton facility="hall" account={p} busy={busy}/><button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
         </div>
         <div className="tower-setup-scroll">
           <h2>Pick your Pokémon</h2>
           <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
           <SourceTabs value={tab} onChange={setTab} />
           {tab === "collection" ? (
-            <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} />
+            <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} canPick={c=>!frontierReservationReason(p,c.id,"hall")} note={c=>frontierReservationReason(p,c.id,"hall")}/>
           ) : (
-            <CompetitivePicker player={p} max={1} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+            <CompetitivePicker player={p} max={1} picked={picked} builds={builds} busy={busy} canPick={c=>!frontierReservationReason(p,c.id,"hall")} note={c=>frontierReservationReason(p,c.id,"hall")} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
           )}
         </div>
         <div className="tower-setup-footer">

@@ -26,3 +26,35 @@
 .team-setup .battle-item-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:8px}
 .team-setup .battle-item-name{font-size:.82rem;font-weight:650;overflow-wrap:anywhere}
 .team-setup .battle-items select{max-width:none;width:100%;min-height:38px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:.78rem;padding:5px 8px;overflow:hidden;text-overflow:ellipsis}
+
+.friend-private-roster{min-width:0;display:grid;gap:5px}
+.friend-private-roster>strong{font-size:.85rem}
+.battle-private-lineup .friend-lineup-position{min-height:1em;color:var(--accent);font-weight:700;font-size:.67rem;line-height:1.15}
+
+.friend-item-clause-warning{flex:none;margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.35;color:var(--text);background:var(--well)}
+.team-setup .battle-private-lineup>.btn:disabled .friend-lineup-position{color:var(--muted)}
+/* Keep selection and held-item adjustment as separate touch targets. */
+.team-setup .battle-private-lineup>.friend-lineup-candidate{display:flex;flex-direction:column;gap:4px;min-width:0}
+.team-setup .friend-lineup-candidate>.btn{flex:0 0 auto;display:grid;justify-items:center;align-content:start;min-width:0;gap:3px;text-align:center;overflow-wrap:anywhere;border-radius:12px!important;padding:7px 3px!important;min-height:116px}
+.team-setup .friend-lineup-candidate>.btn .sprite{max-width:36px;max-height:36px}
+.team-setup .friend-lineup-candidate>.btn[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--well))}
+.team-setup .friend-lineup-candidate>.btn:disabled .friend-lineup-position{color:var(--muted)}
+.team-setup .friend-conflict-action{width:100%;border:1px solid var(--line);background:var(--well);border-radius:9px;color:var(--accent);font:inherit;font-size:.68rem;font-weight:750;min-height:44px;padding:4px 3px;cursor:pointer}
+.team-setup .friend-conflict-action.is-conflict{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--well))}
+.team-setup .friend-conflict-action:disabled{opacity:.55}
+.team-setup .battle-item-trigger{width:100%;min-width:0;max-width:none}
+.team-setup .battle-item-picker{min-width:0}
+.team-setup .friend-item-clause-warning{display:grid;gap:6px}
+.team-setup .friend-adjust-jump{justify-self:start;min-height:36px;padding:5px 10px;font-size:.76rem}
+.team-setup :is(.battle-item-trigger,.battle-item-results>button){background:var(--well);border:1px solid var(--line);color:var(--text);font:inherit;font-size:.78rem;min-height:44px;border-radius:10px;cursor:pointer;padding:6px 9px;text-align:left}
+.team-setup .battle-item-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.team-setup .battle-item-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-setup .battle-item-trigger>svg{flex:none;color:var(--muted)}
+.team-setup :is(.battle-item-trigger[aria-expanded=true],.battle-item-results>button[aria-pressed=true]){border-color:var(--accent)}
+.team-setup .battle-item-picker{display:grid;gap:5px;margin-top:5px;padding:6px;border:1px solid var(--line);border-radius:12px;text-align:left}
+.team-setup .battle-item-picker input{width:100%;min-height:44px;min-width:0;font-size:16px}
+.team-setup .battle-item-results{display:grid;gap:4px;max-height:180px;overflow:auto;overscroll-behavior:contain}
+.team-setup .battle-item-results>button{width:100%}
+
+.friend-conflict-picker .tower-strip .ix-slot{pointer-events:none}
+.friend-conflict-picker .battle-item-trigger:disabled{opacity:.58;cursor:default}

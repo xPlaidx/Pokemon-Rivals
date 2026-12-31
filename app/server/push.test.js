@@ -254,7 +254,7 @@ test("the running server announces a newly published build to registered phones 
   };
   await publish(116, "0.1.10");
   const child = spawn(process.execPath, ["server/index.js"], {
-    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1", RIVALS_APNS_FAKE: log, RIVALS_PUBLIC_URL: "https://server.example.test:10000", RIVALS_ANNOUNCE_MS: "100" },
+    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_TEST_REGISTRATION: "1", RIVALS_APNS_FAKE: log, RIVALS_PUBLIC_URL: "https://release.example.test:10000", RIVALS_ANNOUNCE_MS: "100" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   t.after(async () => {

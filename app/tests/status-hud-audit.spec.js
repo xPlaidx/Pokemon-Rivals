@@ -46,3 +46,6 @@ for(const style of ["gen3","gen4"])for(const stale of [false,true])test(`Tower F
  await expect(page.locator(".hp-panel.ally footer")).toContainText("BRN");
  await page.screenshot({path:`../qa/tower-burn-${style}-${stale?"stale":"actual"}.png`});
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

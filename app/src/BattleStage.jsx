@@ -1,7 +1,7 @@
 import NeutralBattleFilm from "./NeutralBattleFilm";
 import { createBattleImageCache } from "./battle-image-cache.js";
 import { evYieldText } from "./hunt-session.js";
-import { applyImpact, applyPresentationEnd,applyHudStatus,normalizeHudStatus,reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyImpact, applyPresentationEnd,applyHudStatus,normalizeHudStatus,reconcileHudSnapshot } from "./battle-hud.js";
 import React, {
   lazy,
   Suspense,
@@ -12,7 +12,7 @@ import React, {
   useState,
   useLayoutEffect,
 } from "react";
-import { playbackPreferences } from "./battle-playback-preferences.js";
+import { playbackPreferences, fixedMatchPacing } from "./battle-playback-preferences.js";
 import { FitSprite } from "./art";
 import { avatarPortrait } from "./avatar";
 import { useGamePreferences } from "./game-preferences";
@@ -154,9 +154,9 @@ function useExperienceBar({ before, after, ready }) {
 }
 
 // Emerald advances HP once per video frame, using fixed-point steps for small max HP.
-function useDisplayedHp(mon, spectator = false) {
+function useDisplayedHp(mon, fixedMatch = false) {
   const [saved] = useGamePreferences();
-  const prefs = playbackPreferences(saved, spectator);
+  const prefs = playbackPreferences(saved, fixedMatch);
   const identity = mon?.id ?? mon?.species;
   const hp = mon?.hp;
   const max = mon?.maxhp;
@@ -267,6 +267,7 @@ export function Health({
   ballsVisible = false,
   ballRow = null,
   spectator = false,
+  fixedMatch = spectator,
 }) {
   const hudTheme = useContext(BattleThemeContext);
   // A Pokémon scaled to the level cap earns nothing: its box shows the capped level and no EXP bar.
@@ -282,7 +283,7 @@ export function Health({
   const newMax = updated?.stats?.hp;
   if (mon && !opponent && level != null && level > mon.level && newMax > mon.maxhp)
     mon = { ...mon, hp: mon.hp > 0 ? mon.hp + (newMax - mon.maxhp) : 0, maxhp: newMax };
-  const displayedHp = useDisplayedHp(mon, spectator);
+  const displayedHp = useDisplayedHp(mon, fixedMatch);
   if (!mon) return null;
   const status=normalizeHudStatus(mon.status);
   mon={...mon,status};
@@ -370,16 +371,16 @@ export function CinematicScoreboard({battle, self, opponent, balls}) {
     </div>)}
   </div>;
 }
-export function BattleText({ text, spectator = false, cinematic = false }) {
+export function BattleText({ text, spectator = false, fixedMatch = spectator, cinematic = false }) {
   const theme = useContext(BattleThemeContext);
   const [saved] = useGamePreferences();
-  const prefs = playbackPreferences(saved, spectator);
+  const prefs = playbackPreferences(saved, fixedMatch);
   const [visible, setVisible] = useState(text);
   useEffect(() => {
     trace("shown", { text });
     if (
       prefs.textSpeed === "instant" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      (!fixedMatch && matchMedia("(prefers-reduced-motion: reduce)").matches)
     ) {
       setVisible(text);
       trace("typed", { text });
@@ -397,7 +398,7 @@ export function BattleText({ text, spectator = false, cinematic = false }) {
       }
     }, interval);
     return () => clearInterval(timer);
-  }, [text, prefs.textSpeed, prefs.battleSpeed]);
+  }, [text, prefs.textSpeed, prefs.battleSpeed, fixedMatch]);
   return (
     <div className={`battle-message${cinematic ? " broadcast-caption" : ""}`} data-hud-theme={theme || "emerald"}>
       {cinematic ? <div className="broadcast-caption-line"><span aria-hidden="true">BATTLE FEED</span><strong>{String(text||" ").replace(/\s+/g," ").trim() || " "}</strong></div> : <CartridgeCanvas
@@ -417,6 +418,7 @@ function SingleBattle({
   skipInitialSelfEntry = false,
   onIntroStarted,
   onPresentationChange,
+  onSwitchPresented,
   experienceBefore,
   experienceAfter,
   growthReady,
@@ -424,6 +426,7 @@ function SingleBattle({
   caughtSpecies = [],
   friendBalls = false,
   cinematic = false,
+  actionMessage = "",
 }) {
   const [framePrefs] = useGamePreferences();
   const reconciled = useMemo(() => reconcileHudSnapshot(battle), [battle]);
@@ -484,9 +487,9 @@ function SingleBattle({
   // ever plays (for example after a resume).
   const awaiting = useRef({ self: false, opponent: false });
   const release = useRef(0);
-  function presenting(value) {
+  function presenting(value, completedCursor) {
     stagePlaying.current = !!value;
-    onPresentationChange(value);
+    onPresentationChange(value, completedCursor);
     if (value) return;
     setBalls(latest.current.opponentBalls || null);
     syncTeamBalls();
@@ -503,13 +506,10 @@ function SingleBattle({
   // (empty the bar of the Pokémon that fell, even if the newest state already
   // holds its replacement) or a send-out (show the Pokémon now on stage).
   function impact(side, kind = "hit", hpFraction = null,statusAfter = undefined) {
-    if (side === "opponent" && (kind === "faint" || kind === "entry")) setBalls(latest.current.opponentBalls || null);
-    if (battle.spectator) {
-      if (kind === "faint") setTeamBalls(prev=>{
-        const row=prev[side]||[], first=row.findIndex(v=>v!=="fainted");
-        return first<0?prev:{...prev,[side]:row.map((v,i)=>i===first?"fainted":v)};
-      });
-    } else if (kind === "faint" || kind === "entry") syncTeamBalls(side);
+    if (kind === "faint") {
+      if (side === "opponent") setBalls(markFaintedBall);
+      setTeamBalls(prev => ({ ...prev, [side]: markFaintedBall(prev[side]) }));
+    }
     if (side === "opponent" && kind === "faint") {
       clearTimeout(ballsTimer.current);
       setBallsVisible(true);
@@ -561,12 +561,13 @@ function SingleBattle({
               onMessage={setText}
               onMoveCue={battle.spectator?c=>setCue({...c,seq:++cueSeq.current,at:Date.now()}):undefined}
               onPresentationChange={presenting}
+              onSwitchPresented={onSwitchPresented}
               onImpact={impact}
               onStatus={(side,change)=>setShown(s=>({...s,[side]:applyHudStatus(s[side],change)}))}
             />
           </Suspense>
           <Health
-            spectator={battle.spectator}
+            spectator={battle.spectator} fixedMatch={fixedMatchPacing(battle)}
             mon={shown.opponent}
             balls={battle.kind === "trainer" ? balls : null}
             ballsVisible={ballsVisible}
@@ -579,7 +580,7 @@ function SingleBattle({
             }
           />
           <Health
-            spectator={battle.spectator}
+            spectator={battle.spectator} fixedMatch={fixedMatchPacing(battle)}
             mon={shown.self}
             experience={shown.tower ? undefined : experienceBefore?.find((c) => c.id === shown.self?.id)}
             updated={experienceAfter?.find((c) => c.id === shown.self?.id)}
@@ -587,7 +588,7 @@ function SingleBattle({
             ballRow={friendBalls ? teamBalls.self : null}
           />
         </div>
-        <BattleText text={text} spectator={battle.spectator} cinematic={cinematic}/>
+        <BattleText text={actionMessage || text} spectator={battle.spectator} fixedMatch={fixedMatchPacing(battle)} cinematic={cinematic}/>
     </BattleThemeContext.Provider>
   );
 }

@@ -7,6 +7,7 @@ export function verifyPayload(path, read, value) {
   if (value == null ||
       ((path === "me" || path === "pokemon/favorite") && !profile(value)) ||
       (read && path === "battle" && !arena(value)) ||
+      (/^pyramid(?:\/(?:start|action))?$/.test(path) && (!profile(value.player) || !value.player.tower?.pyramid || (value.battle!=null && (!arena(value.battle)||value.battle.tower?.facility!=="pyramid")))) ||
       (["move", "catch"].includes(path) && (!profile(value.player) ||
         !(path === "catch" && value.caught && value.battle === null || arena(value.battle)))) ||
       (/^rooms\/[^/]+\/move$/.test(path) && (value.id !== path.split("/")[1] || !value.battle))) {

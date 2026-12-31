@@ -1,8 +1,9 @@
+import { orderedBattleSeats } from "./battle-target-stability.js";
 // Quads (2v2) is drawn on the Double battle stage: your team's two Pokémon on your side (yours on the left, your partner's beside it)
 // and the two opponents on the other. This turns a Quads snapshot (four trainers, `seats`) into the shape DoublesStage plays, and
 // rewrites each event's actor and target to "self" or "opponent" with slot letters "a" (first) and "b" (second).
 export function quadsAsDoubles(battle) {
-  const seats = battle.seats || [];
+  const seats = orderedBattleSeats(battle.seats);
   const me = seats.find((s) => s.self);
   const partner = seats.find((s) => s.ally);
   const foes = seats.filter((s) => !s.self && !s.ally);
@@ -19,6 +20,12 @@ export function quadsAsDoubles(battle) {
     const t = event.target && where(event.target);
     if (a) Object.assign(out, { actor: a[0], actorSlot: letter(a[1]) });
     if (t) Object.assign(out, { target: t[0], targetSlot: letter(t[1]) });
+    // The text event's nested target is in original seats, just like damage.
+    // Translate it before the Doubles HUD applies a spread status effect.
+    if(event.statusChange){
+      const hit=where(event.statusChange.side);
+      if(hit)out.statusChange={...event.statusChange,side:hit[0],slot:letter(hit[1])};
+    }
     return out;
   };
   return {

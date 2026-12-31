@@ -8,6 +8,7 @@ for (const [w, h] of [[320, 568], [393, 852], [430, 932]]) test(`the Triples res
   test.setTimeout(900000);
   const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(d.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
+  d.player.party.slice(1).forEach(mon=>mon.heldItem=null); // Friend item clause: one copy of Leftovers.
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((d) => {
     localStorage.setItem("rivals.mode", "simulated");

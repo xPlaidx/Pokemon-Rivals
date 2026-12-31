@@ -2,7 +2,7 @@ import { eliteTier } from "../shared/elite-expeditions.js";
 import { idleSessions } from "../shared/idle-sessions.js";
 import HomeGoals from "./HomeGoals";
 import WelcomeBackCard from "./WelcomeBackCard";
-import { homeWorldEvents, WorldEventCard, WorldEventAnnouncement } from "./WorldEvents";
+import { homeWorldEvents, WorldEventCard } from "./WorldEvents";
 import { heldByNurse } from "../shared/condition.js";
 import { nextReset, nextWeekReset } from "../shared/reset-clock.js";
 import { ticketQuest } from "../shared/ticket-capacity.js";
@@ -630,7 +630,6 @@ export function HomeDashboard({
   welcomeBack,
   holidayEvents,
   eventsOwner,
-  eventsNoticeBlocked,
   battleRequests = [],
   onAcceptBattle,
   onDeclineBattle,
@@ -1062,7 +1061,6 @@ export function HomeDashboard({
   const toggleSize = (id) => saveLayout({ ...layout, order: sequence, sizes: { ...layout.sizes, [id]: sizeOf(id) === "half" ? "full" : "half" } });
   return (
     <section className="iphone-home">
-      <WorldEventAnnouncement key={eventsOwner} owner={eventsOwner} rows={worldEvents} blocked={editing || busy || eventsNoticeBlocked} onNext={onNext} />
       <div className="home-body dashboard compact-home adaptive-home">
         <div className="dashboard-heading">
           <div className="home-greeting">

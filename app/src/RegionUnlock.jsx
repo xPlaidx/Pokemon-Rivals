@@ -67,12 +67,13 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
   );
   return (
     <div className={`modal-backdrop region-unlock-backdrop step-${shown}`} onClick={(e) => e.target === e.currentTarget && shown === 0 && onClose()}>
-      <SwipePage back={shown === 2 ? undefined : shown === 1 ? () => setStep(0) : onClose} className="panel modal region-unlock" role="dialog" aria-modal="true" aria-labelledby="region-unlock-title">
+      <SwipePage back={shown === 2 ? undefined : shown === 1 ? () => setStep(0) : onClose} data-popup-layout={shown < 2 ? "framed" : undefined} className="panel modal region-unlock" role="dialog" aria-modal="true" aria-labelledby="region-unlock-title">
         {shown === 0 && (
           <>
             <div className="confetti" aria-hidden="true">{confetti}</div>
             <div className="region-rays" aria-hidden="true" />
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12 }}>
+            <div key="complete" className="framed-popup-body region-body region-complete">
+            <div className="region-professors" style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12 }}>
               <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-oak.png`} alt="Professor Oak" width="72" height="72" />
               {region === "sinnoh" && <img className="oak-portrait region-oak" src={`${import.meta.env.BASE_URL}emerald/professor-rowan.png`} alt="Professor Rowan" width="72" height="72" />}
             </div>
@@ -86,26 +87,30 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
               ))}
             </div>
             <p>
-              Congratulations{player?.name ? `, ${player.name}` : ""}! You beat the {previousTitle} League and earned every badge. Your journey does not end here.
+              You earned all eight badges and beat the {previousTitle} League.
               {region === "sinnoh" && " Professor Oak’s old colleague, Professor Rowan, is waiting for you in Sinnoh."}
             </p>
             <p className="region-next-teaser">
               <strong>{title} awaits</strong>
-              <span>New Pokémon, eight new Gyms and a League of its own.</span>
+              <span>Eight new Gyms and a new League.</span>
             </p>
+            </div>
+            <footer className="region-actions">
             <button type="button" className="btn primary region-cta" onClick={() => setStep(1)} autoFocus>
               Choose your partner
             </button>
             <button type="button" className="btn secondary" onClick={onClose}>
               Later
             </button>
+            </footer>
           </>
         )}
         {shown === 1 && (
           <>
+            <div key="partner" className="framed-popup-body region-body">
             <p className="region-kicker">Welcome to {title}</p>
             <h2 id="region-unlock-title">Choose your partner</h2>
-            <p className="muted">It joins at Lv. 5. Pokémon here start small ({title}'s level cap begins at Lv. {cap}). If your party is full, your partner goes into Collection.</p>
+            <p className="muted">Your partner starts at Lv. 5. If your party is full, it joins your Collection. {title}’s level cap starts at Lv. {cap}.</p>
             <div className="region-unlock-starters">
               {starters.map((name) => {
                 const [type] = STARTER_INFO[name] || [];
@@ -128,12 +133,15 @@ export default function RegionUnlock({ player, region = "johto", busy, revealed,
             <p className="region-flavor" style={{ "--type": TYPE_COLOR[info] || "var(--accent)" }} aria-live="polite">
               {pick ? flavor : "Tap a Pokémon to meet it."}
             </p>
+            </div>
+            <footer className="region-actions">
             <button type="button" className="btn primary region-cta" disabled={!pick || busy} onClick={() => onChoose(pick)}>
               {pick ? `Take ${pick}` : "Pick one"}
             </button>
             <button type="button" className="btn secondary" disabled={busy} onClick={() => setStep(0)}>
               Back
             </button>
+            </footer>
           </>
         )}
         {shown === 2 && revealed && (

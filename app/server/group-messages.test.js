@@ -37,3 +37,28 @@ test('bounded names, membership and message rate; empty groups and account delet
  assert.deepEqual(s.groups('Alice'),[]);assert.deepEqual(s.groups('Cara'),[]);assert.deepEqual(s.list('Bob',a.id).messages.map(m=>m.sender),['Bob']);
  s.leave('Bob',a.id);s.leave('Bob',b.id);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM friend_groups').get().n,0);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM friend_group_messages').get().n,0);db.close();
 });
+
+test('group reactions are persistent, isolated, toggled and cleaned up on depart and account deletion',()=>{
+ const db=new DatabaseSync(':memory:');let s=createGroupMessageStore(db);
+ const a=s.create('Alice','One',['Bob','Cara'],'reaction-group-a'),b=s.create('Bob','Two',['Alice'],'reaction-group-b');
+ const one=s.send('Alice',a.id,'Group message','reaction-message-1'),two=s.send('Bob',b.id,'Different group','reaction-message-2');
+ const ids=[one.id,two.id];
+ assert.deepEqual(s.react('Bob',a.id,one.id,'👍'),[{user:'Bob',emoji:'👍'}]);
+ assert.deepEqual(s.react('Cara',a.id,one.id,'👍'),[{user:'Bob',emoji:'👍'},{user:'Cara',emoji:'👍'}]);
+ assert.throws(()=>s.react('Eve',a.id,one.id,'👍'),/Only group members/);
+ assert.throws(()=>s.react('Alice',b.id,one.id,'👍'),/not available/);
+ assert.throws(()=>s.react('Alice',a.id,two.id,'👍'),/not available/);
+ assert.throws(()=>s.react('Alice',a.id,one.id,'💣'),/Choose one/);
+ assert.throws(()=>s.react('Alice',a.id,NaN,'👍'),/not available/);
+ assert.deepEqual(s.react('Bob',a.id,one.id,'❤️'),[{user:'Bob',emoji:'❤️'},{user:'Cara',emoji:'👍'}]);
+ s=createGroupMessageStore(db);
+ assert.deepEqual(s.list('Alice',a.id).messages[0].reactions,[{user:'Bob',emoji:'❤️'},{user:'Cara',emoji:'👍'}]);
+ assert.deepEqual(s.react('Bob',a.id,one.id,'❤️'),[{user:'Cara',emoji:'👍'}]);
+ s.react('Alice',a.id,one.id,'😂');
+ s.leave('Cara',a.id);
+ assert.deepEqual(s.list('Bob',a.id).messages[0].reactions,[{user:'Alice',emoji:'😂'}]);
+ assert.throws(()=>s.react('Cara',a.id,one.id,'❤️'),/Only group members/);
+ s.react('Alice',b.id,two.id,'😮');s.forget('Alice');
+ assert.deepEqual(s.reactionsFor(ids),{});assert.equal(s.list('Bob',b.id).messages[0].reactions,undefined);
+ db.close();
+});

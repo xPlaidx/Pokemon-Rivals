@@ -25,7 +25,7 @@ const describe = (id) => {
 };
 
 // The move details popup (type, category, power, accuracy, PP, priority and what it does).
-function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
+export function MoveInfoModal({ info, species, eggIds = new Set(), onClose }) {
   if (!info) return null;
   return createPortal(
     <div className="modal-backdrop moves-confirm-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -339,6 +339,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
   const scroll = useRef(null);
   const browsePosition = useRef(0);
   const search = useRef(null);
+  const learnerPage = useRef(null);
   const headingBack = useRef(null);
   const initialScreen = useRef(true);
   const { eggIds, current, options } = moveChoices(pokemon, player, now, true);
@@ -347,10 +348,15 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
   const selected = choice && catalog.moves[choice.id];
   const forgotten = current.find((move) => move.id === forget);
   const full = current.length >= 4;
+  const term = query.trim().toLowerCase();
+  // A search is global: don't silently exclude tutor/egg, TM or HM options
+  // because a browsing filter was selected earlier. Clearing restores it.
+  const activeSource = term ? "all" : source;
   const matches = options.filter((option) =>
-    (source === "all" || moveSource(option) === source)
-    && [catalog.moves[option.id].name, catalog.moves[option.id].type, option.item]
-      .some((value) => value?.toLowerCase().includes(query.trim().toLowerCase())),
+    (activeSource === "all" || moveSource(option) === activeSource)
+    && [catalog.moves[option.id].name, catalog.moves[option.id].type, option.item,
+      SOURCE_NAMES[moveSource(option)], option.daycare && "Day Care egg move"]
+      .some((value) => typeof value === "string" && value.toLowerCase().includes(term)),
   );
   const needSlot = full && !forgotten;
   const showConfirm = screen === "replace";
@@ -376,6 +382,58 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
     if (!initialScreen.current) headingBack.current?.focus({ preventScroll: true });
     initialScreen.current = false;
   }, [screen]);
+  // Full-screen portals need to follow the actual visible rectangle while
+  // WKWebView pans for a focused input. Keep the title outside the scroll area,
+  // and retain status-bar padding where the viewport still overlaps it.
+  useLayoutEffect(() => {
+    const node = learnerPage.current;
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    let frame = 0, retries = [], wasOpen = false, width = 0, restingHeight = 0;
+    const fit = () => {
+      if (!node?.isConnected) return;
+      const layout = Math.max(1, window.innerHeight, root.clientHeight);
+      const visual = (vv?.scale || 1) < 1.05 ? vv?.height || layout : layout;
+      const editing = node.contains(document.activeElement) && document.activeElement?.matches("input, textarea");
+      const nativeState = root.dataset.rivalsNativeKeyboard;
+      if (width !== root.clientWidth) { width = root.clientWidth; restingHeight = layout; wasOpen = false; }
+      else if (!editing && nativeState !== "up" && Math.abs(visual - layout) < 40) restingHeight = layout;
+      else restingHeight = Math.max(restingHeight, layout);
+      const nativeHeight = Number(root.dataset.rivalsNativeKeyboardHeight);
+      const measured = nativeState === "up" && nativeHeight > 0 ? Math.min(visual, nativeHeight) : visual;
+      const keyboard = nativeState === "up" || ((editing || wasOpen) && restingHeight - measured > 50);
+      const top = keyboard ? Math.min(Math.max(0, Math.round(vv?.offsetTop || 0)), Math.max(0, restingHeight - Math.round(measured))) : 0;
+      const height = Math.max(1, Math.min(restingHeight - top, keyboard ? Math.round(measured) : layout));
+      // Preserve the shrunk geometry until focus/viewport settles on dismissal.
+      wasOpen = keyboard;
+      node.style.setProperty("--learner-visible-top", top + "px");
+      node.style.setProperty("--learner-visible-height", height + "px");
+      node.dataset.learnerKeyboard = keyboard ? "up" : "down";
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); }); };
+    const recheck = () => {
+      fit();
+      retries.forEach(clearTimeout);
+      retries = [120, 300, 500].map(ms => setTimeout(schedule, ms));
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    window.addEventListener("resize", recheck);
+    window.addEventListener("rivals:native-keyboard", recheck);
+    node?.addEventListener("focusin", recheck);
+    node?.addEventListener("focusout", recheck);
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", recheck);
+      window.removeEventListener("rivals:native-keyboard", recheck);
+      node?.removeEventListener("focusin", recheck);
+      node?.removeEventListener("focusout", recheck);
+      retries.forEach(clearTimeout);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   const back = () => {
     if (busy) return;
     if (screen !== "browse") showScreen("browse");
@@ -425,6 +483,7 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
       data-gesture-lock={busy ? "" : undefined}
       gestureKey={screen}
       depth={screen === "browse" ? 0 : 1}
+      forwardedRef={learnerPage}
       className="move-learner-page"
       role="dialog"
       aria-modal="true"
@@ -449,29 +508,29 @@ export function MoveLearnerPage({ pokemon, player, busy, shopBlocked, onBuy, onC
             </aside>
             <section className="learner-browser" aria-label="Available moves">
               <div className="learner-search-row">
-                <input ref={search} type="search" aria-label="Search moves" placeholder="Search moves or TMs" value={query}
-                  onChange={(e) => { setQuery(e.target.value); if (scroll.current) scroll.current.scrollTop = 0; }} />
-                {query && <button type="button" className="btn secondary" onClick={() => { setQuery(""); search.current?.focus(); }}>Clear</button>}
+                <input ref={search} type="search" aria-label="Search moves" placeholder="Search all moves" value={query}
+                  onChange={(e) => { setQuery(e.target.value); setLearn(""); setForget(""); if (scroll.current) scroll.current.scrollTop = 0; }} />
+                {query && <button type="button" className="btn secondary" onClick={() => { setQuery(""); setLearn(""); setForget(""); if (scroll.current) scroll.current.scrollTop = 0; search.current?.focus({ preventScroll: true }); }}>Clear</button>}
               </div>
-              <div className="learner-filters" role="group" aria-label="Move source">
+              {!term && <div className="learner-filters" role="group" aria-label="Move source">
                 {Object.entries(SOURCE_NAMES).map(([key, text]) => (
                   <button type="button" key={key} className="btn secondary" aria-pressed={source === key} onClick={() => switchSource(key)}>
                     {text}{key === "all" ? ` ${options.length}` : ""}
                   </button>
                 ))}
-              </div>
-              <p className="learner-result-count" role="status">{matches.length} {matches.length === 1 ? "move" : "moves"} available</p>
+              </div>}
+              <p className="learner-result-count" role="status">{matches.length} {matches.length === 1 ? "move" : "moves"} available{term ? " · All sources" : ""}</p>
               {!matches.length ? (
                 <p className="learner-empty">{options.length ? "No moves match these filters." : `No additional moves to learn right now. Compatible machines in your Bag or unlocked at the Pokémart appear here.`}</p>
               ) : (
                 <div className="learner-groups">
-                  {(source === "all" ? ["learned", "tutor", "tm", "hm"] : [source]).map((key) => {
+                  {(activeSource === "all" ? ["learned", "tutor", "tm", "hm"] : [activeSource]).map((key) => {
                     const list = matches.filter((option) => moveSource(option) === key);
                     if (!list.length) return null;
                     const headingId = `learner-source-${key}`;
                     return (
-                      <section key={key} className="learner-group" aria-labelledby={source === "all" ? headingId : undefined}>
-                        {source === "all" && <h3 id={headingId} className="learner-group-title">{SOURCE_NAMES[key]}</h3>}
+                      <section key={key} className="learner-group" aria-labelledby={activeSource === "all" ? headingId : undefined}>
+                        {activeSource === "all" && <h3 id={headingId} className="learner-group-title">{SOURCE_NAMES[key]}</h3>}
                         <ul className="learner-list">
                           {list.map((option) => {
                             const m = catalog.moves[option.id];

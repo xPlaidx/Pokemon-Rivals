@@ -1,0 +1,260 @@
+/* A single result surface below the cartridge stage. Never put a generic
+ * frontier reward panel inside the already framed battle-controls scroller. */
+html body .battle-controls.panel:has(.pyramid-summary-flat) {
+  box-shadow:none!important;
+  padding:12px 14px!important;
+  scroll-padding:12px 0;
+}
+html body .battle-controls:has(.pyramid-summary-flat)>.battle-post-turn {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;gap:0;flex:0 0 auto;
+}
+html body .pyramid-summary-flat {
+  min-width:0;display:grid;align-content:start;gap:10px;
+  width:100%;margin:0;padding:0;text-align:left;box-sizing:border-box;
+  background:transparent;border:0;box-shadow:none!important;
+}
+html body .pyramid-saved-summary>.pyramid-summary-flat {
+  background:var(--sheet,var(--surface));border:1px solid var(--line);
+  border-radius:17px;padding:14px;
+}
+.pyramid-summary-flat .pyramid-result-head {gap:7px;align-items:center}
+.pyramid-summary-flat .pyramid-result-head>svg {color:var(--accent);flex:none}
+.pyramid-summary-flat .pyramid-result-head>div {flex:1;min-width:0}
+.pyramid-summary-flat .pyramid-result-head h3 {font-size:1.12rem;line-height:1.2;letter-spacing:-.015em}
+.pyramid-summary-flat .pyramid-result-head small {font-size:.73rem;color:var(--muted)}
+/* Distinct, quiet value pills within one result surface. Color is secondary
+ * to the explicit captions; unavailable BP remains a muted dash. */
+.pyramid-summary-flat {
+  --reward-money:#ffe09b;
+  --reward-experience:#9ce9f4;
+  --reward-points:#3a2600;
+}
+:root[data-theme="light"] .pyramid-summary-flat {
+  --reward-money:#885d11;
+  --reward-experience:#0f6479;
+  --reward-points:#3a2600;
+}
+.pyramid-summary-flat .pyramid-result-gains {
+  display:flex;flex-wrap:wrap;gap:6px;padding:1px 0 2px;align-items:stretch;
+}
+.pyramid-summary-flat .pyramid-result-gains>span {
+  --reward-color:var(--muted);
+  display:grid;justify-items:center;align-content:start;gap:4px;
+  border:0;border-radius:0;background:none;
+  padding:0;flex:1 1 72px;box-shadow:none;min-width:0;
+}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="money"]{--reward-color:var(--reward-money)}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="experience"]{--reward-color:var(--reward-experience)}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="points"]{--reward-color:var(--reward-points)}
+.pyramid-summary-flat .pyramid-result-gains strong {
+  display:block;width:100%;max-width:100%;box-sizing:border-box;border-radius:999px;
+  color:var(--reward-color);border:1px solid color-mix(in srgb,var(--reward-color) 35%,var(--line));
+  background:color-mix(in srgb,var(--reward-color) 11%,var(--well));padding:5px 4px;
+  font-size:.99rem;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:normal;overflow-wrap:anywhere;text-align:center;box-shadow:none;
+}
+/* Match the established Frontier gold BP badge; repeats retain the neutral dash. */
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="points"] strong {
+  background:linear-gradient(180deg,#ffe48a,#f2b53c);
+  border:1px solid transparent;border-radius:999px;color:#3a2600;
+  box-shadow:0 0 14px #ffd86b88,inset 0 1px 0 #fff9;
+}
+.pyramid-summary-flat .pyramid-result-gains small {font-size:.72rem;line-height:1.2;text-align:center}
+.pyramid-summary-flat .pyramid-result-cap{margin:0;font-size:.76rem;line-height:1.25}
+/* One wild decision block with a divider, not a second panel. */
+html body .pyramid-summary-flat .pyramid-recruit-result {
+  border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;
+  box-shadow:none;padding:10px 0 0;margin:0;gap:7px;
+}
+.pyramid-summary-flat .pyramid-recruit-hero {grid-template-columns:42px minmax(0,1fr) auto;gap:7px}
+.pyramid-summary-flat .pyramid-recruit-hero .sprite{width:42px;height:42px}
+.pyramid-summary-flat .pyramid-recruit-hero strong{font-size:1.02rem;line-height:1.15}
+.pyramid-summary-flat .pyramid-recruit-hero small{font-size:.78rem;line-height:1.2}
+.pyramid-summary-flat .pyramid-caught-label{color:var(--accent);font-weight:650}
+.pyramid-summary-flat .pyramid-ball-count {background:transparent;box-shadow:none;border:0;padding:0;color:var(--text)}
+.pyramid-summary-flat .pyramid-recruit-odds{
+  background:transparent;border-radius:0;padding:0 1px 1px;
+  justify-content:space-between;gap:7px;
+}
+.pyramid-summary-flat .pyramid-recruit-odds span{font-size:.76rem}
+.pyramid-summary-flat .pyramid-recruit-odds b{font-size:.87rem}
+.pyramid-summary-flat .pyramid-recruit-actions{grid-template-columns:1.15fr 1fr;gap:6px}
+.pyramid-summary-flat .pyramid-recruit-actions>.btn{padding:6px 5px;font-size:.79rem;min-height:45px}
+.pyramid-summary-flat .pyramid-recruit-result .btn{box-shadow:none}
+.pyramid-summary-flat .pyramid-unlock-inline,.pyramid-summary-flat .pyramid-collection-unlock{
+  display:flex;align-items:flex-start;gap:7px;padding:3px 0;margin:0;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.pyramid-summary-flat .pyramid-unlock-inline>svg{color:var(--accent);flex:none;margin-top:2px}
+.pyramid-summary-flat .pyramid-unlock-inline>div{min-width:0;display:grid;gap:2px}
+.pyramid-summary-flat .pyramid-unlock-inline strong{color:var(--accent);font-size:.83rem;line-height:1.2}
+.pyramid-summary-flat .pyramid-unlock-inline small{color:var(--muted);font-size:.73rem;line-height:1.25}
+.pyramid-summary-flat .pyramid-swap-heading{margin:1px 0 0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.pyramid-summary-flat .pyramid-recruit-swap{gap:0}
+.pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option{
+  grid-template-columns:34px minmax(0,1fr) 16px;gap:7px;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:transparent;box-shadow:none;padding:6px 2px;min-height:44px;
+}
+.pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option:last-child{border-bottom:0}
+.pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option>span{gap:1px}
+.pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option strong{font-size:.84rem}
+.pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option small{font-size:.73rem}
+.pyramid-summary-flat .pyramid-keep-team{width:100%;margin-top:2px}
+.pyramid-summary-flat .pyramid-recruit-outcome {border:0;background:transparent;padding:0;box-shadow:none}
+.pyramid-summary-flat .pyramid-result-team,.pyramid-summary-flat .pyramid-result-loot{
+  border-top:1px solid var(--line);padding:9px 0 0;gap:4px;
+}
+.pyramid-summary-flat .pyramid-result-team h4,.pyramid-summary-flat .pyramid-result-loot h4{font-size:.82rem;font-weight:750}
+.pyramid-summary-flat .pyramid-result-team>div{gap:7px}
+.pyramid-summary-flat .pyramid-result-team>div>span{
+  align-content:start;justify-items:center;background:color-mix(in srgb,var(--well) 44%,transparent);
+  border:1px solid var(--line);border-radius:9px;box-shadow:none;padding:6px 4px;
+  gap:3px;min-width:0;box-sizing:border-box;
+}
+.pyramid-summary-flat .pyramid-result-team>div>span>.sprite{width:30px;height:30px}
+.pyramid-summary-flat .pyramid-result-team strong{
+  font-size:.75rem;line-height:1.2;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center
+}
+.pyramid-summary-flat .pyramid-result-team small{font-size:.72rem;line-height:1.2}
+.pyramid-summary-flat .pyramid-result-team .pyramid-growth-reserve{font-size:.63rem;font-weight:650}
+.pyramid-summary-flat .pyramid-result-team small b,.pyramid-summary-flat .pyramid-result-team .pyramid-xp{color:var(--reward-experience)}
+.pyramid-summary-flat .pyramid-result-loot>div>span{
+  border:0;background:transparent;box-shadow:none;padding:0 6px 0 0;
+}
+.pyramid-summary-flat .pyramid-result-done{min-height:46px;box-shadow:none;font-size:.87rem;margin:0}
+@media(max-width:350px){
+ html body .battle-controls.panel:has(.pyramid-summary-flat){padding:10px!important}
+ html body .pyramid-summary-flat{gap:8px}
+ .pyramid-summary-flat .pyramid-result-head h3{font-size:1rem}
+ .pyramid-summary-flat .pyramid-recruit-actions>.btn{font-size:.72rem}
+ .pyramid-summary-flat .pyramid-result-team strong,.pyramid-summary-flat .pyramid-result-team small{font-size:.66rem}
+ .pyramid-summary-flat .pyramid-result-gains strong{font-size:.87rem}
+ .pyramid-summary-flat .pyramid-result-gains small{font-size:.65rem}
+ .pyramid-summary-flat .pyramid-result-team>div{gap:5px}
+ .pyramid-summary-flat .pyramid-result-team>div>span{padding:5px 3px}
+ .pyramid-summary-flat .pyramid-recruit-odds span{font-size:.7rem}
+}
+
+/* Give the catch decision one deliberate card, without adding other boxes or
+ * reinstating the nested result shadow. The caught/swap state uses the same card. */
+html body .pyramid-summary-flat .pyramid-recruit-result {
+  border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 5%,var(--sheet,var(--surface)));
+  padding:9px;
+  box-shadow:none!important;
+}
+@media(max-width:350px){html body .pyramid-summary-flat .pyramid-recruit-result{padding:7px}}
+
+/* A restored encounter presents the same arena above the receipt, not a new
+ * battle. On short landscape screens keep the whole stage within view. */
+.pyramid-saved-capture-stage{width:100%;margin:0 auto 10px;min-width:0}
+@media(orientation:landscape) and (max-height:600px){
+ .pyramid-saved-capture-stage{width:min(100%,calc(150dvh - 180px))}
+}
+
+
+/* The wild-card odds share the exact two-column alignment of their actions.
+ * Ball stock is a single quiet pill; the reward values use separate tones. */
+.pyramid-summary-flat .pyramid-ball-count {
+  border:1px solid var(--line);border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 60%,transparent);padding:4px 9px;
+}
+.pyramid-summary-flat .pyramid-recruit-odds {
+  display:grid;grid-template-columns:1.15fr 1fr;gap:6px;
+  align-items:center;text-align:center;padding:0 0 1px;
+}
+.pyramid-summary-flat .pyramid-recruit-odds>span{display:block;text-align:center}
+.pyramid-summary-flat .pyramid-summary-bp>strong{min-width:1ch}
+
+/* Pyramid spacing contract: independent tap surfaces have breathing room.
+ * Preserve the approved pre-climb team picker exactly as it was.
+ * Deliberately connected map paths and non-interactive type pills are unchanged. */
+html body :is(.pyramid-mastery-dialog,.pyramid-reward-picker,.pyramid-mon-details,.pyramid-full-map-dialog) {
+  gap:10px;
+}
+html body .pyramid-mastery-dialog>.pyramid-dialog-heading {
+  gap:8px;padding-bottom:12px!important;
+}
+html body .pyramid-mastery-dialog>.pyramid-dialog-footer {
+  gap:8px;padding-top:10px;
+}
+html body .pyramid-mastery-tabs {gap:6px;padding:5px}
+html body .pyramid-mastery-tabs>button {min-height:44px}
+html body .pyramid-hub-popup .pyramid-hub-links {gap:8px}
+html body .pyramid-hub-popup .pyramid-hub-links>.btn {min-height:44px}
+html body .pyramid-browse-popup .pyramid-roster-grid {gap:9px}
+html body .pyramid-browse-popup .pyramid-roster-filters {gap:8px}
+html body .pyramid-page :is(.pyramid-main-column,.pyramid-side-column,.pyramid-event,.pyramid-growth-choice,.pyramid-cache-options,.pyramid-boons-offered,.pyramid-bag-targets,.pyramid-move-grid,.pyramid-progress-actions,.pyramid-run-actions,.pyramid-supply-grid) {gap:8px}
+html body .pyramid-page .pyramid-team-grid {gap:8px}
+html body .pyramid-page .pyramid-team-member {padding:6px;gap:6px}
+html body .pyramid-page .pyramid-team-member .pyramid-team-mon {padding:5px 2px;border-radius:8px}
+html body .pyramid-page .pyramid-lead-select {border:1px solid var(--line);border-radius:8px;min-height:44px;padding:4px 2px}
+html body .pyramid-page .pyramid-panel-heading {gap:8px;flex-wrap:wrap}
+html body .pyramid-page .pyramid-route.panel {padding:12px;gap:10px}
+html body .pyramid-full-map-dialog.panel {padding:14px;gap:10px}
+html body .pyramid-full-map-scroll {padding:6px 0}
+html body .pyramid-summary-flat .pyramid-recruit-result {gap:10px;padding:10px}
+html body .pyramid-summary-flat :is(.pyramid-recruit-odds,.pyramid-recruit-actions) {gap:8px}
+html body .pyramid-summary-flat .pyramid-ball-options {gap:8px}
+html body .pyramid-summary-flat .pyramid-recruit-swap {gap:6px}
+html body .pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option {
+  border:1px solid var(--line);border-radius:9px;padding:7px 8px;min-height:44px;
+}
+html body .pyramid-summary-flat .pyramid-recruit-swap .pyramid-cache-option:last-child {border-bottom:1px solid var(--line)}
+html body .pyramid-summary-flat .pyramid-keep-team {margin-top:0;min-height:44px}
+html body .pyramid-reward-picker .pyramid-draft {gap:10px}
+html body .pyramid-reward-picker :is(.pyramid-draft-target,.pyramid-draft-target-list,.pyramid-draft-replace-grid) {gap:8px}
+html body .pyramid-shop :is(.compact-item-list,.compact-item-detail,.mart-preview-purchase) {gap:8px}
+html body .pyramid-shop .compact-item-row {padding:6px}
+html body .pyramid-shop .compact-item-summary {border-radius:7px}
+html body .pyramid-shop .compact-item-detail {padding:10px 2px 2px;margin-top:8px}
+html body .pyramid-detail-backdrop .pyramid-detail-scroll {gap:12px;padding:2px 2px 8px}
+html body .pyramid-detail-backdrop :is(.pyramid-detail-action,.pyramid-familiar-facts,.pyramid-bag-targets,.pyramid-move-grid) {gap:8px}
+@media(max-width:350px) {
+  html body .pyramid-page .pyramid-team-member {padding:5px}
+  html body .pyramid-summary-flat .pyramid-recruit-result {padding:8px}
+}
+
+html body .pyramid-page .pyramid-progress-actions[data-shop=true] {top:calc(var(--safe-top,0px) + 56px);padding:6px 0}
+html body :is(.pyramid-mon-details,.pyramid-relic-popup)>.catch-summary-heading {gap:8px;padding-bottom:10px}
+html body .pyramid-detail-backdrop .pyramid-familiar-facts>div {gap:6px}
+html body .pyramid-page :is(.pyramid-relic-offers,.pyramid-relic-icons,.pyramid-path-choices) {gap:8px}
+html body .app .pyramid-page>.pyramid-page-heading {
+  z-index:9;background:var(--bg);padding-bottom:8px;
+}
+html body .pyramid-page .pyramid-progress-actions[data-shop=true] {
+  top:calc(max(6px,var(--rivals-topbar-height,var(--safe-top,0px))) + 52px + 8px);
+  padding:6px 0;
+}
+
+html body .app .pyramid-page:has(.pyramid-progress-actions[data-shop=true])>.pyramid-page-heading {
+  box-shadow:0 18px 0 var(--bg);
+}
+/* Keep scrollable result content inside the padded battle frame: a partially
+ * visible action may be clipped by the inner viewport but never by the border. */
+@media (orientation:portrait) {
+  html body .app .battle-controls.panel:has(.pyramid-summary-flat) {
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  html body .app .battle-controls.panel:has(.pyramid-summary-flat)>.battle-post-turn {
+    flex:1 1 auto;min-height:0;height:auto;overflow:auto;overscroll-behavior:contain;
+    scroll-padding:8px 0;scrollbar-width:none;
+  }
+  html body .app .battle-controls.panel:has(.pyramid-summary-flat)>.battle-post-turn>.pyramid-summary-flat {
+    flex:0 0 auto;
+  }
+}
+html body .battle-controls:has(.pyramid-summary-flat)>.battle-post-turn {gap:10px}
+html body .battle-controls:has(.pyramid-summary-flat)>.battle-post-turn>.breakdown-card {flex:0 0 auto}
+
+@media(orientation:landscape) and (max-height:600px){
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains>span{flex-basis:62px}
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains strong{font-size:.88rem;padding-inline:3px}
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains small{font-size:.66rem}
+}
+.pyramid-final-battle .pyramid-final-hero{margin:0}
+.pyramid-final-battle .pyramid-result-done{display:flex;align-items:center;justify-content:center;gap:6px}
+html body .battle-controls.panel:has(.pyramid-final-battle){min-height:0!important}

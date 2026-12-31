@@ -47,7 +47,7 @@ test("the Passport is inside the Frontier and reads a historical streak without 
   await page.setViewportSize({ width: 393, height: 852 });
   await openFrontier(page);
   const entry = page.getByRole("button",{name:/Frontier Passport/});
-  await expect(entry).toContainText("1/10");
+  await expect(entry).toContainText("1/18");
   const goals = page.getByRole("button",{name:/Goals & Achievements/});
   const tower = page.getByRole("button",{name:/Battle Tower.*Best streak/});
   const radii = await Promise.all([goals,entry,tower].map(el=>el.evaluate(e=>getComputedStyle(e.closest(".frontier-location-card") || e).borderTopLeftRadius)));
@@ -97,7 +97,7 @@ test("Castle uses the real team picker, starts with a chosen lead and enters its
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page);
   await enter(page, "Battle Castle");
-  const prep = page.getByRole("region", { name: "Battle Castle" });
+  const prep = page.getByRole("dialog", { name: "Battle Castle run" });
   await expect(prep.getByRole("region", { name: "Castle service desk" })).toContainText("0 CP");
   await expect(prep.getByRole("button", { name: "Start battle" })).toBeDisabled();
   await prep.getByRole("button", { name: "Mewtwo Full HP" }).click();
@@ -113,7 +113,7 @@ test("Arcade commits the result on a still board before the lead can be chosen",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page);
   await enter(page, "Battle Arcade");
-  const prep = page.getByRole("region", { name: "Battle Arcade" });
+  const prep = page.getByRole("dialog", { name: "Battle Arcade run" });
   await expect(prep.getByRole("group", { name: "Choose your lead Pokémon" })).toHaveCount(0);
   await expect(prep.locator(".arcade-tile.active")).toHaveCount(0);
   await expect(prep.getByRole("button", { name: "Use still board" })).toHaveCount(0);
@@ -133,7 +133,7 @@ test("Arcade commits the result on a still board before the lead can be chosen",
 test("Castle desk displays the retained injury and affordable healing after a win", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page, { castleAfterWin: true });
-  const prep = page.getByRole("region", { name: "Battle Castle" });
+  const prep = page.getByRole("dialog", { name: "Battle Castle run" });
   await expect(prep.getByRole("region", { name: "Castle service desk" })).toContainText("8 CP");
   await expect(prep.getByRole("button", {name: "Mewtwo 114/182 HP"})).toBeVisible();
   await prep.getByRole("button", { name: "Mewtwo 114/182 HP" }).click();
@@ -148,7 +148,7 @@ test("Arcade moving marker can be stopped on a visible Rain tile", async ({ page
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openFrontier(page);
   await enter(page, "Battle Arcade");
-  const prep = page.getByRole("region", { name: "Battle Arcade" });
+  const prep = page.getByRole("dialog", { name: "Battle Arcade run" });
   const button = prep.getByRole("button", { name: "Stop the board", exact: true });
   await expect(button).toBeEnabled();
   // Observe the committed DOM tile and invoke its neighbor in the same task,
@@ -168,4 +168,10 @@ test("Arcade moving marker can be stopped on a visible Rain tile", async ({ page
   await prep.getByRole("button", { name: "Dragonite", exact: true }).click();
   await prep.locator(".frontier-expansion-prep").scrollIntoViewIfNeeded();
   await shot(page, "battle-arcade-rain");
+});
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{
+ await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());
+ await page.addLocatorHandler(page.getByRole("dialog").filter({has:page.getByRole("heading",{name:"Snowpoint Lights",exact:true})}).getByRole("button",{name:"Got it",exact:true}),button=>button.click());
 });

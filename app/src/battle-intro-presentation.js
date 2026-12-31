@@ -25,7 +25,7 @@ export function battleIntroPresentation(battle, friend = false, { player, self, 
   if (!battle || battle.ended || battle.turn !== 1 || battle.waiting) return null;
   const trainer = battle.trainer;
   if (friend) {
-    const format = FRIEND_FORMAT[battle.format] || "Singles";
+    const format = (FRIEND_FORMAT[battle.format] || "Singles") + (["singles","doubles"].includes(battle.format) && battle.selfBalls?.length === 6 && battle.opponentBalls?.length === 6 ? " 6v6" : "");
     const grouped = ["ffa","quads"].includes(battle.format);
     const roster = [...new Set([self?.name || battle.self?.trainer,
       ...(grouped ? [...names, ...(battle.seats || []).map(seat=>seat.trainer || seat.name), ...(battle.introTrainers || []).map(row=>row.name)] : [battle.opponent?.trainer]),
@@ -48,6 +48,16 @@ export function battleIntroPresentation(battle, friend = false, { player, self, 
     const element = battle.opponent?.species ? speciesData(battle.opponent.species)?.types?.[0]?.toLowerCase() : undefined;
     return {kind:"legendary", label:"Legendary encounter", name:battle.environment.location || "A rare presence",
       species:battle.opponent?.species, form:battle.opponent?.form, gender:battle.opponent?.gender, sky, scene:area?.id, element};
+  }
+  if(battle.tower?.facility==="pyramid"&&(trainer?.pyramidChampion===true||battle.tower.champion===true)){
+    const act=trainer?.pyramidAct||battle.tower.act||Math.ceil((battle.tower.battle||10)/10);
+    const roman=["I","II","III"][act-1]||act;
+    const name=trainer?.name||"Act "+roman+" Champion";
+    return {kind:"champion",label:"Battle Pyramid · Act "+roman+" Champion",name,pic:trainer?.pic,first:true,cards:[self,{name,pic:trainer?.pic}].filter(Boolean)};
+  }
+  if(battle.tower?.facility==="pyramid"&&trainer?.pyramidElite===true){
+    return {kind:"elite",label:`Battle Pyramid · ${REGION[trainer.region]||"Regional"} Gym Leader`,
+      name:trainer.name,pic:trainer.pic,specialty:trainer.specialty};
   }
   if (battle.kind !== "trainer") return null;
   if (battle.tower && Object.hasOwn(BRAINS, trainer?.name)) {

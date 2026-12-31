@@ -32,7 +32,8 @@ export function actionPage(action) {
 // Toasts replace each other (only the newest shows); cards stack, newest first, without exact repeats.
 export function addNotice(list, notice) {
   const same = (n) => n.text === notice.text && n.title === notice.title && !n.error === !notice.error;
-  if (list.some(same)) return list;
+  // Repeated successful item uses each deserve a new receipt and success pulse.
+  if (notice.category !== "item-feedback" && list.some(same)) return list;
   const base = notice.tier === "toast" ? list.filter((n) => n.tier !== "toast") : list;
   return [notice, ...base];
 }

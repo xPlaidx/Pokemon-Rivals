@@ -1,4 +1,5 @@
 import { SEASONS } from "./season-calendar.js";
+import { pyramidSeasonInfo } from "./pyramid-seasons.js";
 import { gameDay, nextReset } from "./reset-clock.js";
 import { speciesData,speciesLabel } from "./game-data.js";
 import { applyBuild } from "./builds.js";
@@ -7,6 +8,7 @@ import {speciesAvailable} from "./species-availability.js";
 import { ticketCapacity } from "./ticket-capacity.js";
 import { STACK_MAX } from "./stack.js";
 import { towerOpen } from "./battle-tower.js";
+import { seedOrdinaryFrontierBest } from "./frontier-records.js";
 import { formatOf } from "./frontier-formats.js";
 import { ITEMS } from "./items.js";
 
@@ -24,7 +26,7 @@ export const seasonById = id => SEASONS.find(s=>s.id===id);
 export const stateFor = (p,id) => p.frontierSeasons?.records?.[id] || {};
 const recordFor = (p,id) => ((p.frontierSeasons??={}).records??={})[id]??= {boards:{},claimed:{},side:0,participants:[]};
 export const runOf = (p,f) => (f==="tower"?p.tower:p.tower?.[f])?.run;
-export const activeRun = p => ["tower","factory","hall","castle","arcade"].map(f=>({facility:f,run:runOf(p,f)})).find(x=>x.run);
+export const activeRun = p => ["tower","factory","hall","castle","arcade","pyramid"].map(f=>({facility:f,run:runOf(p,f)})).find(x=>x.run);
 export const boardKey = (f,format) => f+":"+format;
 const gen = n => n<=151?1:n<=251?2:n<=386?3:n<=493?4:0;
 const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -51,7 +53,7 @@ export function prepareSeasonStart(p,facility,body,now=Date.now()) {
   if(ranked) {
     if(body.seasonId!==season.id||facility!==season.facility||(body.format||"singles")!==season.battleFormat) throw Error("That challenge has changed. Reopen Seasons.");
     if(stateFor(p,season.id).entryDay===gameDay(now)) throw Error("Today's ranked entry has been used.");
-    if(activeRun(p)) throw Error("Finish your current streak first.");
+    if(runOf(p,facility)) throw Error("Finish your current streak in this facility first.");
   }
   const facts=rosterFacts(p,Array.isArray(body?.ids)?body.ids:[],body?.builds);
   if(ranked) { const problem=themedRosterProblem(season,facts,body.type); if(problem) throw Error(problem); }
@@ -66,6 +68,12 @@ export function seasonSeed(meta, fallback) {
 }
 export function commitSeasonStart(p,run,meta) {
   if(!meta||!run) return;
+  // Save the pre-ranked ordinary history before marking this ranked entry.
+  // Otherwise a first ever Season start could make old career highs ambiguous.
+  if(meta.ranked){
+    const season=seasonById(meta.id);
+    if(season)seedOrdinaryFrontierBest(p,season.facility,formatOf(run));
+  }
   run.season=meta;
   if(meta.ranked) {
     const r=recordFor(p,meta.id);r.entryDay=meta.day;
@@ -162,8 +170,8 @@ export function acknowledgeSeasonAnnouncement(p,key,now=Date.now()){
 }
 export function seasonView(p,now=Date.now()){
  if(!seasonsEnabled()||p.simulated)return null;
- const s=seasonAt(now),next=nextSeason(now),a=activeRun(p);
- return {unlocked:towerOpen(p),day:gameDay(now),resetAt:nextReset(now),current:s?.id||null,next:next?.id||null,entryUsed:!!s&&stateFor(p,s.id).entryDay===gameDay(now),active:a?{facility:a.facility,id:a.run.season?.id,ranked:!!a.run.season?.ranked,wins:a.run.wins}:null,announcement:seasonAnnouncement(p,now)};
+ const s=seasonAt(now),next=nextSeason(now),a=(s&&runOf(p,s.facility)?{facility:s.facility,run:runOf(p,s.facility)}:activeRun(p));
+ return {unlocked:towerOpen(p),day:gameDay(now),resetAt:nextReset(now),current:s?.id||null,next:next?.id||null,entryUsed:!!s&&stateFor(p,s.id).entryDay===gameDay(now),pyramid:pyramidSeasonInfo(p),active:a?{facility:a.facility,id:a.run.season?.id,ranked:!!a.run.season?.ranked,wins:a.facility==="pyramid"?a.run.cleared:a.run.wins}:null,announcement:seasonAnnouncement(p,now)};
 }
 export function rankRows(players,id,board="featured"){
  const ranked=players.map(p=>({name:p.name,avatar:p.avatar||"red",score:stateFor(p,id).boards?.[board]||0})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));

@@ -114,3 +114,6 @@ test("three-column Hall at large text size keeps labels and final card inside",a
  await expect(dialog.locator(".ct-build-pick").last()).toBeInViewport();
  await expect(dialog.getByRole("button",{name:/Start/})).toBeInViewport();
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

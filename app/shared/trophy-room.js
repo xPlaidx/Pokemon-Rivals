@@ -45,6 +45,9 @@ export function readTrophyRoom(player) {
     const symbols = ["silver","gold"].filter(metal => record?.symbols?.[metal]);
     return best || symbols.length ? [{id:format==="doubles"?`${id}:doubles`:id,name:format==="doubles"?`${name} · Doubles`:name,best,symbols}] : [];
   }));
+  const pyramid=player?.tower?.pyramid;
+  const pyramidSymbols=["silver","gold"].filter(metal=>pyramid?.symbols?.[metal]);
+  if(pyramid?.best||pyramidSymbols.length)frontier.push({id:"pyramid",name:"Pyramid",best:pyramid.best||0,champions:(pyramid.champions||[]).length,symbols:pyramidSymbols});
   const charms = Math.max(0,player?.items?.shinycharm || 0);
   const keepsakes = [
     ...(player?.christmasGift2026?.claimedAt ? [{id:"christmas-2026",name:"Holiday 2026 Keepsake",detail:"Delibird Special Delivery",icon:"gift"}] : []),

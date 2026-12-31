@@ -25,12 +25,12 @@ test('the Frontier lists the Battle Factory and Battle Hall next to the Tower', 
   await openFrontier(page);
   const factory = page.getByRole('button', { name: /Battle Factory/ });
   const hall = page.getByRole('button', { name: /Battle Hall/ });
-  await expect(factory).toContainText('Free run');
+  await expect(factory).toContainText('Free');
   await expect(hall).toContainText('Types beaten');
   for (const width of [320, 393]) {
     await page.setViewportSize({ width, height: 800 });
     for (const card of [factory, hall]) {
-      expect(await card.evaluate(el => { const r = el.getBoundingClientRect(), title = el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost = el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.right <= cost.left; })).toBe(true);
+      expect(await card.evaluate(el => { const r = el.getBoundingClientRect(), title = el.querySelector('.frontier-facility-title').getBoundingClientRect(), cost = el.querySelector('.frontier-facility-cost').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && el.scrollWidth <= el.clientWidth && title.bottom <= cost.top && Math.abs((r.left+r.right-cost.left-cost.right)/2) < 1; })).toBe(true);
     }
   }
 });
@@ -38,6 +38,9 @@ test('the Frontier lists the Battle Factory and Battle Hall next to the Tower', 
 test('Battle Factory: choose 3 of 6 rentals, win, then swap a Pokémon', async ({ page }) => {
   await openFrontier(page);
   await page.getByRole('button', { name: /Battle Factory/ }).click();
+  const formatDialog=page.getByRole('dialog',{name:'Choose your rental format'});
+  await expect(formatDialog).toBeVisible();
+  await formatDialog.getByRole('button',{name:'Choose rentals',exact:true}).click();
   const picker = page.getByRole('dialog', { name: 'Choose your rentals' });
   await expect(picker).toBeVisible();
   await expect(picker.getByRole('list', { name: 'Rental Pokémon' }).getByRole('button')).toHaveCount(6);
@@ -79,7 +82,7 @@ for (const [width, height] of [[320, 740], [393, 852], [852, 393]]) {
     const close = tower.getByRole('button', { name: 'Close', exact: true });
     await expect(close).toBeVisible();
     await expect.poll(() => tower.evaluate(el => {
-      const x = el.querySelector('.catch-summary-heading .icon-button').getBoundingClientRect();
+      const x = el.querySelector('.catch-summary-heading button[aria-label=Close]').getBoundingClientRect();
       const pane = el.getBoundingClientRect();
       const area = el.querySelector('.tower-setup-scroll');
       return {
@@ -165,9 +168,16 @@ for (const [width, height] of [[320, 740], [393, 852], [852, 393]]) {
     await hall.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(hall).toHaveCount(0);
     await page.getByRole('button', { name: /Battle Factory/ }).click();
+    // The rental format/entry-confirmation screen precedes the rental picker.
+    const format = page.getByRole('dialog', { name: 'Choose your rental format' });
+    await expect(format.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+    await format.getByRole('button', { name: 'Choose rentals', exact: true }).click();
     const factory = page.getByRole('dialog', { name: 'Choose your rentals' });
     await expect(factory.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
     await factory.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(factory).toHaveCount(0);
   });
 }
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

@@ -1,5 +1,7 @@
 # Pokémon Rivals game guide
 
+**Current release:** Main 5.8.1 and Beta 5.8.3. [Feature and release details](CURRENT_RELEASE.md).
+
 Updated December 28, 2026 for Main 5.5.0 and Beta 5.5.4. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
@@ -126,3 +128,10 @@ Incubate eggs using time, catches, wild defeats and completed Frontier battles. 
 Use Settings for controls, motion, sound, appearance, idle preferences, notifications, backup and update checks. Keep your save and installer credentials private. Guest play is local; account play and friends require the private game server. Back up local data before updates; install over the existing app, not after deletion. Latest app and server versions are shown in [Current release](CURRENT_RELEASE.md).
 
 [FAQ](FAQ.md) · [Installation](INSTALLATION.md) · [Changelog](../CHANGELOG.md)
+
+## Current Battle Pyramid highlights
+
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.

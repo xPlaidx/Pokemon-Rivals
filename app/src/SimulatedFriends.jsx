@@ -1,9 +1,11 @@
-import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, QUADS_TEAM_SIZE } from "../shared/friend-battle.js";
+import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, QUADS_TEAM_SIZE, friendPool } from "../shared/friend-battle.js";
+import { friendItemProblem } from "../shared/friend-item-clause.js";
 import { TEST_TRAINER } from "../shared/friend-activity.js";
 import React, { useState } from "react";
 import { Sprite, Icon } from "./art";
 export default function SimulatedFriends({
   busy,
+  player,
   blocked,
   onBlocked,
   onChallenge,
@@ -15,6 +17,7 @@ export default function SimulatedFriends({
   const [ffaRivals, setFfaRivals] = useState(["maya", "ethan"]);
   // Quads: one simulated rival is your partner, the other two are the opposing team.
   const [quadsPartner, setQuadsPartner] = useState("test");
+  const itemProblem = player ? friendItemProblem(friendPool(player,"party").slice(0,FRIEND_TEAM_SIZE[style].min).map(mon=>mon.heldItem)) : null;
   const friends = [
     {
       id: "test",
@@ -114,13 +117,14 @@ export default function SimulatedFriends({
               ? `Your first ${FRIEND_TEAM_SIZE.doubles.min} Pokémon face a rival team, two at a time on each side. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`
               : `Your first ${FRIEND_TEAM_SIZE.singles.min} Pokémon face a rival team. Both teams battle at Lv. ${FRIEND_BATTLE_LEVEL}.`}
           </p>
+          {itemProblem && <p className="small" role="status">{itemProblem} Change held items in your party.</p>}
           <div className="button-row">
             <button className="btn secondary" onClick={() => setRival(null)}>
               Cancel
             </button>
             <button
               className="btn primary"
-              disabled={busy || (style === "ffa" && ffaRivals.length !== 2) || (style === "quads" && friends.length < 3)}
+              disabled={busy || !!itemProblem || (style === "ffa" && ffaRivals.length !== 2) || (style === "quads" && friends.length < 3)}
               onClick={() =>
                 blocked
                   ? onBlocked?.()

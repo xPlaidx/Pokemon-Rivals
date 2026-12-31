@@ -8,7 +8,7 @@ export function Snowfall({small=false}) {
   return <div className={`christmas-snow${small?" christmas-snow-card":""}`} aria-hidden="true">{Array.from({length:small?24:26},(_,i)=><i key={i} style={{"--x":`${(i*37+7)%100}%`,"--delay":`-${(i*3.71)%19}s`,"--speed":`${12+(i%7)*2.4}s`,"--size":`${2+i%4}px`,"--drift":`${i%2?22:-22}px`}} />)}</div>;
 }
 export function ChristmasHomeCard({onOpen}) {
-  return <button className="panel christmas-home-card" onClick={onOpen}><span className="christmas-home-gift-icon"><Icon name="gift" size={32}/></span><span><strong>Delibird Special Delivery</strong><small>A little Christmas surprise awaits!</small></span><Icon name="chevron" size={18}/></button>;
+  return <button className="panel christmas-home-card" onClick={onOpen}><span className="christmas-home-gift-icon"><Icon name="gift" size={32}/></span><span><strong>Delibird Special Delivery</strong><small>Open your gift by January 1.</small></span><Icon name="chevron" size={18}/></button>;
 }
 export default function ChristmasGift({player,onClose,onClaim,busy,claimed,error}) {
   const ref=useRef(null);

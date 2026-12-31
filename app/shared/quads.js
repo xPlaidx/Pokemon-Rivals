@@ -12,6 +12,7 @@ import { armBattleBreakdown } from "./battle-breakdown.js";
 import { armGen4Spread } from "./gen4-spread.js";
 import { estimateDamage } from "./trainer-ai.js";
 import { battleEvents, activeView, nameView, useBasePP } from "./battle.js";
+import { friendTurnRecap } from "./friend-turn-recap.js";
 
 export const QUADS_SEATS = ["p1", "p2", "p3", "p4"];
 // Teams: p1 + p3 against p2 + p4 (the engine's own pairing for multi battles).
@@ -213,7 +214,8 @@ export function quadsSnapshot(b, viewer = "p1") {
       active: mon.isActive,
       moves: mon.moveSlots.map((m) => ({ id: m.id, name: m.move, pp: m.pp, maxpp: m.maxpp })),
     })),
-    events: battleEvents(b, viewer),
+    events: battleEvents(b, viewer, partnerOf(viewer)),
+    recap: friendTurnRecap(b, QUADS_SEATS),
     turn: b.turn,
     ended: b.ended,
     winner: b.ended ? quadsWinner(b) : "",

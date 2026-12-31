@@ -101,12 +101,25 @@ function showPokemon(b, mon) {
   }
   if (b.rivalsBreakdown.turns === b.turn) markTurn(b, mon);
 }
-export function armBattleBreakdown(b, { hpUnit = "hp", sides = ["p1", "p2"], restore = false } = {}) {
+export function armBattleBreakdown(b, { hpUnit = "hp", sides = ["p1", "p2"], restore = false, trackSuccessfulMoves = false } = {}) {
   // All live and restored multiplayer instances enter through this
   // shared setup; separate mechanics from the observer below.
   armGen4Spread(b);
   if (!b || armed.has(b) || (restore && !b.rivalsBreakdown)) return b;
-  b.rivalsBreakdown ??= { hpUnit, sides, rows: [], turns: 0 };
+  b.rivalsBreakdown ??= { hpUnit, sides, rows: [], turns: 0, ...(trackSuccessfulMoves?{trackSuccessfulMoves:true}:{}) };
+  if(b.rivalsBreakdown.trackSuccessfulMoves&&b.actions?.useMove){
+    // Observe the simulator's actual move outcome, not merely a selected
+    // button, PP spend, or log line. NOT_FAIL/null (no effect) is excluded.
+    install(b.actions,"useMove",original=>(move,pokemon,...args)=>{
+      const result=original(move,pokemon,...args);
+      if(result===true&&pokemon?.moveThisTurnResult===true){
+        const row=rowOf(b,pokemon),name=typeof move==="string"?b.dex.moves.get(move).name:move?.name;
+        const used=row?.moves.find(m=>moveKey(m.name)===moveKey(name));
+        if(used)used.successfulUses=(used.successfulUses||0)+1;
+      }
+      return result;
+    });
+  }
   armed.add(b);
   for (const side of b.sides) for (const mon of side?.pokemon || []) if (rowOf(b, mon)) trackPokemon(b, mon);
   install(b, "add", original => (...args) => {

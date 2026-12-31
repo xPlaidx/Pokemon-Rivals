@@ -1,3 +1,4 @@
+import {noteCoopCatch} from "./cooperative-research.js";
 import { gameDay, gameWeek } from "./reset-clock.js";
 import { recordItemUse } from "./item-usage.js";
 import {
@@ -930,6 +931,7 @@ export function recordResearch(p, event, now = Date.now()) {
   if (event.kind === "catch") noteJohtoCatch(p, event.area, now);
   // Counters for the newer goals. A species is fresh when no catch or hatch of it is on record (read before it is noted below).
   const sp = speciesData(event.species);
+  if(event.kind==="catch"&&!event.legendary&&sp) noteCoopCatch(p,sp.types,event.coopAt??now);
   if (!event.legendary) {
     const region = areaFor(event.area)?.region;
     if (region) bump(p, `region_${region}`, 1, now);

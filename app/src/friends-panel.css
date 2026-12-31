@@ -34,10 +34,11 @@ html body .friends-panel .friends-heading-actions > .btn {
 .friends-heading-actions > .btn svg { flex: none; }
 @media (max-width: 360px) {
   html body .friends-panel .friends-online { padding-inline: 7px; }
-  .friends-heading-actions .friends-wishlist-button svg { display: none; }
 }
-.battles-heading .battles-messages-button { position: relative; }
-.battles-messages-button .message-count-badge { position: absolute; top: -3px; right: -3px; margin: 0; }
+.friends-heading .friends-messages-button { position: relative; overflow: visible; }
+/* Keep the complete unread pill (including its 2px outline) below the
+   top edge of the native safe-area/header. The 44px envelope stays put. */
+.friends-messages-button .message-count-badge { position: absolute; top: 2px; right: -2px; margin: 0; }
 @media (max-width: 360px) {
   .battles-heading { gap: 6px; }
   .battles-heading-actions { gap: 4px; }
@@ -78,8 +79,16 @@ html body .friends-panel .friend-list .friend-quick-actions > .btn {
   html body .friends-body .friend-open .friend-name :is(.record-line, .presence) { font-size: .68rem; }
 }
 
-.trade-wishlist-own { display: grid; justify-items: start; gap: 6px; }
-.trade-wishlist-own > .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.trade-wishlist-own {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.trade-wishlist-own > [role="group"] { max-width: 100%; min-width: 0; }
+.trade-wishlist-own .trade-wishlist-picks { justify-content: center; }
+.trade-wishlist-own > .btn { min-height: 44px; display: inline-flex; align-items: center; flex: none; gap: 6px; margin: 0; }
 .friend-trade-wants { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .friend-trade-wants > small, .trade-wishlist-selection > small { color: var(--muted); }
 .trade-wishlist-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }

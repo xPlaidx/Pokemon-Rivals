@@ -20,6 +20,8 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
       const context = await browser.newContext({baseURL,viewport,isMobile:true,hasTouch:true});
       cleanup.push(() => context.close());
       const page = await context.newPage();
+      await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));
+      await page.addLocatorHandler(page.locator(".region-unlock-backdrop"), async popup=>popup.getByRole("button",{name:"Later",exact:true}).click());
       await page.route("**/api/**", async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -80,6 +82,8 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
     }
     const verifyEmpty = async (picker) => {
       await expect(picker.getByRole("button", {name:"Pick 6 more · 0 of 6"})).toBeDisabled();
+      await expect(picker.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
+      await picker.getByRole("tab",{name:"Collection"}).click();
       await expect(picker.getByRole("region", {name:"Your party"}).locator('[aria-pressed="true"]')).toHaveCount(0);
     };
     const pickParty = async (picker) => {
@@ -137,17 +141,23 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
     await expect(hostPreview.locator(":scope > span")).toHaveCount(6);
     async function lock(page, card, names) {
       await card.getByRole("button",{name:"Pick lineup"}).click();
+      const dialog = page.getByRole("dialog",{name:`${format} room`});
+      await expect(dialog.getByRole("tab",{name:"Competitive"})).toHaveCount(0);
+      await expect(dialog.getByRole("tab",{name:"Collection"})).toHaveCount(0);
       const roster = page.getByRole("group",{name:"Your revealed roster"});
+      await expect(roster.getByRole("button")).toHaveCount(6);
+      if (saved && page === host) {
+        await expect(dialog.getByRole("button",{name:/^Team /})).toHaveCount(0);
+        await expect(roster.getByRole("button",{name:"Oddish",exact:true})).toHaveCount(0);
+        names = ["Pikachu","Eevee","Pidgey"];
+      }
       for(const name of names) await roster.getByRole("button",{name,exact:true}).click();
-      if (saved && page === host) await checkSavedTeams(page);
       if (withPreview && page === host) {
         await expect(roster.getByRole("button",{name:/^Eevee/})).toContainText("Private lead");
         await expect(roster.getByRole("button",{name:/^Eevee/})).toContainText("Liechi Berry");
         await expect(page.getByRole("radio",{name:"Private lead"})).toHaveCount(0);
         await expect(page.getByLabel("Held item for Eevee",{exact:true})).toHaveCount(0);
-        await page.getByRole("tab",{name:"Competitive"}).click();
         await expect(page.getByRole("button",{name:/Private lead, Eevee/})).toHaveCount(0);
-        await page.getByRole("tab",{name:"Collection"}).click();
         await page.getByRole("group",{name:"Your revealed roster"}).evaluate(el=>el.scrollIntoView({block:"end"}));
         await page.screenshot({path:test.info().outputPath("locked-lineup.png")});
       }
@@ -176,7 +186,7 @@ for (const path of ["Battle Rooms", "direct invite", "saved teams", "refreshed f
       await expect.poll(async()=> (await fixture.ok("rooms",undefined,1)).some(r=>!!r.battle && r.started),{timeout:15000}).toBe(true);
     } else {
       await expect(friend.locator(".battle-layout")).toBeVisible();
-      await host.getByRole("button",{name:"Enter battle",exact:true}).click();
+      await expect(host.locator(".battle-layout")).toBeVisible({timeout:15000});
       await expect(host.locator(".battle-layout")).toBeVisible();
     }
     const [a,b] = await Promise.all([fixture.ok("rooms",undefined,0),fixture.ok("rooms",undefined,1)]);
@@ -207,60 +217,3 @@ async function seedSavedTeams(fixture) {
   }
 }
 
-async function checkSavedTeams(page) {
-  const item = name => page.getByLabel(`Held item for ${name}`, { exact: true });
-  const team = name => page.getByRole("button", { name: `Team ${name}`, exact: true });
-  const review = page.getByRole("dialog", { name: "Review saved team" });
-  const unchanged = async () => {
-    await expect(page.getByRole("button", { name: "Lock lineup · 3 of 3" })).toBeEnabled();
-    await expect(page.locator(".battle-item-name")).toHaveCount(0);
-  };
-  await expect(item("Eevee")).toHaveCount(0);
-  await expect(item("Pidgey")).toHaveCount(0);
-  await page.getByRole("tab", { name: "Competitive" }).click();
-
-  const body = page.locator(".team-setup-body");
-  expect(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await team("Outside").click();
-  await expect(review).toContainText("Not on your revealed roster: Oddish");
-  await expect(review.getByRole("button", { name: "Replace lineup" })).toHaveCount(0);
-  await page.screenshot({ path: test.info().outputPath("out-of-roster.png") });
-  await review.getByRole("button", { name: "Got it" }).click();
-  await expect(team("Outside")).toHaveAttribute("aria-pressed","false");
-  await unchanged();
-
-  await team("Mixed").click();
-  await expect(review).toContainText("Not on your revealed roster: Oddish");
-  await expect(review).toContainText("Pikachu, Eevee");
-  for (const viewport of [{width:320,height:650}, {width:568,height:320}]) {
-    await page.setViewportSize(viewport);
-    await expect(review.getByRole("button", {name:"Replace lineup"})).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: test.info().outputPath(`review-${viewport.width}.png`) });
-  }
-  await page.setViewportSize({width:320,height:650});
-  await review.getByRole("button", { name: "Cancel" }).click();
-  await unchanged();
-
-  await team("Four").click();
-  await expect(review).toContainText("Over the 3-Pokémon limit: Squirtle");
-  await page.keyboard.press("Escape");
-  await expect(team("Four")).toBeFocused();
-  await unchanged();
-
-  await team("Mixed").tap();
-  await expect(review).toBeVisible();
-  await page.touchscreen.tap(5, 5);
-  await expect(team("Mixed")).toBeFocused();
-  await unchanged();
-
-  await team("Mixed").click();
-  await review.getByRole("button", { name: "Replace lineup" }).click();
-  await expect(page.getByRole("button", { name: "Pick 1 more · 2 of 3" })).toBeDisabled();
-  await expect(page.locator(".battle-item-name")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Lead, Eevee, team slot 2" })).toHaveCount(0);
-
-  await team("Full").click();
-  await expect(review).toHaveCount(0);
-  await expect(item("Eevee")).toHaveCount(0);
-  await expect(item("Pidgey")).toHaveCount(0);
-}

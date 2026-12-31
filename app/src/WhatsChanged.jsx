@@ -137,7 +137,7 @@ export default function WhatsChanged({ ready, established, onOpenChange, onTourD
               {entries.map((e, n) => (
                 <section key={e.version} className="rn-version">
                   {n > 0 && <h3>{releaseLabel(e.version)}</h3>}
-                  <NoteList items={e.items} start={n * 4} />
+                  <NoteList items={e.items} version={e.version} start={n * 4} />
                 </section>
               ))}
             </div>

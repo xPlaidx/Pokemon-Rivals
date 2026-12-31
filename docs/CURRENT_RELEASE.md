@@ -1,121 +1,36 @@
-# Current release — December 28, 2026
+# Current release — December 31, 2026
 
-[Explore the full current-build screenshot showcase](SHOWCASE.md).
+[Explore the screenshot showcase](SHOWCASE.md).
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.6.0** | **579** |
-| Beta | **5.6.0** | **580** |
-| Shared game server | 5.5.6 | 577 |
+| Main | **5.8.1** | **619** |
+| Beta | **5.8.3** | **626** |
+| Shared game server | 5.8.3 | 625 |
+| Web | 5.8.3 | — |
 
-The public repository documents privately distributed releases. Both Main and Beta now have the same 5.6.0 gameplay and UI features. Shared server 5.5.6 is unchanged. The prior Beta descriptions below are historical; their changes are now included in Main.
+This is the public game showcase and screened reference for privately distributed releases. The Main and Beta channels have distinct feature sets.
 
-## Rivals 5.6.0 — Main and Beta
+## Main 5.8.1
 
-**Main build 579 · Beta build 580 · shared server build 577.** The latest tested Beta is promoted to Main, and Beta receives the same marketing version with its own signed build. No server restart is required.
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
 
-- **Expedition Focus:** Optional Training, Wildlife and Resource Focus for Standard, Elite and Master trips after Sinnoh Champion; earned EVs and candies, shiny/IV/egg bonuses, RP, money and supplies scale with tier.
-- **Competitive fairness:** Idle Pokémon remain reserved across all battle modes; fewer friend-derived Tower opponents retain exact saved builds; ranked Seasons use generated opponents only. Frontier Doubles progression and Silver Brains are more approachable while Gold, Singles, rewards and rental sets remain unchanged.
-- **Messages:** Searchable friend/group inbox, unread counts and optional Home shortcut, in-battle access, native iOS keyboard on first tap and smoother back swipes. Seasonal notices wait until the Messages screen is closed.
-- **Trainer ID:** Collectible trainer showcase with achievements, collection and badge summaries, quick legacy links, collapsible detail and cosmetic controls, centered Customize.
-- **Pokérus:** Active infections expire after 1–4 local midnights everywhere, including storage; active neighboring battle-party members can spread it and new carriers receive their own countdown. Permanent double EVs and Memories remain. Status pill no longer has extra description.
-- **Interface polish:** Consistent collection corner marks, Journal readiness badges, smoother next-battle transitions, accurate What's New illustrations.
+## Beta 5.8.3 (includes 5.8.2)
 
-The release uses the verified 5.5.6 gameplay runtime unchanged; both packages independently signed and verified. Twelve promotion-specific browser checks passed, including the full illustrated update on three screen sizes, with the previous Beta's 52 server/unit checks and 19 UI checks plus real iOS simulator QA retained.
+- Ascensions: clear a climb with a starting trio to unlock A1–A10, with progressively more challenging battles and summit BP bonuses.
+- Doubles co-op: invite a friend, choose a shared route and fight side by side, with individual expedition teams, supplies, rewards and records.
+- Expedition strategy: expanded relic pool and milestones, paid training and tutors, held-item storage and transfers, compact bag, rare Revives and recovery after the first two Champions.
+- Refined expedition interface: required actions before the map, relic-choice popups, collapsible completed room cards, sprite-only ball selection, clear recruitment into reserves, expandable expedition log and a more readable final recap.
+- Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
+- Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.
 
-
-<p align="center"><img src="images/latest-5.6.0/Trainer-ID.png" width="193" alt="Trainer ID"><img src="images/latest-5.6.0/Messages.png" width="193" alt="Native Messages"><img src="images/latest-5.6.0/Pokerus.png" width="193" alt="Pokérus rotation"></p>
-
-## 5.5.6 · Beta · build 578 · Trainer ID, Messages and Pokérus
-
-**Messages (app):** First tap opens the genuine iOS keyboard. Swiping back with the keyboard open dismisses it and restores the real inbox; a second swipe returns to the same Home scroll position without shifting the permanent header. Seasonal announcements wait until Messages closes. Drafts remain intact.
-
-**Trainer ID (app):** A collectible trainer profile emphasizes portrait, title, level, achievements, Pokédex, badges and shiny collection. Hall of Fame, Trophy Room and Adventure Log are immediately accessible. Progress, preferences, account details and cosmetic purchases are organized in collapsible groups; Customize is centered at the bottom. Existing cosmetics and unlocks remain.
-
-**Pokérus (app + server):** Newly infected Pokémon have their own 1–4 local-midnight countdown. Boxed Pokémon cannot transmit infection but continue counting down. Players can rotate freshly infected Pokémon through their party to sustain the chain, and cured Pokémon permanently retain double battle EVs. Separate idle expedition teams spread only among themselves. The detail screen shows only its active/cured status pill; Memories and collection icons remain. Existing spontaneous infection rate is unchanged.
-
-52 combined server/unit tests and 19 browser checks verified, including one test-fixture retry. An actual iOS 27 simulator XCTest confirmed the one-tap native keyboard and both back swipes. Main app remains 5.5.0 (build 567), shared server 5.5.6 (build 577) is active. No further restart required.
+Latest Beta verification: 205 backend checks and 25 browser checks passed; signed app and matching web deployment verified. Physical-device testing remains recommended.
 
 
-<p align="center"><img src="images/latest-5.5.6/Messages-Keyboard.png" width="193" alt="Native iOS keyboard"><img src="images/latest-5.5.6/Trainer-ID.png" width="193" alt="Trainer ID showcase"><img src="images/latest-5.5.6/Pokerus.png" width="193" alt="Pokérus status pill"></p>
+## 5.8.1 screenshots
 
-## 5.5.5 · Beta · build 576 · Frontier Doubles and native Messages
-
-**App:** Native iOS text entry in Messages removes the web-form arrow/Done toolbar. The system keyboard provides suggestions, emoji, dictation and rounded corners. Interactive back swipe reveals the real inbox or returns to the preserved game screen; drafts are retained and the keyboard settles before navigation.
-
-**Shared server (5.5.5, build 575):** Early Frontier Doubles opponents in Tower, Castle and Arcade use gentler training, items and coordinated tactics, increasing progressively with rounds. Silver Brain battles are less abrupt. Factory early AI is more approachable without changing rental sets, stats or trades. Singles, Gold Brains, exact saved friend builds, rewards and player Pokémon are unchanged.
-
-144 server/unit checks and 6 browser UI checks passed; native iOS simulator compilation passed. Physical-device keyboard and swipe retesting remains recommended. Main app remains 5.5.0 (build 567). The server update is active on both channels; no further restart is required.
-
-
-<img src="images/latest-5.5.5/Messages-Inbox.png" width="193" alt="Updated Messages inbox"><img src="images/latest-5.5.5/Messages-Back-Swipe.png" width="193" alt="Interactive conversation back swipe">
-
-## Beta 5.5.4 — Messages and readiness
-
-- **Messages:** Search conversations with friends and groups, view the latest message and time, and see unread counts. The dedicated full-screen conversation uses game-themed bubbles, grouped dates, a pinned composer, and the existing reactions, quick replies, drafts and mute controls.
-- **Battle access:** Open the envelope during a solo or Frontier battle, in portrait or landscape. Closing Messages returns to the same fight without a battle action.
-- **Unread counts:** Battles tab and message buttons display unread counts. A separate social indicator remains for other notifications. Add the optional Messages Home card in Customize Home.
-- **Journal:** The Home card counts ready uncaught legendary investigations and claimable quest rewards; caught rematches do not create a persistent ready badge.
-- **What's New:** Align highlights with calibrated release screenshots; older uncalibrated images no longer show guessed rectangles.
-- **Expedition Focus:** Removed the “Postgame” wording; eligibility and rewards are unchanged.
-
-<p align="center">
-<img src="images/latest-5.5.4/Messages-Inbox.png" width="193" alt="Inbox with search, message previews and unread badges">
-<img src="images/latest-5.5.4/Messages-Conversation.png" width="193" alt="Full-screen chat">
-<img src="images/latest-5.5.4/Messages-Home.png" width="193" alt="Optional Messages Home card">
-<img src="images/latest-5.5.4/Journal-Ready-Badge.png" width="193" alt="Journal readiness badge">
-</p>
-
-## Beta 5.5.3 — Expedition Focus and Frontier balance
-
-Complete **Expedition Specialization** for 12,000 RP after becoming Sinnoh Champion. Choose one optional focus for an idle expedition, at no additional ticket cost:
-
-| Focus | Standard | Elite | Master |
-| --- | --- | --- | --- |
-| Training, per Pokémon | +32 EVs, 4 family candies | +48 EVs, 6 family candies | +64 EVs, 8 family candies |
-| Shiny pursuit | 2× odds | 3× | 4× |
-| IV specimens | 1 perfect IV | 2 | 3 |
-| Egg search | 25% bonus Rare Egg | 50% | 100% |
-| Research | +600 RP | +1,200 RP | +2,000 RP |
-| Money | +₽25,000 | +₽50,000 | +₽80,000 |
-| Field supplies | 8 Rare Candies; 10% Silver Bottle Cap | 14; 20% | 22; 35% |
-
-Training selects one stat for every expedition Pokémon. Pokérus doubles extra earned EVs, within existing limits. Shiny pursuit and perfect IV effects apply per encounter; shiny odds remain subject to the existing 1-in-25 cap. Training, egg and resource completion bonuses require a full trip with at least 16, 24 or 36 encounters, respectively. Existing tier rewards and catch mechanics remain intact.
-
-<p align="center">
-<img src="images/latest-5.5.4/training.png" width="193" alt="Individual training stat selection">
-<img src="images/latest-5.5.4/wildlife.png" width="193" alt="Wildlife focus">
-<img src="images/latest-5.5.4/resources.png" width="193" alt="Field supply focus">
-</p>
-
-**Tournament fairness:** Ordinary Tower opponents target 85% generated NPCs, 10% community builds, and 5% visiting friend AI when eligible. Ranked Seasons exclude friend-derived opponents. A legal friend-derived build retains its exact moves, IVs, EVs, ability, nature, item and appearance at the standard Tower level 50 regardless of difficulty.
-
-**Idle reservations:** Pokémon assigned to either active trip cannot participate in other battles, including competitive and friend battles. Saved builds remain intact and can be used when the Pokémon returns.
-
-<p align="center">
-<img src="images/latest-5.5.4/away-builds.png" width="340" alt="Two away builds disabled while a third remains selectable">
-<img src="images/latest-5.5.4/away-pokemon.png" width="340" alt="Away Pokémon with disabled Add to team button">
-</p>
-
-## Beta 5.5.1 — Collection and Hunt transition
-
-Favorite, shiny, Pokérus and held-item indicators sit behind the sprite in their respective corners, above level and IV totals. The next-battle transition holds the field until the new arena is ready.
-
-<p align="center">
-<img src="images/latest-5.5.4/Collection-indicators.png" width="193" alt="Collection tile indicators">
-<img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="193" alt="Battle Tower portrait">
-</p>
-
-## Main 5.5.0 — Previous stable channel
-
-Main includes the previous Frontier expansion, Seasons schedule, Hyper Training economy, Elite/Master expeditions, expanded goals and Research Exchange, organized Journal, competitive builds and teams, cinematic spectator mode, battle intro and berry timing improvements, Safari continuous search, faster reward claims, and recovery for stranded Hunt encounters. Main 5.5.0 specifically fixes Hunt summary recovery and next-battle handoffs. The additional Beta app changes above have not yet been promoted.
-
-The first ranked Frontier Season starts January 1, 2027. Each scheduled monthly season offers up to 300 BP from season goals in addition to regular battle rewards, with rotating additional rewards. Ranked entry is daily; ordinary Frontier progress remains separate.
-
-## Testing and distribution
-
-Latest Beta passed 23 targeted server/unit checks and 21 compiled browser checks, including chat delivery, unread status, private group membership, keyboard viewport changes, returning to battles, expeditions and illustration alignment. Physical device playtesting continues. A swipe-back/keyboard transition glitch on iOS was reported after this release; it is under investigation.
-
-All screenshots use synthetic test data. Update through **Settings → App updates** or the private install link supplied to your registered device. No signed IPA, personal save, credentials or private installer URL are provided here.
-
-[Full changelog](../CHANGELOG.md) · [Game guide](GAME_GUIDE.md) · [Installation](INSTALLATION.md)
+<p align="center"><img src="images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
+<p align="center"><img src="images/latest-5.8.1/item.png" width="193" alt="Item"></p>

@@ -1,3 +1,4 @@
+import { FRIEND_BATTLE_PACING, FRIEND_BATTLE_SPEED_LABEL } from "./battle-playback-preferences.js";
 import FilmMoveEffects from "./FilmMoveEffects";
 import {filmPlan} from "./film-move-effects";
 import React, {useEffect,useRef,useState} from "react";
@@ -85,7 +86,8 @@ export default function NeutralBattleFilm({battle,self,opponent,cue,text}){
   },[doubles]);
   useEffect(()=>{
     if(!cue){setActive(false);setPhase("wide");return;}
-    const elapsed=Math.max(0,Date.now()-cue.at), duration=effectPlan?.duration||800, cutAt=Math.max(160,Math.min(duration-90,effectPlan?.impact||390)), remaining=duration-elapsed;
+    const speed=FRIEND_BATTLE_PACING.battleSpeed;
+    const elapsed=Math.max(0,Date.now()-cue.at), duration=(effectPlan?.duration||800)/speed, cutAt=Math.max(160/speed,Math.min(duration-90/speed,(effectPlan?.impact||390)/speed)), remaining=duration-elapsed;
     if(remaining<=0){setActive(false);setPhase("wide");return;}
     setActive(true);
     setPhase(elapsed>=cutAt?"impact":"windup");
@@ -101,7 +103,7 @@ export default function NeutralBattleFilm({battle,self,opponent,cue,text}){
   // It never advances the battle event or adds a playback delay.
   const shot=active&&cue?(phase==="impact"&&cue.damage&&!cue.miss&&targets.length===1?targetSide:actor):narratedSide||"wide";
   const cameraPhase=active?phase:narratedSide?"anticipate":"wide";
-  return <div ref={film} className="film-stage film-director" data-shot={shot} data-phase={cameraPhase} data-spread={active&&targets.length>1} data-format={battle.format} aria-label="Neutral stadium battlefield">
+  return <div ref={film} className="film-stage film-director" data-shot={shot} data-phase={cameraPhase} data-spread={active&&targets.length>1} data-format={battle.format} aria-label="Neutral stadium battlefield" style={{"--film-playback-rate":1/FRIEND_BATTLE_PACING.battleSpeed}}>
     <div className="film-scene">
       <div className="film-sky"/><div className="film-stands"/><div className="film-upper-deck"/><div className="film-lights film-lights-left"/><div className="film-lights film-lights-right"/>
       <div className="film-beam beam-left"/><div className="film-beam beam-right"/><div className="film-haze"/>
@@ -116,6 +118,6 @@ export default function NeutralBattleFilm({battle,self,opponent,cue,text}){
     </div>
     <div className="film-vignette"/><div className="film-grain" aria-hidden="true"/>
     <div className="film-shot-label"><i/>{active&&cue?String(cue.move||"").toUpperCase():narratedSide?"ACTION CAMERA":"WIDE SHOT"}</div>
-    <div className="film-camera-mark">◉ LIVE · 1×</div>
+    <div className="film-camera-mark">◉ LIVE · {FRIEND_BATTLE_SPEED_LABEL}</div>
   </div>;
 }

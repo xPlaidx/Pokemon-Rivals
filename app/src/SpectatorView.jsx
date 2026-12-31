@@ -4,7 +4,9 @@ import { Icon } from "./art";
 import { avatarPortrait } from "./avatar";
 import BattleStage from "./BattleStage";
 import DoublesStage from "./DoublesStage";
+import FriendMessages from "./FriendMessages";
 import "./spectator-battle.css";
+import { FRIEND_BATTLE_SPEED_LABEL } from "./battle-playback-preferences.js";
 import { spectatorPerspective } from "./spectator-perspective.js";
 
 // The normal stages own animation pacing and queue newly resolved events. Joining
@@ -14,12 +16,26 @@ function legacyPresentation(view) {
   const a=side(0), b=side(1), doubles = a.length > 1 || b.length > 1;
   return { spectator:true, side:"p1", kind:"friend", format:doubles?"doubles":"singles", self:a[0], opponent:b[0], selfActive:a, opponentActive:b, turn:view.turn, ended:view.ended, winner:view.winner, events:[] };
 }
-export default function SpectatorView({ id, api, onClose }) {
+export default function SpectatorView({ id, api, onClose, me }) {
   const [view,setView]=useState(null), [error,setError]=useState(""), [presenting,setPresenting]=useState(false), [perspective,setPerspective]=useState(0);
-  const [mode,setMode]=useState(()=>{try{return localStorage.getItem("rivals.spectator-mode.v1")==="cinematic"?"cinematic":"classic"}catch{return "classic"}});
   const [result,setResult]=useState(false), [review,setReview]=useState(false);
   const [requestedPerspective,setRequestedPerspective]=useState(null);
-  const changeMode=next=>{setMode(next);try{localStorage.setItem("rivals.spectator-mode.v1",next)}catch{}};
+  const [chatGroup,setChatGroup]=useState(null), [chatChoices,setChatChoices]=useState(null), [chatBusy,setChatBusy]=useState(false), [chatError,setChatError]=useState("");
+  const messageButton=useRef(null), chatNow=useRef(chatGroup); chatNow.current=chatGroup;
+  const openMessages=async()=>{
+    if(!view?.trainers?.length || !me || chatBusy) return;
+    setChatError("");setChatBusy(true);
+    try {
+      const data=await apiRef.current("groups");
+      const eligible=(data.groups||[]).filter(g=>g.members?.includes(me)&&view.trainers.every(name=>g.members.includes(name)));
+      if(eligible.length===1){setChatGroup(eligible[0]);setChatChoices(null);}
+      else setChatChoices(eligible);
+    } catch { setChatError("Could not load shared groups. Try again.");setChatChoices(null); }
+    finally {setChatBusy(false);}
+  };
+  const closeMessages=()=>{setChatGroup(null);requestAnimationFrame(()=>messageButton.current?.focus());};
+  // Only standard spectating is available now. Ignore and retire old viewer preferences.
+  useEffect(()=>{try{localStorage.removeItem("rivals.spectator-mode.v1")}catch{}},[]);
   // Wait for the last public event to finish playing, rather than announcing the
   // winner when the faster participants submit their final turn.
   useEffect(()=>{
@@ -55,7 +71,7 @@ export default function SpectatorView({ id, api, onClose }) {
     const overflow=document.body.style.overflow;
     document.body.style.overflow="hidden";
     closeButton.current?.focus();
-    const key=e=>{if(e.key==="Escape"){e.preventDefault();closeRef.current?.();}if(e.key==="Tab"){const buttons=[...dialogRef.current.querySelectorAll("button:not([disabled])")];e.preventDefault();const i=buttons.indexOf(document.activeElement);buttons[(i+buttons.length+(e.shiftKey?-1:1))%buttons.length]?.focus();}};
+    const key=e=>{if(chatNow.current)return;if(e.key==="Escape"){e.preventDefault();closeRef.current?.();}if(e.key==="Tab"){const buttons=[...dialogRef.current.querySelectorAll("button:not([disabled])")];e.preventDefault();const i=buttons.indexOf(document.activeElement);buttons[(i+buttons.length+(e.shiftKey?-1:1))%buttons.length]?.focus();}};
     document.addEventListener("keydown",key);
     return ()=>{active=false;clearTimeout(timer);document.body.style.overflow=overflow;document.removeEventListener("keydown",key);before?.focus?.();};
   },[id]);
@@ -63,27 +79,28 @@ export default function SpectatorView({ id, api, onClose }) {
   const battle=publicBattle&&{...publicBattle,spectatorNeutralReverse:perspective===1,selfTrainer:view.trainers[perspective],opponentTrainer:view.trainers[1-perspective]};
   const avatarOf=name=>name===battle?.self?.trainer?battle.selfAvatar:battle?.opponentAvatar;
   const status=result?(view.winner?`${view.winner} won!`:"Battle ended"):view?.ended?"Playing final turn":view?`Live · Turn ${view.turn}`:error?"Unavailable":"Connecting…";
-  const cinematic=mode==="cinematic";
   const resultShowing=result&&!review;
   return createPortal(
-    <div ref={dialogRef} className={`spectator-screen spectator-${mode}${resultShowing?" spectator-result-screen":""}`} role="dialog" aria-modal="true" aria-label="Watch friend battle">
+    <><div ref={dialogRef} inert={!!chatGroup} aria-hidden={chatGroup?true:undefined} className={`spectator-screen spectator-classic${resultShowing?" spectator-result-screen":""}`} role="dialog" aria-modal="true" aria-label="Watch friend battle">
       <header className="spectator-header">
         <div><span className="spectator-kicker"><Icon name="battle" size={18}/> Spectating</span><h2>{view ? view.trainers.join(" vs ") : "Watching battle"}</h2></div>
-        <button type="button" ref={closeButton} className="icon-button" aria-label="Close spectator view" onClick={onClose}><Icon name="close" /></button>
+        <div className="spectator-header-actions">
+          {me&&view&&<button ref={messageButton} type="button" className="icon-button" aria-label="Message shared group" title="Message shared group" disabled={chatBusy} onClick={openMessages}><Icon name="mail" size={20}/></button>}
+          <button type="button" ref={closeButton} className="icon-button" aria-label="Close spectator view" onClick={onClose}><Icon name="close" /></button>
+        </div>
       </header>
       <div className="spectator-content">
-        <div className="spectator-status"><span className="spectator-format">{battle?.format==="doubles"?"Doubles":"Singles"} <span className="spectator-pace" title="Fixed spectator playback speed">1×</span></span><span role="status" className="spectator-live"><i className={result?"finished":""}/>{status}</span></div>
+        <div className="spectator-meta">
+        <div className="spectator-status"><span className="spectator-format">{battle?.format==="doubles"?"Doubles":"Singles"} <span className="spectator-pace" title="Fixed spectator playback speed">{FRIEND_BATTLE_SPEED_LABEL}</span></span><span role="status" className="spectator-live"><i className={result?"finished":""}/>{status}</span></div>
         {error&&<p role="status" className="spectator-error">{error}</p>}
-        {!battle&&!error&&<p className="muted">Preparing battlefield…</p>}
-        {battle&&resultShowing&&<SpectatorResult view={view} onClose={onClose} onReview={()=>setReview(true)}/>}
-        {battle&&!resultShowing&&<div className="spectator-mode-control" role="group" aria-label="Spectator viewing mode">
-          <button type="button" aria-pressed={!cinematic} onClick={()=>changeMode("classic")}>Classic</button>
-          <button type="button" aria-pressed={cinematic} onClick={()=>changeMode("cinematic")}>Cinematic</button>
-        </div>}
-        {battle&&<section className="spectator-field" aria-label="Live battlefield" hidden={resultShowing}>
-          {battle.format==="doubles"?<DoublesStage key={`${id}:${perspective}`} battle={battle} playIntro={false} onPresentationChange={setPresenting} friendBalls avatarOf={avatarOf} cinematic={cinematic}/>:<BattleStage battleKey={`${id}:${perspective}`} battle={battle} playIntro={false} onPresentationChange={setPresenting} friendBalls cinematic={cinematic}/>}
+        {chatError&&<p role="status" className="spectator-chat-choices">{chatError}</p>}
+        {chatChoices&&<section className="spectator-chat-choices panel" aria-label="Shared group conversations">
+          <strong>Shared groups</strong>
+          {chatChoices.length?chatChoices.map(g=><button key={g.id} className="btn secondary" type="button" onClick={()=>{setChatGroup(g);setChatChoices(null);}}>{g.name}</button>):<small>No existing group includes you and both trainers.</small>}
+          <button className="btn secondary" type="button" onClick={()=>setChatChoices(null)}>Close</button>
         </section>}
-        {battle&&!cinematic&&!resultShowing&&!result&&<section className="spectator-match panel" aria-label="Switch spectator viewpoint">
+        {!battle&&!error&&<p className="muted">Preparing battlefield…</p>}
+        {battle&&!resultShowing&&!result&&<section className="spectator-match panel" aria-label="Switch spectator viewpoint">
           <small className="spectator-viewpoint-label">View from</small>
           {view.trainers.map((name,i)=><button key={i} type="button" aria-label={`Watch from ${name}'s side`} aria-pressed={perspective===i}
             className={`spectator-viewpoint${perspective===i?" selected":""}`} onClick={()=>{if(i!==perspective){if(presenting)setRequestedPerspective(i);else setPerspective(i);}else setRequestedPerspective(null);}}>
@@ -91,9 +108,16 @@ export default function SpectatorView({ id, api, onClose }) {
           </button>)}
         </section>}
         {view&&!view.presentation&&!resultShowing&&<p className="muted spectator-note">Live position and HP only until the server supports animations.</p>}
-        {battle&&!resultShowing&&<p className="muted spectator-note">{result?<button type="button" className="btn secondary" onClick={()=>setReview(false)}>View result</button>:cinematic?"Neutral stadium · Live battle recreation":"Watching live. The trainers control their own Pokémon."}</p>}
+        {battle&&!resultShowing&&<p className="muted spectator-note">{result?<button type="button" className="btn secondary" onClick={()=>setReview(false)}>View result</button>:"Watching live. The trainers control their own Pokémon."}</p>}
+        </div>
+        {battle&&resultShowing&&<SpectatorResult view={view} onClose={onClose} onReview={()=>setReview(true)}/>}
+        {battle&&<section className="spectator-field" aria-label="Live battlefield" hidden={resultShowing}>
+          {battle.format==="doubles"?<DoublesStage key={`${id}:${perspective}`} battle={battle} playIntro={false} onPresentationChange={setPresenting} friendBalls avatarOf={avatarOf}/>:<BattleStage battleKey={`${id}:${perspective}`} battle={battle} playIntro={false} onPresentationChange={setPresenting} friendBalls/>}
+        </section>}
       </div>
-    </div>,document.body);
+    </div>
+    {chatGroup&&<FriendMessages key={chatGroup.id} scopedGroup={chatGroup} directOnly api={api} me={me} friends={[]} initialFriend={`group:${chatGroup.id}`} onClose={closeMessages}/>}
+    </>,document.body);
 }
 
 function SpectatorResult({view,onClose,onReview}) {

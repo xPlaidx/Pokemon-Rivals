@@ -59,5 +59,5 @@ export async function battleRoomFixture(cleanup, { seedPlayer } = {}) {
     db.prepare("UPDATE users SET data=? WHERE name=?").run(JSON.stringify(p),name);
   }
   db.close();
-  return { call, ok, names, tokens, base };
+  return { call, ok, names, tokens, base, dataDir:dir };
 }

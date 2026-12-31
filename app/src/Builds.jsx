@@ -7,6 +7,7 @@ import { useAnchoredPicker } from "./surface-motion";
 import { refreshedMotion } from "./refreshed-motion";
 import "./motion-controls.css";
 import { Sprite, FitSprite, Icon } from "./art";
+import RosterOrder,{rosterMonView} from "./RosterOrder";
 import { BackButton } from "./ui";
 import { ItemIcon } from "./item-art";
 import MoveCategory, { MoveStats } from "./MoveCategory";
@@ -33,7 +34,8 @@ const moveName = (id) => catalog.moves[id]?.name || id;
 const nameOf = (c) => c.nickname || speciesLabel(c.species);
 const TYPE_HEX = { Normal: "#a8a878", Fire: "#f08030", Water: "#6890f0", Electric: "#f8d030", Grass: "#78c850", Ice: "#98d8d8", Fighting: "#c03028", Poison: "#a040a0", Ground: "#e0c068", Flying: "#a890f0", Psychic: "#f85888", Bug: "#a8b820", Rock: "#b8a038", Ghost: "#705898", Dragon: "#7038f8", Dark: "#705848", Steel: "#b8b8d0", Fairy: "#ee99ac" };
 const typesOf = (c) => (speciesData(c.species, c.form)?.types || c.types || ["Normal"]).filter(Boolean);
-const tintOf = (c) => TYPE_HEX[typesOf(c)[0]] || "#6a8f86";
+export const buildTintOf = (c) => TYPE_HEX[typesOf(c)[0]] || "#6a8f86";
+const tintOf = buildTintOf;
 // Builds whose Pokémon is gone are hidden (they are cleaned up the next time the save is written).
 export const buildsOf = (p, pokemonId) => (p.builds || []).filter((b) => b.pokemonId === pokemonId && p.party.some((c) => c.id === pokemonId));
 const itemLabel = (id) => (id ? ITEMS[id]?.name || id : "No item");
@@ -133,7 +135,7 @@ function LineupReview({ plan, max, replacing, busy, onApply, onCancel, previewRo
 // Competitive source: saved teams (one tap fills the lineup) and saved builds (tap to bring that Pokémon wearing it).
 // `picked` is the lineup (Pokémon ids, in order) and `builds` the { pokemonId: buildId } worn in this battle only.
 // When the battle brings fewer Pokémon than a team has, the first ones are used and the player is told.
-export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, busy = false, privateLineup = false, previewRoster = false, onChange }) {
+export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, note, busy = false, privateLineup = false, previewRoster = false, compactHelp = false, entryPreview, onChange }) {
   const [reviewId, setReviewId] = useState(null);
   const [used, setUsed] = useState(null);
   const teams = liveTeams(p);
@@ -147,7 +149,7 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
     for (const slot of team.slots) {
       const c = mon(slot.pokemonId);
       if (c && eligible(c)) usable.push(slot);
-      else if (!c || competitiveUnavailable(p, c.id)) unavailable.push(c ? nameOf(c) : "Missing Pokémon");
+      else if (!c || competitiveUnavailable(p, c.id) || note?.(c)) unavailable.push(c ? nameOf(c) : "Missing Pokémon");
       else outside.push(nameOf(c));
     }
     const names = slots => slots.map(s => nameOf(mon(s.pokemonId)));
@@ -189,7 +191,7 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
             {teams.map((t) => (
               <button key={t.id} type="button" className="ct-team-pick" aria-pressed={used?.id === t.id} disabled={busy} aria-label={`Team ${t.name}`} onClick={e => chooseTeam(t, e.currentTarget)}>
                 <strong>{t.name}</strong>
-                <span className="ct-chip-sprites">{t.slots.slice(0, BUILD_TEAM_SLOTS).map((s) => { const c = mon(s.pokemonId); return c ? <Sprite key={s.pokemonId} species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={36} /> : null; })}</span>
+                <span className="ct-chip-sprites">{t.slots.slice(0, BUILD_TEAM_SLOTS).map((s) => { const c = mon(s.pokemonId),shown=c&&(entryPreview?.(c)||c); return shown ? <Sprite key={s.pokemonId} species={shown.species} form={shown.form} gender={shown.gender} shiny={shown.shiny} size={36} /> : null; })}</span>
               </button>
             ))}
           </div>
@@ -201,24 +203,25 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
           )}
         </section>
       )}
-      {previewRoster && <p className="muted small">Build choices stay private and lock when you reveal your roster.</p>}
-      {privateLineup && <p className="muted small">Saved teams select Pokémon only. Their locked builds and held items stay unchanged.</p>}
+      {previewRoster && !compactHelp && <p className="muted small">Build choices stay private and lock when you reveal your roster.</p>}
+      {privateLineup && !compactHelp && <p className="muted small">Saved teams select Pokémon only. Their locked builds and held items stay unchanged.</p>}
       {!privateLineup && list.length > 0 && (
         <section aria-label="Saved builds">
           <h3 className="ct-label">Builds</h3>
           <div className="ct-build-grid">
             {list.map((b) => {
               const c = mon(b.pokemonId);
+              const entry=entryPreview?.(c),shown=entry||c;
               const at = picked.indexOf(c.id);
               const on = at >= 0 && builds[c.id] === b.id;
-              const reason = competitiveUnavailableReason(p,c.id);
+              const reason = competitiveUnavailableReason(p,c.id) || note?.(c);
               const blocked = !eligible(c) || (!picked.includes(c.id) && picked.length >= max && max > 1);
               return (
-                <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(c) }} aria-label={`${b.name}, ${nameOf(c)}${reason ? ", "+reason : on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
-                  <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={48} />
+                <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(shown) }} aria-label={`${b.name}, ${nameOf(c)}${entry?", enters as "+speciesLabel(entry.species)+" level 5":""}${reason ? ", "+reason : on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>
+                  <Sprite species={shown.species} form={shown.form} gender={shown.gender} shiny={shown.shiny} size={48} />
                   <strong>{b.name}</strong>
-                  <small>{nameOf(c)} · {reason || BUILD_LEVEL_LABEL.replace(" ", "\u00a0")}</small>
-                  <ItemLine item={b.item} />
+                  <small>{entry?speciesLabel(entry.species)+" · Lv.\u00a05":nameOf(c)+" · "+(reason||BUILD_LEVEL_LABEL.replace(" ", "\u00a0"))}</small>
+                  {entry?<small>From {nameOf(c)}{reason?" · "+reason:""}</small>:<ItemLine item={b.item} />}
                   {on && <span className="team-picked-order" aria-hidden="true">{at + 1}</span>}
                 </button>
               );
@@ -564,7 +567,7 @@ function TeamEditor({ player: p, team, busy, onClose, onSave }) {
         <span className="small muted">Name</span>
         <input type="text" value={name} maxLength={20} placeholder="Team name" onChange={(e) => setName(e.target.value)} />
       </label>
-      <h3 className="ct-label">Lineup <small className="muted">{slots.length} of {BUILD_TEAM_SLOTS}</small></h3>
+      <div className="roster-order-label-row"><h3 className="ct-label">Lineup <small className="muted">{slots.length} of {BUILD_TEAM_SLOTS}</small></h3><RosterOrder ids={slots.map(s=>s.pokemonId)} getMon={id=>rosterMonView(p,id,{builds:Object.fromEntries(slots.map(s=>[s.pokemonId,s.buildId]))})} onOrder={ids=>setSlots(now=>ids.map(id=>now.find(s=>s.pokemonId===id)).filter(Boolean))} busy={busy} leadCount={0}/></div>
       <p className="muted small ct-note">Save up to {BUILD_TEAM_SLOTS} Pokémon in order. Each battle format keeps its own lineup limit.</p>
       <ol className="ct-lineup">
         {Array.from({ length: BUILD_TEAM_SLOTS }, (_, i) => {
@@ -862,6 +865,7 @@ const IMPORT_EV_LABELS = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. At
 function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, onBuyMart, onBuyBP, onLearnBuildMove, shopBlocked }) {
   const [code, setCode] = useState("");
   const [preset, setPreset] = useState(null);
+  const [name, setName] = useState("");
   const [choice, setChoice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -882,7 +886,7 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
     setUseCurrentEVs(false);
     setConfirmPurchase(null);
   };
-  const canSave = !!resolution && !confirmPurchase;
+  const canSave = !!resolution && !confirmPurchase && !!name.trim();
   const acquire = async (entry) => {
     if (blocked || shopBlocked || inFlight.current || !entry.source) return;
     inFlight.current = true;
@@ -909,6 +913,7 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
       resetChoices();
       setChoice(eligible.length === 1 ? eligible[0].id : "");
       setPreset(next);
+      setName(next.name);
     } catch (e) { setError(e.message); }
   };
   const save = async () => {
@@ -917,7 +922,7 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
     setSaving(true);
     setError("");
     try {
-      const result = await onSave({ pokemonId: pokemon.id, name: preset.name, moves: resolution.moves, item: resolution.item, ...(resolution.training ? { training: resolution.training } : {}) }, { reportError: false });
+      const result = await onSave({ pokemonId: pokemon.id, name: name.trim(), moves: resolution.moves, item: resolution.item, ...(resolution.training ? { training: resolution.training } : {}) }, { reportError: false });
       if (result?.ok) onClose();
       else setError(result?.error || "Couldn’t save the build. Try again.");
     } catch {
@@ -930,7 +935,7 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
   const dismiss = () => { if (!inFlight.current) onClose(); };
   return <Modal title="Import build code" eyebrow="COMPETITIVE BUILDS" editTrigger={trigger} onClose={dismiss}
     footer={preset ? <div className="ct-code-buttons">
-      <button type="button" className="btn" disabled={blocked} onClick={() => { setPreset(null); resetChoices(); }}>Change code</button>
+      <button type="button" className="btn" disabled={blocked} onClick={() => { setPreset(null); setName(""); resetChoices(); }}>Change code</button>
       <button type="button" className="btn primary" disabled={blocked || !canSave} onClick={save}>{saving ? "Saving…" : "Save build"}</button>
     </div> : <button type="button" className="btn primary" disabled={!code.trim() || busy} onClick={review}>Preview build</button>}>
     <div className="ct-code-panel">
@@ -943,8 +948,13 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
       </> : <>
         <div className="ct-code-summary">
           <FitSprite species={preset.species} form={preset.form} size={48} pad={3} />
-          <div><strong>{preset.name}</strong><small>{speciesWithForm(speciesLabel(preset.species), preset.form)}</small></div>
+          <div><strong>{speciesWithForm(speciesLabel(preset.species), preset.form)}</strong><small>Imported preset</small></div>
         </div>
+        <label className="ct-code-field">
+          <span>Build name</span>
+          <input type="text" value={name} maxLength={20} disabled={blocked}
+            placeholder="Build name" autoCapitalize="sentences" onChange={e => setName(e.target.value.replace(/[\u0000-\u001f<>]/g, "").slice(0, 20))} />
+        </label>
         {!pokemon && <><ItemLine item={preset.item} /><MovePills ids={preset.moves} /></>}
         {matches.length ? <label className="ct-code-field">
           <span>Use with your Pokémon</span>

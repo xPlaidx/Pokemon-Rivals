@@ -11,12 +11,13 @@ let sequence = 0;
 export function pushNotice(text, options = {}) {
   const prefs = gamePreferences(),
     category = options.category || "general";
-  if (!options.error && category !== "unlock" && !prefs.inGameNotices) return;
+  // Item receipts are direct action feedback, not background event banners.
+  if (!options.error && !["unlock","item-feedback"].includes(category) && !prefs.inGameNotices) return;
   if (!options.error && category === "general" && !prefs.generalNotices) return;
   if (category === "level" && !prefs.levelNotices) return;
   // Friend alerts buzz once, wherever they land (a card, or a line in an open battle). Haptics settings are honoured by haptic().
   if (category === "social" && !options.error) hapticPattern("friend");
-  if (document.querySelector(".page-battle .battle-stage")) {
+  if (category !== "item-feedback" && document.querySelector(".page-battle .battle-stage")) {
     const message = battleLine(text, options);
     if (!message) return;
     window.dispatchEvent(
@@ -216,12 +217,15 @@ function Toast({ notice, onRemove }) {
     const t = setTimeout(() => onRemove(notice.id), 220);
     return () => clearTimeout(t);
   }, [leaving]);
+  const itemReceipt = notice.category === "item-feedback";
+  const Tag = itemReceipt ? "div" : "button";
   return (
-    <button
-      type="button"
+    <Tag
+      {...(!itemReceipt ? {type:"button"} : {})}
       className={`game-toast${notice.error ? " error" : ""}${leaving ? " leaving" : ""}`}
       role={notice.error ? "alert" : "status"}
-      onClick={() => {
+      data-notice-category={notice.category}
+      onClick={itemReceipt ? undefined : () => {
         runNoticeAction(notice.action);
         setLeaving(true);
       }}
@@ -230,7 +234,7 @@ function Toast({ notice, onRemove }) {
         {notice.error ? "!" : <Icon name={notice.icon || "check"} size={14} />}
       </span>
       <span className="toast-text">{notice.title || notice.text}</span>
-    </button>
+    </Tag>
   );
 }
 export default function Notifications() {
@@ -257,7 +261,7 @@ export default function Notifications() {
       if (seen.current.has(n.id)) continue;
       seen.current.add(n.id);
       if (n.error) continue; // errors already have their own sound and haptic
-      if (n.tier === "toast") haptic("light");
+      if (n.tier === "toast") haptic("light", {distinct:n.category==="item-feedback"});
       else cue("refresh");
     }
   }, [notices]);

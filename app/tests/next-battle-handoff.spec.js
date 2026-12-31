@@ -123,3 +123,6 @@ test("next Tower battle handoff keeps the cover until the new stage is ready", a
     expect(open.current && open.ready || open.intro).toBeTruthy();
   }
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

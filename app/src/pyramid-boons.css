@@ -1,0 +1,19 @@
+/* Boons are blessings, not loot: every benefit keeps its own semantic glyph
+   and category tone wherever it is displayed (including legacy runs). */
+.pyramid-boon-icon.pyramid-boon-glyph {
+ --boon-ink:#ead09c;
+ color:var(--boon-ink);
+ background:color-mix(in srgb,var(--boon-ink) 12%,var(--well));
+ border-color:color-mix(in srgb,var(--boon-ink) 42%,var(--line));
+}
+.pyramid-boon-glyph[data-boon-tone=recovery]{--boon-ink:#91d4b1}
+.pyramid-boon-glyph[data-boon-tone=economy]{--boon-ink:#f3cc86}
+.pyramid-boon-glyph[data-boon-tone=growth]{--boon-ink:#c7b7f6}
+.pyramid-boon-glyph[data-boon-tone=capture]{--boon-ink:#8ad6e9}
+.pyramid-boon-glyph[data-boon-tone=combat]{--boon-ink:#f2aa9f}
+.pyramid-boon-glyph[data-boon-tone=supplies]{--boon-ink:#e9c692}
+.pyramid-boon-glyph[data-boon-tone=exploration]{--boon-ink:#9ebbe9}
+.pyramid-active-boons article{grid-template-columns:36px minmax(0,1fr);align-items:center;gap:8px}
+.pyramid-active-boons article>div{display:grid;gap:3px;min-width:0}
+.pyramid-active-boons article .pyramid-boon-glyph{width:32px;height:32px}
+.pyramid-active-boons article .pyramid-boon-glyph svg{width:20px;height:20px}

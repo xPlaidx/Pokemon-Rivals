@@ -52,3 +52,6 @@ test("format appears only in supported pickers, with four slots and separate rec
  await page.getByRole("button",{name:"Choose rentals"}).click();
  await expect(page.getByText(/Pick 4 of these 6/)).toBeVisible();
 });
+
+// This suite exercises subsequent visits; the dedicated guide suite covers the first-read gate.
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.locator(".frontier-guide").getByRole("button",{name:"Continue",exact:true}),button=>button.click());});

@@ -11,7 +11,7 @@ async function start(page) {
   const errors = [], gameCalls = [], feeds = [];
   const state = { betaStatus: 200, delayed: false, release: null };
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.context().route("https://server.example.test/**", (route) => route.fulfill({ body: "Installer" }));
+  await page.context().route("https://release.example.test/**", (route) => route.fulfill({ body: "Installer" }));
   await page.route("**/api/**", (route) => {
     if (route.request().url().endsWith("/api/health")) return route.fulfill({ json: { ok: true, apiVersion: 1 } });
     gameCalls.push(route.request().url()); return route.abort();
@@ -26,7 +26,7 @@ async function start(page) {
     feeds.push({ beta, auth: route.request().headers().authorization });
     if (beta && state.delayed) await new Promise((resolve) => { state.release = resolve; });
     const status = beta ? state.betaStatus : 200;
-    return route.fulfill({ status, json: status === 200 ? { build: beta ? 219 : 218, version: beta ? "1.0.19" : "1.0.18", notes: [beta ? "Beta preview" : "Main release"], url: `https://server.example.test/install${beta ? "/beta" : ""}` } : {} });
+    return route.fulfill({ status, json: status === 200 ? { build: beta ? 219 : 218, version: beta ? "1.0.19" : "1.0.18", notes: [beta ? "Beta preview" : "Main release"], url: `https://release.example.test/install${beta ? "/beta" : ""}` } : {} });
   });
   await page.addInitScript(({ data }) => {
     localStorage.setItem("rivals.mode", "guest");
@@ -76,7 +76,7 @@ test("only invited testers enable Beta; selected branch persists and opens the m
   const popup = page.waitForEvent("popup");
   await prompt.getByRole("button", { name: "View Update", exact: true }).click();
   const install = await popup;
-  await install.waitForURL("https://server.example.test/install/beta");
+  await install.waitForURL("https://release.example.test/install/beta");
   await install.close();
   await branch.selectOption("main");
   await check(page);

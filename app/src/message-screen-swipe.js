@@ -13,6 +13,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const node = surfaceRef.current, cover = coverRef.current;
     if (!node || !cover) return;
     let drag = null, restore = 0, commitTimer = 0, committing = false;
+    const keyboardActive = () => cover.dataset.chatKeyboard === "true" ||
+      document.documentElement.dataset.rivalsNativeKeyboard === "up" ||
+      document.documentElement.dataset.rivalsMessageEditor === "active" ||
+      !!cover.querySelector("[data-native-editing=true]") ||
+      !!cover.querySelector("textarea:focus,input:focus,[contenteditable=true]:focus");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reset = animate => {
       clearTimeout(restore);
@@ -32,20 +37,34 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       reset(animate);
       if (typeof pointer === "number" && cover.hasPointerCapture?.(pointer)) cover.releasePointerCapture(pointer);
     };
+    const selectionActive = () => {
+      const selection = window.getSelection?.();
+      return !!selection && !selection.isCollapsed;
+    };
     const start = (event, point, id) => {
       if (drag || committing) return;
       suppressUntil.current = 0;
-      if (point.clientX > cover.getBoundingClientRect().left + 28 ||
-          event.target.closest("input,textarea,select,[contenteditable],[data-gesture-lock]") ||
-          node.closest("[data-chat-closing]")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      // A rightward drag can start anywhere in the message surface, except
+      // editing/selection controls or an open action tray. Ordinary button
+      // taps and row taps still work when no drag is claimed.
+      if (!target || target.closest("input,textarea,select,[contenteditable],[data-gesture-lock],.message-composer") ||
+          node.closest("[data-chat-closing]") || selectionActive() ||
+          (id !== "touch" && target.closest(".friend-message p") && getComputedStyle(target).userSelect !== "none")) return;
       reset(false);
-      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width:node.clientWidth};
+      const width=node.clientWidth;
+      const available=Math.max(0,cover.getBoundingClientRect().right-point.clientX);
+      const threshold=Math.max(56,Math.min(100,width*.28,available*.8));
+      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width, threshold, started:performance.now(), keyboard:keyboardActive()};
     };
     const move = (event, point, id) => {
       if (drag?.id !== id) return;
       if (id === "touch" && (!event.cancelable || event.defaultPrevented)) { cancel(); return; }
       const dx = point.clientX - drag.x, dy = Math.abs(point.clientY - drag.y);
       if (!drag.moved) {
+        // A held touch belongs to the long-press/reaction or text-selection
+        // gesture, not back navigation. Don't steal it after its menu opens.
+        if (performance.now()-drag.started>350 || selectionActive()) { cancel(); return; }
         if (dx < -8 || (dy >= 8 && Math.abs(dx) < dy*1.5)) { cancel(); return; }
         if (dx < 12 || dx < dy*1.65) return;
         drag.moved = true;
@@ -55,10 +74,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       drag.dx = Math.max(0, Math.min(drag.width, dx));
       // A software keyboard may independently pan the viewport. Keep its
       // content pinned to that viewport rather than translating a live editor.
-      const keyboard = node.closest("[data-chat-keyboard='true']") ||
-        document.documentElement.dataset.rivalsNativeKeyboard === "up" ||
-        document.documentElement.dataset.rivalsMessageEditor === "active";
-      if (!keyboard && !reduced.matches) {
+      // Latch keyboard involvement for the whole gesture. A native frame can
+      // arrive mid-drag; immediately restore the full opaque surface, even
+      // if the keyboard finishes hiding before the finger is lifted.
+      if (keyboardActive()) { drag.keyboard=true; if(drag.target){reset(false);drag.target=null;} }
+      if (!drag.keyboard && !reduced.matches) {
         cover.dataset.chatDragging="true";
         const offset=Math.min(drag.width,drag.dx);
         // Keep the fixed portal at the layout viewport origin, even when
@@ -71,9 +91,11 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     };
     const end = (id, released) => {
       if (drag?.id !== id) return;
-      const commit = released && drag.moved && drag.dx >= Math.min(100, drag.width*.28);
+      const commit = released && drag.moved && drag.dx >= drag.threshold;
       const hadMove = drag.moved;
-      const target=drag.target,width=drag.width,pointer=drag.id;
+      const keyboard=drag.keyboard || keyboardActive();
+      const target=keyboard?null:drag.target,width=drag.width,pointer=drag.id;
+      if(keyboard)reset(false);
       if(!commit){cancel(hadMove);return;}
       drag=null;committing=true;suppressUntil.current=performance.now()+450;
       if(typeof pointer==="number"&&cover.hasPointerCapture?.(pointer))cover.releasePointerCapture(pointer);
@@ -95,7 +117,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
         document.addEventListener("pointerdown", cleanup, true);
         document.addEventListener("touchstart", cleanup, true);
         const timer = setTimeout(cleanup, 350);
-        const finish=()=>{reset(false);committing=false;flushSync(()=>latest.current?.());};
+        const finish=()=>{reset(false);committing=false;flushSync(()=>latest.current?.({source:"swipe"}));};
         if(target&&!reduced.matches){
           target.style.transition="transform 145ms ease-out";
           target.style.transform=`translate3d(${width}px,0,0)`;
@@ -121,6 +143,13 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const resize = () => { if (window.innerWidth !== width) { width=window.innerWidth; abort(); } };
     const abort = () => { clearTimeout(commitTimer);committing=false;cancel(); };
     const visibility = () => { if (document.hidden) abort(); };
+    const selectionChanged = () => { if(drag && selectionActive()) cancel(drag.moved); };
+    const held = () => { if(drag) cancel(drag.moved); };
+    const keyboardChanged = () => {
+      if(!keyboardActive())return;
+      if(drag){drag.keyboard=true; if(drag.target){reset(false);drag.target=null;}}
+      if(committing){clearTimeout(commitTimer);reset(false);committing=false;flushSync(()=>latest.current?.({source:"swipe"}));}
+    };
     const shield = e => {
       if(committing || (drag?.moved && !cover.contains(e.target))){
         if(e.cancelable)e.preventDefault();
@@ -131,13 +160,19 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     for (const [type,handler] of Object.entries(listeners))
       cover.addEventListener(type,handler,{passive:type!=="touchmove"});
     window.addEventListener("resize",resize);
+    for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.addEventListener(type,keyboardChanged);
     document.addEventListener("visibilitychange",visibility);
+    document.addEventListener("selectionchange",selectionChanged);
+    cover.addEventListener("contextmenu",held);
     return () => {
       cancel();
       clearTimeout(restore);clearTimeout(commitTimer);
       for (const [type,handler] of Object.entries(listeners)) cover.removeEventListener(type,handler);
       window.removeEventListener("resize",resize);
+      for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.removeEventListener(type,keyboardChanged);
       document.removeEventListener("visibilitychange",visibility);
+      document.removeEventListener("selectionchange",selectionChanged);
+      cover.removeEventListener("contextmenu",held);
       for(const type of ["pointerdown","touchstart","click"])document.removeEventListener(type,shield,true);
     };
   }, [surfaceRef,coverRef,screenKey]);

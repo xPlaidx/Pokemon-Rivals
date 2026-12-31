@@ -1,3 +1,4 @@
+import { FRIEND_BATTLE_PACING } from "./battle-playback-preferences.js";
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {FRAME} from "./move-animation-player";
 import {filmPlan,filmParticles,filmSignature} from "./film-move-effects";
@@ -58,7 +59,7 @@ export default function FilmMoveEffects({cue,from,targets,color,actor,ghost=fals
   const draw=()=>{
    if(ended)return;
    try {
-   const elapsed=Math.max(0,Date.now()-cue.at);
+   const elapsed=Math.max(0,Date.now()-cue.at)*FRIEND_BATTLE_PACING.battleSpeed;
    context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,field.width,field.height);
    if(elapsed>=plan.duration+45)return;
    context.imageSmoothingEnabled=false;

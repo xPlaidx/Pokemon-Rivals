@@ -1,0 +1,51 @@
+.pyramid-daycare,.pyramid-daycare-result{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.pyramid-daycare p{margin:0}
+.pyramid-daycare-tabs,.pyramid-daycare-targets,.pyramid-daycare-moves{display:grid;gap:3px;min-width:0}
+html body .pyramid-page .pyramid-daycare-row{display:grid;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:10px;padding:5px 7px;margin:0;box-shadow:none;cursor:pointer}
+html body .pyramid-page .pyramid-daycare-service{grid-template-columns:30px minmax(0,1fr) 19px;min-height:47px}
+.pyramid-daycare-service-icon{display:grid;place-items:center;color:var(--muted)}
+.pyramid-daycare-copy{display:grid;gap:2px;min-width:0}
+.pyramid-daycare-copy>strong{font-size:.84rem;overflow-wrap:anywhere;line-height:1.25}
+.pyramid-daycare-copy>small,.pyramid-daycare-benefit small{font-size:.71rem;line-height:1.2;color:var(--muted)}
+.pyramid-daycare-indicator{display:grid;place-items:center;color:var(--muted)}
+html body .pyramid-page .pyramid-daycare-row[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:none}
+.pyramid-daycare-row[aria-pressed=true] :is(.pyramid-daycare-indicator,.pyramid-daycare-service-icon){color:var(--accent)}
+html body .pyramid-page .pyramid-daycare-row:disabled{opacity:.48;cursor:not-allowed}
+.pyramid-daycare-subhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.pyramid-daycare-subhead strong{font-size:.82rem}
+.pyramid-daycare-subhead small{font-size:.69rem;color:var(--muted);white-space:nowrap}
+html body .pyramid-page .pyramid-daycare-target{grid-template-columns:40px minmax(0,1fr) auto 17px;min-height:54px}
+html body .pyramid-page .pyramid-daycare-target>.sprite{width:40px;height:40px;max-width:100%;flex:none}
+.pyramid-daycare-benefit{display:grid;justify-items:end;gap:2px;text-align:right;font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.pyramid-daycare-benefit small{font-weight:500}
+/* Same two-line name/category/type and PWR/ACC/PP layout as the Move
+   Learner, with a separate 44pt information target inside each card. */
+.pyramid-daycare-moves{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr))}
+html body .pyramid-page .pyramid-daycare-move-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:stretch;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--well);overflow:hidden}
+html body .pyramid-page .pyramid-daycare-move-card[data-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--well))}
+html body .pyramid-page .pyramid-daycare-move-card[data-selected=true][data-replace=true]{border-color:#e98073;background:color-mix(in srgb,#e98073 15%,var(--well))}
+html body .pyramid-page .pyramid-daycare-move-option.move-card-surface{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name type" "stats stats";align-items:center;gap:5px 8px;min-height:57px;min-width:0;width:100%;margin:0;padding:8px 5px 8px 10px;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;box-shadow:none;font:inherit;cursor:pointer}
+html body .pyramid-page .pyramid-daycare-move-option .move-card-heading{font-size:.88rem;gap:5px}
+html body .pyramid-page .pyramid-daycare-move-option .move-stats{gap:4px 9px;font-size:.77rem}
+html body .pyramid-page .pyramid-daycare-move-option .move-stats em{font-size:.64rem;margin-right:3px}
+html body .pyramid-page .pyramid-daycare-move-info{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;margin:0;color:var(--accent);background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer}
+.pyramid-daycare-move-card :is(.pyramid-daycare-move-option,.pyramid-daycare-move-info):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+@media(max-width:340px){
+ html body .pyramid-page .pyramid-daycare-move-option.move-card-surface{gap:5px 6px;padding-left:8px}
+ html body .pyramid-page .pyramid-daycare-move-option .move-card-heading{font-size:.80rem;gap:3px}
+ html body .pyramid-page .pyramid-daycare-move-option .move-card-type{font-size:.61rem;padding-inline:6px}
+ html body .pyramid-page .pyramid-daycare-move-option .move-stats{font-size:.70rem;gap:3px 7px}
+}
+.pyramid-daycare-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;margin-top:2px}
+html body .pyramid-page .pyramid-daycare-actions>.btn{min-height:44px;margin:0;font-size:.81rem;padding:7px 10px}
+.pyramid-daycare-result>strong{display:flex;gap:6px;align-items:center;color:var(--accent)}
+@media(max-width:340px){
+ html body .pyramid-page .pyramid-daycare-row{gap:5px;padding-inline:5px}
+ html body .pyramid-page .pyramid-daycare-target{grid-template-columns:34px minmax(0,1fr) auto 15px}
+ html body .pyramid-page .pyramid-daycare-target>.sprite{width:34px;height:34px}
+ .pyramid-daycare-copy>strong,.pyramid-daycare-benefit{font-size:.77rem}
+ .pyramid-daycare-copy>small,.pyramid-daycare-benefit small{font-size:.66rem}
+}
+@media(orientation:landscape) and (min-width:640px){
+ .pyramid-daycare-targets{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+}

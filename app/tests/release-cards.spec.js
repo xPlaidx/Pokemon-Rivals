@@ -9,7 +9,9 @@ test("grouped release notes use title-and-description cards in the update prompt
   const data = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(data.player, { currentRegion: "kanto", regionChampions: [], regionsOpen: [] });
   data.player.trainerBattles.rival.done = [];
-  await page.setViewportSize({ width: 320, height: 740 });
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.emulateMedia({reducedMotion:"reduce",colorScheme:"dark"});
+  await page.clock.setFixedTime(new Date("2026-12-20T15:00:00Z"));
   // Promotion keeps Beta history, which is shown chronologically but can have a
   // lower version number than the previous Main. Start from the most recent
   // actual upgrade version, not the adjacent history entry.
@@ -20,13 +22,18 @@ test("grouped release notes use title-and-description cards in the update prompt
     localStorage.setItem(key, JSON.stringify(data));
     localStorage.setItem("rivals.whats-changed.v1", seen);
     localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["pokemon", "research", "journal", "quests"]));
-  }, { key: GUEST_KEY, data, seen: previous.version });
+  }, { key: GUEST_KEY, data, seen: "5.7.0" });
   await page.route("**/api/**", route => route.abort());
   await page.goto("/");
   const latest = changelog[0];
   const dialog = page.getByRole("dialog", { name: "What's changed" });
   await expect(dialog.getByRole("heading", { name: releaseLabel(latest.version) })).toBeVisible();
+  await expect(page.locator(".opening-animation")).toHaveCount(0);
   await expect(dialog.locator(".rn-item")).toHaveCount(latest.items.length);
+  await expect(dialog.locator(".rn-feature-group")).toHaveCount(4);
+  await expect(dialog.getByRole("heading",{name:"Battle Pyramid",exact:true})).toHaveCount(1);
+  await expect(dialog.getByRole("region",{name:"Battle Pyramid",exact:true}).locator(".rn-item")).toHaveCount(4);
+  if(process.env.RIVALS_NOTES_QA) await dialog.screenshot({path:process.env.RIVALS_NOTES_QA+"/grouped-update-393.png",scale:"css",animations:"disabled"});
   expect(await dialog.locator(".rn-item").first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await dialog.getByRole("button", { name: "Got it", exact: true }).click();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
@@ -35,6 +42,25 @@ test("grouped release notes use title-and-description cards in the update prompt
   await page.getByRole("button", { name: /^What's New/ }).click();
   const entries = page.locator(".whats-new-entry");
   await expect(entries.first().locator(".rn-item")).toHaveCount(latest.items.length);
+  await expect(entries.first().locator(".rn-feature-group")).toHaveCount(4);
+  const prior=entries.filter({has:page.getByRole("heading",{name:"Version 5.7.3",exact:true})});
+  await expect(prior.locator(".rn-feature-group")).toHaveCount(1);
+  await expect(prior.getByRole("region",{name:"Battle Pyramid",exact:true}).locator(".rn-item")).toHaveCount(5);
+  const mixed=entries.filter({has:page.getByRole("heading",{name:"Version 5.7.1",exact:true})});
+  await expect(mixed.locator(".rn-feature-heading h4")).toHaveText(["Battle Frontier","Battle Pyramid","Friends & Messages","Battles"]);
+  const major=entries.filter({has:page.getByRole("heading",{name:"Version 5.7.0",exact:true})});
+  await expect(major.locator(".rn-feature-heading h4")).toHaveText(["Battle Pyramid","Battle Frontier","Friend battles","General improvements"]);
+  await expect(major.getByRole("region",{name:"Battle Pyramid",exact:true}).locator(".rn-item")).toHaveCount(6);
+  if(process.env.RIVALS_NOTES_QA){
+    await entries.first().screenshot({path:process.env.RIVALS_NOTES_QA+"/grouped-history-393.png",scale:"css",animations:"disabled"});
+    await page.setViewportSize({width:393,height:1100});
+    await mixed.scrollIntoViewIfNeeded();
+    await mixed.screenshot({path:process.env.RIVALS_NOTES_QA+"/grouped-mixed-393.png",scale:"css",animations:"disabled"});
+  }
+  for(const width of [320,852]){
+    await page.setViewportSize({width,height:width===320?568:393});
+    expect(await mixed.evaluate(el=>[...el.querySelectorAll(".rn-feature-group,.rn-item")].every(x=>x.scrollWidth<=x.clientWidth+1))).toBe(true);
+  }
   const itemRelease = entries.filter({ has: page.getByRole("heading", { name: /^Version 2\.0\.31(?: Latest)?$/ }) });
   // Historic entries beyond the eight most recent are intentionally not on this page.
   if (changelog.slice(0, 8).some(e => e.version === "2.0.31")) {

@@ -58,3 +58,21 @@ test("Gen IV spread animations start on the fastest logged target and queue each
  assert.equal(nextSequentialDoublesHit(queue,events[2]),true);
  assert.equal(queue.size,0);
 });
+
+test("older spread snapshots and substitute damage use the same one-impact-per-additional-target plan",()=>{
+ const events=[
+  {kind:"-immune",target:"p2",targetSlot:"a"},
+  {kind:"sub",phase:"hit",target:"p2",targetSlot:"b"},
+  hit("p1","b",42),
+  hit("p2","b",15,true),
+  {kind:"sub",phase:"end",target:"p2",targetSlot:"b"},
+ ];
+ const plan=doublesMoveImpacts({...move(),targetType:"allAdjacent"},events);
+ assert.equal(plan.miss,false);assert.equal(plan.repeatKey,null);
+ assert.equal(plan.primary.targetSlot,"b");
+ const pending=sequentialDoublesTargets(plan);
+ assert.equal(nextSequentialDoublesHit(pending,events[2]),true);
+ assert.equal(nextSequentialDoublesHit(pending,events[3]),false);
+ assert.equal(nextSequentialDoublesHit(pending,events[4]),false);
+ assert.equal(pending.size,0);
+});

@@ -8,7 +8,7 @@ import { avatarPortrait, ALL_AVATARS } from "./avatar";
 export default function FrontierResultCard({
   label, lost, title, subtitle, trainer,
   bp, total, moneyNote, progress, streak, best, newBest,
-  notes = [], footnote, children, onNext, nextLabel = "Continue to next battle", onDone, busy, error,
+  notes = [], footnote, children, onNext, nextLabel = "Continue to next battle", onDone, busy, error, doneLabel, statsLabels = ["Streak", "Best"],
 }) {
   return (
     <section className={`panel battle-rewards-card frontier-result${lost ? " is-lost" : ""}`} aria-label={label}>
@@ -47,8 +47,8 @@ export default function FrontierResultCard({
             </div>
           )}
           <dl className="frontier-result-stats">
-            <div><dt>Streak</dt><dd>{streak}</dd></div>
-            <div className={newBest ? "is-best" : ""}><dt>{newBest ? "New best" : "Best"}</dt><dd>{best}</dd></div>
+            <div><dt>{statsLabels[0]}</dt><dd>{streak}</dd></div>
+            <div className={newBest ? "is-best" : ""}><dt>{statsLabels[1] !== "Best" ? statsLabels[1] : newBest ? "New best" : "Best"}</dt><dd>{best}</dd></div>
           </dl>
           {notes.length > 0 && <ul className="frontier-result-notes">{notes.map(n => <li key={n}>{n}</li>)}</ul>}
           {footnote && <p className="frontier-result-foot">{footnote}</p>}
@@ -57,8 +57,8 @@ export default function FrontierResultCard({
       {children}
       {error && <p className="battle-action-error" role="alert">{error}</p>}
       <div className="frontier-actions">
-        <button type="button" className={`btn ${lost ? "primary" : "secondary"} frontier-rest`} disabled={busy} onClick={onDone}>{lost ? "Back to the Frontier" : "Rest for now"}</button>
         {!lost && onNext && <button type="button" className="btn primary frontier-next" disabled={busy} onClick={onNext}>{nextLabel}</button>}
+        <button type="button" className={`btn ${lost ? "primary" : "secondary"} frontier-rest`} disabled={busy} onClick={onDone}>{doneLabel || (lost ? "Back to the Frontier" : "Rest for now")}</button>
       </div>
     </section>
   );

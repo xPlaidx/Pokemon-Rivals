@@ -51,7 +51,7 @@ export default function WhatsNewPage({ onTourDone }) {
             origin.current = { version: entry.version, scroll: window.scrollY };
             setSelected(entry.version);
           }} />}
-          <NoteList items={entry.items} />
+          <NoteList items={entry.items} version={entry.version} />
         </section>
       ))}
     </div>

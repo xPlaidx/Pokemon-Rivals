@@ -1,0 +1,229 @@
+.coop-research{display:grid;gap:12px;min-width:0}
+.coop-research :is(h2,h3,p){margin:0}
+.coop-group,.coop-objective,.coop-members{margin:0;padding:12px;border-radius:18px;min-width:0}
+.coop-group{display:grid;gap:10px}
+.coop-group-top,.coop-group-meta,.coop-progress-label,.coop-progress-foot,.coop-personal,.coop-week-row{display:flex;align-items:center;gap:9px;justify-content:space-between;min-width:0}
+.coop-group-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--well));color:var(--accent);flex:none}
+.coop-group-title{min-width:0;flex:1;display:grid;gap:3px}
+.coop-group-title>small{font-size:.63rem;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.coop-group-title h2{font-size:1.12rem;line-height:1.15;font-weight:800}
+.coop-manage.btn{min-height:36px;min-width:0;padding:5px 11px;font-size:.78rem;margin:0;flex:none}
+.coop-group-meta{border-top:1px solid var(--line);padding-top:10px;gap:8px;justify-content:start}
+.coop-avatar-stack{display:flex;padding-left:1px;align-items:center;flex:none}
+.coop-avatar-stack>*+*{margin-left:-7px}
+.coop-avatar-stack .avatar{border:2px solid var(--panel,var(--surface));overflow:hidden}
+.coop-empty-seat{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--muted) 75%,transparent);color:var(--muted);background:var(--well)}
+.coop-member-count{flex:1;min-width:0;display:grid;gap:2px}
+.coop-member-count strong{font-size:.84rem;white-space:nowrap}
+.coop-member-count small{font-size:.65rem;color:var(--muted)}
+.coop-pill{display:inline-flex;gap:3px;align-items:center;flex:none;font-size:.65rem;line-height:1.25;font-weight:650;border:1px solid var(--line);border-radius:999px;padding:4px 8px;background:var(--well);color:var(--muted);white-space:nowrap}
+.coop-pill svg{flex:none}
+.coop-pill[data-kind=good]{background:color-mix(in srgb,#68ca99 15%,var(--well));border-color:color-mix(in srgb,#68ca99 36%,var(--line));color:#a2e6bd}
+.coop-pill[data-kind=accent]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.coop-week-row{gap:7px}
+.coop-week-row>h2{font-size:.95rem;line-height:1.2;text-align:left}
+.coop-countdown{display:inline-flex;gap:4px;align-items:center;font-size:.67rem;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.coop-countdown strong{color:var(--text);font-weight:700}
+.coop-section-caption{font-size:.68rem;color:var(--muted)}
+.coop-body-grid,.coop-contributions{display:grid;gap:9px;min-width:0}
+.coop-objective{display:grid;gap:9px;border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+.coop-hero{display:flex;min-width:0;gap:8px;align-items:center;padding:0 1px 9px;border-bottom:1px solid var(--line)}
+.coop-hero-copy{flex:1;min-width:0;display:grid;gap:4px;text-align:left}
+.coop-hero-kicker{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:.62rem;font-weight:750;letter-spacing:.06em}
+.coop-hero h3{font-size:1.32rem;line-height:1.2;font-weight:800}
+.coop-hero p{font-size:.79rem;line-height:1.35;color:var(--muted)}
+.coop-hero-art{flex:none;display:grid;justify-items:center;gap:1px;width:85px;padding:1px 2px 6px;border-radius:14px;background:radial-gradient(ellipse at 50% 64%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 68%);overflow:hidden}
+.coop-hero-art .fit-sprite{max-width:80px;max-height:70px}
+.coop-hero-art .type{font-size:.61rem;padding:2px 7px;border-radius:999px}
+.coop-progress-label{font-size:.79rem;color:var(--muted);align-items:end}
+.coop-progress-label strong{color:var(--text);line-height:1}
+.coop-progress-label b{font-size:1.7rem;letter-spacing:-.02em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.coop-progress-label small{font-size:.92rem;font-weight:700;color:var(--muted)}
+.coop-progressbar{height:10px;border-radius:999px;overflow:hidden;display:flex;background:var(--well);border:1px solid var(--line);min-width:0}
+.coop-progressbar>i{display:block;height:100%;min-width:0;border-right:1px solid color-mix(in srgb,var(--surface) 65%,transparent)}
+.coop-progress-foot{font-size:.71rem;color:var(--muted)}
+.coop-progress-foot strong{color:var(--accent)}
+.coop-personal{padding:9px 10px;background:var(--well);border:1px solid var(--line);border-radius:12px;gap:5px;text-align:left}
+.coop-personal>div{display:grid;gap:4px}
+.coop-personal small{font-size:.70rem;color:var(--muted);font-weight:650}
+.coop-personal strong{font-size:1.08rem;line-height:1.15}
+.coop-personal strong span{font-size:.72rem;color:var(--muted);font-weight:550}
+.coop-milestone-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;min-width:0;padding:3px 0}
+.coop-milestone-strip::before{content:"";height:1px;background:var(--line);position:absolute;left:17%;right:17%;top:18px}
+.coop-milestone-strip>div{display:grid;justify-items:center;gap:3px;position:relative;color:var(--muted);text-align:center}
+.coop-milestone-strip>div[data-reached=true] strong{color:var(--accent)}
+.coop-milestone-mark{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--well);border:1px solid var(--line);position:relative}
+.coop-milestone-strip>div[data-reached=true] .coop-milestone-mark{background:color-mix(in srgb,var(--accent) 19%,var(--well));border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent)}
+.coop-milestone-strip strong{font-variant-numeric:tabular-nums;font-size:.87rem}
+.coop-milestone-strip small{font-size:.65rem}
+.coop-rewards-link.btn{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;min-height:42px;font-size:.86rem}
+.coop-ready-badge{border:1px solid color-mix(in srgb,var(--accent-ink,#102232) 30%,transparent);border-radius:999px;padding:2px 6px;font-size:.68rem;background:color-mix(in srgb,var(--accent-ink,#102232) 10%,transparent)}
+.coop-members{display:grid;gap:0;padding:3px 12px 10px}
+.coop-member{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 0}
+.coop-member+.coop-member{border-top:1px solid var(--line)}
+.coop-member-text{flex:1;display:grid;gap:5px;text-align:left;min-width:0}
+.coop-member-text>strong{font-size:.85rem}
+.coop-mini-track{height:4px;border-radius:999px;overflow:hidden;background:var(--well)}
+.coop-mini-track i{display:block;height:100%;border-radius:999px}
+.coop-member-score{text-align:right;display:grid;gap:2px}
+.coop-member-score strong{font-size:1rem;font-variant-numeric:tabular-nums}
+.coop-member-score small{color:var(--muted);font-size:.64rem}
+.coop-auto-note{display:flex;align-items:flex-start;gap:6px;padding-top:8px;border-top:1px solid var(--line);font-size:.7rem;line-height:1.35;color:var(--muted);text-align:left}
+.coop-auto-note svg{flex:none;color:var(--accent)}
+.coop-sheet{display:grid;gap:11px;max-width:420px;width:100%;padding:15px!important;text-align:left;overflow:auto;max-height:min(90dvh,700px)}
+.coop-sheet-header,.coop-detail-goal,.coop-eligibility,.coop-group-member,.coop-settings-row{display:flex;align-items:center;gap:9px;min-width:0}
+.coop-sheet-header{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.coop-sheet-header>div{flex:1;min-width:0;display:grid;gap:5px}
+.coop-sheet-header .eyebrow{font-size:.65rem;color:var(--accent);letter-spacing:.06em}
+.coop-sheet-header h2{font-size:1.25rem;line-height:1.2;margin:0;text-align:left}
+.coop-detail-goal{padding:9px;background:var(--well);border-radius:14px;border:1px solid var(--line)}
+.coop-detail-goal>div:not(.coop-group-icon){flex:1;min-width:0;display:grid;gap:3px}
+.coop-detail-goal strong{font-size:.9rem;line-height:1.2}
+.coop-detail-goal small{font-size:.71rem;color:var(--muted)}
+.coop-detail-goal .fit-sprite{flex:none}
+.coop-eligibility{padding:10px 11px;border-radius:12px;background:color-mix(in srgb,#68ca99 13%,var(--well));color:#a2e6bd;border:1px solid color-mix(in srgb,#68ca99 32%,var(--line))}
+.coop-eligibility svg{flex:none}
+.coop-eligibility>div{display:grid;gap:4px}
+.coop-eligibility strong{font-size:.87rem}
+.coop-eligibility small{font-size:.71rem;color:var(--muted)}
+.coop-reward-tiers,.coop-group-member-list{display:grid;gap:7px}
+.coop-reward-tier{display:flex;gap:9px;align-items:flex-start;padding:10px;background:var(--well);border:1px solid var(--line);border-radius:13px;min-width:0}
+.coop-reward-tier[data-locked=true]{opacity:.7}
+.coop-tier-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent)}
+.coop-tier-content{display:grid;gap:4px;flex:1;min-width:0}
+.coop-tier-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.coop-tier-head>strong{font-size:.91rem}
+.coop-tier-content>small{font-size:.72rem;color:var(--muted)}
+.coop-reward-tier .reward-chips{display:flex;gap:5px;padding:0;margin:2px 0 0}
+.coop-reward-tier .reward-chip{min-height:27px;font-size:.78rem;padding:3px 8px 3px 4px}
+.coop-sheet-note{margin:0;display:flex;gap:6px;font-size:.75rem;line-height:1.4;color:var(--muted);text-align:left}
+.coop-sheet-note svg{flex:none;color:var(--accent)}
+.coop-sheet>.btn{min-height:44px;margin:0}
+.coop-sheet>.coop-countdown{justify-content:center}
+.coop-group-member{background:var(--well);border-radius:13px;border:1px solid var(--line);padding:9px}
+.coop-group-member>div{flex:1;display:grid;gap:3px;min-width:0}
+.coop-group-member>div strong{font-size:.88rem}
+.coop-group-member>div small,.coop-settings-row small{font-size:.7rem;color:var(--muted)}
+.coop-group-member .btn{min-height:36px;flex:none;margin:0;font-size:.77rem;padding:6px 10px}
+.coop-settings-row{padding:10px 0;border-block:1px solid var(--line);justify-content:space-between}
+.coop-settings-row>div{display:grid;gap:4px;flex:1;font-size:.88rem;min-width:0}
+.coop-toggle{width:48px;height:28px;border-radius:20px;background:var(--well);border:1px solid var(--line);padding:3px;flex:none;display:flex;align-items:center;justify-content:start}
+.coop-toggle[aria-checked=true]{background:var(--accent);justify-content:end}
+.coop-toggle span{width:21px;height:21px;border-radius:50%;background:var(--text)}
+.coop-toggle[aria-checked=true] span{background:var(--accent-ink,#102232)}
+@container (min-width:650px){.coop-body-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.coop-contributions{align-content:start}}
+@media(max-width:350px){.coop-group,.coop-objective{padding:10px;gap:8px}.coop-group-title h2{font-size:1rem}.coop-group-meta{gap:5px}.coop-avatar-stack{transform:scale(.88);transform-origin:left center;margin-right:-12px}.coop-pill{font-size:.58rem;padding:3px 6px}.coop-member-count strong{font-size:.78rem}.coop-countdown{font-size:.61rem}.coop-week-row h2{font-size:.86rem}.coop-hero h3{font-size:1.21rem}.coop-personal{padding:8px}.coop-personal strong span{font-size:.64rem}}
+
+/* Compact the phone view and size by the actual available app width. */
+.coop-research{container-type:inline-size;gap:9px}
+html body .coop-research .coop-group,html body .coop-research .coop-objective{padding:11px 13px}
+.coop-group-icon{width:40px;height:40px}
+.coop-group-title{gap:2px}
+.coop-group-subtitle{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:.66rem;white-space:nowrap}
+.coop-group-subtitle strong{font-weight:650}
+.coop-group-subtitle i{width:3px;height:3px;border-radius:50%;background:var(--muted);margin:0 1px}
+.coop-objective{gap:7px}
+.coop-hero{padding:0 0 7px}
+.coop-hero-art{width:72px;padding:0 0 2px}
+.coop-hero-art .fit-sprite{max-width:67px;max-height:53px}
+.coop-progress-label>div{display:grid;gap:2px}
+.coop-progress-label>div small{font-size:.67rem;line-height:1.1;font-weight:500}
+.coop-personal{padding:7px 9px}
+.coop-milestone-strip{padding:1px 0;gap:3px}
+.coop-milestone-strip::before{top:15px}
+.coop-milestone-mark{width:28px;height:28px}
+.coop-milestone-strip>div{gap:1px}
+.coop-rewards-link.btn{min-height:40px;padding-block:7px}
+html body .coop-research .coop-members{padding:3px 12px 8px}
+.coop-member{padding:6px 0;gap:7px}
+.coop-auto-note{padding-top:7px}
+html body .coop-sheet{gap:8px}
+.coop-sheet-header{padding-bottom:7px}
+.coop-detail-goal{padding:8px}
+.coop-reward-tiers{gap:6px}
+.coop-reward-tier{padding:8px;gap:8px}
+.coop-tier-content{gap:2px}
+.coop-tier-icon{width:32px;height:32px}
+html body .coop-sheet .coop-sheet-note{font-size:.75rem;line-height:1.35;margin:0}
+.coop-sheet-footer{display:grid;gap:6px;position:sticky;bottom:0;padding:6px 0 0;background:var(--panel,var(--surface))}
+.coop-sheet-footer>.btn{margin:0;min-height:42px}
+.coop-sheet-footer>.coop-countdown{justify-content:center}
+@media(max-width:350px){.coop-group-subtitle{font-size:.61rem}.coop-group-title>small{font-size:.56rem;letter-spacing:.03em}.coop-group-icon{width:34px;height:34px}.coop-manage.btn{padding-inline:8px}.coop-hero h3{font-size:1.1rem}}
+@media(orientation:landscape) and (max-height:500px){
+ .coop-body-grid{scroll-margin-top:58px}
+ html body .coop-research .coop-objective{padding:9px 12px;gap:5px}
+ .coop-hero{padding:0 0 5px}
+ .coop-hero h3{font-size:1.13rem}
+ .coop-hero p{font-size:.73rem}
+ .coop-hero-art{width:57px}
+ .coop-hero-art .fit-sprite{max-width:52px;max-height:39px}
+ .coop-hero-art .type{font-size:.56rem;padding:1px 6px}
+ .coop-progress-label b{font-size:1.36rem}
+ .coop-progressbar{height:8px}
+ .coop-personal{padding:6px 8px}
+ .coop-personal>div{display:flex;align-items:center;gap:6px}
+ .coop-personal strong{font-size:.92rem}
+ .coop-personal strong span{font-size:.64rem}
+ .coop-milestone-strip{gap:5px;padding:2px 0}
+ .coop-milestone-strip::before{display:none}
+ .coop-milestone-strip>div{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:3px}
+ .coop-milestone-strip small{grid-column:1 / -1;font-size:.59rem}
+ .coop-milestone-mark{height:24px;width:24px}
+ .coop-rewards-link.btn{min-height:38px}
+}
+
+/* Merged Requests / Projects: keep the actual request and project cards. */
+.combined-research-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.combined-research-title h2{margin:0;font-size:1rem;font-weight:800;line-height:1.2}
+.combined-request-note{margin:-3px 0 0!important;color:var(--muted);font-size:.69rem;line-height:1.4;text-align:left}
+.oak-request-countdown{font-size:.65rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oak-request-countdown strong{color:var(--text);font-weight:700}
+.combined-requests .quest-card{display:grid;gap:6px}
+.combined-requests .quest-head{gap:8px}
+.combined-requests .quest-art{width:40px;height:40px;flex:none}
+.combined-requests .quest-art img{max-width:36px;max-height:36px}
+.combined-requests .quest-titles h2{font-size:.94rem}
+.combined-requests .quest-task{font-size:.75rem}
+.combined-requests .quest-bar{height:5px}
+.combined-requests .quest-reward-label{font-size:.63rem}
+.combined-requests .quest-reward .reward-chip{min-height:25px;font-size:.74rem}
+.combined-requests .oak-request-actions{gap:6px}
+.combined-requests .oak-time{font-size:.67rem;padding:5px 8px}
+.combined-requests .oak-request-actions .btn{flex:none;min-width:70px;min-height:34px;padding:4px 10px;font-size:.77rem}
+.combined-project-break{margin:4px 0 0;justify-content:flex-start;gap:10px;padding-top:4px}
+.combined-project-break>span{height:1px;flex:1;background:var(--line)}
+.combined-project-break h2{white-space:nowrap}
+.combined-completed summary{display:flex;align-items:center;gap:8px}
+.combined-completed summary>span{flex:1;display:flex;align-items:center;gap:7px}
+.combined-completed summary>span svg{color:var(--accent)}
+.combined-completed summary>b{float:none!important;padding:2px 7px;border-radius:999px;border:1px solid var(--line);font-size:.73rem}
+.combined-completed summary>svg{color:var(--muted)}
+.combined-completed[open] summary>svg{transform:rotate(90deg)}
+.combined-completed > p{margin:0 0 12px}
+@media(max-width:350px){.combined-research-title h2{font-size:.89rem}.oak-request-countdown{font-size:.60rem}}
+/* Weekly difficulty is a restrained label, not a separate card. */
+.coop-hero-title{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+.coop-hero-title h3{flex:0 1 auto;min-width:0}
+.coop-difficulty{display:inline-flex;align-items:center;flex:none;padding:3px 7px;border-radius:999px;color:#a2e6bd;background:color-mix(in srgb,#68ca99 16%,var(--well));border:1px solid color-mix(in srgb,#68ca99 35%,var(--line));font-size:.61rem;font-weight:750;white-space:nowrap;line-height:1.2}
+.coop-difficulty[data-tier=advanced]{color:#a9c8ff;background:color-mix(in srgb,#85aaf8 16%,var(--well));border-color:color-mix(in srgb,#85aaf8 35%,var(--line))}
+.coop-difficulty[data-tier=master]{color:#edc578;background:color-mix(in srgb,#e2ad55 15%,var(--well));border-color:color-mix(in srgb,#e2ad55 38%,var(--line))}
+.coop-pill[data-kind=warning]{color:#edc578;background:color-mix(in srgb,#e2ad55 12%,var(--well));border-color:color-mix(in srgb,#e2ad55 35%,var(--line))}
+.coop-eligibility[data-qualified=false]{color:#edc578;background:color-mix(in srgb,#e2ad55 13%,var(--well));border-color:color-mix(in srgb,#e2ad55 32%,var(--line))}
+.coop-objective-icon{display:grid;place-items:center;width:55px;height:49px;background:color-mix(in srgb,var(--accent) 16%,var(--well));color:var(--accent);border-radius:13px}
+.coop-objective-icon-detail{width:43px;height:43px}
+.coop-mode-tag{font-size:.62rem;color:var(--muted);font-weight:650;letter-spacing:.02em}
+@media(max-width:350px){.coop-hero-title{gap:3px}.coop-difficulty{font-size:.56rem;padding:2px 5px}}
+
+/* A cold read has a quiet, geometry-matched placeholder, not a flashing
+   loading heading or made-up scores. Warm reads keep the last real view. */
+.coop-placeholder{pointer-events:none}
+.coop-skeleton{display:block;height:12px;background:color-mix(in srgb,var(--muted) 17%,var(--well));border-radius:8px}
+.coop-skeleton-icon{width:42px;height:42px;flex:none;border-radius:12px}
+.coop-skeleton-lines{display:grid;gap:8px;flex:1;min-width:0}
+.coop-skeleton-lines>i:first-child{width:72%;height:16px}
+.coop-skeleton-lines>i:last-child{width:48%}
+.coop-skeleton-small{width:58px;height:30px;flex:none}
+.coop-skeleton-project{min-height:210px;align-content:start;gap:12px}
+.coop-skeleton-title{width:52%;height:20px}
+.coop-skeleton-project>i:nth-child(2){width:78%}
+.coop-skeleton-block{height:58px;opacity:.72}

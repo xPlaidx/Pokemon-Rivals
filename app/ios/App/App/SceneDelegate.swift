@@ -957,7 +957,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
         window?.makeKeyAndVisible()
         let keyboardCenter = NotificationCenter.default
         for name in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification,
-                     UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardDidHideNotification] {
+                     UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardDidHideNotification] {
             keyboardCenter.removeObserver(self, name: name, object: nil)
             keyboardCenter.addObserver(self, selector: #selector(mainKeyboardChanged(_:)), name: name, object: nil)
         }
@@ -982,6 +982,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler,
                 keyboard.intersection(bounds).height > 40
             if open { visibleHeight = max(1, web.bounds.height - web.convert(keyboard, from: window).intersection(web.bounds).height) }
         }
+        // Native Messages edits outside WKWebView. Give that screen both
+        // opening and closing keyboard animation targets, without making
+        // the rest of the app react early to an anticipated keyboard hide.
+        let finished = hidden || notification.name == UIResponder.keyboardDidChangeFrameNotification
+        let duration = finished ? 0.0 : min(1.0, max(0.0, notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25))
+        let curve = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int ?? 7
+        let phase = finished ? "did" : "will"
+        let nextHeight = Int(visibleHeight.rounded(.down))
+        let viewportWidth = Int(web.bounds.width.rounded())
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('rivals:message-keyboard-motion',{detail:{height:\(nextHeight),viewportWidth:\(viewportWidth),open:\(open),duration:\(duration * 1000),curve:\(curve),phase:'\(phase)'}}));")
         // Ignore close predictions until the system animation has finished.
         if !open && !hidden && notification.name != UIResponder.keyboardDidChangeFrameNotification { return }
         let state = open ? "up" : "down"
@@ -1680,9 +1690,11 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
 // responder (which inserts the previous/next/Done accessory bar). The OS
 // supplies its own keyboard, rounded corners, predictions and dictation.
 @MainActor
-final class RivalsMessageEditor: NSObject, UITextViewDelegate {
+final class RivalsMessageEditor: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
     private weak var web: WKWebView?
     private var editor: UITextView?
+    private var sendTarget: UIButton?
+    private var edgeBack: UIPanGestureRecognizer?
     private var id: String?
     private var maximum = 1000
     private var multiline = true
@@ -1697,6 +1709,10 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
 
     func close(notify: Bool = true) {
         let field = editor, old = id, target = web
+        sendTarget?.removeFromSuperview()
+        sendTarget = nil
+        if let edgeBack { edgeBack.view?.removeGestureRecognizer(edgeBack) }
+        edgeBack = nil
         editor = nil; id = nil; web = nil
         // UIKit may commit an IME composition when it relinquishes focus.
         // Deliver that final text before JS navigates away from the draft.
@@ -1734,7 +1750,7 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             field.keyboardType = .default
             field.keyboardAppearance = payload["dark"] as? Bool == true ? .dark : .light
             field.inputAccessoryView = nil
-            field.accessibilityLabel = multiline ? "Message" : "Text entry"
+            field.accessibilityLabel = multiline ? "Message" : (payload["maxLength"] as? Int == 250 ? "Search conversations" : "Text entry")
             field.isScrollEnabled = true
             parent.addSubview(field)
             layout(payload, web: web, field: field)
@@ -1745,11 +1761,38 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             DispatchQueue.main.async { [weak self, weak field, weak web] in
                 guard let self, let field, let web, self.editor === field, self.id == token else { return }
                 if field.becomeFirstResponder() {
+                    self.installEdgeBack(on: parent, web: web)
                     self.event("opened", id: token, web: web)
                 } else {
                     self.close(notify: false); self.event("failed", id: token, web: web)
                 }
             }
+        } else if action == "transfer" {
+            // Navigation within Messages can change what the keyboard edits
+            // without resigning first responder. Retarget the existing UIKit
+            // view to the inbox search rather than close/open (which briefly
+            // hides the keyboard and shifts WebKit's viewport).
+            guard let previous = payload["previousId"] as? String,
+                  previous == id, self.web === web, let field = editor,
+                  field.isFirstResponder else {
+                event("failed", id: token, web: web); return
+            }
+            if field.markedTextRange != nil { field.unmarkText() }
+            let finalText = String(field.text.prefix(maximum))
+            // Commit the original conversation's final text under its old ID.
+            // All subsequent callbacks belong to the search session.
+            self.id = token
+            maximum = min(1000, max(1, payload["maxLength"] as? Int ?? 250))
+            multiline = payload["multiline"] as? Bool ?? false
+            field.text = String((payload["text"] as? String ?? "").prefix(maximum))
+            field.selectedRange = NSRange(location: field.text.utf16.count, length: 0)
+            field.autocapitalizationType = multiline ? .sentences : .none
+            field.returnKeyType = multiline ? .default : .done
+            field.accessibilityLabel = multiline ? "Message" : "Search conversations"
+            layout(payload, web: web, field: field)
+            web.evaluateJavaScript("document.documentElement.dataset.rivalsMessageEditor='active';document.documentElement.dataset.rivalsMessageEditorId=\(String(reflecting:token));")
+            event("transferred", text: finalText, id: previous, web: web)
+            event("opened", id: token, web: web)
         } else if token == id, let field = editor {
             switch action {
             case "layout": layout(payload, web: web, field: field)
@@ -1761,6 +1804,41 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             }
         }
     }
+    // While UIKit owns the keyboard, also own the physical edge gesture.
+    // Sending that touch through WKWebView first can transfer first responder
+    // to WebKit before JavaScript has a chance to retarget the editor.
+    private func installEdgeBack(on parent: UIView, web: WKWebView) {
+        let gesture = UIPanGestureRecognizer(target: self, action: #selector(nativeEdgeBack(_:)))
+        // Accept the same 28-point gutter as the web gesture rather than
+        // the much narrower system edge (which can miss a normal swipe).
+        gesture.minimumNumberOfTouches = 1
+        gesture.maximumNumberOfTouches = 1
+        gesture.delegate = self
+        gesture.delaysTouchesBegan = true
+        gesture.cancelsTouchesInView = true
+        parent.addGestureRecognizer(gesture)
+        edgeBack = gesture
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === edgeBack, let editor, editor.isFirstResponder, let web else { return false }
+        let x = touch.location(in: web).x
+        return x >= 0 && x <= 28 && touch.view?.isDescendant(of: editor) != true
+    }
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === edgeBack, editor?.isFirstResponder == true,
+              let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+        let velocity = pan.velocity(in: pan.view)
+        let translation = pan.translation(in: pan.view)
+        let direction = abs(velocity.x) > 1 ? velocity : translation
+        return direction.x > 0 && direction.x > abs(direction.y) * 1.5
+    }
+    @objc private func nativeEdgeBack(_ gesture: UIPanGestureRecognizer) {
+        guard gesture.state == .ended, editor?.isFirstResponder == true,
+              let web, let id else { return }
+        let distance = gesture.translation(in: gesture.view).x
+        guard distance >= min(100, web.bounds.width * 0.28) else { return }
+        event("edge-back", id: id, web: web)
+    }
     private func layout(_ payload: [String: Any], web: WKWebView, field: UITextView) {
         guard let parent = web.superview,
               let x = payload["x"] as? Double, let y = payload["y"] as? Double,
@@ -1770,6 +1848,7 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
         let scale = web.bounds.width / CGFloat(viewport)
         let rect = CGRect(x: CGFloat(x)*scale,y: CGFloat(y)*scale,width: CGFloat(width)*scale,height: CGFloat(height)*scale)
         field.frame = web.convert(rect, to: parent)
+        layoutSendTarget(payload, web: web, parent: parent, scale: scale)
         let fontSize = CGFloat(payload["fontSize"] as? Double ?? 16)*scale
         field.font = .systemFont(ofSize: min(32,max(12,fontSize)))
         let padding = payload["padding"] as? [Double] ?? [10,12,10,12]
@@ -1782,6 +1861,42 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
                 field.textColor = UIColor(red: CGFloat(values[0]/255),green: CGFloat(values[1]/255),blue: CGFloat(values[2]/255),alpha: 1)
             }
         }
+    }
+    // UIKit handles a transparent hit target over the app's visible Send
+    // button while editing. Tapping another WKWebView control can otherwise
+    // end native text editing before JS receives the click. The target
+    // neither changes the first responder nor draws a second button.
+    private func layoutSendTarget(_ payload: [String: Any], web: WKWebView, parent: UIView, scale: CGFloat) {
+        guard multiline, let send = payload["sendButton"] as? [String: Any],
+              let x = send["x"] as? Double, let y = send["y"] as? Double,
+              let width = send["width"] as? Double, let height = send["height"] as? Double,
+              [x,y,width,height].allSatisfy({ $0.isFinite }), width > 0, height > 0 else {
+            sendTarget?.removeFromSuperview()
+            sendTarget = nil
+            return
+        }
+        let control: UIButton
+        if let sendTarget {
+            control = sendTarget
+        } else {
+            control = UIButton(type: .custom)
+            control.backgroundColor = .clear
+            // The semantic Send button stays in WebKit for accessibility;
+            // this native overlay only forwards direct touch.
+            control.isAccessibilityElement = false
+            control.accessibilityElementsHidden = true
+            control.addTarget(self, action: #selector(sendFromEditor), for: .touchUpInside)
+            parent.addSubview(control)
+            sendTarget = control
+        }
+        control.frame = web.convert(CGRect(x: CGFloat(x)*scale, y: CGFloat(y)*scale,
+            width: CGFloat(width)*scale, height: CGFloat(height)*scale), to: parent)
+        control.isEnabled = send["enabled"] as? Bool ?? false
+    }
+    @objc private func sendFromEditor() {
+        guard let editor, let id, let web, sendTarget?.isEnabled == true else { return }
+        if editor.markedTextRange != nil { editor.unmarkText() }
+        event("send", text: String(editor.text.prefix(maximum)), id: id, web: web)
     }
     func textViewDidChange(_ textView: UITextView) {
         guard textView === editor, let id, let web else { return }

@@ -6,9 +6,16 @@ export function messageEditor(surface) {
   const active = document.activeElement;
   return surface?.contains(active) && active?.matches?.(editors) ? active : null;
 }
-export function fitMessageViewport({ layoutHeight, baselineHeight = layoutHeight, visualHeight = layoutHeight, visualTop = 0, nativeState, nativeVisibleHeight, editing = false, previouslyOpen = false }) {
+export function fitMessageViewport({ layoutHeight, baselineHeight = layoutHeight, visualHeight = layoutHeight, visualTop = 0, nativeState, nativeVisibleHeight, nativeFrame, editing = false, previouslyOpen = false }) {
   const layout = Math.max(1, Math.round(layoutHeight || 1));
   const cover = Math.max(layout, Math.round(baselineHeight || layout));
+  // UIKit's native editor sits beside WebKit; its keyboard frame is already
+  // expressed in physical WebView coordinates. Do not squeeze the panel a
+  // second time using a stale WebKit visual viewport.
+  if(nativeFrame && Number.isFinite(nativeFrame.height)){
+    const height=Math.max(1,Math.min(cover,Math.round(nativeFrame.height)));
+    return {cover,top:0,height,keyboard:!!nativeFrame.open || cover-height>4 || !!nativeFrame.moving};
+  }
   const measuredVisual = Number.isFinite(visualHeight) && visualHeight > 0 ? Math.min(cover, Math.round(visualHeight)) : layout;
   const measured = nativeState==="up" && Number.isFinite(nativeVisibleHeight) && nativeVisibleHeight>0 ? Math.min(measuredVisual,Math.round(nativeVisibleHeight)) : measuredVisual;
   const shrunk = cover - measured > 50;
@@ -29,4 +36,23 @@ export function messageKeyboardSettled({ nativeState, nativeEditor, domEditor, l
   const full = Math.max(layoutHeight || 0, restingHeight || 0);
   const visible = Number.isFinite(visualHeight) && visualHeight > 0 ? visualHeight : layoutHeight;
   return visible >= full - tolerance && Math.abs(visualTop || 0) <= tolerance;
+}
+
+
+// UIKit reports the target keyboard geometry on "will", not its current
+// presentation frame. Interpolate the native viewport over that same
+// duration. Repeated will-show/will-change for one target must not restart
+// the transition; interrupted frame changes start at the current position.
+export function sampleMessageKeyboardMotion(motion, now) {
+  if(!motion)return null;
+  const progress=motion.duration>0?Math.min(1,Math.max(0,(now-motion.started)/motion.duration)):1;
+  const t=motion.curve===3?progress:motion.curve===1?progress*progress:motion.curve===2?1-(1-progress)**2:progress*progress*(3-2*progress);
+  return {height:motion.from+(motion.to-motion.from)*t,open:motion.open,moving:progress<1};
+}
+export function retargetMessageKeyboardMotion(previous, next, now, currentHeight, reduced=false) {
+  const to=Math.max(1,Number(next.height)||currentHeight);
+  const completed=next.phase==="did" || reduced || !(next.duration>0);
+  if(!completed&&previous?.to===to&&previous.open===!!next.open)return previous;
+  const from=completed?to:(sampleMessageKeyboardMotion(previous,now)?.height??currentHeight);
+  return {from,to,open:!!next.open,started:now,duration:completed?0:Math.min(1000,next.duration),curve:Number(next.curve)};
 }

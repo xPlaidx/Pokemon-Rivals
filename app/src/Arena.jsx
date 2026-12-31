@@ -16,7 +16,7 @@ import {
 import { finalOpponentCue, victoryMusicKind } from "./adaptive-battle-rules.js";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
-import { playbackPreferences } from "./battle-playback-preferences.js";
+import { playbackPreferences, fixedMatchPacing } from "./battle-playback-preferences.js";
 import { gamePreferences } from "./game-preferences";
 import { trace } from "./battle-trace";
 import { textHoldMs } from "./battle-text-timing";
@@ -35,6 +35,7 @@ export default function Arena({
   onIntroStarted,
   onMessage,
   onPresentationChange,
+  onSwitchPresented,
   onImpact,
   onMoveCue,
   onStatus,
@@ -42,7 +43,7 @@ export default function Arena({
   const ref = useRef(),
     gameRef = useRef(),
     callbacks = useRef();
-  callbacks.current = { onMessage, onPresentationChange, onMoveCue, onImpact, onStatus };
+  callbacks.current = { onMessage, onPresentationChange, onSwitchPresented, onMoveCue, onImpact, onStatus };
   useEffect(() => {
     class Field extends Phaser.Scene {
       preload() {
@@ -137,7 +138,7 @@ export default function Arena({
         this.fracNow = {}; // each side's HP bar as a fraction, as the events have drawn it so far
         // Battle speed (Settings > Battle Settings) scales every timer and tween.
         const applySpeed = () => {
-          this.battleSpeed = playbackPreferences(gamePreferences(), !!this.game.registry.get("battle")?.spectator).battleSpeed;
+          this.battleSpeed = playbackPreferences(gamePreferences(), fixedMatchPacing(this.game.registry.get("battle"))).battleSpeed;
           ref.current?.setAttribute("data-playback-speed", String(this.battleSpeed));
           this.time.timeScale = this.battleSpeed;
           this.tweens.timeScale = this.battleSpeed;
@@ -236,13 +237,56 @@ export default function Arena({
         this.game.events.on("snapshot", this.repaint, this);
         this.events.once("shutdown", () => {
           clearTimeout(this.holdTimer);
+          clearTimeout(this.pyramidRevealTimer);
           this.captureComplete?.();
           window.removeEventListener("rivals:throw-ball", this.catchListener);
           this.game.events.off("battle-events", this.receive, this);
           this.game.events.off("snapshot", this.repaint, this);
         });
       }
-      async capture({ ball: kind, trainer, outcome, complete, species }) {
+      pyramidPhase(phase){
+        this.pyramidRecruitPhase=phase;
+        if(ref.current)ref.current.dataset.pyramidRecruitPhase=phase;
+      }
+      showPyramidRecruit(show){
+        const target=this.fighters.opponent;
+        if(!target?.active)return;
+        this.tweens.killTweensOf(target);
+        if(target.homeY!==undefined)target.setY(target.homeY);
+        target.setX(528).setDisplaySize(192,192).clearTint().setAlpha(1).setVisible(show);
+        if(ref.current)ref.current.dataset.pyramidRecruitVisible=String(show);
+      }
+      revealPyramidRecruit(restored=false){
+        const target=this.fighters.opponent;
+        if(!target?.active)return Promise.resolve();
+        this.showPyramidRecruit(true);
+        if(this.reduced||restored){
+          this.pyramidPhase("available");
+          return Promise.resolve();
+        }
+        // Return from the faint's direction with a small, continuous rise,
+        // rather than jumping from an empty field to a fully painted sprite.
+        this.pyramidPhase("recovering");
+        const home=target.homeY??target.y;
+        target.setY(home+26).setAlpha(0);
+        return new Promise(resolve=>this.tweens.add({targets:target,y:home,alpha:1,duration:300,ease:"Cubic.easeOut",onComplete:()=>{
+          this.pyramidPhase("available");resolve();
+        }}));
+      }
+      leavePyramidRecruit(){
+        const target=this.fighters.opponent;
+        this.pyramidPhase("gone");
+        if(!target?.active)return;
+        if(this.reduced){this.showPyramidRecruit(false);return;}
+        this.tweens.killTweensOf(target);
+        this.tweens.add({targets:target,y:target.y+22,alpha:0,duration:180,ease:"Cubic.easeIn",onComplete:()=>this.showPyramidRecruit(false)});
+      }
+      async capture({ ball: kind, trainer, outcome, complete, species, pyramid=false }) {
+        if(pyramid){
+          if(this.capturing||this.pyramidRecruitPhase!=="available"||!this.game.registry.get("battle")?.pyramidCapture){complete();return;}
+          this.capturing=true;this.captureComplete=complete;
+          this.pyramidPhase("capturing");
+        }
         const foe = species ? String(species).toUpperCase() : "The Pokémon";
         const delay = (ms) =>
           new Promise((resolve) => this.time.delayedCall(ms, resolve));
@@ -253,19 +297,24 @@ export default function Arena({
         // Load the ball's picture BEFORE looking at the Pokémon: a picture that was not loaded yet finishes loading with a
         // full redraw of the field, which replaces the Pokémon's image. A target picked up earlier would then be a dead
         // copy: it shrinks and hides while the Pokémon the player sees stays put under the ball.
-        const texture = await loadThrownBall(this, kind);
+        const preloaded=pyramid?({basic:"poke-ball",great:"great-ball",ultra:"ultra-ball"})[kind]:null;
+        const texture = preloaded&&this.textures.exists(preloaded)?preloaded:await loadThrownBall(this, kind);
         const target = this.fighters.opponent;
         if (!target) {
-          complete();
+          this.capturing=false;this.captureComplete=null;complete();
           return;
         }
         // Settle the Pokémon: a move animation or entry frame still running would carry it off its spot (or put its size
         // back) while the ball closes on it.
+        // The ready Pyramid target is already at its stable presentation
+        // frame. Do not redraw/reveal it a second time on Throw.
         this.tweens.killTweensOf(target);
         target.setDisplaySize(192, 192);
-        const baseScale = target.scaleX;
+        const baseScale = target.scaleX, baseScaleY=target.scaleY;
+        const compactScale=pyramid?baseScale*.1:.1, compactScaleY=pyramid?baseScaleY*.1:.1;
         if (target.homeY !== undefined) target.setY(target.homeY);
         target.setAlpha(1).clearTint();
+        if(pyramid)target.setVisible(true);
         const endX = target.x,
           standY = target.y,
           // The ball closes on the middle of the Pokémon as it is drawn (feet at standY, so a flier or a tall one differs).
@@ -279,8 +328,11 @@ export default function Arena({
         ref.current.dataset.ballThrow = "true";
         ref.current.dataset.captureBall = kind;
         ref.current.dataset.capturePhase = "throw";
+        if(pyramid)ref.current.dataset.pyramidBallVisible="true";
+        delete ref.current.dataset.captureRocks;
         playBattleEffect("se_ball_throw");
         haptic("light");
+        let keepBall=false;
         try {
           if (!this.reduced) {
             await new Promise((resolve) =>
@@ -311,13 +363,15 @@ export default function Arena({
             // The Pokémon is drawn from its feet, so it also rises to the ball: it shrinks INTO the ball, not into the ground.
             await tween({
               targets: target,
-              scaleX: 0.1,
-              scaleY: 0.1,
-              y: midY,
+              scaleX: compactScale,
+              scaleY: compactScaleY,
+              // The sprite's origin is its feet; its center meets the ball.
+              y: pyramid?midY+target.displayHeight*.05:midY,
               alpha: 0,
               duration: 200,
             });
             target.setVisible(false);
+            if(pyramid)ref.current.dataset.pyramidRecruitVisible="false";
             await tween({
               targets: ball,
               y: landedBallY,
@@ -327,10 +381,19 @@ export default function Arena({
           } else {
             ball.setPosition(endX, landedBallY);
             target.setVisible(false);
+            if(pyramid)ref.current.dataset.pyramidRecruitVisible="false";
           }
           const result = await outcome;
           if (result.error) {
-            target.setVisible(true).setAlpha(1).setScale(baseScale).setY(standY).clearTint();
+            if(pyramid){
+              // A disputed response cannot create another throw. Restore
+              // presentation once, then the caller reads authoritative state.
+              ball.setVisible(false);ref.current.dataset.pyramidBallVisible="false";
+              target.setVisible(true).setAlpha(0).setScale(compactScale,compactScaleY).setY(landedBallY+192*.05).clearTint();
+              if(this.reduced)target.setAlpha(1).setScale(baseScale,baseScaleY).setY(standY);
+              else await tween({targets:target,scaleX:baseScale,scaleY:baseScaleY,y:standY,alpha:1,duration:220});
+              this.pyramidPhase("available");ref.current.dataset.pyramidRecruitVisible="true";
+            }else target.setVisible(true).setAlpha(1).setScale(baseScale).setY(standY).clearTint();
             return;
           }
           ref.current.dataset.capturePhase = "rocking";
@@ -362,26 +425,47 @@ export default function Arena({
             ball.setTint(0xe2e8c7);
             if (!this.reduced)
               this.shinyStars({ x: endX, y: ground + 65, active: true });
-            await delay(this.reduced ? 100 : 320);
+            // Keep the caught ball on the field for this completed receipt;
+            // do not delete it at the precise frame that the summary changes.
+            if(pyramid){keepBall=true;this.pyramidCaughtBall=ball;this.pyramidPhase("caught");}
+            await delay(this.reduced ? 100 : pyramid?Math.max(320,textHoldMs(`Gotcha! ${foe} was caught!`,false,false,false)*this.battleSpeed):320);
           } else {
             ref.current.dataset.capturePhase = "breakout";
             playBattleEffect("se_ball_open");
             haptic("strong");
-            target.setVisible(true).setAlpha(0).setScale(0.1).setY(ground).clearTint();
-            if (this.reduced) target.setAlpha(1).setScale(baseScale).setY(standY);
+            // A failed ball opens first; the Pokémon expands out of its
+            // center. Never leave a second closed ball underneath the Pokémon.
+            if(pyramid){ball.setVisible(false);ref.current.dataset.pyramidBallVisible="false";}
+            target.setVisible(true).setAlpha(0).setScale(compactScale,compactScaleY).setY(pyramid?landedBallY+192*.05:ground).clearTint();
+            if (this.reduced) target.setAlpha(1).setScale(baseScale,baseScaleY).setY(standY);
             else
               await tween({
                 targets: target,
                 scaleX: baseScale,
-                scaleY: baseScale,
+                scaleY: baseScaleY,
                 y: standY,
                 alpha: 1,
                 duration: 220,
               });
             this.announce(`Oh no! ${foe} broke free!`);
+            if(pyramid){
+              ref.current.dataset.pyramidRecruitVisible="true";
+              await delay(this.reduced?80:Math.max(450,textHoldMs(`Oh no! ${foe} broke free!`,false,false,false)*this.battleSpeed));
+              if(result.fled){
+                ref.current.dataset.capturePhase="fled";
+                this.announce(`${foe} fled!`);
+                if(!this.reduced)await tween({targets:target,x:830,alpha:0,duration:360,ease:"Cubic.easeIn"});
+                this.showPyramidRecruit(false);this.pyramidPhase("gone");
+                await delay(this.reduced?80:Math.max(350,textHoldMs(`${foe} fled!`,false,false,false)*this.battleSpeed));
+              }else if(result.exhausted){
+                if(!this.reduced)await tween({targets:target,alpha:0,y:standY+22,duration:180});
+                this.showPyramidRecruit(false);this.pyramidPhase("gone");
+              }else this.pyramidPhase("available");
+            }
           }
         } finally {
-          ball.destroy();
+          if(!keepBall){ball.destroy();if(pyramid&&ref.current)ref.current.dataset.pyramidBallVisible="false";}
+          this.capturing=false;
           this.captureComplete = null;
           complete();
         }
@@ -509,7 +593,7 @@ export default function Arena({
       }
       announce(text, faintHandoff = false) {
         // However fast the battle runs, a line stays up until it has been typed out and read (see playNext).
-        this.holdUntil = performance.now() + textHoldMs(text, this.reduced, faintHandoff, !!this.game.registry.get("battle")?.spectator);
+        this.holdUntil = performance.now() + textHoldMs(text, this.reduced, faintHandoff, fixedMatchPacing(this.game.registry.get("battle")));
         trace("text", { text });
         callbacks.current.onMessage(text);
       }
@@ -649,7 +733,7 @@ export default function Arena({
         });
       }
       playNext() {
-        if (this.playing) return;
+        if (this.playing || this.capturing) return;
         // Do not replace the line on screen before it has finished typing: battle speed only speeds up the animations.
         const wait = (this.holdUntil || 0) - performance.now();
         if (wait > 0) {
@@ -660,14 +744,25 @@ export default function Arena({
             }, wait + 5);
           return;
         }
+        // A switch receipt is presented only after both its animation and
+        // narration have completed, immediately before the next queued event.
+        // This is not a turn-complete receipt and cannot unlock actions.
+        if (this.presentedSwitchReceipt) {
+          const receipt = this.presentedSwitchReceipt;
+          this.presentedSwitchReceipt = null;
+          trace("switch-presented", receipt);
+          callbacks.current.onSwitchPresented?.(receipt);
+        }
         const state = this.game.registry.get("battle");
         if (!this.pending.length) {
+          // Late texture loads must not repeat the victory prompt after
+          // the capture sequence has taken ownership of the ended arena.
+          if(state.pyramidWild&&state.ended&&this.pyramidRevealed&&["available","caught","gone"].includes(this.pyramidRecruitPhase))return;
           if (state.ended)
             setBattleMusic(
               state.opponent?.hp === 0 && state.self?.hp > 0 ? "victory" : null,
               { victoryKind: victoryMusicKind(state) },
             );
-          callbacks.current.onPresentationChange(false);
           this.settlePaint();
           this.syncDolls(state);
           for (const who of ["self", "opponent"]) {
@@ -690,7 +785,23 @@ export default function Arena({
                 : `What will\n${(state.self?.name || state.self?.species || "your Pokémon").toUpperCase()} do?`,
           );
           // The prompt is not a line that has to be read before the next events can play.
+          if(state.pyramidWild&&state.ended&&state.pyramidCapture&&!this.pyramidRevealed){
+            this.pyramidRevealed=true;
+            this.playing=true;
+            this.pyramidPhase("victory");
+            // Only the original fight plays a return-from-faint animation.
+            // A restored encounter is already ready; no duplicate entrance.
+            this.pyramidRevealTimer=setTimeout(async()=>{
+              this.holdUntil=0;
+              await this.revealPyramidRecruit(!!state.pyramidRestored);
+              if(!this.sys.isActive())return;
+              this.playing=false;
+              callbacks.current.onPresentationChange(false,this.lastEventId);
+            },this.reduced||state.pyramidRestored?0:Math.max(0,this.holdUntil-performance.now()));
+            return;
+          }
           this.holdUntil = 0;
+          callbacks.current.onPresentationChange(false, this.lastEventId);
           return;
         }
         callbacks.current.onPresentationChange(true);
@@ -996,6 +1107,7 @@ export default function Arena({
             settle = launch + flight + Math.max(mon.shiny ? 1100 : 560, frameTime);
           }
           this.time.delayedCall(this.reduced ? 120 : 60, () => a.active && a.homeY !== undefined && a.setY(a.homeY));
+          if (e.kind === "switch" && who === "self") this.presentedSwitchReceipt = { id: e.id, nick: e.nick, species: mon.species };
           this.complete(
             this.reduced
               ? 250
@@ -1005,8 +1117,9 @@ export default function Arena({
           return;
         }
         if (e.kind === "faint") {
-          const faintHandoff = who === "opponent" && useFaintHandoff(state.kind, e, this.pending[0], playbackPreferences(gamePreferences(), !!state.spectator), this.reduced);
+          const faintHandoff = who === "opponent" && useFaintHandoff(state.kind, e, this.pending[0], playbackPreferences(gamePreferences(), fixedMatchPacing(state)), this.reduced);
           this.fainted[who] = true;
+          if(who==="opponent"&&state.pyramidWild){ref.current.dataset.pyramidRecruitVisible="false";this.pyramidPhase("fainted");}
           this.hiddenMons[who] = false;
           if (isDoll(a)) hideDoll(this, a);
           this.subs[who] = false;
@@ -1127,6 +1240,13 @@ export default function Arena({
         const unplayed = (state?.events || []).some(
           (e) => e.id > this.lastEventId && ["move", "switch", "faint", "message", "form", "sub", "-heal", "-damage"].includes(e.kind),
         );
+        if(this.capturing)return;
+        if(state?.pyramidWild&&state.ended&&this.pyramidRevealed&&!unplayed&&!this.playing){
+          // Once returned, the arena owns the continuous visual state: an
+          // unrelated snapshot cannot reset its alpha/position or erase a ball.
+          if(!state.pyramidCapture&&this.pyramidRecruitPhase==="available")this.leavePyramidRecruit();
+          return;
+        }
         if (unplayed || this.pending?.length || this.playing) {
           this.repaintAfter = true;
           return;
@@ -1221,6 +1341,10 @@ export default function Arena({
           if (this.subs[side]) showDoll(this, image, { back, size: 192, baseY: y });
           if (this.hiddenMons?.[back ? "self" : "opponent"]) image.setAlpha(0);
           this.fighters[back ? "self" : "opponent"] = image;
+          if(side==="opponent"&&state?.pyramidWild&&state.ended&&!this.playing&&!this.pending?.length){
+            image.setVisible(!!(state.pyramidCapture&&this.pyramidRevealed));
+            ref.current.dataset.pyramidRecruitVisible=String(image.visible);
+          }
           if (this.intro && !this.revealed.has(side)) {
             image.setVisible(false);
             ref.current.dataset[
@@ -1306,6 +1430,7 @@ export default function Arena({
     battle?.opponent?.species,
     battle?.self?.shiny,
     battle?.opponent?.shiny,
+    battle?.pyramidCapture,
   ]);
   useEffect(() => {
     const g = gameRef.current;

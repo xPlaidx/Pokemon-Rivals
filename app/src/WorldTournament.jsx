@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import { AppSelect, BackButton } from "./ui";
 import TeamPicker from "./TeamPicker";
+import RosterOrder,{rosterMonView} from "./RosterOrder";
 import BattleItems, { battleChoices } from "./BattleItems";
 import { CompetitivePicker, SourceTabs } from "./Builds";
 import { cupLabel, cupOpen, CUP_ROUNDS, REGIONAL_CUPS, tournamentOpponents, tournamentTeam, isCompetitiveWorld, TOURNAMENT_COMPETITIVE_RULES } from "../shared/world-tournament.js";
@@ -52,6 +53,7 @@ function TournamentTeamPicker({ player, busy, onClose, onPick, size:initialSize 
           return mon ? <button type="button" key={i} className="ix-slot on" aria-label={`Remove ${mon.nickname || mon.species}`} onClick={()=>toggle(mon.id)}><Sprite species={mon.species} shiny={mon.shiny} form={mon.form} gender={mon.gender} size={38}/></button>
             : <span className="ix-slot" key={i} aria-hidden="true">+</span>;
         })}</div>
+        {ids.length>=2&&<div className="roster-order-action"><small>{ids.length}/{size} selected</small><RosterOrder ids={ids} getMon={id=>rosterMonView(player,id,{builds,items})} onOrder={setIds} busy={busy} leadCount={size===6?0:format==="doubles"?2:1}/></div>}
         <SourceTabs value={source} onChange={setSource} />
         <BattleItems player={player} picked={ids} builds={builds} items={items} onChange={setItems} searchable />
         {source === "collection" ? <TeamPicker player={player} selected={ids} max={size} onToggle={toggle} busy={busy} canPick={mon=>!competitiveUnavailable(player, mon.id)}/>
@@ -118,6 +120,7 @@ function WorldLineupPicker({ player, run, preview, busy, onClose, onPlay }) {
         <ul className="world-lineup-grid" aria-label="Opponent’s six Pokémon">{preview.roster.map(({species})=><li key={species}><Sprite species={species} size={34}/><span>{species}</span></li>)}</ul>
         <div className="world-lineup-section"><h3>Choose your {doubles?"four":"three"}</h3><span className="status-chip">{ids.length}/{size}</span></div>
         <p className="muted small">{doubles?"First two picks lead. Your opponent’s four are already locked and stay hidden until battle.":"First pick leads. Your opponent’s three are already locked and stay hidden until battle."}</p>
+        {ids.length>=2&&<div className="roster-order-action"><RosterOrder ids={ids} getMon={id=>{const choice=run.team.find(m=>m.id===id)?.build;return rosterMonView(player,id,{builds:{[id]:typeof choice==="string"?choice:choice?.buildId},items:choice&&typeof choice==="object"&&Object.hasOwn(choice,"item")?{[id]:choice.item}:{}});}} onOrder={setIds} busy={busy} leadCount={doubles?2:1}/></div>}
         <div className="world-lineup-grid" role="group" aria-label="Your registered Pokémon">{pool.map(mon=>{
           const i = ids.indexOf(mon.id);
           const label = mon.nickname || mon.species;

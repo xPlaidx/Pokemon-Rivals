@@ -1,3 +1,4 @@
+import { motionFull } from "./motion";
 import { gamePreferences, audioVolume } from "./game-preferences";
 // Shared "premium feel" layer: interface sounds (synthesised, no assets),
 // haptic patterns and the celebrate() event that drives confetti.
@@ -226,7 +227,7 @@ export function celebrate(kind = "reward", anchor = null, delay = 0) {
   sound(SOUNDS[kind] ? kind : "reward");
   hapticPattern(PATTERNS[kind] ? kind : "reward");
   const count = CONFETTI[kind] ?? 0;
-  if (reduced() || !count) return;
+  if (!count || (reduced() && !motionFull())) return;
   const fire = () => {
     const r = anchor?.()?.getBoundingClientRect?.();
     const at = r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : {};

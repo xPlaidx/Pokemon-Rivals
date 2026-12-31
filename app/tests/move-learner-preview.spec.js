@@ -13,6 +13,8 @@ async function enterMoves(page, enabled, customize = () => {}) {
   data.player.trainerBattles.rival.done = [];
   Object.assign(data.player.items, { tm30: 3, hm04: 1 });
   customize(data.player);
+  await page.clock.setFixedTime(new Date("2026-12-10T15:00:00Z"));
+  await page.emulateMedia({colorScheme:"dark"});
   await page.route("**/api/**", (route) => route.abort());
   await page.addInitScript(({ data, enabled, key }) => {
     if (!localStorage.getItem(key)) {
@@ -20,6 +22,8 @@ async function enterMoves(page, enabled, customize = () => {}) {
       localStorage.setItem(key, JSON.stringify(data));
       localStorage.setItem("rivals.menuPreview.v1", enabled ? "1" : "0");
       localStorage.setItem("rivals.whats-changed.v1", "999.9.9");
+      localStorage.setItem("rivals.appearance","dark");
+      localStorage.setItem("rivals.tipsSeen.v1", JSON.stringify(["idle","gym","trainers","research","quests","journal","pokemon","oak-lab","friends","items"]));
     }
     const viewport = new EventTarget();
     viewport.fixedHeight = null;
@@ -28,6 +32,7 @@ async function enterMoves(page, enabled, customize = () => {}) {
     Object.defineProperty(viewport, "height", { get: () => viewport.fixedHeight ?? innerHeight });
     Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true });
   }, { data, enabled, key: GUEST_KEY });
+  await page.addLocatorHandler(page.locator(".world-event-announcement[open]"), async dialog => dialog.getByRole("button", {name:"Got it"}).click());
   await page.goto("/");
   await expect(page.locator(".opening-animation")).toHaveCount(0);
   await page.locator(".home-party-sprites button").first().click();
@@ -121,6 +126,7 @@ test("All groups matching moves and uses the shared page and action styles", asy
   await expect(replacement.locator("footer .panel").getByRole("button", { name: "Replace move" })).toBeDisabled();
   await replacement.getByRole("button", { name: "Back to available moves" }).click();
   await expect(search).toHaveValue("tm30");
+  await search.fill("");
   await learner.getByRole("button", { name: "TMs", exact: true }).click();
   await expect(learner.locator(".learner-group-title")).toHaveCount(0);
   await search.fill("no-such-move");
@@ -267,7 +273,7 @@ test("buy an unowned compatible TM in its exact listing and return to the same m
   await expect(shop.getByRole("button", { name: /Unlock TM30 Shadow Ball now/ })).toBeEnabled();
   await shop.getByRole("button", { name: "Back to available moves" }).click();
   await expect(search).toHaveValue("tm30");
-  await expect(tms).toHaveAttribute("aria-pressed", "true");
+  await expect(browse.getByRole("status")).toContainText("All sources");
   expect((await save(page)).money).toBe(before.money);
   expect((await save(page)).items.tm30 || 0).toBe(0);
 
@@ -303,4 +309,80 @@ test("classic Moves dialog remains available with the preview off", async ({ pag
   const classic = page.getByRole("dialog", { name: "Moves", exact: true });
   await expect(classic.getByRole("button", { name: /Choose a move to learn/ })).toBeVisible();
   await expect(page.locator(".move-learner-page")).toHaveCount(0);
+});
+
+test("global search crosses browsing sources, includes tutor and daycare, restores selected filter", async ({page}) => {
+  await page.setViewportSize({width:393,height:852});
+  await enterMoves(page,true,p => {
+    p.party[0].learnedMoveIds = ["tackle"];
+    p.party[0].daycareMoveIds = ["tackle"];
+  });
+  const learner=page.getByRole("dialog",{name:"Learn a move"});
+  const filter=learner.getByRole("button",{name:"HMs",exact:true});
+  await filter.click();
+  const search=learner.getByRole("searchbox",{name:"Search moves"});
+  await search.fill("Aqua Tail");
+  await expect(learner.getByRole("region",{name:"Tutor",exact:true}).getByRole("button",{name:/Aqua Tail/})).toBeVisible();
+  await expect(learner.getByRole("status")).toContainText("All sources");
+  await search.fill("tackle");
+  const egg=learner.getByRole("region",{name:"Tutor",exact:true}).getByRole("button",{name:/Tackle/});
+  await egg.click();
+  await expect(learner.getByText("Day Care egg move",{exact:true})).toBeVisible();
+  await search.fill("tm30");
+  await expect(learner.getByRole("region",{name:"TMs",exact:true}).getByRole("button",{name:/Shadow Ball/})).toBeVisible();
+  await search.fill("hm04");
+  await expect(learner.getByRole("region",{name:"HMs",exact:true}).getByRole("button",{name:/Strength/})).toBeVisible();
+  await search.fill("no-such-move");
+  await expect(learner.getByText("No moves match these filters.")).toBeVisible();
+  await learner.getByRole("button",{name:"Clear",exact:true}).click();
+  await expect(filter).toHaveAttribute("aria-pressed","true");
+  await expect(learner.getByRole("button",{name:/Strength/})).toBeVisible();
+  await search.fill("Aqua Tail");
+  await page.evaluate(()=>document.activeElement?.blur());
+  if(process.env.RIVALS_LEARNER_PREVIEW) await page.screenshot({path:process.env.RIVALS_LEARNER_PREVIEW,scale:"css"});
+});
+
+for (const {width,height,keyboardHeight,top,safe} of [
+  {width:393,height:852,keyboardHeight:510,top:0,safe:59},
+  {width:393,height:852,keyboardHeight:470,top:64,safe:59},
+  {width:852,height:393,keyboardHeight:245,top:32,safe:0},
+]) test(`search header stays inside keyboard viewport ${width}x${height}, offset ${top}`, async ({page})=>{
+  await page.setViewportSize({width,height});
+  await enterMoves(page,true);
+  const learner=page.getByRole("dialog",{name:"Learn a move"});
+  const search=learner.getByRole("searchbox",{name:"Search moves"});
+  await search.fill("Aqua Tail");
+  await page.evaluate(({keyboardHeight,top,safe})=>{
+    const root=document.documentElement;
+    root.style.setProperty("--safe-top",safe+"px");
+    root.dataset.rivalsNativeKeyboard="up";
+    root.dataset.rivalsNativeKeyboardHeight=String(keyboardHeight);
+    window.visualViewport.fixedHeight=keyboardHeight;
+    window.visualViewport.offsetTop=top;
+    window.dispatchEvent(new Event("rivals:native-keyboard"));
+    window.visualViewport.dispatchEvent(new Event("resize"));
+    window.visualViewport.dispatchEvent(new Event("scroll"));
+  },{keyboardHeight,top,safe});
+  await expect(learner).toHaveAttribute("data-learner-keyboard","up");
+  const header=await learner.locator(".learner-top").boundingBox();
+  const field=await search.boundingBox();
+  const back=await learner.getByRole("button",{name:"Back to Pokémon details"}).boundingBox();
+  expect(header.y).toBeGreaterThanOrEqual(Math.max(top,safe)-1);
+  expect(back.y).toBeGreaterThanOrEqual(top);
+  expect(field.y+field.height).toBeLessThanOrEqual(top+keyboardHeight);
+  await expect(learner.getByRole("button",{name:/Aqua Tail/})).toBeVisible();
+  if(process.env.RIVALS_LEARNER_KEYBOARD && width===393 && top===0) await page.screenshot({path:process.env.RIVALS_LEARNER_KEYBOARD,scale:"css",clip:{x:0,y:0,width,height:keyboardHeight}});
+  await page.evaluate(()=>{
+    document.activeElement?.blur();
+    const root=document.documentElement;
+    root.dataset.rivalsNativeKeyboard="down";
+    window.visualViewport.fixedHeight=null;
+    window.visualViewport.offsetTop=0;
+    window.dispatchEvent(new Event("rivals:native-keyboard"));
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await expect(learner).toHaveAttribute("data-learner-keyboard","down");
+  await expect(search).toHaveValue("Aqua Tail");
+  await learner.getByRole("button",{name:"Back to Pokémon details"}).click();
+  await expect(learner).toHaveCount(0);
 });

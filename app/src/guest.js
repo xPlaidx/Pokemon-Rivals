@@ -17,8 +17,9 @@ import { MONEY_CAP as HUNT_MONEY_CAP } from "../shared/money.js";
 import { STACK_MAX as HUNT_STACK_MAX } from "../shared/stack.js";
 import { addTrainerXP as addHuntTrainerXP } from "../shared/trainer-progress.js";
 import { battleRegionFor, scaleSet } from "../shared/level-scale.js";
-import { battleChoiceError } from "../shared/battle-choice.js";
+import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
+import { assertFriendItems } from "../shared/friend-item-clause.js";
 import { FRIEND_BATTLE_LEVEL, FFA_TEAM_SIZE, FRIEND_TEAM_SIZE, friendBattleSet, friendPool, checkFriendTeam } from "../shared/friend-battle.js";
 import { fieldMethodUnlocks } from "../shared/trainer-progress.js";
 import { claimChristmasGift } from "../shared/christmas-gift.js";
@@ -910,7 +911,7 @@ export function createGuestClient(
         result = { player:details(p) };
       } else if (path === "tower/start" || path === "tower/next") {
         if (p.encounter) throw Error("Finish your current encounter first.");
-        if (entry && !entry.battle.ended && entry.kind !== "tower") throw Error("Finish your current battle first.");
+        if (entry && !entry.battle.ended && (entry.kind !== "tower" || entry.facility)) throw Error("Finish your current battle first.");
         if (path === "tower/start") {
           if (entry && !entry.battle.ended) throw Error("Finish your current battle first.");
           startTowerRun(p, body?.ids, randomInt(0x100000000), Date.now(), body?.builds,body?.format);
@@ -944,7 +945,7 @@ export function createGuestClient(
         // The Battle Factory and Battle Hall: same battle screen as the Tower; their runs and rules are in shared/frontier-facilities.js.
         const [facility, action] = path.split("/");
         if (p.encounter) throw Error("Finish your current encounter first.");
-        if (entry && !entry.battle.ended && (entry.kind !== "tower" || ["start", "service", "stop"].includes(action))) throw Error("Finish your current battle first.");
+        if (entry && !entry.battle.ended && (entry.kind !== "tower" || entry.facility !== facility || ["start", "service", "stop"].includes(action))) throw Error("Finish your current battle first.");
         let arg = {}, opens = true;
         if (facility === "factory" && action === "start") { startFactoryRun(p, randomInt(0x100000000),Date.now(),body?.format); opens = false; }
         else if (facility === "hall" && action === "start") { if(body?.format && body.format!=="singles")throw Error("Battle Hall is Singles-only."); startHallRun(p, body?.ids, randomInt(0x100000000), Date.now(), body?.builds); opens = false; }
@@ -1034,6 +1035,7 @@ export function createGuestClient(
               ? pickBuiltTeam(p, body.team, body.builds, size)
               : friendPool(p, "party").slice(0, size)
             ).map(toSet);
+        assertFriendItems(own.map(m=>m.item));
         b.setPlayer("p1", { name: p.name, team: own.map(friendBattleSet) });
         b.setPlayer("p2", {
           name: body.rival === "maya" ? "Maya" : body.rival === "ethan" ? "Ethan" : TEST_TRAINER,
@@ -1058,6 +1060,7 @@ export function createGuestClient(
           ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) => toSet({ ...creature(s, 50), shiny: false }))
           : (Array.isArray(body.team)&&body.team.length?pickBuiltTeam(p,body.team,body.builds,FFA_TEAM_SIZE):friendPool(p, "party").slice(0, FFA_TEAM_SIZE)).map(toSet);
         if(own.length!==FFA_TEAM_SIZE)throw Error("Choose three available Pokémon for your team.");
+        assertFriendItems(own.map(m=>m.item));
         const b = createFfaBattle([
           { name: p.name, team: own.map(friendBattleSet) },
           ...rivals.map((r) => ({ name: roster[r].name, ai: SIMULATED_FRIEND_AI, team: roster[r].species.map((s) => toSet({ ...creature(s, FRIEND_BATTLE_LEVEL), shiny: false })) })),
@@ -1081,6 +1084,7 @@ export function createGuestClient(
           ? ["Bulbasaur", "Charmander", "Squirtle"].map((s) => toSet({ ...creature(s, 50), shiny: false }))
           : (Array.isArray(body.team)&&body.team.length?pickBuiltTeam(p,body.team,body.builds,FFA_TEAM_SIZE):friendPool(p, "party").slice(0, FFA_TEAM_SIZE)).map(toSet);
         if(own.length!==FFA_TEAM_SIZE)throw Error("Choose three available Pokémon for your team.");
+        assertFriendItems(own.map(m=>m.item));
         const ai = (r) => ({ name: roster[r].name, ai: SIMULATED_FRIEND_AI, team: roster[r].species.map((s) => toSet({ ...creature(s, FRIEND_BATTLE_LEVEL), shiny: false })) });
         // Seats: p1 you, p2 first rival, p3 your partner, p4 second rival.
         const b = createQuadsBattle([{ name: p.name, team: own.map(friendBattleSet) }, ai(rivals[0]), ai(partner), ai(rivals[1])]);
@@ -1095,27 +1099,31 @@ export function createGuestClient(
         if (!entry || entry.battle.ended) throw Error("Start a battle first.");
         if (isQuads(entry.battle)) {
           // A Quads battle: your choice, the three trainer AIs' choices, then the turn (and any replacement they owe).
-          if (!validBattleChoice(body.choice, false) || !entry.battle.p1.choose(body.choice))
-            throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          if (!validBattleChoice(body.choice, false))
+            throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
+          if (!entry.battle.p1.choose(body.choice))
+            throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
           playQuadsTurn(entry.battle);
           result = { player: details(p), battle: view(entry) };
         } else if (isFfa(entry.battle)) {
           // A three-way battle: your choice, the AI trainers' choices, then the turn (and any replacement they owe).
-          if (!validBattleChoice(body.choice, false) || !entry.battle.p1.choose(body.choice))
-            throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          if (!validBattleChoice(body.choice, false))
+            throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
+          if (!entry.battle.p1.choose(body.choice))
+            throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
           playFfaTurn(entry.battle);
           result = { player: details(p), battle: view(entry) };
         } else {
         if (
           !validBattleChoice(body.choice, entry.battle.gameType === "doubles")
         )
-          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          throw Error(battleChoiceError(entry.battle, "p1", body.choice, ""));
         // In a double battle a Pokémon's turn can be spent on a Bag item ("item <id> <Pokémon id>").
         const doublesTurn = entry.battle.gameType === "doubles",
           { engine, items } = doublesTurn ? splitItemChoice(body.choice) : { engine: body.choice, items: [] },
           commitItems = prepareDoublesItems(p, entry.battle, "p1", items);
         if (!chooseWithItems(entry.battle, "p1", engine, items))
-          throw Error(battleChoiceError(entry.battle, "p1", body.choice));
+          throw Error(rejectBattleChoice(entry.battle, "p1", body.choice));
         commitItems();
         markHuntRewardEncounter(p, entry.kind, body.huntRewards);
         rememberParticipant(entry);

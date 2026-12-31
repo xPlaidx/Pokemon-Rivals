@@ -47,8 +47,15 @@ test("Home Messages card and Battles badge open the inbox and show the same unre
  await expect(home.locator(".message-count-badge")).toHaveText("5");
  await snap(page,"Messages-Home");
  await home.click(); await expect(page.getByRole("dialog",{name:"Messages",exact:true})).toBeVisible(); 
- await page.getByRole("button",{name:"Close messages",exact:true}).click();
- await tab.click(); await expect(page.getByRole("button",{name:"Messages and groups, 5 unread"})).toBeVisible();
+ await page.getByRole("button",{name:"Back",exact:true}).click();
+ await tab.click();
+ const card=page.locator(".friends-panel"),inbox=card.getByRole("button",{name:"Messages and groups, 5 unread"});
+ await expect(inbox).toBeVisible();await expect(inbox.locator(".message-count-badge")).toHaveText("5");
+ await expect(page.locator(".battles-heading").getByRole("button",{name:/Messages and groups/})).toHaveCount(0);
+ await card.getByRole("button",{name:/Friends, .*online/}).click();
+ await expect(inbox).toBeVisible();
+ await inbox.click();await expect(page.getByRole("dialog",{name:"Messages",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Back",exact:true}).click();
 });
 for (const kind of ["wild","tower"]) test(`Inbox access and safe resume in ${kind} battle in both orientations`,async({page})=>{
  const {writes}=await open(page,kind);
@@ -68,7 +75,7 @@ for (const kind of ["wild","tower"]) test(`Inbox access and safe resume in ${kin
    expect(box.x+box.width).toBeLessThanOrEqual(width);
    await snap(page,`Messages-${kind}-${width}`);
    await messages.click(); await expect(page.getByRole("dialog",{name:"Messages",exact:true})).toBeVisible();
-   await page.getByRole("button",{name:"Close messages",exact:true}).click();
+   await page.getByRole("button",{name:"Back",exact:true}).click();
    await expect(move).toHaveAttribute("aria-label",moveName);
    await expect(page.locator(".battle-layout")).toBeVisible();
  }

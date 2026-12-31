@@ -14,6 +14,8 @@ test("host sees own submitted shiny roster and invites into existing open room",
       await page.route("**/api/**",async route=>{
         const req=route.request(), url=new URL(req.url());
         const result=await fixture.call(url.pathname.replace("/api/","")+url.search,req.method()==="GET"?undefined:req.postDataJSON(),i);
+        if(result.data?.seasonView)result.data.seasonView.announcement=null;
+        if(url.pathname==="/api/frontier/seasons/status"&&result.data)result.data.announcement=null;
         await route.fulfill(result.status===204?{status:204}:{status:result.status,json:result.data});
       });
       const profile=await fixture.ok("me",undefined,i);
@@ -27,6 +29,7 @@ test("host sees own submitted shiny roster and invites into existing open room",
         localStorage.setItem("rivals.tipsSeen.v1",JSON.stringify(["pokemon","research","journal","quests","friends"]));
       },{token:fixture.tokens[i],id:profile.trainerId||profile.name});
       await page.addLocatorHandler(page.getByRole("button",{name:"Got it",exact:true}), async b=>b.click());
+      await page.clock.setFixedTime(new Date("2026-12-12T16:00:00Z"));
       await page.goto("/");
       await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
       return page;
@@ -44,10 +47,11 @@ test("host sees own submitted shiny roster and invites into existing open room",
       expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     }
     await h.getByRole("button",{name:"Invite friend",exact:true}).click();
-    await h.getByLabel("Choose a friend").selectOption(fixture.names[1]);
-    await h.getByRole("region",{name:"LobbyHost’s room"}).evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-    await h.getByRole("region",{name:"LobbyHost’s room"}).screenshot({path:test.info().outputPath("Invite friend.png"),animations:"disabled"});
-    await h.getByRole("button",{name:"Send invite",exact:true}).click();
+    const invite = host.getByRole("dialog",{name:"Invite a friend"});
+    await expect(invite).toBeVisible();
+    await invite.screenshot({path:test.info().outputPath("Invite friend.png"),animations:"disabled"});
+    await invite.getByRole("button",{name:"Invite "+fixture.names[1]}).click();
+    await expect(invite).toHaveCount(0);
     await expect(h.getByText("Invite sent", {exact:true})).toBeVisible();
     await expect(mine.locator(":scope > span")).toHaveCount(6);
     const friend=await open(1), f=friend.getByRole("region",{name:"Battle Rooms",exact:true});
@@ -59,6 +63,8 @@ test("host sees own submitted shiny roster and invites into existing open room",
     await f.getByRole("button",{name:"Join as Opponent"}).click();
     const picker=friend.getByRole("dialog",{name:"Doubles room"});
     await expect(picker).toBeVisible();
+    await expect(picker.getByRole("tab",{name:"Competitive"})).toHaveAttribute("aria-selected","true");
+    await picker.getByRole("tab",{name:"Collection"}).click();
     for (const species of ["Bulbasaur","Squirtle","Pikachu","Pidgey","Caterpie","Eevee"])
       await picker.getByRole("region",{name:"Your party"}).getByRole("button",{name:new RegExp(`^${species}, level`)}).click();
     await picker.getByRole("button",{name:"Reveal roster · 6 of 6"}).click();

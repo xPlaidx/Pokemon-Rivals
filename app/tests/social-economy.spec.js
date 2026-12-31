@@ -164,7 +164,7 @@ test("friends exchange escaped messages, retry safely, clear unread and continue
   }
   await page.screenshot({ path: "/private/tmp/rivals-friend-messages.png" });
   await dialog
-    .getByRole("button", { name: "Close messages", exact: true })
+    .getByRole("button", { name: "Back", exact: true })
     .click();
   await page
     .locator(".friend-row")
@@ -201,7 +201,7 @@ test("friends exchange escaped messages, retry safely, clear unread and continue
       .turn,
   ).toBe(before.turn);
   await dialog
-    .getByRole("button", { name: "Close messages", exact: true })
+    .getByRole("button", { name: "Back", exact: true })
     .click();
   await expect(page.locator(".battle-stage")).toBeVisible();
   expect(errors).toEqual([]);

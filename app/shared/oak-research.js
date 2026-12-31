@@ -1,4 +1,4 @@
-import { idleReservationIds } from "./idle-sessions.js";
+import { idleReservationIds, frontierReservationReason } from "./idle-sessions.js";
 import { trainingRoom, addTrainedEVs } from "./build-training.js";
 import { speciesData } from "./game-data.js";
 import { baseSpeciesOf } from "./eggs.js";
@@ -22,6 +22,7 @@ export const candyCount = (p, species) =>
   p.pokemonCandies?.[candyFamily(species)] || 0;
 export function researchBlock(p, c) {
   if (!c) return "Choose an owned Pokémon.";
+  if(frontierReservationReason(p,c.id)) return "Retire this Pokémon’s Frontier run before releasing it.";
   if (p.encounter || p.gymRun?.active || p.leagueRun?.active)
     return "Finish your battle or challenge first.";
   if (c.favorite) return "Remove this Pokémon from favorites first.";
