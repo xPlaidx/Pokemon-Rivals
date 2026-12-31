@@ -76,7 +76,7 @@ test("first facility visits require deliberate guide confirmation; cancel is fre
   await page.evaluate(()=>localStorage.setItem("rivals.tipsSeen.v1","[]"));
   await open();
   const castle=page.locator('[data-facility="castle"]');
-  const help=castle.getByRole("button",{name:"How to play Battle Castle"});
+  const help=page.getByRole("dialog",{name:"Battle Castle run"}).getByRole("button",{name:"How to play Battle Castle"});
   await expect(help).toBeVisible();
   await expect(page.getByRole("dialog",{name:"How to play Battle Castle"})).toHaveCount(0);
   const saved=await s.ok("me",undefined,0);

@@ -1,15 +1,19 @@
 <p align="center"><img src="docs/images/icon.png" width="136" alt="Pokémon Rivals crossed-swords logo"></p>
 <h1 align="center">Pokémon Rivals</h1>
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
-<p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone and iPad.</p>
+<p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.6.0" src="https://img.shields.io/badge/Main-5.6.0-275775">
-  <img alt="Beta 5.6.9" src="https://img.shields.io/badge/Beta-5.6.9-4b81a5">
+  <img alt="Main 5.8.1" src="https://img.shields.io/badge/Main-5.8.1-275775">
+  <img alt="Beta 5.8.3" src="https://img.shields.io/badge/Beta-5.8.3-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
 
 > **Unofficial, non-commercial fan project.** Pokémon Rivals is privately distributed to invited testers; it is not a public App Store release. This repository is the public game showcase. See [credits and legal information](docs/CREDITS.md).
+
+<p align="center"><img src="docs/images/latest-5.8.3/summary.png" width="193" alt="Current expedition summary"><img src="docs/images/latest-5.8.3/relic.png" width="193" alt="Current Pyramid progress"></p>
+
+### Established game features (historical captures)
 
 <p align="center">
   <img src="docs/images/latest-5.5.4/Home.png" width="190" alt="Rivals home with trainer overview and seasonal world events">
@@ -38,9 +42,9 @@ Classic pixel-art battlefields, animated attacks, trainer and legendary introduc
 
 ## Beyond the League
 
-- **Battle Frontier:** Tower, Factory, Hall, Castle and Arcade with distinct rules, streaks, symbols, BP, Hyper Training, rewards and Frontier Passport. Twelve monthly ranked Seasons begin January 1, 2027, with themed challenges and rotating rewards. Beta adds ordinary friend leaderboards and first-visit facility guides.
+- **Battle Frontier:** Tower, Pyramid, Factory, Hall, Castle and Arcade with distinct rules, streaks, symbols, BP, Hyper Training, rewards and Frontier Passport. Twelve monthly ranked Seasons begin January 1, 2027, with themed challenges and rotating rewards. All-time friend leaderboards and first-visit facility guides.
 - **World Tournament:** Regional cups and a World Championship with competitive teams and unlockable titles.
-- **Friend battles:** Singles, Doubles, Triples and Quads, private roster preview and build locking, 1× Main / 1.25× Beta spectating and winner screen.
+- **Friend battles:** Singles, Doubles, Triples and Quads, private roster preview and build locking, 1.25× spectating and winner screen.
 - **Idle expeditions:** Standard, Elite and Master tiers, preferred Poké Ball loadouts, bike and ticket use, research-unlocked parallel expeditions, and Training, Wildlife and Resource Focus.
 - **Goals, Journal and Research:** Daily and weekly quests, permanent milestones, legendary investigations, research projects, RP exchanges, Habitat Scanner, Egg Research and endgame services.
 - **Trainer legacy and social:** Trainer ID, Hall of Fame, Adventure Log, Trophy Room, Pokémon Memories, ribbons and customizable Home cards. Friend and group messaging includes unread badges and an in-battle shortcut.
@@ -80,15 +84,9 @@ Beta 5.6.9 introduces compact two-column Frontier cards, named Elite battles, sl
 
 Gallery captures use actual promoted gameplay UI and synthetic accounts and saves. Beta previews newer features before promotion to Main. They do not contain private player profiles or conversations.
 
-## Current releases
+## Current release
 
-| Channel | Version | Build | Status |
-| --- | --- | --- | --- |
-| Main | **5.6.0** | 579 | Stable private release |
-| Beta | **5.6.9** | 597 | Private test release |
-| Shared game server | 5.6.9 | 596 | Active |
-
-Updated December 30, 2026. Current release features are detailed in the [current release notes](docs/CURRENT_RELEASE.md). The public [release listings](https://github.com/xPlaidx/Pokemon-Rivals/releases) provide text release notes only; the maintainer supplies private installation access to invited testers.
+Main **5.8.1** (619), Beta **5.8.3** (626), shared server **5.8.3** (625), web **5.8.3**. [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -111,3 +109,21 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Current Battle Pyramid highlights
+
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+- Ascensions: clear a climb with a starting trio to unlock A1–A10, with progressively more challenging battles and summit BP bonuses.
+- Doubles co-op: invite a friend, choose a shared route and fight side by side, with individual expedition teams, supplies, rewards and records.
+- Expedition strategy: expanded relic pool and milestones, paid training and tutors, held-item storage and transfers, compact bag, rare Revives and recovery after the first two Champions.
+- Refined expedition interface: required actions before the map, relic-choice popups, collapsible completed room cards, sprite-only ball selection, clear recruitment into reserves, expandable expedition log and a more readable final recap.
+- Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
+- Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.
+
+<p align="center"><img src="docs/images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="docs/images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="docs/images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
+<p align="center"><img src="docs/images/latest-5.8.3/summary.png" width="193" alt="Summary"><img src="docs/images/latest-5.8.3/recap.png" width="193" alt="Recap"><img src="docs/images/latest-5.8.3/relic.png" width="193" alt="Relic"></p>
+
+[Full current release details](docs/CURRENT_RELEASE.md) · [All screenshots](docs/SHOWCASE.md)

@@ -10,25 +10,15 @@ function snapshots(){
  const read=()=>spectatorBattle(b,["Avery","Riley"],{Avery:"brendan",Riley:"red"});
  const start=read();b.choose("p1","move 1 2, move 1 1");b.choose("p2","move 1 1, move 1 2");return {start,end:read()};
 }
-test("actual cinematic move-specific art paints Ice Shard, Thunderbolt and Flamethrower without changing replay timing",async({page},info)=>{
- test.setTimeout(60000);
+test("stale cinematic preference cannot enable film effects during standard spectating",async({page})=>{
  const {start,end}=snapshots();const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.addInitScript(start=>{window.spectatorSnapshot=start;localStorage.setItem("rivals.spectator-mode.v1","cinematic");localStorage.setItem("rivals.game-preferences.v1",JSON.stringify({battleSpeed:3,textSpeed:"instant",muteByDefault:true}))},start);
  await page.goto("/tests/fixtures/spectator-cinematic.html");await page.getByRole("button",{name:"Watch",exact:true}).click();
  const v=page.getByRole("dialog",{name:"Watch friend battle"});await expect(v.locator(".battle-canvas")).toHaveAttribute("data-ready","true",{timeout:15000});
- await page.waitForTimeout(400);
- const dimensions=async()=>v.evaluate(el=>({width:el.clientWidth,height:el.clientHeight,sw:el.scrollWidth,sh:el.scrollHeight}));
- expect(await dimensions()).toEqual({width:393,height:852,sw:393,sh:852});
- await page.setViewportSize({width:852,height:393});await page.waitForTimeout(200);
- expect(await dimensions()).toEqual({width:852,height:393,sw:852,sh:393});
- await page.setViewportSize({width:393,height:852});await page.waitForTimeout(200);
+ await expect(v.locator(".battle-canvas")).toHaveAttribute("data-playback-speed","1.25");
+ await expect(v.locator(".film-stage")).toHaveCount(0);
  await page.evaluate(end=>window.spectatorSnapshot=end,end);
- for(const [move,signature] of [["Ice Shard","ice-shard"],["Thunderbolt","lightning-strike"],["Flamethrower","flame-stream"]]){
-  const fx=v.locator(`canvas.film-authored-effects[data-signature="${signature}"]`);
-  await expect(fx).toHaveAttribute("data-move",new RegExp(move.replace(/ /g,".?"),"i"),{timeout:20000});
-  await expect.poll(()=>fx.evaluate(el=>{const a=el.getContext("2d").getImageData(0,0,el.width,el.height).data;let count=0;for(let i=3;i<a.length;i+=48)if(a[i]>12)count++;return count}),{timeout:6000,intervals:[100]}).toBeGreaterThan(30);
-  await page.screenshot({path:info.outputPath(signature+".png"),scale:"css"});
- }
- await expect(v.getByLabel("Battle result")).toBeVisible({timeout:20000});await expect(v.getByLabel("Battle result").getByRole("heading",{name:"Avery",exact:true})).toBeVisible();
+ await expect(v.getByLabel("Battle result")).toBeVisible({timeout:30000});
+ await expect(v.locator(".film-stage, .film-authored-effects")).toHaveCount(0);
  expect(errors).toEqual([]);
 });

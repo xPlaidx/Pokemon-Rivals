@@ -1,13 +1,16 @@
 import {test,expect} from '@playwright/test';
 test('friends can watch a live battle without battle controls',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('rivals.spectator-mode.v1','cinematic'));
  await page.goto('/tests/fixtures/friends-layout.html');
  await page.getByRole('button',{name:'Watch',exact:true}).click();
  const view=page.getByRole('dialog',{name:'Watch friend battle'});
  await expect(view).toContainText('Live · Turn 4');
  await expect(view.getByText("1.25×",{exact:true})).toBeVisible();
  await expect(view.locator(".battle-canvas")).toBeVisible();
- await view.getByRole("button",{name:"Cinematic",exact:true}).click();
- await expect(view.getByLabel('Pikachu HP: 75%')).toBeVisible();
+ await expect(view.getByRole("group",{name:"Spectator viewing mode"})).toHaveCount(0);
+ await expect(view.getByRole("button",{name:"Cinematic",exact:true})).toHaveCount(0);
+ await expect(view.getByLabel("Switch spectator viewpoint")).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem("rivals.spectator-mode.v1"))).toBeNull();
  await expect(view.getByRole('button',{name:/Fight|Switch|Forfeit/})).toHaveCount(0);
  await view.getByRole('button',{name:'Close spectator view'}).click();
  await expect(view).toHaveCount(0);
@@ -63,6 +66,7 @@ test('Friends collapse keeps the online pill and independent header actions afte
   await expect(toggle.locator('.friends-online')).toHaveText('1');
   await expect(page.getByRole('button', { name: 'Message Quinn' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Accept', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Wishlist', exact: true })).toHaveCount(0);
   await messages.click();
   await expect(page.getByRole('status')).toHaveText('Messages');
   await add.click();
@@ -82,23 +86,29 @@ test('Friends collapse keeps the online pill and independent header actions afte
   await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
 });
 
-test('Messages is in the Battles header and Wishlist sits left of Add', async ({ page }) => {
+test('Messages sits beside Add in Friends header and own Wishlist follows all rows below divider', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 });
   await page.goto('/tests/fixtures/friends-layout.html');
   const panel = page.locator('.friends-panel');
-  const messages = page.locator('.battles-heading').getByRole('button', { name: 'Messages and groups, 2 unread' });
+  const messages = panel.locator('.friends-heading').getByRole('button', { name: 'Messages and groups, 2 unread' });
   const wishlist = panel.getByRole('button', { name: 'Wishlist', exact: true });
   const add = panel.getByRole('button', { name: '+ Add', exact: true });
-  await expect(panel.getByRole('button', { name: /Messages and groups/ })).toHaveCount(0);
+  await expect(page.locator('.battles-heading').getByRole('button', { name: /Messages and groups/ })).toHaveCount(0);
   await expect(messages.locator('svg')).toBeVisible();
   await expect(messages.locator('.message-count-badge')).toHaveText('2');
   await expect(panel.getByRole('button', { name: 'Message Quinn' })).toBeVisible();
   const picks = panel.getByRole('group', { name: 'Pokémon on your wishlist' });
-  const [w, a, p] = await Promise.all([wishlist, add, picks].map(el => el.boundingBox()));
-  expect(Math.abs(w.y - a.y)).toBeLessThan(3);
-  expect(w.x + w.width).toBeLessThan(a.x);
+  const [w, a, p, m, last] = await Promise.all([wishlist, add, picks, messages, panel.locator(".friend-requests").last()].map(el => el.boundingBox()));
+  expect(Math.abs(m.y - a.y)).toBeLessThan(3);
+  expect(m.x + m.width).toBeLessThan(a.x);
+  expect(w.y).toBeGreaterThan(last.y + last.height);
+  await expect(panel.locator(".trade-wishlist-own")).toHaveCSS("border-top-width","1px");
   expect(a.x + a.width).toBeLessThanOrEqual(320);
-  expect(p.y).toBeGreaterThanOrEqual(w.y + w.height);
+  expect(p.y).toBeGreaterThanOrEqual(w.y+w.height);
+  const footer=await panel.locator('.trade-wishlist-own').boundingBox();
+  expect(Math.abs(w.x+w.width/2-footer.x-footer.width/2)).toBeLessThan(1);
+  expect(Math.abs(p.x+p.width/2-footer.x-footer.width/2)).toBeLessThan(1);
+  expect(p.x + p.width).toBeLessThanOrEqual(320);
   expect(w.height).toBeGreaterThanOrEqual(44);
   await expect(picks).toContainText('Sudowoodo');
   await expect(picks).toContainText('Eevee');

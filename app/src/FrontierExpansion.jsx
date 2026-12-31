@@ -195,7 +195,7 @@ export function ExpansionFacility({ facility, player, busy, onRequestTeam, onNex
   return (
     <FrontierFacilityCard facility={facility} name={name} art={<ExpansionArt facility={facility} />} busy={busy}
       expanded={run ? expanded : undefined} onOpen={() => run ? setExpanded(!expanded) : onRequestTeam(facility)}
-      retire={run ? () => onLeave(facility) : null} activeHelp={run&&<FrontierGuideButton facility={facility} account={player} busy={busy}/>}
+      retire={run ? () => onLeave(facility) : null} format={run?.format} activeHelp={run&&<FrontierGuideButton facility={facility} account={player} busy={busy}/>}
       details={run && expanded ? <div className="frontier-expansion-prep" key={`${run.id}-${run.wins}`}>
         <h3>Round {Math.floor(run.wins / BATTLES_PER_ROUND) + 1} · Battle {(run.wins % BATTLES_PER_ROUND) + 1} of {BATTLES_PER_ROUND}</h3>
         {castle && run.phase === "ready" && <CastleDesk run={run} player={player} busy={busy} onService={onService} />}
@@ -207,7 +207,7 @@ export function ExpansionFacility({ facility, player, busy, onRequestTeam, onNex
       </div> : null}>
         <span className="frontier-facility-content">
           <span className="frontier-facility-heading">
-            <span className="frontier-facility-title">{name}{doubles?" · Doubles":""}</span>
+            <span className="frontier-facility-title">{name}{doubles&&<span className="frontier-hidden-format"> · Doubles</span>}</span>
             <span className="frontier-facility-cost">{run ? "Resume" : expansionFreeToday(player, facility) ? "Free" : "1 Ticket"}</span>
             <Icon name="chevron" size={18} className="frontier-facility-chevron" />
           </span>

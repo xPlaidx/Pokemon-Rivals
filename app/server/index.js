@@ -1,6 +1,6 @@
 import { createPyramidDailySeedStore } from "./pyramid-daily-seed.js";
 import {createCooperativeResearchStore} from "./cooperative-research.js";
-import { PYRAMID_VERSION, PYRAMID_REWARD_DRAFT_VERSION, PYRAMID_DAILY_SEED_VERSION, PYRAMID_COLLECTION_VERSION, PYRAMID_STARTER_KIT_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, pyramidDailyEntry, pyramidBattleSeed, startPyramid, requirePyramidRun, pyramidBattleSetup, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid } from "../shared/battle-pyramid.js";
+import { PYRAMID_EXPEDITION_VERSION, PYRAMID_VERSION, PYRAMID_REWARD_DRAFT_VERSION, PYRAMID_DAILY_SEED_VERSION, PYRAMID_COLLECTION_VERSION, PYRAMID_STARTER_KIT_VERSION, PYRAMID_ENVIRONMENT, pyramidAct, pyramidActFloor, pyramidAccess, pyramidDailyEntry, pyramidBattleSeed, startPyramid, requirePyramidRun, pyramidBattleSetup, pyramidAscendToRoom, autoBenchPyramidFainted, applyPyramidConditions, syncPyramidConditions, settlePyramidBattle, pyramidAction, abandonPyramid, savePyramidStartingLoadout } from "../shared/battle-pyramid.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
 import { claimEliteCache } from "../shared/elite-expeditions.js";
 import { PREMIUM_SERVICES_VERSION, premiumServiceAction } from "../shared/premium-services.js";
@@ -40,14 +40,29 @@ import { claimFrontierGoals } from "../shared/frontier-goals.js";
 import { towerOf, towerOpen, startTowerRun, beginTowerBattle, towerBattleSetup, applyTowerState, leaveTower, buyTowerItem, TOWER_ENVIRONMENT } from "../shared/battle-tower.js";
 import { startFactoryRun, pickFactoryTeam, startHallRun, openFrontierBattle, settleFrontierResult, leaveFrontier, frontierBattleView, factoryOf, hallOf } from "../shared/frontier-facilities.js";
 import { EXPANSION_FACILITIES, startExpansionRun, castleService, stopArcadeBoard } from "../shared/frontier-expansion.js";
+import { friendChoiceVersion, staleFriendChoice } from "./friend-choice-version.js";
+import { createPyramidCoopPreview } from "./pyramid-coop-preview.js";
+// Prototype available only to disposable test servers, not production.
+const pyramidCoopPreviewEnabled = process.env.NODE_ENV === "test" && process.env.RIVALS_PYRAMID_COOP_PREVIEW === "1";
+import {pyramidCoopProductionEnabled} from "./pyramid-coop-enable.js";
+// `build` is the app version this server was packaged with (scripts/package-server.sh writes server/build-info.json).
+let serverBuild = null;
+try {
+  serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
+} catch {}
+const pyramidCoopOptedIn=pyramidCoopProductionEnabled(process.env,serverBuild);
+let coopPyramid=null;
+
 import { battleChoiceError, rejectBattleChoice } from "../shared/battle-choice.js";
 import compression from "compression";
 import { constants as zlibConstants } from "node:zlib";
 import { createGroupMessageStore } from "./group-messages.js";
 import { caughtSpeciesBefore } from "../shared/balls.js";
-import { BUILD_TEAM_SLOTS, applyBuild, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, saveBuildPlan, pruneBuilds, ensureBuildCapacity } from "../shared/builds.js";
+import { BUILD_TEAM_SLOTS, applyBuild, buildItemOk, pickBuilds, saveBuild, deleteBuild, saveBuildTeam, deleteBuildTeam, saveBuildPlan, pruneBuilds, ensureBuildCapacity } from "../shared/builds.js";
+import { assertFriendItems, friendChosenItems, friendItemKey, friendItemProblem } from "../shared/friend-item-clause.js";
 import { friendBattleSet, FRIEND_TEAM_SIZE, FRIEND_STYLES, FFA_TEAM_SIZE, friendPool, checkFriendTeam, isFullTeamFriendFormat, isDoublesFriendFormat } from "../shared/friend-battle.js";
 import { createQuadsBattle, quadsSnapshot, forfeitQuads, playQuadsTurn, advanceQuadsAI, expireQuadsTurn, placements as quadsPlacements, QUADS_SEATS, winnerSeats as quadsWinnerSeats, partnerOf as quadsPartnerOf } from "../shared/quads.js";
+import { friendTurnRecap } from "../shared/friend-turn-recap.js";
 import { createFfaBattle, ffaSnapshot, forfeitFfa, playFfaTurn, advanceFfaAI, expireFfaTurn, placements as ffaPlacements, FFA_SEATS } from "../shared/ffa.js";
 import { validBattleChoice } from "../shared/battle-choice.js";
 import { trainerPokedex } from "../shared/trainer-pokedex.js";
@@ -205,7 +220,8 @@ import {
 } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, basename, sep } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { day, refresh, creature, gain, catchChance } from "./game.js";
 import { cleanUpdate } from "../shared/app-update.js";
@@ -235,6 +251,11 @@ const dataDir =
   process.env.RIVALS_DATA_DIR ||
   fileURLToPath(new URL("./data/", import.meta.url));
 mkdirSync(dataDir, { recursive: true });
+// The account-writing integration is doubly gated and accepts only a
+// disposable fixture directory, never the normal server's data directory.
+const pyramidCoopAccountPreviewEnabled=pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_ACCOUNT_TEST==="1"&&process.env.RIVALS_TEST_REGISTRATION==="1"&&!!process.env.RIVALS_DATA_DIR&&resolve(dataDir).startsWith(resolve(tmpdir())+sep)&&basename(dataDir).startsWith("rivals-battle-rooms-");
+const pyramidCoopAccountEnabled=pyramidCoopAccountPreviewEnabled||pyramidCoopOptedIn;
+const pyramidCoopEnabled=pyramidCoopPreviewEnabled||pyramidCoopOptedIn;
 const db = new DatabaseSync(`${dataDir}/game.sqlite`);
 const pyramidDailySeed=createPyramidDailySeedStore(db);
 migrateAccounts(db);
@@ -301,12 +322,7 @@ for (const channel of ["main", "beta"]) app.get(channel === "beta" ? "/app-updat
   res.set("Cache-Control", channel === "beta" ? "no-store" : "no-cache").json(update);
 });
 // Unauthenticated liveness check for the host script and uptime monitoring.
-// `build` is the app version this server was packaged with (scripts/package-server.sh writes server/build-info.json).
-let serverBuild = null;
-try {
-  serverBuild = JSON.parse(readFileSync(fileURLToPath(new URL("./build-info.json", import.meta.url)), "utf8"));
-} catch {}
-app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
+app.get("/api/health", (req, res) => res.json({ ok: true, version: "0.2.0", apiVersion: 1, expandableBoxes: 1, expandableBuilds: 1, endgameGoals: 1, buildTraining: 1, activeEVAllocation: 1, activeTraitSelection: 1, buildImportV2: 1, buildPlans: 3, competitiveTeamSlots: BUILD_TEAM_SLOTS, battleRoomPreview: 1, battleRoomBuildLock: 1, fullTeamRooms: 1, notificationLinks: 1, tradeReviewVersion: 1, friendIntroCards: 1, martRestock: 1, martOrderPolicy: MART_ORDER_POLICY, fossilTickets: 1, retiredItemsVersion: RETIRED_ITEMS_VERSION, specialOrders: SPECIAL_ORDERS_VERSION, researchExchange: RESEARCH_EXCHANGE_VERSION, researchContracts: RESEARCH_CONTRACTS_VERSION, premiumServices: PREMIUM_SERVICES_VERSION, trainerLegacy: 1, livingWorld: 2, regionalConditions: REGIONAL_CONDITIONS_VERSION, regionalConditionsExclusive: 1, regionalConditionsGlobal: 1, vitaminBatch: 1, wildFlee: 1, friendRivalries: 1, frontierHatch: 1, frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1, frontierSeasons: seasonsEnabled()?1:0, christmasGift2026: 1, safariKeepSearching: 1, parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1, competitiveIdleLock: 1, towerFriendPolicy: 1, messageInboxVersion: 1, towerCommunity: 1, towerCommunityIdentity: 1, towerSeenBuilds: 2, towerCompactTurns: 1, gen4Learnsets: 1, ribbonProgress: 1, worldTournament: 1, worldTournamentCompetitive: 1, savedParties: 1, battleBreakdown: 1, push: push.configured, ...(pyramidCoopEnabled?{pyramidCoopVersion:1}:{}), ...(serverBuild ? { app: serverBuild.app, build: serverBuild.build } : {}) }));
 // Player feedback: a message plus a few screenshots, saved as files for review.
 const feedbackHits = new Map();
 app.post("/api/feedback", express.json({ limit: "14mb" }), (req, res) => {
@@ -373,6 +389,10 @@ const userDataByName = db.prepare("SELECT data FROM users WHERE name=?");
 const cooperativeResearch = createCooperativeResearchStore(db,{readProfile:name=>{const row=userDataByName.get(name);return row?JSON.parse(row.data):null},saveProfile:save});
 const writeUserData = db.prepare("UPDATE users SET data=? WHERE name=?");
 const writeChangedData = db.prepare("UPDATE users SET data=:data WHERE name=:name AND data IS NOT :data");
+function readCoopAccount(name){const row=userDataByName.get(name);if(!row)return null;const p=JSON.parse(row.data);p.trainerId??="trainer-"+p.name;return p;}
+function writeCoopAccount(p){writeUserData.run(JSON.stringify(p),p.name);}
+function canEnterCoop(p){return !!p&&!p.encounter&&!p.gymRun?.active&&!p.leagueRun?.active&&!p.tournament?.run&&!(battles.get(p.name)?.battle&&!battles.get(p.name).battle.ended)&&![...rooms.values()].some(r=>r.names.includes(p.name)&&r.battle&&!r.battle.ended);}
+
 function load(name, adoptRetiredItems = false) {
   const row = userDataByName.get(name);
   if (!row) return null;
@@ -400,13 +420,20 @@ function load(name, adoptRetiredItems = false) {
   const checkpointed = checkpointIdleChain(p);
   const boxStorageChanged = ensureBoxStorage(p);
   const buildStorageChanged = ensureBuildCapacity(p);
-  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked || gifted || retired || evResetsRetired || boxStorageChanged || buildStorageChanged || championCharmChanged) save(p);
+  const pyramidRun=p.tower?.pyramid?.run;
+  const pyramidLineupChanged=autoBenchPyramidFainted(pyramidRun);
+  if(pyramidLineupChanged)pyramidRun.revision++;
+  if (settleIdle(p, { Battle, dex }) || checkpointed || thanked || gifted || retired || evResetsRetired || boxStorageChanged || buildStorageChanged || championCharmChanged || pyramidLineupChanged) save(p);
   return p;
 }
 function save(p, readOnlyRefresh = false) {
   ensureBoxStorage(p);
   ensureBuildCapacity(p);
   if (!p.tower?.run) delete p.towerCommunityPrivate;
+  for(const facility of Object.keys(p.frontierBattlePrivate||{})){
+    const run=seasonRunOf(p,facility);
+    if(!run||run.id!==p.frontierBattlePrivate[facility].runId||run.phase!=="battle")clearFrontierCheckpoint(p,facility);
+  }
   retireHeartScales(p);
   retireEVResetItems(p);
   syncTrainer(p);
@@ -434,6 +461,12 @@ function ownTeam(p) {
 // A trainer's chosen battle team: the format's exact number (FRIEND_TEAM_SIZE) of different Pokémon from their party or collection (ids). Returns the ids, or throws.
 function pickTeam(p, ids, style = "singles", source = "party") {
   return checkFriendTeam(p, ids, style, source ?? "party");
+}
+// Check the effective item after the chosen build and temporary override, never the stored base item alone.
+function pickFriendBuilds(p, ids, submitted) {
+  const choices = pickBuilds(p, ids, submitted);
+  assertFriendItems(friendChosenItems(p, ids, choices));
+  return choices;
 }
 // The picked Pokémon as they are now (a collection pick may have been released or traded since). Order follows the pick.
 function pickedMons(q, ids, builds = null) {
@@ -488,7 +521,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
   syncTrainer(p);
   ensureOakRequests(p);
   ensureEggs(p);
-  const { buildPlanRequests: _receipts, friendBattleStats: _rivalHistory, tournamentPrivate: _tournamentPrivate, towerCommunityPrivate: _towerCommunityPrivate, towerSeenPrivate: _towerSeenPrivate, pyramidPrivate: _pyramidPrivate, ...view } = p;
+  const { buildPlanRequests: _receipts, friendBattleStats: _rivalHistory, tournamentPrivate: _tournamentPrivate, towerCommunityPrivate: _towerCommunityPrivate, towerSeenPrivate: _towerSeenPrivate, pyramidPrivate: _pyramidPrivate, frontierBattlePrivate: _frontierBattlePrivate, ...view } = p;
   const run = p.tournament?.run;
   const local = battles.get(p.name);
   // If the server restarted and lost the in-memory simulator, reopen the same preview
@@ -511,8 +544,9 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
     endgameGoalsVersion: 1,
     compactActionsVersion: 1,
     rewardClaimsVersion: 1,
-    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, pyramidVersion: PYRAMID_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, cooperativeResearchVersion: 1,
+    frontierExpansion: 1, frontierDoubles: 1, frontierFriendRankings: FRONTIER_FRIEND_RANKINGS_VERSION, frontierParallelVersion: 1, pyramidVersion: PYRAMID_VERSION, pyramidExpeditionVersion: PYRAMID_EXPEDITION_VERSION, pyramidRewardDraftVersion: PYRAMID_REWARD_DRAFT_VERSION, pyramidDailySeedVersion: PYRAMID_DAILY_SEED_VERSION, pyramidCollectionVersion: PYRAMID_COLLECTION_VERSION, pyramidStarterKitVersion: PYRAMID_STARTER_KIT_VERSION, pyramidNextFloorVersion: 1, pyramidAscensionVersion: 1, cooperativeResearchVersion: 1,
     tower: { ...(p.tower||{}), pyramid: {...(p.tower?.pyramid||{best:0,symbols:{},run:null}),...pyramidAccess(p)} },
+    ...(pyramidCoopEnabled ? {pyramidCoopVersion:1,pyramidCoopStatus:coopPyramid?.status(p)||null,...(pyramidCoopPreviewEnabled?{pyramidCoopPreviewVersion:1,pyramidCoopAccountPreview:pyramidCoopAccountPreviewEnabled}:{})} : {}),
     seasonView: seasonPortal(p),
     ribbonProgress: 1,
     savedPartiesVersion: 1,
@@ -544,6 +578,7 @@ function player(p, includeReferenceData = true, knownPartyRevision = null, store
 // reference data. All owned Pokémon and battle state still come from the server.
 const sendDexReference = (req) => req.query.dex !== "local-v1";
 function occupied(name) {
+  if(pyramidCoopAccountEnabled&&coopPyramid?.activeBattle(readCoopAccount(name)))return true;
   const room = [...rooms.values()].find(
     (r) => r.names.includes(name) && r.battle && !r.battle.ended,
   );
@@ -723,10 +758,14 @@ app.use("/api", (req, res, next) => {
   req.p = load(session.name, req.query.retiredItems === String(RETIRED_ITEMS_VERSION));
   try {
     if (req.method === "POST") assertGymAction(req.p, req.path.replace(/^\//, ""));
+    if(pyramidCoopAccountEnabled&&coopPyramid?.activeBattle(req.p)&&req.method==="POST"&&/^(?:\/battle$|\/expedition$|\/trainer\/battle$|\/pyramid\/(?:start|action)$|\/tower\/(?:start|next)$|\/(?:factory|hall|castle|arcade)\/(?:start|next|battle)$|\/tournament\/solo\/(?:start|next)$|\/rooms(?:\/join|\/[^/]+\/accept)?$|\/battle-rooms(?:\/[^/]+\/(?:join|ready))?$)/.test(req.path))throw Error("Pause your shared Pyramid battle first.");
     // A live Pyramid room is an authoritative private simulator checkpoint.
     // Restore before any authenticated operation that could replace a battle.
-    if(!(req.method==="POST" && req.path==="/pyramid/action" && req.body?.action==="abandon"))restorePyramidBattle(req.p);
-    if (req.p.tower?.pyramid?.run?.phase === "battle" && req.method === "POST" &&
+    const expedition=req.p.tower?.pyramid?.run?.expeditionVersion===1;
+    const compatible=!expedition||req.query.expeditionVersion==="1"||req.body?.expeditionVersion===1;
+    if(!compatible&&(/^(?:\/pyramid(?:\/action)?)$/.test(req.path)))throw Error("Update the app to resume this expedition.");
+    if(compatible&&!(req.method==="POST" && req.path==="/pyramid/action" && req.body?.action==="abandon"))restorePyramidBattle(req.p);
+    if (req.p.tower?.pyramid?.run?.phase === "battle" && !req.p.pyramidPrivate?.paused && req.method === "POST" &&
         /^(?:battle|expedition|trainer\/battle|tower\/start|factory\/start|hall\/start|castle\/start|arcade\/start|tournament\/solo\/start)$/.test(req.path.replace(/^\//,"")))
       throw Error("Finish your current Pyramid battle first.");
   } catch (error) { return fail(res, 409, error.message); }
@@ -735,6 +774,27 @@ app.use("/api", (req, res, next) => {
   if (req.query.tz !== undefined && Number.isInteger(tz) && Math.abs(tz) <= 840) req.p.tzOffset = tz;
   next();
 });
+// Isolated prototype; intentionally unavailable in all non-test environments.
+if(pyramidCoopEnabled){
+ coopPyramid=createPyramidCoopPreview(db,load,{
+   ...(pyramidCoopPreviewEnabled&&process.env.RIVALS_PYRAMID_COOP_TEST_SEED!==undefined?{seedGenerator:()=>Number(process.env.RIVALS_PYRAMID_COOP_TEST_SEED)}:{}),
+   ...(pyramidCoopAccountEnabled?{readAccount:readCoopAccount,writeAccount:writeCoopAccount,canEnter:canEnterCoop,production:pyramidCoopOptedIn}:{})
+ });
+ const coopRoutes=pyramidCoopPreviewEnabled?["/api/pyramid/coop","/api/pyramid-coop-preview"]:["/api/pyramid/coop"];
+ app.get(coopRoutes,(req,res)=>{
+  try{res.json({room:coopPyramid.get(req.p),collection:coopPyramid.collection(req.p),pyramid:coopPyramid.entry(req.p),friends:(req.p.friends||[]).filter(n=>load(n)?.friends?.includes(req.p.name))});}
+  catch(e){fail(res,400,e.message);}
+ });
+ app.post(coopRoutes,(req,res)=>{
+  try{
+   const before=coopPyramid.status(req.p),room=coopPyramid.action(req.p,req.body);
+   if(pyramidCoopOptedIn&&req.body?.action==="invite"&&room?.id!==before?.id&&room?.phase==="invite")
+     push.notify(room.guest,{title:"Pyramid invitation",body:`${req.p.name} invited you to a Doubles co-op climb.`,screen:"friends"});
+   res.json({room});
+  }
+  catch(e){fail(res,409,e.message);}
+ });
+}
 // Cooperative research requests are authenticated by the middleware above.
 app.get("/api/coop/research",(req,res)=>res.json(cooperativeResearch.view(req.p)));
 app.post("/api/coop/research",(req,res)=>{
@@ -778,6 +838,7 @@ app.post("/api/account/delete", (req, res) => {
     messages.forget(name);
     groupMessages.forget(name);
     cooperativeResearch.forget(name);
+    if(pyramidCoopAccountEnabled)coopPyramid?.forget(req.p);
     if (user.email) db.prepare("DELETE FROM email_codes WHERE email=? COLLATE NOCASE").run(user.email);
     // Friends lists on other trainers' saves must not keep the old name, or a new trainer with the same
     // name would inherit the friendships.
@@ -940,6 +1001,7 @@ app.get("/api/alerts", (req, res) => {
   const friendActivity = (p.friendActivity || []).filter((event) => p.friends.includes(event.friend));
   res.json({
     requests: [...new Set(requestsOf(p).incoming)],
+    ...(pyramidCoopEnabled?{pyramidCoopStatus:coopPyramid?.status(p)||null}:{}),
     // Share only the ID on the existing alerts poll; the app refreshes the full save on a new gift.
     giftPending: Object.values(p.giftDeskReceipts || {}).find(gift => !gift.seen)?.id ?? null,
     // Who this trainer asked and who their friends are, so the app can announce "X accepted your request".
@@ -1040,6 +1102,10 @@ app.post("/api/groups/send", (req,res) => {
     res.json({ message });
   }
   catch(e){fail(res,/Only group members/.test(e.message)?403:/wait a moment/.test(e.message)?429:400,e.message);}
+});
+app.post("/api/groups/react", (req,res) => {
+  try { const reactions=groupMessages.react(req.p.name,req.body?.group,Number(req.body?.id),String(req.body?.emoji??"")); res.json({ok:true,reactions}); }
+  catch(e){fail(res,/Only group members/.test(e.message)?403:400,e.message);}
 });
 app.post("/api/groups/read", (req,res) => {
   try {groupMessages.read(req.p.name,req.body?.group,req.body?.through);res.json({ok:true});}
@@ -1275,7 +1341,7 @@ app.post("/api/friends/challenge", (req, res) => {
   let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
-    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
+    builds = picks ? pickFriendBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -1665,6 +1731,7 @@ function localView(entry) {
     environment: entry.environment,
     ...(entry.kind === "tower" ? frontierBattleView(entry) : {}),
     ...(entry.facility === "pyramid" ? { tower: { ...frontierBattleView(entry).tower, revision:entry.pyramidRevision, runId:entry.pyramidRunId, room:entry.pyramidRoom, act:pyramidAct(entry.towerBattle), actFloor:pyramidActFloor(entry.towerBattle), champion:!!entry.trainer?.pyramidChampion } } : {}),
+    ...(entry.kind === "tower" && entry.frontierToken ? {frontierToken:entry.frontierToken, ...(entry.resumed?{frontierResumed:true}:{})} : {}),
     ...(entry.kind === "tournament" ? tournamentBattleView(entry) : {}),
     ...(entry.kind === "trainer" ? { trainer: entry.regionalConventionDef ? conventionTrainerCard(entry.regionalConventionDef) : trainerCard(entry.trainerId, entry.trainerName) } : {}),
     ...(entry.kind === "trainer" && entry.result?.moneyLost ? { moneyLost: entry.result.moneyLost } : {}),
@@ -1973,6 +2040,7 @@ app.post("/api/safari/close", safari((p) => closeSafari(p)));
 app.get("/api/battle", (req, res) => {
   const p = req.p;
   let e = battles.get(p.name);
+  if(e?.facility==="pyramid"&&p.tower?.pyramid?.run?.expeditionVersion===1&&req.query.expeditionVersion!=="1")return fail(res,409,"Update the app to resume this expedition.");
   if (p.encounter && (!e || e.battle.ended)) {
     const now = Date.now();
     let lineup;
@@ -1985,7 +2053,7 @@ app.get("/api/battle", (req, res) => {
 });
 app.post("/api/battle", (req, res) => {
   const p = req.p;
-  if (occupied(p.name) || p.encounter)
+  if (occupied(p.name) || p.encounter || (activeBattle(p.name)&&!activeBattle(p.name).ended))
     return fail(res, 409, "Finish your current battle or encounter first.");
   const b = createBattle(
     [p.name, "Practice rival"],
@@ -2106,6 +2174,52 @@ app.post("/api/trainer/battle", (req, res) => {
   save(p);
   res.json({ player: player(p), battle: localView(e) });
 });
+// Each ordinary facility keeps an authoritative private engine checkpoint.
+// Only one simulator accepts input at a time; paused runs occupy no live engine.
+// Do not expose hidden opponent sets, RNG or checkpoints to the player response.
+const ordinaryFrontierFacilities = ["tower","factory","hall","castle","arcade"];
+const entryFacility = e => e?.kind === "tower" ? e.facility || "tower" : null;
+const tokenForFrontier = () => randomBytes(16).toString("hex");
+function clearFrontierCheckpoint(p, facility) {
+  if(p.frontierBattlePrivate) {
+    delete p.frontierBattlePrivate[facility];
+    if(!Object.keys(p.frontierBattlePrivate).length) delete p.frontierBattlePrivate;
+  }
+}
+function checkpointOrdinaryFrontier(p,e) {
+  const facility=entryFacility(e), run=seasonRunOf(p,facility);
+  if(!ordinaryFrontierFacilities.includes(facility)) return;
+  if(!run||run.phase!=="battle"||e.battle.ended) {clearFrontierCheckpoint(p,facility);return;}
+  (p.frontierBattlePrivate??={})[facility]={
+    runId:run.id,wins:run.wins,
+    meta:{kind:"tower",facility:e.facility,participants:e.participants||[],environment:e.environment,trainer:e.trainer,towerBattle:e.towerBattle,settled:false},
+    battleData:JSON.parse(JSON.stringify(e.battle.toJSON()))
+  };
+}
+function restoreOrdinaryFrontier(p,facility,current) {
+  const run=seasonRunOf(p,facility), saved=p.frontierBattlePrivate?.[facility];
+  if(!saved||!run||run.phase!=="battle") return null;
+  if(saved.runId!==run.id||saved.wins!==run.wins) throw Error("The saved battle does not match this streak. Contact support.");
+  if(current&&!current.battle.ended) throw Error("Pause your current battle before resuming another facility.");
+  const b=armBattleBreakdown(Battle.fromJSON(saved.battleData),{restore:true});
+  if(b.ended) throw Error("This battle has already finished.");
+  const e={...saved.meta,battle:b,frontierToken:tokenForFrontier(),resumed:true};
+  current?.battle.destroy();
+  battles.set(p.name,e);
+  return e;
+}
+app.post("/api/frontier/pause", (req,res)=>{
+  const p=req.p,e=battles.get(p.name),facility=entryFacility(e);
+  if(occupied(p.name)||!facility||e.battle.ended||req.body?.facility!==facility||req.body?.frontierToken!==e.frontierToken)
+    return fail(res,409,"This battle is no longer active. Refresh before pausing.");
+  try {
+    if(facility==="pyramid") {if(p.tower?.pyramid?.run?.expeditionVersion===1&&req.body.expeditionVersion!==1)return fail(res,409,"Update the app to resume this expedition.");checkpointPyramidBattle(p,e);p.pyramidPrivate.paused=true;}
+    else checkpointOrdinaryFrontier(p,e);
+    save(p);
+    e.battle.destroy();battles.delete(p.name);
+    return res.json(player(p,sendDexReference(req)));
+  }catch(error){return fail(res,400,error.message);}
+});
 // The Battle Tower: start a streak with three of your Pokémon, fight the next battle, leave, or spend Battle Points.
 function openTowerBattle(p, current) {
   const run = beginTowerBattle(p, !!(current && !current.battle.ended));
@@ -2119,8 +2233,9 @@ function openTowerBattle(p, current) {
   b.rivalsItems = [];
   b.rivalsItemCount = 0;
   current?.battle.destroy();
-  const e = { battle: b, kind: "tower", participants: [], environment: TOWER_ENVIRONMENT, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+  const e = { battle: b, kind: "tower", participants: [], environment: TOWER_ENVIRONMENT, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false, frontierToken:tokenForFrontier() };
   battles.set(p.name, e);
+  checkpointOrdinaryFrontier(p,e);
   return e;
 }
 function towerGuard(p, res) {
@@ -2134,7 +2249,7 @@ function installPyramidBattle(p, b, meta, run, current) {
   b.rivalsAI=meta.ai;b.rivalsItems=[];b.rivalsItemCount=0;
   current?.battle.destroy();
   const e={battle:b,kind:"tower",facility:"pyramid",participants:[],environment:PYRAMID_ENVIRONMENT,
-    trainer:meta.trainer,towerBattle:run.floor,pyramidRoom:run.room,pyramidRunId:run.id,pyramidRevision:run.revision,settled:false};
+    trainer:meta.trainer,towerBattle:run.floor,pyramidRoom:run.room,pyramidRunId:run.id,pyramidRevision:run.revision,settled:false,frontierToken:tokenForFrontier()};
   battles.set(p.name,e);
   return e;
 }
@@ -2145,21 +2260,27 @@ function checkpointPyramidBattle(p,e){
   p.pyramidPrivate.battleData=JSON.parse(JSON.stringify(e.battle.toJSON()));
   e.pyramidRevision=run.revision;
 }
-function restorePyramidBattle(p){
+function restorePyramidBattle(p,explicit=false){
   const run=p.tower?.pyramid?.run;
-  if(run?.phase!=="battle")return null;
+  if(run?.phase!=="battle"||(!explicit&&p.pyramidPrivate?.paused))return null;
   const current=battles.get(p.name);
   if(current?.facility==="pyramid"&&current.pyramidRunId===run.id&&current.pyramidRevision===run.revision&&!current.battle.ended)return current;
   if(current&&!current.battle.ended)throw Error("Finish your current battle before restoring the Pyramid.");
   const saved=p.pyramidPrivate;
   if(!saved?.battleData||!saved.meta)throw Error("The Pyramid battle checkpoint is unavailable. Contact support.");
   const b=armBattleBreakdown(Battle.fromJSON(saved.battleData),{restore:true});
-  return installPyramidBattle(p,b,saved.meta,run,current);
+  const restored=installPyramidBattle(p,b,saved.meta,run,current);restored.resumed=true;
+  if(saved.paused){delete saved.paused;save(p);}
+  return restored;
 }
 function pyramidResponse(p,res,req,e=null){
   return res.json({player:player(p,sendDexReference(req)),battle:e?localView(e):null});
 }
-app.get("/api/pyramid",(req,res)=>pyramidResponse(req.p,res,req,restorePyramidBattle(req.p)));
+app.get("/api/pyramid",(req,res)=>{try{return pyramidResponse(req.p,res,req,restorePyramidBattle(req.p,true));}catch(error){return fail(res,409,error.message);}});
+app.post("/api/pyramid/loadout",(req,res)=>{
+  try{savePyramidStartingLoadout(req.p,req.body||{});save(req.p);return res.json({player:player(req.p,sendDexReference(req))});}
+  catch(error){return fail(res,400,error.message);}
+});
 app.post("/api/pyramid/start",(req,res)=>{
   const p=req.p,current=battles.get(p.name);
   if(towerGuard(p,res))return;
@@ -2181,10 +2302,10 @@ app.post("/api/pyramid/action",(req,res)=>{
   if(towerGuard(p,res))return;
   if(current&&!current.battle.ended&&!(current.facility==="pyramid"&&body.action==="abandon"))return fail(res,409,"Finish your current battle first.");
   try{
-    const run=requirePyramidRun(p,body.id,body.revision);
+    const run=requirePyramidRun(p,body.id,body.revision,body.expeditionVersion);
     let e=null;
-    if(body.action==="choose"){
-      const setup=pyramidBattleSetup(p,run,body.nodeId,body.lead);
+    if(body.action==="choose"||body.action==="ascend"){
+      const setup=body.action==="ascend"?pyramidAscendToRoom(p,run,body):pyramidBattleSetup(p,run,body.nodeId,body.lead);
       if(setup){
         // The battle seed is exact and private; save the whole state before
         // a turn can be requested. Subsequent actions/requests never reroll.
@@ -2228,8 +2349,11 @@ app.post("/api/tower/next", (req, res) => {
   const current = battles.get(p.name);
   try {
     if (!towerOf(p).run) throw Error("Start a streak first.");
-    if (current && !current.battle.ended && current.kind !== "tower") throw Error("Finish your current battle first.");
-    const e = openTowerBattle(p, current?.kind === "tower" ? current : null);
+    if(current&&!current.battle.ended){
+      if(entryFacility(current)==="tower")return res.json({player:player(p,sendDexReference(req)),battle:localView(current)});
+      throw Error("Pause your current battle before resuming another facility.");
+    }
+    const e = restoreOrdinaryFrontier(p,"tower",current)||openTowerBattle(p,current);
     save(p);
     res.json({ player: player(p, sendDexReference(req)), battle: localView(e) });
   } catch (error) {
@@ -2243,7 +2367,7 @@ app.post("/api/tower/leave", (req, res) => {
     current.battle.destroy();
     battles.delete(p.name);
   }
-  leaveTower(p);
+  leaveTower(p);clearFrontierCheckpoint(p,"tower");
   save(p);
   res.json(player(p));
 });
@@ -2257,8 +2381,9 @@ function openFrontier(p, facility, current, arg) {
   b.rivalsItems = [];
   b.rivalsItemCount = 0;
   current?.battle.destroy();
-  const e = { battle: b, kind: "tower", facility, participants: [], environment: setup.environment, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false };
+  const e = { battle: b, kind: "tower", facility, participants: [], environment: setup.environment, trainer: setup.next.trainer, towerBattle: setup.next.battle, settled: false, frontierToken:tokenForFrontier() };
   battles.set(p.name, e);
+  checkpointOrdinaryFrontier(p,e);
   return e;
 }
 // One route for a Factory or Hall step. `handler` changes the run and returns what the next battle needs; routes that only set a run up open no battle.
@@ -2267,16 +2392,23 @@ function frontierRoute(facility, action, handler, opensBattle = true) {
     const p = req.p;
     if (towerGuard(p, res)) return;
     const current = battles.get(p.name);
-    if (current && !current.battle.ended && current.kind !== "tower") return fail(res, 409, "Finish your current battle first.");
-    if (!opensBattle && current && !current.battle.ended) return fail(res, 409, "Finish your current battle first.");
+    if (current && !current.battle.ended) {
+      if(action==="next"&&entryFacility(current)===facility)
+        return res.json({player:player(p,sendDexReference(req)),battle:localView(current)});
+      return fail(res,409,"Pause your current battle before entering another facility.");
+    }
     try {
+      if(action==="next"){
+        const resumed=restoreOrdinaryFrontier(p,facility,current);
+        if(resumed)return res.json({player:player(p,sendDexReference(req)),battle:localView(resumed)});
+      }
       const before=seasonRunOf(p,facility), trades=before?.trades||0;
       const arg = handler(p, req.body || {}, current);
       if (!opensBattle) {
         save(p);
         return res.json({ player: player(p), battle: null });
       }
-      const e = openFrontier(p, facility, current?.kind === "tower" ? current : null, arg);
+      const e = openFrontier(p, facility, current, arg);
       if(facility==="factory"&&(before?.trades||0)>trades)recordSeasonSwap(p,before);
       save(p);
       res.json({ player: player(p), battle: localView(e) });
@@ -2323,7 +2455,7 @@ for (const facility of ["factory", "hall", ...EXPANSION_FACILITIES]) {
       current.battle.destroy();
       battles.delete(p.name);
     }
-    leaveFrontier(p, facility);
+    leaveFrontier(p, facility);clearFrontierCheckpoint(p,facility);
     save(p);
     res.json(player(p));
   });
@@ -2531,8 +2663,11 @@ app.post("/api/move", (req, res) => {
     e = battles.get(p.name),
     choice = req.body.choice;
   if (!e || e.battle.ended) return fail(res, 400, "Start a battle first.");
+  if(req.body.frontierToken!==undefined&&req.body.frontierToken!==e.frontierToken)
+    return fail(res,409,"That Frontier battle is no longer active. Refresh before playing.");
   if(e.facility==="pyramid"){
     const run=p.tower?.pyramid?.run;
+    if(run?.expeditionVersion===1&&req.body.expeditionVersion!==1)return fail(res,409,"Update the app to resume this expedition.");
     if(!run||run.id!==e.pyramidRunId||run.revision!==req.body.pyramidRevision||run.revision!==e.pyramidRevision)
       return fail(res,409,"This Pyramid turn was already played. Refresh the battle.");
     if(!validChoice(choice,false))return fail(res,400,"Choose an available move or switch.");
@@ -2567,6 +2702,7 @@ app.post("/api/move", (req, res) => {
   if(settleFrontierResult(p,e,settledAt))recordSeasonWin(p,frontierFacility,seasonRun,e.result?.tower,settledAt,e.participants);
   if (e.tournament?.friend) tournamentBrackets.settleNpc(p,e);
   else settleSoloTournament(p,e);
+  if(entryFacility(e))checkpointOrdinaryFrontier(p,e);
   save(p);
   const battle=localView(e);
   const knownRevision=e.kind==="tower"&&!e.facility&&!e.battle.ended&&typeof req.query.collectionRevision==="string"&&/^[a-f0-9]{64}$/.test(req.query.collectionRevision)?req.query.collectionRevision:null;
@@ -2671,13 +2807,16 @@ app.post("/api/hunt/finish", (req, res) => {
 app.post("/api/flee", (req, res) => {
   const p = req.p;
   const tournamentEntry = battles.get(p.name);
+  if(tournamentEntry?.facility==="pyramid"&&p.tower?.pyramid?.run?.expeditionVersion===1&&req.body?.expeditionVersion!==1)return fail(res,409,"Update the app to resume this expedition.");
+  if(req.body?.frontierToken!==undefined&&req.body.frontierToken!==tournamentEntry?.frontierToken)
+    return fail(res,409,"That Frontier battle is no longer active.");
   if (tournamentEntry?.kind === "tournament" && !tournamentEntry.battle.ended) {
     if (tournamentEntry.tournament.friend) tournamentBrackets.abandonNpc(p,tournamentEntry);
     else leaveSoloTournament(p);
   }
   forfeitTrainer(p, battles.get(p.name));
   if (battles.get(p.name)?.facility === "pyramid" && !battles.get(p.name)?.battle.ended) abandonPyramid(p);
-  else if (battles.get(p.name)?.kind === "tower" && battles.get(p.name)?.facility !== "pyramid") leaveFrontier(p, battles.get(p.name).facility); // leaving a Frontier battle ends the streak
+  else if (battles.get(p.name)?.kind === "tower" && battles.get(p.name)?.facility !== "pyramid") {leaveFrontier(p, battles.get(p.name).facility);clearFrontierCheckpoint(p,entryFacility(tournamentEntry));} // leaving a Frontier battle ends the streak
   if (p.encounter) {
     if (p.encounter.regionalActivity) finishRegionalActivity(p, p.encounter.regionalActivity, "ended");
     else breakChain(p);
@@ -2764,7 +2903,7 @@ function ffaRoomData(r, name) {
     humans: r.humans,
     consent: r.consents,
     started: !!r.battle,
-    battle: r.battle && side ? { ...withFriendIntro(ffaEngine(r).snapshot(r.battle, side), r, name), ...(r.battle.ended ? { breakdown:r.breakdown } : {}) } : null,
+    battle: r.battle && side ? { ...withFriendIntro(ffaEngine(r).snapshot(r.battle, side), r, name), choiceVersion: friendChoiceVersion(r.battle, side), ...(r.battle.ended ? { breakdown:r.breakdown } : {}) } : null,
     // When the turn timer runs out (rooms with two or more people only), as a time in ms.
     deadline: ffaTimed(r) ? r.deadline ?? null : null,
   };
@@ -2797,7 +2936,13 @@ function startFfa(r) {
     throw Error("A player is already battling. Finish that battle first.");
   const teamOf = (n) => {
     if (r.mode === "rental") return ["Bulbasaur", "Charmander", "Squirtle"].map((species) => set({ species, level: 50 }, true));
-    const chosen = roomBattleSets(r, load(n), r.picks?.[n], r.builds?.[n]);
+    let chosen;
+    try { chosen = roomBattleSets(r, load(n), r.picks?.[n], r.builds?.[n]); }
+    catch (error) {
+      delete r.picks?.[n]; delete r.builds?.[n];
+      r.consents = r.consents.filter(c => c !== n);
+      throw Error(`${n} needs to choose their team again. ${error.message}`);
+    }
     if (chosen.length !== FFA_TEAM_SIZE) {
       delete r.picks?.[n];
       throw Error(`${n} needs to pick ${FFA_TEAM_SIZE} Pokémon again.`);
@@ -2854,7 +2999,7 @@ function openFfa(req, res, quads) {
   let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, "ffa", req.body?.source) : null;
-    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
+    builds = picks ? pickFriendBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -2886,8 +3031,10 @@ function acceptFfa(req, res, r) {
   const name = req.p.name;
   if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
-      (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, "ffa", req.body?.source);
-      (r.builds ??= {})[name] = pickBuilds(req.p, r.picks[name], req.body?.builds);
+      const team = pickTeam(req.p, req.body?.team, "ffa", req.body?.source);
+      const builds = pickFriendBuilds(req.p, team, req.body?.builds);
+      (r.picks ??= {})[name] = team;
+      (r.builds ??= {})[name] = builds;
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -2917,6 +3064,7 @@ function declineFfa(req, res, r) {
 function moveFfa(req, res, r) {
   const name = req.p.name, side = ffaSide(r, name), b = r.battle;
   if (!side) return fail(res, 404, "Battle not found.");
+  if (staleFriendChoice(b, side, req.body.choiceVersion)) return fail(res, 409, "The battlefield changed. Choose your action again.");
   if (b[side].pokemonLeft === 0) return fail(res, 409, "You are out of this battle.");
   const eng = ffaEngine(r);
   if (b[side].choice?.actions?.length) return fail(res, 409, "Your choice is locked. Waiting for the other trainers.");
@@ -2985,7 +3133,7 @@ function roomData(r, name) {
     styles: r.styles || {},
     consent: r.consents,
     started: !!r.battle,
-    battle: r.battle ? { ...withFriendIntro(snapshot(r.battle, side), r, name), ...(r.battle.ended ? { breakdown:r.breakdown } : {}), ...(r.tournamentId ? { tournament: { friend:true, final:r.tournamentFinal,
+    battle: r.battle ? { ...withFriendIntro(snapshot(r.battle, side), r, name), recap: friendTurnRecap(r.battle, ["p1", "p2"]), choiceVersion: friendChoiceVersion(r.battle, side), ...(r.battle.ended ? { breakdown:r.breakdown } : {}), ...(r.tournamentId ? { tournament: { friend:true, final:r.tournamentFinal,
       ...(r.battle.ended ? { result:{ won:r.battle.winner === name, draw:!r.battle.winner, clear:r.tournamentFinal && r.battle.winner === name } } : {}) }, tower:{ facility:"world-tournament", battle:r.tournamentFinal ? 2 : 1 } } : {}) } : null,
   };
 }
@@ -3141,6 +3289,7 @@ function stillFriends(owners) {
 function lockRoomPreview(p, ids, format, submittedBuilds) {
   const roster = checkRoomPreview(p, ids, format);
   const choices = pickBuilds(p, ids, submittedBuilds);
+  assertFriendItems(friendChosenItems(p, ids, choices), FRIEND_TEAM_SIZE[format].min);
   const pool = friendPool(p, "collection");
   return roster.map(entry => {
     const choice = choices[entry.id] ?? null;
@@ -3154,26 +3303,55 @@ function lockRoomPreview(p, ids, format, submittedBuilds) {
 }
 const previewChoices = roster => Object.fromEntries((roster || []).filter(m => m.choice).map(m => [m.id, m.choice]));
 const previewLabels = roster => Object.fromEntries((roster || []).map(m => [m.id, { buildId:m.buildId || null, name:m.buildName || "Base", item:m.item || null }]));
-function selectLockedChoices(roster, team, submitted) {
+function selectLockedChoices(roster, team, submitted, overrides, owner) {
   if (submitted != null && (typeof submitted !== "object" || Array.isArray(submitted))) throw Error("Choose your lineup from the locked roster.");
+  if (overrides != null && (typeof overrides !== "object" || Array.isArray(overrides))) throw Error("Choose held items for the selected lineup.");
   const selected = team.map(id => roster.find(m => m.id === id));
   if (selected.some(m => !m?.battleSet)) throw Error("Choose only Pokémon from your locked roster.");
-  // Older clients may repeat the chosen build in their ready request. Verify
-  // any supplied choice against the private snapshot; it is not used to build.
+  // Legacy clients may repeat frozen build choices. They cannot use this
+  // field to edit a preset, training, moves or original held item.
   for (const [id, input] of Object.entries(submitted || {})) {
     const mon = selected.find(m => m.id === id);
     const choice = input && typeof input === "object" && !Array.isArray(input) ? input : null;
     const buildId = choice ? choice.buildId || null : input || null;
     if (!mon || buildId !== mon.buildId || (choice && Object.hasOwn(choice,"item") && (choice.item || null) !== mon.item))
-      throw Error("Builds and held items were locked when you revealed your roster. Select only the Pokémon and their order.");
+      throw Error("Builds and original held items were locked when you revealed your roster. Select only the Pokémon and their order.");
   }
-  return previewChoices(selected);
+  const result = previewChoices(selected);
+  // Only the duplicated original items in this private lineup may be
+  // adjusted. No arbitrary post-reveal item counterpicks. A permitted item
+  // is exactly the same owned, usable held item allowed for Tower copies.
+  for (const [id,item] of Object.entries(overrides || {})) {
+    const mon = selected.find(m => m.id === id);
+    const key = friendItemKey(mon?.item);
+    if (!mon || !key || selected.filter(m => friendItemKey(m.item) === key).length < 2)
+      throw Error("You may only adjust a held item that conflicts in your selected lineup.");
+    if (item !== null && (typeof item !== "string" || !buildItemOk(owner,item)))
+      throw Error("Choose a held item you own.");
+    result[id] = {buildId:mon.buildId || null,item};
+  }
+  assertFriendItems(selected.map(m => Object.hasOwn(overrides || {},m.id) ? overrides[m.id] : m.item));
+  return result;
 }
 function roomBattleSets(r, p, ids, choices) {
-  if (!r.lobby?.previews) return pickedMons(p, ids, choices).map(c => friendBattleSet(set(c)));
+  if (!r.lobby?.previews) {
+    const team = pickedMons(p, ids, choices).map(c => friendBattleSet(set(c)));
+    assertFriendItems(team.map(m=>m.item));
+    return team;
+  }
   const roster = r.lobby.previews[p.name];
   if (!roster || !validateLockedRoster(p, roster)) throw Error("The locked roster changed.");
-  return (ids || []).map(id => roster.find(m => m.id === id)).filter(m => m?.battleSet).map(m => structuredClone(m.battleSet));
+  const team = (ids || []).map(id => roster.find(m => m.id === id)).filter(m => m?.battleSet).map(m => {
+    const copy = structuredClone(m.battleSet);
+    const choice = choices?.[m.id];
+    if (choice && typeof choice === "object" && Object.hasOwn(choice,"item") && choice.item !== m.item) {
+      if (choice.item !== null && !buildItemOk(p,choice.item)) throw Error("Choose a held item you own.");
+      copy.item = choice.item ? ITEMS[choice.item].name : "";
+    }
+    return copy;
+  });
+  assertFriendItems(team.map(m=>m.item));
+  return team;
 }
 function validateLockedRoster(p, preview) {
   const available = friendPool(p, "collection");
@@ -3450,7 +3628,7 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
     const team = pickTeam(p, req.body?.team, r.lobby.format, req.body?.source);
     if (r.lobby.previews && !team.every(id => r.lobby.previews[name].some(mon => mon.id === id)))
       throw Error("Choose only Pokémon from your revealed roster.");
-    const builds = r.lobby.previews ? selectLockedChoices(r.lobby.previews[name], team, req.body?.builds) : pickBuilds(p, team, req.body?.builds);
+    const builds = r.lobby.previews ? selectLockedChoices(r.lobby.previews[name], team, req.body?.builds, req.body?.itemOverrides, p) : pickFriendBuilds(p, team, req.body?.builds);
     r.picks[name] = team;
     r.builds[name] = builds;
   } catch (error) {
@@ -3485,7 +3663,7 @@ app.post("/api/battle-rooms/:id/ready", (req, res) => {
         throw Error(`${n} is already battling and must ready up again when finished.`);
       }
       try {
-        if (!r.lobby.previews) pickBuilds(owner, r.picks[n], r.builds[n]);
+        if (!r.lobby.previews) pickFriendBuilds(owner, r.picks[n], r.builds[n]);
         const team = roomBattleSets(r, owner, r.picks[n], r.builds[n]);
         if (team.length === size) return team;
       } catch { /* A saved build changed after the trainer readied up. */ }
@@ -3573,7 +3751,7 @@ app.post("/api/rooms", (req, res) => {
   let picks = null, builds = {};
   try {
     picks = mode === "owned" ? pickTeam(p, req.body?.team, style, req.body?.source) : null;
-    builds = picks ? pickBuilds(p, picks, req.body?.builds) : {};
+    builds = picks ? pickFriendBuilds(p, picks, req.body?.builds) : {};
   } catch (error) {
     return fail(res, 400, error.message);
   }
@@ -3632,8 +3810,10 @@ app.post("/api/rooms/:id/accept", (req, res) => {
   const style = r.styles?.[name] ?? "singles";
   if (r.mode === "owned" && (req.body?.team !== undefined || !r.picks?.[name])) {
     try {
-      (r.picks ??= {})[name] = pickTeam(req.p, req.body?.team, style, req.body?.source);
-      (r.builds ??= {})[name] = pickBuilds(req.p, r.picks[name], req.body?.builds);
+      const team = pickTeam(req.p, req.body?.team, style, req.body?.source);
+      const builds = pickFriendBuilds(req.p, team, req.body?.builds);
+      (r.picks ??= {})[name] = team;
+      (r.builds ??= {})[name] = builds;
     } catch (error) {
       return fail(res, 400, error.message);
     }
@@ -3675,6 +3855,14 @@ app.post("/api/rooms/:id/accept", (req, res) => {
         r.consents = r.consents.filter((c) => c !== n);
       }
       return fail(res, 409, `${stale.join(" and ")} needs to pick ${FRIEND_TEAM_SIZE[style].min} Pokémon again.`);
+    }
+    const conflict = r.mode === "owned" ? r.names.map((n,i) => [n,friendItemProblem(teams[i].map(m=>m.item))]).filter(([,problem])=>problem) : [];
+    if (conflict.length) {
+      for (const [n] of conflict) {
+        delete r.picks?.[n]; delete r.builds?.[n];
+        r.consents = r.consents.filter(c => c !== n);
+      }
+      return fail(res,409,conflict.map(([n,problem])=>`${n} needs to choose their team again. ${problem}`).join(" "));
     }
     const sets=teams.map(team=>team.map(friendBattleSet));
     captureTowerLineups(r,r.names,sets,load);
@@ -3739,6 +3927,7 @@ app.post("/api/rooms/:id/move", (req, res) => {
     return fail(res, 400, "No active friend battle.");
   if (r.ffa) return moveFfa(req, res, r);
   const side = r.names[0] === name ? "p1" : "p2";
+  if (staleFriendChoice(r.battle, side, req.body.choiceVersion)) return fail(res, 409, "The battlefield changed. Choose your action again.");
   if (choiceLocked(r.battle, side))
     return fail(res, 409, "Your choice is locked. Waiting for your friend.");
   const doubles = r.battle.gameType === "doubles";
@@ -3793,7 +3982,27 @@ app.post("/api/rooms/:id/leave", (req, res) => {
 app.get("/api/roster", (req, res) =>
   res.json(roster.map((s) => ({ name: s.name, num: s.num, types: s.types }))),
 );
-app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+// Only immutable, content-fingerprinted Vite bundles can be cached across
+// releases. Keep the HTML entrypoint, auth/API responses and OTA metadata
+// no-store; do not cache unhashed artwork or any private player content.
+const webDist = fileURLToPath(new URL("../dist/", import.meta.url));
+const immutableWebBundle = /^[A-Za-z0-9][A-Za-z0-9_.-]*-[A-Za-z0-9_-]{8}\.(?:js|css)$/;
+const compressWebBundle = compression({
+  level: 3,
+  brotli: { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 3 } },
+});
+app.use("/assets", (req,res,next) => {
+  // Check the relative mount path before Express restores the full request URL.
+  if (req.headers.range || !immutableWebBundle.test(req.path.slice(1))) return next();
+  return compressWebBundle(req,res,next);
+});
+app.use(express.static(webDist, {
+  setHeaders(res, path) {
+    if (path === join(webDist,"assets",basename(path)) && immutableWebBundle.test(basename(path))) {
+      res.setHeader("Cache-Control","public, max-age=31536000, immutable");
+    }
+  },
+}));
 app.use((err, req, res, next) => {
   if (err.type === "entity.too.large")
     return fail(res, 413, "Request is too large.");

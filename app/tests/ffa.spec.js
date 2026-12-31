@@ -7,6 +7,7 @@ const nav = (page, name) => page.getByRole("navigation", { name: "Main navigatio
 function fixture() {
   const { store } = setup(), d = JSON.parse(store.getItem(GUEST_KEY));
   Object.assign(d.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
+  d.player.party.slice(1).forEach(mon=>mon.heldItem=null); // Friend item clause: one copy of Leftovers.
   return d;
 }
 async function enter(page, d, prefs = { battleSpeed: 3 }) {

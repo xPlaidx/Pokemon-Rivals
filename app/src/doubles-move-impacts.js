@@ -21,12 +21,12 @@ export function doublesMoveImpacts(move, upcoming) {
   }
   const targets = [...bySlot.values()];
   const primary = (move.sequentialSpread ? targets[0] : bySlot.get(spotKey(move))) || targets[0] || null;
-  const spread = targets.length > 1 || spreadTargetTypes.has(move.targetType);
+  const spread = !!move.sequentialSpread || targets.length > 1 || spreadTargetTypes.has(move.targetType);
   return {
     primary,
     others: targets.filter(target => target !== primary),
     // A failure against one Pokémon does not turn a successful spread move into a miss.
-    miss: failed && !primary,
+    miss: failed && !primary && !dollDrop,
     dollDrop,
     repeatKey: !spread && primary?.hits > 1 ? spotKey(primary) : null,
   };
@@ -38,8 +38,9 @@ export function repeatsDoublesHit(repeat, hit) {
   return repeat.seen > 1;
 }
 
-// A Gen IV spread attack displays the next impact only when its own event
-// arrives. Old-server snapshots retain their existing simultaneous effect.
+// Every spread move gets one full attack animation. A secondary target gets
+// only a local impact when its own public damage/substitute event arrives;
+// this also accepts older snapshots without the sequentialSpread marker.
 export function sequentialDoublesTargets(plan) {
   return new Set(plan.others.map(spotKey));
 }

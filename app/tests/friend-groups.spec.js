@@ -46,7 +46,8 @@ test("a friend's Message button opens only their direct chat after a group was o
   await inbox.click();
   await dialog.getByRole("button",{name:/Open conversation with Battle crew/}).click();
   await expect(dialog.getByText("In the group", { exact: true })).toBeVisible();
-  await dialog.getByRole("button", { name: "Close messages" }).click();
+  await dialog.getByRole("button", { name: "Back to conversations" }).click();
+  await dialog.getByRole("button", { name: "Back", exact:true }).click();
   await page.getByRole("button", { name: `Message ${cara}`, exact: true }).click();
   await expect(dialog.locator(".message-direct-recipient")).toContainText(cara);
   await expect(picker).toHaveCount(0);
@@ -133,7 +134,7 @@ test("messages keep drafts by conversation, respect history scroll and leave roo
     document.documentElement.style.setProperty("--kb-vh", "325px");
   });
   const send = dialog.getByRole("button", { name: "Send", exact: true });
-  const close = dialog.getByRole("button", { name: "Close messages", exact: true });
+  const close = dialog.getByRole("button", { name: "Back to conversations", exact: true });
   for (const visibleTop of [0, 246, 0]) {
     await page.evaluate(top => {
       window.chatViewportOffset = top;
@@ -192,10 +193,63 @@ test("Messages screen lists previews, unread counts, search and preserves the co
   await page.screenshot({path:info.outputPath("Conversation.png"),animations:"disabled",scale:"css"});
   await expect.poll(async()=>(await call("alerts",undefined,a)).messages?.length||0).toBe(0);
   await dialog.getByRole("button",{name:"Back to conversations"}).click();
+  // The existing inbox filter is intentionally preserved on return. The latest
+  // preview now differs from the earlier “shiny” message, so clear the query
+  // before asserting the newly updated conversation preview.
+  await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toHaveValue("shiny");
+  await dialog.getByRole("searchbox",{name:"Search conversations"}).fill("");
   await expect(dialog.getByText("You: That’s awesome! Let's battle later.",{exact:true})).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Open conversation with Frontier crew, 1 unread/})).toBeVisible();
   await dialog.getByRole("button",{name:/Open conversation with Frontier crew/}).click();
   await expect(dialog.getByText("Anyone up for doubles?",{exact:true})).toBeVisible();
-  await dialog.getByRole("button",{name:"Close messages"}).click();
+  await dialog.getByRole("button",{name:"Back to conversations"}).click();
+  await dialog.getByRole("button",{name:"Back",exact:true}).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('group and direct reaction pickers use the real API, including live grouped totals and toggle after reload',async({page},info)=>{
+ const stamp=Date.now().toString().slice(-7), alice='ReactA'+stamp,bob='ReactB'+stamp,cara='ReactC'+stamp;
+ const a=await account(alice),b=await account(bob),c=await account(cara);
+ for(const [name,token] of [[bob,b],[cara,c]]){await call('friends/request',{name},a);await call('friends/respond',{name:alice,accept:true},token);}
+ const group=(await call('groups/create',{name:'Testing crew',members:[bob,cara],clientId:'react-group-'+stamp},a)).group;
+ const message=(await call('groups/send',{group:group.id,text:'Anyone up for Battle Pyramid?',clientId:'react-msg-'+stamp},b)).message;
+ await call('groups/send',{group:group.id,text:'Count me in!',clientId:'react-mine-'+stamp},a);
+ await call('messages/send',{name:alice,text:'Direct message',clientId:'react-dm-'+stamp},b);
+ await enter(page,a);
+ async function openGroup(){
+   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/^Battles/}).click();
+   await page.getByRole('button',{name:/Messages (and|&) groups/}).click();
+   const d=page.getByRole('dialog',{name:'Messages',exact:true});
+   await d.getByRole('button',{name:/Open conversation with Testing crew/}).click();
+   return d;
+ }
+ let dialog=await openGroup(), bubble=dialog.locator('.friend-message').filter({hasText:'Anyone up for Battle Pyramid?'});
+ await bubble.getByText('Anyone up for Battle Pyramid?',{exact:true}).tap();
+ await expect(bubble.getByRole('button',{name:'React 👍'})).toBeVisible();
+ await page.screenshot({path:info.outputPath('GroupPicker.png'),animations:'disabled',scale:'css'});
+ await bubble.getByRole('button',{name:'React 👍'}).click();
+ await expect(bubble.locator('.message-reactions')).toHaveText('👍');
+ await call('groups/react',{group:group.id,id:message.id,emoji:'👍'},c);
+ await expect(bubble.locator('.message-reactions')).toHaveText('👍 2');
+ await page.screenshot({path:info.outputPath('GroupCount.png'),animations:'disabled',scale:'css'});
+ await bubble.getByText('Anyone up for Battle Pyramid?',{exact:true}).tap();
+ await bubble.getByRole('button',{name:'React ❤️'}).click();
+ await expect(bubble.locator('.message-reactions')).toContainText('❤️');
+ await expect(bubble.locator('.message-reactions')).toContainText('👍');
+ const own=dialog.locator('.friend-message').filter({hasText:'Count me in!'});
+ await own.getByText('Count me in!',{exact:true}).tap();
+ await expect(own.getByRole('button',{name:'Delete'})).toHaveCount(0);
+ await expect(own.getByRole('button',{name:'React ❤️'})).toBeVisible();
+ await page.reload();
+ dialog=await openGroup();bubble=dialog.locator('.friend-message').filter({hasText:'Anyone up for Battle Pyramid?'});
+ await expect(bubble.locator('.message-reactions')).toContainText('❤️');
+ await bubble.getByText('Anyone up for Battle Pyramid?',{exact:true}).tap();
+ await bubble.getByRole('button',{name:'React ❤️'}).click();
+ await expect(bubble.locator('.message-reactions')).toHaveText('👍');
+ await dialog.getByRole('button',{name:'Back to conversations'}).click();
+ await dialog.getByRole('button',{name:new RegExp('Open conversation with '+bob)}).click();
+ const dm=dialog.locator('.friend-message').filter({hasText:'Direct message'});
+ await dm.getByText('Direct message',{exact:true}).tap();
+ await dm.getByRole('button',{name:'React 👍'}).click();
+ await expect(dm.locator('.message-reactions')).toHaveText('👍');
 });

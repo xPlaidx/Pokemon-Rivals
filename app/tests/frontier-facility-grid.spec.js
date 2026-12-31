@@ -1,4 +1,7 @@
 import {test,expect} from "@playwright/test";
+import {startTowerRun} from "../shared/battle-tower.js";
+import {startPyramid} from "../shared/battle-pyramid.js";
+import {startFactoryRun,startHallRun} from "../shared/frontier-facilities.js";
 import {battleRoomFixture} from "../server/test-support/battle-room-fixture.js";
 const qa=process.env.FRONTIER_GRID_QA;
 const photo=async(page,name)=>{await page.waitForTimeout(180);if(qa)await page.screenshot({path:qa+"/"+name+".png",scale:"css",animations:"disabled"});};
@@ -83,14 +86,57 @@ test("approved compact Frontier: six aligned tiles, centered status pills and un
  await page.reload({waitUntil:"domcontentloaded"});
  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
  await page.getByRole("button",{name:"Explore the Frontier"}).click();
- const castle=page.locator('[data-facility="castle"]');const prep=castle.locator(".frontier-expansion-prep");
- await expect(prep).toBeVisible();await expect(castle).toHaveAttribute("data-expanded-details","true");
- await expect(castle.getByRole("button",{name:"Retire from Castle"})).toBeVisible();await expect(castle.getByRole("button",{name:"How to play Battle Castle"})).toBeVisible();
+ const castle=page.locator('[data-facility="castle"]');const dialog=page.getByRole("dialog",{name:"Battle Castle run"});
+ const prep=dialog.locator(".frontier-expansion-prep");
+ await expect(prep).toBeVisible();await expect(castle).toHaveAttribute("data-expanded-details","false");
+ await expect(dialog.getByRole("button",{name:"Retire from Castle"})).toBeVisible();await expect(dialog.getByRole("button",{name:"How to play Battle Castle"})).toBeVisible();
  await photo(page,"frontier-active-castle");
- await castle.locator(".frontier-location-open").click();
- await expect(prep).toHaveCount(0);await expect(castle).toHaveAttribute("data-expanded-details","false");
+ await dialog.getByRole("button",{name:"Close",exact:true}).click();
+ await expect(prep).toHaveCount(0);
  const active=await castle.boundingBox(),arcade=await page.locator('[data-facility="arcade"]').boundingBox();expect(Math.abs(active.y-arcade.y)).toBeLessThan(1);
- await castle.getByRole("button",{name:"How to play Battle Castle"}).click();await page.getByRole("dialog",{name:"How to play Battle Castle"}).getByRole("button",{name:"Done"}).click();
+ await castle.getByRole("button",{name:"Manage Battle Castle run"}).click();
+ await page.getByRole("dialog",{name:"Battle Castle run"}).getByRole("button",{name:"How to play Battle Castle"}).click();await page.getByRole("dialog",{name:"How to play Battle Castle"}).getByRole("button",{name:"Done"}).click();
+ await page.getByRole("dialog",{name:"Battle Castle run"}).getByRole("button",{name:"Close",exact:true}).click();
+ await castle.locator(".frontier-location-open").click();await expect(prep).toBeVisible();
+ await dialog.getByRole("button",{name:"Close",exact:true}).click();
  const saved=await f.ok("me",undefined,0);expect(saved.tower.castle.run).toBeTruthy();
+ }finally{for(const fn of cleanup.reverse())await fn()}
+});
+
+for(const facility of ["tower","pyramid","factory","hall"])test("active "+facility+" remains compact and resumes or retires correctly",async({page})=>{
+ const cleanup=[];try{
+ const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){seed(p,i);
+   if(i!==0)return;
+   const ids=p.party.slice(0,3).map(m=>m.id);
+   for(const m of p.party)m.heldItem=null;
+   if(facility==="tower")startTowerRun(p,ids,123);
+   else if(facility==="pyramid")startPyramid(p,{collectionSpecies:["Charmander","Squirtle","Bulbasaur"],rewardDraft:1},123);
+   else if(facility==="factory")startFactoryRun(p,123);
+   else if(facility==="hall")startHallRun(p,ids.slice(0,1),123);
+ }});
+ await enter(page,f);
+ const cards=page.locator(".frontier-location-card"),active=page.locator('[data-facility="'+facility+'"]');
+ await expect(cards).toHaveCount(6);await expect(active).toHaveAttribute("data-active","true");await expect(active.locator(".frontier-facility-cost")).toHaveText("Resume");
+ for(const viewport of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
+  await page.setViewportSize(viewport);await active.scrollIntoViewIfNeeded();
+  const geom=await cards.evaluateAll(es=>es.map(el=>{const r=el.getBoundingClientRect(),pill=el.querySelector(".frontier-facility-cost").getBoundingClientRect(),opts=el.querySelector(".frontier-run-options")?.getBoundingClientRect();return {w:r.width,h:r.height,scroll:el.scrollWidth-el.clientWidth,center:Math.abs((r.left+r.right-pill.left-pill.right)/2),overlap:opts?Math.max(0,opts.right-pill.left):0,active:el.dataset.active==="true",color:getComputedStyle(el.querySelector(".frontier-facility-cost")).backgroundColor,border:getComputedStyle(el).borderColor};}));
+  for(const g of geom){expect(Math.abs(g.h-geom[0].h)).toBeLessThan(1);expect(Math.abs(g.w-geom[0].w)).toBeLessThan(1);expect(g.center).toBeLessThan(1);expect(g.scroll).toBeLessThanOrEqual(1);expect(g.overlap).toBeLessThan(1);}
+  expect(geom.find(g=>g.active).color).not.toBe(geom.find(g=>!g.active).color);expect(geom.find(g=>g.active).border).not.toBe(geom.find(g=>!g.active).border);
+  await photo(page,"frontier-active-"+facility+"-"+viewport.width);
+ }
+ await page.setViewportSize({width:393,height:852});
+ const before=await f.ok("me",undefined,0),run=facility==="tower"?before.tower.run:before.tower[facility].run;
+ if(facility==="pyramid"){await active.locator(".frontier-location-open").click();await expect(page.getByRole("region",{name:"Floor 1 of 30"})).toBeVisible();return;}
+ const title="Battle "+facility[0].toUpperCase()+facility.slice(1),short=title.replace("Battle ","");
+ await active.getByRole("button",{name:"Manage "+title+" run"}).click();const manage=page.getByRole("dialog",{name:title+" run"});
+ await expect(manage).toBeVisible();
+ await manage.getByRole("button",{name:"How to play "+title}).click();await page.getByRole("dialog",{name:"How to play "+title}).getByRole("button",{name:"Done"}).click();
+ await manage.getByRole("button",{name:"Retire from "+short,exact:true}).click();const confirm=page.getByRole("dialog",{name:"Confirm retirement"});
+ await expect(confirm).toBeVisible();await photo(page,"frontier-retire-confirm-"+facility);
+ await confirm.getByRole("button",{name:"Cancel",exact:true}).click();
+ let saved=await f.ok("me",undefined,0);expect(facility==="tower"?saved.tower.run:saved.tower[facility].run).toEqual(run);
+ await manage.getByRole("button",{name:"Retire from "+short,exact:true}).click();await confirm.getByRole("button",{name:"Retire from "+short,exact:true}).click();
+ await expect(confirm).toHaveCount(0);await expect(active).toHaveAttribute("data-active","false");
+ saved=await f.ok("me",undefined,0);expect(facility==="tower"?saved.tower.run:saved.tower[facility].run).toBeFalsy();expect(saved.tower.bp).toBe(before.tower.bp);
  }finally{for(const fn of cleanup.reverse())await fn()}
 });

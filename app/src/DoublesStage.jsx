@@ -7,14 +7,14 @@ import { visualEnvironment } from "./visual-assets";
 // The battlefield for a double battle: two Pokémon on each side, played back from the battle's events. This is its own
 // stage so single battles (BattleStage and Arena) are not touched by it.
 import React, { lazy, Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
-import { markFaintedBall, applyHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
+import { markFaintedBall, applyHudStatus, entryHudStatus, reconcileHudSnapshot } from "./battle-hud.js";
 import { Health, BattleText, CinematicScoreboard, cinematicCamera } from "./BattleStage";
 import { BattleThemeContext } from "./CartridgeBattleArt";
 import { textHoldMs, pauseMs } from "./battle-text-timing";
 import { trace } from "./battle-trace";
 import { rememberError } from "./ErrorBoundary";
 import { doublesMoveImpacts, repeatsDoublesHit, sequentialDoublesTargets, nextSequentialDoublesHit } from "./doubles-move-impacts.js";
-import { playbackPreferences } from "./battle-playback-preferences.js";
+import { playbackPreferences, fixedMatchPacing } from "./battle-playback-preferences.js";
 import { gamePreferences } from "./game-preferences";
 import { useBattleMusic, endMusic } from "./battle-fx";
 
@@ -61,10 +61,11 @@ function trainersOf(battle, youSlot, avatarOf) {
 }
 export default function DoublesStage({ battle, playIntro, onIntroStarted, onPresentationChange, friendBalls = false, youSlot = null, avatarOf = null, cinematic = false, actionMessage = "" }) {
   const [prefs] = useGamePreferences();
-  const dwell = (text,ms) => dwellFor(text,ms,!!battle.spectator);
-  const drainMs = (from,to,max) => drainMsFor(from,to,max,!!battle.spectator);
+  const fixedMatch=friendBalls || fixedMatchPacing(battle);
+  const dwell = (text,ms) => dwellFor(text,ms,fixedMatch);
+  const drainMs = (from,to,max) => drainMsFor(from,to,max,fixedMatch);
   const reconciled = useMemo(() => reconcileHudSnapshot(battle), [battle]);
-  battle = { ...reconciled, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
+  battle = { ...reconciled, fixedMatchPacing: fixedMatch, environment: visualEnvironment(battle.environment, prefs.visualStyle) };
   useBattleMusic(battle);
   const latest = useRef(battle);
   latest.current = battle;
@@ -118,11 +119,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       const now = stateMon(side, i);
       // The log says whether it is shiny ("Species, L50, M, shiny"), so a Pokémon the state no longer holds still sparkles.
       const shiny = /(^|,)\s*shiny\s*(,|$)/i.test(event.details || "");
-      const base = now && spriteName(now) === species ? { ...now, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
+      const base = now && spriteName(now) === species && (!event.nick || event.nick === (now.name || now.species)) ? { ...now, fainted: false, shiny: now.shiny || shiny } : { species, name: event.nick || species, level: 50, hp: 100, maxhp: 100, gender: null, shiny };
       // It comes in with the HP it had then, not what a hit later this turn left it with (that hit drains the bar).
       const entering = event.hpAfter != null ? { ...base, hp: event.hpAfter, maxhp: event.maxhpAfter || base.maxhp } : base;
       if (b.spectator) entering.publicHp = true;
-      put(side, i, event.statusAfter!==undefined?{...entering,status:event.statusAfter}:entering);
+      put(side, i, { ...entering, status: entryHudStatus(entering, event, upcoming) });
       const line = side === "self" && !b.spectator ? `Go! ${String(entering.name).toUpperCase()}!` : `${String(entering.name).toUpperCase()} was sent out!`;
       setText(line);
       const finalCue = side === "opponent" ? finalOpponentCue(b, upcoming) : null;
@@ -135,10 +136,11 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       const impactSlot = (hit) => ({ tSide: hit.target === b.side ? "self" : "opponent", tSlot: slotIndex(hit.targetSlot) });
       const info = {
         side, slot: i, tSide, tSlot: t, ...(primary ? impactSlot(primary) : {}),
-        move: event.move, preparing: event.preparing, damage: !!primary, miss, dollDrop, otherHits: event.sequentialSpread ? [] : others.map(impactSlot),
+        move: event.move, preparing: event.preparing, damage: !!primary, miss, dollDrop, otherHits: others.map(impactSlot),
       };
-      // Gen IV spread targets are animated in their actual damage order.
-      multi.current = event.sequentialSpread ? {info, line, sequence:sequentialDoublesTargets(plan)} : repeatKey ? { info, line, key: repeatKey, seen: 0 } : null;
+      // Play the attack once. The additional targets react to their own
+      // HP/substitute events instead of restarting the attack or its sound.
+      multi.current = others.length ? {info, line, sequence:sequentialDoublesTargets(plan)} : repeatKey ? { info, line, key: repeatKey, seen: 0 } : null;
       await Promise.all([event.still && !event.preparing && !primary && !dollDrop ? null : field("move", info), dwell(line, 450)]);
     } else if (event.kind === "-damage") {
       const now = stateMon(tSide, t);
@@ -151,24 +153,27 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       const m = multi.current;
       const sequential = nextSequentialDoublesHit(m?.sequence,event);
       const repeat = !sequential && repeatsDoublesHit(m, event);
-      if (sequential || repeat) {
+      if (sequential) {
+        trace("spread-impact", { move:m.info.move, side:tSide, slot:t, id:event.id });
+        await field("hit", tSide, t);
+      } else if (repeat) {
         if (m.resumeText) { setText(m.line); m.resumeText = false; }
-        await field("move", sequential ? {...m.info,tSide,tSlot:t,damage:true,miss:false} : m.info);
+        await field("move", m.info);
       }
       // This hit's own HP when the event carries it (two hits on one Pokémon in a turn each move the bar); otherwise
       // whatever the battle state says now (events from an older server).
       const to = hit && event.hpAfter != null ? event.hpAfter : hit && now && now.species === hit.species ? now.hp : null;
       trace("hit", { side: tSide, slot: t, from: hit?.hp, to });
-      if (to != null) put(tSide, t, { ...(event.hpAfter != null ? hit : now), hp: to, ...(event.hpAfter != null && !hit.maxhp && event.maxhpAfter ? { maxhp: event.maxhpAfter } : {}) });
+      if (to != null) put(tSide, t, { ...hit, hp: to, ...(event.hpAfter != null && !hit.maxhp && event.maxhpAfter ? { maxhp: event.maxhpAfter } : {}) });
       // The hit's HP bar finishes draining before the next thing (a faint, the next move) starts.
-      // A move's own animation already shook the target; only damage with no move behind it (poison, weather) flickers it.
-      await Promise.all([event.residual ? field("hit", tSide, t) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || now?.maxhp || 100) + pauseMs(150, !!b.spectator) : 0)]);
+      // Direct target reactions are already played above; residual damage flickers independently.
+      await Promise.all([event.residual ? field("hit", tSide, t) : null, wait(to != null ? drainMs(hit.hp, to, hit.maxhp || now?.maxhp || 100) + pauseMs(150, fixedMatch) : 0)]);
     } else if (event.kind === "-heal") {
       const hit = shownRef.current[tSide][t];
       if (hit && event.hpAfter != null) {
         trace("heal", { side: tSide, slot: t, from: hit.hp, to: event.hpAfter });
         put(tSide, t, { ...hit, hp: event.hpAfter });
-        await wait(Math.max(pauseMs(250, !!b.spectator), drainMs(hit.hp, event.hpAfter, hit.maxhp || event.maxhpAfter || 100) + pauseMs(400, !!b.spectator)));
+        await wait(Math.max(pauseMs(250, fixedMatch), drainMs(hit.hp, event.hpAfter, hit.maxhp || event.maxhpAfter || 100) + pauseMs(400, fixedMatch)));
       }
     } else if (event.kind === "faint") {
       const gone = shownRef.current[tSide][t];
@@ -187,7 +192,7 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
       // The doll dropped in with the move's animation; here it is announced, takes hits, and breaks.
       const p = event.phase;
       const m=multi.current;
-      if(p==="hit" && nextSequentialDoublesHit(m?.sequence,event)) await field("move",{...m.info,tSide,tSlot:t,damage:true,miss:false});
+      if(p!=="start" && nextSequentialDoublesHit(m?.sequence,event)) trace("spread-impact", {move:m.info.move,side:tSide,slot:t,id:event.id,substitute:true});
       if (event.text) setText(event.text);
       await Promise.all([field("doll", side, i, p), event.text ? dwell(event.text, 750) : null]);
     } else if (event.kind === "message") {
@@ -275,16 +280,16 @@ export default function DoublesStage({ battle, playIntro, onIntroStarted, onPres
           </Suspense>
           {[1, 0].map((i) => shown.opponent[i] && (
             <div key={`ohud${i}`} className={`doubles-hud foe slot${i}`}>
-              <Health spectator={battle.spectator} mon={shown.opponent[i]} opponent doubles ballRow={friendBalls && i === shown.opponent.findIndex(Boolean) ? teamBalls.opponent : null} />
+              <Health spectator={battle.spectator} fixedMatch={fixedMatch} mon={shown.opponent[i]} opponent doubles ballRow={friendBalls && i === shown.opponent.findIndex(Boolean) ? teamBalls.opponent : null} />
             </div>
           ))}
           {[0, 1].map((i) => shown.self[i] && (
             <div key={`shud${i}`} className={`doubles-hud ally slot${i}${youSlot === i ? " is-you" : ""}`}>
-              <Health spectator={battle.spectator} mon={shown.self[i]} doubles ballRow={friendBalls && youSlot != null && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
+              <Health spectator={battle.spectator} fixedMatch={fixedMatch} mon={shown.self[i]} doubles ballRow={friendBalls && youSlot != null && i === shown.self.findIndex(Boolean) ? teamBalls.self : null} />
             </div>
           ))}
         </div>
-        <BattleText text={actionMessage || text} spectator={battle.spectator} cinematic={cinematic}/>
+        <BattleText text={actionMessage || text} spectator={battle.spectator} fixedMatch={fixedMatch} cinematic={cinematic}/>
       </div>
     </div>
     </BattleThemeContext.Provider>

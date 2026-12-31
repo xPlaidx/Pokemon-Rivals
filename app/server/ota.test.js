@@ -8,11 +8,11 @@ import { buildManifest, cleanRelease, displayVersion, installLink } from "../sha
 import { rollback, validatePublishTarget } from "../scripts/publish-ota.mjs";
 
 test("the manifest and install link are what iOS expects", () => {
-  const xml = buildManifest({ ipaUrl: "https://server.example.test/releases/9/Rivals.ipa?t=a&b", bundleId: "dev.rivals.prototype", version: "0.1.09" });
+  const xml = buildManifest({ ipaUrl: "https://release.example.test/releases/9/Rivals.ipa?t=a&b", bundleId: "dev.rivals.prototype", version: "0.1.09" });
   assert.match(xml, /<string>software-package<\/string>/);
-  assert.match(xml, /<string>https:\/\/server\.example\.test\/releases\/9\/Rivals\.ipa\?t=a&amp;b<\/string>/, "escaped");
+  assert.match(xml, /<string>https:\/\/release\.example\.test\/releases\/9\/Rivals\.ipa\?t=a&amp;b<\/string>/, "escaped");
   assert.match(xml, /<key>bundle-identifier<\/key>\s*<string>dev\.rivals\.prototype<\/string>/);
-  assert.throws(() => buildManifest({ ipaUrl: "http://server.example.test/x.ipa", bundleId: "a", version: "1" }), /https/);
+  assert.throws(() => buildManifest({ ipaUrl: "http://release.example.test/x.ipa", bundleId: "a", version: "1" }), /https/);
   assert.equal(installLink("https://e.test/m.plist?t=1.2"), "itms-services://?action=download-manifest&url=https%3A%2F%2Fe.test%2Fm.plist%3Ft%3D1.2");
   assert.equal(displayVersion("0.1.09"), "Beta 0.1.09");
   assert.equal(displayVersion("0.0.84"), "Alpha 0.0.84");
@@ -35,7 +35,7 @@ test("restoring the previous listing swaps latest and previous without touching 
   assert.throws(() => rollback({ dest: dir, log() {} }), /missing/);
 });
 
-test("the game server serves the install page, manifest and IPA only with a valid link", async (t) => {
+test("release host serves the install page, manifest and IPA only with a valid link", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "rivals-ota-"));
   const ipa = Buffer.from("PK-not-a-real-ipa-but-bytes-0123456789");
   const release = (build, version) => ({ build, version, bundleId: "dev.rivals.prototype", notes: ["Note <b>one</b>"], size: ipa.length });
@@ -46,7 +46,7 @@ test("the game server serves the install page, manifest and IPA only with a vali
   }
   await writeFile(join(dir, "releases", "latest.json"), JSON.stringify({ build: 114 }));
   const child = spawn(process.execPath, ["server/index.js"], {
-    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_PUBLIC_URL: "https://server.example.test:10000", RIVALS_INSTALL_CODE: "open-sesame" },
+    env: { ...process.env, NODE_ENV: "test", PORT: "0", RIVALS_HOST: "127.0.0.1", RIVALS_DATA_DIR: dir, RIVALS_TRUSTED_PROXY_IPS: "", RIVALS_PUBLIC_URL: "https://release.example.test:10000", RIVALS_INSTALL_CODE: "open-sesame" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   t.after(async () => {
@@ -64,7 +64,7 @@ test("the game server serves the install page, manifest and IPA only with a vali
     });
   });
   const token = (body) => fetch(`${base}/install/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const local = (u) => u.replace("https://server.example.test:10000", base); // the public address maps to this test server
+  const local = (u) => u.replace("https://release.example.test:10000", base); // the public address maps to this test server
 
   const pageHtml = await (await fetch(`${base}/install`)).text();
   assert.match(pageHtml, /Beta 0\.1\.08/);
@@ -77,11 +77,11 @@ test("the game server serves the install page, manifest and IPA only with a vali
 
 
   const upd = await (await fetch(`${base}/app-update/ios.json`)).json();
-  assert.deepEqual([upd.build, upd.url], [114, "https://server.example.test:10000/install"]);
+  assert.deepEqual([upd.build, upd.url], [114, "https://release.example.test:10000/install"]);
 
   assert.equal((await token({ code: "wrong" })).status, 403);
   const ok = await (await token({ code: "open-sesame" })).json();
-  assert.match(ok.link, /^itms-services:\/\/\?action=download-manifest&url=https%3A%2F%2Fserver\.example\.test%3A10000%2Freleases%2F114%2Fmanifest\.plist%3Ft%3D/);
+  assert.match(ok.link, /^itms-services:\/\/\?action=download-manifest&url=https%3A%2F%2Frelease\.example\.test%3A10000%2Freleases%2F114%2Fmanifest\.plist%3Ft%3D/);
 
   const manifestUrl = local(ok.manifestUrl);
   const manifest = await fetch(manifestUrl);
@@ -138,7 +138,7 @@ test("tester Beta is isolated from Main, including staged downloads and rollback
   await writeFile(join(dir, "releases/latest-beta.json"), JSON.stringify({ build: 218 }));
   await writeFile(join(dir, "releases/previous-beta.json"), JSON.stringify({ build: 217 }));
   let now = Date.now();
-  const env = { RIVALS_PUBLIC_URL: "https://server.example.test", RIVALS_INSTALL_CODE: "main-code", RIVALS_BETA_CODE: "testers-code" };
+  const env = { RIVALS_PUBLIC_URL: "https://release.example.test", RIVALS_INSTALL_CODE: "main-code", RIVALS_BETA_CODE: "testers-code" };
   const ota = createOta({ dataDir: dir, env, now: () => now });
   const app = express();
   ota.register(app, express);
@@ -149,7 +149,7 @@ test("tester Beta is isolated from Main, including staged downloads and rollback
   const token = (body) => post("/install/token", body);
   const local = (url) => url.replace(env.RIVALS_PUBLIC_URL, base);
   assert.equal(ota.update().build, 216);
-  assert.deepEqual([ota.update("beta").build, ota.update("beta").url], [218, "https://server.example.test/install/beta"]);
+  assert.deepEqual([ota.update("beta").build, ota.update("beta").url], [218, "https://release.example.test/install/beta"]);
   const html = await (await fetch(base + "/install/beta")).text();
   assert.match(html, /Tester preview/);
   assert.doesNotMatch(html, /Testers only/);

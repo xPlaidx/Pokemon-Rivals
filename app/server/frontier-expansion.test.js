@@ -37,7 +37,7 @@ function finish(p, e, won) {
   return e.result.tower;
 }
 
-test("both facilities enforce the single-streak rule, tickets, eligibility, and expedition participants", () => {
+test("both facilities enforce distinct Pokémon, individual streaks, tickets and expedition availability", () => {
   const p = fixture({ idleExpedition: { away: ["a"] } });
   assert.match(expansionEntryProblem(p, "castle", ids, now), /idle expedition/);
   p.idleExpedition = { ids: ["a"] };
@@ -50,10 +50,13 @@ test("both facilities enforce the single-streak rule, tickets, eligibility, and 
   start(p, "castle");
   assert.equal(anyFrontierRun(p), "castle");
   assert.equal(p.tickets, 2);
-  assert.throws(() => start(p, "arcade"), /streak/);
-  assert.throws(() => startTowerRun(p, ids, 1, now), /streak/);
-  assert.throws(() => startFactoryRun(p, 1, now), /streak/);
-  assert.throws(() => startHallRun(p, ["a"], 1, now), /streak/);
+  assert.throws(() => start(p, "arcade"), /Battle Castle/);
+  assert.throws(() => startTowerRun(p, ids, 1, now), /Battle Castle/);
+  const factory=startFactoryRun(p, 1, now);
+  assert.ok(factory);
+  assert.throws(()=>startFactoryRun(p,1,now),/already have a streak/);
+  leaveFrontier(p,"factory",now);
+  assert.throws(() => startHallRun(p, ["a"], 1, now), /Battle Castle/);
   p.idleExpedition = { away: ["a"] };
   assert.throws(()=>battle(p, "castle"), /Bring expedition Pokémon home|no longer available/);
   leaveFrontier(p, "castle", now);
@@ -64,8 +67,10 @@ test("both facilities enforce the single-streak rule, tickets, eligibility, and 
   start(p, "arcade");
   assert.equal(p.tickets, 1, "Arcade and Castle each get their first run free");
   leaveFrontier(p, "arcade", now);
-  startFactoryRun(p, 1, now);
-  assert.throws(() => start(p, "castle"), /streak/);
+  const q=fixture();
+  startFactoryRun(q, 1, now);
+  const concurrent=start(q,"castle");
+  assert.ok(concurrent&&q.tower.factory.run);
 });
 
 test("Castle freezes sets across restarts and preserves depleted PP, HP, sleep and fainted reserves by ID with a different lead", () => {

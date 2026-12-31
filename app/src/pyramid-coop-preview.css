@@ -1,0 +1,67 @@
+.coop-pyramid-dialog{width:min(100%,600px)!important}
+.coop-pyramid-header,.coop-pyramid-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.coop-pyramid-header small{color:var(--muted);font-size:.65rem;letter-spacing:.08em}
+.coop-pyramid-header h2{margin:4px 0;font-size:1.15rem}
+.coop-pyramid-content,.coop-pyramid-section,.coop-pyramid-choices{display:grid;gap:10px;min-width:0;align-content:start}
+.coop-pyramid-content{padding:12px}.coop-pyramid-content>p,.coop-pyramid-section>p{margin:0}
+.coop-pyramid-members,.coop-pyramid-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coop-pyramid-members article{border:1px solid var(--line);background:var(--well);border-radius:12px;padding:9px;display:grid;gap:4px;min-width:0}
+.coop-pyramid-members article small{color:var(--muted)}.coop-pyramid-sprites{display:flex;justify-content:flex-start;gap:3px;flex-wrap:wrap}
+.coop-pyramid-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.coop-pyramid-team-grid button,.coop-pyramid-option{display:grid;gap:4px;min-width:0;align-content:center;text-align:center;min-height:44px}
+.coop-pyramid-option{text-align:left;padding:10px}
+.coop-pyramid-dialog button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--well))}
+.coop-pyramid-battle{display:grid;gap:10px;min-width:0}.coop-pyramid-battle .battle-stage{width:100%;margin:0}.coop-pyramid-footer{border-top:1px solid var(--line);border-bottom:0}.coop-pyramid-footer>.btn{width:100%;min-height:44px}
+
+/* Reuse the full screen battle canvas instead of forcing controls into the
+   roster modal. The test-only pause footer stays reachable and safe. */
+html body .coop-pyramid-backdrop.is-battle {padding:0;background:var(--bg)}
+html body .coop-pyramid-dialog.is-battle {
+ width:100%!important;max-width:none!important;height:100dvh;max-height:100dvh!important;
+ padding:var(--safe-top,0px) var(--sai-r,0px) var(--safe-bottom,0px) var(--sai-l,0px)!important;
+ border:0;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;
+}
+.coop-pyramid-dialog.is-battle .coop-pyramid-header,.coop-pyramid-dialog.is-battle .coop-pyramid-footer{flex:none;padding:8px 12px}
+.coop-pyramid-dialog.is-battle .coop-pyramid-content{flex:1;min-height:0;overflow:auto;padding:6px 8px}
+.coop-pyramid-dialog.is-battle .coop-pyramid-battle{gap:6px}
+.coop-pyramid-dialog.is-battle .coop-pyramid-battle .move-grid button{min-height:44px}
+@media (orientation:landscape) and (max-height:600px){
+ .coop-pyramid-dialog.is-battle .coop-pyramid-battle{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+ .coop-pyramid-dialog.is-battle .coop-pyramid-battle .battle-stage{max-width:min(100%,calc((100dvh - 120px)*1.5))}
+}
+.coop-personal-rewards{text-align:left}
+.coop-personal-rewards>section,.coop-personal-rewards .coop-pyramid-team-grid article{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--well)}
+.coop-personal-rewards>section article{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
+.coop-personal-rewards>section p,.coop-personal-rewards>section h4{margin:0}
+.coop-personal-rewards .coop-pyramid-team-grid article{padding:8px 3px;text-align:center;justify-items:center;min-width:0;overflow-wrap:anywhere}
+.coop-personal-rewards .coop-pyramid-team-grid article small{font-size:.7rem}
+html body .coop-pyramid-backdrop.is-run {padding:0;background:var(--bg)}
+html body .coop-pyramid-dialog.is-run {width:min(100%,900px)!important;max-width:none!important;height:100dvh;max-height:100dvh!important;padding:var(--safe-top,0px) var(--sai-r,0px) var(--safe-bottom,0px) var(--sai-l,0px)!important;border:0;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;text-align:left}
+.coop-pyramid-dialog.is-run .coop-pyramid-header,.coop-pyramid-dialog.is-run .coop-pyramid-footer{flex:none}
+.coop-pyramid-dialog.is-run .coop-pyramid-content{flex:1;min-height:0;overflow:auto;padding:12px}
+.coop-shared-run{display:grid;gap:10px;min-width:0;margin:0;padding:0}
+.coop-route-consensus{display:flex;align-items:center;gap:7px;padding:9px;border:1px solid var(--line);background:var(--well);border-radius:12px;font-size:.8rem;color:var(--accent)}
+.coop-pyramid-content .pyramid-page{width:100%;max-width:100%;box-sizing:border-box}
+/* Full expedition view is a page, not a capped popup. Override the global
+   60dvh scroll clamp so the controls and bag can use the device's safe height. */
+html body .catch-summary-backdrop.coop-pyramid-backdrop > .coop-pyramid-dialog:is(.is-battle,.is-run) {
+ background:var(--bg);box-shadow:none;overflow:hidden!important;gap:0;
+}
+html body .catch-summary-backdrop.coop-pyramid-backdrop > .coop-pyramid-dialog:is(.is-battle,.is-run) > .coop-pyramid-content {
+ flex:1 1 0;max-height:none!important;min-height:0;overflow-y:auto;overflow-x:hidden;
+}
+.coop-pyramid-dialog.is-battle .ffa-ready-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.coop-pyramid-dialog.is-battle .coop-pyramid-footer{padding-bottom:12px}
+.coop-shared-run[data-coop-phase="route"] .pyramid-boons-offered {display:none!important}
+
+/* Compact, readable co-op readiness directly below the run BP strip. */
+.coop-member-status{display:grid;gap:2px;min-width:0}
+.coop-pyramid-members.is-compact{gap:7px}
+.coop-pyramid-members.is-compact article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:7px 8px;border-radius:10px;min-height:45px}
+.coop-pyramid-members.is-compact .coop-member-status strong{font-size:.83rem;line-height:1.18;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coop-pyramid-members.is-compact .coop-member-status small{font-size:.64rem;line-height:1.2}
+.coop-pyramid-members.is-compact .coop-pyramid-sprites{gap:0;flex-wrap:nowrap}
+.coop-pyramid-members.is-compact .coop-pyramid-sprites>span{display:flex}
+.coop-pyramid-members.is-compact article[data-ready=true]{border-color:#6da87d}
+.coop-pyramid-members.is-compact article[data-ready=true] small{color:color-mix(in srgb,#72b77e 75%,var(--text));font-weight:700}
+@media(max-width:360px){.coop-pyramid-members.is-compact article{padding:6px;gap:3px}.coop-pyramid-members.is-compact .coop-pyramid-sprites>span>.sprite{width:18px!important;height:18px!important}.coop-pyramid-members.is-compact .coop-member-status small{font-size:.62rem}}

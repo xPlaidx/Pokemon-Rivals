@@ -23,17 +23,44 @@ html body .pyramid-saved-summary>.pyramid-summary-flat {
 .pyramid-summary-flat .pyramid-result-head>div {flex:1;min-width:0}
 .pyramid-summary-flat .pyramid-result-head h3 {font-size:1.12rem;line-height:1.2;letter-spacing:-.015em}
 .pyramid-summary-flat .pyramid-result-head small {font-size:.73rem;color:var(--muted)}
-/* Typeset gains as values and captions, with quiet separators rather than tiles. */
+/* Distinct, quiet value pills within one result surface. Color is secondary
+ * to the explicit captions; unavailable BP remains a muted dash. */
+.pyramid-summary-flat {
+  --reward-money:#ffe09b;
+  --reward-experience:#9ce9f4;
+  --reward-points:#3a2600;
+}
+:root[data-theme="light"] .pyramid-summary-flat {
+  --reward-money:#885d11;
+  --reward-experience:#0f6479;
+  --reward-points:#3a2600;
+}
 .pyramid-summary-flat .pyramid-result-gains {
-  display:flex;flex-wrap:wrap;gap:0;padding:1px 0 2px;align-items:stretch;
+  display:flex;flex-wrap:wrap;gap:6px;padding:1px 0 2px;align-items:stretch;
 }
 .pyramid-summary-flat .pyramid-result-gains>span {
-  border:0;border-right:1px solid var(--line);border-radius:0;background:none;
-  padding:3px 6px;flex:1 1 60px;box-shadow:none;min-width:0;
+  --reward-color:var(--muted);
+  display:grid;justify-items:center;align-content:start;gap:4px;
+  border:0;border-radius:0;background:none;
+  padding:0;flex:1 1 72px;box-shadow:none;min-width:0;
 }
-.pyramid-summary-flat .pyramid-result-gains>span:last-child{border-right:0}
-.pyramid-summary-flat .pyramid-result-gains strong {font-size:1.04rem;line-height:1.15}
-.pyramid-summary-flat .pyramid-result-gains small {font-size:.72rem;line-height:1.2}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="money"]{--reward-color:var(--reward-money)}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="experience"]{--reward-color:var(--reward-experience)}
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="points"]{--reward-color:var(--reward-points)}
+.pyramid-summary-flat .pyramid-result-gains strong {
+  display:block;width:100%;max-width:100%;box-sizing:border-box;border-radius:999px;
+  color:var(--reward-color);border:1px solid color-mix(in srgb,var(--reward-color) 35%,var(--line));
+  background:color-mix(in srgb,var(--reward-color) 11%,var(--well));padding:5px 4px;
+  font-size:.99rem;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:normal;overflow-wrap:anywhere;text-align:center;box-shadow:none;
+}
+/* Match the established Frontier gold BP badge; repeats retain the neutral dash. */
+.pyramid-summary-flat .pyramid-result-gains>span[data-reward-tone="points"] strong {
+  background:linear-gradient(180deg,#ffe48a,#f2b53c);
+  border:1px solid transparent;border-radius:999px;color:#3a2600;
+  box-shadow:0 0 14px #ffd86b88,inset 0 1px 0 #fff9;
+}
+.pyramid-summary-flat .pyramid-result-gains small {font-size:.72rem;line-height:1.2;text-align:center}
 .pyramid-summary-flat .pyramid-result-cap{margin:0;font-size:.76rem;line-height:1.25}
 /* One wild decision block with a divider, not a second panel. */
 html body .pyramid-summary-flat .pyramid-recruit-result {
@@ -80,14 +107,19 @@ html body .pyramid-summary-flat .pyramid-recruit-result {
   border-top:1px solid var(--line);padding:9px 0 0;gap:4px;
 }
 .pyramid-summary-flat .pyramid-result-team h4,.pyramid-summary-flat .pyramid-result-loot h4{font-size:.82rem;font-weight:750}
-.pyramid-summary-flat .pyramid-result-team>div{gap:4px}
+.pyramid-summary-flat .pyramid-result-team>div{gap:7px}
 .pyramid-summary-flat .pyramid-result-team>div>span{
-  background:transparent;border:0;border-radius:0;box-shadow:none;padding:3px 0;
-  gap:1px;min-width:0;
+  align-content:start;justify-items:center;background:color-mix(in srgb,var(--well) 44%,transparent);
+  border:1px solid var(--line);border-radius:9px;box-shadow:none;padding:6px 4px;
+  gap:3px;min-width:0;box-sizing:border-box;
 }
 .pyramid-summary-flat .pyramid-result-team>div>span>.sprite{width:30px;height:30px}
-.pyramid-summary-flat .pyramid-result-team strong{font-size:.75rem}
-.pyramid-summary-flat .pyramid-result-team small{font-size:.72rem}
+.pyramid-summary-flat .pyramid-result-team strong{
+  font-size:.75rem;line-height:1.2;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center
+}
+.pyramid-summary-flat .pyramid-result-team small{font-size:.72rem;line-height:1.2}
+.pyramid-summary-flat .pyramid-result-team .pyramid-growth-reserve{font-size:.63rem;font-weight:650}
+.pyramid-summary-flat .pyramid-result-team small b,.pyramid-summary-flat .pyramid-result-team .pyramid-xp{color:var(--reward-experience)}
 .pyramid-summary-flat .pyramid-result-loot>div>span{
   border:0;background:transparent;box-shadow:none;padding:0 6px 0 0;
 }
@@ -98,7 +130,10 @@ html body .pyramid-summary-flat .pyramid-recruit-result {
  .pyramid-summary-flat .pyramid-result-head h3{font-size:1rem}
  .pyramid-summary-flat .pyramid-recruit-actions>.btn{font-size:.72rem}
  .pyramid-summary-flat .pyramid-result-team strong,.pyramid-summary-flat .pyramid-result-team small{font-size:.66rem}
+ .pyramid-summary-flat .pyramid-result-gains strong{font-size:.87rem}
  .pyramid-summary-flat .pyramid-result-gains small{font-size:.65rem}
+ .pyramid-summary-flat .pyramid-result-team>div{gap:5px}
+ .pyramid-summary-flat .pyramid-result-team>div>span{padding:5px 3px}
  .pyramid-summary-flat .pyramid-recruit-odds span{font-size:.7rem}
 }
 
@@ -122,7 +157,7 @@ html body .pyramid-summary-flat .pyramid-recruit-result {
 
 
 /* The wild-card odds share the exact two-column alignment of their actions.
- * Ball stock is a single quiet pill; other result metrics stay borderless. */
+ * Ball stock is a single quiet pill; the reward values use separate tones. */
 .pyramid-summary-flat .pyramid-ball-count {
   border:1px solid var(--line);border-radius:999px;
   background:color-mix(in srgb,var(--surface) 60%,transparent);padding:4px 9px;
@@ -214,3 +249,36 @@ html body .app .pyramid-page:has(.pyramid-progress-actions[data-shop=true])>.pyr
 }
 html body .battle-controls:has(.pyramid-summary-flat)>.battle-post-turn {gap:10px}
 html body .battle-controls:has(.pyramid-summary-flat)>.battle-post-turn>.breakdown-card {flex:0 0 auto}
+
+@media(orientation:landscape) and (max-height:600px){
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains>span{flex-basis:62px}
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains strong{font-size:.88rem;padding-inline:3px}
+ .battle-controls .pyramid-summary-flat .pyramid-result-gains small{font-size:.66rem}
+}
+.pyramid-final-battle .pyramid-final-hero{margin:0}
+.pyramid-final-battle .pyramid-result-done{display:flex;align-items:center;justify-content:center;gap:6px}
+html body .battle-controls.panel:has(.pyramid-final-battle){min-height:0!important}
+/* Relic drafts have a distinct artifact treatment while retaining rarity colors. */
+html body .pyramid-reward-picker .pyramid-relic-offers{border:0;background:transparent;box-shadow:none;padding:0;gap:8px}
+html body .pyramid-relic-reward-picker{border-color:color-mix(in srgb,#ceaa60 72%,var(--line))!important;background:linear-gradient(155deg,color-mix(in srgb,#cba65b 13%,var(--sheet)),var(--sheet) 55%)!important;box-shadow:0 0 0 1px #cba65b26,0 16px 50px #0005!important}
+html body .pyramid-relic-offers>.pyramid-relic-choice-header{position:relative;text-align:center;display:grid;justify-items:center;gap:5px;padding:5px 2px 12px;margin-bottom:2px;border-bottom:1px solid color-mix(in srgb,#cba65b 50%,var(--line))}
+.pyramid-relic-medallion{display:grid;place-items:center;width:48px;height:48px;color:#ffdfa0;background:linear-gradient(150deg,#7a6136,#403524);border:1px solid #d4ae64;border-radius:15px;box-shadow:inset 0 0 0 3px #f2d18e19,0 3px 12px #0002}
+html body .pyramid-relic-choice-header h2{margin:0;font-size:1.27rem;font-weight:800;color:color-mix(in srgb,#cba65b 70%,var(--text));line-height:1.2}
+.pyramid-relic-origin{display:inline-flex;gap:5px;align-items:center;justify-content:center;color:var(--text);font-size:.72rem;font-weight:700;background:color-mix(in srgb,#cba65b 12%,var(--well));border:1px solid color-mix(in srgb,#cba65b 48%,var(--line));border-radius:999px;padding:4px 9px}
+.pyramid-relic-choice-header>small{color:var(--muted);font-size:.72rem;line-height:1.35}
+html body .pyramid-relic-offers>.btn.primary{background:linear-gradient(180deg,#f6dda0,#d6b36b)!important;border-color:#e0be76!important;color:#372a15!important;box-shadow:none!important}
+html body .pyramid-relic-offers>.btn.primary:disabled{opacity:.52}
+@media(orientation:landscape) and (max-height:500px){.pyramid-relic-medallion{width:37px;height:37px;border-radius:11px}.pyramid-relic-medallion svg{width:20px;height:20px}}
+html body .pyramid-reward-picker .pyramid-relic-choice{min-height:52px;padding:9px;gap:8px;grid-template-columns:36px minmax(0,1fr) 16px}
+html body .pyramid-reward-picker .pyramid-relic-choice strong{font-size:.87rem;line-height:1.2;overflow-wrap:normal}
+html body .pyramid-reward-picker .pyramid-relic-choice small{font-size:.76rem;line-height:1.3}
+html body .pyramid-reward-picker .pyramid-relic-offers>.btn{width:100%;min-height:44px;margin:0}
+.pyramid-champion-recovery{display:grid;gap:5px;border:1px solid color-mix(in srgb,#a6dca0 43%,var(--line));background:color-mix(in srgb,#a6dca0 9%,var(--sheet));border-radius:12px;padding:9px;min-width:0}
+.pyramid-champion-recovery>div:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.pyramid-champion-recovery>div:first-child>svg{color:#a6dca0;flex:none}
+.pyramid-champion-recovery>div:first-child>span{display:grid;gap:2px;min-width:0}
+.pyramid-champion-recovery strong{font-size:.88rem;color:var(--text)}
+.pyramid-champion-recovery small{font-size:.73rem;color:var(--muted)}
+.pyramid-champion-recovery-gains{display:flex;flex-wrap:wrap;gap:5px;margin-left:29px}
+.pyramid-champion-recovery-gains:empty{display:none}
+.pyramid-champion-recovery-gains>span{border:1px solid color-mix(in srgb,#a6dca0 48%,var(--line));border-radius:999px;padding:3px 7px;font-size:.72rem;font-weight:700;color:var(--text)}

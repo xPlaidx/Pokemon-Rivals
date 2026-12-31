@@ -5,7 +5,7 @@ import React from "react";
 import { SwipePage } from "./ui";
 import { ObjectiveHeader } from "./Objectives";
 export default function ResearchWallet({
-  player: p,
+  player: p, focusedProject,
   back,
   busy,
   blocked,
@@ -32,7 +32,7 @@ export default function ResearchWallet({
           </strong>
         }
       />
-      <OakLab
+      <OakLab focusedProject={focusedProject}
         fieldContent={ticketQuest(p) && <section className="obj-section obj-static" aria-label="Oak ticket-capacity research"><h2 className="obj-section-head"><span>Expedition supplies</span></h2><AreaQuests player={p} area={{id:"pallet-town"}} hideHeading busy={busy} blocked={!!p.gymRun?.active || !!p.leagueRun?.active} inBattle={blocked} onClaim={onAreaQuest} /></section>}
         player={p} cooperativeOnline={cooperativeOnline} cooperativeOwner={cooperativeOwner} cooperativeResearch={cooperativeResearch}
         busy={busy}
@@ -45,7 +45,7 @@ export default function ResearchWallet({
         onOpenMart={onOpenMart}
         newExchanges={newExchanges}
         freshProjects={freshProjects}
-        onProjectsSeen={onProjectsSeen}
+        onProjectsSeen={focusedProject ? undefined : onProjectsSeen}
       />
     </SwipePage>
   );

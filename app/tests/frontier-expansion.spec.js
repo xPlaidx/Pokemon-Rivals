@@ -97,7 +97,7 @@ test("Castle uses the real team picker, starts with a chosen lead and enters its
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page);
   await enter(page, "Battle Castle");
-  const prep = page.getByRole("region", { name: "Battle Castle" });
+  const prep = page.getByRole("dialog", { name: "Battle Castle run" });
   await expect(prep.getByRole("region", { name: "Castle service desk" })).toContainText("0 CP");
   await expect(prep.getByRole("button", { name: "Start battle" })).toBeDisabled();
   await prep.getByRole("button", { name: "Mewtwo Full HP" }).click();
@@ -113,7 +113,7 @@ test("Arcade commits the result on a still board before the lead can be chosen",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page);
   await enter(page, "Battle Arcade");
-  const prep = page.getByRole("region", { name: "Battle Arcade" });
+  const prep = page.getByRole("dialog", { name: "Battle Arcade run" });
   await expect(prep.getByRole("group", { name: "Choose your lead Pokémon" })).toHaveCount(0);
   await expect(prep.locator(".arcade-tile.active")).toHaveCount(0);
   await expect(prep.getByRole("button", { name: "Use still board" })).toHaveCount(0);
@@ -133,7 +133,7 @@ test("Arcade commits the result on a still board before the lead can be chosen",
 test("Castle desk displays the retained injury and affordable healing after a win", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFrontier(page, { castleAfterWin: true });
-  const prep = page.getByRole("region", { name: "Battle Castle" });
+  const prep = page.getByRole("dialog", { name: "Battle Castle run" });
   await expect(prep.getByRole("region", { name: "Castle service desk" })).toContainText("8 CP");
   await expect(prep.getByRole("button", {name: "Mewtwo 114/182 HP"})).toBeVisible();
   await prep.getByRole("button", { name: "Mewtwo 114/182 HP" }).click();
@@ -148,7 +148,7 @@ test("Arcade moving marker can be stopped on a visible Rain tile", async ({ page
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openFrontier(page);
   await enter(page, "Battle Arcade");
-  const prep = page.getByRole("region", { name: "Battle Arcade" });
+  const prep = page.getByRole("dialog", { name: "Battle Arcade run" });
   const button = prep.getByRole("button", { name: "Stop the board", exact: true });
   await expect(button).toBeEnabled();
   // Observe the committed DOM tile and invoke its neighbor in the same task,

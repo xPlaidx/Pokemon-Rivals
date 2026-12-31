@@ -89,7 +89,7 @@ for(const scenario of ["auto","away","later","cancel","messages","solo"])test(`F
    await host.waitForTimeout(3000);
    await expect(host.locator(".friend-messages")).toBeVisible();
    await expect(host.locator(".battle-layout")).toHaveCount(0);
-   await host.locator(".friend-messages").getByRole("button",{name:"Close messages",exact:true}).click();
+   await host.locator(".friend-messages").getByRole("button",{name:"Back",exact:true}).click();
    await expect(popup(host)).toBeVisible({timeout:10000});
    await popup(host).getByRole("button",{name:"Enter battle"}).click();
    await expect(host.locator(".battle-layout")).toBeVisible({timeout:12000});

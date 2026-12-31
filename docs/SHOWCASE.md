@@ -1,8 +1,11 @@
-# Pokémon Rivals — screenshot showcase
+# Pokémon Rivals — gameplay showcase
+
+**Current live releases:** Main 5.8.1, Beta 5.8.3, shared server and web 5.8.3. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
-**Main 5.6.0 · build 579 and Beta 5.6.9 · build 597** — latest promoted native Messages, Trainer ID and Pokérus captures plus unchanged gameplay screens, captured from the actual current compiled game, December 30, 2026. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing. Seasonal scenes illustrate the current Winter Festival.
+Historical gallery: screenshots from earlier released builds depict the game’s established systems. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing.
 
 ## 1. Home and the living world
 
@@ -27,7 +30,7 @@ Manage six active party Pokémon, boxed collections, favorites, shiny Pokémon, 
 
 ## 3. Battles and competitive builds
 
-Cartridge-style battle presentation with traditional HP bars, battle text, sprite effects and moves. Competitive builds save moves, held items and stat configurations; team filters and import codes support quick preparation. Friend Battles support Singles, Doubles, Triples and Quads with roster preview, build locks, 1× Main / 1.25× Beta spectating and results.
+Cartridge-style battle presentation with traditional HP bars, battle text, sprite effects and moves. Competitive builds save moves, held items and stat configurations; team filters and import codes support quick preparation. Friend Battles support Singles, Doubles, Triples and Quads with roster preview, build locks, 1.25× spectating and results.
 
 <p align="center">
 <img src="images/latest-5.5.4/Messages-Battle-Tower.png" width="190" alt="Portrait battle">
@@ -162,3 +165,23 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Current Battle Pyramid adventure
+
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+- Ascensions: clear a climb with a starting trio to unlock A1–A10, with progressively more challenging battles and summit BP bonuses.
+- Doubles co-op: invite a friend, choose a shared route and fight side by side, with individual expedition teams, supplies, rewards and records.
+- Expedition strategy: expanded relic pool and milestones, paid training and tutors, held-item storage and transfers, compact bag, rare Revives and recovery after the first two Champions.
+- Refined expedition interface: required actions before the map, relic-choice popups, collapsible completed room cards, sprite-only ball selection, clear recruitment into reserves, expandable expedition log and a more readable final recap.
+- Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
+- Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.
+
+<p align="center"><img src="images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
+<p align="center"><img src="images/latest-5.8.1/item.png" width="193" alt="Item"></p>
+<p align="center"><img src="images/latest-5.8.2/coop-route.png" width="193" alt="Coop Route"><img src="images/latest-5.8.2/coop-battle.png" width="193" alt="Coop Battle"><img src="images/latest-5.8.2/ascension.png" width="193" alt="Ascension"></p>
+<p align="center"><img src="images/latest-5.8.2/shop.png" width="193" alt="Shop"><img src="images/latest-5.8.2/bag.png" width="193" alt="Bag"><img src="images/latest-5.8.2/recovery.png" width="193" alt="Recovery"></p>
+<p align="center"><img src="images/latest-5.8.3/summary.png" width="193" alt="Summary"><img src="images/latest-5.8.3/recap.png" width="193" alt="Recap"><img src="images/latest-5.8.3/relic.png" width="193" alt="Relic"></p>
+<p align="center"><img src="images/latest-5.8.3/room.png" width="193" alt="Room"><img src="images/latest-5.8.3/capture.png" width="193" alt="Capture"></p>

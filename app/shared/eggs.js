@@ -1,4 +1,4 @@
-import { idleReservationIds } from "./idle-sessions.js";
+import { idleReservationIds, frontierReservationReason } from "./idle-sessions.js";
 import { recordLegacyPokemon } from "./trainer-legacy.js";
 import { bump } from "./research-extra.js";
 import { partyLocked } from "./battle-safe.js";
@@ -914,6 +914,7 @@ function checkDaycareIncoming(p, id) {
   const frontier = p.tower || {};
   const runs = [frontier.run, frontier.hall?.run, frontier.castle?.run, frontier.arcade?.run, p.tournament?.run];
   if (runs.some(run => run?.team?.some(mon => mon.id === id))) throw Error("Finish or leave this Pokémon’s Frontier or tournament run first.");
+  if(frontierReservationReason(p,id)) throw Error("Finish or leave this Pokémon’s Frontier run first.");
   if (p.gymRun?.active) throw Error("Finish or leave your Gym run first.");
   if (p.leagueRun?.active) throw Error("Finish or end your League run first.");
   return c;

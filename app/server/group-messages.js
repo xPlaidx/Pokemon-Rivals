@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { REACTIONS } from "./messages.js";
 
 export const GROUP_MEMBER_LIMIT = 8;
 export function createGroupMessageStore(db) {
@@ -12,6 +13,10 @@ export function createGroupMessageStore(db) {
     CREATE TABLE IF NOT EXISTS friend_group_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT, group_id TEXT NOT NULL, sender TEXT NOT NULL,
       text TEXT NOT NULL, sent_at INTEGER NOT NULL, client_id TEXT NOT NULL, UNIQUE(sender,client_id));
+    CREATE TABLE IF NOT EXISTS friend_group_message_reactions (
+      message_id INTEGER NOT NULL, user TEXT NOT NULL, emoji TEXT NOT NULL,
+      PRIMARY KEY(message_id,user));
+    CREATE INDEX IF NOT EXISTS friend_group_message_reactions_user ON friend_group_message_reactions(user);
     CREATE INDEX IF NOT EXISTS friend_group_messages_history ON friend_group_messages(group_id,id);
     CREATE INDEX IF NOT EXISTS friend_group_messages_rate ON friend_group_messages(sender,sent_at);`);
   const validateId = (id) => {
@@ -58,6 +63,7 @@ export function createGroupMessageStore(db) {
   };
   const cleanEmpty = () => {
     db.exec(`DELETE FROM friend_group_messages WHERE group_id NOT IN (SELECT group_id FROM friend_group_members);
+      DELETE FROM friend_group_message_reactions WHERE message_id NOT IN (SELECT id FROM friend_group_messages);
       DELETE FROM friend_groups WHERE id NOT IN (SELECT group_id FROM friend_group_members);`);
   };
   return {
@@ -143,10 +149,32 @@ export function createGroupMessageStore(db) {
           "SELECT id,sender,text,sent_at AS sentAt FROM friend_group_messages WHERE group_id=? AND id<? ORDER BY id DESC LIMIT 51",
         )
         .all(group, before);
-      return {
-        messages: rows.slice(0, 50).reverse(),
-        hasOlder: rows.length > 50,
-      };
+      const messages = rows.slice(0, 50).reverse();
+      const reactions = this.reactionsFor(messages.map(m => m.id));
+      for (const message of messages) if (reactions[message.id]) message.reactions = reactions[message.id];
+      return { messages, hasOlder: rows.length > 50 };
+    },
+    reactionsFor(ids) {
+      const out = {};
+      if (!ids.length) return out;
+      const rows = db.prepare(`SELECT message_id AS id,user,emoji FROM friend_group_message_reactions
+        WHERE message_id IN (${ids.map(() => "?").join(",")}) ORDER BY rowid`).all(...ids);
+      for (const row of rows) (out[row.id] ||= []).push({ user: row.user, emoji: row.emoji });
+      return out;
+    },
+    react(me, group, id, emoji) {
+      requireMember(me, group);
+      if (emoji !== "" && !REACTIONS.includes(emoji)) throw Error("Choose one of the reaction buttons.");
+      if (!Number.isSafeInteger(id) || id < 1 ||
+          !db.prepare("SELECT 1 FROM friend_group_messages WHERE group_id=? AND id=?").get(group, id))
+        throw Error("That message is not available.");
+      return transaction(() => {
+        const mine = db.prepare("SELECT emoji FROM friend_group_message_reactions WHERE message_id=? AND user=?").get(id, me);
+        if (!emoji || mine?.emoji === emoji)
+          db.prepare("DELETE FROM friend_group_message_reactions WHERE message_id=? AND user=?").run(id, me);
+        else db.prepare("INSERT INTO friend_group_message_reactions(message_id,user,emoji) VALUES(?,?,?) ON CONFLICT(message_id,user) DO UPDATE SET emoji=excluded.emoji").run(id, me, emoji);
+        return this.reactionsFor([id])[id] || [];
+      });
     },
     send(me, group, text, clientId, now = Date.now()) {
       requireMember(me, group);
@@ -209,11 +237,13 @@ export function createGroupMessageStore(db) {
         db.prepare(
           "DELETE FROM friend_group_members WHERE group_id=? AND name=?",
         ).run(group, me);
+        db.prepare("DELETE FROM friend_group_message_reactions WHERE user=? AND message_id IN (SELECT id FROM friend_group_messages WHERE group_id=?)").run(me, group);
         cleanEmpty();
       });
     },
     forget(name) {
       // Called inside the account-deletion transaction. Recreated names inherit no membership/history.
+      db.prepare("DELETE FROM friend_group_message_reactions WHERE user=?").run(name);
       db.prepare("DELETE FROM friend_group_messages WHERE sender=?").run(name);
       db.prepare("DELETE FROM friend_group_members WHERE name=?").run(name);
       db.prepare(

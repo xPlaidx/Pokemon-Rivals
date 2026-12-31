@@ -3,11 +3,12 @@
 // (send out, move, hit, faint); every call returns a promise that settles when the animation is done.
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
+import { installBattleCanvasRecovery } from "./battle-canvas-recovery.js";
 import { spriteId, spriteKey, spriteUrl, battleFrame, spriteName } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect, startFinalMusic } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
-import { playbackPreferences } from "./battle-playback-preferences.js";
+import { playbackPreferences, fixedMatchPacing } from "./battle-playback-preferences.js";
 import { gamePreferences } from "./game-preferences";
 import coords from "./emerald-battle-coordinates.json";
 import { standOffset } from "./sprite-stand";
@@ -79,7 +80,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         this.loading = Promise.resolve();
         prepareStars(this);
         const applySpeed = () => {
-          const speed = playbackPreferences(gamePreferences(), !!battle.spectator).battleSpeed;
+          const speed = playbackPreferences(gamePreferences(), fixedMatchPacing(battle)).battleSpeed;
           ref.current?.setAttribute("data-playback-speed", String(speed));
           this.battleSpeed = speed;
           this.time.timeScale = speed;
@@ -227,7 +228,7 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
       pause(ms) {
         return new Promise((resolve) => this.time.delayedCall(ms, resolve));
       }
-      move({ side, slot, tSide, tSlot, move, preparing, damage, miss, dollDrop, otherHits = [] }) {
+      move({ side, slot, tSide, tSlot, move, preparing, damage, miss, dollDrop }) {
         const k = keyOf(side, slot),
           a = this.fighters[k],
           target = this.fighters[keyOf(tSide, tSlot)] || a;
@@ -265,7 +266,6 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
         }
         this.time.delayedCall(plan.impact, () => {
           if (miss || !damage || reduced()) return;
-          for (const hit of otherHits) this.hit(hit.tSide, hit.tSlot);
           if (plan.shakes || !target.active) return;
           this.tweens.add({ targets: target, x: target.x + 6, duration: 50, yoyo: true, repeat: 2 });
         });
@@ -355,10 +355,12 @@ const DoublesArena = forwardRef(function DoublesArena({ battle, trainers = [], i
     const refit = () => {
       if (gameRef.current === game && game.scale) game.scale.refresh();
     };
+    const disposeRecovery = installBattleCanvasRecovery(game, ref.current, refit, () => gameRef.current === game);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     return () => {
+      disposeRecovery();
       observer?.disconnect();
       timers.forEach(clearTimeout);
       scene.current = null;

@@ -15073,13 +15073,26 @@ html body .builds-modal .tower-setup-scroll { margin-inline: 0 -12px; padding: 2
 .ffa-ready-bubble.waiting small { animation: ffa-ready-pulse 1.2s ease-in-out infinite alternate; }
 @keyframes ffa-ready-pulse { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ffa-ready-bubble.waiting small { animation: none; } }
-.ffa-ready-timer { margin: 0; }
 .ffa-waiting-line { margin: 0; display: flex; align-items: center; gap: 6px; }
 .ffa-controls.waiting-state { display: grid; gap: 8px; border: 0; background: none; padding-left: 0; padding-right: 0; justify-items: stretch; text-align: left; }
 .ffa-controls.waiting-state .battle-messages-slot { margin-top: 0; }
-.ffa-recap { margin-top: 8px; font-size: .85rem; }
-.ffa-recap summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
-.ffa-recap ol { margin: 0; padding-left: 20px; display: grid; gap: 2px; max-height: 40vh; overflow: auto; }
+.friend-turn-clock { display:grid; flex:none; place-items:center; line-height:1.05; min-width:52px; padding:7px 8px; gap:3px; border-radius:14px; border:1px solid var(--line); background:var(--well); color:var(--muted); font-size:.69rem; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.friend-turn-clock strong { font-size:.88rem; color:var(--accent); font-weight:800; }
+.friend-turn-clock.is-low strong { color:var(--danger,#f87171); }
+.friend-turn-recap { margin-top:8px; border-top:1px solid var(--line); font-size:.8rem; }
+.friend-turn-recap summary { list-style:none; cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.friend-turn-recap summary::-webkit-details-marker { display:none; }
+.friend-turn-recap summary svg { color:var(--accent); flex:none; }
+.friend-turn-recap[open] summary svg { transform:rotate(90deg); }
+.friend-turn-recap ul { margin:0; list-style:none; padding:0; display:grid; gap:4px; max-height:min(30vh,240px); overflow:auto; overscroll-behavior:contain; }
+.friend-turn-recap li { border:1px solid var(--line); padding:7px 9px; border-radius:9px; line-height:1.3; overflow-wrap:anywhere; background:var(--well); }
+.friend-turn-recap li strong { color:var(--text); font-weight:700; }
+.friend-recap-effects { display:block; margin-top:3px; color:var(--muted); font-size:.76rem; }
+@media(max-width:500px) {
+  html body .app .screen-battle>.section-heading:has(.friend-turn-clock) .page-title { font-size:clamp(1.03rem,4.8vw,1.28rem); }
+  .screen-battle .section-heading:has(.friend-turn-clock) .page-title>svg { width:20px; height:20px; flex:none; }
+}
+@media(max-width:390px) { .screen-battle .section-heading:has(.friend-turn-clock) .page-title>svg { display:none; } }
 
 /* Friend chat extras: tools row, quick replies, reactions, invite cards (44px touch targets). */
 .message-chat-tools,.message-quick-replies,.message-actions { display:flex; flex-wrap:wrap; gap:6px; }
@@ -15249,10 +15262,38 @@ html[data-notch="right"] { --sai-l: 0px; }
   html body .app.page-battle.has-battle .battle-controls.panel {
     flex: 1;
     min-height: 0;
-    margin: 0 max(12px, var(--sai-r)) calc(88px + var(--safe-bottom)) max(12px, var(--sai-l));
+    /* The floating bar is 66px high and sits at max(10px, safe-bottom - 12px).
+       Reserve that actual footprint plus 8px, rather than counting the full
+       home-indicator inset again and leaving a large gap. */
+    margin: 0 max(12px, var(--sai-r)) calc(74px + max(10px, calc(var(--safe-bottom) - 12px))) max(12px, var(--sai-l));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+  }
+  /* Give active controls more of the available panel, without changing result
+     cards. Keep move grids intrinsic-height when the viewport is short so all
+     moves can still be reached by scrolling, and distribute spare height
+     across the move tiles on taller phones. */
+  html body .app.page-battle.has-battle .battle-layout:not(.wide-battle) .battle-controls.panel:has(> .battle-command-row, > .battle-switch-list, > .doubles-controls) {
+    padding: 10px;
+  }
+  html body .app.page-battle.has-battle .battle-layout:not(.wide-battle) .battle-controls.panel:has(> .move-grid > .battle-move) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  html body .app.page-battle.has-battle .battle-controls .battle-command-row {
+    flex: none;
+    margin: 0;
+    padding-bottom: 8px;
+  }
+  html body .app.page-battle.has-battle .battle-controls > .move-grid:has(> .battle-move) {
+    flex: 1 0 auto;
+    grid-auto-rows: minmax(76px, 1fr);
+    gap: 8px;
+  }
+  html body .app.page-battle.has-battle .battle-controls .battle-move.btn {
+    padding-inline: 8px;
   }
 }
 
@@ -15782,3 +15823,29 @@ html body .storage-transfer .party-slots > button > .pokerus-slot-mark { z-index
   .screen-battle .section-heading:has(.battle-solo-messages):has(.battle-tower-progress) .page-subtitle { margin-left:0; }
   .battle-heading-actions:has(.battle-solo-messages) .battle-tower-progress { font-size:.68rem; padding:5px 6px; }
 }
+
+
+/* Feature sections are shared by the update prompt, post-update popup and Settings history. */
+.rn-feature-groups{display:grid;gap:12px;min-width:0}
+.rn-feature-group{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--well);padding:11px 12px;min-width:0;animation:rn-in .42s ease both;animation-delay:calc(var(--i,0)*70ms + 150ms)}
+.rn-feature-heading{display:flex;align-items:center;gap:10px;min-width:0;padding:0 0 9px}
+.rn-feature-heading .rn-icon{width:30px;height:30px;border-radius:9px}
+.rn-feature-heading h4{margin:0;font-size:1rem;line-height:1.25;color:var(--text);font-weight:800;overflow-wrap:anywhere}
+.rn-feature-group[data-tone="pyramid"]{--tone:#f6cb88}
+.rn-feature-group[data-tone="frontier"]{--tone:#a6e7f2}
+.rn-feature-group[data-tone="egg"]{--tone:#ffb86b}
+.rn-feature-group[data-tone="battle"]{--tone:#ff7a7a}
+.rn-feature-group[data-tone="shop"]{--tone:#7fe3a1}
+.rn-feature-group[data-tone="research"]{--tone:#b79cff}
+.rn-feature-group[data-tone="social"]{--tone:#7fd6e8}
+.rn-feature-group[data-tone="explore"]{--tone:#9be37f}
+.rn-feature-group[data-tone="team"]{--tone:#ffa36b}
+.rn-feature-group[data-tone="settings"]{--tone:#b6b6c8}
+.rn-feature-group[data-tone="fix"]{--tone:#8fb4ff}
+.rn-feature-group .rn-list{gap:0;min-width:0}
+.rn-feature-group .rn-item{display:block;padding:9px 0;border:0;border-top:1px solid var(--line);background:transparent;border-radius:0;min-width:0;animation:none}
+.rn-feature-group .rn-item:last-child{padding-bottom:1px}
+.rn-feature-group .rn-text{gap:3px;overflow-wrap:anywhere}
+.rn-feature-group .rn-text strong{font-size:.9rem}
+.rn-feature-group .rn-text span{font-size:.83rem;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.rn-feature-group{animation:none}}

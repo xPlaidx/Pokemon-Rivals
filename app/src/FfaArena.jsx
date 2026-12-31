@@ -5,11 +5,13 @@
 // Spots are "foe0" (top left), "foe1" (top right) and "mine" (bottom).
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import Phaser from "phaser";
+import { installBattleCanvasRecovery } from "./battle-canvas-recovery.js";
 import { spriteId, spriteKey, spriteUrl, battleFrame, spriteName } from "./sprites";
 import { playCry, playMoveEffect, playBattleEffect } from "./battle-audio";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
 import { gamePreferences } from "./game-preferences";
+import { playbackPreferences } from "./battle-playback-preferences.js";
 import { standOffset } from "./sprite-stand";
 import { trace } from "./battle-trace";
 import { loadDollArt, showDoll, hideDoll, dropDoll, flashDoll, breakDoll, isDoll, dollOriginY } from "./substitute-doll";
@@ -76,7 +78,7 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         this.loading = Promise.resolve();
         prepareStars(this);
         const applySpeed = () => {
-          const speed = gamePreferences().battleSpeed;
+          const speed = playbackPreferences(gamePreferences(), true).battleSpeed;
           ref.current?.setAttribute("data-playback-speed", String(speed));
           this.battleSpeed = speed;
           this.time.timeScale = speed;
@@ -220,7 +222,7 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
         else this.tweens.add({ targets: image, y: image.y + 96, alpha: 0, duration: 420, onComplete: () => image.setVisible(false) });
         return this.pause(reduced() ? 60 : 480);
       }
-      // A quick flicker for damage that does not come from a move animation (poison, weather and so on).
+      // A quick flicker for secondary spread targets and residual damage (poison, weather and so on).
       hit(spot) {
         const image = this.fighters[spot];
         if (!image?.active || reduced()) return Promise.resolve();
@@ -230,7 +232,7 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
       pause(ms) {
         return new Promise((resolve) => this.time.delayedCall(ms, resolve));
       }
-      // One move from `spot` at `tSpot`. A move that hits both opponents is played once on each, one after the other.
+      // One attack from `spot` at `tSpot`; the stage handles secondary spread reactions separately.
       move({ spot, tSpot, move, preparing, damage, miss, dollDrop }) {
         const a = this.fighters[spot],
           target = this.fighters[tSpot] || a;
@@ -362,10 +364,12 @@ const FfaArena = forwardRef(function FfaArena({ battle, trainers = [], intro = f
     const refit = () => {
       if (gameRef.current === game && game.scale) game.scale.refresh();
     };
+    const disposeRecovery = installBattleCanvasRecovery(game, ref.current, refit, () => gameRef.current === game);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
     observer?.observe(ref.current);
     const timers = [60, 250, 800, 2000].map((ms) => setTimeout(refit, ms));
     return () => {
+      disposeRecovery();
       observer?.disconnect();
       timers.forEach(clearTimeout);
       scene.current = null;

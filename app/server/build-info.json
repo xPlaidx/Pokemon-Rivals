@@ -1,1 +1,6 @@
-{"app":"5.6.9","build":596,"revision":"pyramid-progression-frontier-grid-ticket"}
+{
+  "app": "5.8.3",
+  "build": 625,
+  "revision": "pyramid-seeded-expedition-polish",
+  "pyramidCoopEnabled": true
+}

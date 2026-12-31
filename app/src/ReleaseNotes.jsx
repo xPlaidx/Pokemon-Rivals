@@ -1,53 +1,23 @@
 import React from "react";
 import { Icon } from "./art";
 
-// Release notes made easy to scan: each note gets a topic icon, a short bold headline and the detail underneath.
-const TOPICS = [
-  [/egg|hatch|incubator/i, "gift", "egg"],
-  [/shiny|sparkle/i, "shiny", "shiny"],
-  [/sound|audio|haptic|music|chime/i, "sound", "sound"],
-  [/battle|gym|league|champion|trainer|move\b|moves\b|victory road/i, "battle", "battle"],
-  [/pok[eé]dex|dex\b/i, "pokedex", "dex"],
-  [/mart|shop|bag|item|buy|sell|ticket/i, "mart", "shop"],
-  [/research|journal|oak|quest|goal/i, "research", "research"],
-  [/friend|trade|online/i, "friends", "social"],
-  [/region|expedition|explor|location|map|safari/i, "explore", "explore"],
-  [/team|party|box|collection|pok[eé]mon details|nickname/i, "collection", "team"],
-  [/setting|tip|motion|accessib/i, "settings", "settings"],
-  [/fix|bug|no longer|now works|works again|correct/i, "shield", "fix"],
-];
-export const topicOf = (text) => TOPICS.find(([re]) => re.test(text)) || [null, "spark", "new"];
+import { groupReleaseNotes } from "./release-note-groups";
+export { splitNote } from "./release-note-groups";
 
-// "Title: detail" or "First sentence. The rest." -> { title, body }
-export function splitNote(text) {
-  const clean = String(text).trim();
-  const colon = clean.indexOf(": ");
-  if (colon > 3 && colon <= 44) return { title: clean.slice(0, colon), body: clean.slice(colon + 2) };
-  const stop = clean.search(/[.!?](\s|$)/);
-  if (stop > 0 && stop < clean.length - 1 && stop <= 90) return { title: clean.slice(0, stop + 1), body: clean.slice(stop + 2) };
-  return { title: clean, body: "" };
-}
-
-export function NoteList({ items, start = 0 }) {
-  return (
-    <ul className="rn-list">
-      {items.map((line, i) => {
-        const { title, body } = splitNote(line),
-          [, icon, tone] = TOPICS.find(([pattern]) => pattern.test(title)) || topicOf(line);
-        return (
-          <li key={i} className="rn-item" data-tone={tone} style={{ "--i": start + i }}>
-            <span className="rn-icon" aria-hidden="true">
-              <Icon name={icon} size={20} />
-            </span>
-            <span className="rn-text">
-              <strong>{title}</strong>
-              {body && <span>{body}</span>}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
+export function NoteList({ items, version, start = 0 }) {
+  return <div className="rn-feature-groups">
+    {groupReleaseNotes(items,version).map((group,i)=><section key={group.label} className="rn-feature-group" data-tone={group.tone} aria-label={group.label} style={{"--i":start+i}}>
+      <header className="rn-feature-heading">
+        <span className="rn-icon" aria-hidden="true"><Icon name={group.icon} size={20}/></span>
+        <h4>{group.label}</h4>
+      </header>
+      <ul className="rn-list">
+        {group.notes.map(note=><li key={note.index} className="rn-item" data-tone={group.tone}>
+          <span className="rn-text"><strong>{note.title}</strong>{note.body&&<span>{note.body}</span>}</span>
+        </li>)}
+      </ul>
+    </section>)}
+  </div>;
 }
 
 // The big header: a glowing badge, the version and a short line.

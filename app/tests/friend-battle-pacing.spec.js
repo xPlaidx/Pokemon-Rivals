@@ -30,6 +30,7 @@ for (const [format, start] of [
     const { store } = setup();
     const save = JSON.parse(store.getItem(GUEST_KEY));
     Object.assign(save.player, { currentRegion: "kanto", regionsOpen: [], regionChampions: [], simulated: true });
+    save.player.party.slice(1).forEach(mon=>mon.heldItem=null);
     await page.addInitScript(({ save, savedPacing }) => {
       localStorage.setItem("rivals.mode", "simulated");
       localStorage.setItem("rivals.simulated.v1", JSON.stringify(save));

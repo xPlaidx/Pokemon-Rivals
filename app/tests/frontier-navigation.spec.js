@@ -98,7 +98,7 @@ test('an existing Tower run remains accessible through Frontier', async ({ page 
     expect(await overview.locator('.frontier-head-right').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Explore the Frontier' }).click();
-  await expect(page.getByRole('button', { name: 'Retire from Tower' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manage Battle Tower run' })).toBeVisible();
   await page.getByRole('button', { name: /Battle Tower.*Current streak 2/ }).click();
   await expect(page.locator('.battle-tower-progress')).toBeVisible();
 });

@@ -355,7 +355,7 @@ function DayCareTrainingReview({ player, offers, busy, onClose, onSave }) {
   );
 }
 
-export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEquip, onMode, onReview, renderHeader, noticeFocus = null }) {
+export function DayCare({ player: p, onResearch, busy, onPick, onWithdraw, onCollect, onEquip, onMode, onReview, renderHeader, noticeFocus = null }) {
   const [itemFor, setItemFor] = useState(null);
   const [reviewPair, setReviewPair] = useState(null);
   const [receipt, confirm, clearReceipt] = useConfirmedReceipt(0);
@@ -432,7 +432,12 @@ export function DayCare({ player: p, busy, onPick, onWithdraw, onCollect, onEqui
       {dayPopup}
       {reviewOffers.length > 0 && <DayCareTrainingReview key={JSON.stringify(reviewOffers)} player={p} offers={reviewOffers} busy={busy} onClose={() => setReviewPair(null)} onSave={saveTraining} />}
       {itemFor && mon(itemFor) && <HeldItemSheet player={p} mon={mon(itemFor)} busy={busy} onEquip={onEquip} onClose={() => setItemFor(null)} />}
-      {!pairs.length && <p className="muted daycare-locked">Fund Professor Oak's Day Care research to leave Pokémon here to train and make eggs.</p>}
+      {!pairs.length && <section className="panel daycare-unlock">
+        <img width="76" height="76" src={import.meta.env.BASE_URL + "emerald/professor-oak.png"} alt="" />
+        <strong>Unlock Day Care</strong>
+        <p>Fund Professor Oak’s Day Care project to train Pokémon and find eggs here.</p>
+        <button type="button" className="btn primary" onClick={onResearch}>View Day Care research <span aria-hidden="true">›</span></button>
+      </section>}
       {noticeFocus?.pair != null && !noticeFocus.loading && !daycareEggs(pairs[noticeFocus.pair]).length &&
         <p className="muted small" role="status">There’s no egg waiting from that notification.</p>}
       {pairs.map((pair, i) => {

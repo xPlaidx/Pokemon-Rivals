@@ -50,7 +50,7 @@ for(const state of ["route","reward","capture","battle"])test(`One-tap saved Pyr
  await expect(hubOf(page)).toHaveCount(0);
  if(state==="battle")await expect(page.locator(".battle-canvas")).toBeVisible();
  else if(state==="capture")await expect(page.getByRole("region",{name:"Saved battle summary"})).toBeVisible();
- else if(state==="reward")await expect(page.getByRole("button",{name:/Descend to Floor 2/})).toBeVisible();
+ else if(state==="reward")await expect(page.getByRole("button",{name:/Ascend to Floor 2/})).toBeVisible();
  else await expect(page.getByRole("region",{name:"Choose your next room"})).toBeVisible();
  expect(await page.evaluate(()=>window.__hubMounts)).toBe(0);
  if(state!=="battle")expect(calls.filter(c=>c[1]==="/api/pyramid")).toHaveLength(1);expect(calls.some(c=>c[0]==="POST")).toBe(false);

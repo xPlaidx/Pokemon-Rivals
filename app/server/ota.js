@@ -1,4 +1,4 @@
-// Over-the-air Ad Hoc installs from the game server: an Install page, a manifest and the signed IPA, plus the
+// Over-the-air Ad Hoc installs from release host: an Install page, a manifest and the signed IPA, plus the
 // /app-update/ios.json the app reads. Signing stays on the owner's Mac; this only serves files the publish
 // script copied into <dataDir>/releases (see docs/OTA_INSTALL.md).
 //

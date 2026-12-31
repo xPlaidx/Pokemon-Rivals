@@ -37,20 +37,34 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       reset(animate);
       if (typeof pointer === "number" && cover.hasPointerCapture?.(pointer)) cover.releasePointerCapture(pointer);
     };
+    const selectionActive = () => {
+      const selection = window.getSelection?.();
+      return !!selection && !selection.isCollapsed;
+    };
     const start = (event, point, id) => {
       if (drag || committing) return;
       suppressUntil.current = 0;
-      if (point.clientX > cover.getBoundingClientRect().left + 28 ||
-          event.target.closest("input,textarea,select,[contenteditable],[data-gesture-lock]") ||
-          node.closest("[data-chat-closing]")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      // A rightward drag can start anywhere in the message surface, except
+      // editing/selection controls or an open action tray. Ordinary button
+      // taps and row taps still work when no drag is claimed.
+      if (!target || target.closest("input,textarea,select,[contenteditable],[data-gesture-lock],.message-composer") ||
+          node.closest("[data-chat-closing]") || selectionActive() ||
+          (id !== "touch" && target.closest(".friend-message p") && getComputedStyle(target).userSelect !== "none")) return;
       reset(false);
-      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width:node.clientWidth, keyboard:keyboardActive()};
+      const width=node.clientWidth;
+      const available=Math.max(0,cover.getBoundingClientRect().right-point.clientX);
+      const threshold=Math.max(56,Math.min(100,width*.28,available*.8));
+      drag = {id, x:point.clientX, y:point.clientY, dx:0, moved:false, width, threshold, started:performance.now(), keyboard:keyboardActive()};
     };
     const move = (event, point, id) => {
       if (drag?.id !== id) return;
       if (id === "touch" && (!event.cancelable || event.defaultPrevented)) { cancel(); return; }
       const dx = point.clientX - drag.x, dy = Math.abs(point.clientY - drag.y);
       if (!drag.moved) {
+        // A held touch belongs to the long-press/reaction or text-selection
+        // gesture, not back navigation. Don't steal it after its menu opens.
+        if (performance.now()-drag.started>350 || selectionActive()) { cancel(); return; }
         if (dx < -8 || (dy >= 8 && Math.abs(dx) < dy*1.5)) { cancel(); return; }
         if (dx < 12 || dx < dy*1.65) return;
         drag.moved = true;
@@ -77,7 +91,7 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     };
     const end = (id, released) => {
       if (drag?.id !== id) return;
-      const commit = released && drag.moved && drag.dx >= Math.min(100, drag.width*.28);
+      const commit = released && drag.moved && drag.dx >= drag.threshold;
       const hadMove = drag.moved;
       const keyboard=drag.keyboard || keyboardActive();
       const target=keyboard?null:drag.target,width=drag.width,pointer=drag.id;
@@ -129,6 +143,8 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     const resize = () => { if (window.innerWidth !== width) { width=window.innerWidth; abort(); } };
     const abort = () => { clearTimeout(commitTimer);committing=false;cancel(); };
     const visibility = () => { if (document.hidden) abort(); };
+    const selectionChanged = () => { if(drag && selectionActive()) cancel(drag.moved); };
+    const held = () => { if(drag) cancel(drag.moved); };
     const keyboardChanged = () => {
       if(!keyboardActive())return;
       if(drag){drag.keyboard=true; if(drag.target){reset(false);drag.target=null;}}
@@ -146,6 +162,8 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
     window.addEventListener("resize",resize);
     for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.addEventListener(type,keyboardChanged);
     document.addEventListener("visibilitychange",visibility);
+    document.addEventListener("selectionchange",selectionChanged);
+    cover.addEventListener("contextmenu",held);
     return () => {
       cancel();
       clearTimeout(restore);clearTimeout(commitTimer);
@@ -153,6 +171,8 @@ export function useMessageScreenSwipe(surfaceRef, coverRef, screenKey, onBack) {
       window.removeEventListener("resize",resize);
       for(const type of ["rivals:native-keyboard","rivals:message-keyboard-motion","rivals:message-editor-state","focusin"])window.removeEventListener(type,keyboardChanged);
       document.removeEventListener("visibilitychange",visibility);
+      document.removeEventListener("selectionchange",selectionChanged);
+      cover.removeEventListener("contextmenu",held);
       for(const type of ["pointerdown","touchstart","click"])document.removeEventListener(type,shield,true);
     };
   }, [surfaceRef,coverRef,screenKey]);

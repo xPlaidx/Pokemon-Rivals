@@ -11,7 +11,7 @@ export function battleChoices(picked, builds, items) {
   }));
 }
 
-function BattleItemRow({ name, original, value, choices, onSelect, searchable, open, onOpen }) {
+export function BattleItemRow({ name, original, value, choices, onSelect, searchable, open, onOpen, conflict = false, disabled = false }) {
   const [search, setSearch] = useState("");
   const trigger = useRef(null);
   const field = useRef(null);
@@ -25,7 +25,7 @@ function BattleItemRow({ name, original, value, choices, onSelect, searchable, o
     if (!searchable || !open || !field.current) return;
     const input = field.current;
     const viewport = window.visualViewport;
-    const scroller = input.closest(".tower-setup-scroll");
+    const scroller = input.closest(".tower-setup-scroll, .team-setup-body");
     let frame = 0;
     let settled = 0;
     const reveal = () => {
@@ -68,17 +68,17 @@ function BattleItemRow({ name, original, value, choices, onSelect, searchable, o
     onSelect(item);
     close(true);
   }
-  return <div className={searchable ? "battle-item-row searchable" : "battle-item-row"}>
+  return <div className={searchable ? "battle-item-row searchable" : "battle-item-row"} data-item-conflict={conflict||undefined}>
     <div className="battle-item-controls">
       <span className="battle-item-name">{name}</span>
       {searchable ? <button ref={trigger} type="button" className="battle-item-trigger"
-        aria-label={`Held item for ${name}: ${selection}`} aria-expanded={open} aria-controls={open ? menuID : undefined}
+        aria-label={`Held item for ${name}: ${selection}`} disabled={disabled} aria-expanded={open} aria-controls={open ? menuID : undefined}
         onClick={() => {
           if (open) close();
           else { setSearch(""); onOpen(true); }
         }}>
         <span>{selection}</span><Icon name="search" size={16} />
-      </button> : <select aria-label={`Held item for ${name}`} value={value} onChange={e => onSelect(e.target.value)}>
+      </button> : <select aria-label={`Held item for ${name}`} disabled={disabled} value={value} onChange={e => onSelect(e.target.value)}>
         <option value="default">{originalLabel} (original)</option>
         <option value="none">No item</option>
         {choices.map(item => <option key={item} value={item}>{label(item)}</option>)}
@@ -101,7 +101,7 @@ function BattleItemRow({ name, original, value, choices, onSelect, searchable, o
   </div>;
 }
 
-export default function BattleItems({ player, picked, builds, items, onChange, searchable = false }) {
+export default function BattleItems({ player, picked, builds, items, onChange, searchable = false, friendClause = false, friendPreviewSize = null }) {
   const [openItem, setOpenItem] = useState(null);
   const choices = Object.keys(ITEMS).filter(id => buildItemOk(player, id)).sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
   const held = picked.map(id => {
@@ -112,14 +112,14 @@ export default function BattleItems({ player, picked, builds, items, onChange, s
   if (!picked.length) return null;
   return <section className="battle-items" aria-label="Battle held items">
     <strong>Held items for this battle</strong>
-    {duplicates.length > 0 && <p className="small" role="status">{[...new Set(duplicates)].map(id => ITEMS[id]?.name || id).join(", ")} is selected more than once.</p>}
+    {duplicates.length > 0 && <p className="small" role="status">{[...new Set(duplicates)].map(id => ITEMS[id]?.name || id).join(", ")} is selected more than once.{friendClause && (friendPreviewSize !== null ? " If these Pokémon enter together, change one or choose No item." : " Change one or choose No item.")}</p>}
     {picked.map(id => {
       const mon = player.party.find(c => c.id === id);
       if (!mon) return null;
       return <BattleItemRow key={id} name={mon.nickname || speciesLabel(mon.species)}
         original={effectiveItem(player, mon, builds[id])}
         value={Object.hasOwn(items, id) ? (items[id] || "none") : "default"}
-        choices={choices} searchable={searchable} open={openItem === id}
+        choices={choices} searchable={searchable} conflict={duplicates.includes(Object.hasOwn(items,id)?items[id]:effectiveItem(player,mon,builds[id]))} open={openItem === id}
         onOpen={open => setOpenItem(open ? id : null)} onSelect={value => {
           onChange(current => {
             const next = { ...current };

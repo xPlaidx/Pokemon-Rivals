@@ -1,13 +1,18 @@
-import React, {useMemo,useRef,useState} from "react";
+import React, {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
+import PyramidCoopPreview from "./PyramidCoopPreview";
 import {frontierGuideSeen,readFrontierGuide} from "./FrontierGuide";
 import {Icon,Sprite} from "./art";
+import {AppSelect} from "./ui";
 import {speciesLabel,speciesData,catalog} from "../shared/game-data.js";
 import {ItemIcon} from "./item-art";
 import {buildTintOf} from "./Builds";
 import {moveRosterSlot,swapRosterSlots} from "./RosterOrder";
 import {PyramidRarity,pyramidRarityOf} from "./PyramidRewardDraft";
 import {natureEffect} from "../shared/natures.js";
+import PyramidStartingLoadout,{StartingMoveOverview,equippedStartingMoves} from "./PyramidStartingLoadout";
+import {PYRAMID_STARTER_TECHNIQUE_REQUIREMENT as starterTechniqueRequirement} from "../shared/pyramid-starter-techniques.js";
+import {PYRAMID_ASCENSION_VERSION,MAX_PYRAMID_ASCENSION,pyramidTrioAscension,pyramidAscensionPotential,pyramidAscensionRank,pyramidAscensionEV,pyramidAscensionLevelBonus,pyramidSummitBonus} from "../shared/pyramid-ascension.js";
 import {gameDay} from "../shared/reset-clock.js";
 import {pyramidLegendaryStarter,pyramidRankedStarterProblem,PYRAMID_RELICS,PYRAMID_MASTERY_THRESHOLDS,pyramidContributionRanks} from "../shared/battle-pyramid.js";
 import {PyramidDailyEntry,PyramidKitContents,hasPyramidDaily,pyramidDailyAvailable} from "./BattlePyramid";
@@ -45,23 +50,37 @@ function memoryGate(row,species){
 function PyramidDialogHeader({title,subtitle,children,onClose,closeLabel="Close",busy=false}){
  return <header className="catch-summary-heading pyramid-dialog-heading"><div className="pyramid-dialog-title"><h2>{title}</h2>{subtitle&&<small>{subtitle}</small>}</div>{children}<button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={closeLabel}><Icon name="close"/></button></header>;
 }
-function StarterLoadout({row,choice,onChange}){
+function StarterTechniques({row,choice={},onChange,onConfigure}){
+ const techniques=row.starterTechniques||[],progress=row.starterTechniqueProgress,q=starterTechniqueRequirement,unlocked=!!progress?.unlocked,selected=techniques.find(m=>m.move===choice.starterMove&&m.unlocked),full=(row.startingMoves||[]).length>=4;
+ if(!techniques.length)return null;
+ const choose=move=>onChange({...choice,starterMove:move||null,starterReplace:null,...(choice.memoryMove===move?{memoryMove:null}:{})});
+ return <section className="pyramid-starter-techniques pyramid-loadout-card" aria-label="Starter techniques"><header><strong>Starter techniques</strong><span data-unlocked={unlocked}>{unlocked?"Unlocked":"Locked"}</span></header>
+ <small>Choose one early attack to know at Lv. 5 on future climbs.</small>
+ {!unlocked&&<div className="pyramid-technique-progress"><small>Clear Floor {q.floor} · <b>{progress?.floor||0}/{q.floor}</b></small><small>Deal {q.damage} damage or use {q.support} support actions · <b>{progress?.damage||0}/{q.damage} damage · {progress?.support||0}/{q.support} support</b></small></div>}
+ <div className="pyramid-technique-list">{techniques.map(m=><span key={m.move}><b>{m.name}</b><span className={"type "+m.type.toLowerCase()}>{m.type}</span><small>{m.power} PWR</small></span>)}</div>
+ {unlocked&&onConfigure&&<button type="button" className="btn secondary" onClick={onConfigure}>Configure starting move</button>}
+ {unlocked&&onChange&&<><label><strong>Starting move</strong><select value={selected?.move||""} aria-label="Starting move" onChange={event=>choose(event.target.value)}><option value="">Default moves</option>{techniques.filter(m=>m.unlocked).map(m=><option key={m.move} value={m.move}>{m.name}</option>)}</select></label>{selected&&full&&<label><strong>Replace move</strong><select aria-label="Replace starting move" value={choice.starterReplace||""} onChange={event=>onChange({...choice,starterReplace:event.target.value||null})}><option value="">Select a move</option>{row.startingMoves.map(m=><option key={m} value={m}>{moveName(m)}</option>)}</select></label>}</>}
+ </section>;
+}
+function StarterLoadout({row,choice,onChange,onSaveMoves,busy}){
+ const fullLoadout=!!row.startingLoadoutVersion&&!!onSaveMoves,entryMoves=fullLoadout?equippedStartingMoves(row,choice):[choice?.starterMove];
  const natures=row.natures||["Hardy"],allAbilities=row.abilities||[],abilities=allAbilities.filter(a=>a.available!==false),memories=row.memories||[],unlocked=memories.filter(m=>m.unlocked);
- const nature=choice?.nature&&natures.includes(choice.nature)?choice.nature:"Hardy",ability=abilities.find(a=>a.slot===choice?.abilitySlot)||abilities[0],memory=unlocked.find(m=>m.move===choice?.memoryMove);
+ const nature=choice?.nature&&natures.includes(choice.nature)?choice.nature:"Hardy",ability=abilities.find(a=>a.slot===choice?.abilitySlot)||abilities[0],memory=unlocked.find(m=>m.move===choice?.memoryMove&&!entryMoves.includes(m.move));
  const effect=natureEffect(nature);
  const update=(key,value)=>onChange({...choice,[key]:value});
  return <section className="pyramid-starter-loadout" aria-label="Starter loadout">
   <p className="muted small">Choose traits for your next run.</p>
+  {fullLoadout?<PyramidStartingLoadout row={row} choice={choice} busy={busy} onSaveMoves={onSaveMoves}/>:<StarterTechniques row={row} choice={choice} onChange={onChange}/>}
   <div className="pyramid-loadout-card"><label><strong>Nature</strong><select aria-label="Starting nature" value={nature} onChange={event=>update("nature",event.target.value)}>{natures.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
    <small>{effect?.plus&&effect?.minus?<><span className="pyramid-nature-up">↑ {statName[effect.plus]||effect.plus}</span> · <span className="pyramid-nature-down">↓ {statName[effect.minus]||effect.minus}</span></>:"Neutral nature"}</small>
    
   </div>
   <div className="pyramid-loadout-card"><label><strong>Ability</strong><select aria-label="Starting ability" value={ability?.slot??0} onChange={event=>update("abilitySlot",Number(event.target.value))}>{abilities.length?abilities.map(a=><option key={a.slot} value={a.slot}>{a.name}</option>):<option value={0}>Default ability</option>}</select></label>{allAbilities.some(a=>a.available===false)&&<small>An unlocked lineage ability is unavailable on the base species; it cannot be selected at entry.</small>}</div>
-  <div className="pyramid-loadout-card"><label><strong>Remembered move</strong><select aria-label="Remembered move" value={memory?.move||""} onChange={event=>update("memoryMove",event.target.value||null)}><option value="">None</option>{unlocked.map(m=><option key={m.move} value={m.move}>{m.name||moveName(m.move)}</option>)}</select></label>
+  <div className="pyramid-loadout-card"><label><strong>Remembered move</strong><select aria-label="Remembered move" value={memory?.move||""} onChange={event=>update("memoryMove",event.target.value||null)}><option value="">None</option>{unlocked.filter(m=>!entryMoves.includes(m.move)).map(m=><option key={m.move} value={m.move}>{m.name||moveName(m.move)}</option>)}</select></label>
    {memory&&<><small className="pyramid-memory-gate">Offered later · {memoryGate(memory,row.species)}</small>{memory.learnableBy?.length>0&&<small>Learnable forms: {memory.learnableBy.map(v=>speciesLabel(v.species)+" (Lv. "+v.level+")").join(", ")}</small>}</>}
    
   </div>
-  <details className="pyramid-trait-help"><summary>How to unlock more traits</summary><p>Use a Nature Mint or Ability Pill, then clear the next checkpoint. Learn a move and successfully use it in five different battles to remember it for future runs.</p></details>
+  <details className="pyramid-trait-help"><summary>How to unlock more traits</summary><p>Use a Nature Mint or Ability Pill, then clear the next checkpoint. Starting moves unlock as this family reaches deeper floors, mastery ranks and contribution goals. Separately, acquired moves become remembered after successful use in five different battles and can be offered at their eligible level during future climbs.</p></details>
   <h3>Move memories</h3>
   {!memories.length?<p className="muted small">No moves remembered yet. Acquire and use new moves during a run to make progress.</p>:<div className="pyramid-memory-list">{memories.map(m=><div key={m.move} className="pyramid-memory-row"><div><strong>{m.name||moveName(m.move)}</strong><small>{m.unlocked?memoryGate(m,row.species):formatNumber(m.uses)+" / 5 battles"}</small>{!m.unlocked&&<div className="pyramid-mastery-track-meter"><i style={{width:Math.min(100,20*(Number(m.uses)||0))+"%"}}/></div>}</div><span data-unlocked={!!m.unlocked}>{m.unlocked?"Unlocked":"In progress"}</span></div>)}</div>}
  </section>;
@@ -74,15 +93,17 @@ function CareerMastery({row}){
   <p className="muted small">Full clears · <strong>{formatNumber(row.fullClears)}</strong></p>
  </section>;
 }
-function RelicJournal({rows,kits=[],current,locked=false}){
+function RelicJournal({rows,kits=[],current,locked=false,milestones=[],dropCount=PYRAMID_RELICS.length}){
  const discovered=new Map(rows.map(row=>[row.id,row])),[section,setSection]=useState("relics");
- const relics=[...PYRAMID_RELICS].sort((a,b)=>Number(discovered.has(b.id))-Number(discovered.has(a.id)));
+ const unlockInfo=new Map(milestones.flatMap(m=>m.relics.map(r=>[r.id,{...r,requirement:m.label,progress:m.progress,goal:m.goal}])));
+ const relics=[...PYRAMID_RELICS].sort((a,b)=>Number(discovered.has(b.id))-Number(discovered.has(a.id))||Number(unlockInfo.get(a.id)?.unlocked===false)-Number(unlockInfo.get(b.id)?.unlocked===false));
  return <section className="pyramid-relic-catalog pyramid-hub-journal" aria-label="Pyramid relic journal">
   <header className="pyramid-dashboard-heading"><Icon name="journal" size={21}/><h2>Relic Journal</h2><span>{rows.length} / {PYRAMID_RELICS.length} discovered</span></header>
   {current&&<div className="pyramid-mastery-tabs pyramid-journal-sections" role="tablist" aria-label="Pyramid journal sections">{[["relics","Relics"],["kit","Starter kit"]].map(([id,label])=><button type="button" key={id} role="tab" aria-selected={section===id} onClick={()=>setSection(id)}>{label}</button>)}</div>}
   {section==="kit"&&current?<KitDetails kits={kits} current={current} locked={locked}/>:<>
   <div className="pyramid-inline-journal-content">
-  <div className="pyramid-journal-list pyramid-journal-catalog-grid">{relics.map(relic=>{const owned=discovered.get(relic.id);return owned?<div key={relic.id} data-discovered="true" className="pyramid-rarity-card" data-rarity={pyramidRarityOf(owned?.rarity??relic.rarity)}><ItemIcon id={owned.icon} size={38}/><div><span className="pyramid-rarity-title"><strong>{owned.label}</strong><PyramidRarity value={owned?.rarity??relic.rarity}/></span><small>{owned.description}</small><span>{relic.category||"Relic"} · Discovered ×{formatNumber(owned.discoveries)}</span></div></div>:<div key={relic.id} data-discovered="false" className="pyramid-rarity-card" data-rarity={pyramidRarityOf(relic.rarity)}><span className="pyramid-relic-silhouette" aria-hidden="true"><ItemIcon id={relic.icon} size={28}/></span><div><strong>{relic.category||"Relic"}</strong><PyramidRarity value={relic.rarity}/></div><Icon name="lock" size={15}/></div>})}</div>
+  {milestones.length>0&&<section className="pyramid-relic-unlock-section" aria-label="Relic drop unlocks"><header><strong>Drop pool</strong><b>{dropCount}/{PYRAMID_RELICS.length}</b></header><small>Complete milestones to unlock future drops. Discover relics separately during climbs.</small><div className="pyramid-relic-milestone-list">{milestones.map(m=><details key={m.id} className="pyramid-relic-milestone" data-unlocked={m.relics.every(r=>r.unlocked)}><summary><span><Icon name={m.relics.every(r=>r.unlocked)?"check":"lock"} size={17}/><strong>{m.label}</strong></span><b>{m.progress}/{m.goal}</b></summary><div className="pyramid-relic-milestone-rewards">{m.relics.map(r=><span key={r.id}><ItemIcon id={r.icon} size={19}/>{r.label}<Icon name={r.unlocked?"check":"lock"} size={13}/></span>)}</div></details>)}</div></section>}
+  <div className="pyramid-journal-list pyramid-journal-catalog-grid">{relics.map(relic=>{const owned=discovered.get(relic.id);const gate=unlockInfo.get(relic.id),isLocked=gate?.unlocked===false;return owned?<div key={relic.id} data-discovered="true" className="pyramid-rarity-card" data-rarity={pyramidRarityOf(owned?.rarity??relic.rarity)}><ItemIcon id={owned.icon} size={38}/><div><span className="pyramid-rarity-title"><strong>{owned.label}</strong><PyramidRarity value={owned?.rarity??relic.rarity}/></span><small>{owned.description}</small><span>{relic.category||"Relic"} · Discovered ×{formatNumber(owned.discoveries)}</span></div></div>:<div key={relic.id} data-discovered="false" data-drop-locked={isLocked} className="pyramid-rarity-card" data-rarity={pyramidRarityOf(relic.rarity)}><span className="pyramid-relic-silhouette" aria-hidden="true"><ItemIcon id={relic.icon} size={28}/></span><div><strong>{isLocked?relic.label:relic.category||"Relic"}</strong><PyramidRarity value={relic.rarity}/>{isLocked&&<small>Milestone locked</small>}</div><Icon name={isLocked?"lock":"info"} size={15}/></div>})}</div>
   </div></>}
  </section>;
 }
@@ -101,21 +122,22 @@ function ContributionTrack({row}){
  <div className="pyramid-contribution-tiers">{earned.map((yes,i)=><span key={i} data-earned={yes}>{yes?"✓ ":""}{formatNumber(thresholds.damage[i])} dmg <small>or</small> {thresholds.supportMoves[i]} support</span>)}</div>
  <small>Either goal earns the tier once. Damage and support do not stack ranks.</small></section>;
 }
-function MasteryDetail({row,onClose,choice,onChange}){
- const rank=rankOf(row),iv=ivOf(row),expanded=hasLoadout(row),next=nearestMilestone(row);const [tab,setTab]=useState("mastery");
+function MasteryDetail({row,onClose,choice,onChange,onSaveMoves,busy,initialTab="mastery"}){
+ const rank=rankOf(row),iv=ivOf(row),expanded=hasLoadout(row),next=nearestMilestone(row);const [tab,setTab]=useState(expanded&&initialTab==="loadout"?"loadout":"mastery");
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
   <section className="panel catch-summary pyramid-mastery-dialog pyramid-mastery-redesign" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label={speciesLabel(row.species)+" Pyramid mastery"}>
-   <PyramidDialogHeader title="Pyramid Mastery" closeLabel="Close mastery details" onClose={onClose}/>
+   <PyramidDialogHeader title="Pyramid Mastery" closeLabel="Close mastery details" onClose={onClose} busy={busy}/>
    <div className="pyramid-mastery-hero"><Sprite species={row.species} size={62}/><div><h2>{speciesLabel(row.species)}</h2><small>Lv. 5 starter · Pyramid only</small><strong>Rank {rank} / 10</strong></div><div className="pyramid-mastery-iv-pill"><strong>{iv}/31</strong><small>Starting IVs</small><small>All six stats</small></div></div>
    <div className="pyramid-mastery-meter" aria-label={"Rank "+rank+" of 10"}>{Array.from({length:10},(_,i)=><i key={i} data-earned={i<rank}/>)}</div>
    {expanded&&<div className="pyramid-mastery-tabs" role="tablist" aria-label="Pyramid mastery sections"><button type="button" role="tab" aria-selected={tab==="mastery"} onClick={()=>setTab("mastery")}>Mastery</button><button type="button" role="tab" aria-selected={tab==="loadout"} onClick={()=>setTab("loadout")}>Loadout</button><button type="button" role="tab" aria-selected={tab==="records"} onClick={()=>setTab("records")}>Records</button></div>}
    <div className="pyramid-mastery-scroll">
-   {tab==="loadout"?<StarterLoadout row={row} choice={choice} onChange={onChange}/>:tab==="records"?<CareerMastery row={row}/>:<>
+   {tab==="loadout"?<StarterLoadout row={row} choice={choice} onChange={onChange} busy={busy} onSaveMoves={onSaveMoves}/>:tab==="records"?<CareerMastery row={row}/>:<>
    <section className="pyramid-next-rank" aria-label="Next mastery rank">{next&&rank<10?<><header><strong>Next rank</strong><span>+2 IVs</span></header><b>{next.label}</b><div><div className="pyramid-mastery-track-meter"><i style={{width:next.progress+"%"}}/></div><small>{next.detail}</small></div></>:<strong>Maximum mastery · Perfect starting IVs</strong>}</section>
+   {row.startingLoadoutVersion&&onSaveMoves?<StartingMoveOverview row={row} choice={choice} onConfigure={()=>setTab("loadout")}/>:<StarterTechniques row={row} choice={choice} onConfigure={()=>setTab("loadout")}/>}
    <h3>Permanent milestones</h3>
    <div className="pyramid-mastery-tracks"><MilestoneTrack label="Expeditions" value={row.runs} levels={thresholds.runs} description="Reach a checkpoint (Floor 3+) while in the team."/><ContributionTrack row={row}/><MilestoneTrack label="Deepest floor" value={row.bestFloor} levels={thresholds.bestFloor} description="Best cleared floor with this family in the team."/></div>
    <p className="muted small">Each earned tier adds 2 starting IVs to future runs. All climbs build the same permanent mastery.</p></>}
-   </div><div className="pyramid-dialog-footer"><button type="button" className="btn primary" onClick={onClose}>Done</button></div>
+   </div><div className="pyramid-dialog-footer"><button type="button" className="btn primary" onClick={onClose} disabled={busy}>Done</button></div>
   </section>
  </div>,document.body);
 }
@@ -143,15 +165,31 @@ function usePyramidRoster(pyramid){
  const supported=collectionSupported(pyramid),preferred=defaultStarterTeam(pyramid);
  return useMemo(()=>supported?[...pyramid.collection].sort((a,b)=>{const x=preferred.indexOf(a.species),y=preferred.indexOf(b.species);return (x<0?3:x)-(y<0?3:y)||speciesLabel(a.species).localeCompare(speciesLabel(b.species));}):[],[supported,pyramid?.collection,preferred.join("|")]);
 }
-function isConfigured(choices,row){const c=choices[row.species];return !!(c&&(c.nature&&c.nature!=="Hardy"||c.abilitySlot>0||c.memoryMove));}
+function isConfigured(choices,row){const c=choices[row.species];return !!(row.startingLoadout?.length||row.legacyStartingLoadout?.length||c&&(c.nature&&c.nature!=="Hardy"||c.abilitySlot>0||c.memoryMove||c.starterMove));}
 function PyramidCollection({roster,choices,names=[],toggle,inspect,busy=false,showHeading=true,inline=false}){
- const [query,setQuery]=useState(""),[type,setType]=useState(""),[limit,setLimit]=useState(6);
+ const [query,setQuery]=useState(""),[type,setType]=useState(""),[rank,setRank]=useState(""),[limit,setLimit]=useState(6);
+ const browse=!toggle;
  const types=useMemo(()=>[...new Set(roster.flatMap(row=>speciesData(row.species)?.types||[]))].sort(),[roster]);
- const filtered=roster.filter(row=>(speciesLabel(row.species)+" "+(row.nickname||"")).toLowerCase().includes(query.trim().toLowerCase())&&(!type||(speciesData(row.species)?.types||[]).includes(type)));
+ const ranks=useMemo(()=>[...new Set(roster.map(rankOf))].sort((a,b)=>a-b),[roster]);
+ const normalize=v=>String(v??"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase();
+ const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
+ const active=!!terms.length||!!type||!!rank;
+ const filtered=roster.filter(row=>{
+  const identity=speciesLabel(row.species)+" "+(row.nickname||"");
+  return (browse?terms.every(term=>normalize(identity).includes(term)):identity.toLowerCase().includes(query.trim().toLowerCase()))&&(!type||(speciesData(row.species)?.types||[]).includes(type))&&(!browse||rank===""||rankOf(row)===Number(rank));
+ });
+ const reset=()=>{setQuery("");setType("");setRank("");setLimit(6);};
  return <section className="pyramid-roster" aria-label="Pyramid collection">
   {showHeading&&<header><div><h3>Collection</h3><small>{roster.length} unlocked</small></div></header>}
-  {roster.length>3&&<div className="pyramid-roster-filters"><label className="pyramid-roster-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} placeholder="Search Pokémon" aria-label="Search Pyramid collection"/></label><select aria-label="Filter Pyramid collection by type" value={type} onChange={e=>{setType(e.target.value);setLimit(6)}}><option value="">All types</option>{types.map(t=><option key={t} value={t}>{t}</option>)}</select></div>}
-  <div className="pyramid-roster-scroll" aria-label="Scrollable Pyramid roster"><div className="pyramid-roster-grid" data-small={roster.length<=3}>{(inline?filtered.slice(0,limit):filtered).map(row=><EntryCard key={row.species} row={row} index={names.indexOf(row.species)} disabled={busy} toggle={toggle?()=>toggle(row.species):undefined} inspect={()=>inspect(row.species)} configured={isConfigured(choices,row)}/>)}</div>{!filtered.length&&<p className="muted small">No unlocked Pokémon match.</p>}</div>
+  {browse?<div className="pyramid-browse-filters" aria-label="Collection filters">
+   <label className="pyramid-roster-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} placeholder="Search Pokémon" aria-label="Search Pyramid collection"/></label>
+   <div className="pyramid-browse-filter-row">
+    <AppSelect hideLabel label="Filter Pyramid collection by type" value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{types.map(t=><option key={t} value={t}>{t}</option>)}</AppSelect>
+    <AppSelect hideLabel label="Filter Pyramid collection by rank" value={rank} onChange={e=>setRank(e.target.value)}><option value="">All ranks</option>{ranks.map(r=><option key={r} value={String(r)}>Rank {r}</option>)}</AppSelect>
+   </div>
+   {active&&<div className="pyramid-browse-filter-summary"><small role="status">{filtered.length} of {roster.length} Pokémon</small><button type="button" className="btn secondary" onClick={reset}>Reset filters</button></div>}
+  </div>:roster.length>3&&<div className="pyramid-roster-filters"><label className="pyramid-roster-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}} placeholder="Search Pokémon" aria-label="Search Pyramid collection"/></label><select aria-label="Filter Pyramid collection by type" value={type} onChange={e=>{setType(e.target.value);setLimit(6)}}><option value="">All types</option>{types.map(t=><option key={t} value={t}>{t}</option>)}</select></div>}
+  <div className="pyramid-roster-scroll" aria-label="Scrollable Pyramid roster"><div className="pyramid-roster-grid" data-small={roster.length<=3}>{(inline?filtered.slice(0,limit):filtered).map(row=><EntryCard key={row.species} row={row} index={names.indexOf(row.species)} disabled={busy} toggle={toggle?()=>toggle(row.species):undefined} inspect={()=>inspect(row.species)} configured={isConfigured(choices,row)}/>)}</div>{!filtered.length&&<p className="muted small pyramid-browse-empty">No unlocked Pokémon match.</p>}</div>
   {inline&&filtered.length>limit&&<button type="button" className="btn secondary pyramid-inline-more" onClick={()=>setLimit(n=>n+12)}>Show more Pokémon · {limit}/{filtered.length}</button>}
  </section>;
 }
@@ -168,10 +206,21 @@ const guideSections=[
  ["star","Build permanent mastery","Catches unlock base forms. Mastery earns starting IVs, traits and move memories. Your normal Collection and Bag are unchanged."],
  ["shield","Bank BP & resume","Checkpoint BP is safe; defeat or abandonment forfeits unbanked BP. Pause and resume the same climb, even after midnight."]
 ];
-function PyramidGuide({first,onClose,onContinue}){
+const expeditionGuideSections=[
+ guideSections[0],
+ ["star","Relic rewards","Elite victories offer two relics, Champion victories offer three, and every Mystery Event has a small chance to offer relics. Choose one; relics last for this climb, and discoveries stay in your Journal."],
+ ["collection","Six Pokémon, three battlers","Start with three Lv. 5 Pokémon from your Pyramid Collection. Catch up to three more during the climb. Choose three living battlers before combat; reserves usually earn half EXP but no battle mastery."],
+ guideSections[2],
+ ["bag","Recruit and compare","Caught Pokémon join at your team's level with full HP and PP, useful legal moves, and a permanent base-family unlock. Compare them to your roster before adding or replacing."],
+ ["shield","Fainting matters","All three active battlers fainting ends the climb, even with reserves. Revivals are very rare and only work between battles."],
+ ["home","Day Care","Optional Day Care rooms let you train a living reserve, teach one legal move or restore one living Pokémon's HP and PP. Choose one service each visit."],
+ ["star","Build permanent mastery","Active battlers earn mastery and new starting moves. Your regular Collection, money and Bag remain separate. Relic discoveries and starter kit upgrades persist."],
+ guideSections[5]
+];
+function PyramidGuide({first,onClose,onContinue,expedition=false}){
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-climb-guide" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="How to climb the Pyramid">
   <PyramidDialogHeader title="How to climb" subtitle={first?"Your first climb":"Battle Pyramid"} onClose={onClose} closeLabel="Close climb guide"/>
-  <div className="pyramid-mastery-scroll pyramid-guide-scroll">{guideSections.map(([icon,title,copy])=><div className="pyramid-guide-row" key={title}><span className="pyramid-guide-icon"><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
+  <div className="pyramid-mastery-scroll pyramid-guide-scroll">{(expedition?expeditionGuideSections:guideSections).map(([icon,title,copy])=><div className="pyramid-guide-row" key={title}><span className="pyramid-guide-icon"><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
   <div className="pyramid-dialog-footer"><button className="btn primary" type="button" onClick={onContinue}>{first?"Choose team":"Done"}</button></div>
  </section></div>,document.body);
 }
@@ -179,7 +228,7 @@ function LastClimb({last}){
  if(!last)return null;
  const date=climbDate(last.entryDay)||climbDate(Number.isFinite(last.at)?gameDay(last.at):null);
  const cleared=Math.max(0,Math.min(30,Number(last.cleared)||0)),summit=cleared===30;
- return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div>{last.rewardEligible!==false&&<span>{(Number(last.bankedBP)||0)+" BP secured"}</span>}</section>;
+ return <section className="pyramid-last-climb" aria-label="Last climb"><div><small>Last climb{date?" · "+date:""}{last.ascensionVersion===1?" · A"+last.ascension:""}</small><strong>{summit?"Summit conquered":cleared===0?"No floors cleared":cleared+" floor"+(cleared===1?"":"s")+" cleared"}</strong></div>{last.rewardEligible!==false&&<span>{(Number(last.bankedBP)||0)+" BP secured"}</span>}</section>;
 }
 function KitDetails({kits,current,locked}){
  return <div className="pyramid-mastery-scroll pyramid-kit-list pyramid-journal-kit" aria-label="Starter kit details"><div className="pyramid-kit-current"><strong>{current.label} · {locked?"Locked for this climb":"Current starter kit"}</strong></div><p className="muted small">Complete every milestone and previous tier to upgrade permanently. Your highest tier is provided automatically on the next climb.</p>
@@ -192,51 +241,61 @@ function KitDetails({kits,current,locked}){
 }
 function FeaturedTeam({rows,inspect,lastUsed,choices}){
  return <div className="pyramid-featured-team" aria-label={lastUsed?"Last used team":"Starter team"}>
- <div className="pyramid-featured-team-label"><span><Icon name="battle" size={15}/>{lastUsed?"Last used team":"Starter team"}</span><small>Lv. 5 at entry</small></div>
- <div className="pyramid-featured-team-grid">{rows.map((row,index)=><button type="button" key={row.species} aria-label={"Inspect "+speciesLabel(row.species)} onClick={()=>inspect(row.species)}><span className="pyramid-featured-order" data-lead={index===0}>{index===0?"Lead":index+1}</span><Sprite species={row.species} size={52}/><strong title={speciesLabel(row.species)}>{row.nickname||speciesLabel(row.species)}</strong><span className="ct-types">{(speciesData(row.species)?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</span><small>Rank {rankOf(row)}{isConfigured(choices,row)&&" · ✦"}</small></button>)}</div>
+ <div className="pyramid-featured-team-label"><span><Icon name="battle" size={15}/>{lastUsed?"Last used team":"Starter team"}</span><small>Tap to edit build</small></div>
+ <div className="pyramid-featured-team-grid">{rows.map((row,index)=><button type="button" key={row.species} aria-label={"Inspect "+speciesLabel(row.species)} onClick={()=>inspect(row.species)}><Sprite species={row.species} size={40}/><span className="pyramid-featured-identity"><strong title={speciesLabel(row.species)}>{row.nickname||speciesLabel(row.species)}</strong><span className="ct-types">{(speciesData(row.species)?.types||[]).map(t=><span key={t} className={"type "+t.toLowerCase()}>{t}</span>)}</span></span><span className="pyramid-featured-rank"><span className="pyramid-featured-order" data-lead={index===0}>{index===0?"Lead":"#"+(index+1)}</span><small>Rank {rankOf(row)}{isConfigured(choices,row)&&" · ✦"}</small></span></button>)}</div>
  </div>;
 }
-export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,fromSeason=false}){
- const roster=usePyramidRoster(pyramid),supported=collectionSupported(pyramid),[screen,setScreen]=useState("overview"),[detail,setDetail]=useState(null),[choices,setChoices]=useState(()=>pyramid?.lastStarterTeam?.choices||{}),[guideRead,setGuideRead]=useState(()=>frontierGuideSeen("pyramid",account));
- const row=roster.find(r=>r.species===detail),run=pyramid?.run,rows=pyramid?.relicJournal||[];
- const kits=pyramid?.starterKitVersion===2&&Array.isArray(pyramid.starterKits)?pyramid.starterKits:[];
- const selectedKit=run?kits.find(k=>k.id===(run.starterKit||"tier1"))||kits[0]:pyramid?.starterKitVersion===2?pyramid.starterKit:null;
+export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveMoves,fromSeason=false,coopApi=null,initialCoop=false}){
+ const roster=usePyramidRoster(pyramid),supported=collectionSupported(pyramid),[screen,setScreen]=useState(initialCoop&&coopApi?"coop":"overview"),[detail,setDetail]=useState(null),[choices,setChoices]=useState(()=>pyramid?.lastStarterTeam?.choices||{}),[guideRead,setGuideRead]=useState(()=>frontierGuideSeen("pyramid",account));
+ const row=roster.find(r=>r.species===detail),run=pyramid?.run;
+ const expedition=run?run.expeditionVersion===1:account?.pyramidExpeditionVersion===1;
+ const rows=(expedition?pyramid?.expeditionRelicJournal:null)||pyramid?.relicJournal||[];
+ const kits=pyramid?.starterKitVersion===2?(expedition?pyramid.expeditionStarterKits:null)||pyramid.starterKits||[]:[];
+ const selectedKit=run?kits.find(k=>k.id===(run.starterKit||"tier1"))||kits[0]:pyramid?.starterKitVersion===2?(expedition?pyramid.expeditionStarterKit:null)||pyramid.starterKit:null;
  const date=climbDate(run?.entryDay)||climbDate(pyramid?.dailyEntry?.day)||climbDate(gameDay()),lastUsed=!!savedStarterTeam(pyramid);
  const firstClimb=supported&&!run&&!guideRead;
+ const ascensionSupported=pyramid?.ascensionVersion===PYRAMID_ASCENSION_VERSION;
+ const featuredAscension=pyramidTrioAscension(pyramid?.ascensions,roster.slice(0,3).map(row=>row.species));
  const overview=()=>setScreen("overview");
+ const saveMoves=onSaveMoves&& (async(species,moves,revision)=>{const result=await onSaveMoves(species,moves,revision);if(result?.ok)setChoices(old=>{const c={...old[species]};delete c.starterMove;delete c.starterReplace;if(moves.includes(c.memoryMove))delete c.memoryMove;return {...old,[species]:c};});return result;});
  const begin=()=>{if(run)return onResume();setScreen(firstClimb?"first":"picker");};
- if(screen==="picker")return <PyramidEntryPicker pyramid={pyramid} busy={busy} selectedKit={selectedKit} choices={choices} setChoices={setChoices} onClose={overview} onConfirm={async(species,starterChoices)=>{const result=await onStart(species,starterChoices);if(result?.ok)overview();return result;}}/>;
- if(screen==="first"||screen==="manual")return <PyramidGuide first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
+ if(screen==="coop"&&coopApi)return <PyramidCoopPreview api={coopApi} me={account.name} account={account} pyramid={pyramid} onClose={overview} onSaveMoves={saveMoves}/>;
+ if(screen==="picker")return <PyramidEntryPicker pyramid={pyramid} busy={busy} selectedKit={selectedKit} choices={choices} setChoices={setChoices} onSaveMoves={saveMoves} onClose={overview} onConfirm={async(species,starterChoices,ascension)=>{const result=await onStart(species,starterChoices,ascension);if(result?.ok)overview();return result;}}/>;
+ if(screen==="first"||screen==="manual")return <PyramidGuide expedition={expedition} first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
  if(screen==="collection")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-entry-redesign pyramid-browse-popup" data-popup-layout="framed" data-refreshed-arrival="local" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Browse Pyramid Collection">
   <PyramidDialogHeader title="Pyramid Collection" subtitle={roster.length+" unlocked"} onClose={overview} closeLabel="Close Pyramid Collection"/>
   <PyramidCollection roster={roster} choices={choices} inspect={setDetail} showHeading={false}/>
   <div className="pyramid-dialog-footer"><button type="button" className="btn primary" onClick={overview}>Done</button></div>
-  {row&&<MasteryDetail row={row} choice={choices[row.species]||{}} onChange={choice=>setChoices(old=>({...old,[row.species]:choice}))} onClose={()=>setDetail(null)}/>}
+  {row&&<MasteryDetail row={row} busy={busy} onSaveMoves={saveMoves} choice={choices[row.species]||{}} onChange={choice=>setChoices(old=>({...old,[row.species]:choice}))} onClose={()=>setDetail(null)}/>}
  </section></div>,document.body);
  if(screen==="journal")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-journal-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Relic Journal">
   <PyramidDialogHeader title="Relic Journal" subtitle={rows.length+" / "+PYRAMID_RELICS.length+" discovered"} onClose={overview} closeLabel="Close relic journal"/>
-  <div className="pyramid-mastery-scroll"><RelicJournal rows={rows} kits={kits} current={selectedKit} locked={!!run}/></div>
+  <div className="pyramid-mastery-scroll"><RelicJournal rows={rows} kits={kits} current={selectedKit} locked={!!run} milestones={pyramid.relicMilestones} dropCount={pyramid.relicDropCount}/></div>
   <div className="pyramid-dialog-footer"><button className="btn primary" onClick={overview}>Done</button></div>
  </section></div>,document.body);
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onBack()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-hub-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Battle Pyramid hub">
   <PyramidDialogHeader title="Battle Pyramid" busy={busy} onClose={onBack} closeLabel={fromSeason?"Back to Frontier Seasons":"Back to Battle Frontier"}><button className="icon-button pyramid-guide-button" type="button" aria-label="How to climb the Pyramid" onClick={()=>setScreen("manual")}><Icon name="info" size={22}/></button></PyramidDialogHeader>
   <div className="pyramid-mastery-scroll pyramid-hub-popup-content">
-   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:"30 FLOORS · 3 ACTS"}</small><h2>{run?"Floor "+run.floor:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
+   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:"30 FLOORS · 3 ACTS"}</small><h2>{run?<><Icon name="stairs" size={18} data-floor-glyph="true" className="pyramid-floor-title-glyph"/>Floor {run.floor}</>:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
    {!supported&&!run&&<p className="muted small">Update the game server to start a new climb.</p>}
    {supported&&<>
+    <button type="button" className="btn secondary pyramid-hub-collection-action" aria-label="Pyramid Collection" onClick={()=>setScreen("collection")}>
+     <span className="pyramid-collection-action-icon"><Icon name="collection" size={22}/></span>
+     <span className="pyramid-collection-action-copy"><strong>Pyramid Collection</strong></span>
+     <span className="pyramid-collection-action-count"><b>{roster.length}</b><small>unlocked</small></span><Icon name="chevron" size={17}/>
+    </button>
     <section className="pyramid-popup-team" aria-label="Pyramid starter preview"><FeaturedTeam rows={roster.slice(0,3)} inspect={setDetail} lastUsed={lastUsed} choices={choices}/></section>
+    {ascensionSupported&&<section className="pyramid-ascension-hub" aria-label="Trio ascension progress"><Icon name="up" size={18}/><div><strong>{run?"Ascension "+pyramidAscensionRank(run.ascension):"Ascension "+featuredAscension.unlocked+" unlocked"}</strong><small>{run?"Difficulty locked for this climb":featuredAscension.highest===null?"Reach the summit with this trio to unlock A1.":"Highest cleared A"+featuredAscension.highest+" · This starting trio"}</small></div></section>}
     <div className="pyramid-hub-secondary">
-    {selectedKit&&<div className="panel pyramid-atlas-kit" aria-label="Free starter supplies"><div><Icon name="bag" size={19}/><strong>Starter kit</strong><small>{selectedKit.label}</small></div><PyramidKitContents supplies={selectedKit.supplies}/></div>}
-    <div className="pyramid-hub-links">
-     <button type="button" className="btn secondary pyramid-journal-link" onClick={()=>setScreen("collection")}><Icon name="collection" size={19}/><strong>Pyramid Collection</strong><Icon name="chevron" size={16}/></button>
-     <button type="button" className="btn secondary pyramid-journal-link" onClick={()=>setScreen("journal")}><Icon name="journal" size={19}/><strong>Relic Journal</strong><small>{rows.length} / {PYRAMID_RELICS.length}</small><Icon name="chevron" size={16}/></button>
-    </div>
+     {selectedKit&&<div className="panel pyramid-atlas-kit" aria-label="Free starter supplies"><div><Icon name="bag" size={19}/><strong>Starter kit</strong><small>{selectedKit.label}</small></div><PyramidKitContents supplies={selectedKit.supplies}/></div>}
+     <button type="button" className="btn secondary pyramid-journal-link" onClick={()=>setScreen("journal")}><Icon name="journal" size={19}/><strong>Relic Journal</strong><small className="pyramid-journal-count">{rows.length}/{PYRAMID_RELICS.length}</small><Icon name="chevron" size={16}/></button>
     </div>
     {!run&&<LastClimb last={pyramid?.lastRun}/>}
+    {coopApi&&!fromSeason&&<button type="button" className="btn secondary" onClick={()=>setScreen("coop")}><Icon name="friends" size={18}/> {account?.pyramidCoopStatus?.incoming?"Co-op invitation":account?.pyramidCoopStatus?"Resume Doubles co-op":"Doubles co-op"}</button>}
    </>}
   </div>
   <div className="pyramid-dialog-footer"><button type="button" className="btn primary pyramid-atlas-start" disabled={busy||!supported&&!run} onClick={begin}>{run?"Resume Climb":supported?"Select Team":"Update needed"}<Icon name="chevron" size={18}/></button></div>
-  {row&&<MasteryDetail row={row} choice={choices[row.species]||{}} onChange={choice=>setChoices(old=>({...old,[row.species]:choice}))} onClose={()=>setDetail(null)}/>}
+  {row&&<MasteryDetail row={row} initialTab="loadout" busy={busy} onSaveMoves={saveMoves} choice={choices[row.species]||{}} onChange={choice=>setChoices(old=>({...old,[row.species]:choice}))} onClose={()=>setDetail(null)}/>}
  </section></div>,document.body);
 }
 // The selected cards are their own drag targets: moving a card only changes the
@@ -291,13 +350,20 @@ function SelectedPyramidTeam({chosen,onOrder,onRemove,busy}){
   <span className="sr-only" role="status">{status}</span>
  </div>;
 }
-export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selectedKit,choices:controlledChoices,setChoices:controlledSetChoices}){
+export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selectedKit,choices:controlledChoices,setChoices:controlledSetChoices,onSaveMoves}){
  const supported=collectionSupported(pyramid);
  const [picked,setPicked]=useState(()=>supported?defaultStarterTeam(pyramid):[]),[detail,setDetail]=useState(null),[startError,setStartError]=useState(""),[localChoices,setLocalChoices]=useState(()=>pyramid?.lastStarterTeam?.choices||{}),[replaceWith,setReplaceWith]=useState(null);
  const choices=controlledChoices||localChoices,setChoices=controlledSetChoices||setLocalChoices;
  const roster=usePyramidRoster(pyramid),byName=useMemo(()=>new Map(roster.map(row=>[row.species,row])),[roster]);
  const chosen=picked.map(id=>byName.get(id)).filter(Boolean),names=chosen.map(row=>row.species),daily=pyramidDailyAvailable(pyramid),legendaryCount=chosen.filter(pyramidLegendaryStarter).length;
- const problem=daily?pyramidRankedStarterProblem(chosen):null,limit=3,affordable=pyramid.canAffordEntry!==false,canStart=supported&&chosen.length===limit&&!problem&&affordable;
+ const ascensionSupported=pyramid?.ascensionVersion===PYRAMID_ASCENSION_VERSION;
+ const trio=pyramidTrioAscension(pyramid?.ascensions,names);
+ const [ascensionChoice,setAscensionChoice]=useState({key:null,rank:0});
+ const [ascensionInfo,setAscensionInfo]=useState(false);
+ useEffect(()=>setAscensionChoice(old=>old.key===trio.key?old:{key:trio.key,rank:0}),[trio.key]);
+ const ascension=ascensionChoice.key===trio.key&&ascensionChoice.rank<=trio.unlocked?ascensionChoice.rank:0;
+ const unfinished=chosen.find(row=>!row.startingLoadout&&!row.legacyStartingLoadout&&choices[row.species]?.starterMove&&row.startingMoves?.length>=4&&!row.startingMoves.includes(choices[row.species]?.starterReplace));
+ const problem=(daily?pyramidRankedStarterProblem(chosen):null)||(unfinished?"Choose a move to replace in "+speciesLabel(unfinished.species)+"’s mastery loadout.":null),limit=3,affordable=pyramid.canAffordEntry!==false,canStart=supported&&chosen.length===limit&&!problem&&affordable;
  const toggle=id=>{if(names.includes(id)){setPicked(now=>now.filter(v=>v!==id));return;}if(names.length>=limit){setReplaceWith(id);return;}setPicked(now=>[...now,id]);};
  const currentDetail=byName.get(detail);
  const configured=row=>isConfigured(choices,row);
@@ -305,20 +371,28 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
    const c=choices[row.species]||{},out={};
    if(c.nature&&c.nature!=="Hardy"&&row.natures?.includes(c.nature))out.nature=c.nature;
    if(c.abilitySlot>0&&row.abilities?.some(a=>a.slot===c.abilitySlot&&a.available!==false))out.abilitySlot=c.abilitySlot;
-   if(c.memoryMove&&row.memories?.some(m=>m.move===c.memoryMove&&m.unlocked))out.memoryMove=c.memoryMove;
+   if(c.memoryMove&&row.memories?.some(m=>m.move===c.memoryMove&&m.unlocked)&&c.memoryMove!==c.starterMove&&!row.startingLoadout?.includes(c.memoryMove)&&!row.legacyStartingLoadout?.includes(c.memoryMove))out.memoryMove=c.memoryMove;
+   if(!row.startingLoadout&&!row.legacyStartingLoadout&&c.starterMove&&row.starterTechniques?.some(m=>m.move===c.starterMove&&m.unlocked)){out.starterMove=c.starterMove;if(row.startingMoves?.length>=4&&row.startingMoves.includes(c.starterReplace))out.starterReplace=c.starterReplace;}
    return [row.species,out];
  }).filter(([,c])=>Object.keys(c).length));
  return createPortal(<div className="catch-summary-backdrop pyramid-entry-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}}>
   <section className={"panel catch-summary battle-setup tower-setup frontier-team-picker pyramid-collection-picker pyramid-entry-redesign"+(!supported?" pyramid-entry-unsupported":"")} data-popup-layout="framed" data-refreshed-arrival="local" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Enter the Battle Pyramid">
    <PyramidDialogHeader title="Select team" subtitle={selectedKit?"Lv. 5 · "+selectedKit.label+" kit":"Lv. 5 starters"} busy={busy} onClose={onClose}>{supported&&<PyramidDailyEntry pyramid={pyramid} compact showTimer={false}/>}</PyramidDialogHeader>
    {!supported?<><div className="tower-setup-scroll"><h2>Update needed</h2><p>The updated Pyramid collection requires the latest game server. Your saved expeditions can still be resumed.</p></div><div className="tower-setup-footer"><button type="button" className="btn primary" onClick={onClose}>Back to Pyramid</button></div></>:<>
-    <div className="pyramid-entry-body">
+    <div className={"pyramid-entry-body"+(ascensionSupported?" has-ascension-picker":"")}>
      <div className="pyramid-entry-side">
       <section className="pyramid-collection-selected" data-small={roster.length<=3} aria-label="Your Pyramid team">
        <div className="pyramid-roster-order-strip"><header><strong>Team</strong><small>{chosen.length}/3 selected{roster.length<=3&&chosen[0]?" · "+speciesLabel(chosen[0].species)+" leads":""}{daily&&roster.some(pyramidLegendaryStarter)&&<span className="pyramid-legendary-limit" aria-label={"Legendary / mythical starters: "+legendaryCount+"/1"} data-over={legendaryCount>1}> · {legendaryCount}/1 legendary</span>}</small></header><small className="pyramid-drag-hint">Drag to reorder</small></div>
        <SelectedPyramidTeam chosen={chosen} onOrder={setPicked} onRemove={toggle} busy={busy}/>
 
       </section>
+      {ascensionSupported&&<section className="pyramid-ascension-picker" aria-label="Ascension difficulty">
+       <div className="pyramid-ascension-heading"><div className="pyramid-ascension-title"><strong>Ascension</strong><button type="button" className="pyramid-ascension-info-button" aria-label="Ascension and BP rules" aria-expanded={ascensionInfo} aria-controls="pyramid-ascension-rules" onClick={()=>setAscensionInfo(v=>!v)}><Icon name="info" size={19}/></button></div><AppSelect hideLabel fitContent label="Select ascension" value={String(ascension)} disabled={busy||!trio.key} onChange={e=>setAscensionChoice({key:trio.key,rank:Number(e.target.value)})}>{Array.from({length:MAX_PYRAMID_ASCENSION+1},(_,rank)=><option key={rank} value={String(rank)} disabled={rank>trio.unlocked}>{rank===0?"A0 · Normal":"A"+rank+(rank>trio.unlocked?" · Locked":"")}</option>)}</AppSelect></div>
+       <div id="pyramid-ascension-rules" className="pyramid-ascension-rules" hidden={!ascensionInfo}><strong>Ascension &amp; BP rules</strong><p>Only the first daily climb earns BP, with a shared 120 daily floor BP cap. The summit bonus is extra on eligible clears. Only A0 counts for daily rankings and seasonal Pyramid goals. Higher ascensions strengthen trainer Pokémon, not wild recruits.</p>{!daily&&<p><strong>Today’s repeat climb does not earn BP.</strong></p>}</div>
+       <div className="pyramid-ascension-difficulty"><small>Trainer opponents</small><strong>{ascension===0?"Normal strength":"+"+pyramidAscensionLevelBonus(ascension,30)+" level"+(pyramidAscensionLevelBonus(ascension,30)===1?"":"s")+" (max) · +"+pyramidAscensionEV(ascension)+" EV per stat"}</strong></div>
+       <div className="pyramid-ascension-rewards" aria-label="Potential BP rewards"><div><small>Floor BP potential</small><strong>{pyramidAscensionPotential(ascension)} BP</strong></div><div className="pyramid-ascension-reward-bonus"><small>Summit bonus</small><strong>+{pyramidSummitBonus(ascension)} BP</strong></div></div>
+       <small className="pyramid-ascension-progress">{!trio.key?"Select a trio to see its ranks.":trio.highest===null?"Reach the summit with this trio to unlock A1.":trio.highest===MAX_PYRAMID_ASCENSION?"All ascensions cleared.":"A"+trio.highest+" cleared · A"+trio.unlocked+" unlocked for this trio"}</small>
+      </section>}
      </div>
      <PyramidCollection roster={roster} choices={choices} names={names} toggle={toggle} inspect={setDetail} busy={busy} showHeading={false}/>
     </div>
@@ -327,11 +401,11 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
      {!problem&&chosen.length!==limit&&<p className="small frontier-problem" role="status">Choose three Pokémon.</p>}
      {!affordable&&<p className="small frontier-problem" role="status">You need 1 expedition ticket for today’s first climb.</p>}
      {startError&&<p className="small frontier-problem" role="alert">{startError}</p>}
-     <button className="btn primary" type="button" disabled={busy||!canStart} onClick={async()=>{setStartError("");const result=await onConfirm(names,starterChoices);if(result?.ok===false)setStartError(result.error||"Could not start the expedition.");}}>Start Climb</button>
+     <button className="btn primary" type="button" disabled={busy||!canStart} onClick={async()=>{setStartError("");const result=await onConfirm(names,starterChoices,ascensionSupported?ascension:undefined);if(result?.ok===false)setStartError(result.error||"Could not start the expedition.");}}>Start Climb</button>
     </div>
    </>}
   </section>
   {replaceWith&&<div className="catch-summary-backdrop pyramid-mastery-backdrop" onClick={e=>{if(e.target===e.currentTarget)setReplaceWith(null)}}><section className="panel catch-summary pyramid-replace-sheet" data-popup-layout="framed" role="dialog" aria-modal="true" aria-label="Replace Pyramid team member"><PyramidDialogHeader title="Replace Team Member" subtitle={"Add "+speciesLabel(replaceWith)} onClose={()=>setReplaceWith(null)} closeLabel="Close replacement" busy={busy}/><div className="pyramid-replace-scroll">{chosen.map((row,index)=><button className="pyramid-cache-option" key={row.species} type="button" disabled={busy} onClick={()=>{setPicked(now=>now.map(id=>id===row.species?replaceWith:id));setReplaceWith(null);}}><Sprite species={row.species} size={38}/><span><strong>Replace {speciesLabel(row.species)}</strong><small>{index===0?"Lead":"Slot "+(index+1)}</small></span><Icon name="chevron" size={18}/></button>)}</div><div className="pyramid-dialog-footer"><button type="button" className="btn secondary" onClick={()=>setReplaceWith(null)}>Cancel</button></div></section></div>}
-  {currentDetail&&<MasteryDetail row={currentDetail} choice={choices[currentDetail.species]||{}} onChange={choice=>setChoices(old=>({...old,[currentDetail.species]:choice}))} onClose={()=>setDetail(null)}/>}
+  {currentDetail&&<MasteryDetail row={currentDetail} busy={busy} onSaveMoves={onSaveMoves} choice={choices[currentDetail.species]||{}} onChange={choice=>setChoices(old=>({...old,[currentDetail.species]:choice}))} onClose={()=>setDetail(null)}/>}
  </div>,document.body);
 }

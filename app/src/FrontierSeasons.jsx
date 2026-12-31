@@ -85,7 +85,7 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
  const v=p.seasonView,info=v.pyramid,py=p.tower?.pyramid,run=py?.run;
  if(info?.version!==1)return null;
  const used=!!py?.dailyEntry?.used,eligible=!!py?.dailyEntry?.eligible&&!used;
- const canResume=!!run,other=!!v.active&&v.active.facility!=="pyramid";
+ const canResume=!!run;
  const subtitle=run?"Resume":used?"Free":"1 Ticket";
  const action=canResume?"Resume Pyramid expedition":used?"Enter Pyramid":"Enter daily Pyramid";
  return <section className="panel season-feature season-pyramid" aria-label="Pyramid side challenge">
@@ -93,7 +93,7 @@ function PyramidSeasonCard({p,s,r,live,readOnly,busy,onPyramid,onRanks}){
   <h3>Battle Pyramid</h3><p>Clear as many of the 30 floors as you can. Only the first BP-eligible run each day counts toward this separate monthly leaderboard.</p>
   <div className="season-best"><div><small>Season best</small><strong>{r.boards?.pyramid||0} / 30</strong></div><div><small>Daily attempt</small><strong>{!live?"—":run?"Active":used?"Used":eligible?"Ready":"—"}</strong></div></div>
   {live&&info.unlocked&&!readOnly&&onPyramid&&<><div className="season-entry-status"><small>Today's Pyramid entry</small><span className={used?"season-entry-used":"season-entry-free"}>{subtitle}</span></div>
-   <button type="button" className="btn primary" disabled={busy||other} onClick={onPyramid}>{other?"Finish your current streak":action}</button></>}
+   <button type="button" className="btn primary" disabled={busy} onClick={onPyramid}>{action}</button></>}
   {!info.unlocked&&<small className="muted">Become Sinnoh Champion to unlock the Pyramid.</small>}
   {!live&&<small className="muted">{s.end<=v.day?"Season complete. Scores are final.":"Starts with this season. Separate from the featured ranked entry."}</small>}
   {live&&info.unlocked&&readOnly&&<small className="muted">Pyramid expeditions are played in Rivals on iPhone.</small>}
@@ -109,7 +109,7 @@ export function SeasonPage({player:p,onBack,onEnter,onClaim,onRibbon,loadRanks,b
  useEffect(()=>{let live=true;setRank(null);if(tab==="overview"&&v&&s.start<=v.day)loadRanks(s.id,"featured").then(data=>{if(live)setRank(data.rows.find(x=>x.name===p.name)?.rank||null)}).catch(()=>{});return()=>{live=false}},[s.id,tab,v?.day,p.name]);
  if(!v)return null;
  const r=stateFor(p,s.id),live=v.current===s.id;
- const active=v.active, resume=live&&active?.ranked&&active.id===s.id, done=s.targets.filter((n,i)=>goalProgress(r,i)>=n).length;
+ const active=s.facility==="tower"?p.tower?.run:p.tower?.[s.facility]?.run, resume=live&&active?.season?.ranked&&active.season.id===s.id, done=s.targets.filter((n,i)=>goalProgress(r,i)>=n).length;
  const remaining=Math.max(0,(v.resetAt-now)/1000),timer=Math.floor(remaining/3600)+"h "+Math.floor(remaining%3600/60)+"m";
  return <section className="region-browser season-page"><header className="subpage-heading"><BackButton label="Back" onClick={onBack}/><h1 className="page-title season-heading"><Icon name="battle" size={24}/>Frontier Seasons</h1></header>
  <div className="season-nav" role="group" aria-label="Season sections">{[["overview","Overview"],["goals","Goals"],["rankings","Rankings"],["calendar","History"]].map(([id,label])=><button type="button" key={id} className={tab===id?"selected":""} onClick={()=>setTab(id)}>{label}</button>)}</div>

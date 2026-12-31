@@ -1,8 +1,7 @@
+import { statusColors } from "./battle-hud.js";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import font from "./emerald-battle-font.json";
 import platinumFont from "./platinum-battle-font.json";
-import { normalizeHudStatus } from "./battle-hud.js";
-import { clearStatusPadding } from "./status-art.js";
 import { SPARKLE, SHINY_COLOR, SHINY_SPARKLES } from "./shiny-glyph";
 
 const art = import.meta.env.BASE_URL + "emerald/battle/hud/";
@@ -14,24 +13,13 @@ export function loadArt(theme = null) {
   const key = theme || "emerald";
   const names = theme === "sinnoh"
     ? ["player", "opponent", "player-doubles", "dialogue", "dialogue-font", "name-font", "parts", "digits"]
-    : ["player", "opponent", "hp", "hp-colors", "exp", "status", "dialogue", "normal", "small",
+    : ["player", "opponent", "hp", "hp-colors", "exp", "dialogue", "normal", "small",
         ...(theme === "johto" ? ["player-doubles", "opponent-doubles"] : [])];
   return (sets[key] ??= Promise.all(
     names.map(async (name) => {
       const image = new Image();
       image.src = folder + name + ".png";
       await image.decode();
-      if (name === "status") {
-        const clean = document.createElement("canvas");
-        clean.width = image.naturalWidth;
-        clean.height = image.naturalHeight;
-        const ctx = clean.getContext("2d");
-        ctx.drawImage(image, 0, 0);
-        const pixels = ctx.getImageData(0, 0, clean.width, clean.height);
-        clearStatusPadding(pixels.data, clean.width, clean.height);
-        ctx.putImageData(pixels, 0, 0);
-        return [name, clean];
-      }
       return [name, image];
     }),
   ).then((entries) => ({ ...Object.fromEntries(entries), theme })).catch((error) => {
@@ -52,7 +40,7 @@ export function loadTrayArt() {
   ).then(Object.fromEntries));
 }
 
-export function CartridgeCanvas({ width, height, draw, paintKey }) {
+export function CartridgeCanvas({ width, height, draw }) {
   const ref = useRef(null);
   const [assets, setAssets] = useState(null);
   const theme = useContext(BattleThemeContext);
@@ -65,13 +53,32 @@ export function CartridgeCanvas({ width, height, draw, paintKey }) {
       mounted = false;
     };
   }, [theme]);
+  // Keep the canvas mounted through status changes. WebKit can discard
+  // its backing store while the app is backgrounded.
+  const paint = useRef(null);
   useLayoutEffect(() => {
-    const ctx = ref.current?.getContext("2d");
-    if (!ctx) return; // WebKit can temporarily lose a canvas context during rapid HUD replacement.
-    ctx.clearRect(0, 0, width, height);
-    if (assets?.theme === theme) draw(ctx, assets);
-  }, [assets, draw, width, height, theme, paintKey]);
-  return <canvas key={paintKey} ref={ref} width={width} height={height} aria-hidden="true" />;
+    const canvas = ref.current;
+    paint.current = () => {
+      const ctx = canvas?.getContext("2d");
+      if (!ctx || ctx.isContextLost?.()) return;
+      ctx.clearRect(0, 0, width, height);
+      if (assets?.theme === theme) draw(ctx, assets);
+    };
+    paint.current();
+  }, [assets, draw, width, height, theme]);
+  useEffect(() => {
+    const canvas = ref.current;
+    const repaint = () => { if (!document.hidden) paint.current?.(); };
+    canvas.addEventListener("contextrestored", repaint);
+    document.addEventListener("visibilitychange", repaint);
+    window.addEventListener("pageshow", repaint);
+    return () => {
+      canvas.removeEventListener("contextrestored", repaint);
+      document.removeEventListener("visibilitychange", repaint);
+      window.removeEventListener("pageshow", repaint);
+    };
+  }, []);
+  return <canvas ref={ref} width={width} height={height} aria-hidden="true" />;
 }
 
 // `face` "platinum" is Platinum's message font (Sinnoh dialogue); the others are Emerald's.
@@ -156,7 +163,25 @@ const SINNOH = {
   player: { name: 24, level: 88, hp: 72, status: 32 },
   doubles: { name: 16, level: 80, hp: 64, status: 24 },
 };
-const SINNOH_STATUS = { par: 41, frz: 44, slp: 47, psn: 50, tox: 50, brn: 53 };
+// A single live label, independent of the HP animation and canvas cache.
+// Use the health box coordinate system so the pill scales with every slot.
+export function HealthStatus({ status, theme, opponent, doubles, height }) {
+  const sinnoh = theme === "sinnoh";
+  const slot = opponent ? SINNOH.opponent : doubles ? SINNOH.doubles : SINNOH.player;
+  const x = sinnoh ? slot.status : opponent ? 4 : 12;
+  const y = sinnoh ? 20 : 16;
+  const width = sinnoh ? 23 : 19;
+  return (
+    <svg aria-hidden="true" data-status-pill={status} viewBox={`0 0 128 ${height}`}
+      style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "auto",
+        pointerEvents: "none", transform: "translateX(var(--health-offset, 0%))" }}>
+      <rect x={x} y={y} width={width} height="8" rx="3" fill={statusColors[status]} />
+      <text x={x + width / 2} y={y + 6.5} textAnchor="middle" fill="#ffffde" stroke="#25221b" strokeWidth=".22" paintOrder="stroke"
+        fontFamily="Arial, sans-serif" fontWeight="bold" fontSize="7"
+        textLength={width - 4} lengthAdjust="spacingAndGlyphs">{status.toUpperCase()}</text>
+    </svg>
+  );
+}
 
 function platinumNumber(ctx, assets, number, x, y, rightAlign = false) {
   const chars = String(Math.max(0, number));
@@ -193,7 +218,7 @@ function drawSinnohHealth(ctx, assets, { mon, opponent, hp, level, progress, own
     const pixels = Math.max(0, Math.min(8, filled - i * 8));
     tile(ctx, assets.parts, (colour + pixels) * 8, 0, at.hp + i * 8, 20);
   }
-  tile(ctx, assets.parts, (SINNOH_STATUS[normalizeHudStatus(mon.status)] ?? 38) * 8, 0, at.status, 20, 24);
+  tile(ctx, assets.parts, 38 * 8, 0, at.status, 20, 24);
   if (opponent && owned) tile(ctx, assets.parts, 59 * 8, 0, 8, 20);
   if (opponent || doubles) return;
 
@@ -226,7 +251,10 @@ export function trimToBox(ctx) {
     right = wide.lastIndexOf(true);
   if (left < 0) return;
   ctx.clearRect(0, 0, width, height);
-  ctx.putImageData(image, Math.round((width - (right - left + 1)) / 2) - left, 0, left, 0, right - left + 1, height);
+  const offset = Math.round((width - (right - left + 1)) / 2) - left;
+  ctx.putImageData(image, offset, 0, left, 0, right - left + 1, height);
+  // Three-trainer battles center the trimmed foe card, including its label.
+  ctx.canvas.parentElement?.style.setProperty("--health-offset", `${100 * offset / width}%`);
 }
 export function drawHealth(ctx, assets, options) {
   drawHealthBox(ctx, assets, options);
@@ -271,10 +299,7 @@ function drawHealthBox(
   print(ctx, assets, name + gender, opponent ? 8 : 16, 3, "small", levelX);
   if (mon.shiny) shinyStar(ctx, name + gender, opponent ? 8 : 16, 4, levelX);
   print(ctx, assets, levelText, levelX, 3, "small");
-  const status = ["psn", "par", "slp", "frz", "brn"].indexOf(
-    normalizeHudStatus(mon.status) === "tox" ? "psn" : normalizeHudStatus(mon.status),
-  );
-  if (opponent && owned && status === -1) {
+  if (opponent && owned) {
     // Pokédex "already caught" marker: a tiny Poké Ball at the start of the HP row.
     const bx = 9,
       by = 15;
@@ -308,13 +333,7 @@ function drawHealthBox(
     const offset = green ? 3 : filled > 9 ? 0 : 9;
     tile(ctx, source, (offset + pixels) * 8, 0, healthX + 16 + i * 8, 16);
   }
-  const drawStatus = () => {
-    if (status === -1) return;
-    // There are 21 pixels between the box's inside edge (x 3 for a foe, 11 for yours) and the HP label. The pill is drawn
-    // without the rounded tip column at each end of its 20, which leaves 18 and a gap of 2 on each side.
-    ctx.drawImage(assets.status, 1, status * 8, 18, 8, opponent ? 5 : 13, 16, 18, 8);
-  };
-  if (opponent) { drawStatus(); return; }
+  if (opponent) return;
   // Your HP numbers are not shown in a double battle.
   if (!doubles) {
     const hpText = mon.publicHp ? `${hp}%` : `${hp}/${mon.maxhp}`;
@@ -330,5 +349,4 @@ function drawHealthBox(
       32 + i * 8,
       32,
     );
-  drawStatus();
 }

@@ -80,7 +80,7 @@ for(const {format,label,direct} of [{format:"singles6",label:"Singles 6v6",direc
    await expect(info).toHaveAttribute("aria-expanded","false");
    await expect(picker.locator("#friend-roster-instructions")).toHaveCount(0);
    await info.click();
-   await expect(picker.locator("#friend-roster-instructions")).toContainText("Builds, moves and held items lock");
+   await expect(picker.locator("#friend-roster-instructions")).toContainText("Builds and moves lock");
    if(out&&useSaved&&!direct&&n===6)await picker.screenshot({path:`${out}/Roster information expanded.png`,animations:"disabled",scale:"css"});
    await info.click();
    await expect(picker.getByRole("button",{name:"Pick 6 more · 0 of 6"})).toBeDisabled();

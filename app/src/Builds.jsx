@@ -135,7 +135,7 @@ function LineupReview({ plan, max, replacing, busy, onApply, onCancel, previewRo
 // Competitive source: saved teams (one tap fills the lineup) and saved builds (tap to bring that Pokémon wearing it).
 // `picked` is the lineup (Pokémon ids, in order) and `builds` the { pokemonId: buildId } worn in this battle only.
 // When the battle brings fewer Pokémon than a team has, the first ones are used and the player is told.
-export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, busy = false, privateLineup = false, previewRoster = false, compactHelp = false, entryPreview, onChange }) {
+export function CompetitivePicker({ player: p, max, picked, builds, canPick = () => true, note, busy = false, privateLineup = false, previewRoster = false, compactHelp = false, entryPreview, onChange }) {
   const [reviewId, setReviewId] = useState(null);
   const [used, setUsed] = useState(null);
   const teams = liveTeams(p);
@@ -149,7 +149,7 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
     for (const slot of team.slots) {
       const c = mon(slot.pokemonId);
       if (c && eligible(c)) usable.push(slot);
-      else if (!c || competitiveUnavailable(p, c.id)) unavailable.push(c ? nameOf(c) : "Missing Pokémon");
+      else if (!c || competitiveUnavailable(p, c.id) || note?.(c)) unavailable.push(c ? nameOf(c) : "Missing Pokémon");
       else outside.push(nameOf(c));
     }
     const names = slots => slots.map(s => nameOf(mon(s.pokemonId)));
@@ -214,7 +214,7 @@ export function CompetitivePicker({ player: p, max, picked, builds, canPick = ()
               const entry=entryPreview?.(c),shown=entry||c;
               const at = picked.indexOf(c.id);
               const on = at >= 0 && builds[c.id] === b.id;
-              const reason = competitiveUnavailableReason(p,c.id);
+              const reason = competitiveUnavailableReason(p,c.id) || note?.(c);
               const blocked = !eligible(c) || (!picked.includes(c.id) && picked.length >= max && max > 1);
               return (
                 <button key={b.id} type="button" className="ct-build-pick" aria-pressed={on} disabled={busy || blocked} style={{ "--tint": tintOf(shown) }} aria-label={`${b.name}, ${nameOf(c)}${entry?", enters as "+speciesLabel(entry.species)+" level 5":""}${reason ? ", "+reason : on ? `, team slot ${at + 1}` : ""}`} onClick={() => tapBuild(b)}>

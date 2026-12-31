@@ -39,7 +39,14 @@ function makeRun(p,month,day=1,id="daily",eligible=true){
 test("actual Pyramid room settlement counts first paid daily win once; practice free, no featured entry consumed; reload preserves board",()=>{
  const p=player(),now=ts(1,8);p.tickets=1;const r=begin(p,now);
  assert.ok(r.rewardEligible);assert.equal(p.tickets,0);assert.equal(seasonView(p,now).entryUsed,false);
- assert.throws(()=>prepareSeasonStart(p,"tower",{ranked:true,seasonId:"2027-01",ids:p.teamIds},now),/current streak/);
+ // Since approved parallel Frontier runs, preparing another facility is allowed.
+ // The facility's actual start separately enforces owned-Pokémon reservations.
+ const otherIds=p.party.map((mon,i)=>{const id="other-"+i;return {...mon,id};});
+ p.party.push(...otherIds);
+ const meta=prepareSeasonStart(p,"tower",{ranked:true,seasonId:"2027-01",ids:otherIds.map(m=>m.id)},now);
+ assert.equal(meta.ranked,true);assert.equal(seasonView(p,now).entryUsed,false);
+ const sameFacility=structuredClone(p);sameFacility.tower.run={id:"active-tower"};
+ assert.throws(()=>prepareSeasonStart(sameFacility,"tower",{ranked:true,seasonId:"2027-01",ids:otherIds.map(m=>m.id)},now),/current streak/);
  battleWin(p,r,now);
  assert.equal(stateFor(p,"2027-01").boards.pyramid,1);assert.equal(stateFor(p,"2027-01").side,1);
  assert.equal(stateFor(p,"2027-01").boards.featured,undefined);

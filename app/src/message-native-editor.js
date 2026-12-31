@@ -159,5 +159,5 @@ export function useMessageNativeEditor(sheet, fields) {
     onClick:e=>{e.preventDefault();open(key,e.currentTarget);},
     onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key,e.currentTarget);}},
   }:{};
-  return {props,dismiss,active,supported,layout,transferMessageToSearch,pending:()=>!!session.current};
+  return {props,dismiss,active,supported,layout,transferMessageToSearch,pending:()=>!!session.current,owns:id=>session.current?.id===id&&!session.current.closing};
 }

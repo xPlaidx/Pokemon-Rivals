@@ -34,6 +34,7 @@ function fixture(doubles = false) {
     mon.level = 40;
     mon.xp = 0;
   }
+  if(doubles) p.party.slice(1).forEach(mon=>mon.heldItem=null);
   const key = doubles ? SIMULATED_KEY : GUEST_KEY;
   store.setItem(key, JSON.stringify(data));
   if (doubles)

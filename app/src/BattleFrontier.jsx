@@ -6,6 +6,7 @@ import "./frontier-facility-grid.css";
 import {useFrontierGuide,FrontierGuideButton} from "./FrontierGuide";
 import BattleItems, { battleChoices } from "./BattleItems";
 import React, { useState } from "react";
+import { frontierReservationReason } from "../shared/idle-sessions.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import { BackButton } from "./ui";
@@ -164,10 +165,10 @@ export function FrontierFacilities({ player: p, onBack, onStart, onNext, onLeave
       </div> : <FrontierGoals player={p} onOpen={onOpenRewards} />}
       {onOpenRankings&&<FrontierFriendRankingsTile onOpen={onOpenRankings}/>}
       {seasonCard||seasonActions&&<SeasonTile player={p} onOpen={()=>setSeasonOpen(true)}/>}
-      <FrontierFacilityCard facility="tower" name="Battle Tower" art={<TowerArt />} busy={busy} onOpen={() => guide.request("tower",!!t.run,()=>t.run ? onNext() : setPicking("tower"))} retire={t.run ? onLeave : null} activeHelp={t.run&&<FrontierGuideButton facility="tower" account={p} busy={busy}/>}>
+      <FrontierFacilityCard facility="tower" name="Battle Tower" art={<TowerArt />} busy={busy} onOpen={() => guide.request("tower",!!t.run,()=>t.run ? onNext() : setPicking("tower"))} retire={t.run ? onLeave : null} format={t.run?.format} activeHelp={t.run&&<FrontierGuideButton facility="tower" account={p} busy={busy}/>}>
         <span className="frontier-facility-content">
           <span className="frontier-facility-heading">
-            <span className="frontier-facility-title">Battle Tower{t.run?.format==="doubles"?" · Doubles":""}</span>
+            <span className="frontier-facility-title">Battle Tower{t.run?.format==="doubles"&&<span className="frontier-hidden-format"> · Doubles</span>}</span>
             <span className="frontier-facility-cost">{t.run?"Resume":p.simulated || towerFreeToday(p) ? "Free" : `${TOWER_TICKETS} Ticket${TOWER_TICKETS === 1 ? "" : "s"}`}</span>
             <Icon name="chevron" size={20} className="frontier-facility-chevron" />
           </span>
@@ -244,9 +245,9 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
           <SourceTabs value={tab} onChange={setTab} />
           <BattleItems player={p} picked={picked} builds={builds} items={items} onChange={setItems} searchable /> 
           {tab === "collection" ? (
-            <TeamPicker player={p} selected={picked} max={size} busy={busy} onToggle={toggle} />
+            <TeamPicker player={p} selected={picked} max={size} busy={busy} onToggle={toggle} canPick={c=>!frontierReservationReason(p,c.id,facility)} note={c=>frontierReservationReason(p,c.id,facility)}/>
           ) : (
-            <CompetitivePicker player={p} max={size} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id)))); }} />
+            <CompetitivePicker player={p} max={size} picked={picked} builds={builds} busy={busy} canPick={c=>!frontierReservationReason(p,c.id,facility)} note={c=>frontierReservationReason(p,c.id,facility)} onChange={(ids, b) => { setPicked(ids); setBuilds(b); setItems(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.includes(id)))); }} />
           )}
         </div>
         <div className="tower-setup-footer">

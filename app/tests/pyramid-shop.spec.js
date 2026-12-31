@@ -73,3 +73,63 @@ for(const floor of [1,3])test(`Actual Supply Shop wallet, limits, stock and fami
  const stableParty=party=>party.map(m=>({...m,condition:m.condition&&Object.fromEntries(Object.entries(m.condition).filter(([k])=>k!=="asOf"))}));expect(stableParty(final.party)).toEqual(stableParty(original.party));
  }finally{for(const fn of cleanup.reverse())await fn();}
 });
+
+test("Current shop keeps inventory, floor BP and mastery but hides redundant receipts",async({page})=>{
+ const cleanup=[];try{
+  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){
+   if(i!==0)return;
+   p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=7;
+   const r=startPyramid(p,{collectionSpecies:["Charmander","Squirtle","Bulbasaur"],rewardDraft:1,expeditionVersion:1},18,now);
+   pyramidAction(p,{id:r.id,revision:r.revision,expeditionVersion:1,action:"boon",boonId:r.boonOffers[0].id},now);
+   r.floor=4;r.actFloor=4;r.money=500;r.bankedBP=6;p.tower.bp=6;
+   const node={id:"4-1-lane-0",kind:"supply",floor:4,room:1,column:0,nextIds:[]};
+   r.nodes=[node];r.map.current=[node.id];pyramidBattleSetup(p,r,node.id,undefined,now);
+   r.reward.starterTechniqueUnlocks=[{species:"Charmander",kind:"starterTechnique",label:"Ember"}];
+  }});
+  const p=await f.ok("me",undefined,0);await open(page,f,p);
+  const shop=page.getByRole("region",{name:"Supply Shop",exact:true}),growth=page.getByRole("region",{name:"Growth rewards",exact:true});
+  await expect(shop).toBeVisible();await expect(shop.locator(".compact-item-row")).toHaveCount(p.tower.pyramid.run.reward.shop.items.length);
+  await expect(growth).not.toContainText(/Stock is limited|Unspent money stays|Starting moves unlocked|Ember/);
+  await expect(growth.getByLabel("Permanent mastery unlocks")).toHaveCount(0);
+  const cleared=p.tower.pyramid.run;
+  expect(cleared.reward.floorAward.bpEarned).toBeGreaterThan(0);
+  expect(cleared.unbankedBP).toBeGreaterThan(0);
+  await expect(growth).not.toContainText(/\bBP\b/);
+  await expect(page.locator(".pyramid-reward-strip")).toContainText("+"+cleared.reward.floorAward.bpEarned+" BP");
+  await expect(page.locator(".pyramid-reward-strip")).toContainText(cleared.unbankedBP+" BP");
+  await expect(page.locator(".pyramid-hero .pyramid-secured-bp")).toHaveText("Run secured6 BP");
+  await expect(page.locator(".pyramid-hero-art [data-pyramid-door]")).toHaveCount(0);
+  await expect(page.locator(".pyramid-reward-strip")).not.toContainText("Secured");
+  await expect(page.locator(".pyramid-reward-strip small")).toHaveText(["Earned","At risk","Next checkpoint"]);
+  await expect(page.locator(".pyramid-hero + .pyramid-reward-strip")).toHaveCount(1);
+  const map=page.getByRole("region",{name:"Choose your next room"});await expect(map).toBeVisible();
+  await expect(shop.getByRole("button",{name:"Done shopping"})).toHaveCount(0);
+  expect(await shop.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-connected-map"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.setViewportSize({width:393,height:852});await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await originalShot(page,"shop-before-map-393");
+  const done=growth.getByRole("button",{name:"Done shopping"});await done.click();await expect(shop).toHaveCount(0);
+  const reopen=page.getByRole("button",{name:/Supply Shop Reopen/});await expect(reopen).toBeVisible();expect(await map.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".pyramid-shop-reopen"))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.locator(".pyramid-hero").scrollIntoViewIfNeeded();await originalShot(page,"shop-done-map-priority");
+  const snapshot=await f.ok("me",undefined,0);await reopen.click();await expect(shop).toBeVisible();expect((await f.ok("me",undefined,0)).tower.pyramid.run.reward.shop).toEqual(snapshot.tower.pyramid.run.reward.shop);
+
+  await expect(growth.locator(".pyramid-room-cleared [data-floor-glyph=true]")).toHaveCount(1);
+  await expect(page.locator(".pyramid-hero [data-floor-glyph=true]")).toHaveCount(1);
+  await expect(page.locator(":is(.pyramid-progress-actions,.pyramid-connected-map[data-advance-mode=true]) button.btn.primary [data-floor-glyph=true]")).toHaveCount(1);
+  for(const [width,height] of [[393,852],[320,568],[852,393]]){
+   await page.setViewportSize({width,height});await shop.scrollIntoViewIfNeeded();
+   expect(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   expect(await page.locator(".pyramid-hero").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   const contained=await page.locator(".pyramid-hero-foot").evaluate(el=>{const a=el.getBoundingClientRect();return [...el.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
+   expect(contained).toBe(true);
+   await originalShot(page,"clean-shop-"+width);
+  }
+  if(process.env.PYRAMID_QA){await page.setViewportSize({width:393,height:1100});await growth.scrollIntoViewIfNeeded();await growth.screenshot({path:process.env.PYRAMID_QA+"/clean-shop-card.png",scale:"css",animations:"disabled"});}
+  await page.setViewportSize({width:393,height:852});await page.reload({waitUntil:"domcontentloaded"});if(!await shop.isVisible())await openPyramidForShop(page);
+  const after=await f.ok("me",undefined,0);
+  expect(after.tower.pyramid.run.reward.starterTechniqueUnlocks).toEqual(p.tower.pyramid.run.reward.starterTechniqueUnlocks);
+  expect(after.tower.pyramid.run.reward.shop.items).toEqual(p.tower.pyramid.run.reward.shop.items);
+ }finally{for(const fn of cleanup.reverse())await fn()}
+});
+async function openPyramidForShop(page){
+ await page.getByRole("navigation",{name:"Main navigation"}).getByRole("button",{name:/^Battles/}).click();
+ await page.getByRole("button",{name:"Explore the Frontier"}).click();await page.getByRole("region",{name:"Battle Pyramid",exact:true}).getByRole("button").click();await clickPyramidHubAction(page);
+}

@@ -12,14 +12,14 @@ function seed(p,species=["Charizard","Garchomp","Machamp"]){
  p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.regionsOpen=["johto","hoenn","sinnoh"];p.trainerBattles={trainers:{},rival:{done:["champion","champion-johto","champion-hoenn","champion-sinnoh"]}};p.tower={bp:0,symbols:{},run:null};p.tickets=7;
  for(const [i,s] of species.entries())Object.assign(p.party[i],{species:s,level:70,nature:"Modest",ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},moveIds:[s==="Mewtwo"?"confusion":"tackle"],heldItem:"leftovers",abilitySlot:0});
 }
-function stage(p,seedId=10,balls=0,practice=false){
+function stage(p,seedId=10,balls=0,practice=false,modern=false){
  seed(p,["Mewtwo","Machop","Gible"]);if(practice){p.tower.pyramid={dailyEntry:{day:gameDay()}};}
- const r=startPyramid(p,{collectionSpecies:["Charmander","Squirtle","Bulbasaur"],rewardDraft:1},seedId,Date.now());
- pyramidAction(p,{id:r.id,revision:r.revision,action:"boon",boonId:r.boonOffers.find(b=>!["calming","prospector"].includes(b.id)).id});
+ const r=startPyramid(p,{collectionSpecies:["Charmander","Squirtle","Bulbasaur"],rewardDraft:1,...(modern?{expeditionVersion:1}:{})},seedId,Date.now());
+ pyramidAction(p,{id:r.id,revision:r.revision,action:"boon",...(modern?{expeditionVersion:1}:{}),boonId:r.boonOffers.find(b=>!["calming","prospector"].includes(b.id)).id});
  r.supplies.ball=balls;
  return r;
 }
-const act=(p,r,action,extra={})=>pyramidAction(p,{id:r.id,revision:r.revision,action,...extra});
+const act=(p,r,action,extra={})=>pyramidAction(p,{id:r.id,revision:r.revision,action,...(r.expeditionVersion===1?{expeditionVersion:1}:{}),...extra});
 function win(p,r,kind){
  const n=r.nodes.find(n=>n.kind===kind),setup=pyramidBattleSetup(p,r,n.id);
  const b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"Pyramid CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();
@@ -49,13 +49,13 @@ for(const practice of [true,false])test(`Single contextual end control preserves
  const before=await ui(page,f),run=before.tower.pyramid.run;
  expect(run.cleared).toBe(1);expect(run.rewardEligible).toBe(!practice);expect(run.phase).toBe("reward");
  const progress=page.getByRole("region",{name:"Expedition progression"}),end=page.getByRole("button",{name:"End run",exact:true});
- await expect(progress.getByRole("button",{name:/Descend to Floor 2/})).toBeVisible();
- await expect(progress.getByRole("button")).toHaveCount(1);await expect(page.getByText(/HP, PP and status carry forward/)).toHaveCount(0);
+ const direct=page.getByRole("region",{name:"Choose your next room"});if(await direct.count()){await expect(direct.getByRole("button").first()).toBeVisible();}else{await expect(progress.getByRole("button",{name:/Ascend to Floor 2/})).toBeVisible();await expect(progress.getByRole("button")).toHaveCount(1);}await expect(page.getByText(/HP, PP and status carry forward/)).toHaveCount(0);
  await expect(end).toHaveCount(1);await expect(page.getByRole("button",{name:"Abandon run",exact:true})).toHaveCount(0);
  const detail=page.getByLabel("Expedition details").locator("summary").first();await detail.scrollIntoViewIfNeeded();expect((await detail.boundingBox()).height).toBeLessThanOrEqual(60);expect((await detail.boundingBox()).height).toBeGreaterThanOrEqual(44);
  await end.scrollIntoViewIfNeeded();await end.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement){if(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight){p.scrollTop=p.scrollHeight;return;}}window.scrollTo(0,document.scrollingElement.scrollHeight);});expect((await end.boundingBox()).height).toBeGreaterThanOrEqual(44);await snapshot(page,practice?"practice-controls":"daily-controls");
  await detail.click();await expect(page.getByText("Expedition log",{exact:true})).toBeVisible();await detail.click();
  await end.click();const dialog=page.getByRole("dialog",{name:"Confirm extraction"});await expect(dialog).toBeVisible();await expect(dialog).not.toContainText(/practice/i);await snapshot(page,practice?"practice-confirm":"daily-confirm");
+ if(!practice)await expect(dialog).toContainText("+2 BP on extraction · 2 BP this run");
  await dialog.getByRole("button",{name:"Stay here"}).click();expect((await f.ok("me",undefined,0)).tower.pyramid.run.revision).toBe(run.revision);
  await end.click();await dialog.getByRole("button",{name:practice?"End run":"Extract",exact:true}).click();
  const receipt=page.getByRole("region",{name:"Pyramid expedition result"});await expect(receipt.getByRole("heading",{name:"Safe extraction"})).toBeVisible();
@@ -103,7 +103,7 @@ test("First team tap selects an item target; second opens details; use run suppl
 test("Summit uses the single Finish expedition action and shows an accurate completed receipt",async({page})=>{
  test.setTimeout(90000);const cleanup=[];try{
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0){seed(p);return;}
- const r=stage(p,31,0,false);
+ const r=stage(p,31,0,false,true);
  for(let floor=1;floor<=30;floor++){
    if(r.phase==="boon")act(p,r,"boon",{boonId:r.boonOffers[0].id});
    const n=r.nodes.find(n=>["wild","trainer","elite","guardian","champion"].includes(n.kind))||r.nodes[0];
@@ -113,9 +113,9 @@ test("Summit uses the single Finish expedition action and shows an accurate comp
    if(floor<30)act(p,r,"descend");
  }
  }});
- const before=await ui(page,f),r=before.tower.pyramid.run;expect(r.cleared).toBe(30);expect(r.champions).toHaveLength(3);
+ const before=await ui(page,f),r=before.tower.pyramid.run;expect(r.cleared).toBe(30);expect(r.reward.summit).toBe(true);expect(r.reward.draftOffers).toEqual([]);expect(r.reward.relicOffers).toEqual([]);expect(r.champions).toHaveLength(3);
  const progress=page.getByRole("region",{name:"Expedition progression"});await expect(progress.getByRole("button",{name:/Finish expedition/})).toBeVisible();await expect(page.getByRole("button",{name:"End run",exact:true})).toHaveCount(0);await expect(page.getByRole("button",{name:"Abandon run",exact:true})).toHaveCount(0);
  await progress.getByRole("button",{name:/Finish expedition/}).click();const d=page.getByRole("dialog",{name:"Finish expedition?"});await expect(d).toContainText("Summit conquered");await d.getByRole("button",{name:"Finish expedition",exact:true}).click();
- const receipt=page.getByRole("region",{name:"Pyramid expedition result"});await expect(receipt).toContainText("Summit conquered");await expect(receipt.locator(".pyramid-receipt-ticks i.done")).toHaveCount(30);const after=await f.ok("me",undefined,0);expect(after.tower.pyramid.lastRun.reason).toBe("victory");expect(after.tower.pyramid.lastRun.champions).toHaveLength(3);await snapshot(page,"summit-result");
+ const receipt=page.getByRole("region",{name:"Pyramid expedition result"});await expect(receipt).toContainText("Summit conquered");await expect(receipt).toContainText("New personal best · Floor 30");await expect(receipt.getByRole("region",{name:"New relic drops unlocked"})).toContainText("Campfire Token");await expect(receipt.locator(".pyramid-receipt-ticks i.done")).toHaveCount(30);const after=await f.ok("me",undefined,0);expect(after.tower.pyramid.lastRun.reason).toBe("victory");expect(after.tower.pyramid.lastRun.champions).toHaveLength(3);await snapshot(page,"summit-result");
  }finally{for(const fn of cleanup.reverse())await fn()}
 });

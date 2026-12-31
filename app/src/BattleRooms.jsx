@@ -171,7 +171,7 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
                 </li>)}
               </ul>
               {room.joined && isPreview && <p className="muted small battle-room-help">{room.phase === "lineup"
-                ? lockedHelp || (isFullTeamFriendFormat(room.format) ? "All six revealed Pokémon will battle. Choose their private order; builds and held items are already locked." : "Choose your private lineup from your revealed roster. Builds and held items are already locked.")
+                ? lockedHelp || (isFullTeamFriendFormat(room.format) ? "All six revealed Pokémon will battle. Choose their private order; builds are locked; resolve any held-item conflicts." : "Choose your private lineup from your revealed roster. Builds are locked; resolve any held-item conflicts.")
                 : "Your roster and build choices are private until everyone submits; builds then stay locked."}</p>}
               {room.invited && !room.joined && <div className="battle-room-actions">
                 <button type="button" className="btn ghost" disabled={busy} onClick={() => onDecline(room)}>Decline invite</button>

@@ -16,6 +16,7 @@ export default function FriendMessages({
   friends,
   initialFriend = "",
   directOnly = false,
+  scopedGroup = null,
   onClose,
   onRead,
   onConversation,
@@ -27,7 +28,7 @@ export default function FriendMessages({
   const [inboxReady, setInboxReady] = useState(false);
   const inboxCapability = useRef(null);
   const inboxBusy = useRef(false);
-  const [groups, setGroups] = useState([]),
+  const [groups, setGroups] = useState(()=>scopedGroup?[scopedGroup]:[]),
     [groupsReady, setGroupsReady] = useState(null),
     [creating, setCreating] = useState(false),
     [groupName, setGroupName] = useState(""),
@@ -53,6 +54,10 @@ export default function FriendMessages({
     [loadError, setLoadError] = useState("");
   const drafts = useRef(new Map());
   const sendInFlight = useRef(false);
+  const groupReactionPending = useRef(new Set());
+  const messageHold = useRef(null);
+  const cancelMessageHold = () => { clearTimeout(messageHold.current?.timer); messageHold.current = null; };
+  useEffect(() => cancelMessageHold, [friend]);
   const preserveScroll = useRef(null);
   const composer = useRef(null), focusInboxSearch = useRef(false);
   const friendNow = useRef(friend); friendNow.current=friend;
@@ -283,7 +288,7 @@ export default function FriendMessages({
     if (friend && !directOnly) {
       const returnToInbox=()=>{setLeaving(false);setFriend("");};
       const root=document.documentElement;
-      const keyboardUp=sheet.current?.dataset.chatKeyboard==="true"||root.dataset.rivalsNativeKeyboard==="up";
+      const keyboardUp=sheet.current?.dataset.chatKeyboard==="true"||root.dataset.rivalsNativeKeyboard==="up"||nativeEditor.pending();
       if(navigation?.source==="swipe"&&keyboardUp){
         // A completed edge gesture returns directly to the live inbox. Keep
         // the active native responder (or focus the real browser search
@@ -304,6 +309,16 @@ export default function FriendMessages({
   };
   const screenKey = creating ? "compose" : friend || "inbox";
   const suppressSwipeClick = useMessageScreenSwipe(surface, sheet, screenKey, goBack);
+  // Native edges are reported under the currently active editor session.
+  // A delayed callback from the conversation cannot also close the inbox
+  // or a newly opened Messages screen.
+  useLayoutEffect(() => {
+    const nativeBack = e => {
+      if (e.detail?.type === "edge-back" && nativeEditor.owns(e.detail.id)) goBack({source:"swipe"});
+    };
+    window.addEventListener("rivals:message-editor", nativeBack);
+    return () => window.removeEventListener("rivals:message-editor", nativeBack);
+  });
   useEffect(() => {
     const close = (e) => e.key === "Escape" && goBack();
     window.addEventListener("keydown", close);
@@ -369,6 +384,21 @@ export default function FriendMessages({
   };
   const react = async (id, emoji) => {
     setSelected(null);
+    if (groupId) {
+      const key = generation.current, pendingKey = `${key}:${id}`;
+      if (groupReactionPending.current.has(pendingKey)) return;
+      groupReactionPending.current.add(pendingKey);
+      try {
+        const result = await apiNow.current("groups/react", { group: groupId, id, emoji });
+        if (generation.current === key)
+          setRows(old => old.map(row => row.id === id ? { ...row, reactions: result.reactions } : row));
+      } catch (e) {
+        if (generation.current === key) setError(e.message);
+      } finally {
+        groupReactionPending.current.delete(pendingKey);
+      }
+      return;
+    }
     try {
       await apiNow.current("messages/react", { name: friend, id, emoji });
       setRows((old) =>
@@ -603,13 +633,13 @@ export default function FriendMessages({
   return createPortal(
     <div
       ref={sheet}
-      className="modal-backdrop message-sheet messages-screen"
+      className={`modal-backdrop message-sheet messages-screen${scopedGroup?" spectator-group-chat":""}`}
       data-popup-standard="off"
       data-swipe-full-screen=""
       onClickCapture={suppressSwipeClick}
     >
       {(friend || creating) && !directOnly && <section className="panel modal friend-messages message-inbox-peek" aria-hidden="true" inert={true}>
-        <header className="message-topbar message-inbox-header"><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div><div className="message-header-actions"><button type="button" className="icon-button" disabled={busy || !groupsReady || !friends.length}><Icon name="friends" size={21}/></button><button type="button" className="icon-button"><Icon name="close" size={19}/></button></div></header>
+        <header className="message-topbar message-inbox-header"><button type="button" className="icon-button message-back" tabIndex={-1}><Icon name="chevron" size={23}/></button><div className="message-title"><h2>Messages</h2><small>{unreadTotal ? `${unreadTotal} unread` : "Friends and groups"}</small></div><div className="message-header-actions"><button type="button" className="icon-button" disabled={busy || !groupsReady || !friends.length}><Icon name="friends" size={21}/></button></div></header>
         {renderInbox(true)}
       </section>}
       <section
@@ -623,9 +653,9 @@ export default function FriendMessages({
         aria-labelledby="friend-messages-title"
       >
         <header className={`message-topbar ${!friend && !creating ? "message-inbox-header" : "message-conversation-header"}`}>
-          {(friend || creating) && <button type="button" className="icon-button message-back" aria-label={directOnly ? "Back" : "Back to conversations"} onClick={goBack}>
+          <button type="button" className="icon-button message-back" aria-label={!directOnly && (friend || creating) ? "Back to conversations" : "Back"} onClick={goBack}>
             <Icon name="chevron" size={23} />
-          </button>}
+          </button>
           <div className="message-title">
             <h2 id="friend-messages-title" className={friend || creating ? "sr-only" : undefined}>Messages</h2>
             {creating ? <strong>New group</strong> : friend ? <>
@@ -640,13 +670,12 @@ export default function FriendMessages({
               onClick={() => {rememberInbox();afterKeyboard(()=>{setCreating(true);setToolsOpen(false);setError("");});}}>
               <Icon name="friends" size={21} />
             </button>}
-            {!!friend && !creating && <button type="button" className="icon-button message-options" aria-label="Conversation options"
+            {!!friend && !creating && !scopedGroup && <button type="button" className="icon-button message-options" aria-label="Conversation options"
               aria-expanded={toolsOpen} onClick={() => { setToolsOpen(!toolsOpen); setLeaving(false); }}>•••</button>}
-            <button type="button" className="icon-button" onClick={closeScreen} aria-label="Close messages"><Icon name="close" size={19} /></button>
           </div>
         </header>
         {!creating && toolsOpen && (
-          <div className="message-chat-tools" aria-label="Conversation options">
+          <div className="message-chat-tools" data-gesture-lock="" aria-label="Conversation options">
             {friend && <button type="button" className="btn secondary" aria-pressed={muted} onClick={toggleMute}>
               {muted ? "Unmute" : "Mute"}
             </button>}
@@ -787,7 +816,7 @@ export default function FriendMessages({
                 )}
                 {rows.map((r, index) => {
                   const mine = r.sender === me,
-                    open = selected === r.id && !groupId && !r.deleted;
+                    open = selected === r.id && !r.deleted;
                   const grouped = {};
                   for (const x of r.reactions || []) (grouped[x.emoji] ||= []).push(x.user);
                   const previous=rows[index-1];
@@ -804,8 +833,28 @@ export default function FriendMessages({
                         <p className="muted"><em>Message deleted</em></p>
                       ) : (
                         <p
-                          onClick={() => !groupId && setSelected(open ? null : r.id)}
-                          style={groupId ? undefined : { cursor: "pointer" }}
+                          onClick={() => {
+                            const held = messageHold.current?.id === r.id && messageHold.current?.held;
+                            cancelMessageHold();
+                            setSelected(held ? r.id : open ? null : r.id);
+                          }}
+                          style={{ cursor: "pointer", ...(groupId && { WebkitTouchCallout: "none", userSelect: "none" }) }}
+                          {...(groupId && {
+                            onContextMenu: event => { event.preventDefault(); setSelected(r.id); },
+                            onPointerDown: event => {
+                              if (event.pointerType !== "touch") return;
+                              cancelMessageHold();
+                              const hold = { id: r.id, x: event.clientX, y: event.clientY, held: false };
+                              hold.timer = setTimeout(() => { hold.held = true; setSelected(r.id); }, 450);
+                              messageHold.current = hold;
+                            },
+                            onPointerMove: event => {
+                              const hold = messageHold.current;
+                              if (hold && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10) cancelMessageHold();
+                            },
+                            onPointerUp: () => clearTimeout(messageHold.current?.timer),
+                            onPointerCancel: cancelMessageHold,
+                          })}
                         >
                           {r.text}
                         </p>
@@ -831,13 +880,13 @@ export default function FriendMessages({
                         </div>
                       )}
                       {open && (
-                        <div className="message-actions" role="group" aria-label="Message actions">
+                        <div className="message-actions" data-gesture-lock="" role="group" aria-label="Message actions">
                           {REACTIONS.map((emoji) => (
                             <button key={emoji} type="button" className="btn secondary" aria-label={`React ${emoji}`} onClick={() => react(r.id, emoji)}>
                               {emoji}
                             </button>
                           ))}
-                          {mine && (
+                          {mine && !groupId && (
                             <button type="button" className="btn danger" onClick={() => remove(r.id)}>
                               Delete
                             </button>
@@ -862,7 +911,7 @@ export default function FriendMessages({
             </div>
             {typing && !groupId && <small className="muted message-typing">{friend} is typing…</small>}
             {repliesOpen && !!friend && (
-              <div className="message-quick-replies" role="group" aria-label="Quick replies">
+              <div className="message-quick-replies" data-gesture-lock="" role="group" aria-label="Quick replies">
                 {QUICK_REPLIES.map((q) => (
                   <button key={q} type="button" className="btn secondary" disabled={busy} onClick={() => send(null, q)}>{q}</button>
                 ))}

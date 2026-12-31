@@ -53,7 +53,7 @@ export function prepareSeasonStart(p,facility,body,now=Date.now()) {
   if(ranked) {
     if(body.seasonId!==season.id||facility!==season.facility||(body.format||"singles")!==season.battleFormat) throw Error("That challenge has changed. Reopen Seasons.");
     if(stateFor(p,season.id).entryDay===gameDay(now)) throw Error("Today's ranked entry has been used.");
-    if(activeRun(p)) throw Error("Finish your current streak first.");
+    if(runOf(p,facility)) throw Error("Finish your current streak in this facility first.");
   }
   const facts=rosterFacts(p,Array.isArray(body?.ids)?body.ids:[],body?.builds);
   if(ranked) { const problem=themedRosterProblem(season,facts,body.type); if(problem) throw Error(problem); }
@@ -170,7 +170,7 @@ export function acknowledgeSeasonAnnouncement(p,key,now=Date.now()){
 }
 export function seasonView(p,now=Date.now()){
  if(!seasonsEnabled()||p.simulated)return null;
- const s=seasonAt(now),next=nextSeason(now),a=activeRun(p);
+ const s=seasonAt(now),next=nextSeason(now),a=(s&&runOf(p,s.facility)?{facility:s.facility,run:runOf(p,s.facility)}:activeRun(p));
  return {unlocked:towerOpen(p),day:gameDay(now),resetAt:nextReset(now),current:s?.id||null,next:next?.id||null,entryUsed:!!s&&stateFor(p,s.id).entryDay===gameDay(now),pyramid:pyramidSeasonInfo(p),active:a?{facility:a.facility,id:a.run.season?.id,ranked:!!a.run.season?.ranked,wins:a.facility==="pyramid"?a.run.cleared:a.run.wins}:null,announcement:seasonAnnouncement(p,now)};
 }
 export function rankRows(players,id,board="featured"){

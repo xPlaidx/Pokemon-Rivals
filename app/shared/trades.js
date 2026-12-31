@@ -1,4 +1,4 @@
-import { idleReservationIds } from "./idle-sessions.js";
+import { idleReservationIds, frontierReservationReason } from "./idle-sessions.js";
 import { bump } from "./research-extra.js";
 // Trading between friends (online accounts only). The server keeps open trades; the rules for what can be
 // traded and what happens to the two Pokémon live here so they can be tested on their own.
@@ -20,6 +20,7 @@ export function tradeBlock(p, id) {
   const c = p.party?.find((x) => x.id === id);
   if (!c) return "Choose a Pokémon you own.";
   const away = idleReservationIds(p);
+  if(frontierReservationReason(p,id)) return "Retire this Pokémon’s Frontier run before trading it.";
   if (away.has(id)) return "That Pokémon is on an idle expedition.";
   if (daycareIds(p).includes(id)) return "Take it back from the Day Care first.";
   if ((p.gymRun?.active || p.leagueRun?.active) && p.teamIds?.includes(id)) return "Finish or leave your Gym or League run first.";

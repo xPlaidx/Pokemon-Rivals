@@ -1,4 +1,4 @@
-import { idleReservationIds, campPokemonId } from "./idle-sessions.js";
+import { idleReservationIds, campPokemonId, frontierReservationReason } from "./idle-sessions.js";
 import { STACK_MAX } from "./stack.js";
 import { daycareIds } from "./daycare.js";
 // Boxes are 6 wide and 4 tall, and every player starts with 30 of them.
@@ -254,6 +254,7 @@ export function releasePokemon(p, ids, closeGaps = false, protectFavorites = fal
     throw Error("Unstar favorites before releasing them or remove them from this selection.");
   if (mons.length >= p.party.length) throw Error("You can't release every Pokémon you own.");
   const away = idleReservationIds(p);
+  if(ids.some(id=>frontierReservationReason(p,id))) throw Error("Retire the Pokémon’s Frontier run before releasing it.");
   if (ids.includes(campPokemonId(p))) throw Error("Collect this Pokémon from Training Camp before releasing it.");
   if (ids.some((id) => away.has(id))) throw Error("A Pokémon on an expedition can't be released.");
   if (ids.some((id) => daycareIds(p).includes(id)))

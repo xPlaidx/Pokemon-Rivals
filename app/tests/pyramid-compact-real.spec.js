@@ -81,7 +81,7 @@ test("actual compact Pyramid turns reconcile full 1000-Pokémon collection and s
  expect(moves.at(-1).ended).toBe(true);expect(moves.at(-1).partyCount).toBe(1000);
  for(const m of moves.filter(m=>!m.ended)){expect(m.revision).toMatch(/^[a-f0-9]{64}$/);expect(m.compact).toBe(true);expect(m.partyCount).toBeUndefined();}
  await result.getByRole("button",{name:"Continue",exact:true}).click();await draftRegion(page).getByRole("button",{name:"Skip this reward"}).click();
- await expect(page.getByRole("button",{name:"Descend to Floor 3"})).toBeEnabled();
+ await expect(page.getByRole("button",{name:"Ascend to Floor 3"})).toBeEnabled();
  const after=await f.ok("me",undefined,0);expect(after.party).toHaveLength(1000);expect(after.tower.pyramid.run.reward.draftSkipped).toBe(true);expect(after.money).toBe(before.money);expect(after.items).toEqual(before.items);
  }finally{for(const fn of cleanup.reverse())await fn()}
 });

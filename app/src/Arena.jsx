@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import Phaser from "phaser";
+import { installBattleCanvasRecovery } from "./battle-canvas-recovery.js";
 import { spriteId, spriteKey, spriteUrl, battleFrame, preferredSpriteStyle, spriteName } from "./sprites";
 import { visualItemUrl } from "./visual-assets";
 import { entrySheet, queueEntrySheet, playEntryFrames, entryLength, growBattleSprite, loadThrownBall } from "./battle-fx";
@@ -16,7 +17,7 @@ import {
 import { finalOpponentCue, victoryMusicKind } from "./adaptive-battle-rules.js";
 import { EFFECT_SIZES as effects, moveAnimation } from "./move-animation";
 import { MOVE_BACKGROUNDS, playMoveAnimation } from "./move-animation-player";
-import { playbackPreferences } from "./battle-playback-preferences.js";
+import { playbackPreferences, fixedMatchPacing } from "./battle-playback-preferences.js";
 import { gamePreferences } from "./game-preferences";
 import { trace } from "./battle-trace";
 import { textHoldMs } from "./battle-text-timing";
@@ -35,6 +36,7 @@ export default function Arena({
   onIntroStarted,
   onMessage,
   onPresentationChange,
+  onSwitchPresented,
   onImpact,
   onMoveCue,
   onStatus,
@@ -42,7 +44,7 @@ export default function Arena({
   const ref = useRef(),
     gameRef = useRef(),
     callbacks = useRef();
-  callbacks.current = { onMessage, onPresentationChange, onMoveCue, onImpact, onStatus };
+  callbacks.current = { onMessage, onPresentationChange, onSwitchPresented, onMoveCue, onImpact, onStatus };
   useEffect(() => {
     class Field extends Phaser.Scene {
       preload() {
@@ -137,7 +139,7 @@ export default function Arena({
         this.fracNow = {}; // each side's HP bar as a fraction, as the events have drawn it so far
         // Battle speed (Settings > Battle Settings) scales every timer and tween.
         const applySpeed = () => {
-          this.battleSpeed = playbackPreferences(gamePreferences(), !!this.game.registry.get("battle")?.spectator).battleSpeed;
+          this.battleSpeed = playbackPreferences(gamePreferences(), fixedMatchPacing(this.game.registry.get("battle"))).battleSpeed;
           ref.current?.setAttribute("data-playback-speed", String(this.battleSpeed));
           this.time.timeScale = this.battleSpeed;
           this.tweens.timeScale = this.battleSpeed;
@@ -252,25 +254,16 @@ export default function Arena({
         if(!target?.active)return;
         this.tweens.killTweensOf(target);
         if(target.homeY!==undefined)target.setY(target.homeY);
-        target.setX(528).setDisplaySize(192,192).clearTint().setAlpha(1).setVisible(show);
+        target.setX(528).setDisplaySize(192,192).setAlpha(1).setVisible(show);
+        if(show)target.setTint(0xcdd1d8);else target.clearTint();
         if(ref.current)ref.current.dataset.pyramidRecruitVisible=String(show);
       }
-      revealPyramidRecruit(restored=false){
-        const target=this.fighters.opponent;
-        if(!target?.active)return Promise.resolve();
+      revealPyramidRecruit(){
+        // A catchable wild opponent never sinks out of the battlefield.
+        // Restored encounters use the identical weakened stance.
         this.showPyramidRecruit(true);
-        if(this.reduced||restored){
-          this.pyramidPhase("available");
-          return Promise.resolve();
-        }
-        // Return from the faint's direction with a small, continuous rise,
-        // rather than jumping from an empty field to a fully painted sprite.
-        this.pyramidPhase("recovering");
-        const home=target.homeY??target.y;
-        target.setY(home+26).setAlpha(0);
-        return new Promise(resolve=>this.tweens.add({targets:target,y:home,alpha:1,duration:300,ease:"Cubic.easeOut",onComplete:()=>{
-          this.pyramidPhase("available");resolve();
-        }}));
+        this.pyramidPhase("available");
+        return Promise.resolve();
       }
       leavePyramidRecruit(){
         const target=this.fighters.opponent;
@@ -391,7 +384,7 @@ export default function Arena({
               target.setVisible(true).setAlpha(0).setScale(compactScale,compactScaleY).setY(landedBallY+192*.05).clearTint();
               if(this.reduced)target.setAlpha(1).setScale(baseScale,baseScaleY).setY(standY);
               else await tween({targets:target,scaleX:baseScale,scaleY:baseScaleY,y:standY,alpha:1,duration:220});
-              this.pyramidPhase("available");ref.current.dataset.pyramidRecruitVisible="true";
+              target.setTint(0xcdd1d8);this.pyramidPhase("available");ref.current.dataset.pyramidRecruitVisible="true";
             }else target.setVisible(true).setAlpha(1).setScale(baseScale).setY(standY).clearTint();
             return;
           }
@@ -459,7 +452,7 @@ export default function Arena({
               }else if(result.exhausted){
                 if(!this.reduced)await tween({targets:target,alpha:0,y:standY+22,duration:180});
                 this.showPyramidRecruit(false);this.pyramidPhase("gone");
-              }else this.pyramidPhase("available");
+              }else{target.setTint(0xcdd1d8);this.pyramidPhase("available");}
             }
           }
         } finally {
@@ -592,7 +585,7 @@ export default function Arena({
       }
       announce(text, faintHandoff = false) {
         // However fast the battle runs, a line stays up until it has been typed out and read (see playNext).
-        this.holdUntil = performance.now() + textHoldMs(text, this.reduced, faintHandoff, !!this.game.registry.get("battle")?.spectator);
+        this.holdUntil = performance.now() + textHoldMs(text, this.reduced, faintHandoff, fixedMatchPacing(this.game.registry.get("battle")));
         trace("text", { text });
         callbacks.current.onMessage(text);
       }
@@ -743,6 +736,15 @@ export default function Arena({
             }, wait + 5);
           return;
         }
+        // A switch receipt is presented only after both its animation and
+        // narration have completed, immediately before the next queued event.
+        // This is not a turn-complete receipt and cannot unlock actions.
+        if (this.presentedSwitchReceipt) {
+          const receipt = this.presentedSwitchReceipt;
+          this.presentedSwitchReceipt = null;
+          trace("switch-presented", receipt);
+          callbacks.current.onSwitchPresented?.(receipt);
+        }
         const state = this.game.registry.get("battle");
         if (!this.pending.length) {
           // Late texture loads must not repeat the victory prompt after
@@ -779,11 +781,10 @@ export default function Arena({
             this.pyramidRevealed=true;
             this.playing=true;
             this.pyramidPhase("victory");
-            // Only the original fight plays a return-from-faint animation.
-            // A restored encounter is already ready; no duplicate entrance.
+            // Keep the weakened sprite on the field while the victory line settles.
             this.pyramidRevealTimer=setTimeout(async()=>{
               this.holdUntil=0;
-              await this.revealPyramidRecruit(!!state.pyramidRestored);
+              await this.revealPyramidRecruit();
               if(!this.sys.isActive())return;
               this.playing=false;
               callbacks.current.onPresentationChange(false,this.lastEventId);
@@ -938,7 +939,7 @@ export default function Arena({
           }
           // The HUD follows the Pokémon: switch it to the one being sent out.
           trace("entry", { who, species: mon.species });
-          callbacks.current.onImpact(who, "entry",null,e.statusAfter);
+          callbacks.current.onImpact(who, "entry", null, e.statusAfter, e.kind === "switch" ? e : null);
           ref.current.dataset.recall = previous ? "true" : "false";
           // A Pokémon that fainted is not called back (it already sank away); only a chosen switch recalls.
           const wasFainted = !!this.fainted?.[who];
@@ -1097,6 +1098,7 @@ export default function Arena({
             settle = launch + flight + Math.max(mon.shiny ? 1100 : 560, frameTime);
           }
           this.time.delayedCall(this.reduced ? 120 : 60, () => a.active && a.homeY !== undefined && a.setY(a.homeY));
+          if (e.kind === "switch" && who === "self") this.presentedSwitchReceipt = { id: e.id, nick: e.nick, species: mon.species };
           this.complete(
             this.reduced
               ? 250
@@ -1106,8 +1108,25 @@ export default function Arena({
           return;
         }
         if (e.kind === "faint") {
-          const faintHandoff = who === "opponent" && useFaintHandoff(state.kind, e, this.pending[0], playbackPreferences(gamePreferences(), !!state.spectator), this.reduced);
+          const faintHandoff = who === "opponent" && useFaintHandoff(state.kind, e, this.pending[0], playbackPreferences(gamePreferences(), fixedMatchPacing(state)), this.reduced);
           this.fainted[who] = true;
+          if(who==="opponent"&&state.pyramidWild&&state.pyramidCapture){
+            this.hiddenMons[who]=false;
+            if(isDoll(a))hideDoll(this,a);
+            this.subs[who]=false;
+            this.tweens.killTweensOf(a);
+            a.setVisible(true).setAlpha(1).setTint(0xcdd1d8);
+            if(a.homeY!==undefined)a.setY(a.homeY);
+            ref.current.dataset.pyramidRecruitVisible="true";
+            this.pyramidPhase("weakened");
+            this.announce(`${(this.onField[who]?.name||state[who]?.name||state[who]?.species||"The Pokémon").toUpperCase()}\nis weakened!`);
+            trace("faint",{who,faintHandoff:false,pyramidWeakened:true});
+            callbacks.current.onImpact(who,"faint");
+            playCry(this.onField[who]?.species||state[who]?.species||"");
+            if(!this.reduced)this.tweens.add({targets:a,x:a.x+7,yoyo:true,repeat:1,duration:85,ease:"Sine.easeInOut"});
+            this.complete(this.reduced?180:380);
+            return;
+          }
           if(who==="opponent"&&state.pyramidWild){ref.current.dataset.pyramidRecruitVisible="false";this.pyramidPhase("fainted");}
           this.hiddenMons[who] = false;
           if (isDoll(a)) hideDoll(this, a);
@@ -1331,7 +1350,8 @@ export default function Arena({
           if (this.hiddenMons?.[back ? "self" : "opponent"]) image.setAlpha(0);
           this.fighters[back ? "self" : "opponent"] = image;
           if(side==="opponent"&&state?.pyramidWild&&state.ended&&!this.playing&&!this.pending?.length){
-            image.setVisible(!!(state.pyramidCapture&&this.pyramidRevealed));
+            image.setVisible(!!(state.pyramidCapture&&(this.pyramidRevealed||["weakened","victory"].includes(this.pyramidRecruitPhase))));
+            if(image.visible)image.setTint(0xcdd1d8);
             ref.current.dataset.pyramidRecruitVisible=String(image.visible);
           }
           if (this.intro && !this.revealed.has(side)) {
@@ -1383,6 +1403,7 @@ export default function Arena({
     const refit = () => {
       if (gameRef.current === game && game.scale) game.scale.refresh();
     };
+    const disposeRecovery = installBattleCanvasRecovery(game, ref.current, refit, () => gameRef.current === game);
     const observer =
       typeof ResizeObserver === "function" ? new ResizeObserver(refit) : null;
     observer?.observe(ref.current);
@@ -1396,6 +1417,7 @@ export default function Arena({
       for (const scene of game.scene.scenes) {
         if (scene.catchListener) window.removeEventListener("rivals:throw-ball", scene.catchListener);
       }
+      disposeRecovery();
       observer?.disconnect();
       timers.forEach(clearTimeout);
       window.removeEventListener("orientationchange", refit);

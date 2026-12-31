@@ -1,38 +1,81 @@
-const MAJOR_STATUS = new Set(["psn","tox","par","slp","frz","brn"]);
-export const normalizeHudStatus = value => {const status=String(value||"").trim().toLowerCase();return MAJOR_STATUS.has(status)?status:"";};
-// The switch menu and HP box must agree at a choice boundary. Both fields
-// are from the same battle response, but an incomplete/late active snapshot
-// can omit the status still present in the player's current move request.
-// Match the exact owned battler and exact HP, and never use private opponent
-// information or let an old request resurrect a cured or replaced status.
+// Dominant badge pixels sampled from the existing Emerald, Johto and
+// Sinnoh status sprite sheets. Toxic retains its own text, but uses the
+// cartridge poison palette because both are the same status family.
+export const statusColors = Object.freeze({
+  psn:"#c562c5",tox:"#c562c5",par:"#bebe18",
+  slp:"#a4a48b",frz:"#8bb4e6",brn:"#e67352",
+});
+export const statusTextColor="#241d21";
+const MAJOR_STATUS = new Set(Object.keys(statusColors));
+export function normalizeHudStatus(value) {
+  const status = String(value || "").trim().toLowerCase();
+  return MAJOR_STATUS.has(status) ? status : "";
+}
+
+export const hudStatus = mon =>
+  !mon || mon.hp <= 0 || mon.fainted ? "" : normalizeHudStatus(mon.status);
+
+const sameName = (mon, nick) =>
+  String(mon.name || mon.species).toLowerCase() === String(nick).toLowerCase();
+
+// The HP box and switch menu should agree. Only repair a missing status
+// from the viewer's matching, live choice request. Never use a saved party
+// condition, another trainer's request, or the previous turn's status.
 export function reconcileHudSnapshot(battle) {
-  const request=battle?.request, entries=request?.side?.pokemon, party=battle?.party;
-  if(!battle||battle.ended||battle.spectator||request?.wait||!Array.isArray(request?.active)||
-    !Array.isArray(entries)||!Array.isArray(party)||entries.length!==party.length||
-    (request.side.id&&battle.side&&request.side.id!==battle.side)) return battle;
-  const fix=mon=>{
-    if(!mon||!mon.id||mon.hp<=0||mon.fainted||mon.publicHp||normalizeHudStatus(mon.status))return mon;
-    const i=party.findIndex(m=>m.id===mon.id);
-    if(i<0||party.filter(m=>m.id===mon.id).length!==1||!party[i].active||!entries[i]?.active)return mon;
-    const c=entries[i], nick=String(c.ident||"").split(": ").at(-1);
-    if(nick.toLowerCase()!==String(mon.name||mon.species).toLowerCase())return mon;
-    const parsed=String(c.condition||"").match(/^(\d+)\/(\d+)\s+(psn|tox|par|slp|frz|brn)$/i);
-    if(!parsed||Number(parsed[1])!==mon.hp||Number(parsed[2])!==mon.maxhp)return mon;
-    const last=(battle.events||[]).findLast(e=>e.statusChange&&e.statusChange.side===(battle.side||"p1")&&String(e.statusChange.nick||"").toLowerCase()===nick.toLowerCase());
-    if(last&&normalizeHudStatus(last.statusChange.status)==="")return mon;
-    return {...mon,status:normalizeHudStatus(parsed[3])};
+  const request = battle?.request, entries = request?.side?.pokemon, party = battle?.party;
+  const side = battle?.side || "p1";
+  if (!battle || side === "self" || battle.ended || battle.spectator || request?.wait ||
+      !(Array.isArray(request?.active) || (Array.isArray(request?.forceSwitch) && request.forceSwitch.some(Boolean))) ||
+      !Array.isArray(entries) || !Array.isArray(party) || entries.length !== party.length ||
+      (request.side.id && request.side.id !== side)) return battle;
+
+  const fix = (mon, slot = 0) => {
+    if (!mon || mon.id == null || mon.hp <= 0 || mon.fainted || mon.publicHp ||
+        mon.status === "fnt" || hudStatus(mon)) return mon;
+    const i = party.findIndex(m => m.id === mon.id);
+    if (i < 0 || party.findLastIndex(m => m.id === mon.id) !== i ||
+        !party[i].active || !entries[i]?.active) return mon;
+    const entry = entries[i];
+    const ident = /^(p[1-4])[ab]?: (.+)$/.exec(entry.ident);
+    if (!ident || ident[1] !== side || !sameName(mon, ident[2])) return mon;
+    const condition = /^(\d+)\/(\d+)\s+(\w+)$/i.exec(String(entry.condition || "").trim());
+    const status = normalizeHudStatus(condition?.[3]);
+    if (!status || Number(condition[1]) !== mon.hp || Number(condition[2]) !== mon.maxhp) return mon;
+
+    // An earlier occupant (even one with the same nickname) cannot veto a
+    // newly switched-in Pokémon's status. Quads and FFA have one slot per seat.
+    const matchesSlot = letter => !!battle.seats || !letter || letter === (slot ? "b" : "a");
+    const last = battle.events?.findLast(e =>
+      (e.kind === "switch" && e.actor === side && matchesSlot(e.actorSlot)) ||
+      (e.statusChange?.side === side && matchesSlot(e.statusChange.slot) &&
+        (!e.statusChange.nick || sameName(mon, e.statusChange.nick))));
+    if (last?.statusChange && !normalizeHudStatus(last.statusChange.status)) return mon;
+    return { ...mon, status };
   };
-  const self=fix(battle.self);
-  const selfActive=battle.selfActive?.map(fix);
-  const seats=battle.seats?.map(seat=>seat.self?{...seat,active:fix(seat.active)}:seat);
-  return {...battle,self,...(selfActive?{selfActive}:{}),...(seats?{seats}:{})};
+  const self = fix(battle.self);
+  const selfActive = battle.selfActive?.map(fix);
+  const seats = battle.seats?.map(seat => seat.self ? { ...seat, active: fix(seat.active) } : seat);
+  return { ...battle, self, ...(selfActive ? { selfActive } : {}), ...(seats ? { seats } : {}) };
+}
+
+// Solo runs restore carried conditions AFTER the simulator logs its opening
+// switches. Use the active status when the log is missing it, but never reveal
+// a later infliction or a replacement's condition during the send-out.
+export function entryHudStatus(mon, event, upcoming) {
+  const logged = normalizeHudStatus(event.statusAfter);
+  if (logged || !hudStatus(mon) || (event.nick && !sameName(mon, event.nick))) return logged;
+  const sameSlot = slot => !slot || !event.actorSlot || slot === event.actorSlot;
+  const changesLater = upcoming.some(e =>
+    (e.statusChange?.side === event.actor && sameSlot(e.statusChange.slot)) ||
+    (e.kind === "switch" && e.actor === event.actor && sameSlot(e.actorSlot)));
+  return changesLater ? "" : hudStatus(mon);
 }
 // Status events carry only public battle log info. Do not apply a delayed event
 // to a replacement with a different on-field name.
 export function applyHudStatus(mon, change) {
-  if(!mon||!change)return mon;
-  if(change.nick && String(mon.name||mon.species).toLowerCase()!==String(change.nick).toLowerCase())return mon;
-  return {...mon,status:normalizeHudStatus(change.status)};
+  if (!mon || !change || mon.hp <= 0 || mon.fainted) return mon;
+  if (change.nick && !sameName(mon, change.nick)) return mon;
+  return { ...mon, status: normalizeHudStatus(change.status) };
 }
 // Which Pokémon each side's HUD shows while a battle is being played back. The
 // newest battle state can already hold a trainer's NEXT Pokémon while the
@@ -46,12 +89,26 @@ export const sameMon = (a, b) =>
   (a.species === b.species ||
     (a.species.startsWith("Castform") && b.species.startsWith("Castform")));
 // `awaiting` is mutated: side -> true while a fainted Pokémon is still shown.
-export function applyImpact(shown, latest, side, kind, awaiting, hpFraction = null, statusAfter = undefined) {
+export function applyImpact(shown, latest, side, kind, awaiting, hpFraction = null, statusAfter = undefined, entry = null) {
   const next = latest[side],
     old = shown[side];
   if (kind === "entry") {
     awaiting[side] = false;
-    return { ...shown, [side]: next && statusAfter !== undefined ? {...next,status:normalizeHudStatus(statusAfter)} : next };
+    if (!entry || !next)
+      return { ...shown, [side]: next && statusAfter !== undefined ? { ...next, status: normalizeHudStatus(statusAfter) } : next };
+    const upcoming = (latest.events || []).filter(e => e.id > entry.id);
+    const status = entryHudStatus(next, entry, upcoming);
+    // A forced switch can occur twice in a turn. Match the name used by
+    // subsequent status messages until the next send-out actually plays.
+    const replaced = upcoming.some(e => e.kind === "switch" && e.actor === entry.actor);
+    const entering = replaced ? {
+      species: entry.details?.split(",")[0] || entry.nick,
+      name: entry.nick, level: Number(entry.details?.match(/, L(\d+)/)?.[1] || 100),
+      shiny: /shiny/i.test(entry.details), publicHp: next.publicHp,
+    } : next;
+    return { ...shown, [side]: { ...entering, status,
+      hp: entry.hpAfter ?? next.hp, maxhp: entry.maxhpAfter ?? next.maxhp,
+    } };
   }
   // A one-hit KO can already have a replacement in `latest`. The move's
   // drain belongs to the outgoing Pokémon, so empty its bar without swapping it.
@@ -60,6 +117,9 @@ export function applyImpact(shown, latest, side, kind, awaiting, hpFraction = nu
   // Each hit of a multi-hit move lowers the bar to what that hit left (the newest state already holds the last hit's HP).
   if (kind === "hit" && old && next && sameMon(next, old) && Number.isFinite(hpFraction))
     return { ...shown, [side]: { ...next, status:old.status, hp: Math.round(next.maxhp * Math.max(0, Math.min(1, hpFraction))) } };
+  // Form changes and legacy hits without a drain are not status events.
+  if (kind === "hit" && sameMon(next, old))
+    return { ...shown, [side]: { ...next, status: old.status } };
   if (!old || !next || sameMon(next, old)) return { ...shown, [side]: next };
   if (kind === "faint") {
     awaiting[side] = true;

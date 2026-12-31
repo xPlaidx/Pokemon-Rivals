@@ -1,5 +1,7 @@
 # Pokémon Rivals game guide
 
+**Current release:** Main 5.8.1 and Beta 5.8.3. [Feature and release details](CURRENT_RELEASE.md).
+
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
 ## Getting started
@@ -146,3 +148,16 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - **Friend rooms:** Open a compact invite sheet with portraits, online-first availability and individual Invite buttons. Pending and unavailable friends are marked; a sent invite can be cancelled from the seat.
 - **Messages:** Keyboard interruption no longer leaves a shifted swipe surface. Returning to the inbox preserves search, scroll position and header actions.
 - **Message badges:** The unread count fits inside Battles and active-battle header controls, including 99+.
+
+## Current Battle Pyramid highlights
+
+- Battle Pyramid: roguelike branching paths over 30 floors and three Acts, a separate collection, permanent mastery and starting moves, named Elite trainers, daily seeded routes, 24 Boons and milestone-unlocked relics.
+- Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
+- Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
+- Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+- Ascensions: clear a climb with a starting trio to unlock A1–A10, with progressively more challenging battles and summit BP bonuses.
+- Doubles co-op: invite a friend, choose a shared route and fight side by side, with individual expedition teams, supplies, rewards and records.
+- Expedition strategy: expanded relic pool and milestones, paid training and tutors, held-item storage and transfers, compact bag, rare Revives and recovery after the first two Champions.
+- Refined expedition interface: required actions before the map, relic-choice popups, collapsible completed room cards, sprite-only ball selection, clear recruitment into reserves, expandable expedition log and a more readable final recap.
+- Daily seed variety: rotating Champions, trainers, encounters, shop inventory and rewards; saved expeditions retain their original rules. Correct cartridge status colors across battle formats.
+- Web performance: compressed, fingerprinted JS/CSS and long-lived caching for those files; HTML and account APIs stay uncached.

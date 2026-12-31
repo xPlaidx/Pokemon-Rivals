@@ -12,6 +12,7 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   page.setDefaultTimeout(8000);
   const writes = [];
   await page.setViewportSize({ width: 320, height: 700 });
+  await page.clock.setFixedTime(new Date("2026-12-15T15:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.setItem("rivals.token", "test-token");
@@ -101,16 +102,22 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   const panel = page.locator(".friends-panel");
   const collapse = panel.getByRole("button", { name: "Friends, 1 friend online" });
   const add = panel.getByRole("button", { name: "+ Add" });
-  const messages = page.locator(".battles-heading").getByRole("button", { name: "Messages and groups" });
-  await expect(panel.getByRole("button", { name: "Messages and groups" })).toHaveCount(0);
+  const messages = panel.locator(".friends-heading").getByRole("button", { name: "Messages and groups" });
+  await expect(page.locator(".battles-heading").getByRole("button", { name: "Messages and groups" })).toHaveCount(0);
   for (const viewport of [{ width: 320, height: 700 }, { width: 393, height: 852 }, { width: 852, height: 393 }]) {
     await page.setViewportSize(viewport);
-    const [h, a, m, w, picks] = await Promise.all([collapse, add, messages, edit, panel.locator(".trade-wishlist-own")].map(el => el.boundingBox()));
+    const [h, a, m, w, picks, last] = await Promise.all([collapse, add, messages, edit, panel.locator(".trade-wishlist-own"), panel.locator(".friend-list .friend-row").last()].map(el => el.boundingBox()));
     expect(Math.abs(h.y - a.y)).toBeLessThan(4);
-    expect(m.y).toBeLessThan(h.y);
-    expect(Math.abs(a.y - w.y)).toBeLessThan(4);
-    expect(w.x + w.width).toBeLessThan(a.x);
-    expect(picks.y).toBeGreaterThanOrEqual(w.y + w.height);
+    expect(Math.abs(m.y - h.y)).toBeLessThan(4);
+    expect(m.x + m.width).toBeLessThan(a.x);
+    expect(w.y).toBeGreaterThan(last.y+last.height);
+    expect(picks.y).toBeGreaterThan(last.y+last.height);
+    const own=await panel.getByRole("group",{name:"Pokémon on your wishlist"}).boundingBox();
+    expect(own.y).toBeGreaterThanOrEqual(w.y+w.height);
+    expect(Math.abs(w.x+w.width/2-picks.x-picks.width/2)).toBeLessThan(1);
+    expect(Math.abs(own.x+own.width/2-picks.x-picks.width/2)).toBeLessThan(1);
+    await expect(panel.locator(".trade-wishlist-own")).toHaveCSS("border-top-width","1px");
+    if(process.env.RIVALS_FRIENDS_QA)await panel.screenshot({path:process.env.RIVALS_FRIENDS_QA+"/actual-friends-"+viewport.width+".png",scale:"css",animations:"disabled"});
     expect(a.x + a.width).toBeLessThanOrEqual(viewport.width);
     expect(m.x + m.width).toBeLessThanOrEqual(viewport.width);
     for (const box of [a, m, w]) expect(box.height).toBeGreaterThanOrEqual(44);
@@ -118,7 +125,7 @@ test("friends-only wishlist displays, limits edits to three, and reopens saved p
   await collapse.click();
   await expect(collapse).toHaveAttribute("aria-expanded", "false");
   await expect(messages).toBeVisible();
-  await expect(edit).toBeVisible();
+  await expect(edit).toBeHidden();
   await expect(panel.locator(".trade-wishlist-own")).toBeHidden();
   await add.click();
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
@@ -155,6 +162,7 @@ test("an incoming trade shows the sender’s wishlist and filters to the trader�
   let trade = { id: "wish-trade", with: "Misty", status: "open", mine: null, theirs: { species: "Horsea", level: 15 } };
   const writes = [];
   await page.setViewportSize({ width: 320, height: 740 });
+  await page.clock.setFixedTime(new Date("2026-12-15T15:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.setItem("rivals.token", "test-token");

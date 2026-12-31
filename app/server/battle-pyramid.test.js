@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { catalog, speciesData } from "../shared/game-data.js";
+import { catalog, speciesData, tutorMoveIds } from "../shared/game-data.js";
 import { competitiveRunIds } from "../shared/idle-sessions.js";
+import { grantBattlePoints,bpLeftToday } from "../shared/battle-tower.js";
 import { gameDay, gameWeek } from "../shared/reset-clock.js";
 import { coopCounter } from "../shared/cooperative-research.js";
 import { battleRoomFixture } from "./test-support/battle-room-fixture.js";
 import { useBasePP, movesFor } from "../shared/battle.js";
-import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidBattleSeed, PYRAMID_RANDOM_VERSION, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_PROGRESSION_VERSION, PYRAMID_SLOW_LEVEL_CAP, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
+import { earliestPyramidSpecies, pyramidEntryPreview, PYRAMID_START_SUPPLIES, pyramidDailyEntry, pyramidBattleSeed, PYRAMID_RANDOM_VERSION, pyramidCollectionView, PYRAMID_COLLECTION_STARTERS, startPyramid, pyramidBattleSetup, pyramidAction, applyPyramidConditions, settlePyramidBattle, syncPyramidConditions, PYRAMID_BP, PYRAMID_LEVEL_CAP, pyramidUnlocked, pyramidFleeChance, pyramidBattleMoney, PYRAMID_FLOORS, PYRAMID_CHECKPOINTS, PYRAMID_BOONS, PYRAMID_RELICS, pyramidRarityWeights, pyramidFloorLevelCap, PYRAMID_PROGRESSION_VERSION, PYRAMID_SLOW_LEVEL_CAP, PYRAMID_EVENT_COUNT, PYRAMID_STARTER_KITS, PYRAMID_STARTER_KIT_VERSION, PYRAMID_COLLECTION_START_SUPPLIES, pyramidStarterKitView, pyramidAccess, pyramidBallOptions, pyramidBallCount } from "../shared/battle-pyramid.js";
 import { guestSaveFromAccount } from "../shared/save-export.js";
 const {Battle}=createRequire(import.meta.url)("pokemon-showdown");
 const now=Date.UTC(2026,11,31,18);
@@ -20,13 +21,13 @@ function fixture(){
   ],teamIds:["a","b","c"]};
   return p;
 }
-const preferredBoon=r=>["rescue","herbal","forager","scholar","medic","reserves","merchant","prospector","calming"].find(id=>r.boonOffers.some(x=>x.id===id));
+const preferredBoon=r=>["rescue","herbal","forager","scholar","medic","reserves","merchant","prospector","calming"].find(id=>r.boonOffers.some(x=>x.id===id))||r.boonOffers[0]?.id;
 function chooseBoon(p,r,id=preferredBoon(r)){
-  return pyramidAction(p,{id:r.id,revision:r.revision,action:"boon",boonId:id},now);
+  return pyramidAction(p,{id:r.id,revision:r.revision,action:"boon",boonId:id,...(r.expeditionVersion?{expeditionVersion:r.expeditionVersion}:{})},now);
 }
 function begin(p,seed=13){const r=startPyramid(p,{ids:p.teamIds},seed,now);chooseBoon(p,r);return r;}
 function action(p,r,action,extra={}){
-  const result=pyramidAction(p,{id:r.id,revision:r.revision,action,...extra},now);
+  const result=pyramidAction(p,{id:r.id,revision:r.revision,action,...(r.expeditionVersion?{expeditionVersion:r.expeditionVersion}:{}),...extra},now);
   if(action==="descend"&&result?.phase==="boon")chooseBoon(p,r);
   return result;
 }
@@ -91,7 +92,7 @@ test("thirty floors, three rooms each, three Champions, mandatory bosses and 120
     win(p,r,boss);earned.push(r.reward.moneyEarned);
     assert.equal(r.cleared,f);
     const cp=Math.max(0,...PYRAMID_CHECKPOINTS.filter(x=>x<=f));
-    assert.equal(p.tower.bp,PYRAMID_BP.slice(0,cp).reduce((a,b)=>a+b,0));
+    assert.equal(p.tower.bp,0);assert.equal(r.pendingSecuredBP,PYRAMID_BP.slice(0,cp).reduce((a,b)=>a+b,0));
     if(f===10||f===20){
       assert.ok(r.reward.relicOffers.length>0);
       const offer=r.reward.relicOffers[0];action(p,r,"relic",{relicId:offer.id});
@@ -102,10 +103,10 @@ test("thirty floors, three rooms each, three Champions, mandatory bosses and 120
     if(f===20)assert.equal(p.tower.pyramid.symbols.gold,undefined);
     if(f<PYRAMID_FLOORS)action(p,r,"descend");
   }
-  assert.equal(bossNames.size,3);assert.equal(p.tower.bp,120);assert.deepEqual(p.tower.pyramid.symbols,{silver:true,gold:true});
+  assert.equal(bossNames.size,3);assert.equal(p.tower.bp,0);assert.equal(r.pendingSecuredBP,120);assert.deepEqual(p.tower.pyramid.symbols,{silver:true,gold:true});
   assert.deepEqual(p.tower.pyramid.champions,[1,2,3]);assert.equal(p.tower.pyramid.bestAct,3);
   assert.equal(r.boons.length,3);assert.equal(new Set(r.boons.map(x=>x.id)).size,3);assert.equal(r.relics.length,2);
-  const last=action(p,r,"descend");assert.equal(last.reason,"victory");assert.equal(p.tower.pyramid.run,null);assert.equal(last.bankedBP,120);assert.equal(last.clearedAct,3);assert.deepEqual(last.champions,[1,2,3]);assert.equal(competitiveRunIds(p).size,0);
+  const last=action(p,r,"descend");assert.equal(last.reason,"victory");assert.equal(p.tower.pyramid.run,null);assert.equal(last.bankedBP,120);assert.equal(p.tower.bp,120);assert.deepEqual(last.bpTransfer,{amount:120,before:0,after:120});assert.equal(last.clearedAct,3);assert.deepEqual(last.champions,[1,2,3]);assert.equal(competitiveRunIds(p).size,0);
   assert.deepEqual(p.party,before);assert.deepEqual(p.items,items);assert.equal(p.money,12);assert.equal(p.research,5);
   const total=earned.reduce((a,b)=>a+b,0);
   assert.equal(last.moneyEarned,total);assert.equal(last.moneySpent,0);assert.equal(last.moneyDiscarded,total);
@@ -117,6 +118,45 @@ test("unbanked BP forfeited by defeat, extraction secures exactly once, cap hono
   const r3=begin(p);clearFloor(p,r3);action(p,r3,"descend");const e=choose(p,r3,"trainer");
   for(const mon of e.battle.p1.pokemon){mon.hp=0;mon.fainted=true;}e.battle.win("p2");
   assert.ok(settlePyramidBattle(p,e,now));assert.equal(p.tower.pyramid.lastRun.forfeitedBP,2);assert.equal(p.tower.bp,2);e.battle.destroy();
+});
+test("Pyramid BP checkpoint reservations are run-only, count against concurrent daily rewards, and transfer once even across midnight",()=>{
+ const p=fixture();p.tower.bp=45;p.tower.daily={day:gameDay(now),bp:110};
+ const r=begin(p);
+ for(let f=1;f<=3;f++){clearFloor(p,r);if(f<3)action(p,r,"descend");}
+ assert.equal(r.bankedBP,6);assert.equal(r.pendingSecuredBP,6);assert.equal(p.tower.bp,45);
+ const exported=guestSaveFromAccount(p);assert.equal(exported.player.tower.bp,51);assert.equal(exported.player.tower.pyramid.run,null);
+ assert.equal(p.tower.bp,45);assert.equal(r.pendingSecuredBP,6);
+ assert.equal(bpLeftToday(p,now),4);assert.equal(grantBattlePoints(p,10,now),4);
+ assert.equal(p.tower.bp,49);assert.equal(bpLeftToday(p,now),0);
+ const saved=JSON.parse(JSON.stringify(p)),run=saved.tower.pyramid.run,tomorrow=now+86400000;
+ assert.equal(grantBattlePoints(saved,120,tomorrow),120);
+ const wallet=saved.tower.bp,revision=run.revision;
+ const last=pyramidAction(saved,{id:run.id,revision,action:"extract"},tomorrow);
+ assert.equal(saved.tower.bp,wallet+6);assert.equal(bpLeftToday(saved,tomorrow),0);
+ assert.deepEqual(last.bpTransfer,{amount:6,before:wallet,after:wallet+6});
+ const again=JSON.parse(JSON.stringify(saved));
+ assert.throws(()=>pyramidAction(again,{id:run.id,revision,action:"extract"},tomorrow),/no longer active/);
+ assert.equal(again.tower.bp,wallet+6);
+});
+test("pre-update credited checkpoints are grandfathered; only subsequent reservations transfer on defeat or abandonment",()=>{
+ for(const reason of ["defeat","abandoned"]){
+  const p=fixture();p.tower.bp=30;const r=begin(p);
+  for(let f=1;f<=3;f++){clearFloor(p,r);if(f<3)action(p,r,"descend");}
+  // Reproduce the b617 save: checkpoint was paid to wallet, with no pending field.
+  p.tower.bp+=r.pendingSecuredBP;delete r.pendingSecuredBP;
+  assert.equal(p.tower.bp,36);assert.equal(r.bankedBP,6);
+  const saved=JSON.parse(JSON.stringify(p)),run=saved.tower.pyramid.run;
+  for(let f=4;f<=6;f++){action(saved,run,"descend");clearFloor(saved,run);}
+  assert.equal(saved.tower.bp,36);assert.equal(run.bankedBP,15);assert.equal(run.pendingSecuredBP,9);
+  action(saved,run,"descend");const e=choose(saved,run,"trainer");
+  if(reason==="defeat"){
+   for(const mon of e.battle.p1.pokemon){mon.hp=0;mon.fainted=true;}e.battle.win("p2");
+   assert.ok(settlePyramidBattle(saved,e,now));assert.equal(settlePyramidBattle(saved,e,now),false);
+  }else action(saved,run,"abandon");
+  e.battle.destroy();
+  const last=saved.tower.pyramid.lastRun;assert.equal(last.reason,reason);assert.equal(last.bankedBP,15);
+  assert.deepEqual(last.bpTransfer,{amount:9,before:36,after:45});assert.equal(saved.tower.bp,45);
+ }
 });
 test("run-only HP/PP, move offers, loot, evolution, catch success and recruit",()=>{
   const p=fixture(),r=begin(p,1),before=structuredClone(p.party);
@@ -142,7 +182,7 @@ test("actual isolated authenticated API choices, revision guards and hidden seed
   const lockedAfter=await f.ok("me",undefined,1);assert.equal(lockedAfter.tickets,locked.tickets);assert.deepEqual(lockedAfter.tower.symbols,locked.tower.symbols);
   const p=await f.ok("me",undefined,0);assert.deepEqual(p.tower.symbols,{});assert.ok(p.tower.pyramid.unlocked);assert.equal(p.pyramidVersion,1);
   const start=await f.ok("pyramid/start",collectionBody,0);
-  let run=start.player.tower.pyramid.run;assert.equal(run.progressionVersion,PYRAMID_PROGRESSION_VERSION);assert.equal(start.player.pyramidPrivate,undefined);
+  let run=start.player.tower.pyramid.run;assert.equal(run.progressionVersion,PYRAMID_PROGRESSION_VERSION);assert.equal(run.act1BalanceVersion,1);assert.equal(start.player.pyramidPrivate,undefined);
   assert.equal(run.team[2].species,"Bulbasaur");
   assert.ok(!start.player.competitiveReservedIds.includes("LobbyHost-0"));
   assert.ok(run.team.every(m=>!m.sourceId&&Object.values(m.ivs).every(v=>v===11)&&m.nature==="Hardy"&&m.abilitySlot===0));
@@ -571,7 +611,7 @@ test("authenticated API Supply Shop honors run wallet and stock across requests,
   const extracted=await f.ok("pyramid/action",{id:cr.id,revision:cr.revision,action:"extract"},1);
   assert.equal(extracted.player.tower.pyramid.lastRun.reason,"extracted");
   assert.equal(extracted.player.tower.pyramid.lastRun.moneyDiscarded,cr.money);
-  assert.equal(extracted.player.tower.bp,checkpoint.tower.bp);
+  assert.equal(extracted.player.tower.bp,checkpoint.tower.bp+(cr.pendingSecuredBP||0));
   assert.equal(extracted.player.money,checkpoint.money);assert.deepEqual(extracted.player.items,checkpoint.items);
   const restarted=await f.ok("pyramid/start",collectionBody,1);
   assert.equal(restarted.player.tower.pyramid.run.money,0);assert.equal(restarted.player.tower.pyramid.run.moneyEarned,0);assert.equal(restarted.player.tower.pyramid.run.moneySpent,0);
@@ -850,6 +890,19 @@ test("initial balls prompt catch before draft; retry reload/swap generates three
  assert.ok(found);
 });
 
+test("explicit relic skip persists without granting rewards and cannot replay",()=>{
+ const p=fixture(),r=draftRun(p,5),elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite");
+ const first=r.nodes.find(n=>n.nextIds.includes(elite.id));
+ win(p,r,choose(p,r,first));action(p,r,"skipDraft");action(p,r,"descend");
+ win(p,r,choose(p,r,elite));assert.ok(r.reward.relicOffers.length);
+ assert.throws(()=>action(p,r,"skipRelic"),/Choose or skip one reward before continuing/);
+ action(p,r,"skipDraft");const before=structuredClone(r.relics),bp=r.bankedBP+r.unbankedBP,offer=r.reward.relicOffers[0],revision=r.revision;
+ action(p,r,"skipRelic");assert.equal(r.reward.relicSkipped,true);assert.deepEqual(r.reward.relicOffers,[]);assert.deepEqual(r.relics,before);assert.equal(r.bankedBP+r.unbankedBP,bp);assert.ok(r.revision>revision);
+ assert.throws(()=>action(p,r,"skipRelic"),/No pending relic reward/);
+ assert.throws(()=>action(p,r,"relic",{relicId:offer.id}),/Choose one of the offered Pyramid Relics/);
+ const saved=JSON.parse(JSON.stringify(p));assert.equal(saved.tower.pyramid.run.reward.relicSkipped,true);
+});
+
 test("draft mode reserves relics for elites/champions/event, no shop relic",()=>{
  const p=fixture(),r=draftRun(p,5);
  const elite=r.map.nodes.find(n=>n.floor===2&&n.kind==="elite");
@@ -932,7 +985,7 @@ test("full connected thirty-floor route: every safe and battle floor pays once, 
    }else safeCount++;
    assert.equal(r.cleared,floor);assert.equal(r.reward.floorAward.bpEarned,PYRAMID_BP[floor-1]);
    const checkpoint=Math.max(0,...PYRAMID_CHECKPOINTS.filter(n=>n<=floor));
-   assert.equal(p.tower.bp,PYRAMID_BP.slice(0,checkpoint).reduce((a,b)=>a+b,0));
+   assert.equal(p.tower.bp,0);assert.equal(r.pendingSecuredBP,PYRAMID_BP.slice(0,checkpoint).reduce((a,b)=>a+b,0));
    assert.ok(r.team.every(m=>m.level<=pyramidFloorLevelCap(floor)));
    if(floor%10===0){
      assert.equal(selected.kind,"champion");assert.equal(r.clearedAct,floor/10);
@@ -940,9 +993,9 @@ test("full connected thirty-floor route: every safe and battle floor pays once, 
    }
    if(floor<30)action(p,r,"descend");
  }
- assert.ok(combats>=12);assert.ok(safeCount>0);assert.equal(p.tower.bp,120);
+ assert.ok(combats>=12);assert.ok(safeCount>0);assert.equal(p.tower.bp,0);assert.equal(r.pendingSecuredBP,120);
  assert.deepEqual(r.champions,[1,2,3]);assert.deepEqual(p.tower.pyramid.symbols,{silver:true,gold:true});
- assert.deepEqual(p.party,original);assert.equal(action(p,r,"descend").reason,"victory");
+ assert.deepEqual(p.party,original);assert.equal(action(p,r,"descend").reason,"victory");assert.equal(p.tower.bp,120);
 });
 
 import {createPyramidDailySeedStore} from "./pyramid-daily-seed.js";
@@ -1476,8 +1529,8 @@ function reachNode(p,r,kind){
    const e=choose(p,r,r.nodes[0]);if(e){win(p,r,e);leaveDraft(p,r);}action(p,r,"descend");}
  return null;
 }
-test("expanded collection relic catalog has 41 distinct valid icons/categories; acquisition and journal remain run-only",()=>{
- assert.equal(PYRAMID_RELICS.length,41);assert.equal(new Set(PYRAMID_RELICS.map(r=>r.id)).size,41);
+test("expanded collection relic catalog has 56 distinct valid icons/categories; acquisition and journal remain run-only",()=>{
+ assert.equal(PYRAMID_RELICS.length,56);assert.equal(new Set(PYRAMID_RELICS.map(r=>r.id)).size,56);
  assert.ok(PYRAMID_RELICS.every(r=>ITEMS[r.icon]&&r.category&&r.description));
  let discovered=false;
  for(let seed=1;seed<=25&&!discovered;seed++){
@@ -1587,7 +1640,7 @@ test("actual authenticated expanded relic acquisition persists journal once and 
 
 test("rarity catalog is stable and meaningful; weights sum to 100 and improve modestly at depth and Elite/Champion",()=>{
  const totals=PYRAMID_RELICS.reduce((n,r)=>(n[r.rarity]=(n[r.rarity]||0)+1,n),{});
- assert.deepEqual(totals,{uncommon:16,rare:7,common:18});
+ assert.deepEqual(totals,{uncommon:25,rare:9,common:22});
  assert.equal(PYRAMID_RELICS.find(x=>x.id==="relic-healingStone").rarity,"rare");
  assert.equal(PYRAMID_RELICS.find(x=>x.id==="relic-ancientMap").rarity,"common");
  for(const floor of [1,11,21])for(const kind of ["wild","trainer","elite","champion"]){
@@ -1798,7 +1851,7 @@ test("branching and shard evolutions retain choices rather than auto-spending or
 test("room receipts persist exact event and recovery changes through caps, relics, and reload",()=>{
  const titles=new Set();
  for(let seed=1;seed<=64;seed++){
-  const p=fixture(),r=modern(p,seed);r.floor=5;r.actFloor=5;r.supplies.ball=8;r.supplies.potion=9;r.supplies.revive=8;r.supplies.evolutionToken=8;
+  const p=fixture(),r=modern(p,seed);delete r.eventVersion;r.floor=5;r.actFloor=5;r.supplies.ball=8;r.supplies.potion=9;r.supplies.revive=8;r.supplies.evolutionToken=8;
   equipRelics(r,"shrinePurse","ancientMap");
   const node={id:"5-1-lane-1",kind:"event",floor:5,room:1,column:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
   const old={supplies:{...r.supplies},money:r.money,hp:r.team.reduce((s,m)=>s+m.hp,0)};
@@ -1850,7 +1903,7 @@ test("versioned slow Pyramid progression follows 25/45/65 caps and natural late 
     }
     if(floor<30)action(p,r,"descend");
    }
-   assert.equal(p.tower.bp,120);if(profile==="combat")assert.ok(r.team.some(m=>m.species==="Dragonite")&&r.team.some(m=>m.species==="Tyranitar"));fights.push(count);
+   assert.equal(p.tower.bp,0);assert.equal(r.pendingSecuredBP,120);if(profile==="combat")assert.ok(r.team.some(m=>m.species==="Dragonite")&&r.team.some(m=>m.species==="Tyranitar"));fights.push(count);
   }
   const averages=rows=>rows.map(a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10);
   summary[profile]={averageTeam:averages(actLevels),averageChampion:averages(encounterLevels),avgBattles:averages([fights])[0],range:actLevels.map(a=>[Math.min(...a),Math.max(...a)])};
@@ -1882,4 +1935,328 @@ test("Pyramid daily ticket charges atomically once, rejects zero balance and dup
  await f.ok("pyramid/start",collectionBody,1,400);const resumed=await f.ok("pyramid",undefined,1);assert.equal(resumed.player.tickets,0);assert.equal(resumed.player.tower.pyramid.run.id,r.id);
  await f.ok("pyramid/action",{id:r.id,revision:r.revision,action:"abandon"},1);
  for(let i=0;i<3;i++){const repeat=await f.ok("pyramid/start",collectionBody,1),rr=repeat.player.tower.pyramid.run;assert.equal(repeat.player.tickets,0);assert.equal(rr.rewardEligible,false);await f.ok("pyramid/action",{id:rr.id,revision:rr.revision,action:"abandon"},1);}
+});
+
+test("Act I move mentorship offers genuinely useful legal early moves, exactly one optional draft selection, and keeps other Acts unchanged",()=>{
+ const distribution={new:{moves:0,mentor:0,types:new Set(),choices:new Set()},old:{moves:0,mentor:0,types:new Set(),choices:new Set()}};
+ let verified=0;
+ for(let seed=1;seed<=120;seed++){
+   const p=fixture(),r=startPyramid(p,collectionBody,seed,now);chooseBoon(p,r);
+   assert.equal(r.act1BalanceVersion,1);r.supplies.ball=0;
+   // Floor 3 is when the bounded 60-power mentorship tier opens.
+   r.floor=3;r.actFloor=3;r.team.forEach(m=>m.level=8);
+   const probe={kind:"trainer",id:"3-1-lane-0",floor:3,room:1,nextIds:[]};r.nodes=[probe];r.map.current=[probe.id];
+   const saved=JSON.parse(JSON.stringify(p)),old=saved.tower.pyramid.run;delete old.act1BalanceVersion;
+   const origMoves=r.team.map(m=>m.moves.map(x=>x.id)),node=r.nodes[0];
+   const e=choose(p,r,node),oldBattle=choose(saved,old,node);
+   assert.deepEqual(e.setup.foes,oldBattle.setup.foes);assert.equal(e.setup.ai,oldBattle.setup.ai);
+   win(p,r,e);win(saved,old,oldBattle);
+   if(r.reward.catch)action(p,r,"skipCatch");if(old.reward.catch)action(saved,old,"skipCatch");
+   for(const [key,run] of [["new",r],["old",old]]){
+     assert.equal(run.reward.draftOffers.length,3);assert.equal(new Set(run.reward.draftOffers.map(o=>o.kind)).size,3);
+     const o=run.reward.draftOffers.find(x=>x.kind==="move");if(!o)continue;
+     distribution[key].moves++;const m=run.team.find(x=>x.id===o.targetId),s=speciesData(m.species,m.form),move=catalog.moves[o.move];
+     distribution[key].types.add(move.type);distribution[key].choices.add(o.move);
+     const natural=(s.naturalLevelUp||s.levelUp).some(row=>row.move===o.move&&row.level<=m.level);
+     if(!natural){
+       distribution[key].mentor++;
+       assert.ok(s.gen3Learnable.some(e=>e.move===o.move&&(e.methods.includes("machine")||e.methods.includes("tutor")))||tutorMoveIds(m.species,m.form).includes(o.move));
+       assert.ok(move.power>=35&&move.power<=60);assert.ok(m.hp>0);
+     }
+   }
+   assert.deepEqual(r.team.map(m=>m.moves.map(x=>x.id)),origMoves);
+   const offer=r.reward.draftOffers.find(x=>x.kind==="move");
+   assert.ok(offer&&catalog.moves[offer.move].power>=35);
+   const reloaded=JSON.parse(JSON.stringify(p)),rr=reloaded.tower.pyramid.run;
+   assert.deepEqual(rr.reward.draftOffers,r.reward.draftOffers);
+   assert.throws(()=>action(reloaded,rr,"draft",{offerId:offer.id,targetId:rr.team.find(m=>m.id!==offer.targetId).id}),/eligible/);
+   const initialBP=reloaded.tower.bp,oldParty=structuredClone(reloaded.party);
+   action(reloaded,rr,"draft",{offerId:offer.id,targetId:offer.targetId});
+   assert.ok(rr.team.find(m=>m.id===offer.targetId).moves.some(x=>x.id===offer.move));
+   assert.throws(()=>action(reloaded,rr,"draft",{offerId:offer.id,targetId:offer.targetId}),/pending reward/);
+   assert.equal(reloaded.tower.bp,initialBP);assert.deepEqual(reloaded.party,oldParty);verified++;
+ }
+ assert.equal(verified,120);assert.equal(distribution.new.moves,120);assert.ok(distribution.new.mentor>0);assert.equal(distribution.old.mentor,0);
+ console.log("Act I early draft distribution",JSON.stringify(Object.fromEntries(Object.entries(distribution).map(([k,v])=>[k,{moves:v.moves,mentor:v.mentor,types:[...v.types],choices:[...v.choices]}]))));
+ // At a later Act, deterministic old/new seed streams remain identical.
+ for(const floor of [11,21]){
+   const p=fixture(),r=startPyramid(p,collectionBody,7,now);chooseBoon(p,r);r.floor=floor;r.act=Math.ceil(floor/10);r.room=1;r.supplies.ball=0;
+   const node={kind:"elite",id:floor+"-1-lane-0",floor,room:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+   r.team.forEach(m=>m.level=floor===11?25:45);
+   const prior=structuredClone(p),pr=prior.tower.pyramid.run;delete pr.act1BalanceVersion;
+   const a=choose(p,r,node),b=choose(prior,pr,node);assert.deepEqual(a.setup,b.setup);win(p,r,a);win(prior,pr,b);assert.deepEqual(r.reward,pr.reward);
+ }
+});
+
+test("actual authenticated Act I mentorship reward claims exactly once and never changes real owned Pokémon", {timeout:60000}, async t=>{
+ let offered;
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){
+  if(i!==0)return;p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{}};
+  // Prepare a genuine committed post-victory draft with production engine.
+  for(let seed=1;seed<=100;seed++){
+    const r=startPyramid(p,collectionBody,seed,now);chooseBoon(p,r);r.supplies.ball=0;
+    r.floor=3;r.actFloor=3;r.team.forEach(m=>m.level=8);
+    const node={kind:"trainer",id:"3-1-lane-0",floor:3,room:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+    win(p,r,choose(p,r,node));
+    offered=r.reward.draftOffers.find(x=>x.kind==="move"&&x.description.includes("TM/tutor"));
+    if(offered)break;action(p,r,"abandon");
+  }
+  assert.ok(offered);
+ }});
+ const before=await f.ok("me",undefined,0),r=before.tower.pyramid.run,offer=r.reward.draftOffers.find(x=>x.id===offered.id);
+ const api=(payload)=>f.call("pyramid/action",{id:r.id,revision:r.revision,action:"draft",...payload},0);
+ assert.equal((await api({offerId:"forged",targetId:offer.targetId})).status,400);
+ const accepted=await api({offerId:offer.id,targetId:offer.targetId});assert.equal(accepted.status,200);
+ const after=accepted.data.player,run=after.tower.pyramid.run;assert.ok(run.team.find(m=>m.id===offer.targetId).moves.some(x=>x.id===offer.move));
+ assert.equal(after.tower.bp,before.tower.bp);const stableParty=party=>party.map(mon=>({...mon,condition:{...mon.condition,asOf:0}}));assert.deepEqual(stableParty(after.party),stableParty(before.party));
+ assert.equal((await api({offerId:offer.id,targetId:offer.targetId})).status,400);
+ const reload=await f.ok("me",undefined,0);assert.deepEqual(reload.tower.pyramid.run.reward.draftClaimed,run.reward.draftClaimed);
+});
+
+test("18 seeded Mystery events span five weighted categories, exact capped receipts, and existing hazard relics",()=>{
+ const tally={},groups={},outcomeValues={hp:0,pp:0,money:0,loot:0};
+ const beforeView=r=>({supplies:{...r.supplies},money:r.money,team:r.team.map(m=>({id:m.id,hp:m.hp,status:m.status,pp:m.moves.reduce((s,x)=>s+x.pp,0)}))});
+ function probe(seed,floor=5,withRelics=false){
+   const p=fixture(),r=modern(p,seed);r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+   r.team[0].hp=Math.max(1,Math.floor(r.team[0].maxhp*.45));r.team[0].status="par";r.team[0].moves[0].pp=0;
+   r.team[1].hp=0;r.team[1].status="";r.team[2].hp=1;
+   r.supplies.ball=8;r.supplies.potion=9;r.supplies.revive=8;
+   const node={id:floor+"-1-lane-0",kind:"event",floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+   if(withRelics)equipRelics(r,"shrinePurse","ancientMap");
+   const initial=beforeView(r),external=structuredClone(p.party),money=p.money,oldBP=p.tower.bp;
+   const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;
+   pyramidBattleSetup(p,r,node.id,undefined,now);pyramidBattleSetup(saved,rr,node.id,undefined,now);
+   const receipt=r.reward.roomReceipt;
+   assert.deepEqual(receipt,rr.reward.roomReceipt);assert.equal(r.eventHistory.at(-1).id,receipt.eventId);
+   assert.equal(receipt.moneyEarned,r.money-initial.money);assert.equal(r.reward.moneyEarned,receipt.moneyEarned);
+   assert.deepEqual(receipt.supplies,Object.entries(r.supplies).map(([id,n])=>({id,quantity:n-(initial.supplies[id]||0)})).filter(x=>x.quantity>0));
+   const hpGains=r.team.reduce((sum,m,i)=>sum+(initial.team[i].hp>0?Math.max(0,m.hp-initial.team[i].hp):0),0),hpLoss=r.team.reduce((sum,m,i)=>sum+Math.max(0,initial.team[i].hp-m.hp),0);
+   assert.equal(receipt.hpRestored,hpGains);assert.equal(receipt.hpLost,hpLoss);
+   assert.equal(receipt.ppRestored,r.team.reduce((sum,m,i)=>sum+Math.max(0,m.moves.reduce((s,x)=>s+x.pp,0)-initial.team[i].pp),0));
+   assert.equal(receipt.revived.length,r.team.filter((m,i)=>m.hp>0&&initial.team[i].hp<=0).length);
+   assert.equal(receipt.statusCured,r.team.filter((m,i)=>!m.status&&initial.team[i].status).length);
+   assert.ok(r.team.every((m,i)=>initial.team[i].hp===0||m.hp>=1));assert.ok(Object.values(r.supplies).every(n=>n<=9));
+   assert.deepEqual(p.party,external);assert.equal(p.money,money);assert.equal(p.tower.bp,oldBP);
+   assert.deepEqual(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.roomReceipt,receipt);
+   assert.throws(()=>pyramidBattleSetup(p,r,node.id,undefined,now),/finishing this one/);
+   return {receipt,initial,run:r};
+ }
+ for(let seed=1;seed<=600;seed++){
+   const {receipt:r}=probe(seed);tally[r.eventId]=(tally[r.eventId]||0)+1;groups[r.eventGroup]=(groups[r.eventGroup]||0)+1;
+   outcomeValues.hp+=r.hpRestored-r.hpLost;outcomeValues.pp+=r.ppRestored;outcomeValues.money+=r.moneyEarned;outcomeValues.loot+=r.supplies.reduce((sum,s)=>sum+s.quantity,0);
+   const {receipt:buff}=probe(seed,5,true);
+   assert.equal(buff.eventId,r.eventId);
+   assert.equal(buff.moneyEarned,r.moneyEarned+105);
+   if(r.eventGroup==="hazard"){assert.ok(buff.hpLost<=r.hpLost&&buff.hpLost>0);}else assert.equal(buff.hpLost,r.hpLost);
+ }
+ assert.equal(PYRAMID_EVENT_COUNT,18);assert.equal(Object.keys(tally).length,18);assert.equal(Object.keys(groups).length,5);
+ assert.ok(groups.hazard>120&&groups.hazard<240);assert.ok(groups.rare>10&&groups.rare<60);
+ console.log("Mystery event distribution",JSON.stringify({tally,groups,mean:Object.fromEntries(Object.entries(outcomeValues).map(([k,n])=>[k,Math.round(n/600*100)/100]))}));
+});
+
+test("Mystery events are deterministic without repeats until exhausted; persisted old runs preserve original three-result behavior",()=>{
+ for(let seed=1;seed<=20;seed++){
+   const p=fixture(),r=modern(p,seed);assert.equal(r.eventVersion,1);assert.ok(r.map.nodes.filter(n=>n.kind==="event").every(n=>n.label==="Mystery event"));
+   const old=JSON.parse(JSON.stringify(p)),o=old.tower.pyramid.run;delete o.eventVersion;delete o.eventHistory;
+   const visited=[];
+   for(let floor=2;floor<=29;floor++){
+     if(floor%10===0)continue;
+     r.phase="route";r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+     const node={id:floor+"-1-lane-0",kind:"event",floor,room:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+     const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;
+     pyramidBattleSetup(p,r,node.id,undefined,now);pyramidBattleSetup(saved,rr,node.id,undefined,now);
+     assert.equal(r.reward.roomReceipt.eventId,rr.reward.roomReceipt.eventId);
+     const id=r.reward.roomReceipt.eventId;
+     if(visited.length<18)assert.ok(!visited.includes(id));
+     assert.ok(!visited.slice(-3).includes(id));visited.push(id);
+     o.phase="route";o.floor=floor;o.act=r.act;o.actFloor=r.actFloor;o.nodes=[node];o.map.current=[node.id];
+     pyramidBattleSetup(old,o,node.id,undefined,now);
+     assert.ok(["Ancient shrine","Ancient trap","Hidden cache"].includes(o.reward.roomReceipt.title));assert.equal(o.reward.roomReceipt.eventId,undefined);
+   }
+   assert.equal(new Set(visited).size,18);assert.deepEqual(r.eventHistory.map(x=>x.id),visited);
+ }
+});
+
+test("actual authenticated Mystery event path persists receipt, no double claim or outside wallet mutation",{timeout:60000},async t=>{
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){
+   if(i!==0)return;p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{}};
+   const r=startPyramid(p,collectionBody,13,now);chooseBoon(p,r);
+   r.floor=5;r.actFloor=5;const node={id:"5-1-lane-1",kind:"event",label:"Mystery event",floor:5,room:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+ }});
+ const p=await f.ok("me",undefined,0),r=p.tower.pyramid.run;
+ const body={id:r.id,revision:r.revision,action:"choose",nodeId:r.nodes[0].id};
+ const next=await f.ok("pyramid/action",body,0),run=next.player.tower.pyramid.run,receipt=run.reward.roomReceipt;
+ assert.ok(receipt.eventId&&receipt.title&&receipt.description);assert.equal(next.player.money,p.money);
+ assert.equal(run.eventHistory.length,1);assert.equal(run.reward.floorAward.bpEarned,r.rewardEligible===false?0:PYRAMID_BP[4]);
+ assert.equal((await f.call("pyramid/action",body,0)).status,400);
+ const reload=await f.ok("me",undefined,0);assert.deepEqual(reload.tower.pyramid.run.reward.roomReceipt,receipt);assert.deepEqual(reload.tower.pyramid.run.eventHistory,run.eventHistory);
+});
+
+test("opted expedition Day Care map places one or two optional depth-appropriate rooms per Act without changing legacy maps",()=>{
+ for(let seed=1;seed<=80;seed++){
+  for(const act of [1,2,3]){
+   const p=fixture(),r=modern(p,seed);r.expeditionVersion=1;r.reserve=[];r.boons=[];r.phase="reward";r.floor=(act-1)*10;r.cleared=r.floor;
+   const old=structuredClone(p),o=old.tower.pyramid.run;delete o.expeditionVersion;
+   action(p,r,"descend");action(old,o,"descend");
+   const day=r.map.nodes.filter(n=>n.kind==="daycare");assert.ok(day.length>=1&&day.length<=2);
+   assert.ok(day.every(n=>n.floor>=3&&n.floor%10!==0));assert.equal(o.map.nodes.some(n=>n.kind==="daycare"),false);
+   assert.deepEqual(r.map.nodes.map(n=>[n.id,n.nextIds]),o.map.nodes.map(n=>[n.id,n.nextIds]));
+   for(const n of day){const original=o.map.nodes.find(x=>x.id===n.id);assert.ok(original&&original.kind!=="champion");}
+   assert.ok(r.map.nodes.some(n=>n.kind==="supply"));assert.ok(r.map.nodes.some(n=>n.kind==="recovery"));
+   const other=structuredClone(p);assert.deepEqual(other.tower.pyramid.run.map,r.map);
+  }
+ }
+});
+
+function dayCareFixture(seed=7,{reserve=true,floor=6}={}){
+ const p=fixture(),r=modern(p,seed);r.expeditionVersion=1;r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+ r.reserve=reserve?[r.team.pop()]:[];
+ if(reserve)r.team.push({...structuredClone(r.team[0]),id:"qa-daycare-active",species:"Pidgey",name:"Pidgey",masterySpecies:"Pidgey"});
+ const node={kind:"daycare",id:floor+"-1-lane-0",label:"Day Care",floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+ return {p,r,node};
+}
+
+test("Day Care reserve training is capped, triggers natural evolution, preserves injury and one service only",()=>{
+ const {p,r,node}=dayCareFixture(7,{floor:6}),reserve=r.reserve[0],before=structuredClone(p.party);
+ reserve.level=15;reserve.hp=4;const initialXP=reserve.earnedXP,previousMax=reserve.maxhp;
+ const saved=structuredClone(p),sr=saved.tower.pyramid.run;
+ pyramidBattleSetup(p,r,node.id,undefined,now);pyramidBattleSetup(saved,sr,node.id,undefined,now);
+ assert.deepEqual(r.reward.daycare,sr.reward.daycare);assert.equal(r.phase,"reward");
+ const offer=r.reward.daycare.train[0];assert.equal(offer.id,reserve.id);assert.equal(offer.levelAfter,18);
+ const bp=p.tower.bp,revision=r.revision;
+ assert.throws(()=>action(p,r,"daycare",{kind:"train",targetId:r.team[0].id}),/available|eligible/);
+ action(p,r,"daycare",{kind:"train",targetId:reserve.id});
+ assert.equal(reserve.level,18);assert.equal(reserve.species,"Ivysaur");assert.equal(reserve.earnedXP,initialXP+offer.xp);
+ assert.ok(reserve.hp<reserve.maxhp&&reserve.maxhp>=previousMax);
+ assert.equal(r.reward.daycare.claimed.levelAfter,18);assert.equal(r.reward.evolutionReceipts[0].to,"Ivysaur");
+ assert.equal(p.tower.bp,bp);assert.deepEqual(p.party,before);
+ assert.throws(()=>pyramidAction(p,{id:r.id,revision,expeditionVersion:1,action:"daycare",kind:"train",targetId:reserve.id},now),/already changed/);
+ assert.throws(()=>action(p,r,"daycare",{kind:"heal",targetId:reserve.id}),/no longer available/);
+ assert.deepEqual(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.daycare.claimed,r.reward.daycare.claimed);
+});
+
+test("Day Care move lesson uses legal persisted choices, explicit replacement and cannot revive or repeat",()=>{
+ const {p,r,node}=dayCareFixture(13,{floor:5}),m=r.team[0];
+ m.level=10;m.moves=["scratch","growl","ember","smokescreen"].map(id=>({id,pp:5,maxpp:5}));
+ m.hp=1;r.reserve[0].hp=0;
+ pyramidBattleSetup(p,r,node.id,undefined,now);
+ assert.ok(!r.reward.daycare.train.length&&!r.reward.daycare.heal.some(x=>x.id===r.reserve[0].id)&&!r.reward.daycare.teach.some(x=>x.id===r.reserve[0].id));
+ const offer=r.reward.daycare.teach.find(x=>x.id===m.id);assert.ok(offer&&offer.moves.length>0&&offer.moves.length<=3);
+ const move=offer.moves[0],before=structuredClone(m.moves);
+ assert.throws(()=>action(p,r,"daycare",{kind:"teach",targetId:m.id,move:"fissure",replace:"scratch"}),/offered legal/);
+ assert.throws(()=>action(p,r,"daycare",{kind:"teach",targetId:m.id,move}),/replace/);
+ assert.deepEqual(m.moves,before);
+ action(p,r,"daycare",{kind:"teach",targetId:m.id,move,replace:"growl"});
+ assert.equal(m.moves.length,4);assert.ok(m.moves.some(x=>x.id===move)&&!m.moves.some(x=>x.id==="growl"));assert.equal(r.reward.daycare.claimed.move,move);
+ assert.equal(r.reserve[0].hp,0);assert.throws(()=>action(p,r,"daycare",{kind:"teach",targetId:m.id,move}),/no longer available/);
+});
+
+test("Day Care restores exact bounded HP and PP, never revives, can skip with no reserve, and old run rejects node",()=>{
+ const {p,r,node}=dayCareFixture(7,{reserve:false,floor:5});
+ const m=r.team[0],fallen=r.team[1];m.hp=1;m.moves[0].pp=0;fallen.hp=0;
+ const old=structuredClone(p);delete old.tower.pyramid.run.expeditionVersion;
+ assert.throws(()=>pyramidBattleSetup(old,old.tower.pyramid.run,node.id,undefined,now),/unavailable/);
+ pyramidBattleSetup(p,r,node.id,undefined,now);assert.equal(r.reward.daycare.train.length,0);
+ const expected=r.reward.daycare.heal.find(x=>x.id===m.id),hp=m.hp,pp=m.moves.reduce((a,x)=>a+x.pp,0);
+ assert.ok(expected.hp>0&&expected.pp>0);assert.ok(!r.reward.daycare.heal.some(x=>x.id===fallen.id));
+ action(p,r,"daycare",{kind:"heal",targetId:m.id});
+ assert.equal(m.hp-hp,expected.hp);assert.equal(m.moves.reduce((a,x)=>a+x.pp,0)-pp,expected.pp);assert.equal(fallen.hp,0);assert.ok(r.reserve.includes(fallen));
+ const next=dayCareFixture(7,{reserve:false,floor:5});pyramidBattleSetup(next.p,next.r,next.node.id,undefined,now);
+ action(next.p,next.r,"skipDaycare");assert.ok(next.r.reward.daycare.skipped);
+ assert.throws(()=>action(next.p,next.r,"daycare",{kind:"heal",targetId:next.r.team[0].id}),/no longer available/);
+});
+
+test("actual authenticated Day Care room selection and service persists across reload without double rewards",{timeout:60000},async t=>{
+ const f=await battleRoomFixture(fn=>t.after(fn),{seedPlayer(p,i){
+  if(i!==0)return;p.regionChampions=["kanto","johto","hoenn","sinnoh"];p.tower={bp:0,best:0,symbols:{}};
+  const r=startPyramid(p,collectionBody,13,now);chooseBoon(p,r);
+  r.expeditionVersion=1;r.reserve=[r.team.pop()];r.team.push({...structuredClone(r.team[0]),id:"qa-daycare-active",species:"Pidgey",name:"Pidgey",masterySpecies:"Pidgey"});r.floor=6;r.actFloor=6;r.reserve[0].level=15;r.reserve[0].hp=4;
+  const node={id:"6-1-lane-1",kind:"daycare",label:"Day Care",floor:6,room:1,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+ }});
+ const before=await f.ok("me",undefined,0),r=before.tower.pyramid.run;
+ const chooseBody={id:r.id,revision:r.revision,expeditionVersion:1,action:"choose",nodeId:r.nodes[0].id};
+ const opened=await f.ok("pyramid/action",chooseBody,0),run=opened.player.tower.pyramid.run,offer=run.reward.daycare.train[0];
+ assert.ok(offer);const body={id:run.id,revision:run.revision,expeditionVersion:1,action:"daycare",kind:"train",targetId:offer.id};
+ const result=await f.ok("pyramid/action",body,0),after=result.player.tower.pyramid.run;
+ assert.equal(after.reserve[0].species,"Ivysaur");assert.equal(after.reward.daycare.claimed.levelAfter,18);
+ assert.equal(result.player.money,before.money);assert.equal(result.player.tower.bp,opened.player.tower.bp);
+ assert.equal((await f.call("pyramid/action",body,0)).status,400);
+ assert.deepEqual((await f.ok("me",undefined,0)).tower.pyramid.run.reward.daycare.claimed,after.reward.daycare.claimed);
+});
+
+test("Champions restore every surviving active and reserve only between Acts",()=>{
+ for(const floor of [9,10,20,30]){
+   const p=fixture(),r=startPyramid(p,{...collectionBody,expeditionVersion:1},floor+13,now);chooseBoon(p,r);r.boons=[];r.relics=[];
+   r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+   const alive={...structuredClone(r.team[0]),id:"qa-recovery-reserve",species:"Pidgey",name:"Pidgey",masterySpecies:"Pidgey",hp:1,status:"par",sleepTime:0};
+   const fainted={...structuredClone(r.team[0]),id:"qa-fainted-reserve",species:"Rattata",name:"Rattata",masterySpecies:"Rattata",hp:0};
+   for(const m of [...r.team,alive,fainted])for(const move of m.moves)move.pp=1;
+   r.reserve=[alive,fainted];r.team[0].hp=1;r.team[0].status="par";
+   const kind=floor===9?"trainer":"champion",node={id:floor+"-1-lane-0",kind,floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+   win(p,r,choose(p,r,node));const receipt=r.reward.championRecovery;
+   if(floor===10||floor===20){
+    assert.equal(receipt.survivors,4);assert.equal(receipt.fainted,1);assert.ok(receipt.hpRestored>0);assert.ok(receipt.ppRestored>0);assert.ok(receipt.statusCured>0);
+    assert.ok([...r.team,...r.reserve].filter(m=>m.hp>0).every(m=>m.hp===m.maxhp&&!m.status&&m.moves.every(x=>x.pp===x.maxpp)));
+    assert.deepEqual(r.reward.summary.championRecovery,receipt);
+    assert.equal(r.history.filter(x=>x.detail?.kind==="championRecovery").length,1);
+    assert.deepEqual(JSON.parse(JSON.stringify(p)).tower.pyramid.run.reward.championRecovery,receipt);
+   }else{assert.equal(receipt,undefined);assert.ok(alive.hp<alive.maxhp);}
+   assert.equal(fainted.hp,0);assert.ok(fainted.moves.every(x=>x.pp===1));
+ }
+});
+
+test("new expedition relic reward rules: two Elite choices, three Act I/II Champions; previously saved summit journal persists",()=>{
+ function start(seed=18,legacy=false){const p=fixture(),r=startPyramid(p,{...collectionBody,expeditionVersion:1},seed,now);assert.equal(r.relicRewardVersion,1);if(legacy)delete r.relicRewardVersion;chooseBoon(p,r);return {p,r};}
+ for(const [floor,kind,count] of [[4,"elite",2],[10,"champion",3],[20,"champion",3],[30,"champion",3]]){
+   const {p,r}=start(floor+13);if(floor===30)delete r.refinementVersion;r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+   const node={id:floor+"-1-lane-0",kind,floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+   const owned=structuredClone(PYRAMID_RELICS[0]);r.relics.push(owned);
+   win(p,r,choose(p,r,node));leaveDraft(p,r);
+   const offers=r.reward.relicOffers;assert.equal(offers.length,count);assert.equal(r.reward.relicSource,kind);assert.equal(new Set(offers.map(x=>x.id)).size,count);assert.ok(!offers.some(x=>x.id===owned.id));
+   const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;assert.deepEqual(rr.reward.relicOffers,offers);
+   action(saved,rr,"relic",{relicId:offers[0].id});assert.equal(saved.tower.pyramid.relicJournal[offers[0].id],1);assert.equal(rr.reward.relicOffers.length,0);assert.throws(()=>action(saved,rr,"relic",{relicId:offers[1].id}),/offered/);
+   if(floor===30){action(saved,rr,"descend");assert.equal(saved.tower.pyramid.run,null);assert.equal(saved.tower.pyramid.relicJournal[offers[0].id],1);}
+ }
+ for(const [floor,count] of [[10,2],[20,2],[30,0]]){
+   const {p,r}=start(floor,true);r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=10;
+   const node={id:floor+"-1-lane-0",kind:"champion",floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];win(p,r,choose(p,r,node));assert.equal(r.reward.relicOffers.length,count);
+ }
+});
+
+test("every modern Mystery Event has a seeded 1-in-8 relic roll, including early floors, while legacy rules stay intact",()=>{
+ const counts={};
+ for(const floor of [1,2,3,12,29]){
+   let found=0;
+   for(let seed=1;seed<=320;seed++){
+     const p=fixture(),r=startPyramid(p,{...collectionBody,expeditionVersion:1},seed,now);chooseBoon(p,r);r.floor=floor;r.act=Math.ceil(floor/10);r.actFloor=(floor-1)%10+1;
+     const node={id:floor+"-1-lane-0",kind:"event",floor,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];
+     const saved=JSON.parse(JSON.stringify(p)),rr=saved.tower.pyramid.run;
+     pyramidBattleSetup(p,r,node.id,undefined,now);pyramidBattleSetup(saved,rr,node.id,undefined,now);
+     assert.deepEqual(rr.reward.relicOffers,r.reward.relicOffers);
+     if(r.reward.relicOffers.length){found++;assert.equal(r.reward.relicOffers.length,2);assert.equal(r.reward.relicSource,"event");assert.equal(new Set(r.reward.relicOffers.map(x=>x.id)).size,2);}
+   }
+   counts[floor]=found;assert.ok(found>=18&&found<=65,"Rare roll should approximate 12.5%, floor "+floor+": "+found+"/320");
+ }
+ const p=fixture(),r=startPyramid(p,{...collectionBody,expeditionVersion:1},8,now);delete r.relicRewardVersion;chooseBoon(p,r);r.floor=2;r.actFloor=2;
+ const node={id:"2-1-lane-0",kind:"event",floor:2,room:1,column:0,nextIds:[]};r.nodes=[node];r.map.current=[node.id];pyramidBattleSetup(p,r,node.id,undefined,now);assert.deepEqual(r.reward.relicOffers,[]);
+ console.log("Event relic rolls across 320 seeded draws per floor:",counts);
+});
+
+test("expedition reward log snapshots the claimed recipient, persists after ascending, and upgrades only a still-present legacy receipt",()=>{
+ const p=fixture(),r=modern(p,2),node=r.nodes.find(n=>["wild","trainer"].includes(n.kind));
+ assert.ok(node);win(p,r,choose(p,r,node));
+ if(r.reward.catch||r.reward.recruit)action(p,r,"skipCatch");
+ const target=r.team[1],floor=r.floor;
+ r.reward.draftOffers=[{id:"log-black-belt",kind:"held",item:"blackbelt",label:"Black Belt",rarity:"common",targets:[target.id]}];
+ draftPick(p,r,r.reward.draftOffers[0]);
+ const row=r.history.find(x=>x.detail?.kind==="reward");
+ assert.equal(row.floor,floor);assert.equal(row.detail.reward.target.species,target.species);assert.equal(row.detail.reward.targetName,target.name);
+ assert.equal(row.detail.reward.item,"blackbelt");assert.deepEqual(JSON.parse(JSON.stringify(row)),row);
+ // Introduce the old-format row to simulate an expedition already saved before the update.
+ delete row.detail;
+ action(p,r,"descend");
+ const logged=r.history.filter(x=>x.floor===floor&&x.text==="Chose reward: Black Belt.");
+ assert.equal(logged.length,1);assert.equal(logged[0].detail.reward.target.species,target.species);
+ assert.equal(r.floor,floor+1);assert.equal(r.reward,null);
+ assert.deepEqual(JSON.parse(JSON.stringify(logged[0])),logged[0]);
 });

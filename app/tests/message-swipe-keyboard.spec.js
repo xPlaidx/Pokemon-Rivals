@@ -87,10 +87,10 @@ async function checkCover(page,dialog,height,top,full) {
 async function edge(page,top,distance) {
  await page.mouse.move(5,top+70);await page.mouse.down();await page.mouse.move(5+distance,top+70,{steps:6});await page.mouse.up();
 }
-async function touchEdge(page,top,distance,cancel=false) {
+async function touchEdge(page,top,distance,cancel=false,x=5,y=top+70) {
  const cdp=await page.context().newCDPSession(page);
- await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:5,y:top+70}]});
- for(let i=1;i<=5;i++) await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:5+distance*i/5,y:top+70}]});
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+ for(let i=1;i<=5;i++) await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+distance*i/5,y}]});
  await cdp.send("Input.dispatchTouchEvent",{type:cancel?"touchCancel":"touchEnd",touchPoints:[]});
  await cdp.detach();
 
@@ -115,7 +115,7 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  await expect.poll(()=>dialog.evaluate(el=>getComputedStyle(el).transform)).toBe("none");
  // This committed edge gesture immediately returns to the live inbox
  // without dropping the keyboard or the conversation's draft.
- await touchEdge(page,top,160);
+ await touchEdge(page,top,160,false,Math.floor(width*.36),top+80);
  const search=dialog.getByRole("searchbox",{name:"Search conversations"});
  await expect(search).toBeVisible();
  await expect(search).toBeFocused();
@@ -146,10 +146,12 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  await openChat(dialog);
  await compose.focus();
  await keyboard(page,keyboardHeight,top,"up");
- await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await dialog.getByRole("button",{name:"Back to conversations",exact:true}).click();
  await expect(dialog).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>document.activeElement?.matches("input,textarea"))).toBe(false);
  await keyboard(page,null,0,"down");
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await dialog.getByRole("button",{name:"Back",exact:true}).click();
  await expect(dialog).toHaveCount(0);
  await expect(move).toHaveAttribute("aria-label",moveLabel);
  // A second full-screen edge gesture on the inbox returns to the still-live
@@ -160,6 +162,43 @@ for (const {width,height,keyboardHeight,top} of [{width:393,height:852,keyboardH
  await expect(dialog).toHaveCount(0);
  await expect(move).toHaveAttribute("aria-label",moveLabel);
  expect(writes.filter(path=>/^(battle|tower\/move|tower\/next|expedition|flee)$/.test(path))).toEqual([]);
+});
+
+test("UIKit edge callbacks retarget active editing and stale native edges cannot navigate twice",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ await page.addInitScript(()=>{
+  window.nativeCalls=[];window.webkit={messageHandlers:{rivalsMessageEditor:{postMessage(body){
+   window.nativeCalls.push(body);
+   const root=document.documentElement;
+   if(body.action==="open"||body.action==="transfer"){
+    window.nativeEditorId=body.id;root.dataset.rivalsMessageEditor="active";
+   }
+   if(body.action==="close"){
+    delete root.dataset.rivalsMessageEditor;
+    window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id:body.id,type:"closed"}}));
+   }
+  }}}};
+ });
+ const {dialog}=await enter(page);
+ await openChat(dialog);
+ const composer=dialog.getByRole("textbox",{name:"Message",exact:true});
+ await composer.tap();
+ await expect(composer).toHaveAttribute("data-native-editing","true");
+ await keyboard(page,460,0);
+ const id=await page.evaluate(()=>window.nativeEditorId);
+ const nativeEdge=id=>page.evaluate(id=>window.dispatchEvent(new CustomEvent("rivals:message-editor",{detail:{id,type:"edge-back"}})),id);
+ await nativeEdge(id);
+ const search=dialog.getByRole("searchbox",{name:"Search conversations"});
+ await expect(search).toHaveAttribute("data-native-editing","true");
+ await expect.poll(()=>page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="transfer").length)).toBe(1);
+ await nativeEdge(id);
+ await expect(search).toBeVisible();
+ await checkCover(page,dialog,460,0,852);
+ if(qa)await page.screenshot({path:`${qa}/native-edge-search.png`,scale:"css",animations:"disabled"});
+ await nativeEdge(await page.evaluate(()=>window.nativeEditorId));
+ await expect(dialog).toBeVisible();
+ await keyboard(page,null,0,"down");
+ await expect(dialog).toHaveCount(0);
 });
 
 test("native UIKit keeps its responder through the inbox swipe, retargets Search and retains the final draft",async({page})=>{
@@ -205,7 +244,7 @@ test("native UIKit keeps its responder through the inbox swipe, retargets Search
  await touchEdge(page,0,60,true);
  await expect(compose).toHaveAttribute("data-native-editing","true");
  expect(await page.evaluate(()=>window.nativeCalls.filter(x=>x.action==="transfer").length)).toBe(0);
- await touchEdge(page,0,170);
+ await touchEdge(page,0,170,false,125,165);
  const search=dialog.getByRole("searchbox",{name:"Search conversations"});
  await expect(search).toHaveAttribute("data-native-editing","true");
  await expect(search).toHaveValue("");
@@ -265,7 +304,7 @@ test("scrolled Home header stays put when Messages clips away, then unlocks",asy
 });
 
 
-test("a seasonal Home announcement waits until Messages closes and still appears",async({page})=>{
+test("a seasonal event stays on Home without interrupting Messages and opens on demand",async({page})=>{
  await page.setViewportSize({width:393,height:852});
  const {dialog}=await enter(page,true);
  await page.locator(".home-messages").tap();await expect(dialog).toBeVisible();await openChat(dialog);
@@ -277,11 +316,17 @@ test("a seasonal Home announcement waits until Messages closes and still appears
  await page.waitForTimeout(700);
  await expect(page.locator("dialog.world-event-announcement[open]")).toHaveCount(0);
  await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toBeVisible();
- await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await dialog.getByRole("button",{name:"Back to conversations",exact:true}).click();
+ await dialog.getByRole("button",{name:"Back",exact:true}).click();
  await expect(dialog).toHaveCount(0);
- const notice=page.locator("dialog.world-event-announcement[open]");
- await expect(notice.getByRole("heading",{name:"Winter Festival"})).toBeVisible();
- await notice.getByRole("button",{name:"Got it"}).click();await expect(notice).toHaveCount(0);
+ // The current release intentionally keeps seasonal notices on Home
+ // instead of opening interruptive popups after Messages closes.
+ await expect(page.locator("dialog.world-event-announcement[open]")).toHaveCount(0);
+ const events=page.getByRole("region",{name:"World Events"});
+ await events.getByRole("button",{name:/Winter Festival/}).click();
+ await expect(events.getByRole("heading",{name:"Winter Festival"})).toBeVisible();
+ await expect(events.getByText("How it works",{exact:true})).toBeVisible();
+ await events.getByRole("button",{name:"Back to events"}).click();
 });
 
 
@@ -511,7 +556,7 @@ test("returning from scrolled searched inbox preserves the actual destination an
  await expect(peek).toHaveCSS("visibility","visible");
  await expect(peek.locator("input")).toHaveValue("Trainer");
  await expect.poll(()=>peek.locator(".message-inbox-list").evaluate(el=>el.scrollTop)).toBe(scroll);
- await expect(peek.locator(".message-header-actions button")).toHaveCount(2);
+ await expect(peek.locator(".message-header-actions button")).toHaveCount(1);
  if(qa)await page.screenshot({path:`${qa}/scrolled-inbox-preview.png`,scale:"css"});
  await page.mouse.up();
  await expect(search).toBeVisible();await expect(search).toHaveValue("Trainer");
@@ -547,14 +592,15 @@ async function assertHeaderBadge(page,button,count,{minimum=44}={}) {
  });
  if(next!==null&&next>b.x)expect(r.x+r.width+2).toBeLessThanOrEqual(next+1);
 }
-for(const unreadCount of [1,106])test(`Battles header badge ${unreadCount} stays entirely inside the safe header at every size`,async({page})=>{
+for(const unreadCount of [1,106])test(`Friends card header badge ${unreadCount} stays entirely inside the safe header at every size`,async({page})=>{
  await page.setViewportSize({width:393,height:852});
  await enter(page,true,{unreadCount});
  await nav(page).getByRole("button",{name:/^Battles/}).click();
- const heading=page.locator(".battles-heading");
+ const heading=page.locator(".friends-heading");
  const button=heading.getByRole("button",{name:`Messages and groups, ${unreadCount} unread`});
  for(const {width,height} of [{width:320,height:650},{width:393,height:852},{width:852,height:393}]){
   await page.setViewportSize({width,height});
+  await button.scrollIntoViewIfNeeded();
   await assertHeaderBadge(page,button,unreadCount);
   if(qa)await page.screenshot({path:`${qa}/battles-${unreadCount}-${width}.png`,scale:"css",animations:"disabled"});
  }
@@ -565,7 +611,7 @@ for(const unreadCount of [1,106])test(`Battles header badge ${unreadCount} stays
 for(const unreadCount of [1,106])test(`active Battle Tower header badge ${unreadCount} keeps its top edge and existing envelope size`,async({page})=>{
  await page.setViewportSize({width:393,height:852});
  const {dialog,move,moveLabel}=await enter(page,false,{unreadCount});
- await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await dialog.getByRole("button",{name:"Back",exact:true}).click();
  await expect(dialog).toHaveCount(0);
  const button=page.locator(".battle-heading-actions").getByRole("button",{name:`Messages, ${unreadCount} unread`});
  for(const {width,height,minimum} of [{width:320,height:650,minimum:36},{width:393,height:852,minimum:44},{width:852,height:393,minimum:44}]){
@@ -575,7 +621,102 @@ for(const unreadCount of [1,106])test(`active Battle Tower header badge ${unread
  }
  await button.click();
  await expect(dialog).toBeVisible();
- await dialog.getByRole("button",{name:"Close messages",exact:true}).click();
+ await dialog.getByRole("button",{name:"Back",exact:true}).click();
  await expect(dialog).toHaveCount(0);
  await expect(move).toHaveAttribute("aria-label",moveLabel);
+});
+
+
+async function touchPath(page,x,y,dx,dy,{cancel=false,hold=0}={}){
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+ if(hold)await page.waitForTimeout(hold);
+ for(let n=1;n<=6;n++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx*n/6,y:y+dy*n/6}]});
+ await cdp.send("Input.dispatchTouchEvent",{type:cancel?"touchCancel":"touchEnd",touchPoints:[]});
+ await cdp.detach();
+}
+
+test("interior back swipes preserve scrolling, taps, editing, cancelled gestures and header hierarchy",async({page})=>{
+ await page.setViewportSize({width:393,height:852});
+ const {dialog}=await enter(page,true);
+ await page.locator(".home-messages").tap();
+ const inboxBack=dialog.getByRole("button",{name:"Back",exact:true});
+ await expect(inboxBack).toBeVisible();
+ await expect(dialog.getByRole("button",{name:"Close messages"})).toHaveCount(0);
+ if(qa)await page.screenshot({path:`${qa}/inbox-back-arrow.png`,scale:"css",animations:"disabled"});
+ await openChat(dialog);
+ const compose=dialog.getByRole("textbox",{name:"Message",exact:true});
+ const list=dialog.getByRole("log",{name:"Conversation"});
+ await expect(compose).toBeVisible();
+ await expect(dialog.getByRole("button",{name:"Close messages"})).toHaveCount(0);
+ await expect(dialog.getByRole("button",{name:"Back to conversations"})).toBeVisible();
+ if(qa)await page.screenshot({path:`${qa}/conversation-back-arrow.png`,scale:"css",animations:"disabled"});
+ const scroll=await list.evaluate(el=>el.scrollTop);
+ await touchPath(page,155,235,5,170);
+ await expect(compose).toBeVisible();
+ await expect.poll(()=>list.evaluate(el=>el.scrollTop)).toBeLessThan(scroll);
+ // Intentional leftward or short rightward swipes never navigate.
+ await touchPath(page,260,235,-150,0);
+ await expect(compose).toBeVisible();
+ await touchPath(page,120,235,49,0);
+ await expect(compose).toBeVisible();
+ await touchPath(page,120,235,160,0,{cancel:true});
+ await expect(compose).toBeVisible();
+ // Inputs own their touch gestures, so selecting or editing a draft is safe.
+ await compose.fill("Safe draft");
+ const box=await compose.boundingBox();
+ await touchPath(page,box.x+20,box.y+box.height/2,Math.min(130,box.width-30),0);
+ await expect(compose).toHaveValue("Safe draft");
+ await expect(compose).toBeVisible();
+ await compose.blur();
+ // Mouse text selection does not unintentionally navigate.
+ const message=list.locator(".friend-message p").last();
+ await message.scrollIntoViewIfNeeded();
+ const textBox=await message.boundingBox();
+ await page.mouse.move(textBox.x+6,textBox.y+8);await page.mouse.down();
+ await page.mouse.move(textBox.x+Math.min(120,textBox.width-4),textBox.y+8,{steps:6});await page.mouse.up();
+ await expect(compose).toBeVisible();
+ await page.evaluate(()=>window.getSelection()?.removeAllRanges());
+ // A real swipe from the message transcript, not a screen edge, reveals inbox.
+ await touchPath(page,122,230,175,0);
+ await expect(inboxBack).toBeVisible();
+ await expect(dialog.getByRole("searchbox",{name:"Search conversations"})).toBeVisible();
+ await openChat(dialog);
+ await expect(compose).toHaveValue("Safe draft");
+ await dialog.getByRole("button",{name:"Back to conversations"}).click();
+ await expect(inboxBack).toBeVisible();
+ // A real swipe from the middle of an inbox row returns to Home without opening the row.
+ const row=dialog.getByRole("button",{name:/Open conversation with Trainer Friend/});
+ const r=await row.boundingBox();
+ await touchPath(page,r.x+110,r.y+r.height/2,165,0);
+ await expect(dialog).toHaveCount(0);
+ await expect(page.locator(".page-home .topbar")).toBeVisible();
+ await page.locator(".home-messages").tap();
+ await expect(inboxBack).toBeVisible();await inboxBack.click();
+ await expect(dialog).toHaveCount(0);
+});
+
+test("long-press message actions and reaction taps win over an interior back swipe",async({page})=>{
+ const {dialog}=await enter(page,false,{includeGroup:true});
+ await dialog.getByRole("button",{name:/Open conversation with QA Group/}).click();
+ const bubble=dialog.getByText("Practice conversation 36",{exact:true});
+ await expect(bubble).toBeVisible();
+ const b=await bubble.boundingBox();
+ const x=b.x+Math.min(20,b.width/2), y=b.y+b.height/2;
+ // Hold to open the real group reaction tray. A later horizontal movement
+ // is reserved for this held gesture, not interpreted as a back swipe.
+ await touchPath(page,x,y,0,0,{hold:530});
+ const actions=dialog.getByRole("group",{name:"Message actions"});
+ await expect(actions).toBeVisible();
+ const target=actions.getByRole("button",{name:/^React /}).first();
+ await target.scrollIntoViewIfNeeded();
+ await expect(target).toBeInViewport();
+ await expect.poll(()=>target.evaluate(el=>{const r=el.getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("[data-gesture-lock]");})).toBe(true);
+ const a=await target.boundingBox();
+ await touchPath(page,a.x+a.width/2,a.y+a.height/2,105,0);
+ await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toBeVisible();
+ await expect(actions).toBeVisible();
+ await target.tap();
+ await expect(actions).toHaveCount(0);
+ await expect(dialog.getByRole("textbox",{name:"Message",exact:true})).toBeVisible();
 });

@@ -222,7 +222,10 @@ export const activeView = (mon, own) =>
       }
     : null;
 // The log as the screen's list of things that happened (moves, hits, faints, switches, messages), as `side` sees them.
-export function battleEvents(b, side) {
+export function battleEvents(b, side, teammate = null) {
+  // Quads already exposes exact ally HP in the active snapshot; match that
+  // visibility for its public animation stream without revealing either foe.
+  const exactHp = (actor) => actor === side || (teammate != null && actor === teammate);
   return b.log
       .flatMap((line, id) => {
         const parts = line.split("|");
@@ -409,23 +412,23 @@ export function battleEvents(b, side) {
             ...(kind === "move" ? { targetType: Dex.moves.get(parts[3] || "")?.target, ...(isSequentialGen4Spread(b, (b.dex || Dex).moves.get(parts[3] || "")) ? { sequentialSpread: true } : {}), targetName: parts[4]?.split(": ")[1], preparing, ...(parts.includes("[still]") && !preparing && !immediateRelease ? { still: true } : {}) } : {}),
             // The target's HP right after this hit ("63/110"; a foe's is out of 100, as in the snapshot), so a turn with two
             // hits on one Pokémon can show each bar step instead of jumping to the end.
-            ...(kind === "-heal" ? damageHp(parts[3], parts[2]?.slice(0, 2) === side) : {}),
-            ...(kind === "-damage" ? { ...damageHp(parts[3], parts[2]?.slice(0, 2) === side), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(parts, side) } : {}) } : {}),
+            ...(kind === "-heal" ? damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))) : {}),
+            ...(kind === "-damage" ? { ...damageHp(parts[3], exactHp(parts[2]?.slice(0, 2))), ...(parts.some((x) => x.startsWith("[from]")) ? { residual: true, residualText: residualNarration(parts, side) } : {}) } : {}),
             // Who came out, as the log says it ("Species, L50, M, shiny"), so the screen draws that Pokémon even when
             // the battle state has already moved on to the next one.
             details: kind === "switch" ? parts[3] : undefined,
             nick: kind === "switch" ? parts[2]?.split(": ")[1] : undefined,
             // Its HP as it came in (before anything that hit it later in the same turn), same form as a damage event.
-            ...(kind === "switch" ? {...damageHp(parts[4], parts[2]?.slice(0, 2) === side), ...(parts[4]?{statusAfter:String(parts[4]).match(/\b(psn|tox|par|slp|frz|brn)\b/)?.[1]||""}:{})} : {}),
+            ...(kind === "switch" ? {...damageHp(parts[4], exactHp(parts[2]?.slice(0, 2))), ...(parts[4]?{statusAfter:String(parts[4]).match(/\b(psn|tox|par|slp|frz|brn)\b/)?.[1]||""}:{})} : {}),
           },
         ];
       })
       .slice(-80);
 }
-export function snapshot(b, side = "p1") {
+export function snapshot(b, side = "p1", foeSide = side === "p1" ? "p2" : "p1") {
   useBasePP(b);
   const s = b[side],
-    enemy = b[side === "p1" ? "p2" : "p1"];
+    enemy = b[foeSide];
   const a = s.active[0],
     e = enemy.active[0];
   return {

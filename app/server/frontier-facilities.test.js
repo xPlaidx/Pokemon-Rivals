@@ -74,7 +74,7 @@ test("a Factory run: 6 rentals, choose 3, then opponents that never share your s
   assert.throws(() => pickFactoryTeam(p, [0, 0, 1]), /3 different/);
   assert.throws(() => beginFactoryBattle(p), /rentals first/);
   assert.match(facilityEntryProblem(p, "factory", null), /already have a streak/);
-  assert.match(facilityEntryProblem(p, "hall", ["a"]), /already have a streak/);
+  assert.equal(facilityEntryProblem(p, "hall", ["a"]), null);
   pickFactoryTeam(p, [5, 0, 3]);
   assert.deepEqual(run.team, [run.rentals[5], run.rentals[0], run.rentals[3]]);
   beginFactoryBattle(p);
@@ -439,7 +439,7 @@ test("an account plays the Factory and the Hall through the server", async (t) =
   assert.equal(r.data.battle, null);
   assert.equal(r.data.player.tower.factory.run.rentals.length, 6);
   assert.equal((await call("factory/start", {})).status, 400);
-  assert.equal((await call("hall/start", { ids: ["s0"] })).status, 400, "one streak at a time");
+  assert.equal((await call("hall/start", { ids: ["s0"] })).status, 200, "a separate facility may run alongside the Factory");
   assert.equal((await call("factory/pick", { indexes: [0, 1] })).status, 400);
   r = await call("factory/pick", { indexes: [1, 3, 5] });
   assert.equal(r.status, 200);
@@ -459,9 +459,7 @@ test("an account plays the Factory and the Hall through the server", async (t) =
   assert.equal(left.status, 200);
   assert.equal(left.data.tower.factory.run, null);
 
-  r = await call("hall/start", { ids: ["s0"] });
-  assert.equal(r.status, 200);
-  assert.equal(r.data.battle, null);
+  assert.ok(left.data.tower.hall.run, "retiring the Factory preserves the Hall streak");
   assert.equal((await call("hall/next", { type: "Fairy" })).status, 400);
   r = await call("hall/next", { type: "Water" });
   assert.equal(r.status, 200);

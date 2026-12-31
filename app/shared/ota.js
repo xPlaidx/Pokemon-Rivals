@@ -1,4 +1,4 @@
-// Over-the-air Ad Hoc install: the pieces shared by the publish script (on the Mac) and the server (on the game server).
+// Over-the-air Ad Hoc install: the pieces shared by the publish script (on the Mac) and the server (on release host).
 // Pure functions only, so both can use them.
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);

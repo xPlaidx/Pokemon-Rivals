@@ -1,4 +1,4 @@
-import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds, frontierRosterProblem } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam, DOUBLES_ROSTER_COUNT, doublesDeckIndex } from "./frontier-doubles-rosters.js";
@@ -236,11 +236,12 @@ export function towerEntryProblem(p, ids, now = Date.now(), builds = null, forma
   const size = formatTeamSize(format);
   if (!towerOpen(p)) return towerLive() ? "The Battle Tower opens when you become Kanto Champion." : "The Battle Tower is not open yet.";
   const t = towerOf(p);
-  if (t.run || t.factory?.run || t.hall?.run || t.castle?.run || t.arcade?.run || t.pyramid?.run) return "You already have a streak going.";
+  if (t.run) return "You already have a Battle Tower streak going.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== size) return `Choose ${size} different Pokémon.`;
   const team = ids.map((id) => p.party.find((c) => c.id === id));
   if (team.some((c) => !c)) return "Choose Pokémon from your collection.";
+  const reserved = frontierRosterProblem(p, ids, "tower"); if (reserved) return reserved;
   if (ids.some(id => daycareIds(p).includes(id))) return "A chosen Pokémon is at the Day Care.";
   if (new Set(team.map((c) => c.species)).size < team.length) return "No two Pokémon may be the same species.";
   const held = team.map((c) => effectiveItem(p, c, builds?.[c.id])).filter(Boolean);
@@ -275,8 +276,8 @@ export function towerPlayerTeam(p, run, toSet) {
   if (run.season?.ranked && run.seasonSets) return structuredClone(run.seasonSets);
   return run.team.map((m) => friendBattleSet(toSet(applyBuild(p, p.party.find((c) => c.id === m.id), m.build))));
 }
-export function applyTowerState(b, run) {
-  for (const mon of b.p1.pokemon) {
+export function applyTowerState(b, run, side = "p1") {
+  for (const mon of b[side].pokemon) {
     const st = run.team.find((m) => m.id === mon.set.rivalsId)?.state;
     if (!st) continue;
     mon.hp = Math.max(0, Math.min(mon.maxhp, st.hp));
@@ -289,7 +290,7 @@ export function applyTowerState(b, run) {
     }
     for (const slot of new Set([...mon.moveSlots, ...mon.baseMoveSlots])) if (st.pp?.[slot.id] != null) slot.pp = Math.max(0, Math.min(slot.maxpp, st.pp[slot.id]));
   }
-  b.p1.pokemonLeft = b.p1.pokemon.filter((m) => !m.fainted).length;
+  b[side].pokemonLeft = b[side].pokemon.filter((m) => !m.fainted).length;
   if (b.requestState && !b.ended) b.makeRequest(b.requestState);
 }
 // Creates the battle entry's opposing side; both engines call this with their own Battle class and set builder.
@@ -319,12 +320,18 @@ export const TOWER_ENVIRONMENT = { background: "building", location: "Battle Tow
 // What the screen needs about the battle in progress.
 export const towerBattleView = (e) => ({ kind: "trainer", trainer: e.trainer, ...(e.trainer?.visiting ? {opponentAvatar:e.trainer.avatar} : {}), tower: { battle: e.towerBattle, ...(e.result?.tower ? { result: e.result.tower } : {}) } });
 
-export const grantBattlePoints = (p, bp, now = Date.now()) => {
+// Reserve earnings against the shared daily allowance at the time they
+// become secure. Pyramid delays wallet credit until the expedition ends.
+export const reserveBattlePoints = (p, bp, now = Date.now()) => {
   const t = towerOf(p);
   const room = p.simulated ? bp : Math.min(bp, bpLeftToday(p, now));
   if (room <= 0) return 0;
-  t.bp = (t.bp || 0) + room;
   if (!p.simulated) t.daily = { day: day(now), bp: (t.daily?.day === day(now) ? t.daily.bp : 0) + room };
+  return room;
+};
+export const grantBattlePoints = (p, bp, now = Date.now()) => {
+  const room = reserveBattlePoints(p, bp, now);
+  if(room>0) { const t=towerOf(p); t.bp=(t.bp||0)+room; }
   return room;
 };
 // Call after each turn: records the result once the battle is over. Returns true when it just settled.

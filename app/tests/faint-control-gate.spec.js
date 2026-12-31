@@ -119,11 +119,17 @@ for(const speed of [0.5,1,1.5,2,3])test(`wild KO reveals only after presentation
  }
  await expect(replacement(page)).toBeVisible({timeout:25000});
  await expect(controls(page)).not.toHaveAttribute("inert","");
+ // Singles keep the accessible instruction but the cartridge narration is
+ // the only visible prompt; no transient heading shifts the list.
+ expect(await replacement(page).evaluate(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,clip:getComputedStyle(el).clip}))).toEqual({w:1,h:1,clip:"rect(0px, 0px, 0px, 0px)"});
+ await expect(page.locator(".battle-message")).toContainText(/Choose your next\s+Pokémon/i);
  await shot(page,label+"-choice");
  await finishSampling(page,label);
  const reserve=controls(page).locator(".switch-row:not([disabled])").first();
  await expect(reserve).toBeEnabled();await reserve.click();
  await expect(ownMove(page)).toBeEnabled({timeout:20000});
+ await expect(replacement(page)).toHaveCount(0);
+ await shot(page,label+"-ready");
 });
 test("Frontier KO keeps controls through faint then opens replacement",async({page})=>{
  test.setTimeout(55000);

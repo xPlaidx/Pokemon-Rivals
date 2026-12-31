@@ -162,7 +162,7 @@ function FriendCard({ f, busy, canBattle, waiting, onBattle, onRemove, onClose, 
 
 // Friends list first, then requests, battle rules and adding a friend. Tap a friend to see their trainer card.
 
-export function FriendsPanel({ player, myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onHeadToHead, spectatorApi, unread = [] }) {
+export function FriendsPanel({ player, myName, onCopyName, data, busy, canChallenge, openChallengeWith, onRequest, onRespond, onCancel, onRemove, onChallenge, onTrade, onSaveWishlist, onMessage, onHeadToHead, spectatorApi, unread = [], unreadCount = 0 }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState("");
   const [adding, setAdding] = useState(null);
@@ -183,7 +183,7 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
   const unreadFor = name => unread.find(r => r.friend === name)?.count || 0;
   const tip = useTip("friends", { ready: loaded });
   const onlineCount = friends.filter((f) => f.online).length;
-  const showAdd = adding ?? (!collapsed && loaded && friends.length === 0);
+  const showAdd = !collapsed && (adding ?? (loaded && friends.length === 0));
   return (
     <section className="panel friends-panel">
       <TipPopup
@@ -206,10 +206,8 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
           </button>
         </h3>
         <div className="friends-heading-actions">
-          {onSaveWishlist && <button type="button" className="btn secondary friends-wishlist-button"
-            onClick={() => setEditingWishlist(true)}>
-            <Icon name="handshake" size={15} /> <span>Wishlist</span>
-          </button>}
+          {onMessage && <MessageButton count={unreadCount} label="Messages and groups" icon="mail"
+            className="btn secondary friends-messages-button" onClick={() => onMessage("")} />}
           <button type="button" className="btn secondary friends-add-button" aria-expanded={showAdd}
             onClick={() => { if (collapsed) toggleFriends(); setAdding(!showAdd); }}>
             {showAdd ? "Close" : "+ Add"}
@@ -218,11 +216,6 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
       </div>
 
       <div id={bodyId} className="friends-body" hidden={collapsed}>
-      {onSaveWishlist && !!data.tradeWishlist?.length && (
-        <div className="trade-wishlist-own" role="group" aria-label="Pokémon on your wishlist">
-          <TradeWishlistPicks ids={data.tradeWishlist} />
-        </div>
-      )}
       {!!data.liveBattles?.length && <div className="friend-live-battles" aria-label="Friends battling">
         {data.liveBattles.map((battle) => <div key={battle.id}>
           <span><strong>{battle.trainers.join(" vs. ")}</strong><small>Live friend battle</small></span>
@@ -330,12 +323,6 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
         </div>
       )}
 
-      </div>
-      {editingWishlist && onSaveWishlist && (
-        <TradeWishlistDialog player={player} initial={data.tradeWishlist} onSave={onSaveWishlist} onClose={() => setEditingWishlist(false)} />
-      )}
-      {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} onClose={() => setWatching(null)} />}
-
       {showAdd && (
       <div className="friends-add">
         {myName && (
@@ -379,6 +366,22 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
         </form>
       </div>
       )}
+
+      {onSaveWishlist && (
+        <div className="trade-wishlist-own">
+          <button type="button" className="btn secondary friends-wishlist-button" onClick={() => setEditingWishlist(true)}>
+            <Icon name="handshake" size={15} /> <span>Wishlist</span>
+          </button>
+          {!!data.tradeWishlist?.length && <div role="group" aria-label="Pokémon on your wishlist">
+            <TradeWishlistPicks ids={data.tradeWishlist} />
+          </div>}
+        </div>
+      )}
+      </div>
+      {editingWishlist && onSaveWishlist && (
+        <TradeWishlistDialog player={player} initial={data.tradeWishlist} onSave={onSaveWishlist} onClose={() => setEditingWishlist(false)} />
+      )}
+      {watching && spectatorApi && <SpectatorView id={watching} api={spectatorApi} me={myName} onClose={() => setWatching(null)} />}
 
       {selected && (
         <FriendCard

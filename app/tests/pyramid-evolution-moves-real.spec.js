@@ -49,6 +49,16 @@ test("Live Pyramid victory: catch decision, normal reward, evolution move per me
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0)return;const r=stage(p,"wild");r.team[0].level=18;r.team[0].hp=r.team[0].maxhp=55;r.team[1].level=r.team[2].level=15;r.team[1].moves=["scratch","growl","ember","smokescreen"].map(row);r.team[1].learned=r.team[1].moves.map(m=>m.id);}});
  await ui(page,f);const result=await combat(page,f);
  await expect(result).toBeVisible();await expect(result.getByRole("region",{name:"Pokémon evolved"})).toContainText("Charmander → Charmeleon");await expect(evo(page)).toHaveCount(0);
+ await expect(result.getByText("Secured now",{exact:true})).toHaveCount(0);
+ await expect(result.getByText("Loot & growth choices",{exact:true})).toHaveCount(0);
+ const stats=result.getByLabel("Stat increases",{exact:true});await expect(stats).toHaveCount(2);
+ for(const size of [{width:393,height:852},{width:320,height:568},{width:852,height:393}]){
+  await page.setViewportSize(size);
+  expect(await stats.evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1&&[...e.children].every(c=>c.scrollWidth<=c.clientWidth+1)))).toBe(true);
+  if(size.width===393&&process.env.PYRAMID_QA)await result.getByRole("region",{name:"Pokémon evolved"}).screenshot({path:process.env.PYRAMID_QA+"/evolution-summary-grid.png",scale:"css",animations:"disabled"});
+ }
+ await page.setViewportSize({width:393,height:852});
+
  const start=await readRun(f);expect(start.reward.evolutionMoveOffers).toHaveLength(2);
  await expect(result.getByRole("button",{name:"Continue",exact:true})).toBeDisabled();
  await result.getByRole("button",{name:"Leave wild Pokémon"}).click();
@@ -64,12 +74,22 @@ test("Live Pyramid victory: catch decision, normal reward, evolution move per me
  // from the growth screen without replaying either the catch or draft.
  await page.reload({waitUntil:"domcontentloaded"});await open(page);
  await expect(evo(page)).toBeVisible({timeout:20000});expect((await readRun(f)).reward.evolutionMoveOffers).toEqual(before.reward.evolutionMoveOffers);
- await evo(page).getByRole("button",{name:"Choose "+moveName(move),exact:true}).click();await expect(evo(page)).toContainText("Replace one move");await photo(page,"evolution-replacement");
+ await evo(page).getByRole("button",{name:"Choose "+moveName(move),exact:true}).click();await expect(evo(page)).toContainText("Replace one move");const comparison=evo(page).getByLabel("Move comparison");
+ await expect(comparison.locator(".move-card-surface .move-card-heading")).toHaveCount(5);
+ await expect(comparison.locator(".move-card-type")).toHaveCount(5);
+ await expect(comparison.locator(".move-stats")).toHaveCount(5);
+ for(const [width,height] of [[320,568],[852,393],[393,852]]){
+  await page.setViewportSize({width,height});
+  expect(await comparison.evaluate(el=>[el,...el.querySelectorAll(".move-card-surface")].every(n=>n.scrollWidth<=n.clientWidth+1))).toBe(true);
+  await photo(page,width===393?"evolution-replacement":"evolution-replacement-"+width);
+ }
+ await evo(page).getByRole("button",{name:moveName(mon.moves[1].id),exact:true}).click();
+ await expect(evo(page).getByLabel("Move comparison")).toContainText("Current");
  await evo(page).getByRole("button",{name:"Replace "+moveName(mon.moves[1].id)+" with "+moveName(move),exact:true}).click();
  await expect(evo(page)).toContainText("Squirtle → Wartortle");await photo(page,"evolution-second-member");
  await evo(page).getByRole("button",{name:"Skip evolution move"}).click();await expect(evo(page)).toHaveCount(0);
  const after=await readRun(f),learned=after.team.find(m=>m.id===mon.id);expect(learned.moves[1].id).toBe(move);expect([learned.moves[0],...learned.moves.slice(2)]).toEqual([mon.moves[0],...mon.moves.slice(2)]);expect(after.reward.draftSkipped).toBe(true);expect(after.reward.evolutionMoveReceipts).toHaveLength(2);expect(after.bankedBP+after.unbankedBP).toBe(before.bankedBP+before.unbankedBP);expect(after.money).toBe(before.money);
- await expect(page.getByRole("button",{name:/Descend to Floor 7/})).toBeEnabled();
+ await expect(page.getByRole("button",{name:/Ascend to Floor 7/})).toBeEnabled();
  }finally{for(const fn of cleanup.reverse())await fn()}
 });
 test("Manual evolution using a shard reopens independent move dialog and preserves ordinary reward",async({page})=>{
@@ -77,7 +97,11 @@ test("Manual evolution using a shard reopens independent move dialog and preserv
  const f=await battleRoomFixture(fn=>cleanup.push(fn),{seedPlayer(p,i){if(i!==0)return;const r=stage(p,"trainer",["Mewtwo","Eevee","Squirtle"]);r.team[0].level=18;r.team[1].level=15;r.team[1].moves=["tackle","tailwhip"].map(row);r.team[1].learned=r.team[1].moves.map(x=>x.id);r.supplies.evolutionToken=2;
  const setup=pyramidBattleSetup(p,r,r.nodes[0].id),b=new Battle({formatid:"gen4customgame",seed:[1,2,3,4]});b.setPlayer("p1",{name:p.name,team:setup.playerTeam});b.setPlayer("p2",{name:"CPU",team:setup.opponentTeam});useBasePP(b);applyPyramidConditions(b,r);for(const m of b.p2.pokemon){m.hp=0;m.fainted=true;}b.win("p1");settlePyramidBattle(p,{battle:b});b.destroy();act(p,r,"skipDraft");}});
  await ui(page,f);
- const before=await readRun(f);await page.getByRole("button",{name:/Eevee → Vaporeon/}).click();
+ const before=await readRun(f);
+ const choices=page.locator(".pyramid-growth[data-priority-action=true]");await expect(choices).toContainText("Growth choices");
+ expect(await choices.evaluate(el=>{const next=document.querySelector(".pyramid-progress-actions,.pyramid-connected-map");return !!next&&Boolean(el.compareDocumentPosition(next)&Node.DOCUMENT_POSITION_FOLLOWING);})).toBe(true);
+ await photo(page,"growth-before-map");
+ await page.getByRole("button",{name:/Eevee → Vaporeon/}).click();
  await expect(evo(page)).toBeVisible();await expect(evo(page)).toContainText("Vaporeon");await photo(page,"manual-evolution-choice");
  const r=await readRun(f),o=r.reward.evolutionMoveOffers[0],move=o.moves[0];expect(r.supplies.evolutionToken).toBe(before.supplies.evolutionToken-1);
  await evo(page).getByRole("button",{name:"Choose "+moveName(move),exact:true}).click();await expect(evo(page).getByRole("button",{name:"Learn "+moveName(move),exact:true})).toBeVisible();await photo(page,"manual-evolution-empty-slot");

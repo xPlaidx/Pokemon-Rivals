@@ -1690,10 +1690,11 @@ final class PersonalChatGPT: NSObject, ASWebAuthenticationPresentationContextPro
 // responder (which inserts the previous/next/Done accessory bar). The OS
 // supplies its own keyboard, rounded corners, predictions and dictation.
 @MainActor
-final class RivalsMessageEditor: NSObject, UITextViewDelegate {
+final class RivalsMessageEditor: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
     private weak var web: WKWebView?
     private var editor: UITextView?
     private var sendTarget: UIButton?
+    private var edgeBack: UIPanGestureRecognizer?
     private var id: String?
     private var maximum = 1000
     private var multiline = true
@@ -1710,6 +1711,8 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
         let field = editor, old = id, target = web
         sendTarget?.removeFromSuperview()
         sendTarget = nil
+        if let edgeBack { edgeBack.view?.removeGestureRecognizer(edgeBack) }
+        edgeBack = nil
         editor = nil; id = nil; web = nil
         // UIKit may commit an IME composition when it relinquishes focus.
         // Deliver that final text before JS navigates away from the draft.
@@ -1758,6 +1761,7 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             DispatchQueue.main.async { [weak self, weak field, weak web] in
                 guard let self, let field, let web, self.editor === field, self.id == token else { return }
                 if field.becomeFirstResponder() {
+                    self.installEdgeBack(on: parent, web: web)
                     self.event("opened", id: token, web: web)
                 } else {
                     self.close(notify: false); self.event("failed", id: token, web: web)
@@ -1799,6 +1803,41 @@ final class RivalsMessageEditor: NSObject, UITextViewDelegate {
             default: break
             }
         }
+    }
+    // While UIKit owns the keyboard, also own the physical edge gesture.
+    // Sending that touch through WKWebView first can transfer first responder
+    // to WebKit before JavaScript has a chance to retarget the editor.
+    private func installEdgeBack(on parent: UIView, web: WKWebView) {
+        let gesture = UIPanGestureRecognizer(target: self, action: #selector(nativeEdgeBack(_:)))
+        // Accept the same 28-point gutter as the web gesture rather than
+        // the much narrower system edge (which can miss a normal swipe).
+        gesture.minimumNumberOfTouches = 1
+        gesture.maximumNumberOfTouches = 1
+        gesture.delegate = self
+        gesture.delaysTouchesBegan = true
+        gesture.cancelsTouchesInView = true
+        parent.addGestureRecognizer(gesture)
+        edgeBack = gesture
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === edgeBack, let editor, editor.isFirstResponder, let web else { return false }
+        let x = touch.location(in: web).x
+        return x >= 0 && x <= 28 && touch.view?.isDescendant(of: editor) != true
+    }
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === edgeBack, editor?.isFirstResponder == true,
+              let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+        let velocity = pan.velocity(in: pan.view)
+        let translation = pan.translation(in: pan.view)
+        let direction = abs(velocity.x) > 1 ? velocity : translation
+        return direction.x > 0 && direction.x > abs(direction.y) * 1.5
+    }
+    @objc private func nativeEdgeBack(_ gesture: UIPanGestureRecognizer) {
+        guard gesture.state == .ended, editor?.isFirstResponder == true,
+              let web, let id else { return }
+        let distance = gesture.translation(in: gesture.view).x
+        guard distance >= min(100, web.bounds.width * 0.28) else { return }
+        event("edge-back", id: id, web: web)
     }
     private func layout(_ payload: [String: Any], web: WKWebView, field: UITextView) {
         guard let parent = web.superview,

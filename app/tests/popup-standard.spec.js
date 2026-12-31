@@ -89,3 +89,52 @@ test('a popup is never swiped away, but a tap outside closes it and a confirmati
   await page.getByRole('button', { name: 'Release', exact: true }).click();
   await expect(page.getByLabel('released')).toHaveText('1');
 });
+
+
+test('queued resize after a popup panel unmounts cannot throw or retain the stale panel', async ({page}) => {
+  await page.addInitScript(() => {
+    const NativeResizeObserver = window.ResizeObserver;
+    window.qaResizeObservers = [];
+    window.ResizeObserver = class extends NativeResizeObserver {
+      constructor(fn) {
+        super(fn);
+        this.qaCallback = fn;
+        this.qaTargets = new Set();
+        window.qaResizeObservers.push(this);
+      }
+      observe(target, options) { this.qaTargets.add(target); return super.observe(target, options); }
+      unobserve(target) { this.qaTargets.delete(target); return super.unobserve(target); }
+    };
+  });
+  await page.goto('/tests/fixtures/popup-standard.html');
+  await page.getByRole('button', {name:'plain', exact:true}).waitFor();
+  await page.evaluate(() => {
+    const backdrop=document.createElement('div'), panel=document.createElement('section');
+    backdrop.className='modal-backdrop'; panel.className='panel modal';
+    backdrop.append(panel); document.body.append(backdrop);
+    window.qaPopup={backdrop,panel};
+  });
+  await expect.poll(() => page.evaluate(() => window.qaResizeObservers.some(o=>o.qaTargets.has(window.qaPopup.panel)))).toBe(true);
+  const result=await page.evaluate(() => {
+    const {backdrop,panel}=window.qaPopup;
+    const observer=window.qaResizeObservers.find(o=>o.qaTargets.has(panel));
+    // Model the exact WebKit delivery order: React removed the old keyed
+    // panel after the resize was queued but before its callback ran.
+    panel.remove();
+    let error=null;
+    try { observer.qaCallback([{target:panel}],observer); } catch(e) { error=String(e); }
+    backdrop.remove();
+    return {error,stillObserved:observer.qaTargets.has(panel)};
+  });
+  expect(result).toEqual({error:null,stillObserved:false});
+  // Messages owns its own viewport and must not be observed by the global
+  // popup sizer, unlike the normal popup above.
+  await page.evaluate(() => {
+    const backdrop=document.createElement('div'), panel=document.createElement('section');
+    backdrop.className='modal-backdrop messages-screen'; backdrop.dataset.popupStandard='off';
+    panel.className='panel modal friend-messages'; backdrop.append(panel); document.body.append(backdrop);
+    window.qaOffPanel=panel;
+  });
+  await page.evaluate(() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  expect(await page.evaluate(() => window.qaResizeObservers.some(o=>o.qaTargets.has(window.qaOffPanel)))).toBe(false);
+});

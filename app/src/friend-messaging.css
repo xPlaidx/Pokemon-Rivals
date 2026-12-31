@@ -149,14 +149,18 @@ html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off
   background:var(--bg,#111c2b); box-shadow:none; gap:8px; box-sizing:border-box;
 }
 .messages-screen .message-topbar { min-height:50px; padding:0; }
-.messages-screen .message-inbox-header { padding:8px 2px 4px; min-height:68px; }
+.messages-screen .message-inbox-header {
+  display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:center; gap:9px; padding:8px 2px 4px; min-height:68px;
+}
+.messages-screen .message-inbox-header .message-header-actions { justify-self:end; }
 .messages-screen .message-inbox-header .message-title h2 { font-size:2rem; font-weight:800; letter-spacing:-.035em; }
 .messages-screen .message-inbox-header .message-title small { font-size:.85rem; color:var(--muted); }
 .messages-screen .message-header-actions .icon-button,.messages-screen .message-back {
   background:transparent; border:0; box-shadow:none; color:var(--accent); 
 }
 .messages-screen .message-conversation-header {
-  display:grid; grid-template-columns:94px minmax(0,1fr) 94px;
+  display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
   align-items:center; border-bottom:1px solid var(--line); padding-bottom:8px;
 }
 .messages-screen .message-conversation-header .message-title { justify-items:center; text-align:center; }
@@ -254,3 +258,6 @@ html body .modal-backdrop.message-sheet.messages-screen[data-popup-standard="off
    leave body in its ordinary scroll geometry for the whole gesture. */
 html[data-popup]:has(.messages-screen) body { overflow: visible; }
 .messages-screen [data-native-message-editor] { touch-action: manipulation; }
+
+/* Scoped group messaging overlays a spectator view without unmounting it. */
+html body .modal-backdrop.spectator-group-chat{z-index:1260!important}

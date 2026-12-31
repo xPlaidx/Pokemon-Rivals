@@ -14,8 +14,8 @@ export function pyramidSeasonInfo(p){
 }
 
 export function pyramidSeasonSideNote(s){
- if(s?.n===1)return "Battle wins on your BP-eligible daily Pyramid expedition also count.";
- if(s?.n===12)return "Clear an Act on a BP-eligible daily Pyramid expedition to count the Pyramid as one facility.";
+ if(s?.n===1)return "Battle wins on your BP-eligible Ascension 0 daily Pyramid expedition also count.";
+ if(s?.n===12)return "Clear an Act on a BP-eligible Ascension 0 daily Pyramid expedition to count the Pyramid as one facility.";
  return "";
 }
 
@@ -23,7 +23,7 @@ export function pyramidSeasonSideNote(s){
 // floor/Act advancement, in the same save as that progression. Do not count
 // practice, legacy, pre-season or prior-season runs, or duplicate settlements.
 export function recordPyramidSeasonProgress(p,run,{combat=false,kind=""}={},now=Date.now()){
- if(!enabled()||p?.simulated||run?.rewardDraft!==1||run.rewardEligible!==true||
+ if(!enabled()||p?.simulated||run?.coopMode||run?.rewardDraft!==1||run.rewardEligible!==true||(run.ascension||0)>0||
     typeof run.id!=="string"||typeof run.entryDay!=="string"||
     !Number.isFinite(run.startedAt)||gameDay(run.startedAt)!==run.entryDay||
     p.tower?.pyramid?.run?.id!==run.id)return false;
@@ -38,7 +38,7 @@ export function recordPyramidSeasonProgress(p,run,{combat=false,kind=""}={},now=
  const attempts=r.pyramidEntries??={};
  const prior=attempts[run.entryDay];
  if(prior&&(prior.id!==run.id||score<=prior.score))return false;
- attempts[run.entryDay]={id:run.id,score,battleWins:(prior?.battleWins||0)+(combat?1:0)};
+ attempts[run.entryDay]={id:run.id,score,...(run.expeditionVersion===1?{expeditionVersion:1}:{}),battleWins:(prior?.battleWins||0)+(combat?1:0)};
  r.boards??={};r.boards[PYRAMID_SEASON_BOARD]=Math.max(r.boards[PYRAMID_SEASON_BOARD]||0,score);
  // Existing broad side objectives only. A noncombat shop/recovery/event
  // updates the floors board but does not count as a battle win.

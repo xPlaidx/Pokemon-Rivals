@@ -5,6 +5,7 @@ import FrontierFacilityCard from "./FrontierFacilityCard";
 import {FrontierGuideButton} from "./FrontierGuide";
 import { FacilityMarks } from "./FrontierExpansion";
 import React, { useState } from "react";
+import { frontierReservationReason } from "../shared/idle-sessions.js";
 import { createPortal } from "react-dom";
 import { Icon, Sprite, TrainerPic } from "./art";
 import FrontierResultCard from "./FrontierResultCard";
@@ -71,12 +72,12 @@ export function HallArt() {
 }
 
 // A facility card on the Frontier page: same look as the Tower's.
-function FacilityCard({ facility, art, title, cost, stats, busy, onClick, symbols, retire, error, activeHelp }) {
+function FacilityCard({ facility, art, title, cost, stats, busy, onClick, symbols, retire, error, onDismissError, activeHelp, format }) {
   return (
-    <FrontierFacilityCard facility={facility} name={title} art={art} busy={busy} onOpen={onClick} retire={retire} error={error} activeHelp={activeHelp}>
+    <FrontierFacilityCard facility={facility} name={title} art={art} busy={busy} onOpen={onClick} retire={retire} error={error} onDismissError={onDismissError} activeHelp={activeHelp} format={format}>
       <span className="frontier-facility-content">
         <span className="frontier-facility-heading">
-          <span className="frontier-facility-title">{title}</span>
+          <span className="frontier-facility-title">{title.replace(/ · Doubles$/,"")}{format==="doubles"&&<span className="frontier-hidden-format"> · Doubles</span>}</span>
           <span className="frontier-facility-cost">{cost}</span>
           <Icon name="chevron" size={20} className="frontier-facility-chevron" />
         </span>
@@ -110,7 +111,7 @@ export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLe
   return (
     <>
       <FacilityCard
-        facility="factory" retire={run ? onLeave : null} error={error} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Resume" : costLabel(p, "factory")} busy={busy} onClick={()=>requestGuide?requestGuide("factory",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="factory" account={p} busy={busy}/> }
+        facility="factory" retire={run ? onLeave : null} error={error} onDismissError={()=>setError("")} format={run?.format} symbols={p.frontierExpansion === 1 ? (run?.format==="doubles"?f.doubles?.symbols:f.symbols) : undefined} art={<FactoryArt />} title={`Battle Factory${run?.format==="doubles"?" · Doubles":""}`} cost={run ? "Resume" : costLabel(p, "factory")} busy={busy} onClick={()=>requestGuide?requestGuide("factory",!!run,click):click()} activeHelp={run&&<FrontierGuideButton facility="factory" account={p} busy={busy}/> }
         stats={[["Current streak", run?.wins || 0], ["Best streak", (run?.format==="doubles"?f.doubles?.best:f.best)||0], ["Swaps", (run?.format==="doubles"?f.doubles?.trades:f.trades)||0]]}
       />
       {dialog==="format" && !run && <FrontierDialog label="Choose your rental format" eyebrow="BATTLE FACTORY" facility="factory" account={p} onClose={()=>setDialog(null)}>
@@ -273,9 +274,9 @@ export function HallSetup({ player: p, busy, onClose, onConfirm, ranked=false })
           <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
           <SourceTabs value={tab} onChange={setTab} />
           {tab === "collection" ? (
-            <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} />
+            <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} canPick={c=>!frontierReservationReason(p,c.id,"hall")} note={c=>frontierReservationReason(p,c.id,"hall")}/>
           ) : (
-            <CompetitivePicker player={p} max={1} picked={picked} builds={builds} busy={busy} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
+            <CompetitivePicker player={p} max={1} picked={picked} builds={builds} busy={busy} canPick={c=>!frontierReservationReason(p,c.id,"hall")} note={c=>frontierReservationReason(p,c.id,"hall")} onChange={(ids, b) => { setPicked(ids); setBuilds(b); }} />
           )}
         </div>
         <div className="tower-setup-footer">

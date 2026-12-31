@@ -23,7 +23,7 @@ export default function UpdatePrompt({ prompt, onView, onLater }) {
             <ReleaseHero label={u.displayVersion} line={`A new ${branch} version is ready to install.`} tag={prompt.channel === "beta" ? "BETA UPDATE" : "UPDATE"} />
             {u.notes.length > 0 && (
               <div className="rn-scroll">
-                <NoteList items={u.notes} />
+                <NoteList items={u.notes} version={u.version} />
               </div>
             )}
             <div className="update-actions">

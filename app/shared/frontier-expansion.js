@@ -1,4 +1,4 @@
-import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds, frontierRosterProblem } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredDoublesTeam } from "./frontier-doubles-rosters.js";
@@ -48,11 +48,12 @@ export function expansionEntryProblem(p, facility, ids, now = Date.now(), format
   const size=formatTeamSize(format);
   if (!expansionFacility(facility) || !towerOpen(p)) return "This facility opens when you become Kanto Champion.";
   const t = p.tower;
-  if (t?.run || t?.pyramid?.run || ["factory", "hall", ...EXPANSION_FACILITIES].some(key => t?.[key]?.run)) return "You already have a streak going.";
+  if (t?.[facility]?.run) return "You already have a streak going in this facility.";
   if (p.encounter) return "Finish your current encounter first.";
   if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== ids.length) return `Choose ${size} different Pokémon.`;
   const mons = ids.map(id => p.party.find(c => c.id === id));
   if (mons.some(c => !c)) return "Choose Pokémon from your collection.";
+  const reserved = frontierRosterProblem(p, ids, facility); if (reserved) return reserved;
   if (ids.some(id => daycareIds(p).includes(id))) return "A chosen Pokémon is at the Day Care.";
   if (new Set(mons.map(m => m.species)).size !== mons.length) return "No two Pokémon may be the same species.";
   if (mons.some(m => campPokemonId(p) === m.id)) return "A chosen Pokémon is at the training camp.";

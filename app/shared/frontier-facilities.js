@@ -1,4 +1,4 @@
-import { campPokemonId, idleReservationIds } from "./idle-sessions.js";
+import { campPokemonId, idleReservationIds, frontierRosterProblem } from "./idle-sessions.js";
 import { daycareIds } from "./daycare.js";
 import { formatOf, validateFrontierFormat, formatTeamSize, formatRecord } from "./frontier-formats.js";
 import { authoredFactoryRentals, authoredFactoryOpponent, doublesTeamSignature, doublesLeadSignature } from "./frontier-doubles-rosters.js";
@@ -143,15 +143,16 @@ export function frontierTrainer(index) {
 }
 const trainerIndex = (key) => data.trainers.indexOf(key);
 
-// --- one streak at a time, tickets ----------------------------------------------------------------------------------
+// --- one streak per facility, tickets ----------------------------------------------------------------------------------
 export function facilityEntryProblem(p, facility, ids, now = Date.now(), ranked = false) {
   if (!towerOpen(p)) return towerLive() ? `The ${FACILITY_NAMES[facility]} opens when you become Kanto Champion.` : `The ${FACILITY_NAMES[facility]} is not open yet.`;
-  if (anyFrontierRun(p)) return "You already have a streak going.";
+  if (frontierRun(p, facility)) return "You already have a streak going in this facility.";
   if (p.encounter) return "Finish your current encounter first.";
   if (facility === "hall") {
     if (!Array.isArray(ids) || ids.length !== 1) return "Choose 1 Pokémon.";
     const c = p.party.find((x) => x.id === ids[0]);
     if (!c) return "Choose a Pokémon from your collection.";
+    const reserved = frontierRosterProblem(p, ids, facility); if (reserved) return reserved;
     if (daycareIds(p).includes(c.id)) return "That Pokémon is at the Day Care.";
     if (NO_TOWER.has(c.species.toLowerCase().replace(/[^a-z0-9]/g, ""))) return `${c.species} may not enter the Battle Hall.`;
     if (campPokemonId(p) === c.id) return "That Pokémon is at the training camp.";

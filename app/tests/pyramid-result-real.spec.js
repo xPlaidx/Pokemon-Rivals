@@ -64,12 +64,12 @@ test("Separate Pyramid starters, free starter pouch and accessible controls igno
  await picker.getByRole("button",{name:"Start Climb"}).click();
 
  const boon=page.getByRole("region",{name:"Choose your boon"});await expect(boon).toBeVisible();
- const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("free starter pack");await expect(bag.locator(".pyramid-supply-grid>span")).toHaveCount(4);
+ const bag=page.getByRole("region",{name:"Pyramid run-only supplies"});await expect(bag).toContainText("free starter pack");await expect(bag.locator(".pyramid-supply-grid[aria-label='Supplies'] > *")).toHaveCount(4);
  const r=(await f.ok("me",undefined,0)).tower.pyramid.run;expect(r.supplies).toEqual(PYRAMID_COLLECTION_START_SUPPLIES);expect(r.team.every(m=>!m.sourceId&&!m.sourceBuildName)).toBe(true);expect(r.team.map(m=>m.level)).toEqual([5,5,5]);
  await boon.locator(".pyramid-boon-choice").first().click();await boon.getByRole("button",{name:/^Choose /}).click();
  await expect(page.getByRole("region",{name:"Expedition team"})).toContainText("Charmander");
- for(const loc of [bag.getByRole("button",{name:"Open bag"}),page.getByRole("button",{name:"Set Squirtle as lead"}),page.getByRole("button",{name:"Save & pause"}),page.getByRole("button",{name:"Abandon run"})])expect((await loc.boundingBox()).height).toBeGreaterThanOrEqual(44);
- await bag.getByRole("button",{name:"Open bag"}).click();await expect(bag.getByRole("button",{name:/Use /})).toHaveCount(3);await expect(bag).not.toContainText("×0");
+ for(const loc of [bag.getByRole("button",{name:"Use Potion",exact:true}),page.getByRole("button",{name:"Set Squirtle as lead"}),page.getByRole("button",{name:"Save & pause"}),page.getByRole("button",{name:"Abandon run"})])expect((await loc.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await expect(bag.getByRole("button",{name:/Use /})).toHaveCount(3);await expect(bag.getByRole("button",{name:"Open bag"})).toHaveCount(0);await expect(bag).not.toContainText("×0");
  await bag.scrollIntoViewIfNeeded();await photo(page,"run-bag-open");
  expect((await f.ok("me",undefined,0)).items).toEqual(before.items);
  }finally{for(const fn of cleanup.reverse())await fn()}
@@ -117,6 +117,6 @@ test("Guardian result shows actual aggregate floor gains from two or three comba
   const r=stage(p,13,0);const first=r.nodes.find(n=>n.kind==="trainer")||r.nodes.find(n=>n.kind==="wild");win(p,r,first.kind);act(p,r,"descend");const safe=r.nodes.find(n=>["supply","recovery","event"].includes(n.kind));if(safe)pyramidBattleSetup(p,r,safe.id);else win(p,r,r.nodes[0].kind);act(p,r,"descend");
  }});
  await ui(page,f);const {result,b}=await combat(page,f,"guardian");const tally=b.tower.result.summary.floorTotals;expect(tally.battles).toBeGreaterThanOrEqual(2);await expect(result).toContainText("Floor 1 complete");await expect(result).toContainText("+"+tally.bpEarned+" BP");await expect(result).toContainText(tally.battles+" battles");await expect(result).toContainText("Floor growth");
- await photo(page,"floor-complete");await result.getByRole("button",{name:"Continue to Pyramid"}).click();await expect(page.getByRole("button",{name:"Descend to Floor 2"})).toBeEnabled();
+ await photo(page,"floor-complete");await result.getByRole("button",{name:"Continue to Pyramid"}).click();await expect(page.getByRole("button",{name:"Ascend to Floor 2"})).toBeEnabled();
  }finally{for(const fn of cleanup.reverse())await fn()}
 });

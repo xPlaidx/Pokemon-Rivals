@@ -1,5 +1,7 @@
 # Installation
 
+**Current release:** Main 5.8.1 and Beta 5.8.3. [Feature and release details](CURRENT_RELEASE.md).
+
 **Current private channels (Dec 30, 2026):** Main 5.6.0 (579), Beta 5.6.9 (597). The shared server is 5.6.9 (596). Ask the project owner for the correct private install link; no installer credentials or signed packages are supplied on this documentation page.
 
 Pokémon Rivals is not on the App Store or TestFlight. Current signed builds are shared through a **private Safari installer**. The project owner can also provide a signed **`.ipa` file** for manual installation. GitHub lists current versions and release notes only; signed installation packages are never attached to public releases.
