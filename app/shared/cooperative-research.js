@@ -57,6 +57,14 @@ export function noteCoopCounter(p,key,n=1,at=Date.now()){
  const week=gameWeek(at);p.cooperativeResearch??={};
  const row=p.cooperativeResearch[week]??={};
  row[key]=Math.min(Number.MAX_SAFE_INTEGER,coopCounter(p,week,key)+n);
+ // A midweek member's personal qualification starts at actual enrollment, not
+ // at the beginning of the counter week. Source timestamps (including idle
+ // catches settled later) must be at/after their enrollment.
+ for(const joined of [p.cooperativeResearchJoin,...Object.values(p.cooperativeResearchJoinHistory||{})]){
+  if(joined?.week!==week||!(at>=joined.at)||!Number.isFinite(joined.at)||(joined.until!=null&&at>=joined.until))continue;
+  const counts=joined.counters??={};
+  counts[key]=Math.min(Number.MAX_SAFE_INTEGER,(Number.isSafeInteger(counts[key])?counts[key]:0)+n);
+ }
  const keep=Object.keys(p.cooperativeResearch).sort().slice(-3);
  for(const old of Object.keys(p.cooperativeResearch))if(!keep.includes(old))delete p.cooperativeResearch[old];
 }

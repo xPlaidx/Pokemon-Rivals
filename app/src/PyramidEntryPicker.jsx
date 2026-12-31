@@ -14,7 +14,7 @@ import PyramidStartingLoadout,{StartingMoveOverview,equippedStartingMoves} from 
 import {PYRAMID_STARTER_TECHNIQUE_REQUIREMENT as starterTechniqueRequirement} from "../shared/pyramid-starter-techniques.js";
 import {PYRAMID_ASCENSION_VERSION,MAX_PYRAMID_ASCENSION,pyramidTrioAscension,pyramidAscensionPotential,pyramidAscensionRank,pyramidAscensionEV,pyramidAscensionLevelBonus,pyramidSummitBonus} from "../shared/pyramid-ascension.js";
 import {gameDay,nextReset} from "../shared/reset-clock.js";
-import {pyramidDailySeedNumber} from "./pyramid-daily-label.js";
+import {pyramidDailySeedLabel,pyramidClimbDate as climbDate} from "./pyramid-daily-label.js";
 import {pyramidLegendaryStarter,pyramidRankedStarterProblem,PYRAMID_RELICS,PYRAMID_MASTERY_THRESHOLDS,pyramidContributionRanks} from "../shared/battle-pyramid.js";
 import {PyramidDailyEntry,PyramidKitContents,hasPyramidDaily,pyramidDailyAvailable} from "./BattlePyramid";
 
@@ -195,13 +195,8 @@ function PyramidCollection({roster,choices,names=[],toggle,inspect,busy=false,sh
   {inline&&filtered.length>limit&&<button type="button" className="btn secondary pyramid-inline-more" onClick={()=>setLimit(n=>n+12)}>Show more Pokémon · {limit}/{filtered.length}</button>}
  </section>;
 }
-const climbDate=day=>{
- if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
- const date=new Date(day+"T12:00:00Z");if(!Number.isFinite(date.getTime()))return null;
- return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(date);
-};
 const guideSections=[
- ["clock","One BP run per day","The first valid climb each day costs 1 ticket and can earn BP and Season credit. Further climbs are free. The shared map resets at midnight Central time."],
+ ["clock","Daily BP runs","One solo climb and one Doubles climb per player each day cost 1 ticket each and can earn BP within the same daily cap. Repeated climbs are free. Both daily seeds reset at midnight Central time."],
  ["collection","Choose three starters","Pick 3 from your Pyramid Collection at Lv. 5. At most one legendary or mythical on BP-eligible climbs."],
  ["explore","Climb 30 floors","Choose a connected path, one boon per Act and one of three battle rewards. Champions wait on floors 10, 20 and 30."],
  ["bag","Supplies & relics","Your starter kit upgrades automatically with permanent progress. Use run money and catch defeated wild Pokémon before rewards. Relic discoveries are permanent; supplies, boons and relic effects reset each climb."],
@@ -219,10 +214,10 @@ const expeditionGuideSections=[
  ["star","Build permanent mastery","Active battlers earn mastery and new starting moves. Your regular Collection, money and Bag remain separate. Relic discoveries and starter kit upgrades persist."],
  guideSections[5]
 ];
-function PyramidGuide({first,onClose,onContinue,expedition=false}){
+function PyramidGuide({first,onClose,onContinue,expedition=false,separateDaily=false}){
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-climb-guide" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="How to climb the Pyramid">
   <PyramidDialogHeader title="How to climb" subtitle={first?"Your first climb":"Battle Pyramid"} onClose={onClose} closeLabel="Close climb guide"/>
-  <div className="pyramid-mastery-scroll pyramid-guide-scroll">{(expedition?expeditionGuideSections:guideSections).map(([icon,title,copy])=><div className="pyramid-guide-row" key={title}><span className="pyramid-guide-icon"><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
+  <div className="pyramid-mastery-scroll pyramid-guide-scroll">{(expedition?expeditionGuideSections:guideSections).map(([icon,title,copy])=>!separateDaily&&icon==="clock"?[icon,"One BP run per day","The first valid climb each day costs 1 ticket and can earn BP and Season credit. Further climbs are free. The shared map resets at midnight Central time."]:[icon,title,copy]).map(([icon,title,copy])=><div className="pyramid-guide-row" key={title}><span className="pyramid-guide-icon"><Icon name={icon} size={22}/></span><div><strong>{title}</strong><p>{copy}</p></div></div>)}</div>
   <div className="pyramid-dialog-footer"><button className="btn primary" type="button" onClick={onContinue}>{first?"Choose team":"Done"}</button></div>
  </section></div>,document.body);
 }
@@ -265,7 +260,7 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
  },[]);
  const serverDay=pyramid?.dailyEntry?.day,serverReset=pyramid?.dailyEntry?.resetAt;
  const dailyDay=serverDay&&(!Number.isFinite(serverReset)||Date.now()<serverReset||clockDay<=serverDay)?serverDay:clockDay;
- const seedNumber=pyramidDailySeedNumber(dailyDay);
+ const seedLabel=pyramidDailySeedLabel(dailyDay);
  const date=climbDate(run?.entryDay)||climbDate(dailyDay),lastUsed=!!savedStarterTeam(pyramid);
  const firstClimb=supported&&!run&&!guideRead;
  const ascensionSupported=pyramid?.ascensionVersion===PYRAMID_ASCENSION_VERSION;
@@ -275,7 +270,7 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
  const begin=()=>{if(run)return onResume();setScreen(firstClimb?"first":"picker");};
  if(screen==="coop"&&coopApi)return <PyramidCoopPreview api={coopApi} me={account.name} account={account} pyramid={pyramid} onClose={overview} onSaveMoves={saveMoves}/>;
  if(screen==="picker")return <PyramidEntryPicker pyramid={pyramid} busy={busy} selectedKit={selectedKit} choices={choices} setChoices={setChoices} onSaveMoves={saveMoves} onClose={overview} onConfirm={async(species,starterChoices,ascension)=>{const result=await onStart(species,starterChoices,ascension);if(result?.ok)overview();return result;}}/>;
- if(screen==="first"||screen==="manual")return <PyramidGuide expedition={expedition} first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
+ if(screen==="first"||screen==="manual")return <PyramidGuide expedition={expedition} separateDaily={pyramid?.dailyModesVersion===1} first={screen==="first"} onClose={overview} onContinue={()=>{readFrontierGuide("pyramid",account);setGuideRead(true);setScreen(screen==="first"?"picker":"overview")}}/>;
  if(screen==="collection")return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget)overview()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-entry-redesign pyramid-browse-popup" data-popup-layout="framed" data-refreshed-arrival="local" data-large={roster.length>3} role="dialog" aria-modal="true" aria-label="Browse Pyramid Collection">
   <PyramidDialogHeader title="Pyramid Collection" subtitle={roster.length+" unlocked"} onClose={overview} closeLabel="Close Pyramid Collection"/>
   <PyramidCollection roster={roster} choices={choices} inspect={setDetail} showHeading={false}/>
@@ -290,7 +285,7 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onBack()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-hub-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Battle Pyramid hub">
   <PyramidDialogHeader title="Battle Pyramid" busy={busy} onClose={onBack} closeLabel={fromSeason?"Back to Frontier Seasons":"Back to Battle Frontier"}><button className="icon-button pyramid-guide-button" type="button" aria-label="How to climb the Pyramid" onClick={()=>setScreen("manual")}><Icon name="info" size={22}/></button></PyramidDialogHeader>
   <div className="pyramid-mastery-scroll pyramid-hub-popup-content">
-   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:seedNumber===null?"Daily seed":"Seed #"+seedNumber}</small><h2>{run?<><Icon name="stairs" size={18} data-floor-glyph="true" className="pyramid-floor-title-glyph"/>Floor {run.floor}</>:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
+   <div className="pyramid-atlas-entry-head">{run?<div><small>{"SAVED CLIMB · "+date}</small><h2><Icon name="stairs" size={18} data-floor-glyph="true" className="pyramid-floor-title-glyph"/>Floor {run.floor}</h2></div>:<div className="pyramid-daily-date"><h2>{!supported?"Update needed":date}</h2><small>{seedLabel}</small></div>}{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact showCap/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
    {!supported&&!run&&<p className="muted small">Update the game server to start a new climb.</p>}
    {supported&&<>
     <button type="button" className="btn secondary pyramid-hub-collection-action" aria-label="Pyramid Collection" onClick={()=>setScreen("collection")}>
@@ -405,7 +400,7 @@ export default function PyramidEntryPicker({pyramid,busy,onClose,onConfirm,selec
        <button type="button" className="pyramid-ascension-disclosure" aria-expanded={ascensionExpanded} aria-controls="pyramid-ascension-details" onClick={()=>{setAscensionExpanded(v=>!v);setAscensionInfo(false);}}><strong>Ascension</strong><span className="pyramid-ascension-disclosure-rank">A{ascension}<Icon name="chevron" size={17}/></span></button>
        <div className="pyramid-ascension-details" id="pyramid-ascension-details" hidden={!ascensionExpanded}>
         <div className="pyramid-ascension-heading"><div className="pyramid-ascension-difficulty"><div className="pyramid-ascension-title"><small>Trainer opponents</small><button type="button" className="pyramid-ascension-info-button" aria-label="Ascension and BP rules" aria-expanded={ascensionInfo} aria-controls="pyramid-ascension-rules" onClick={()=>setAscensionInfo(v=>!v)}><Icon name="info" size={19}/></button></div><strong>{ascension===0?"Normal strength":"+"+pyramidAscensionLevelBonus(ascension,30)+" level"+(pyramidAscensionLevelBonus(ascension,30)===1?"":"s")+" (max) · +"+pyramidAscensionEV(ascension)+" EV per stat"}</strong></div><AppSelect hideLabel fitContent label="Select ascension" value={String(ascension)} disabled={busy||!trio.key} onChange={e=>setAscensionChoice({key:trio.key,rank:Number(e.target.value)})}>{Array.from({length:MAX_PYRAMID_ASCENSION+1},(_,rank)=><option key={rank} value={String(rank)} disabled={rank>trio.unlocked}>{rank===0?"A0 · Normal":"A"+rank+(rank>trio.unlocked?" · Locked":"")}</option>)}</AppSelect></div>
-       <div id="pyramid-ascension-rules" className="pyramid-ascension-rules" hidden={!ascensionInfo}><strong>Ascension &amp; BP rules</strong><p>Only the first daily climb earns BP, with a shared 120 daily floor BP cap. The summit bonus is extra on eligible clears. Only A0 counts for daily rankings and seasonal Pyramid goals. Higher ascensions strengthen trainer Pokémon, not wild recruits.</p>{!daily&&<p><strong>Today’s repeat climb does not earn BP.</strong></p>}</div>
+       <div id="pyramid-ascension-rules" className="pyramid-ascension-rules" hidden={!ascensionInfo}><strong>Ascension &amp; BP rules</strong><p>{pyramid.dailyModesVersion===1?"Your first solo climb and first Doubles climb each day can earn BP, within the shared 120 daily floor BP cap.":"Only the first daily climb earns BP, with a shared 120 daily floor BP cap."} The summit bonus is extra on eligible clears. Only A0 counts for daily rankings and seasonal Pyramid goals. Higher ascensions strengthen trainer Pokémon, not wild recruits.</p>{!daily&&<p><strong>Today’s repeat climb does not earn BP.</strong></p>}</div>
        <div className="pyramid-ascension-rewards" aria-label="Potential BP rewards"><div><small>Floor BP potential</small><strong>{pyramidAscensionPotential(ascension)} BP</strong></div><div className="pyramid-ascension-reward-bonus"><small>Summit bonus</small><strong>+{pyramidSummitBonus(ascension)} BP</strong></div></div>
        <small className="pyramid-ascension-progress">{!trio.key?"Select a trio to see its ranks.":trio.highest===null?"Reach the summit with this trio to unlock A1.":trio.highest===MAX_PYRAMID_ASCENSION?"All ascensions cleared.":"A"+trio.highest+" cleared · A"+trio.unlocked+" unlocked for this trio"}</small>
        </div>

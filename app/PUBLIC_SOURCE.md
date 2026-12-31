@@ -1,4 +1,4 @@
-# Public source snapshot — Main 5.10.0 (build 637)
+# Public source snapshot — Main 5.11.0 (build 642)
 
 Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
 
@@ -14,3 +14,5 @@ Current screened game source excludes any unverified captures, private host/conf
 Main 5.9.0 promotes the previously screened Beta 5.8.6 code, plus consolidated release-tour metadata and native version settings. This source update is code and documentation only: no new media, installers, private configuration or deployment artifacts. The shared server remains 5.8.5 (632), while web now matches Main 5.9.0.
 
 Main 5.10.0 promotes the previously screened Beta 5.9.1 code, plus consolidated release-tour metadata and native version settings. This release is code and documentation only: no new media, installers, private configuration or deployment artifacts. Shared server remains 5.8.5 (632); web matches Main 5.10.0.
+
+Main 5.11.0 promotes the previously screened Beta 5.10.2 code, plus consolidated release-tour metadata and native version settings. This release is code and documentation only: no new media, installers, private configuration or deployment artifacts. Shared server remains 5.10.2 (640); web matches Main 5.11.0.

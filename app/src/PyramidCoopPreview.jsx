@@ -9,11 +9,13 @@ import PyramidEntryPicker from "./PyramidEntryPicker";
 import PyramidExpeditionResult from "./PyramidExpeditionResult";
 import FfaControls from "./FfaControls";
 import {quadsAsDoubles} from "./quads-view.js";
+import {PyramidDailyEntry,pyramidDailyAvailable} from "./BattlePyramid";
+import {pyramidDailySeedLabel,pyramidClimbDate} from "./pyramid-daily-label.js";
 import "./pyramid-coop-preview.css";
 
 const endpoint="pyramid/coop";
 export default function PyramidCoopPreview({api,me,account,pyramid,onSaveMoves,onClose}){
- const [data,setData]=useState(null),[room,setRoom]=useState(null),[friend,setFriend]=useState(""),[picker,setPicker]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[presenting,setPresenting]=useState(false),[confirm,setConfirm]=useState(false),[review,setReview]=useState(null);
+ const [data,setData]=useState(null),[room,setRoom]=useState(null),[friend,setFriend]=useState(""),[picker,setPicker]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[presenting,setPresenting]=useState(false),[confirm,setConfirm]=useState(false),[review,setReview]=useState(null),[detailsOpen,setDetailsOpen]=useState(false);
  const busyNow=useRef(false),mounted=useRef(true),mutation=useRef(0),contentRef=useRef(null);
  useEffect(()=>{
    mounted.current=true;let loading=false;
@@ -40,15 +42,23 @@ export default function PyramidCoopPreview({api,me,account,pyramid,onSaveMoves,o
  const battle=room?.battle&&review!==room.floor&&!(room.phase==="reward"&&selected?.ready)?room.battle:null;
  const close=async()=>{if(room?.accountMode&&room.committed&&room.phase!=="result"){if((await action("pause")).ok)onClose();}else onClose();};
  const entryPyramid={...pyramid,...data?.pyramid,ascensionVersion:undefined};
+ const separateDaily=entryPyramid.dailyModesVersion===1&&entryPyramid.dailyMode==="doubles";
+ const dailyDay=room?.dailySeed?.day||entryPyramid.dailyEntry?.day;
+ const seedLabel=room?.dailySeed?.kind==="repeat"?"Repeat climb":room&&!room.dailySeed?"Saved climb":pyramidDailySeedLabel(dailyDay,"doubles");
+ const ownEligible=room?.committed?room.rewardEligible:pyramidDailyAvailable(entryPyramid);
+ // A player who has already spent their doubles entry still sees the same
+ // daily seed as an eligible partner; eligibility is individual.
+ const entryDate=separateDaily&&dailyDay&&(!room||room.dailySeed)&&<section className="coop-daily-entry" aria-label="Doubles daily entry"><div className="pyramid-atlas-entry-head"><div className="pyramid-daily-date"><h2>{pyramidClimbDate(dailyDay)}</h2><small>{seedLabel}</small></div>{!room?.committed&&<PyramidDailyEntry pyramid={entryPyramid} compact/>}</div><div className="coop-daily-bp"><strong>{ownEligible?"Your BP-eligible Doubles climb":"Your repeat Doubles climb"}</strong>{Number.isFinite(entryPyramid.bpLeft)&&<span>{entryPyramid.bpLeft} BP left today · Shared cap</span>}</div></section>;
  if(picker&&room?.phase==="setup"&&!selected?.team.length)return <PyramidEntryPicker pyramid={entryPyramid} busy={busy} onSaveMoves={onSaveMoves} onClose={()=>setPicker(false)} onConfirm={async(species,choices)=>{const result=await action("roster",{species,choices});if(result.ok)setPicker(false);return result;}}/>;
  const actionable=room&&["setup","route","reward"].includes(room.phase)&&room.personalRun;
  const active=!!battle||!!actionable;
  const trainerCards=room&&room.phase!=="result"&&<section className={"coop-pyramid-members"+(actionable?" is-compact":"")} aria-label="Co-op trainers">
    {room.rosters.map(r=><article key={r.name} data-ready={!!r.ready}><div className="coop-member-status"><strong title={r.name}>{r.name===me?"You":r.name}</strong><small>{r.ready?"Ready":room.phase==="invite"?"Invited":room.phase==="setup"?(r.team.length?"Choosing boon":"Choosing team"):room.phase==="reward"?"Choosing rewards":"Choosing path"}</small></div><div className="coop-pyramid-sprites">{r.team.map(m=><span title={m.name} key={m.species}><Sprite species={m.species} size={actionable?21:30}/></span>)}</div></article>)}
  </section>;
+ const details=detailsOpen&&!active&&room?.phase!=="result"&&data&&<section id="pyramid-doubles-details" className="pyramid-ascension-rules coop-pyramid-details" role="region" aria-label="Doubles details rules"><strong>Doubles rules</strong><p>Three Pokémon each. One shared path. Each trainer controls their own battler.</p><p>{separateDaily?"One BP-eligible solo and one BP-eligible Doubles entry each day. First entries cost 1 ticket each; repeats are free. Both modes share your personal daily 120 floor BP cap. Each trainer keeps their own resources and eligible BP.":"Your first daily Pyramid climb costs 1 ticket; later climbs are free. Each trainer keeps their own resources and eligible BP."}</p></section>;
  const label="Battle Pyramid Doubles";
  return createPortal(<div className={`catch-summary-backdrop pyramid-mastery-backdrop coop-pyramid-backdrop${battle?" is-battle":active?" is-run":""}`} data-pyramid-entry-flow="true"><section className={`panel catch-summary pyramid-mastery-dialog coop-pyramid-dialog${battle?" is-battle":active?" is-run":""}`} role="dialog" aria-modal="true" aria-label={label}>
-  <header className="coop-pyramid-header"><div><small>CO-OP · {room?"FLOOR "+room.floor:"2 TRAINERS"}</small><h2>Battle Pyramid Doubles</h2></div><button type="button" className="icon-button" aria-label="Save and close co-op" disabled={busy} onClick={close}><Icon name="close" size={20}/></button></header>
+  <header className="coop-pyramid-header"><div><small>{active&&room?.dailySeed?.kind==="daily"?pyramidDailySeedLabel(room.dailySeed.day,"doubles")+" · Floor "+room.floor:"CO-OP · "+(room?"FLOOR "+room.floor:"2 TRAINERS")}</small><h2>Battle Pyramid Doubles</h2></div><div className="coop-pyramid-header-actions">{!active&&room?.phase!=="result"&&data&&<button type="button" className="icon-button pyramid-guide-button" aria-label="Doubles details" aria-expanded={detailsOpen} aria-controls="pyramid-doubles-details" onClick={()=>setDetailsOpen(v=>!v)}><Icon name="info" size={22}/></button>}<button type="button" className="icon-button" aria-label="Save and close co-op" disabled={busy} onClick={close}><Icon name="close" size={20}/></button></div></header>
   <div ref={contentRef} className="pyramid-mastery-scroll coop-pyramid-content">
     {error&&<p role="alert" className="battle-action-error">{error}</p>}
     {room?.accountMode&&room.committed&&room.phase!=="result"&&<>
@@ -56,12 +66,15 @@ export default function PyramidCoopPreview({api,me,account,pyramid,onSaveMoves,o
       {room.paused?.[room.partner]&&<p className="coop-route-consensus" role="status">{room.partner} paused the climb. No automatic moves.</p>}
     </>}
     {!data?<p>Loading shared expedition…</p>:!room?<>
+      {entryDate}
+      {details}
       <h3>Invite a friend</h3>
-      <p className="muted small">Three Pokémon each. One shared path. Each trainer controls their own battler.</p>
-      <section className="panel pyramid-event"><p className="small">Your first daily Pyramid climb costs 1 ticket; later climbs are free. Each trainer keeps their own resources and eligible BP.</p></section>
+      
       <div className="coop-pyramid-choices">{data.friends.map(name=><button className="btn secondary" type="button" key={name} aria-pressed={friend===name} onClick={()=>setFriend(name)}><Icon name="friends" size={18}/>{name}</button>)}</div>
       <button type="button" className="btn primary" disabled={busy||!friend} onClick={()=>action("invite",{friend})}>Invite {friend||"friend"}</button>
     </>:<>
+      {!battle&&!actionable&&room.phase!=="result"&&entryDate}
+      {details}
       {!battle&&!actionable&&trainerCards}
       {room.phase==="invite"?(room.guest===me?<><p>{room.host} invited you to a co-op climb.</p><button className="btn primary" disabled={busy} onClick={()=>action("accept")}>Accept invitation</button></>:<p role="status">Waiting for {room.guest} to accept…</p>):null}
       {room.phase==="setup"&&!selected?.team.length&&<section className="panel pyramid-event"><h3>Choose your three starters</h3><p className="muted small">Your permanent Pyramid builds are used. Co-op is Ascension 0.</p><button className="btn primary" disabled={busy} onClick={()=>setPicker(true)}>Select team</button></section>}

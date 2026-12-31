@@ -4,12 +4,29 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.10.0** | **637** |
-| Beta | **5.9.1** | **636** |
-| Shared game server | 5.8.5 | 632 |
-| Web | 5.10.0 | 637 |
+| Main | **5.11.0** | **642** |
+| Beta | **5.10.2** | **641** |
+| Shared game server | 5.10.2 | 640 |
+| Web | 5.11.0 | 642 |
 
-This is the public game showcase and screened reference for privately distributed releases. Main 5.10.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+This is the public game showcase and screened reference for privately distributed releases. Main 5.11.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+
+## Main 5.11.0
+
+### Battle Pyramid
+
+- Two daily challenges: Solo and Doubles co-op have separate shared daily seeds and independent BP-eligible first entries. Each first entry costs 1 Ticket, with free repeat climbs in that mode.
+- Shared personal BP cap: Both modes draw from the same 120 daily floor BP allowance. An eligible trainer can climb with a repeat partner; each trainer’s entry, rewards and cap are tracked independently.
+- Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
+- Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.
+
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+
+Verification: 6 fresh renderer checks passed; previous 22 renderer and 15 backend (5.10.1), 5 renderer and 12 backend (5.10.2) checks remain applicable to the identical runtime. Signed native Main and matching web release verified. Shared server unchanged. Physical-device testing remains outstanding.
 
 ## Main 5.10.0
 

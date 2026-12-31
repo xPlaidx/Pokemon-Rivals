@@ -1,6 +1,6 @@
 # Installation
 
-**Current release:** Main 5.10.0 and Beta 5.9.1. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.11.0 and Beta 5.10.2. [Feature and release details](CURRENT_RELEASE.md).
 
 **Current private channels (Dec 28, 2026):** Main 5.5.0 (567), Beta 5.5.4 (574). The shared server is 5.5.4 (573). Ask the project owner for the correct private install link; no installer credentials or signed packages are supplied on this documentation page.
 
