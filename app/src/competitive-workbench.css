@@ -1,0 +1,42 @@
+/* Hub-only shortcuts: preserve existing destination cards and modal workflows. */
+.ct-workbench {display:grid;gap:12px;min-width:0}
+.ct-workbench-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .ct-workbench-actions .btn {display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:62px;padding:8px 5px;border-radius:15px;font-size:.78rem;line-height:1.1;font-weight:720;white-space:normal;text-align:center}
+.ct-workbench-actions .btn svg {color:var(--accent)}
+html body .ct-workbench-panel.panel {padding:12px;display:grid;gap:9px;min-width:0;border-radius:18px}
+.ct-workbench-panel h2 {font-size:1rem;line-height:1.15}
+.ct-workbench-builds {display:grid;gap:6px;min-width:0}
+.ct-workbench-build,.ct-workbench-team {width:100%;min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:12px;background:var(--well);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.ct-workbench-build {display:grid;grid-template-columns:40px minmax(0,1fr) 17px;gap:8px;align-items:center;min-height:52px;background:color-mix(in srgb,var(--tint) 9%,var(--well))}
+.ct-workbench-build > span {display:grid;gap:3px;min-width:0}
+.ct-workbench-build strong,.ct-workbench-team strong {font-size:.9rem;font-weight:750;line-height:1.1;overflow-wrap:anywhere}
+.ct-workbench-build small,.ct-workbench-team small {font-size:.73rem;color:var(--muted);line-height:1.15}
+.ct-workbench-build > svg,.ct-workbench-team-line > svg {color:var(--muted)}
+.ct-workbench-build:active,.ct-workbench-team:active {border-color:var(--accent)}
+.ct-workbench-team {display:grid;gap:5px;padding:9px 10px}
+.ct-workbench-team-line {display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.ct-workbench-team-line >svg {flex:none}
+.ct-workbench-team .ct-types {gap:4px}
+.ct-workbench-team .ct-types .type {font-size:.68rem}
+@media(max-width:350px){
+ .ct-workbench-actions {gap:6px}
+ html body .ct-workbench-actions .btn {font-size:.73rem;padding:6px 3px}
+ html body .ct-workbench-panel.panel {padding:10px}
+ .ct-workbench-build {grid-template-columns:34px minmax(0,1fr) 16px;gap:6px;padding:5px 8px}
+ .ct-workbench-build .sprite {width:34px!important;height:34px!important}
+ .ct-workbench-build strong {font-size:.84rem}
+}
+
+/* Keep the familiar gold destinations, with less vertical padding to let the
+   user see the useful workbench and team preview on a typical phone. */
+.ct-hub .ct-hero {min-height:98px}
+.ct-hub .ct-hero-body {min-height:98px;gap:8px;padding:12px 14px}
+.ct-hub .ct-hero-sprites {margin-bottom:-3px}
+.ct-hub .ct-workbench-actions .btn {min-height:56px}
+.ct-hub .ct-workbench-build {min-height:46px;padding:4px 8px}
+.ct-hub .ct-workbench-build .sprite {width:36px;height:36px}
+@media(max-width:350px){
+ .ct-hub .ct-hero-body {padding:10px 12px}
+ .ct-hub .ct-hero-sprites .sprite {width:34px;height:34px}
+ .ct-hub .ct-hero-sprites .sprite {margin-left:-10px}
+}

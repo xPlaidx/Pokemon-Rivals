@@ -1,11 +1,32 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.9.0, Beta 5.8.6, shared server 5.8.5 and web 5.9.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.10.0, Beta 5.9.1, shared server 5.8.5 and web 5.10.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
 
 Historical gallery: screenshots from earlier released builds depict the game’s established systems. All trainer names, parties, inventory, achievements and conversations are synthetic examples created for testing.
+
+## Main 5.10.0 highlights
+
+### Competitive Teams
+
+- Workbench: Open a new team, new build or import directly. Edit the three most recently added builds or your latest team from one compact hub.
+- Manual editing: Rotom AI actions are removed from competitive team and build screens. Manual editing, sharing and importing remain; Pokémon details tools are unchanged.
+
+### Battle Frontier
+
+- Smooth rankings: Stable placeholders keep boards in place while data loads. Rapid switches show only the selected board, including retry after a failed request.
+
+### Battle Pyramid
+
+- Landscape: A compact expedition header, side-by-side route and team, and fitted room choices make better use of a wide screen without changing portrait play.
+- Daily seed number: The entry hub shows the shared daily seed number and date, advancing once at Central midnight. Repeat climbs retain independent seeds.
+
+### Battles
+
+- Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
+- Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
 
 ## Main 5.9.0 highlights
 

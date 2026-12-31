@@ -47,7 +47,7 @@ function Medal({ kind }) {
 export default function BattleFrontier({ player: p, busy, onStart, onNext, onLeave, onBuy, overview = false, onOpen }) {
   const [picking, setPicking] = useState(false);
   const [shop, setShop] = useState(false);
-  if (!p || !towerOpen(p)) return overview ? <h2 className="battles-venue-heading">Battle venues</h2> : null;
+  if (!p || !towerOpen(p)) return null;
   const t = towerOf({ ...p, tower: p.tower });
   const run = t.run;
   const next = run ? towerNext(run) : null;
@@ -72,7 +72,7 @@ export default function BattleFrontier({ player: p, busy, onStart, onNext, onLea
       <button type="button" className="btn secondary battle-bp-shop" onClick={()=>setShop(true)}><Icon name="bag" size={19}/> BP Shop</button>
       {shopPopup}
     </section>
-    <h2 className="battles-venue-heading">Battle venues</h2>
+    <hr className="battles-venue-divider" aria-hidden="true" />
     <BattleVenue kind="frontier" title="Battle Frontier" glyph="shield" artwork={<TowerArt/>} label="Explore the Frontier" onOpen={onOpen}/>
   </>;
   return (

@@ -14,9 +14,6 @@ import { ItemIcon } from "./item-art";
 import MoveCategory, { MoveStats } from "./MoveCategory";
 import IdlePokemonPicker from "./IdlePokemonPicker";
 import BuildFilters, { useBuildFilters } from "./BuildFilters";
-import AIPlanner from "./AIPlanner";
-import FrontierBanner from "./FrontierBanner";
-import { rotomNative } from "./personal-chatgpt";
 import { ITEMS } from "../shared/items.js";
 import { itemUsable } from "../shared/region-content.js";
 import { catalog, speciesLabel, speciesData } from "../shared/game-data.js";
@@ -26,6 +23,7 @@ import { BUILD_MOVES, BUILD_TEAM_SLOTS, buildCapacity, buildMovePool, itemsOwned
 import { speciesWithForm } from "../shared/forms.js";
 import { MAX_BUILD_CODE, buildImportResolution, buildImportMoveSource, decodeBuildCode, encodeBuildCode, matchingBuildPokemon } from "./build-codes.js";
 import "./build-codes.css";
+import "./competitive-workbench.css";
 import { heldItemAcquisition } from "../shared/ai-acquisition.js";
 
 import { FRIEND_BATTLE_LEVEL } from "../shared/friend-battle.js";
@@ -684,10 +682,9 @@ function Confirm({ label, name, onYes, disabled }) {
     <button type="button" className="ct-icon-btn" disabled={disabled} aria-label={label} onClick={() => setAsk(true)}><Icon name="trash" size={18} /></button>
   );
 }
-function CardActions({ name, busy, onEdit, onCopy, onDelete, onAsk }) {
+function CardActions({ name, busy, onEdit, onCopy, onDelete }) {
   return (
     <div className="ct-actions">
-      {onAsk && <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Ask Rotom AI about ${name}`} onClick={onAsk}><Icon name="chat" size={17} /></button>}
       <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Edit ${name}`} onClick={onEdit}><Icon name="pencil" size={18} /></button>
       <button type="button" className="ct-icon-btn" disabled={busy} aria-label={`Duplicate ${name}`} onClick={onCopy}><Icon name="copy" size={18} /></button>
       <Confirm label={`Delete ${name}`} name={name} disabled={busy} onYes={onDelete} />
@@ -695,11 +692,11 @@ function CardActions({ name, busy, onEdit, onCopy, onDelete, onAsk }) {
   );
 }
 
-function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk }) {
+function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete }) {
   const mons = t.slots.map((s) => ({ s, c: p.party.find((x) => x.id === s.pokemonId) })).filter((x) => x.c);
   return (
     <article className="ct-card ct-team-card" style={{ "--tint": tintOf(mons[0].c) }} aria-label={`Team ${t.name}`}>
-      <header className="ct-card-head"><span className="ct-card-title"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></span><CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} onAsk={onAsk} /></header>
+      <header className="ct-card-head"><span className="ct-card-title"><h3>{t.name}</h3><span className="ct-count">{mons.length}/{BUILD_TEAM_SLOTS}</span></span><CardActions name={t.name} busy={busy} onEdit={onEdit} onCopy={onCopy} onDelete={onDelete} /></header>
       <ol className="ct-slots">
         {mons.map(({ s, c }, i) => {
           const b = s.buildId ? p.builds?.find((x) => x.id === s.buildId) : null;
@@ -719,7 +716,7 @@ function TeamCard({ player: p, team: t, busy, onEdit, onCopy, onDelete, onAsk })
     </article>
   );
 }
-function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk, onShare }) {
+function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onShare }) {
   const menuId = useId();
   const trigger = useRef(null);
   const panel = useRef(null);
@@ -785,7 +782,7 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
         <div className="ct-build-overflow">
           <button ref={trigger} type="button" className="ct-icon-btn ct-build-more" aria-label={`More actions for ${b.name}`} aria-expanded={open} aria-haspopup="dialog"
             aria-controls={menu ? menuId : undefined} disabled={busy} onClick={() => setMenu("actions")}><span aria-hidden="true">•••</span></button>
-          {/* Keep the open dialog out of SwipePage's saved screen for the return from Rotom. */}
+          {/* Keep the open dialog out of SwipePage’s saved screen. */}
           {menu && createPortal(<dialog id={menuId} ref={panel} className="ct-build-action-panel" aria-modal="true"
             aria-label={menu === "confirm" ? `Delete ${b.name}?` : `Actions for ${b.name}`}
             onCancel={e => { e.preventDefault(); close(); }}
@@ -799,7 +796,6 @@ function BuildCard({ build: b, pokemon: c, busy, onEdit, onCopy, onDelete, onAsk
               <button type="button" onClick={() => close()}>Keep build</button>
               <button type="button" className="ct-build-danger" disabled={busy} onClick={() => action(onDelete)}>Delete build</button>
             </> : <>
-              {onAsk && <button type="button" disabled={busy} onClick={() => action(onAsk)}><Icon name="chat" size={17} />Rotom AI</button>}
               <button type="button" disabled={busy} onClick={() => action(editFromMenu)}><Icon name="pencil" size={17} />Edit</button>
               <button type="button" disabled={busy} onClick={() => action(onCopy, true)}><Icon name="copy" size={17} />Duplicate</button>
               <button type="button" disabled={busy} onClick={() => action(() => onShare(trigger.current))}><Icon name="copy" size={17} />Share code</button>
@@ -1000,19 +996,49 @@ function BuildCodeImport({ player, subjectId, busy, trigger, onClose, onSave, on
   </Modal>;
 }
 
-function AskAICard({ kind, disabled, onClick }) {
-  const team = kind === "team";
-  return <FrontierBanner className="ct-ask-card" title="Rotom AI" action={team ? "Ask Rotom AI about a team" : "Ask Rotom AI about a build"}
-    disabled={disabled} onAction={onClick}
-    utilities={<p className="muted small">{team ? "Plan a lineup from your collection" : "Find a moveset and held item"}</p>} />;
+// The hub doubles as a small workbench: keep the destination cards, then
+// surface the existing editors without a redundant list visit. The persisted
+// arrays are append-ordered, not timestamped; "recently added" is literal.
+function CompetitiveWorkbench({player:p, busy, onNewTeam, onNewBuild, onImport, onEditBuild, onEditTeam}){
+ const latestBuilds=liveBuilds(p).slice(-3).reverse();
+ const latestTeam=liveTeams(p).at(-1);
+ const roster=latestTeam?.slots.map(slot=>p.party.find(c=>c.id===slot.pokemonId)).filter(Boolean)||[];
+ const teamTypes=[...new Set(roster.flatMap(typesOf))];
+ return <div className="ct-workbench">
+   <div className="ct-workbench-actions" role="group" aria-label="Quick actions">
+     <button type="button" className="btn secondary" disabled={busy||!p.party.length} onClick={onNewTeam}><Icon name="friends" size={21}/><span>New team</span></button>
+     <button type="button" className="btn secondary" disabled={busy||!p.party.length} onClick={onNewBuild}><Icon name="plus" size={21}/><span>New build</span></button>
+     <button type="button" className="btn secondary" disabled={busy} onClick={onImport}><Icon name="backup" size={21}/><span>Import code</span></button>
+   </div>
+   {latestBuilds.length>0&&<section className="panel ct-workbench-panel" aria-label="Recently added builds">
+     <h2>Recently added builds</h2>
+     <div className="ct-workbench-builds">
+       {latestBuilds.map(b=>{
+         const c=p.party.find(m=>m.id===b.pokemonId);
+         return <button key={b.id} type="button" className="ct-workbench-build" aria-label={`Edit recent build ${b.name}`} disabled={busy}
+           onClick={e=>onEditBuild(b,e.currentTarget)} style={{"--tint":tintOf(c)}}>
+           <Sprite species={c.species} form={c.form} gender={c.gender} shiny={c.shiny} size={40}/>
+           <span><strong>{b.name}</strong><small>{nameOf(c)}{b.item?` · ${itemLabel(b.item)}`:""}{(b.moves?.length||0)<BUILD_MOVES?` · ${b.moves?.length||0}/${BUILD_MOVES} moves`:""}</small></span>
+           <Icon name="chevron" size={17}/>
+         </button>;
+       })}
+     </div>
+   </section>}
+   {latestTeam&&roster.length>0&&<section className="panel ct-workbench-panel" aria-label="Latest team">
+     <h2>Latest team</h2>
+     <button type="button" className="ct-workbench-team" disabled={busy} onClick={()=>onEditTeam(latestTeam)} aria-label={`Edit latest team ${latestTeam.name}`}>
+       <div className="ct-workbench-team-line"><strong>{latestTeam.name}</strong><Icon name="chevron" size={17}/></div>
+       <small>Team types</small>
+       <span className="ct-types">{teamTypes.map(type=><span key={type} className={`type ${type.toLowerCase()}`}>{type}</span>)}</span>
+     </button>
+   </section>}
+ </div>;
 }
 
-// The full Competitive Teams screen: two cards (Teams, Builds) that open their own lists.
-export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam, initialView, onSavePlan, canUpdatePlan, canReusePlan, onBuyMart, onBuyBP, onTeachTM, onDonateResearch, shopBlocked, onLearnBuildMove, subjectId }) {
+// The full Competitive Teams screen: destination cards plus direct workbench shortcuts.
+export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuild, onDeleteBuild, onSaveTeam, onDeleteTeam, initialView, onBuyMart, onBuyBP, shopBlocked, onLearnBuildMove, subjectId }) {
   const directList = initialView === "teams" || initialView === "builds";
   const [view, setView] = useState(() => directList ? initialView : null);
-  const [planner, setPlanner] = useState(null);
-  const plannerClose = useRef(null);
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState(null); // { build?, pokemonId? }
   const [team, setTeam] = useState(null); // { team? }
@@ -1020,18 +1046,15 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
   // Nested lists take Back; direct lists fall through to the Battles page handler.
   const backToHub = !!view && !directList;
   useBackLayer(() => setView(null), backToHub);
-  useBackLayer(() => plannerClose.current?.(), !!planner);
-  const deep = planner ? 3 : choosing || editing || team || codeSheet ? 2 : view ? 1 : 0;
+  const deep = choosing || editing || team || codeSheet ? 2 : view ? 1 : 0;
   useEffect(() => { onDeep?.(deep); return () => onDeep?.(0); }, [deep]);
   const builds = liveBuilds(p).filter((b) => !subjectId || b.pokemonId === subjectId).sort((a, b) => nameOf(p.party.find((c) => c.id === a.pokemonId)).localeCompare(nameOf(p.party.find((c) => c.id === b.pokemonId))) || a.name.localeCompare(b.name));
   const filters = useBuildFilters(p, builds);
   const teams = liveTeams(p);
   const mon = (id) => p.party.find((c) => c.id === id);
   const title = view === "teams" ? "Teams" : view === "builds" ? "Builds" : "Competitive Teams";
-  if (planner) return <AIPlanner key={p.trainerId} kind={planner.kind} preset={planner.preset} player={p} busy={busy}
-    closeRef={plannerClose} onClose={() => setPlanner(null)} onSave={onSavePlan} canUpdate={canUpdatePlan} canReuse={canReusePlan} onBuyMart={onBuyMart} onBuyBP={onBuyBP} onTeachTM={onTeachTM} onDonateResearch={onDonateResearch} shopBlocked={shopBlocked} />;
   return (
-    <section className="builds-page">
+    <section className={`builds-page${!view?" ct-hub":""}`}>
       <header className="subpage-heading">
         <BackButton label={backToHub ? "Back to Competitive Teams" : subjectId ? "Back to My Pokémon" : "Back to Battles"} onClick={() => (backToHub ? setView(null) : onBack())} />
         <h1 className="page-title"><Icon name="battle" size={26} /> {title}</h1>
@@ -1041,15 +1064,19 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
         <>
           <HeroCard tone="teams" eyebrow="LINEUPS" title="Teams" chips={[plural(teams.length, "team")]} previews={teams.slice(0, 1).flatMap((t) => t.slots.map((s) => mon(s.pokemonId)).filter(Boolean).slice(0, BUILD_TEAM_SLOTS).map((c) => sprite(c)))} onClick={() => setView("teams")} />
           <HeroCard tone="builds" eyebrow="MOVESETS" title="Builds" chips={[`${builds.length}/${buildCapacity(p)} builds`]} previews={builds.slice(0, 3).map((b) => mon(b.pokemonId)).filter(Boolean).map((c) => sprite(c))} onClick={() => setView("builds")} />
+          <CompetitiveWorkbench player={p} busy={busy}
+            onNewTeam={()=>setTeam({})}
+            onNewBuild={()=>setChoosing(true)}
+            onImport={e=>setCodeSheet({trigger:e.currentTarget})}
+            onEditBuild={(build,editTrigger)=>setEditing({build,editTrigger})}
+            onEditTeam={team=>setTeam({team})}/>
         </>
       )}
       {view === "teams" && (
         <>
-          {onSavePlan && rotomNative() && <AskAICard kind="team" disabled={busy} onClick={() => setPlanner({kind:"team"})} />}
           <button type="button" className="ct-add ct-add-wide" disabled={busy || !p.party.length} onClick={() => setTeam({})}><Icon name="plus" size={20} /> New team</button>
           {teams.length ? teams.map((t) => (
             <TeamCard key={t.id} player={p} team={t} busy={busy} onEdit={() => setTeam({ team: t })} onDelete={() => onDeleteTeam(t.id)}
-              onAsk={onSavePlan && canUpdatePlan && rotomNative() ? () => setPlanner({kind:"team",preset:t}) : undefined}
               onCopy={() => onSaveTeam({ name: `${t.name.slice(0, 14)} copy`, slots: t.slots.filter((s) => mon(s.pokemonId)) })} />
           )) : <p className="muted small ct-empty">No teams yet. Save up to six Pokémon, then load the team when picking a battle roster or lineup.</p>}
         </>
@@ -1057,7 +1084,6 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
       {view === "builds" && (
         <>
           {subjectId && mon(subjectId) && <p className="muted small">Builds for {nameOf(mon(subjectId))}</p>}
-          {!subjectId && onSavePlan && rotomNative() && <AskAICard kind="build" disabled={busy} onClick={() => setPlanner({kind:"build"})} />}
           <div className="ct-code-launch">
             <button type="button" className="ct-add ct-add-wide" disabled={busy || !p.party.length} onClick={() => subjectId ? setEditing({ pokemonId: subjectId }) : setChoosing(true)}><Icon name="plus" size={20} /> New build</button>
             <button type="button" className="btn" disabled={busy} onClick={e => setCodeSheet({ trigger: e.currentTarget })}>Import code</button>
@@ -1065,7 +1091,6 @@ export default function BuildsPage({ player: p, busy, onBack, onDeep, onSaveBuil
           <BuildFilters filters={filters}/>
           {filters.matches.length ? filters.matches.map((b) => (
             <BuildCard key={b.id} build={b} pokemon={mon(b.pokemonId)} busy={busy} onEdit={(editTrigger) => setEditing({ build: b, editTrigger })} onDelete={() => onDeleteBuild(b.id)}
-              onAsk={onSavePlan && canUpdatePlan && rotomNative() ? () => setPlanner({kind:"build",preset:b}) : undefined}
               onShare={trigger => setCodeSheet({ build: b, pokemon: mon(b.pokemonId), trigger })}
               onCopy={() => onSaveBuild({ pokemonId: b.pokemonId, name: `${b.name.slice(0, 14)} copy`, item: b.item, moves: [...b.moves], ...(b.training ? {training:b.training} : {}) })} />
           )) : <p className="muted small ct-empty" role="status">{builds.length ? "No builds match your filters." : "No builds yet. Pick a Pokémon, choose its held item and up to four moves."}</p>}

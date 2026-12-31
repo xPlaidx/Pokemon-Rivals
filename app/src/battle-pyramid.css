@@ -2205,3 +2205,249 @@ html body .pyramid-direct-loadout .pyramid-move-search input{border:0!important;
 .pyramid-reward-strip>span{grid-template-rows:minmax(0,1fr) minmax(22px,auto)}
 .pyramid-reward-strip .pyramid-floor-inline{gap:2px;justify-content:center}
 @media(max-width:360px){.pyramid-reward-strip>span{padding-inline:3px}.pyramid-reward-strip b{font-size:.79rem}.pyramid-reward-strip small,.pyramid-reward-strip .pyramid-secured-bp small{font-size:.58rem}.pyramid-reward-strip .pyramid-secured-bp b{padding-inline:5px;font-size:.75rem}.pyramid-reward-strip .pyramid-floor-inline svg{width:11px;height:11px;flex:none}}
+
+/* Landscape expedition workspace — preserve portrait order and the existing
+   route/reward components. Decisions stay in the main rail; the adjacent
+   column keeps party status and supplies within reach. */
+@media (orientation:landscape) and (min-width:640px) and (max-height:600px) {
+ html body .app .region-browser.pyramid-page {
+   gap:7px;
+ }
+ html body .app .region-browser.pyramid-page>.pyramid-page-heading {
+   margin:0!important;
+   padding-block:0!important;
+   box-shadow:none!important;
+ }
+ html body .region-browser.pyramid-page .pyramid-content-grid {
+   grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+   gap:9px;align-items:start;
+ }
+ html body .region-browser.pyramid-page :is(.pyramid-main-column,.pyramid-side-column) {gap:8px}
+ html body .region-browser.pyramid-page .pyramid-hero-clean.panel{
+   grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+   grid-template-rows:auto auto;
+   align-items:center;gap:3px 12px;
+   padding:7px 10px;min-height:0;overflow:hidden;
+ }
+ .region-browser.pyramid-page .pyramid-hero-clean .pyramid-hero-content{grid-column:1;grid-row:1/span 2;gap:8px}
+ .region-browser.pyramid-page .pyramid-hero-clean .pyramid-floor-track{grid-column:2!important;grid-row:1!important;align-self:end}
+ .region-browser.pyramid-page .pyramid-hero-clean .pyramid-hero-foot{grid-column:2;grid-row:2;align-self:start;justify-content:flex-start}
+ .region-browser.pyramid-page .pyramid-hero-floor{gap:3px}
+ .region-browser.pyramid-page .pyramid-hero-floor h2{font-size:1.44rem;line-height:1.1}
+ .region-browser.pyramid-page .pyramid-hero-floor h2 small{font-size:.83rem}
+ .region-browser.pyramid-page .pyramid-hero-floor .eyebrow{font-size:.59rem;letter-spacing:.04em}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack{gap:2px}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack .pyramid-run-wallet{padding:3px 5px;gap:1px}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack .pyramid-ascension-run-pill{padding:2px 6px;font-size:.65rem}
+ .region-browser.pyramid-page .pyramid-floor-track{gap:3px}
+ .region-browser.pyramid-page .pyramid-floor-track i{padding:3px 0}
+ .region-browser.pyramid-page .pyramid-reward-strip {padding:5px 0;border-radius:10px}
+ .region-browser.pyramid-page .pyramid-reward-strip>span{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 7px;padding-inline:4px}
+ .region-browser.pyramid-page .pyramid-reward-strip :is(small,b){white-space:nowrap}
+ .region-browser.pyramid-page .pyramid-reward-strip small,.region-browser.pyramid-page .pyramid-reward-strip .pyramid-secured-bp small{font-size:.65rem}
+ .region-browser.pyramid-page .pyramid-reward-strip b{font-size:.78rem}
+
+ /* The route preview remains interactive and uses the same SVG links.
+    Scale links to the shallower rows, not just the node cards. */
+ html body .region-browser.pyramid-page .pyramid-connected-map.panel{padding:7px 9px;gap:5px;min-height:0}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph{min-height:0;grid-auto-rows:52px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-row{height:52px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-scroll{max-height:none}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-node{
+   display:flex;align-items:center;justify-content:center;gap:4px;
+   min-height:44px;width:90%;max-width:128px;padding:3px 4px;
+ }
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-node-icon{width:20px;height:20px;flex:none}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-node-icon svg{width:18px;height:18px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-node-name{font-size:.68rem;overflow-wrap:normal}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview{grid-template-columns:minmax(0,1fr) minmax(116px,auto);align-items:center;gap:5px 8px;padding-top:5px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview>.btn{grid-column:2;grid-row:1;font-size:.75rem;padding:4px 8px;min-width:0;white-space:normal}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview>.pyr-intel,.region-browser.pyramid-page .pyramid-connected-map .pyramid-lineup-needed{grid-column:1/-1}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-selected{grid-column:1;grid-row:1;gap:5px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-selected strong{font-size:.79rem}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-selected small{font-size:.67rem;line-height:1.2}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-selected>svg{width:17px;height:17px}
+
+ /* Compact horizontal party rows keep independent item/lead tap targets. */
+ html body .region-browser.pyramid-page .pyramid-team-card.panel,html body .region-browser.pyramid-page .pyramid-bag.panel{padding:7px 9px;gap:5px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-list{gap:4px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-member{padding:3px 5px;gap:5px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-member .pyramid-team-mon{grid-template-columns:34px minmax(0,1fr);gap:5px;min-height:44px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-member .pyramid-team-sprite{width:34px;height:34px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-member .pyramid-team-sprite>.sprite{width:34px;height:34px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-info{gap:2px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-identity{gap:3px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-identity strong{font-size:.8rem;line-height:1.15;overflow-wrap:normal}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-identity .pyramid-member-level{font-size:.66rem}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-vitals{gap:3px}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-vitals span{font-size:.64rem}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-horizontal-member .pyramid-lead-select{min-width:52px;min-height:44px;padding:4px 5px;font-size:.69rem}
+ .region-browser.pyramid-page .pyramid-horizontal-roster .pyramid-reserve-heading{margin-top:2px;padding-top:5px}
+ .region-browser.pyramid-page .pyramid-active-roster-heading .pyramid-roster-edit{padding-inline:8px;font-size:.76rem}
+ .region-browser.pyramid-page .pyramid-bag .pyramid-supply-grid{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:4px}
+ .region-browser.pyramid-page .pyramid-bag .pyramid-supply-grid>:is(.pyramid-supply-use,span){padding:3px;gap:2px}
+ .region-browser.pyramid-page .pyramid-bag .pyramid-supply-grid small{font-size:.65rem}
+ .region-browser.pyramid-page .pyramid-boons-offered.panel{padding:8px 9px;gap:5px}
+ .region-browser.pyramid-page .pyramid-boons-offered header{gap:2px}
+ .region-browser.pyramid-page .pyramid-boons-offered h2{font-size:1rem}
+ .region-browser.pyramid-page .pyramid-boon-choice{min-height:48px;padding:5px 6px;gap:6px;grid-template-columns:35px minmax(0,1fr) 16px}
+ .region-browser.pyramid-page .pyramid-boon-choice small{font-size:.69rem}
+ .region-browser.pyramid-page .pyramid-progress-actions[data-shop=true]{position:static;padding:0}
+ .region-browser.pyramid-page .pyramid-run-actions{margin-top:0;gap:8px}
+ 
+ /* Hub has a compact utility rail on the left and team/difficulty on the
+    right. All buttons retain a 44px touch target; long content scrolls. */
+ html body .catch-summary-backdrop:has(>.pyramid-hub-popup){padding:8px max(12px,var(--sai-r,0px)) max(8px,var(--sai-b,0px)) max(12px,var(--sai-l,0px))}
+ html body .catch-summary-backdrop>.pyramid-hub-popup[data-popup-layout="framed"]{
+   width:min(100%,780px);max-width:780px;max-height:calc(100dvh - max(8px,var(--sai-b,0px)) - 8px);
+   padding:9px;gap:5px;
+ }
+ html body .catch-summary-backdrop>.pyramid-hub-popup>.pyramid-dialog-heading{padding-bottom:3px!important;min-height:44px;margin:0}
+ html body .pyramid-hub-popup>.pyramid-hub-popup-content:has(.pyramid-popup-team){
+   grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-auto-rows:max-content;
+   gap:5px 10px;align-content:start;
+ }
+ .pyramid-hub-popup-content>.pyramid-atlas-entry-head{grid-column:1;grid-row:1}
+ .pyramid-hub-popup-content>.pyramid-hub-collection-action{grid-column:1;grid-row:2}
+ .pyramid-hub-popup-content>.pyramid-hub-secondary{grid-column:1;grid-row:3/span 2}
+ .pyramid-hub-popup-content>.pyramid-popup-team{grid-column:2;grid-row:1/span 3;align-self:start}
+ .pyramid-hub-popup-content>.pyramid-ascension-hub{grid-column:2;grid-row:4;align-self:start;padding:5px 7px;gap:3px}
+ .pyramid-hub-popup-content>.pyramid-last-climb{grid-column:1;grid-row:5;align-self:start}
+ .pyramid-hub-popup-content>.pyramid-hub-coop-action{grid-column:2;grid-row:5;min-height:44px;margin:0}
+ html body .pyramid-hub-popup .pyramid-hub-collection-action.btn{grid-template-columns:30px minmax(0,1fr) auto 12px;gap:6px;padding:5px 8px;min-height:44px}
+ html body .pyramid-hub-popup .pyramid-atlas-kit.panel{min-height:44px;padding:5px 8px;gap:2px}
+ .pyramid-hub-popup .pyramid-hub-secondary{gap:5px}
+ .pyramid-hub-popup .pyramid-atlas-entry-head h2{font-size:1.05rem}
+ .pyramid-hub-popup .pyramid-featured-team-grid>button{min-height:44px;padding:2px 7px}
+ .pyramid-hub-popup .pyramid-dialog-footer{padding-top:4px!important;gap:0}
+ html body .pyramid-hub-popup .pyramid-dialog-footer>.btn{min-height:44px;height:44px;margin:0}
+}
+/* Wider phone landscape has enough room to put the existing horizontal tab
+   dock in the page header, rather than floating over the route/party cards.
+   Keep standard bottom navigation on portrait and smaller landscape widths. */
+@media(orientation:landscape) and (min-width:780px) and (max-height:600px){
+ html body .app:has(.region-browser.pyramid-page):not(.has-battle) .bottom-nav{
+   top:max(6px,var(--safe-top,0px));bottom:auto;left:50%;right:auto;
+   transform:translateX(-50%);translate:none;
+   width:244px;height:48px;padding:2px;gap:0;border-radius:24px;
+ }
+ html body .app:has(.region-browser.pyramid-page):not(.has-battle) .bottom-nav button{
+   flex:1;min-width:44px;min-height:44px;height:44px;padding:0;
+ }
+ html body .app:has(.region-browser.pyramid-page):not(.has-battle) .bottom-nav button>svg{width:20px;height:20px}
+ html body .app:has(.region-browser.pyramid-page):not(.has-battle) main{padding-bottom:max(12px,var(--sai-b,0px))}
+ html body .app .region-browser.pyramid-page>.pyramid-page-heading .page-title{font-size:1.14rem}
+ html body .app .region-browser.pyramid-page{gap:6px}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack .pyramid-run-wallet{display:flex;justify-content:center;align-items:center;gap:4px}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack .pyramid-run-wallet>small{white-space:nowrap}
+ .region-browser.pyramid-page .pyramid-hero-wallet-stack .pyramid-run-wallet .money-pill{white-space:nowrap}
+ .region-browser.pyramid-page .pyramid-reward-strip{padding:4px 0}
+}
+@media(orientation:landscape) and (min-width:640px) and (max-height:600px){
+ html body .catch-summary-backdrop>.pyramid-hub-popup[data-popup-layout="framed"]{
+   max-height:calc(100dvh - max(8px,var(--sai-b,0px)) - max(8px,var(--safe-top,0px)))!important;
+   height:auto;
+ }
+ html body .pyramid-hub-popup>.pyramid-hub-popup-content{max-height:none!important}
+}
+/* On wide phones the confirm action belongs to the top row, adjacent to the
+   choices. All of the map or boon options remain visible and the CTA cannot
+   fall below the landscape viewport on a two-row map. */
+@media(orientation:landscape) and (min-width:780px) and (max-height:600px){
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview){
+   grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);align-items:center;
+ }
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview)>.pyramid-panel-heading{display:contents}
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview)>.pyramid-panel-heading h2{
+   grid-column:1;grid-row:1;white-space:normal;font-size:.82rem;line-height:1.15;
+ }
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview) .pyramid-map-expand{
+   grid-column:2;grid-row:1;font-size:.69rem;min-width:0;padding-inline:5px;
+ }
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview) .pyramid-map-expand svg{width:12px}
+ .region-browser.pyramid-page .pyramid-connected-map:has(.pyramid-path-preview)>.pyramid-graph-scroll{grid-column:1/-1;grid-row:2}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview{display:contents}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview>.btn{
+   grid-column:3;grid-row:1;min-height:44px;min-width:0;padding-inline:5px;line-height:1.15;
+ }
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-selected{
+   grid-column:1/-1;grid-row:3;padding-top:4px;border-top:1px solid var(--line);
+ }
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-path-preview>.pyr-intel,
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-lineup-needed{grid-column:1/-1;grid-row:auto}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph{grid-auto-rows:48px}
+ .region-browser.pyramid-page .pyramid-connected-map .pyramid-graph-row{height:48px}
+ .region-browser.pyramid-page .pyramid-boons-offered.panel{
+   grid-template-columns:minmax(0,1fr) minmax(116px,40%);align-items:center;gap:5px;
+ }
+ .region-browser.pyramid-page .pyramid-boons-offered header{grid-column:1;grid-row:1}
+ .region-browser.pyramid-page .pyramid-boons-offered>.btn{grid-column:2;grid-row:1;min-height:44px;font-size:.75rem;padding:5px 6px;white-space:normal;margin:0}
+ .region-browser.pyramid-page .pyramid-boon-choice{
+   grid-column:1/-1;min-height:50px;padding:4px 6px;
+ }
+ .region-browser.pyramid-page .pyramid-boon-choice .pyramid-boon-icon{width:32px;height:32px}
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop) {
+   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px;
+ }
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop)>.pyramid-room-receipt{
+   grid-column:1;grid-row:1;
+ }
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop)>.pyramid-shop-done{
+   grid-column:2;grid-row:1;min-height:44px;width:auto;padding:5px 8px;font-size:.72rem;
+ }
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop)>.pyramid-shop{
+   grid-column:1/-1;grid-row:2;container-type:inline-size;
+ }
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop) .pyramid-room-heading{flex-wrap:wrap;gap:4px}
+ .region-browser.pyramid-page .pyramid-growth:has(>.pyramid-shop) .pyramid-room-heading h2{font-size:1rem}
+ @container (min-width:350px){
+   .region-browser.pyramid-page .pyramid-shop .compact-item-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-row:has(.compact-item-detail,.pyramid-shop-receipt){grid-column:1/-1}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-summary{padding:5px 6px;min-height:54px}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-face{grid-template-columns:26px minmax(0,1fr) auto;gap:4px}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-name strong{font-size:.76rem;white-space:normal;overflow-wrap:normal}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-name small{font-size:.63rem}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-meta{font-size:.71rem;padding:3px 4px;gap:2px}
+   .region-browser.pyramid-page .pyramid-shop .compact-item-icon{width:26px;height:26px}
+ }
+}
+/* A blessing is the only required decision at Act entry. Give all three
+   options the entire wide-screen row; the read-only map and roster resume
+   their normal two columns directly beneath it. */
+@media(orientation:landscape) and (min-width:780px) and (max-height:600px){
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-content-grid>.pyramid-main-column{grid-column:1/-1}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-content-grid>.pyramid-side-column{
+   grid-column:1/-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+   align-items:start;gap:8px 9px
+ }
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-side-column>.pyramid-connected-map{grid-column:1;grid-row:1}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-side-column>.pyramid-team-card{grid-column:2;grid-row:1}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-side-column>.pyramid-bag{grid-column:2;grid-row:2}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boons-offered.panel{
+   grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch
+ }
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boons-offered header{grid-column:1/span 2;grid-row:1;align-self:center}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boons-offered>.btn{grid-column:3;grid-row:1;align-self:center}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boon-choice{
+   grid-column:auto;grid-row:2;min-height:90px;align-items:start;grid-template-columns:30px minmax(0,1fr) 13px;
+   gap:5px;padding:7px 6px
+ }
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boon-choice>span:nth-child(2){gap:3px}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boon-choice .pyramid-boon-icon{width:30px;height:30px}
+ .region-browser.pyramid-page[data-phase="boon"] .pyramid-boon-choice .pyramid-boon-icon svg{width:20px;height:20px}
+ /* Three service tiles use the wide rail without shrinking the move cards. */
+ .region-browser.pyramid-page .pyramid-daycare-tabs{
+   grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+ }
+ html body .region-browser.pyramid-page .pyramid-daycare-service{
+   min-height:70px;grid-template-columns:18px minmax(0,1fr) 12px;gap:4px;padding:5px 4px;
+   align-items:start;border-color:var(--line);background:var(--well)
+ }
+ html body .region-browser.pyramid-page .pyramid-daycare-service[aria-pressed=true]{
+   border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+ }
+ .region-browser.pyramid-page .pyramid-daycare-service .pyramid-daycare-copy>strong{font-size:.77rem}
+ .region-browser.pyramid-page .pyramid-daycare-service .pyramid-daycare-copy>small{font-size:.64rem}
+ .region-browser.pyramid-page .pyramid-daycare-service .pyramid-daycare-service-icon svg{width:17px;height:17px}
+ .region-browser.pyramid-page .pyramid-daycare-service .pyramid-daycare-indicator svg{width:12px;height:12px}
+}

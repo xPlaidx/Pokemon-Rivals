@@ -691,6 +691,7 @@ function App() {
     [friendEntryOffer, setFriendEntryOffer] = useState(null),
     [battleLobbies, setBattleLobbies] = useState([]),
     [lobbiesAvailable, setLobbiesAvailable] = useState(null),
+    [lobbiesFresh, setLobbiesFresh] = useState(false),
     [roomPreviewAvailable, setRoomPreviewAvailable] = useState(false),
     [fullTeamRooms, setFullTeamRooms] = useState(false),
     [confirm, setConfirm] = useState(null),
@@ -4026,16 +4027,18 @@ function App() {
       finally { if (lobbyRead.current === read) lobbyRead.current = null; }
       if (stillCurrent() && epoch === lobbyEpoch.current) {
         setLobbiesAvailable(Array.isArray(list));
+        setLobbiesFresh(Array.isArray(list));
         setBattleLobbies(Array.isArray(list) ? list : []);
       }
     } catch {
-      if (stillCurrent() && epoch === lobbyEpoch.current) setLobbiesAvailable(previous => previous ?? false);
+      if (stillCurrent() && epoch === lobbyEpoch.current) { setLobbiesAvailable(previous => previous ?? false); setLobbiesFresh(false); }
     }
   }
   useEffect(() => {
     lobbyEpoch.current++;
     setBattleLobbies([]);
     setLobbiesAvailable(null);
+    setLobbiesFresh(false);
     setRoomPreviewAvailable(false);
     setFullTeamRooms(false);
   }, [p?.name]);
@@ -6354,7 +6357,7 @@ function App() {
                 </>
               )}
               {page==="friends"&&p.pyramidCoopVersion===1&&(Object.hasOwn(alerts,"pyramidCoopStatus")?alerts.pyramidCoopStatus:p.pyramidCoopStatus)&&<section className="panel resume-banner pyramid-coop-alert"><Icon name="stairs" size={32}/><span><strong>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"Pyramid invitation":"Shared Pyramid expedition"}</strong><small>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).partner} · Floor {(alerts.pyramidCoopStatus||p.pyramidCoopStatus).floor}</small></span><button className="btn primary" disabled={busy} onClick={pyramidActions.coop}>{(alerts.pyramidCoopStatus||p.pyramidCoopStatus).incoming?"View invite":"Resume"}</button></section>}
-              {page === "friends" && <div className="battles-venue-grid">
+              {page === "friends" && <div className="battles-venue-grid" role="group" aria-label="Battle venues and Battle Points">
                 <BattleFrontier overview onOpen={() => pushRefreshedPage(() => setPage("frontier"))} player={p} busy={busy} onStart={startTower} onNext={nextTower} onLeave={() => run(async () => setP(await api("tower/leave", {})))} onBuy={(id, quantity = 1) => run(async () => setP(await api("tower/buy", { id, quantity })))} />
               {hasTournament && <WorldTournamentCard busy={busy} invites={tournamentInvites} onOpen={()=>{
                 setTournamentMode(tournamentInvites ? "friends" : "solo");
@@ -6378,24 +6381,9 @@ function App() {
                   subjectId={collectionBuildPokemon}
                   onDeep={setBuildsDeep}
                   initialView={buildsStartView}
-                  onSavePlan={appUpdate.channel === "beta" ? async (plan) => {
-                    let updatedPreset;
-                    const result = await run(async () => {
-                      const next = await api(plan.target ? "builds/plan-update" : "builds/plan", plan);
-                      setP(next);
-                      if (plan.target) updatedPreset = (plan.kind === "team" ? next.buildTeams : next.builds)?.find(record => record.id === plan.target.id);
-                    }, { reportError: false });
-                    return { ...result, updatedPreset };
-                  } : undefined}
-                  canUpdatePlan={guest || p.simulated || online.buildPlans >= 2}
-                  canReusePlan={guest || p.simulated || online.buildPlans >= 3}
                   shopBlocked={!!p.encounter || (!!activeBattle && !activeBattle.ended)}
-                  onDonateResearch={(body) => run(async () => setP(await api("lab/donate", body)))}
                   onBuyMart={buyMartItem}
                   onLearnBuildMove={guest || p.buildImportV2 === 1 ? (id, move) => run(async () => setP(await api("pokemon/build-move", { id, move })), { reportError: false }) : undefined}
-                  onTeachTM={(id, item, replace) => run(async () =>
-                    await applyItemAction("items/teach", { id, item, replace }),
-                  { reportError: false })}
                   onBuyBP={(id) => run(async () => setP(await api("tower/buy", { id, quantity: 1 })), { reportError: false })}
                   onSaveBuild={(b, options) => run(async () => setP(await api("builds/save", b)), options)}
                   onDeleteBuild={(id) => run(async () => setP(await api("builds/delete", { id })))}
@@ -6408,7 +6396,7 @@ function App() {
                   pyramidActions={!guest&&p.pyramidVersion===1&&p.tower?.pyramid?pyramidActions:null} />}
               {page==="pyramid-hub"&&<PyramidHub key={p.trainerId||p.name} coopApi={p.pyramidCoopVersion===1&&!guest&&!p.simulated?api:null} initialCoop={pyramidCoopEntry} onSaveMoves={savePyramidMoves} account={p} pyramid={p.tower?.pyramid} busy={busy} fromSeason={!!openSeason} onBack={()=>goBack("frontier")} onStart={async(species,choices,ascension)=>{const result=await pyramidActions.start(species,choices,ascension);if(result?.ok)setOpenSeason(false);return result;}} onResume={async()=>{const result=await pyramidActions.open();if(result?.ok)setOpenSeason(false);return result;}}/>}
               {page==="pyramid"&&<BattlePyramid player={p} pyramid={p.tower?.pyramid} busy={busy} error={pyramidError} resumeSummary={resumePyramidSummary} onSummaryDone={()=>setResumePyramidSummary(false)} onAction={pyramidAction} onBack={()=>{setPyramidError("");setPage("frontier");}} onResume={()=>loadPyramid()}/>}
-              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board)+"&metrics=all")} />}
+              {page === "frontier-rankings" && <FrontierFriendRankingsPage key={p.name} initialFriendCount={friendsData.loaded?friendsData.friends.length:undefined} onBack={() => goBack("frontier")} loadRanks={board=>api("frontier/friend-rankings?board="+encodeURIComponent(board)+"&metrics=all")} />}
               {page === "frontier-passport" && <FrontierPassportPage player={p} onBack={() => goBack("frontier")} />}
               {page === "frontier-rewards" && <FrontierRewardsPage player={p} busy={busy} onBack={() => goBack("frontier")}
                   onClaim={async ids => {
@@ -6570,6 +6558,7 @@ function App() {
                     <p className="muted small" role="status">This battle invitation is no longer available.</p>}
                   {!p.simulated && <BattleRooms player={p} lobbies={battleLobbies} available={lobbiesAvailable} busy={busy}
                     blocked={!!(p.encounter || p.gymRun?.active || (activeBattle && !activeBattle.ended))}
+                    quickJoinBlocked={!lobbiesFresh || roomSync !== "ready" || myRooms.some(r => !r.battle?.ended && !r.cancelled)}
                     onOpen={openLobby} onJoin={joinLobby} onChoose={chooseLobbyTeam} fullTeamRooms={fullTeamRooms}
                     onNotReady={notReadyLobby} onLeave={leaveLobby} onClose={setCancelRoomAsk} onDecline={declineLobby} friends={friendsData.friends} onInvite={inviteOpenLobby} rivalsAvailable={showRivals} inviteFocus={battleInviteFocus && { ...battleInviteFocus, clear: () => setBattleInviteFocus(null) }} />}
                   {showRivals && <BattleStatsCard data={rivalsStats} onOpen={() => pushRefreshedPage(() => setPage("battle-stats"))} />}

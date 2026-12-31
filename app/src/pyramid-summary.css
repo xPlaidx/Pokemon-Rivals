@@ -282,3 +282,29 @@ html body .pyramid-reward-picker .pyramid-relic-offers>.btn{width:100%;min-heigh
 .pyramid-champion-recovery-gains{display:flex;flex-wrap:wrap;gap:5px;margin-left:29px}
 .pyramid-champion-recovery-gains:empty{display:none}
 .pyramid-champion-recovery-gains>span{border:1px solid color-mix(in srgb,#a6dca0 48%,var(--line));border-radius:999px;padding:3px 7px;font-size:.72rem;font-weight:700;color:var(--text)}
+
+/* Saved floor results are no longer giant, full-width stacked reward tiles
+   on short landscape screens. Put growth alongside the receipt and action. */
+@media (orientation:landscape) and (min-width:640px) and (max-height:600px){
+ html body .pyramid-saved-summary>.pyramid-summary-flat:has(.pyramid-result-team):not(:has(.pyramid-recruit-result,.pyramid-evolved-list,.pyramid-champion-recovery,.pyramid-unlock-inline,.pyr-impact,.pyramid-reserve-choice)){
+   display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);
+   align-items:start;gap:8px 12px;padding:10px 12px;
+ }
+ .pyramid-saved-summary>.pyramid-summary-flat:has(.pyramid-result-team):not(:has(.pyramid-recruit-result,.pyramid-evolved-list,.pyramid-champion-recovery,.pyramid-unlock-inline,.pyr-impact,.pyramid-reserve-choice))>.pyramid-result-head{grid-column:1;grid-row:1}
+ .pyramid-saved-summary>.pyramid-summary-flat:has(.pyramid-result-team):not(:has(.pyramid-recruit-result,.pyramid-evolved-list,.pyramid-champion-recovery,.pyramid-unlock-inline,.pyr-impact,.pyramid-reserve-choice))>.pyramid-result-gains{grid-column:1;grid-row:2}
+ .pyramid-saved-summary>.pyramid-summary-flat:has(.pyramid-result-team):not(:has(.pyramid-recruit-result,.pyramid-evolved-list,.pyramid-champion-recovery,.pyramid-unlock-inline,.pyr-impact,.pyramid-reserve-choice))>.pyramid-result-team{grid-column:2;grid-row:1/span 4;border:0;padding:0}
+ .pyramid-saved-summary>.pyramid-summary-flat:has(.pyramid-result-team):not(:has(.pyramid-recruit-result,.pyramid-evolved-list,.pyramid-champion-recovery,.pyramid-unlock-inline,.pyr-impact,.pyramid-reserve-choice))>.pyramid-result-done{grid-column:1;grid-row:4}
+ .pyramid-saved-summary .pyramid-result-team>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .pyramid-saved-summary .pyramid-result-team>div>span{
+   display:grid;grid-template-columns:32px minmax(0,1fr);grid-auto-rows:auto;
+   align-items:center;justify-items:start;text-align:left;column-gap:6px;row-gap:2px;
+   padding:5px;min-height:60px;
+ }
+ .pyramid-saved-summary .pyramid-result-team>div>span>.sprite{grid-column:1;grid-row:1/span 4;width:32px;height:32px}
+ .pyramid-saved-summary .pyramid-result-team>div>span>:not(.sprite){grid-column:2}
+ .pyramid-saved-summary .pyramid-result-team>div>span>strong{font-size:.72rem}
+ .pyramid-saved-summary .pyramid-result-team>div>span>small{font-size:.66rem}
+ .pyramid-saved-summary .pyramid-result-gains>span{flex-basis:0;min-width:0}
+ .pyramid-saved-summary .pyramid-result-gains strong{font-size:.86rem}
+ .pyramid-saved-summary .pyramid-result-gains small{font-size:.69rem}
+}

@@ -4,12 +4,35 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.9.0** | **635** |
-| Beta | **5.8.6** | **634** |
+| Main | **5.10.0** | **637** |
+| Beta | **5.9.1** | **636** |
 | Shared game server | 5.8.5 | 632 |
-| Web | 5.9.0 | 635 |
+| Web | 5.10.0 | 637 |
 
-This is the public game showcase and screened reference for privately distributed releases. Main 5.9.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+This is the public game showcase and screened reference for privately distributed releases. Main 5.10.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+
+## Main 5.10.0
+
+### Competitive Teams
+
+- Workbench: Open a new team, new build or import directly. Edit the three most recently added builds or your latest team from one compact hub.
+- Manual editing: Rotom AI actions are removed from competitive team and build screens. Manual editing, sharing and importing remain; Pokémon details tools are unchanged.
+
+### Battle Frontier
+
+- Smooth rankings: Stable placeholders keep boards in place while data loads. Rapid switches show only the selected board, including retry after a failed request.
+
+### Battle Pyramid
+
+- Landscape: A compact expedition header, side-by-side route and team, and fitted room choices make better use of a wide screen without changing portrait play.
+- Daily seed number: The entry hub shows the shared daily seed number and date, advancing once at Central midnight. Repeat climbs retain independent seeds.
+
+### Battles
+
+- Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
+- Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
+
+Verification: 10 fresh renderer checks (7 feature smoke and 3 walkthrough viewport checks) passed; prior 38 runtime and 3 seed tests remain applicable because runtime source is identical to Beta 5.9.1. Signed native Main and matching web release verified. Shared server unchanged. Physical-device testing remains outstanding.
 
 ## Main 5.9.0
 

@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.9.0 and Beta 5.8.6. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.10.0 and Beta 5.9.1. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 28, 2026 for Main 5.5.0 and Beta 5.5.4. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -167,3 +167,24 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 ### Navigation
 
 - Stable swipe-back: Battles cards retain their layout while dragging back from venues or stats. Cancel or complete without changing tab bar position, card sizing or saved scroll.
+
+## Main 5.10.0 refinements
+
+### Competitive Teams
+
+- Workbench: Open a new team, new build or import directly. Edit the three most recently added builds or your latest team from one compact hub.
+- Manual editing: Rotom AI actions are removed from competitive team and build screens. Manual editing, sharing and importing remain; Pokémon details tools are unchanged.
+
+### Battle Frontier
+
+- Smooth rankings: Stable placeholders keep boards in place while data loads. Rapid switches show only the selected board, including retry after a failed request.
+
+### Battle Pyramid
+
+- Landscape: A compact expedition header, side-by-side route and team, and fitted room choices make better use of a wide screen without changing portrait play.
+- Daily seed number: The entry hub shows the shared daily seed number and date, advancing once at Central midnight. Repeat climbs retain independent seeds.
+
+### Battles
+
+- Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
+- Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
