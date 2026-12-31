@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.8.1 and Beta 5.8.5. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.8.1 and Beta 5.8.6. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -179,3 +179,8 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - Battle Frontier / Friend rankings: Compare lifetime ordinary best streaks and career wins by format, Hall type records, and highest cleared Pyramid floor and Ascension. Ranked Seasons stay separate.
 - Battle Frontier / Castle Doubles: Earn 12 Castle Points per win instead of 8. Singles stays at 8; prices and accumulated CP are unchanged.
 - Safari / Encounter odds: Arrows now identify Pokémon that have higher normal encounter odds at the current time in Johto and the Great Marsh. Static zones show genuine area advantages; catch and encounter rules are unchanged.
+
+## Beta 5.8.6 refinements
+
+- Navigation / Battles swipe-back: Swipe back from Frontier, World Tournament, Competitive Teams and Battle Stats without the Battles cards changing size or stacking.
+- Navigation / Stable gesture layout: The bottom tab bar remains anchored while the previous screen is revealed, with the same layout and scroll position when you release.

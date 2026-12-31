@@ -1,6 +1,6 @@
 # Installation
 
-**Current release:** Main 5.8.1 and Beta 5.8.5. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.8.1 and Beta 5.8.6. [Feature and release details](CURRENT_RELEASE.md).
 
 **Current private channels (Dec 30, 2026):** Main 5.6.0 (579), Beta 5.6.9 (597). The shared server is 5.6.9 (596). Ask the project owner for the correct private install link; no installer credentials or signed packages are supplied on this documentation page.
 

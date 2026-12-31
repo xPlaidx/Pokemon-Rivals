@@ -1,32 +1,35 @@
-/* Scoped to the Battles hub. Match the app's .panel 24px radius (modern.css).
-   Inner room controls use a consistent inset radius, without restyling other pages. */
-.page-friends { --battle-card-radius: 24px; --battle-inset-radius: 14px; }
-html body .page-friends :is(.battle-bp-wallet,.battle-venue-card,.friends-panel,.friend-battle-panel,.resume-banner,.trades-panel,.incoming-card,.room-card) {
+/* Scope to the actual main screen, not the outer app's active route. SwipePage
+   clones main.screen-friends, and the outer route has changed by the time that
+   clone is revealed. The live hub and its inert back-swipe preview therefore
+   use exactly the same layout rules. */
+
+.screen-friends { --battle-card-radius: 24px; --battle-inset-radius: 14px; }
+html body .screen-friends :is(.battle-bp-wallet,.battle-venue-card,.friends-panel,.friend-battle-panel,.resume-banner,.trades-panel,.incoming-card,.room-card) {
   border-radius: var(--battle-card-radius);
 }
-html body .page-friends .battles-venue-grid {
+html body .screen-friends .battles-venue-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
-html body .page-friends .battles-venue-grid > :is(.battle-bp-wallet,.battles-venue-heading,.battle-venue-teams) {
+html body .screen-friends .battles-venue-grid > :is(.battle-bp-wallet,.battles-venue-heading,.battle-venue-teams) {
   grid-column: 1 / -1;
 }
-html body .page-friends .battles-venue-grid:has(>.battle-venue-frontier):not(:has(>.battle-venue-tournament)) > .battle-venue-frontier,
-html body .page-friends .battles-venue-grid:has(>.battle-venue-tournament):not(:has(>.battle-venue-frontier)) > .battle-venue-tournament {
+html body .screen-friends .battles-venue-grid:has(>.battle-venue-frontier):not(:has(>.battle-venue-tournament)) > .battle-venue-frontier,
+html body .screen-friends .battles-venue-grid:has(>.battle-venue-tournament):not(:has(>.battle-venue-frontier)) > .battle-venue-tournament {
   grid-column: 1 / -1;
   flex-direction: row;
   min-height: 76px;
 }
-html body .page-friends .battles-venue-heading {
+html body .screen-friends .battles-venue-heading {
   font-size: .97rem;
   letter-spacing: .02em;
   margin: 9px 0 0;
   padding-left: 3px;
   color: var(--text);
 }
-html body .page-friends .battle-bp-wallet {
+html body .screen-friends .battle-bp-wallet {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   grid-template-rows: auto auto;
@@ -67,7 +70,7 @@ html body .page-friends .battle-bp-wallet {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-html body .page-friends .battle-bp-wallet .battle-bp-shop {
+html body .screen-friends .battle-bp-wallet .battle-bp-shop {
   width: 100%;
   min-height: 43px;
   border-radius: 999px;
@@ -80,7 +83,7 @@ html body .page-friends .battle-bp-wallet .battle-bp-shop {
   border-color: #baa57165;
   font-size: .87rem;
 }
-html body .page-friends .battle-venue-card {
+html body .screen-friends .battle-venue-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -99,10 +102,10 @@ html body .page-friends .battle-venue-card {
   color: #fff0c2;
   background: #101632;
 }
-html body .page-friends .battle-venue-card:focus-visible { outline: 2px solid #ffe097; outline-offset: 2px; }
-html body .page-friends .battle-venue-frontier { background: #0a1030; }
-html body .page-friends .battle-venue-frontier::before { display: none; }
-html body .page-friends .battle-venue-tournament { background: linear-gradient(115deg,#101832 15%,#1c2947 72%,#33374e)!important; }
+html body .screen-friends .battle-venue-card:focus-visible { outline: 2px solid #ffe097; outline-offset: 2px; }
+html body .screen-friends .battle-venue-frontier { background: #0a1030; }
+html body .screen-friends .battle-venue-frontier::before { display: none; }
+html body .screen-friends .battle-venue-tournament { background: linear-gradient(115deg,#101832 15%,#1c2947 72%,#33374e)!important; }
 .battle-venue-art {
   position: absolute;
   z-index: -1;
@@ -110,7 +113,7 @@ html body .page-friends .battle-venue-tournament { background: linear-gradient(1
   pointer-events: none;
   overflow: hidden;
 }
-html body .page-friends .battle-venue-art :is(.frontier-art,.ct-art) {
+html body .screen-friends .battle-venue-art :is(.frontier-art,.ct-art) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -125,7 +128,7 @@ html body .page-friends .battle-venue-art :is(.frontier-art,.ct-art) {
   inset: 0;
   background: linear-gradient(90deg,#0a1030a8 0%,#0a103066 48%,transparent 86%);
 }
-html body .page-friends .battle-venue-tournament .tournament-orbit { top: -12px; right: -31px; width: 144px; height: 144px; opacity: .48; }
+html body .screen-friends .battle-venue-tournament .tournament-orbit { top: -12px; right: -31px; width: 144px; height: 144px; opacity: .48; }
 .battle-venue-glyph {
   display: grid;
   place-items: center;
@@ -156,7 +159,7 @@ html body .page-friends .battle-venue-tournament .tournament-orbit { top: -12px;
   filter: drop-shadow(0 2px 6px #000a);
   animation: title-shimmer 3.2s ease-in-out infinite;
 }
-html body .page-friends .battle-venue-card.battle-venue-teams {
+html body .screen-friends .battle-venue-card.battle-venue-teams {
   min-height: 76px;
   flex-direction: row;
   gap: 10px;
@@ -181,34 +184,34 @@ html body .page-friends .battle-venue-card.battle-venue-teams {
 @supports not ((background-clip: text) or (-webkit-background-clip: text)) {
   .battle-venue-title { color: #ffe9a8; background: none; animation: none; }
 }
-html body .page-friends .friends-panel { padding: 9px 13px 13px; margin: 0 0 14px; }
-html body .page-friends .friends-panel .friends-heading .friends-title { margin: 0; }
-html body .page-friends .friends-panel .friends-heading .friends-collapse { gap: 4px; min-height:44px; font-size: 1.17rem; font-weight:700; line-height:1.15; }
-html body .page-friends .friends-panel .friends-body .friend-list>.friend-row { padding: 10px 0; }
-html body .page-friends .friends-panel .trade-wishlist-own { padding-top: 8px; }
-html body .page-friends .friends-panel .friend-trade-wants { margin-top: 0; }
-html body .page-friends .friends-panel .friend-list .expanded-friend-actions { grid-auto-columns: 76px; gap: 6px; }
-html body .page-friends .friends-panel .friend-list .expanded-friend-actions>.btn {
+html body .screen-friends .friends-panel { padding: 9px 13px 13px; margin: 0 0 14px; }
+html body .screen-friends .friends-panel .friends-heading .friends-title { margin: 0; }
+html body .screen-friends .friends-panel .friends-heading .friends-collapse { gap: 4px; min-height:44px; font-size: 1.17rem; font-weight:700; line-height:1.15; }
+html body .screen-friends .friends-panel .friends-body .friend-list>.friend-row { padding: 10px 0; }
+html body .screen-friends .friends-panel .trade-wishlist-own { padding-top: 8px; }
+html body .screen-friends .friends-panel .friend-trade-wants { margin-top: 0; }
+html body .screen-friends .friends-panel .friend-list .expanded-friend-actions { grid-auto-columns: 76px; gap: 6px; }
+html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.btn {
   min-width: 76px; width: 76px; min-height: 44px; height: 44px;
   border-radius: var(--battle-inset-radius);
   display: flex; align-items: center; justify-content: center;
   gap: 5px; padding: 0; font-size: .76rem;
 }
-html body .page-friends .friends-panel .friend-list .expanded-friend-actions>.btn>svg { width: 17px; height: 17px; flex: none; }
-html body .page-friends .friend-battle-panel { padding: 9px 13px 13px; display: grid; gap: 12px; min-width: 0; margin: 0 0 12px; }
-html body .page-friends .friend-battle-panel>.battle-rooms {
+html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.btn>svg { width: 17px; height: 17px; flex: none; }
+html body .screen-friends .friend-battle-panel { padding: 9px 13px 13px; display: grid; gap: 12px; min-width: 0; margin: 0 0 12px; }
+html body .screen-friends .friend-battle-panel>.battle-rooms {
   margin: 0; padding: 0; border: 0;
   background: none!important; box-shadow: none!important;
   border-radius:0;
   gap:8px;
 }
-html body .page-friends .friend-battle-panel .battle-rooms h2 {
+html body .screen-friends .friend-battle-panel .battle-rooms h2 {
   font-size:1.17rem; font-weight:700; line-height:1.15; margin:0; padding:0; min-height:44px;
   display:flex; align-items:center;
 }
-html body .page-friends .friend-battle-panel .battle-rooms h2 svg { display: none; }
-html body .page-friends .friend-battle-panel .battle-room-formats { gap: 8px; }
-html body .page-friends .friend-battle-panel .battle-room-formats>.btn {
+html body .screen-friends .friend-battle-panel .battle-rooms h2 svg { display: none; }
+html body .screen-friends .friend-battle-panel .battle-room-formats { gap: 8px; }
+html body .screen-friends .friend-battle-panel .battle-room-formats>.btn {
   min-height: 62px;
   border-radius: var(--battle-inset-radius);
   display: grid;
@@ -219,12 +222,12 @@ html body .page-friends .friend-battle-panel .battle-room-formats>.btn {
   gap: 1px 7px;
   padding: 8px 10px;
 }
-html body .page-friends .battle-room-format-copy {
+html body .screen-friends .battle-room-format-copy {
   min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
   gap:1px; align-self:center; width:100%;
 }
-html body .page-friends .battle-room-format-copy>strong { font-weight:700; font-size:.91rem; line-height:1.15; margin:0; }
-html body .page-friends .battle-room-format-copy>small { font-size:.64rem; line-height:1.15; white-space:normal; margin:0; }
+html body .screen-friends .battle-room-format-copy>strong { font-weight:700; font-size:.91rem; line-height:1.15; margin:0; }
+html body .screen-friends .battle-room-format-copy>small { font-size:.64rem; line-height:1.15; white-space:normal; margin:0; }
 .battle-room-format-glyph {
   position: relative;
   display: flex;
@@ -245,23 +248,23 @@ html body .page-friends .battle-room-format-copy>small { font-size:.64rem; line-
   font-size: .62rem;
   font-weight: 800;
 }
-html body .page-friends .friend-battle-panel>.rivals-stats-card { margin: 0; border-radius: var(--battle-inset-radius); padding: 10px 11px; background: var(--surface); }
+html body .screen-friends .friend-battle-panel>.rivals-stats-card { margin: 0; border-radius: var(--battle-inset-radius); padding: 10px 11px; background: var(--surface); }
 @media (max-width: 360px) {
-  html body .page-friends .battle-bp-wallet { padding: 9px 10px; }
+  html body .screen-friends .battle-bp-wallet { padding: 9px 10px; }
   .battle-bp-wallet h2 { font-size: 1.12rem; }
   .battle-venue-title { font-size: 1.01rem; letter-spacing: 0; }
-  html body .page-friends .friends-panel { padding: 8px 10px 10px; }
-  html body .page-friends .friends-panel .friend-list .expanded-friend-actions { grid-auto-columns: 58px; gap: 5px; }
-  html body .page-friends .friends-panel .friend-list .expanded-friend-actions>.btn {
+  html body .screen-friends .friends-panel { padding: 8px 10px 10px; }
+  html body .screen-friends .friends-panel .friend-list .expanded-friend-actions { grid-auto-columns: 58px; gap: 5px; }
+  html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.btn {
     min-width: 58px; width: 58px; min-height: 46px; height: 46px;
     display: grid; justify-items: center; gap: 1px; padding: 4px 3px; font-size: .65rem;
   }
-  html body .page-friends .friend-battle-panel { padding: 8px 10px 10px; }
-  html body .page-friends .friend-battle-panel .battle-room-formats>.btn { padding: 8px 7px; gap: 1px 4px; }
+  html body .screen-friends .friend-battle-panel { padding: 8px 10px 10px; }
+  html body .screen-friends .friend-battle-panel .battle-room-formats>.btn { padding: 8px 7px; gap: 1px 4px; }
 }
 
 /* Discovery belongs directly beneath the Friends header, not inside another card. */
-html body .page-friends .friends-panel .friends-add.friends-discovery {
+html body .screen-friends .friends-panel .friends-add.friends-discovery {
   margin:0; padding:4px 0 10px; gap:8px; border:0; border-radius:0;
   background:none; box-shadow:none;
 }

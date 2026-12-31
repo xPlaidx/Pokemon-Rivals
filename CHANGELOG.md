@@ -1,3 +1,10 @@
+# Beta 5.8.6 (build 634) — December 31, 2026
+
+- Navigation / Battles swipe-back: Swipe back from Frontier, World Tournament, Competitive Teams and Battle Stats without the Battles cards changing size or stacking.
+- Navigation / Stable gesture layout: The bottom tab bar remains anchored while the previous screen is revealed, with the same layout and scroll position when you release.
+
+---
+
 # Beta 5.8.5 (build 633) — December 31, 2026
 
 - Battles / Streamlined venues: A centered Battle Points wallet and distinct compact Frontier, Tournament and Competitive Teams cards make the Battles tab easier to scan.

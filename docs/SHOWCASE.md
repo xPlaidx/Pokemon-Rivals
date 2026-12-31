@@ -1,6 +1,6 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.8.1, Beta 5.8.5, shared server 5.8.5 and web 5.8.4. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.8.1, Beta 5.8.6, shared server 5.8.5 and web 5.8.4. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
@@ -165,6 +165,11 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Beta 5.8.6 navigation update
+
+- Navigation / Battles swipe-back: Swipe back from Frontier, World Tournament, Competitive Teams and Battle Stats without the Battles cards changing size or stacking.
+- Navigation / Stable gesture layout: The bottom tab bar remains anchored while the previous screen is revealed, with the same layout and scroll position when you release.
 
 ## Beta 5.8.5 feature update
 

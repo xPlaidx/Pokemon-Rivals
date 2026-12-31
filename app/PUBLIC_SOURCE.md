@@ -1,4 +1,4 @@
-# Public source snapshot — Beta 5.8.5 (build 633)
+# Public source snapshot — Beta 5.8.6 (build 634)
 
 Public-safe game source for the verified privately distributed iOS version. Main and Beta channels remain separate.
 
@@ -14,3 +14,5 @@ Current screened game source excludes any unverified captures, private host/conf
 The 5.8.4 public update is code and documentation only. New release-tour art, screenshots, sprites, audio and private deployment files are not included; the public gallery retains earlier reviewed examples.
 
 The 5.8.5 public update is screened code and documentation only. The web channel remains at 5.8.4; future web updates follow Main releases.
+
+The 5.8.6 public update is screened code and documentation only. Shared server and web are unchanged.

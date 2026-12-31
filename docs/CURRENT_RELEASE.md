@@ -5,7 +5,7 @@
 | Channel | Version | Build |
 | --- | --- | --- |
 | Main | **5.8.1** | **619** |
-| Beta | **5.8.5** | **633** |
+| Beta | **5.8.6** | **634** |
 | Shared game server | 5.8.5 | 632 |
 | Web | 5.8.4 | 631 |
 
@@ -17,6 +17,13 @@ This is the public game showcase and screened reference for privately distribute
 - Expedition flow: choose from six-member active/reserve rosters, recruit wild Pokémon, review the expanded event and reward choices, and track the expedition log. The recap presents floors cleared, Acts, final team, BP settlement and mastery progress.
 - Battle Frontier: redesigned facilities and all-time friend rankings, six independent runs with shared ownership safeguards, ranked Seasons, and first-visit guides.
 - Friend battles and messaging: expanded 3v3 and 6v6 team choices, unique held-item checks, targeting aligned with the battlefield, standard speed, expandable newest-first turn log and group reactions. Landscape spectating uses safe areas; messaging navigation and keyboard flow were improved.
+
+## Beta 5.8.6
+
+- Navigation / Battles swipe-back: Swipe back from Frontier, World Tournament, Competitive Teams and Battle Stats without the Battles cards changing size or stacking.
+- Navigation / Stable gesture layout: The bottom tab bar remains anchored while the previous screen is revealed, with the same layout and scroll position when you release.
+
+Verified in actual renderer touch frames across phone and landscape views, all four venue routes, other nested social routes, and supported presentation settings. Native build and signature verified. Physical-device verification remains outstanding. Shared server and web unchanged.
 
 ## Beta 5.8.5
 

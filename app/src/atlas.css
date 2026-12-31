@@ -6581,6 +6581,13 @@ html {
   overflow-x: clip;
   overscroll-behavior-x: none;
 }
+/* A translated main can extend the mobile layout viewport even with the
+   document clipped. Clip the shell while a full-page back preview exists so
+   sticky headers and fixed navigation retain the real viewport dimensions.
+   clip (not hidden/auto) does not create a new vertical scroll container. */
+.main-shell:has(.swipe-peek) {
+  overflow-x: clip;
+}
 /* Touch action stops at the first scrolling ancestor. These nested scrollers
    must also reserve horizontal input for their enclosing SwipePage. */
 .dex-habitats ul,
@@ -8063,8 +8070,8 @@ main > .swipe-page[data-swipe-back="true"]:not(.panel):not(.modal) {
 .idle-hp-bar.hp-red i { background: #f85838; }
 .idle-party-grid li.fainted .idle-party-state { color: #e05252; font-weight: 700; }
 
-/* Battles tab: resume card spacing above Practice battle */
-.page-friends .resume-banner {
+/* Battles tab: resume spacing applies to the live screen and its swipe snapshot. */
+.screen-friends .resume-banner {
   margin-bottom: 10px;
 }
 
