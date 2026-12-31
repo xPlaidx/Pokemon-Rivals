@@ -118,3 +118,23 @@ html body dialog.room-invite-sheet[open] {display:flex; flex-direction:column; g
 .friend-roster-info[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .friend-roster-summary { font-size: .84rem; }
 .friend-roster-help { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); line-height: 1.45; }
+
+/* Match Friends' title rail and always leave full-size independent tap targets. */
+.battle-rooms-heading { display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0; }
+.battle-rooms-heading h2 { margin:0; }
+.battle-rooms-heading .room-collapse { display:flex; align-items:center; justify-content:flex-start; gap:4px; min-height:44px; padding:0; border:0; background:transparent; color:var(--text); font:inherit; cursor:pointer; white-space:nowrap; }
+.battle-rooms-heading .room-collapse > svg { flex:none; color:var(--muted); }
+.battle-rooms-heading .room-quick-join { min-height:44px; min-width:44px; font-size:.8rem; padding:0 10px; flex:none; margin:0; }
+.battle-rooms-body:not([hidden]) { display:grid; gap:8px; min-width:0; }
+.battle-rooms-body[hidden] { display:none!important; }
+.room-quick-list { display:grid; gap:6px; min-width:0; border:1px solid var(--line); background:var(--well); border-radius:14px; padding:8px 10px; }
+.room-quick-list > header,.room-quick-row { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.room-quick-row { border-top:1px solid var(--line); padding-top:6px; }
+.room-quick-row > div:first-child { display:grid; min-width:0; overflow-wrap:anywhere; }
+.room-quick-row small { color:var(--muted); font-size:.74rem; }
+.room-quick-seats { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:4px; }
+.room-quick-seats > .btn { min-width:44px; min-height:44px; padding:0 8px; font-size:.75rem; }
+
+.room-quick-row[data-multi="true"] { display:grid; gap:6px; }
+.room-quick-row[data-multi="true"] .room-quick-seats { justify-content:flex-start; }
+.room-quick-row[data-multi="true"] .room-quick-seats > .btn { flex:1 1 80px; white-space:normal; }

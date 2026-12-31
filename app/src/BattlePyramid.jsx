@@ -640,21 +640,22 @@ export default function BattlePyramid({player,pyramid,busy,error,onAction,onBack
  {resultVisible?<section className="pyramid-saved-summary" aria-label="Saved battle summary"><SavedPyramidCapture key={summaryKey} player={player} run={run}>{playing=><PyramidBattleResult run={run} busy={busy||playing} error={error} onAction={onAction} onDone={doneSummary}/>}</SavedPyramidCapture></section>:<>
  <FloorHero run={run}/>
  <PayoutStrip run={run}/>
+ <div className="pyramid-content-grid"><div className="pyramid-main-column">
  {run.phase==="boon"&&<BoonSelect key={actOf(run)} run={run} busy={busy} onAction={onAction}/>}
  {run.phase==="reward"&&run.reward?.daycare&&!dayCareFinished&&<PriorityDayCare run={run} busy={busy} onAction={onAction}/>}
  {run.phase==="reward"&&!pendingDraft(run)&&!pendingRecruit(run)&&!run.reward?.draftPending&&(pendingEvolutionMoves(run)||pendingRelic(run))&&<PyramidRewardPicker key={run.id+":"+run.floor+":"+run.room+":standalone"} run={run} busy={busy} error={error} onAction={onAction}/>}
  {priorityGrowth&&<Reward key={run.floor+":"+run.room+":action"} run={run} busy={busy} onAction={onAction} priority/>}
  {priorityReserve&&<section className="panel pyramid-event" data-priority-action="true"><ReserveChoice key={run.id+":"+run.floor+":"+run.room} run={run} busy={busy} onAction={onAction}/></section>}
  {shopKey&&!shopClosed&&<Reward key={shopKey} run={run} busy={busy} onAction={onAction} onShopDone={priorityKind==="supply"?()=>setClosedShopAt(shopKey):undefined} onRoomDone={priorityKind!=="supply"?()=>setClosedShopAt(shopKey):undefined}/>}
- {connectedAdvance.length?<PyramidRouteMap key={run.id+":"+run.floor+":next"} run={run} busy={busy} nextChoices={connectedAdvance} battleBlocked={!pyramidLineupReady(run)} actionBlocked={advanceBlocked} skipChoices={remainingRewards(run).length>0&&!advanceBlocked} onChoose={nodeId=>onAction("ascend",{nodeId,lead})}/>:<ProgressActions key={run.floor+":"+run.room+":"+run.phase} run={run} busy={busy} onAction={onAction}/>}<div className="pyramid-content-grid"><div className="pyramid-main-column">
- {readOnlyMap&&<PyramidRouteMap run={run} busy={busy} readOnly/>}
+ {connectedAdvance.length?<PyramidRouteMap key={run.id+":"+run.floor+":next"} run={run} busy={busy} nextChoices={connectedAdvance} battleBlocked={!pyramidLineupReady(run)} actionBlocked={advanceBlocked} skipChoices={remainingRewards(run).length>0&&!advanceBlocked} onChoose={nodeId=>onAction("ascend",{nodeId,lead})}/>:<ProgressActions key={run.floor+":"+run.room+":"+run.phase} run={run} busy={busy} onAction={onAction}/>}
+ {readOnlyMap&&run.phase!=="boon"&&<PyramidRouteMap run={run} busy={busy} readOnly/>}
  {run.phase==="route"&&<Route run={run} busy={busy} onAction={onAction} lead={lead}/>}
  {run.phase==="battle"&&<section className="panel pyramid-event"><h2>Battle in progress</h2><p>Your battle is saved. Resume from where you stopped.</p><button className="btn primary" disabled={busy} onClick={onResume}>Resume battle</button></section>}
  {run.phase==="reward"&&run.reward?.daycare&&dayCareFinished&&<PriorityDayCare run={run} busy={busy} onAction={onAction}/>}
  {shopKey&&shopClosed&&<ReopenShop run={run} busy={busy} onOpen={()=>setClosedShopAt(null)}/>}
  {run.phase==="reward"&&!shopKey&&<Reward key={run.floor+":"+run.room} run={run} busy={busy} onAction={onAction}/>}
 
- </div><div className="pyramid-side-column"><PyramidTeam run={run} lead={lead} setLead={setLeadId} onDetails={showDetails} busy={busy} target={target} onTarget={setItemTarget} onRoster={()=>setRosterOpen(true)}/>{run.phase!=="battle"&&<Bag key={run.floor} run={run} busy={busy} onAction={onAction} onDetails={showDetails} target={target} onTarget={setItemTarget}/>}</div></div>
+ </div><div className="pyramid-side-column">{readOnlyMap&&run.phase==="boon"&&<PyramidRouteMap run={run} busy={busy} readOnly/>}<PyramidTeam run={run} lead={lead} setLead={setLeadId} onDetails={showDetails} busy={busy} target={target} onTarget={setItemTarget} onRoster={()=>setRosterOpen(true)}/>{run.phase!=="battle"&&<Bag key={run.floor} run={run} busy={busy} onAction={onAction} onDetails={showDetails} target={target} onTarget={setItemTarget}/>}</div></div>
  <details className="panel pyramid-run-detail" aria-label="Expedition details"><summary><span><strong>Expedition details</strong><small>{(run.boons||[]).length} {(run.boons||[]).length===1?"boon":"boons"} · {(run.relics||[]).length} {(run.relics||[]).length===1?"relic":"relics"}</small></span><Icon name="chevron" size={18}/></summary><div className="pyramid-run-detail-body"><ActiveBoons run={run}/><RelicStrip run={run}/></div></details>
  <PyramidExpeditionLog run={run} itemLabel={itemLabel} itemSprite={itemSprite}/>
  {rosterOpen&&run.expeditionVersion===1&&<RosterPicker run={run} busy={busy} onAction={onAction} onSaved={setLeadId} onClose={()=>setRosterOpen(false)}/>}

@@ -10,10 +10,10 @@ html body .screen-friends :is(.battle-bp-wallet,.battle-venue-card,.friends-pane
 html body .screen-friends .battles-venue-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
-html body .screen-friends .battles-venue-grid > :is(.battle-bp-wallet,.battles-venue-heading,.battle-venue-teams) {
+html body .screen-friends .battles-venue-grid > :is(.battle-bp-wallet,.battles-venue-divider,.battle-venue-teams) {
   grid-column: 1 / -1;
 }
 html body .screen-friends .battles-venue-grid:has(>.battle-venue-frontier):not(:has(>.battle-venue-tournament)) > .battle-venue-frontier,
@@ -22,12 +22,12 @@ html body .screen-friends .battles-venue-grid:has(>.battle-venue-tournament):not
   flex-direction: row;
   min-height: 76px;
 }
-html body .screen-friends .battles-venue-heading {
-  font-size: .97rem;
-  letter-spacing: .02em;
-  margin: 9px 0 0;
-  padding-left: 3px;
-  color: var(--text);
+html body .screen-friends .battles-venue-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  align-self: center;
 }
 html body .screen-friends .battle-bp-wallet {
   display: grid;
@@ -35,10 +35,10 @@ html body .screen-friends .battle-bp-wallet {
   grid-template-rows: auto auto;
   align-items: center;
   justify-items: stretch;
-  gap: 8px 6px;
+  gap: 8px 10px;
   margin: 0;
   min-height: 94px;
-  padding: 11px 14px 13px;
+  padding: 12px 13px;
   border: 1px solid #c4ab73;
   background: radial-gradient(ellipse at 50% 20%,#bda35922,transparent 60%),linear-gradient(150deg,#172131,#282941 55%,#172033)!important;
 }
@@ -52,7 +52,9 @@ html body .screen-friends .battle-bp-wallet {
   line-height: 1.15;
 }
 .battle-bp-balance {
-  min-height: 43px;
+  min-height: 44px;
+  height: 44px;
+  box-sizing: border-box;
   border-radius: 999px;
   display: flex;
   align-items: center;
@@ -72,7 +74,9 @@ html body .screen-friends .battle-bp-wallet {
 }
 html body .screen-friends .battle-bp-wallet .battle-bp-shop {
   width: 100%;
-  min-height: 43px;
+  min-height: 44px;
+  height: 44px;
+  box-sizing: border-box;
   border-radius: 999px;
   display: flex;
   justify-content: center;
@@ -184,7 +188,7 @@ html body .screen-friends .battle-venue-card.battle-venue-teams {
 @supports not ((background-clip: text) or (-webkit-background-clip: text)) {
   .battle-venue-title { color: #ffe9a8; background: none; animation: none; }
 }
-html body .screen-friends .friends-panel { padding: 9px 13px 13px; margin: 0 0 14px; }
+html body .screen-friends .friends-panel { padding: 11px 13px; margin: 0 0 14px; }
 html body .screen-friends .friends-panel .friends-heading .friends-title { margin: 0; }
 html body .screen-friends .friends-panel .friends-heading .friends-collapse { gap: 4px; min-height:44px; font-size: 1.17rem; font-weight:700; line-height:1.15; }
 html body .screen-friends .friends-panel .friends-body .friend-list>.friend-row { padding: 10px 0; }
@@ -198,7 +202,7 @@ html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.
   gap: 5px; padding: 0; font-size: .76rem;
 }
 html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.btn>svg { width: 17px; height: 17px; flex: none; }
-html body .screen-friends .friend-battle-panel { padding: 9px 13px 13px; display: grid; gap: 12px; min-width: 0; margin: 0 0 12px; }
+html body .screen-friends .friend-battle-panel { padding: 11px 13px; display: grid; gap: 12px; min-width: 0; margin: 0 0 12px; }
 html body .screen-friends .friend-battle-panel>.battle-rooms {
   margin: 0; padding: 0; border: 0;
   background: none!important; box-shadow: none!important;
@@ -209,7 +213,13 @@ html body .screen-friends .friend-battle-panel .battle-rooms h2 {
   font-size:1.17rem; font-weight:700; line-height:1.15; margin:0; padding:0; min-height:44px;
   display:flex; align-items:center;
 }
-html body .screen-friends .friend-battle-panel .battle-rooms h2 svg { display: none; }
+html body .screen-friends .friend-battle-panel .battle-rooms .room-collapse { font: inherit; line-height: 1.15; gap: 4px; }
+html body .screen-friends .friends-panel[data-collapsed="true"] { gap: 0; }
+html body .screen-friends .friends-panel .friends-heading { align-items: center; }
+html body .screen-friends .friends-panel .friends-heading .friends-title { display:flex; align-items:center; }
+html body .screen-friends .friends-panel .friends-heading-actions > .btn { height:44px; }
+html body .screen-friends .friends-panel .friends-heading .friends-online { align-self:center; }
+html body .screen-friends .friend-battle-panel .battle-rooms-heading h2 { min-width:0; }
 html body .screen-friends .friend-battle-panel .battle-room-formats { gap: 8px; }
 html body .screen-friends .friend-battle-panel .battle-room-formats>.btn {
   min-height: 62px;
@@ -250,16 +260,16 @@ html body .screen-friends .battle-room-format-copy>small { font-size:.64rem; lin
 }
 html body .screen-friends .friend-battle-panel>.rivals-stats-card { margin: 0; border-radius: var(--battle-inset-radius); padding: 10px 11px; background: var(--surface); }
 @media (max-width: 360px) {
-  html body .screen-friends .battle-bp-wallet { padding: 9px 10px; }
+  html body .screen-friends .battle-bp-wallet { padding: 10px; }
   .battle-bp-wallet h2 { font-size: 1.12rem; }
   .battle-venue-title { font-size: 1.01rem; letter-spacing: 0; }
-  html body .screen-friends .friends-panel { padding: 8px 10px 10px; }
+  html body .screen-friends .friends-panel { padding: 10px; }
   html body .screen-friends .friends-panel .friend-list .expanded-friend-actions { grid-auto-columns: 58px; gap: 5px; }
   html body .screen-friends .friends-panel .friend-list .expanded-friend-actions>.btn {
     min-width: 58px; width: 58px; min-height: 46px; height: 46px;
     display: grid; justify-items: center; gap: 1px; padding: 4px 3px; font-size: .65rem;
   }
-  html body .screen-friends .friend-battle-panel { padding: 8px 10px 10px; }
+  html body .screen-friends .friend-battle-panel { padding: 10px; }
   html body .screen-friends .friend-battle-panel .battle-room-formats>.btn { padding: 8px 7px; gap: 1px 4px; }
 }
 

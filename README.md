@@ -3,8 +3,8 @@
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.8.1" src="https://img.shields.io/badge/Main-5.8.1-275775">
-  <img alt="Beta 5.8.6" src="https://img.shields.io/badge/Beta-5.8.6-4b81a5">
+  <img alt="Main 5.9.0" src="https://img.shields.io/badge/Main-5.9.0-275775">
+  <img alt="Beta 5.9.1" src="https://img.shields.io/badge/Beta-5.9.1-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.8.1** (619), Beta **5.8.6** (634), shared server **5.8.5** (632), web **5.8.4**. [Release details](docs/CURRENT_RELEASE.md).
+Main **5.9.0** (635), Beta **5.9.1** (636), shared server **5.8.5** (632), web **5.9.0** (635). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -109,6 +109,27 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Beta 5.9.1 — Competitive Workbench and expedition improvements
+
+### Competitive Teams
+
+- Workbench: Open a new team, new build or import directly. Edit the three most recently added builds or your latest team from one compact hub.
+- Manual editing: Rotom AI actions are removed from competitive team and build screens. Manual editing, sharing and importing remain; Pokémon details tools are unchanged.
+
+### Battle Frontier
+
+- Smooth rankings: Stable placeholders keep boards in place while data loads. Rapid switches show only the selected board, including retry after a failed request.
+
+### Battle Pyramid
+
+- Landscape: A compact expedition header, side-by-side route and team, and fitted room choices make better use of a wide screen without changing portrait play.
+- Daily seed number: The entry hub shows the shared daily seed number and date, advancing once at Central midnight. Repeat climbs retain independent seeds.
+
+### Battles
+
+- Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
+- Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
 
 ## Beta 5.8.6 — Stable Battles navigation
 

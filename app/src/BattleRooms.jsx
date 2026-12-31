@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FriendAvatar } from "./Friends";
 import { Icon, Sprite } from "./art";
@@ -88,9 +88,19 @@ function RoomInviteSheet({ room, index, friends, busy, onInvite, onClose }) {
     <p className="room-invite-note">Friends can join when they’re ready.</p>
   </dialog>,document.body);
 }
-export default function BattleRooms({ player, lobbies, available, busy, blocked, onOpen, onJoin, onChoose, onNotReady, onLeave, onClose, onDecline, friends = [], onInvite, rivalsAvailable = false, fullTeamRooms = false, inviteFocus = null }) {
+export default function BattleRooms({ player, lobbies, available, busy, blocked, onOpen, onJoin, onChoose, onNotReady, onLeave, onClose, onDecline, friends = [], onInvite, rivalsAvailable = false, fullTeamRooms = false, inviteFocus = null, quickJoinBlocked = false }) {
   const feedback = useFeedbackEnabled();
   const mine = lobbies.find(room => room.joined);
+  const bodyId = useId();
+  const collapseKey = `rivals.battleRoomsCollapsed.v1:${player.name || ""}`;
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(collapseKey) === "1"; } catch { return false; }
+  });
+  const [quickList, setQuickList] = useState(false);
+  const setRoomCollapsed = (next) => {
+    setCollapsed(next);
+    try { localStorage.setItem(collapseKey, next ? "1" : "0"); } catch {}
+  };
   const [selected, setSelected] = useState(null);
   const [bestOf, setBestOf] = useState(1);
   const [invitePicker, setInvitePicker] = useState(null);
@@ -100,20 +110,59 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
     if (invitePicker && !inviteSeat?.canInvite) setInvitePicker(null);
   }, [invitePicker, inviteSeat?.canInvite]);
   const requested = lobbies.find(room => room.invited && room.id === inviteFocus?.id);
+  // A deliberate invitation deep link or newly joined lobby should reveal its controls.
+  useEffect(() => { if (requested || mine) { setCollapsed(false); setQuickList(false); } }, [requested?.id, mine?.id]);
+  const hidden = collapsed && !requested;
   const format = mine?.format || requested?.format || selected || lobbies.find(room => room.invited)?.format;
   const group = baseRoomFormat(format);
   const chooseFormat = next => {
     if(mine || next===format && !requested)return;
     inviteFocus?.clear();
     setBestOf(1);
+    setQuickList(false);
     setSelected(next);
   };
   const allowSeries = rivalsAvailable && (["singles", "doubles"].includes(format) || isFullTeamFriendFormat(format));
   const options = lobbies.filter(room => baseRoomFormat(room.format) === group);
   const canEnter = available === true && !blocked && !mine && !busy;
+  const poolSize = friendPool(player,"collection").length;
+  const openRooms = canEnter && !quickJoinBlocked ? lobbies.flatMap(room => {
+    if (room.joined || !BATTLE_ROOM_FORMATS[room.format] || poolSize < FRIEND_TEAM_SIZE[room.format].min) return [];
+    const seats = room.seats.flatMap((seat, index) => index > 0 && !seat.occupied &&
+      (room.teamPreview ? seat.joinable === true : !seat.reservedSeat || seat.yourInvitedSeat) ? [index] : []);
+    return seats.length ? [{ room, seats }] : [];
+  }) : [];
+  const directRoom = openRooms.length === 1 && openRooms[0].seats.length === 1 ? openRooms[0] : null;
+  const quickJoin = () => {
+    if (directRoom) {
+      setRoomCollapsed(false);
+      onJoin(directRoom.room, directRoom.seats[0]);
+    } else if (openRooms.length) {
+      setRoomCollapsed(false);
+      setQuickList(true);
+    }
+  };
   return (
     <section className="battle-rooms" aria-label="Battle Rooms">
-      <h2><Icon name="battle" size={20} /> Battle Rooms</h2>
+      <div className="battle-rooms-heading">
+        <h2><button type="button" className="friends-collapse room-collapse" data-press-style="flat"
+          aria-controls={bodyId} aria-expanded={!hidden} onClick={() => { if (requested) inviteFocus?.clear(); setRoomCollapsed(!hidden); setQuickList(false); }}>
+          <span>Battle Rooms</span><Icon name={hidden ? "chevron" : "down"} size={16}/>
+        </button></h2>
+        {hidden && mine && <button type="button" className="btn secondary room-quick-join" onClick={() => setRoomCollapsed(false)}>Your room</button>}
+        {hidden && openRooms.length>0 && <button type="button" className="btn primary room-quick-join" onClick={quickJoin}
+          aria-label={directRoom ? `Join ${directRoom.room.host}’s room` : `Choose from ${openRooms.length} open ${openRooms.length === 1 ? "room" : "rooms"}`}>
+          {directRoom ? "Join room" : `${openRooms.length} open`}
+        </button>}
+      </div>
+      <div id={bodyId} className="battle-rooms-body" hidden={hidden}>
+      {quickList && <section className="room-quick-list" aria-label="Open rooms">
+        <header><strong>Open rooms</strong><button type="button" className="btn ghost" onClick={() => setQuickList(false)}>Close</button></header>
+        {openRooms.length === 0 ? <p className="muted small" role="status">No joinable rooms right now.</p> : openRooms.map(({room,seats}) => <div className="room-quick-row" data-multi={seats.length>1} key={room.id}>
+          <div><strong>{room.host}’s room</strong><small>{BATTLE_ROOM_FORMATS[baseRoomFormat(room.format)].label}{canChooseRoomSize(room.format) ? ` · ${FRIEND_TEAM_SIZE[room.format].max}v${FRIEND_TEAM_SIZE[room.format].max}` : ""}{room.invited ? " · Invited" : ""}</small></div>
+          <div className="room-quick-seats">{seats.map(index=><button key={index} type="button" className="btn secondary" aria-label={`Join ${room.host} as ${BATTLE_ROOM_FORMATS[room.format].seats[index]}`} onClick={()=>onJoin(room,index)}>{seats.length===1 ? "Join" : BATTLE_ROOM_FORMATS[room.format].seats[index]}</button>)}</div>
+        </div>)}
+      </section>}
       {available === false ? <p role="status">Battle Rooms aren’t available on this server yet. You can still challenge a friend directly.</p> : <>
         <div className="battle-room-formats" role="group" aria-label="Room format">
           {Object.entries(BATTLE_ROOM_FORMATS).filter(([id]) => !isFullTeamFriendFormat(id)).map(([id, entry]) => {
@@ -188,6 +237,7 @@ export default function BattleRooms({ player, lobbies, available, busy, blocked,
           {!mine && !options.length && <p className="muted small">No friends have an open room in this format.</p>}
         </div>}
       </>}
+      </div>
       {inviteSeat?.canInvite && onInvite && <RoomInviteSheet key={`${inviteRoom.id}:${invitePicker.index}`} room={inviteRoom} index={invitePicker.index}
         friends={friends} busy={busy} onInvite={onInvite} onClose={()=>setInvitePicker(null)}/>}
     </section>

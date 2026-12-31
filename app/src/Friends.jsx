@@ -213,7 +213,7 @@ export function FriendsPanel({ player, myName, onCopyName, data, busy, canChalle
     if(await onRequest(name)) setDiscovery(prev=>({...prev,trainers:prev.trainers.filter(t=>t.name!==name)}));
   };
   return (
-    <section className="panel friends-panel">
+    <section className="panel friends-panel" data-collapsed={collapsed}>
       <TipPopup
         tip={tip}
         title="Friends and battles"

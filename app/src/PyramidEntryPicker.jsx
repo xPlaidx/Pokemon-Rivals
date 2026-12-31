@@ -13,7 +13,8 @@ import {natureEffect} from "../shared/natures.js";
 import PyramidStartingLoadout,{StartingMoveOverview,equippedStartingMoves} from "./PyramidStartingLoadout";
 import {PYRAMID_STARTER_TECHNIQUE_REQUIREMENT as starterTechniqueRequirement} from "../shared/pyramid-starter-techniques.js";
 import {PYRAMID_ASCENSION_VERSION,MAX_PYRAMID_ASCENSION,pyramidTrioAscension,pyramidAscensionPotential,pyramidAscensionRank,pyramidAscensionEV,pyramidAscensionLevelBonus,pyramidSummitBonus} from "../shared/pyramid-ascension.js";
-import {gameDay} from "../shared/reset-clock.js";
+import {gameDay,nextReset} from "../shared/reset-clock.js";
+import {pyramidDailySeedNumber} from "./pyramid-daily-label.js";
 import {pyramidLegendaryStarter,pyramidRankedStarterProblem,PYRAMID_RELICS,PYRAMID_MASTERY_THRESHOLDS,pyramidContributionRanks} from "../shared/battle-pyramid.js";
 import {PyramidDailyEntry,PyramidKitContents,hasPyramidDaily,pyramidDailyAvailable} from "./BattlePyramid";
 
@@ -253,7 +254,19 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
  const rows=(expedition?pyramid?.expeditionRelicJournal:null)||pyramid?.relicJournal||[];
  const kits=pyramid?.starterKitVersion===2?(expedition?pyramid.expeditionStarterKits:null)||pyramid.starterKits||[]:[];
  const selectedKit=run?kits.find(k=>k.id===(run.starterKit||"tier1"))||kits[0]:pyramid?.starterKitVersion===2?(expedition?pyramid.expeditionStarterKit:null)||pyramid.starterKit:null;
- const date=climbDate(run?.entryDay)||climbDate(pyramid?.dailyEntry?.day)||climbDate(gameDay()),lastUsed=!!savedStarterTeam(pyramid);
+ // Prefer the server's civil day; only advance locally once its published
+ // reset boundary has passed. Update while the hub stays open, including
+ // after an app foreground/visibility change. No RNG is read or altered.
+ const [clockDay,setClockDay]=useState(()=>gameDay());
+ useEffect(()=>{
+  let timer;const refresh=()=>{clearTimeout(timer);setClockDay(gameDay());timer=setTimeout(refresh,Math.max(25,nextReset()-Date.now()+25));};
+  refresh();document.addEventListener("visibilitychange",refresh);window.addEventListener("focus",refresh);
+  return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh);};
+ },[]);
+ const serverDay=pyramid?.dailyEntry?.day,serverReset=pyramid?.dailyEntry?.resetAt;
+ const dailyDay=serverDay&&(!Number.isFinite(serverReset)||Date.now()<serverReset||clockDay<=serverDay)?serverDay:clockDay;
+ const seedNumber=pyramidDailySeedNumber(dailyDay);
+ const date=climbDate(run?.entryDay)||climbDate(dailyDay),lastUsed=!!savedStarterTeam(pyramid);
  const firstClimb=supported&&!run&&!guideRead;
  const ascensionSupported=pyramid?.ascensionVersion===PYRAMID_ASCENSION_VERSION;
  const featuredAscension=pyramidTrioAscension(pyramid?.ascensions,roster.slice(0,3).map(row=>row.species));
@@ -277,7 +290,7 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
  return createPortal(<div className="catch-summary-backdrop pyramid-mastery-backdrop" data-pyramid-entry-flow="true" onClick={e=>{if(e.target===e.currentTarget&&!busy)onBack()}}><section className="panel catch-summary pyramid-mastery-dialog pyramid-hub-popup" data-popup-layout="framed" data-refreshed-arrival="local" role="dialog" aria-modal="true" aria-label="Battle Pyramid hub">
   <PyramidDialogHeader title="Battle Pyramid" busy={busy} onClose={onBack} closeLabel={fromSeason?"Back to Frontier Seasons":"Back to Battle Frontier"}><button className="icon-button pyramid-guide-button" type="button" aria-label="How to climb the Pyramid" onClick={()=>setScreen("manual")}><Icon name="info" size={22}/></button></PyramidDialogHeader>
   <div className="pyramid-mastery-scroll pyramid-hub-popup-content">
-   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:"30 FLOORS · 3 ACTS"}</small><h2>{run?<><Icon name="stairs" size={18} data-floor-glyph="true" className="pyramid-floor-title-glyph"/>Floor {run.floor}</>:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
+   <div className="pyramid-atlas-entry-head"><div><small>{run?"SAVED CLIMB · "+date:seedNumber===null?"Daily seed":"Seed #"+seedNumber}</small><h2>{run?<><Icon name="stairs" size={18} data-floor-glyph="true" className="pyramid-floor-title-glyph"/>Floor {run.floor}</>:!supported?"Update needed":date}</h2></div>{supported&&!run&&<PyramidDailyEntry pyramid={pyramid} compact/>}{run&&typeof run.rewardEligible==="boolean"&&<span className="pyramid-entry-bp" data-eligible={run.rewardEligible}>{"Resume"}</span>}</div>
    {!supported&&!run&&<p className="muted small">Update the game server to start a new climb.</p>}
    {supported&&<>
     <button type="button" className="btn secondary pyramid-hub-collection-action" aria-label="Pyramid Collection" onClick={()=>setScreen("collection")}>
@@ -292,7 +305,7 @@ export function PyramidHub({pyramid,account,busy,onBack,onStart,onResume,onSaveM
      <button type="button" className="btn secondary pyramid-journal-link" onClick={()=>setScreen("journal")}><Icon name="journal" size={19}/><strong>Relic Journal</strong><small className="pyramid-journal-count">{rows.length}/{PYRAMID_RELICS.length}</small><Icon name="chevron" size={16}/></button>
     </div>
     {!run&&<LastClimb last={pyramid?.lastRun}/>}
-    {coopApi&&!fromSeason&&<button type="button" className="btn secondary" onClick={()=>setScreen("coop")}><Icon name="friends" size={18}/> {account?.pyramidCoopStatus?.incoming?"Co-op invitation":account?.pyramidCoopStatus?"Resume Doubles co-op":"Doubles co-op"}</button>}
+    {coopApi&&!fromSeason&&<button type="button" className="btn secondary pyramid-hub-coop-action" onClick={()=>setScreen("coop")}><Icon name="friends" size={18}/> {account?.pyramidCoopStatus?.incoming?"Co-op invitation":account?.pyramidCoopStatus?"Resume Doubles co-op":"Doubles co-op"}</button>}
    </>}
   </div>
   <div className="pyramid-dialog-footer"><button type="button" className="btn primary pyramid-atlas-start" disabled={busy||!supported&&!run} onClick={begin}>{run?"Resume Climb":supported?"Select Team":"Update needed"}<Icon name="chevron" size={18}/></button></div>

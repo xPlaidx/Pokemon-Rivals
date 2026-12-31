@@ -1,6 +1,6 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.8.1, Beta 5.8.6, shared server 5.8.5 and web 5.8.4. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.9.0, Beta 5.9.1, shared server 5.8.5 and web 5.9.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
@@ -165,6 +165,27 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Beta 5.9.1 feature update
+
+### Competitive Teams
+
+- Workbench: Open a new team, new build or import directly. Edit the three most recently added builds or your latest team from one compact hub.
+- Manual editing: Rotom AI actions are removed from competitive team and build screens. Manual editing, sharing and importing remain; Pokémon details tools are unchanged.
+
+### Battle Frontier
+
+- Smooth rankings: Stable placeholders keep boards in place while data loads. Rapid switches show only the selected board, including retry after a failed request.
+
+### Battle Pyramid
+
+- Landscape: A compact expedition header, side-by-side route and team, and fitted room choices make better use of a wide screen without changing portrait play.
+- Daily seed number: The entry hub shows the shared daily seed number and date, advancing once at Central midnight. Repeat climbs retain independent seeds.
+
+### Battles
+
+- Compact room controls: Collapse Battle Rooms to keep Stats visible. Join the only eligible room directly or choose explicitly among multiple rooms and seats.
+- Consistent spacing: Friends and Battle Rooms have matching headers, the BP wallet has equal controls, and a clean divider separates venue cards.
 
 ## Beta 5.8.6 navigation update
 
