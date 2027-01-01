@@ -231,7 +231,7 @@ function TowerSetup({ player: p, facility = "tower", busy, onClose, onConfirm, r
           <h2>Pick your team</h2>
           {ranked&&<><p className="muted small">{ranked.title} · {ranked.format} · Free ranked entry</p><p className="muted small">{ranked.rule}</p>{ranked.n===4&&<select aria-label="Shared battle type" value={type} onChange={e=>setType(e.target.value)}><option value="">Choose a shared type</option>{["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel"].map(x=><option key={x}>{x}</option>)}</select>}</>}
           {enabled && !ranked && <><FrontierFormat value={format} disabled={busy} onChange={f=>{setFormat(f);setPicked([]);setItems({});setBuilds({})}}/><small className="frontier-format-summary">{format==="doubles"?"Doubles":"Singles"} best streak: {selectedRecord?.best||0} · {free?"Free run":"1 ticket"}</small></>}
-          <p className="muted small">{format==="doubles"?"Four Pokémon at Lv. 50. First two lead together;":"Three Pokémon, all at Lv. 50,"} No two of the same species or holding the same item. No Bag items. {facility === "castle" ? "HP and PP carry over between battles." : "Your team is fully restored between battles."}</p>
+          <p className="muted small frontier-picker-limits">{size} different Pokémon · Lv. 50 · Unique held items</p>
           {format==="doubles"&&<TeamLeadLabels/>}
           <div className={`ix-strip tower-strip ${format==="doubles"?"doubles-slots":""}`} aria-label={`Your ${name} team`}>
             {Array.from({ length: size }, (_, i) => {

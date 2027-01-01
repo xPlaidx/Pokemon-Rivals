@@ -1,0 +1,11 @@
+.idle-modal .panel-heading > .info-button {
+  width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;
+}
+.idle-modal .ix-party-away {display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 5px}
+/* Compact only the Idle explainer so the title and first point remain in
+   view on ordinary phones instead of autofocus scrolling to the bottom. */
+.tip-popup[aria-label="Idle expeditions"] ul {gap:6px}
+.tip-popup[aria-label="Idle expeditions"] li {padding:8px 10px;font-size:.85rem;line-height:1.35}
+/* Selected tier's benefit is visible without repeating its name, duration,
+   ticket price, or encounter total from the three selection cards. */
+.ix-tier-benefits .ix-tier-benefit-copy {color:var(--accent);font-weight:700;line-height:1.25}

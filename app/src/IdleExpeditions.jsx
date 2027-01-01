@@ -1,8 +1,9 @@
 import { ExpeditionFocus, ExpeditionFocusStatus } from "./ExpeditionFocus";
 import { focusUnlocked } from "../shared/expedition-focus.js";
 import { IdleTierSelector, EliteCache } from "./EliteExpedition";
-import { eliteChampion, eliteUnlocked, eliteDestination, eliteTier, eliteCacheFor, idleTierHours, hoursLabel } from "../shared/elite-expeditions.js";
+import { eliteChampion, eliteUnlocked, eliteDestinationForClient, eliteTier, eliteCacheFor, idleTierHours, hoursLabel } from "../shared/elite-expeditions.js";
 import "./research-contracts.css";
+import "./elite-expedition-locations.css";
 import { SPECIAL_BALLS } from "../shared/balls.js";
 import { prepareIdleDefaults, IDLE_BALL_NAMES, idleBallAvailable } from "./idle-defaults";
 import { idleSessions, idleReservationIds, idleAwayIds, competitiveRunIds } from "../shared/idle-sessions.js";
@@ -134,7 +135,7 @@ export default function IdleExpeditions({
   const homeRequired = squad.length > 1 && squad.every(c => away.has(c.id) || sent.includes(c.id));
   const plannedId =
     typeof startRegion === "object" ? startRegion?.region : startRegion;
-  const canShowTiers = !!p.eliteExpeditionsVersion && eliteDestination(plannedId);
+  const canShowTiers = !!p.eliteExpeditionsVersion && eliteDestinationForClient(p, plannedId, startRegion?.method);
   const selectedTier = canShowTiers && eliteUnlocked(p) ? tier : "normal";
   const tierInfo = eliteTier(selectedTier);
   const canFocus = p.expeditionFocusVersion >= 1 && eliteChampion(p);
@@ -461,11 +462,13 @@ export default function IdleExpeditions({
                       tip={idleTip}
                       title="Idle expeditions"
                       points={[
-                        `Your Expedition Party explores on its own for 4 hours${bike ? ` (${bike.hours} on your ${bike.name})` : ""}, battling wild Pokémon and catching some with the balls you bring.`,
-                        "It earns triple battle EXP, double Pokédollars from battles, pay for every encounter (more with more badges), extra item finds and a Rare Candy for every 8 encounters.",
-                        `They stay away for ${bike ? `${bike.hours}–4` : "four"} hours, even if they faint. Use an Escape Rope to bring them home early.`,
-                        "Types that suit the place earn bonus EXP and other perks.",
-                        "Come back to see what they found.",
+                        "Automatic battles and catches every 3–6 minutes. Bikes shorten the trip, not the encounter count.",
+                        "Send up to six Pokémon; keep one home if you have more than one. Sent Pokémon cannot be used elsewhere until return, even if fainted. Escape Rope recalls early without a ticket refund.",
+                        "Earn 3× battle EXP, 2× battle money, money per encounter (more badges, more pay), extra finds and 1 Rare Candy per 8 encounters. Matching types earn additional perks.",
+                        "Choose up to three ball types in Settings. Up to three throws per encounter; Quick Balls first, unused balls returned.",
+                        p.eliteExpeditionLocationsVersion >= 1
+                          ? "Sinnoh Champion + 10,000 RP research unlock Elite and Master wherever ordinary idle expeditions are available. Boosted catches, unchanged shiny odds, and completion caches."
+                          : "Sinnoh Champion + 10,000 RP research unlock Elite and Master at eligible postgame destinations. Boosted catches, unchanged shiny odds, and completion caches.",
                       ]}
                     />
             )}
@@ -546,10 +549,6 @@ export default function IdleExpeditions({
                   </header>
                   {canShowTiers && (eliteUnlocked(p) ? <IdleTierSelector p={p} tier={selectedTier} onChange={setTier} bike={ride && bike}/> : <p className="fine-print">{eliteChampion(p) ? "Fund Elite Expeditions at Oak’s Lab (10,000 RP) to unlock Elite and Master." : "Elite and Master expeditions unlock after becoming Sinnoh Champion and completing the Elite Expeditions research project."}</p>)}
                   {canFocus && (focusUnlocked(p) ? <ExpeditionFocus p={p} tier={selectedTier} goers={goers} focus={selectedFocus} onChange={setFocus} targets={focusTargets} onTargets={setFocusTargets}/> : <p className="fine-print">Fund Expedition Specialization at Oak’s Lab (12,000 RP) to unlock Expedition Focus.</p>)}
-                  <p className="ix-what">
-                    Your Pokémon battle wild Pokémon and try to catch them with the balls you pack. Encounters are 3–6 minutes apart on foot and faster by bike.
-                    Come back to see what they found.
-                  </p>
                   <button type="button" className="ix-party" onClick={() => setPicking(true)}>
                     <span className="ix-party-title">Expedition Party</span>
                     {goers.length ? (
@@ -564,6 +563,7 @@ export default function IdleExpeditions({
                     )}
                     <Icon name="chevron" size={18} />
                   </button>
+                  {goers.length > 0 && <p className="fine-print ix-party-away"><Icon name="lock" size={13}/> Away until the expedition returns</p>}
                   {goers.length > 0 && <ExpeditionBonus bonus={bonus} place={areaFor(plannedId)?.name} count={goers.length} />}
                   <section className="ix-balls" aria-label="Poké Balls to bring">
                     <h3>Balls to bring <small>{balls + great + ultra + Object.values(specialBalls).reduce((a,b)=>a+b,0)}</small></h3>
@@ -586,7 +586,7 @@ export default function IdleExpeditions({
                       );
                     })}
                     {!ballTypes.length && <p className="muted">No balls selected. Choose ball types in Settings.</p>}
-                    <small className="fine-print">Up to 3 throws per encounter. {ballTypes.includes("quickball") ? "Quick Balls are thrown first. " : ""}Unused balls come back. Change ball types in Settings.</small>
+
                   </section>
                   {bike && (
                     <section className="ix-balls ix-bike" aria-label="Ride a bike">

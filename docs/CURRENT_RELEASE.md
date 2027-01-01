@@ -4,24 +4,43 @@
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.10.0** | **637** |
-| Beta | **5.10.2** | **641** |
-| Shared game server | 5.10.2 | 640 |
-| Web | 5.10.0 | 637 |
+| Main | **5.11.0** | **642** |
+| Beta | **5.11.1** | **644** |
+| Shared game server | 5.11.1 | 643 |
+| Web | 5.11.0 | 642 |
 
-This is the public game showcase and screened reference for privately distributed releases. Main 5.10.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
+This is the public game showcase and screened reference for privately distributed releases. Main 5.11.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
 
-## Beta 5.10.2
+## Beta 5.11.1
+
+### Idle Expeditions
+
+- Elite and Master everywhere: Once you defeat the Sinnoh Champion and fund the 10,000 RP Elite Expeditions project, every ordinary accessible idle destination supports Standard, Elite and Master. Existing entry costs, duration, catch boosts and cache limits are unchanged.
+- Clear tier benefits: Choose a tier in the planner to compare tickets, duration, estimated encounters, catch chance and qualifying cache rewards. Destination buttons stay compact.
+
+### Safari Zone
+
+- Compact entrances: All four Safari locations show the practical run stats and Start button. The full location-specific field guide appears on first visit and can be reopened from the round information button.
+
+### Battle Frontier
+
+- Cleaner entry screens: Compact team and rental requirements remain visible while the full facility rules live in their information guide. First-time guide behavior is unchanged.
+
+### World Tournament
+
+- Clearer registration: Solo and friend tournament team selection show the details needed for the next step, with full format rules available from the information button.
 
 ### Co-op Research
 
-- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
-- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
-- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+- Rules guide: General membership and weekly rewards rules open on first visit and are always available from the information button. Eligibility, deadlines and claim controls stay visible.
 
-Verification: 12 backend checks and 5 real renderer checks including tour viewport tests passed. Signed native Beta and shared server verified; no physical-device test. Web and Main unchanged.
+### Interface
 
-## Beta 5.10.1
+- Consistent information buttons: Round information controls use one shared style across the app. The compact Ascension information button sits in the picker header and opens rules without expanding the picker.
+
+Verification: 14 current actual renderer smoke checks passed; prior approved runtime represented 25 targeted renderer and 15 backend checks. Signed native Beta and shared server verified; physical-device testing outstanding. Web and Main unchanged.
+
+## Main 5.11.0
 
 ### Battle Pyramid
 
@@ -30,7 +49,13 @@ Verification: 12 backend checks and 5 real renderer checks including tour viewpo
 - Clear daily header: The date appears above the left-aligned seed label. Doubles has its own seed numbering, and each entry shows eligibility, reset time and remaining personal BP.
 - Doubles information: Tap the information button beside Close for the full rules. The current seed, ticket, entry eligibility and remaining BP stay visible without opening it.
 
-Verification: 15 backend real HTTP/simulator rule tests and 21 unique actual UI regressions, including 3 illustrated release-tour layout checks, passed. Native Beta and shared server verified. Physical-device verification remains outstanding. Web and Main unchanged.
+### Co-op Research
+
+- Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
+- Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
+- Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+
+Verification: 6 fresh renderer checks passed; previous 22 renderer and 15 backend (5.10.1), 5 renderer and 12 backend (5.10.2) checks remain applicable to the identical runtime. Signed native Main and matching web release verified. Shared server unchanged. Physical-device testing remains outstanding.
 
 ## Main 5.10.0
 

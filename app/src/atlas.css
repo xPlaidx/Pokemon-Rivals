@@ -13696,19 +13696,61 @@ html body .idle-storage-picker .box-slot:not(.empty) .idle-picker-box-fit { posi
 
 /* Safari entry card: a clearer header, stat tiles in one row, and what the run offers. */
 .safari-entry { display: grid; gap: 12px; }
-.safari-entry .safari-entry-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.safari-entry .safari-entry-head h2 { margin: 2px 0 0; font-size: 1.45rem; line-height: 1.15; }
-.safari-entry-copy { margin: 0; line-height: 1.4; }
+.safari-entry .safari-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.safari-entry .safari-entry-head h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+html body .safari-entry .safari-entry-head .info-button { flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 44px; max-height: 44px; border-radius: 50%; padding: 0; }
+html body .safari-entry .safari-entry-head .info-button svg { width: 22px; height: 22px; }
 .safari-entry-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .safari-entry-stats > div { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border-radius: 14px; background: var(--well); }
 .safari-entry-stats dt { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .safari-entry-stats dd { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .safari-entry-stats dd svg { color: var(--accent); }
-.safari-entry-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.safari-entry-points li { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; line-height: 1.38; color: var(--muted); }
-.safari-entry-points li strong { color: var(--text); }
-.safari-entry-points svg { flex: none; margin-top: 2px; color: var(--accent); }
 .safari-start { width: 100%; min-height: 52px; }
+/* Safari field guide: familiar info modal, compact grouped rules and pinned acknowledgement. */
+html body .modal.tip-popup.safari-guide {
+ display:flex;flex-direction:column;align-items:center;width:min(100%,440px);max-width:440px;
+ max-height:calc(100dvh - 40px);overflow:hidden;gap:9px;padding:16px;
+}
+.safari-guide .tip-badge,.safari-guide h2,.safari-guide>.btn {flex:none}
+.safari-guide .tip-badge {width:42px;height:42px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 13%,var(--well))}
+.safari-guide h2 {font-size:1.25rem;line-height:1.15}
+.safari-guide-scroll {width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;display:grid;gap:9px;align-content:start;text-align:left;padding:0 2px 2px}
+.safari-guide .safari-entry-stats {gap:5px}
+.safari-guide .safari-entry-stats>div {padding:7px 4px;border-radius:10px;gap:3px}
+.safari-guide .safari-entry-stats dt {font-size:.61rem;letter-spacing:.04em;white-space:nowrap}
+.safari-guide .safari-entry-stats dd {font-size:1.2rem;gap:5px}
+.safari-guide-subtitle {display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:.78rem;font-weight:600}
+.safari-guide-groups,.safari-guide-group {display:grid;gap:7px;min-width:0}
+.safari-guide-group h3 {font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin:0 2px}
+.safari-guide-card {border:1px solid var(--line);border-radius:12px;background:var(--well);overflow:hidden}
+.safari-guide-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:start;padding:9px 10px;min-width:0}
+.safari-guide-row+.safari-guide-row {border-top:1px solid var(--line)}
+.safari-guide-glyph {width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent)}
+.safari-guide-row[data-tone="good"] .safari-guide-glyph {background:color-mix(in srgb,#68ba88 16%,var(--surface))}
+.safari-guide-row[data-tone="warn"] .safari-guide-glyph {background:color-mix(in srgb,#dcb471 16%,var(--surface))}
+.safari-guide-row strong {display:block;font-size:.88rem;line-height:1.2;margin-bottom:3px;color:var(--text)}
+.safari-guide-rule {display:grid;gap:4px;font-size:.78rem;line-height:1.35;color:var(--muted)}
+.safari-guide-effects {display:flex;gap:4px;flex-wrap:wrap}
+.safari-guide-effects span {font-size:.64rem;line-height:1.2;font-weight:650;padding:3px 5px;border-radius:6px;border:1px solid}
+.safari-guide-effects [data-effect="good"] {color:color-mix(in srgb,#76ca94 85%,var(--text));background:color-mix(in srgb,#68ba88 12%,var(--well));border-color:color-mix(in srgb,#68ba88 40%,var(--line))}
+.safari-guide-effects [data-effect="warn"] {color:color-mix(in srgb,#e3b776 85%,var(--text));background:color-mix(in srgb,#e3b776 10%,var(--well));border-color:color-mix(in srgb,#e3b776 40%,var(--line))}
+.safari-guide-rp {font-weight:750;color:var(--accent)}
+@media(max-width:360px) {
+ html body .modal.tip-popup.safari-guide {padding:13px;gap:7px}
+ .safari-guide h2 {font-size:1.12rem}
+ .safari-guide .tip-badge {width:36px;height:36px}
+ .safari-guide-row {padding:7px 8px;grid-template-columns:30px minmax(0,1fr);gap:7px}
+ .safari-guide-glyph {width:30px;height:30px}
+ .safari-guide .safari-entry-stats dt {font-size:.57rem;letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:600px) {
+ html body .modal.tip-popup.safari-guide {max-height:calc(100dvh - 24px);width:min(100%,680px);max-width:680px;gap:6px;padding:11px}
+ .safari-guide .tip-badge {display:none}
+ .safari-guide h2 {font-size:1.15rem}
+ .safari-guide-groups {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px}
+ .safari-guide-group:first-child {grid-row:span 2}
+}
+
 
 /* Type pills in the Collection's selected-Pokémon card use the same colours as the details page. */
 .storage-selection-facts li.type { border: 0; font-weight: 700; }

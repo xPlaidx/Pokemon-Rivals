@@ -9,7 +9,7 @@ import { spriteUrl } from "./sprites";
 import "./safari-continuous-results.css";
 import { speciesData } from "../shared/game-data.js";
 import {
-  SAFARI_AREA_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoostReasons, safariView, safariCues, safariModeBlock,
+  SAFARI_AREA_ID, GREAT_MARSH_ID, SAFARI_MODES, SAFARI_SEARCHES, SAFARI_BALLS, SAFARI_TRAVEL, WARDEN_RESEARCH_PER_CATCH, hasRun, safariAreas, safariPool, safariFinds, safariBoostReasons, safariView, safariCues, safariModeBlock,
 } from "../shared/safari.js";
 
 const seenSet = (p) => new Set(p.pokedex?.seen || []);
@@ -46,52 +46,77 @@ function Hud({ run, onLeave, busy }) {
   );
 }
 
+function SafariStats() {
+  return <dl className="safari-entry-stats" aria-label="Safari run limits">
+    <div><dt>Steps</dt><dd><Icon name="explore" size={20} /> {SAFARI_SEARCHES}</dd></div>
+    <div><dt>Safari Balls</dt><dd><ItemIcon id="safariball" size={24} /> {SAFARI_BALLS}</dd></div>
+    <div><dt>Cost</dt><dd><Icon name="ticket" size={20} /> 1</dd></div>
+  </dl>;
+}
+
+function SafariGuideRow({ art, title, children, tone }) {
+  return <div className="safari-guide-row" data-tone={tone}>
+    <span className="safari-guide-glyph" aria-hidden="true">{art}</span>
+    <div><strong>{title}</strong><div className="safari-guide-rule">{children}</div></div>
+  </div>;
+}
+
+function SafariGuide({ tip, location, areaCount, guideTitle }) {
+  return <TipPopup tip={tip} title={guideTitle} icon="explore" className="safari-guide">
+    <div className="safari-guide-scroll" role="region" aria-label="Safari rules" tabIndex={0}>
+      <SafariStats />
+      <div className="safari-guide-subtitle"><Icon name="ball" size={16}/><span>Catch Pokémon without battles</span></div>
+      <div className="safari-guide-groups">
+        <section className="safari-guide-group" aria-label="Explore">
+          <h3>Explore</h3>
+          <div className="safari-guide-card">
+            <SafariGuideRow art={<Icon name="steps" size={21}/>} title={`Explore ${areaCount} ${areaCount === 1 ? "area" : "areas"}`}>
+              Walk or cast for 1 step. Find native Pokémon, items or nothing.{areaCount > 1 && <> Changing area costs {SAFARI_TRAVEL} extra step.</>}
+            </SafariGuideRow>
+            <SafariGuideRow art={<Icon name="star" size={21}/>} title="Rustling grass">Hard rustling favors rarer Pokémon.</SafariGuideRow>
+            <SafariGuideRow art={<Icon name="fishing" size={21}/>} title="Fishing">Unlock the appropriate regional rod. Available rods appear where you can use them.</SafariGuideRow>
+            {location === "johto-safari-zone" && <SafariGuideRow art={<Icon name="clock" size={21}/>} title="Johto habitats">Four habitats combine the original Safari areas; Pokémon change with time of day. Former block encounters are rare finds.</SafariGuideRow>}
+            {location === GREAT_MARSH_ID && <SafariGuideRow art={<Icon name="clock" size={21}/>} title="Great Marsh rotation">Pokémon change with time of day. Daily visitors boost the odds of certain Pokémon in each area.</SafariGuideRow>}
+          </div>
+        </section>
+        <section className="safari-guide-group" aria-label="Catch">
+          <h3>Catch</h3>
+          <div className="safari-guide-card">
+            <SafariGuideRow art={<ItemIcon id="oranberry" size={26}/>} title="Bait" tone="good">
+              <div className="safari-guide-effects"><span data-effect="good">Less likely to flee</span><span data-effect="warn">Harder to catch</span></div>
+              <span>Exception: bait can help catch very rare Pokémon such as Chansey.</span>
+            </SafariGuideRow>
+            <SafariGuideRow art={<ItemIcon id="hardstone" size={26}/>} title="Rock" tone="warn">
+              <div className="safari-guide-effects"><span data-effect="good">Easier to catch</span><span data-effect="warn">Much more likely to flee</span></div>
+              <span>Increases the chance of fleeing on the next turn.</span>
+            </SafariGuideRow>
+          </div>
+        </section>
+        <section className="safari-guide-group" aria-label="Rewards">
+          <h3>Rewards</h3>
+          <div className="safari-guide-card">
+            <SafariGuideRow art={<Icon name="research" size={21}/>} title="Warden reward"><span className="safari-guide-rp">+{WARDEN_RESEARCH_PER_CATCH} research points</span> per Pokémon caught.</SafariGuideRow>
+            <SafariGuideRow art={<Icon name="gift" size={21}/>} title="Hidden finds">Balls, stones, research, rare candies, and occasionally a rare egg.</SafariGuideRow>
+          </div>
+        </section>
+      </div>
+    </div>
+  </TipPopup>;
+}
+
 function Entry({ p, busy, onStep, location }) {
   const noTicket = !p.simulated && (p.tickets || 0) < 1;
-  const tip = useTip("safari");
+  const tip = useTip("safari:" + location, { covers: ["safari"] });
+  const areaCount = safariAreas(location, p).length;
+  const guideTitle = location === GREAT_MARSH_ID ? "How the Great Marsh works" : "How the Safari Zone works";
   return (
     <section className="panel safari-entry">
-      <TipPopup
-        tip={tip}
-        title="How the Safari Zone works"
-        points={[
-          `One ticket buys a run of ${SAFARI_SEARCHES} steps. Every walk or cast spends one, and some turn up items or nothing.`,
-          `Going to a different area costs ${SAFARI_TRAVEL} extra step. Sometimes the grass rustles hard, and a rarer Pokémon is more likely.`,
-          "To fish, first unlock the appropriate rod in this region. Available rods appear in areas where you can use them.",
-          `You get ${SAFARI_BALLS} Safari Balls, and no battles. Bait makes a Pokémon less likely to run, but harder to catch unless it is very rare (it can even help with Chansey). Rocks make it easier to catch but much more likely to run on the next turn.`,
-          ...(location === "johto-safari-zone" ? ["Johto's four habitats combine the original Safari areas. Pokémon change with the time of day, and former block encounters are rare finds."] : []),
-          "The Warden rewards what you catch.",
-        ]}
-      />
+      <SafariGuide tip={tip} location={location} areaCount={areaCount} guideTitle={guideTitle} />
       <header className="safari-entry-head">
-        <div>
-          <span className="eyebrow">SAFARI ZONE</span>
-          <h2>A short run, a few big decisions</h2>
-        </div>
-        <InfoButton onClick={tip.show} label="How the Safari Zone works" />
+        <h2>Safari run</h2>
+        <InfoButton onClick={tip.show} label={guideTitle} />
       </header>
-      <p className="muted safari-entry-copy">
-        One ticket buys a limited run. Explore the area, then choose how to approach each Pokémon: no battles, only Safari Balls, bait and rocks.
-      </p>
-      <dl className="safari-entry-stats">
-        <div>
-          <dt>Steps</dt>
-          <dd><Icon name="explore" size={20} /> {SAFARI_SEARCHES}</dd>
-        </div>
-        <div>
-          <dt>Safari Balls</dt>
-          <dd><ItemIcon id="safariball" size={24} /> {SAFARI_BALLS}</dd>
-        </div>
-        <div>
-          <dt>Cost</dt>
-          <dd><Icon name="ticket" size={20} /> 1</dd>
-        </div>
-      </dl>
-      <ul className="safari-entry-points">
-        <li><Icon name="explore" size={18} /> <span><strong>{safariAreas(location, p).length} {safariAreas(location, p).length === 1 ? "area" : "areas"}</strong> to explore, with Pokémon native to this location.{safariAreas(location, p).length > 1 ? ` Moving between areas costs ${SAFARI_TRAVEL} extra step.` : ""}</span></li>
-        <li><Icon name="research" size={18} /> <span><strong>The Warden</strong> pays {WARDEN_RESEARCH_PER_CATCH} research points for every Pokémon you catch.</span></li>
-        <li><Icon name="gift" size={18} /> <span><strong>Hidden finds</strong> turn up along the way: balls, stones, research, rare candies, and now and then a rare egg.</span></li>
-      </ul>
+      <SafariStats />
       <button type="button" className="btn primary safari-start" disabled={busy || noTicket} onClick={() => onStep("start", { location })}>
         Start a run · 1 ticket
       </button>
@@ -401,7 +426,7 @@ export default function SafariZone({ player: p, busy, onStep, location = SAFARI_
   return (
     <div className="safari-zone">
       {!run ? (
-        <Entry p={p} busy={busy} onStep={onStep} location={location} />
+        <Entry key={location} p={p} busy={busy} onStep={onStep} location={location} />
       ) : run.ended ? (
         <Report run={run} busy={busy} onStep={onStep} />
       ) : run.encounter || continued ? (

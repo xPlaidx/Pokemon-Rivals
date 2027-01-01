@@ -1,6 +1,6 @@
 # Pokémon Rivals game guide
 
-**Current release:** Main 5.10.0 and Beta 5.10.2. [Feature and release details](CURRENT_RELEASE.md).
+**Current release:** Main 5.11.0 and Beta 5.11.1. [Feature and release details](CURRENT_RELEASE.md).
 
 Updated December 30, 2026 for Main 5.6.0 and Beta 5.6.9. Features marked **Beta** require the current Beta app; shared server restrictions apply to online accounts regardless of app channel. See [current release](CURRENT_RELEASE.md) for exact updates and screenshots.
 
@@ -222,3 +222,30 @@ Use Settings for controls, motion, sound, appearance, idle preferences, notifica
 - Join this week: Eligible trainers may join midweek and start contributing immediately. A group project becomes active once three trainers enroll; prior contributions do not count toward a new group.
 - Membership cooldown: Leaving takes effect at the next weekly reset. Spend seven full days outside a group before joining or creating another; the invitation and group screens show your eligibility date.
 - Reward protection: Qualified rewards remain claimable during the following week, and each trainer can claim each weekly reward tier only once, even when group membership changes.
+
+## Beta 5.11.1 refinements
+
+### Idle Expeditions
+
+- Elite and Master everywhere: Once you defeat the Sinnoh Champion and fund the 10,000 RP Elite Expeditions project, every ordinary accessible idle destination supports Standard, Elite and Master. Existing entry costs, duration, catch boosts and cache limits are unchanged.
+- Clear tier benefits: Choose a tier in the planner to compare tickets, duration, estimated encounters, catch chance and qualifying cache rewards. Destination buttons stay compact.
+
+### Safari Zone
+
+- Compact entrances: All four Safari locations show the practical run stats and Start button. The full location-specific field guide appears on first visit and can be reopened from the round information button.
+
+### Battle Frontier
+
+- Cleaner entry screens: Compact team and rental requirements remain visible while the full facility rules live in their information guide. First-time guide behavior is unchanged.
+
+### World Tournament
+
+- Clearer registration: Solo and friend tournament team selection show the details needed for the next step, with full format rules available from the information button.
+
+### Co-op Research
+
+- Rules guide: General membership and weekly rewards rules open on first visit and are always available from the information button. Eligibility, deadlines and claim controls stay visible.
+
+### Interface
+
+- Consistent information buttons: Round information controls use one shared style across the app. The compact Ascension information button sits in the picker header and opens rules without expanding the picker.

@@ -5,7 +5,12 @@ import { ELITE_EXPEDITIONS_PROJECT, projectReady } from "./items.js";
 import { gameWeek } from "./reset-clock.js";
 import { grantRewards } from "./rewards.js";
 import { STACK_MAX } from "./stack.js";
+import { areaFor, tablesFor } from "./expeditions.js";
+import { areaUnlocked, approachBlock } from "./trainer-progress.js";
+import { gymAt } from "./trainers.js";
+import { isSafariLocation } from "./safari.js";
 
+// Compatibility-only list for apps connected to older servers.
 export const ELITE_DESTINATIONS = Object.freeze([
   "cerulean-cave", "johto-mt-silver", "johto-mt-silver-cave",
   "hoenn-sky-pillar", "sinnoh-stark-mountain",
@@ -18,7 +23,19 @@ export const IDLE_TIERS = Object.freeze({
 export const eliteChampion = p => regionChampion(p, "sinnoh");
 export const eliteUnlocked = p => eliteChampion(p) && projectReady(p, ELITE_EXPEDITIONS_PROJECT);
 export const eliteNominalEncounters = id => Math.floor(eliteTier(id).hours * 60 / 4.5);
-export const eliteDestination = id => ELITE_DESTINATIONS.includes(id);
+export const legacyEliteDestination = id => ELITE_DESTINATIONS.includes(id);
+// Mirror the ordinary Idle button's location and approach gates. Safari,
+// Gyms, inaccessible regions and methods with no currently available wild
+// tables are not ordinary idle destinations, even with the tier research.
+export function eliteDestination(id, p, method) {
+  const area = areaFor(id);
+  if (!area || isSafariLocation(area.id) || gymAt(area.id) || !areaUnlocked(p, area)) return false;
+  const chosen = method || area.defaultMethod;
+  return !!chosen && !approachBlock(p, chosen, area) && tablesFor(area.id, chosen, undefined, p).some(t => t.slots.length > 0);
+}
+export const eliteDestinationForClient = (p, id, method) => p?.eliteExpeditionLocationsVersion >= 1
+  ? eliteDestination(id, p, method)
+  : legacyEliteDestination(id);
 export const eliteTier = id => Object.hasOwn(IDLE_TIERS,id) ? IDLE_TIERS[id] : IDLE_TIERS.normal;
 // Keep the original idle adjustment (half the active chance), party bonus,
 // and all ball/status factors. Saved sessions carry their original tier rule;
@@ -33,7 +50,7 @@ export function assertIdleTier(p, body) {
   if (id !== "normal") {
     if (!eliteChampion(p)) throw Error("Become Sinnoh Champion to unlock Elite Expeditions.");
     if (!eliteUnlocked(p)) throw Error("Complete the 10,000 RP Elite Expeditions project at Oak’s Lab first.");
-    if (!eliteDestination(body.region)) throw Error("Choose an Elite Expedition destination.");
+    if (!eliteDestination(body.region, p, body.method)) throw Error("Choose an available ordinary idle expedition destination.");
     if (!Array.isArray(body.team)) throw Error("Choose your expedition party first.");
   }
   return IDLE_TIERS[id];

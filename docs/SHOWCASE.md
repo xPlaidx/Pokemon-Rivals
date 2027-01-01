@@ -1,6 +1,6 @@
 # Pokémon Rivals — gameplay showcase
 
-**Current live releases:** Main 5.10.0, Beta 5.10.2, shared server 5.10.2 and web 5.10.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
+**Current live releases:** Main 5.11.0, Beta 5.11.1, shared server 5.11.1 and web 5.11.0. Images below are representative synthetic gameplay captures; historical screenshots are labeled by version.
 
 
 <p align="center"><img src="images/icon.png" width="112" alt="Pokémon Rivals logo"></p>
@@ -165,6 +165,33 @@ Actual current app with synthetic test accounts. Messages keyboard and restored 
 Both channels now share the same game presentation. Actual promoted UI captures, all synthetic saves.
 
 <p align="center"><img src="images/latest-5.6.0/Expedition-Focus.png" width="190" alt="Expedition Focus"><img src="images/latest-5.6.0/Frontier.png" width="190" alt="Frontier"><img src="images/latest-5.6.0/Messages.png" width="190" alt="Messages"><img src="images/latest-5.6.0/Trainer-ID.png" width="190" alt="Trainer ID"></p>
+
+## Beta 5.11.1 information guide update
+
+### Idle Expeditions
+
+- Elite and Master everywhere: Once you defeat the Sinnoh Champion and fund the 10,000 RP Elite Expeditions project, every ordinary accessible idle destination supports Standard, Elite and Master. Existing entry costs, duration, catch boosts and cache limits are unchanged.
+- Clear tier benefits: Choose a tier in the planner to compare tickets, duration, estimated encounters, catch chance and qualifying cache rewards. Destination buttons stay compact.
+
+### Safari Zone
+
+- Compact entrances: All four Safari locations show the practical run stats and Start button. The full location-specific field guide appears on first visit and can be reopened from the round information button.
+
+### Battle Frontier
+
+- Cleaner entry screens: Compact team and rental requirements remain visible while the full facility rules live in their information guide. First-time guide behavior is unchanged.
+
+### World Tournament
+
+- Clearer registration: Solo and friend tournament team selection show the details needed for the next step, with full format rules available from the information button.
+
+### Co-op Research
+
+- Rules guide: General membership and weekly rewards rules open on first visit and are always available from the information button. Eligibility, deadlines and claim controls stay visible.
+
+### Interface
+
+- Consistent information buttons: Round information controls use one shared style across the app. The compact Ascension information button sits in the picker header and opens rules without expanding the picker.
 
 ## Beta 5.10.2 Co-op Research update
 

@@ -9,6 +9,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   PROJECTS,
+  ELITE_EXPEDITIONS_PROJECT,
   PROJECT_TRACKS,
   PROJECT_BONUS,
   ITEMS,
@@ -179,7 +180,10 @@ export default function OakLab({
   }, []);
   const labTip = useTip("oak-lab");
   const [tab,setTab]=useState("projects"), [query,setQuery]=useState(""), [status,setStatus]=useState("available");
-  const matches=g=>!query.trim()||[g.name,g.text].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const projectCopy=g=>g.id===ELITE_EXPEDITIONS_PROJECT&&p.eliteExpeditionLocationsVersion>=1
+    ? "Unlock Elite and Master at every available ordinary idle expedition destination. Longer trips give more encounters, boosted catch rates and a choice of completion cache rewards."
+    : ((p.martOrderPolicy===1&&specialStockCopy[g.id])||g.text);
+  const matches=g=>!query.trim()||[g.name,g.id===ELITE_EXPEDITIONS_PROJECT?projectCopy(g):g.text].join(" ").toLowerCase().includes(query.trim().toLowerCase());
   const visible = projectsFor(p);
   // Projects used to be hideable; every project now shows, whatever an older version stored on this device.
   const open = visible.filter((g) => projectAvailable(p, g) && !projectReady(p, g.id));
@@ -235,7 +239,7 @@ export default function OakLab({
               <h4>{g.name}</h4>
               {freshNow.current.includes(g.id) && <span className="new-quest-badge" role="status">New</span>}
             </div>
-            <p className="muted">{(p.martOrderPolicy === 1 && specialStockCopy[g.id]) || g.text}</p>
+            <p className="muted">{projectCopy(g)}</p>
             <TMStock project={g} player={p} />
           </div>
         </div>
@@ -273,7 +277,7 @@ export default function OakLab({
   const row=(g,completed=false)=><article key={g.id} className={`panel quest-card compact-project ${completed?"quest-done":""}`}>
       <div className="lab-project-head"><span className="quest-art"><ProjectIcon g={g} size={34}/></span><div>
       <div className="lab-project-title"><h4>{g.name}</h4><Icon name={completed?"check":"lock"} size={18}/></div>
-      <p className="muted">{g.text}</p>{completed?<TMStock project={g} player={p}/>:<NeedChips p={p} g={g}/>}</div></div>
+      <p className="muted">{g.id===ELITE_EXPEDITIONS_PROJECT?projectCopy(g):g.text}</p>{completed?<TMStock project={g} player={p}/>:<NeedChips p={p} g={g}/>}</div></div>
       {!completed&&<small className="muted">{g.cost.toLocaleString()} RP required</small>}
     </article>;
   return <SwipePage back={null} className="oak-lab objectives-lab-redesign">

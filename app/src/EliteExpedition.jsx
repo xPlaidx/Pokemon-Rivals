@@ -34,16 +34,20 @@ export function IdleTierSelector({ p, tier, onChange, bike }) {
           </button>
         ))}
       </div>
-      {tier !== "normal" && <div className="ix-elite-details">
-        <strong>{tier==="elite"?"Elite":"Master"} cache</strong>
-        <small>About {eliteNominalEncounters(tier)} total encounters · approximately +{eliteNominalEncounters(tier)-eliteNominalEncounters("normal")} additional vs Standard (~{eliteNominalEncounters("normal")}). {tier==="elite"?"+25%":"+50%"} catch chance per throw vs Standard; shiny odds unchanged. Complete the full expedition with at least {IDLE_TIERS[tier].minimum} encounters to choose one bonus reward.</small>
-        <div className="ix-elite-reward-preview">
-          <span><Icon name="research" size={20}/>{IDLE_TIERS[tier].research.toLocaleString()} RP</span>
-          <span><EggArt tier={IDLE_TIERS[tier].egg} size={22}/>{tier==="elite" ? "Rare" : "Legendary"} Egg</span>
-          <span><ItemIcon id="rarecandy" size={22}/>{IDLE_TIERS[tier].candies} Rare Candy</span>
-        </div>
-        {tier==="master" && <small>Legendary cache egg: {legendaryCacheAvailable(p) ? "1 available" : "Already claimed"} this week. Resets Monday, Central time.</small>}
-      </div>}
+      <div className="ix-elite-details ix-tier-benefits">
+        <small className="ix-tier-benefit-copy">{tier==="normal"
+          ? "Standard encounters · Normal catch chance"
+          : `+${Math.round((IDLE_TIERS[tier].catchMultiplier-1)*100)}% catch chance per throw · ~${eliteNominalEncounters(tier)-eliteNominalEncounters("normal")} more encounters`}</small>
+        {tier !== "normal" && <>
+          <small>Complete the full trip with {IDLE_TIERS[tier].minimum}+ encounters to choose one cache reward:</small>
+          <div className="ix-elite-reward-preview">
+            <span><Icon name="research" size={20}/>{IDLE_TIERS[tier].research.toLocaleString()} RP</span>
+            <span><EggArt tier={IDLE_TIERS[tier].egg} size={22}/>{tier==="elite"?"Rare":"Legendary"} Egg</span>
+            <span><ItemIcon id="rarecandy" size={22}/>{IDLE_TIERS[tier].candies} Rare Candy</span>
+          </div>
+          {tier==="master"&&<small>Legendary Egg: {legendaryCacheAvailable(p)?"Available this week":"Already claimed"} · Resets Monday CT</small>}
+        </>}
+      </div>
       {p.tickets < IDLE_TIERS[tier].tickets && <small role="status">You need {IDLE_TIERS[tier].tickets} tickets for this expedition.</small>}
       </div>
     </section>

@@ -116,8 +116,8 @@ export function FactoryFacility({ player: p, busy, onStart, onPick, onNext, onLe
       />
       {dialog==="format" && !run && <FrontierDialog label="Choose your rental format" eyebrow="BATTLE FACTORY" facility="factory" account={p} onClose={()=>setDialog(null)}>
        {p.frontierDoubles===1&&<FrontierFormat value={format} onChange={setFormat} disabled={busy}/>}
-       <p className="muted small">{format==="doubles"?"Four":"Three"} rentals at Lv. 50. {format==="doubles"?"First two lead. ":""}One swap after every victory.</p>
-       <small className="frontier-format-summary">Best streak: {(format==="doubles"?f.doubles?.best:f.best)||0}</small>
+       <p className="muted small frontier-picker-limits">Pick {formatTeamSize(format)} of 6 rentals · Lv. 50{format==="doubles"?" · First two lead":""}</p>
+       <small className="frontier-format-summary">Best streak: {(format==="doubles"?f.doubles?.best:f.best)||0} · {costLabel(p,"factory")}</small>
        <button className="btn primary" disabled={busy} onClick={async()=>{const response=await onStart(format);if(response?.ok)setDialog("pick")}}>Choose rentals</button>
       </FrontierDialog>}
       {dialog === "pick" && run?.phase === "pick" && <RentalPicker account={p} run={run} busy={busy} onClose={() => setDialog(null)} onConfirm={(indexes) => { setDialog(null); onPick(indexes); }} />}
@@ -196,7 +196,7 @@ function RentalPicker({ run, account, busy, onClose, onConfirm }) {
   const toggle = (i) => setPicked((now) => (now.includes(i) ? now.filter((x) => x !== i) : now.length >= size ? now : [...now, i]));
   return (
     <FrontierDialog label="Choose your rentals" eyebrow="BATTLE FACTORY" facility="factory" account={account} onClose={onClose}>
-      <p className="muted small">Pick {size} of these 6 rental Pokémon. {formatOf(run)==="doubles"?"First two selected lead. ":""}They are Lv. 50 and yours for this run only. After each win you may swap one for a Pokémon the beaten trainer used.</p>
+      <p className="muted small frontier-picker-limits">Pick {size} of 6 rentals · Lv. 50{formatOf(run)==="doubles"?" · First two lead":""}</p>
       {picked.length>=2&&<div className="roster-order-action"><small>{picked.length}/{size} selected</small><RosterOrder ids={picked} getMon={i=>{const v=frontierMonView("factory",run.rentals[i]);return {...v,label:speciesLabel(v.species),subtitle:v.item};}} onOrder={setPicked} busy={busy} leadCount={formatOf(run)==="doubles"?2:1}/></div>}
       <ul className="frontier-rentals" aria-label="Rental Pokémon">
         {run.rentals.map((mon, i) => {
@@ -271,7 +271,7 @@ export function HallSetup({ player: p, busy, onClose, onConfirm, ranked=false })
         </div>
         <div className="tower-setup-scroll">
           <h2>Pick your Pokémon</h2>
-          <p className="muted small">One Pokémon, at its own level. Before each battle you pick a type to face. Win to raise that type’s rank, and its challengers get stronger. No Bag items.</p>
+          <p className="muted small frontier-picker-limits">1 Pokémon · Its current level</p>
           <SourceTabs value={tab} onChange={setTab} />
           {tab === "collection" ? (
             <TeamPicker player={p} selected={picked} max={1} busy={busy} onToggle={toggle} canPick={c=>!frontierReservationReason(p,c.id,"hall")} note={c=>frontierReservationReason(p,c.id,"hall")}/>

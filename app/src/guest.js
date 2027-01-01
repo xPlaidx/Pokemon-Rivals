@@ -242,7 +242,7 @@ function details(p) {
     ...view,
     idleExpedition: idleView(p, { Battle, dex }),
     idleSecond: p.idleSecond ? idleView(p, { Battle, dex }, Date.now(), p.idleSecond) : null,
-    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, expeditionFocusVersion: 1,
+    parallelIdleVersion: 1, idleSpecialBallsVersion: 1, eliteExpeditionsVersion: 1, eliteExpeditionLocationsVersion: 1, expeditionFocusVersion: 1,
     guest: true,
     expandableBoxes: 1,
     expandableBuilds: 1,

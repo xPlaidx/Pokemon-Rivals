@@ -6,6 +6,7 @@ import RewardChips from "./RewardChips";
 import {nextWeekReset} from "../shared/reset-clock.js";
 
 import {SwipePage} from "./ui";
+import {InfoButton,TipPopup,useTip} from "./Tips";
 import "./cooperative-research-preview.css";
 
 // The server owns membership, weekly rolls, progress and claims.
@@ -54,6 +55,7 @@ export default function CooperativeResearch({online,research,busy,blocked}){
  const [sheet,setSheet]=useState(null),[actionError,setActionError]=useState(""),[groupName,setGroupName]=useState(""),[history,setHistory]=useState(false),[receipt,setReceipt]=useState([]);
  const cache=research||offlineResearch;
  const {data,error,saving}=useSyncExternalStore(cache.subscribe,cache.getSnapshot,cache.getSnapshot);
+ const rulesTip=useTip("cooperative-research",{ready:online&&!!data});
  const {refresh,action}=cache;
  useEffect(()=>{
   if(!online)return;
@@ -65,6 +67,12 @@ export default function CooperativeResearch({online,research,busy,blocked}){
  },[online,refresh]);
  const act=async body=>{if(saving||busy||!action)return false;setActionError("");try{const result=await action(body);if(!result?.ok)throw Error(result?.error);if(body.action==="claim")setReceipt(result.claimed||[]);return true}catch(e){setActionError(e.message||"Could not save. Try again.");return false}};
  const membershipPolicy=data?.membershipPolicy,canJoin=membershipPolicy?.canJoin!==false, immediateMembership=membershipPolicy?.version===2;
+ const rulePoints=[
+  "Private groups of 3–4 friends work on a rotating weekly project. Only group members see names and contributions, not collections or builds.",
+  immediateMembership?"Eligible trainers may join midweek. Only new contributions count. Participation changes and departures take effect at the Monday reset (Central).":"Three enrolled trainers are needed at the Monday reset (Central). Accepted invitations, participation changes and departures take effect next week.",
+  "Contribute at least 10% of the group goal to qualify for unlocked milestones. Qualified rewards stay claimable through the following week.",
+  immediateMembership?"Each weekly reward tier can be claimed only once across groups. After leaving, spend seven full days outside a group before creating or joining another.":"Each unlocked reward tier can be claimed once. Progress resets weekly.",
+ ];
  const g=data?.group,project=history&&data?.previous?data.previous:data?.project;
  const {tier,objective,goal=1,need=1,milestones=[],members=[],total=0,mine=0}=project||{};
  const eligible=mine>=need, remaining=Math.max(0,need-mine), reached=milestones.filter(m=>m.target<=total);
@@ -73,14 +81,15 @@ export default function CooperativeResearch({online,research,busy,blocked}){
  if(!online)return <section className="panel coop-objective"><h3>Cooperative research</h3><p>Sign in to an online trainer account to join a private group and earn weekly rewards. Guest and simulation saves cannot contribute.</p></section>;
  if(!data)return error?<section className="panel coop-objective" aria-label="Cooperative research"><h3>Research unavailable</h3>{err}</section>:<ResearchPlaceholder/>;
  return <section className="coop-research" aria-label="Cooperative research">
+   <TipPopup tip={rulesTip} title="Co-op Research rules" points={rulePoints} icon="friends"/>
    {err}
    {g?<div className="coop-group panel">
     <div className="coop-group-top"><div className="coop-group-icon"><Icon name="friends" size={24}/></div><div className="coop-group-title"><small>YOUR RESEARCH GROUP</small><h2>{g.name}</h2><span className="coop-group-subtitle"><strong>{g.nextSize}/4 trainers</strong><i/> <Icon name="lock" size={12}/> Private</span></div><button className="btn secondary coop-manage" type="button" onClick={()=>setSheet("group")}>Manage</button></div>
-   </div>:<div className="panel coop-objective"><h3>Start a research group</h3><p>Invite friends to complete a randomly selected weekly research project together. Three enrolled trainers are needed; up to four may join.</p>{immediateMembership&&<div className="coop-eligibility" data-qualified={canJoin}><Icon name={canJoin?"check":"lock"} size={20}/><div><strong>{canJoin?"Eligible to join now":"Group cooldown"}</strong><small>{canJoin?"Join midweek. Only new contributions qualify.":"Eligible "+joinDate(membershipPolicy.eligibleAt)}</small></div></div>}<label>Group name<input type="text" maxLength={24} value={groupName} onChange={e=>setGroupName(e.target.value)} placeholder="Fieldwork Crew"/></label><button className="btn primary" disabled={saving||busy||!groupName.trim()||!canJoin} onClick={()=>act({action:"create",name:groupName})}>Create group</button></div>}
+   </div>:<div className="panel coop-objective"><div className="coop-rules-heading"><h3>Start a research group</h3><InfoButton onClick={rulesTip.show} label="Co-op Research rules"/></div>{immediateMembership&&<div className="coop-eligibility" data-qualified={canJoin}><Icon name={canJoin?"check":"lock"} size={20}/><div><strong>{canJoin?"Eligible to join now":"Group cooldown"}</strong>{!canJoin&&<small>{"Eligible "+joinDate(membershipPolicy.eligibleAt)}</small>}</div></div>}<label>Group name<input type="text" maxLength={24} value={groupName} onChange={e=>setGroupName(e.target.value)} placeholder="Fieldwork Crew"/></label><button className="btn primary" disabled={saving||busy||!groupName.trim()||!canJoin} onClick={()=>act({action:"create",name:groupName})}>Create group</button></div>}
    {data.incoming.length>0&&<section className="panel coop-objective"><h3>Group invitations</h3>{data.incoming.map(i=><div className="coop-group-member" key={i.groupId}><FriendAvatar name={i.inviter} avatar={i.avatar} size={36}/><div><strong>{i.name}</strong><small>Invited by {i.inviter}</small>{immediateMembership&&<small>{!canJoin?"Eligible "+joinDate(membershipPolicy.eligibleAt):i.starts===data.week?"Join this week":"Starts "+startDate(i.starts)}</small>}</div><div><button className="btn primary" disabled={saving||busy||!!g||!canJoin} onClick={()=>act({action:"accept",groupId:i.groupId})}>Join</button><button className="btn secondary" disabled={saving||busy} onClick={()=>act({action:"decline",groupId:i.groupId})}>Decline</button></div></div>)}</section>}
    {data.previous&&<button className="btn secondary" onClick={()=>setHistory(v=>!v)}>{history&&data?.previous?"View current week":"View last week's rewards"}</button>}
-   <div className="coop-week-row"><h2>{history&&data?.previous?"Last week's project":"Weekly project"}</h2><Countdown/></div>
-   {!project&&g&&<div className="panel coop-objective"><h3>{immediateMembership&&g.starts===data.week?"Waiting for trainers":"Waiting for the next project"}</h3><p>{immediateMembership?(g.starts===data.week?"A weekly project starts when three trainers are enrolled.":"Your membership begins "+startDate(g.starts)+"."):"At least three enrolled trainers must be in the group at the Monday reset. Group changes and opt-in apply next week."}</p></div>}
+   <div className="coop-week-row"><div className="coop-rules-heading"><h2>{history&&data?.previous?"Last week's project":"Weekly project"}</h2>{g&&<InfoButton onClick={rulesTip.show} label="Co-op Research rules"/>}</div><Countdown/></div>
+   {!project&&g&&<div className="panel coop-objective"><h3>{immediateMembership&&g.starts===data.week?"Waiting for trainers":"Waiting for the next project"}</h3><p>{immediateMembership?(g.starts===data.week?"Three enrolled trainers needed to start.":"Your membership begins "+startDate(g.starts)+"."):"Three enrolled trainers needed at the Monday reset."}</p></div>}
    {project&&<div className="coop-body-grid">
     <article className="panel coop-objective">
       <div className="coop-hero">
@@ -123,7 +132,7 @@ export default function CooperativeResearch({online,research,busy,blocked}){
        <div className="coop-tier-content"><div className="coop-tier-head"><strong>{m.target} {objective.unit}</strong><StatusPill kind={done?"muted":reached?(eligible?"good":"warning"):"muted"}>{done?"Claimed":reached?(eligible?"Ready":"Unlocked"):"Locked"}</StatusPill></div><small>{m.title}</small><RewardChips reward={m.reward}/></div>
      </article>})}
      </div>
-     {receipt.length>0&&<div role="status" className="coop-eligibility"><Icon name="check" size={20}/><div><strong>Rewards collected</strong>{receipt.map((r,i)=><RewardChips key={i} reward={r}/>)}</div></div>}{err}<p className="coop-sheet-note">Contribute at least 10% of the group goal ({need} {objective.unit}) to claim each unlocked reward once{immediateMembership?", across all groups":""}. Progress resets weekly.</p>
+     {receipt.length>0&&<div role="status" className="coop-eligibility"><Icon name="check" size={20}/><div><strong>Rewards collected</strong>{receipt.map((r,i)=><RewardChips key={i} reward={r}/>)}</div></div>}{err}
      <div className="coop-sheet-footer"><button className="btn primary" disabled={!ready.length||busy||saving||blocked} type="button" onClick={()=>act({action:"claim",week:project.week})}>{ready.length?"Claim "+ready.length+(ready.length===1?" reward":" rewards"):!eligible?`Need ${remaining} more ${remaining===1?objective.singular:objective.unit}`:reached.length?"Rewards claimed":"No unlocked rewards"}</button><Countdown/></div>
    </ResearchSheet>}
    {sheet==="group"&&g&&<ResearchSheet title="Research group" onClose={()=>setSheet(null)}>
@@ -134,8 +143,7 @@ export default function CooperativeResearch({online,research,busy,blocked}){
      {g.canManage&&g.nextSize+g.invites.length<4&&<div className="coop-group-member"><span className="coop-empty-seat"><Icon name="plus" size={19}/></span><div><strong>Open spot</strong><small>Invite an accepted friend</small></div><button className="btn secondary" onClick={()=>setSheet("invite")}>Invite</button></div>}
     </div>
     {!g.leaving&&<div className="coop-settings-row"><div><strong>Join next week’s project</strong><small>Participation changes take effect on Monday.</small></div><button type="button" role="switch" aria-label="Join next week's project" aria-checked={g.nextOptIn} disabled={saving||busy} className="coop-toggle" onClick={()=>act({action:"optIn",enabled:!g.nextOptIn})}><span/></button></div>}
-    <p className="coop-sheet-note"><Icon name="shield" size={17}/> Only group members can see names and project contributions. Your collection, builds and other activity stay private.</p>
-    {err}<button className="btn secondary" disabled={saving||busy} onClick={()=>act({action:g.leaving?"stay":"leave"}).then(ok=>{if(ok&&!g.leaving)setSheet(null)})}>{g.leaving?"Stay in group":"Leave after this week"}</button>
+    {err}{immediateMembership&&!g.leaving&&<p className="coop-sheet-note">Leaving begins a seven-day cooldown after the weekly reset.</p>}<button className="btn secondary" disabled={saving||busy} onClick={()=>act({action:g.leaving?"stay":"leave"}).then(ok=>{if(ok&&!g.leaving)setSheet(null)})}>{g.leaving?"Stay in group":"Leave after this week"}</button>
     {g.leaving&&<p role="status" className="coop-sheet-note">You will leave at the next weekly reset. Eligible rewards can be claimed through the following week.{immediateMembership&&g.departureEligibleAt&&<><br/>Eligible to join another group {joinDate(g.departureEligibleAt)}.</>}</p>}
    </ResearchSheet>}
    {sheet==="invite"&&g&&<ResearchSheet title="Invite a friend" onClose={()=>setSheet("group")}>

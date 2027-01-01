@@ -3,8 +3,8 @@
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.10.0" src="https://img.shields.io/badge/Main-5.10.0-275775">
-  <img alt="Beta 5.10.2" src="https://img.shields.io/badge/Beta-5.10.2-4b81a5">
+  <img alt="Main 5.11.0" src="https://img.shields.io/badge/Main-5.11.0-275775">
+  <img alt="Beta 5.11.1" src="https://img.shields.io/badge/Beta-5.11.1-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -86,7 +86,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.10.0** (637), Beta **5.10.2** (641), shared server **5.10.2** (640), web **5.10.0** (637). [Release details](docs/CURRENT_RELEASE.md).
+Main **5.11.0** (642), Beta **5.11.1** (644), shared server **5.11.1** (643), web **5.11.0** (642). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -109,6 +109,33 @@ Use **Settings → Help → Feedback** in the app or [open an issue](https://git
 The [screened source snapshot](app) is provided for reference. Private operational details, credentials, live server data, personal information and signed installation packages are not distributed here. See [Public source notes](app/PUBLIC_SOURCE.md).
 
 Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon names, characters, art and audio belong to their respective rights holders. See [Credits & legal](docs/CREDITS.md).
+
+## Beta 5.11.1 — Idle expedition tiers and unified information guides
+
+### Idle Expeditions
+
+- Elite and Master everywhere: Once you defeat the Sinnoh Champion and fund the 10,000 RP Elite Expeditions project, every ordinary accessible idle destination supports Standard, Elite and Master. Existing entry costs, duration, catch boosts and cache limits are unchanged.
+- Clear tier benefits: Choose a tier in the planner to compare tickets, duration, estimated encounters, catch chance and qualifying cache rewards. Destination buttons stay compact.
+
+### Safari Zone
+
+- Compact entrances: All four Safari locations show the practical run stats and Start button. The full location-specific field guide appears on first visit and can be reopened from the round information button.
+
+### Battle Frontier
+
+- Cleaner entry screens: Compact team and rental requirements remain visible while the full facility rules live in their information guide. First-time guide behavior is unchanged.
+
+### World Tournament
+
+- Clearer registration: Solo and friend tournament team selection show the details needed for the next step, with full format rules available from the information button.
+
+### Co-op Research
+
+- Rules guide: General membership and weekly rewards rules open on first visit and are always available from the information button. Eligibility, deadlines and claim controls stay visible.
+
+### Interface
+
+- Consistent information buttons: Round information controls use one shared style across the app. The compact Ascension information button sits in the picker header and opens rules without expanding the picker.
 
 ## Beta 5.10.2 — Co-op Research membership and rewards
 

@@ -1,0 +1,110 @@
+/* All standalone information controls follow the Safari guide treatment.
+   Direct, sole glyph only: text buttons and decorative/status glyphs retain
+   their layout. The dimensional declarations deliberately normalize legacy
+   local icon-button widths/heights in dense dialogs and facility headings. */
+button:has(> svg[data-info-glyph]:only-child) {
+  box-sizing: border-box;
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  padding: 0 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 50% !important;
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+  align-self: center !important;
+  cursor: pointer;
+}
+button:has(> svg[data-info-glyph]:only-child) > svg {
+  width: 22px !important;
+  height: 22px !important;
+  flex: none;
+}
+button:has(> svg[data-info-glyph]:only-child)[aria-expanded="true"] {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+button:has(> svg[data-info-glyph]:only-child):active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+}
+button:has(> svg[data-info-glyph]:only-child):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:has(> svg[data-info-glyph]:only-child):disabled { cursor: default; }
+/* Fixed-width rails must reserve the same full target. */
+html body .friend-roster-heading { grid-template-columns: 44px minmax(0,1fr) 44px; }
+html body .pyramid-page .pyramid-daycare-move-card {
+  grid-template-columns: minmax(0,1fr) 50px;
+}
+html body .pyramid-page .pyramid-daycare-move-card > button:has(> svg[data-info-glyph]:only-child) {
+  justify-self: center;
+}
+
+/* Ascension's compact section header has a separately hit-testable
+   disclosure and info target. The visual circle is 26px; the button
+   retains a 44px accessible touch surface. */
+.pyramid-ascension-header {
+  display: grid;
+  grid-template-columns: max-content 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+.pyramid-ascension-header > strong {
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+.pyramid-ascension-header > .pyramid-ascension-disclosure {
+  justify-content: flex-end;
+  min-width: 0;
+}
+html body .pyramid-ascension-header > .pyramid-ascension-info-button:has(> svg[data-info-glyph]:only-child) {
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 1;
+  position: relative;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .pyramid-ascension-header > .pyramid-ascension-info-button::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: none;
+}
+html body .pyramid-ascension-header > .pyramid-ascension-info-button > svg {
+  position: relative;
+  width: 16px !important;
+  height: 16px !important;
+}
+html body .pyramid-ascension-header > .pyramid-ascension-info-button[aria-expanded="true"]::before {
+  border-color: var(--accent);
+}
+html body .pyramid-ascension-header > .pyramid-ascension-info-button:active::before {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.pyramid-ascension-picker > .pyramid-ascension-rules:not([hidden]) {
+  margin: 0 0 9px;
+}
+.pyramid-ascension-picker > .pyramid-ascension-rules[hidden] { display: none; }
+@media (max-width: 360px) {
+  .pyramid-ascension-header > strong { font-size: 1rem; }
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .pyramid-ascension-header { column-gap: 4px; }
+  .pyramid-ascension-header > strong { font-size: .95rem; }
+  .pyramid-ascension-header .pyramid-ascension-disclosure-rank { font-size: .9rem; gap: 5px; }
+}

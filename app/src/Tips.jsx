@@ -90,20 +90,20 @@ export function InfoButton({ onClick, label = "How this works" }) {
     </button>
   );
 }
-export function TipPopup({ tip, title, points, icon = "info" }) {
+export function TipPopup({ tip, title, points, icon = "info", className = "", children }) {
   if (!tip.open) return null;
   return createPortal(
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && tip.close()}>
-      <div className="panel modal tip-popup" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`panel modal tip-popup${className ? " " + className : ""}`} role="dialog" aria-modal="true" aria-label={title}>
         <span className="tip-badge">
           <Icon name={icon} size={26} />
         </span>
         <h2>{title}</h2>
-        <ul>
+        {children ?? <ul>
           {points.map((p) => (
             <li key={p}>{p}</li>
           ))}
-        </ul>
+        </ul>}
         <button className="btn primary" autoFocus onClick={tip.close}>
           Got it
         </button>

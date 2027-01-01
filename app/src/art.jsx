@@ -222,6 +222,7 @@ export function Icon({ name, size = 20, ...props }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-info-glyph={name === "info" ? "" : undefined}
       {...props}
     >
       <path d={iconPaths[name] || iconPaths.spark} />

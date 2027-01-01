@@ -32,6 +32,17 @@ const GUIDE = {
  ["bag","Spend Castle Points",`Earn ${CASTLE_POINTS_PER_WIN} Castle Points per Singles win or ${CASTLE_DOUBLES_POINTS_PER_WIN} per Doubles win. At the desk, spend 6 to heal or revive, 4 to restore PP, 3 to scout, or 4 to borrow a Sitrus Berry for the next battle.`],
  ["star","Build a streak","Seven battles per round; BP for wins and completed rounds. Darach awaits at wins 21 and 49 for Silver and Gold Symbols. "+entry]
  ]},
+ "tournament-solo":{name:"World Tournament",rows:[
+ ["star","Qualify for Worlds","Win the four regional cups in the same battle format to qualify for the World Championship."],
+ ["collection","Choose your team","In Singles choose three different Pokémon; in Doubles choose four (the first two lead). Pokémon battle at Lv. 50, held items must be unique, the Bag is unavailable and your team heals between matches."],
+ ["battle","World Championship preview","In competitive Worlds, register six different Pokémon with unique held items. Before each match, see the opponent’s six, then pick your three or four. Their lineup is locked and remains hidden until battle."],
+ ["shield","Win the cup","Each win moves you to the next round; a loss eliminates you. Competitive trainers bring stronger sets and smarter switches in later rounds. First clears award titles and ribbons or a Hall of Fame entry; repeat clears can earn BP under the daily cap."]
+ ]},
+ "tournament-friends":{name:"Friends bracket",rows:[
+ ["friends","Invite friends","Invite one to three friends to a private four-trainer bracket. CPU trainers fill empty seats."],
+ ["collection","Lock your team","Choose three different Pokémon in Singles or four in Doubles (first two lead). Pokémon battle at Lv. 50, held items must be unique, the Bag is unavailable, and teams heal between matches."],
+ ["battle","Advance through the bracket","Win a semifinal to advance to the final. Results are recorded; no BP is awarded."]
+ ]},
  arcade:{name:"Battle Arcade",rows:[
  ["collection","Set your lineup",team],
  ["battle","Stop the board","Before each fight, stop the moving marker to determine the starting condition: neutral, rain, sun, sand or hail. The effect applies to both sides."],
@@ -68,9 +79,9 @@ export function FrontierGuide({facility,first=false,onClose,onContinue,origin=nu
   </section>
  </div>,document.body);
 }
-export function FrontierGuideButton({facility,account,busy=false}){
+export function FrontierGuideButton({facility,account,busy=false,pageUnderlay=false}){
  const [visible,setVisible]=useState(null);const info=GUIDE[facility];if(!info)return null;
- return <><button type="button" className="icon-button frontier-guide-button" disabled={busy} aria-label={"How to play "+info.name} onClick={e=>setVisible({origin:e.currentTarget,underlay:e.currentTarget.closest(".catch-summary-backdrop")})}><Icon name="info" size={20}/></button>{visible&&<FrontierGuide facility={facility} origin={visible.origin} underlay={visible.underlay} onClose={()=>setVisible(null)} onContinue={()=>{readFrontierGuide(facility,account);setVisible(null)}}/>}</>;
+ return <><button type="button" className="icon-button frontier-guide-button" disabled={busy} aria-label={"How to play "+info.name} onClick={e=>setVisible({origin:e.currentTarget,underlay:e.currentTarget.closest(".catch-summary-backdrop")||(pageUnderlay?e.currentTarget.closest(".tournament-page"):null)})}><Icon name="info" size={20}/></button>{visible&&<FrontierGuide facility={facility} origin={visible.origin} underlay={visible.underlay} onClose={()=>setVisible(null)} onContinue={()=>{readFrontierGuide(facility,account);setVisible(null)}}/>}</>;
 }
 export function useFrontierGuide(account){
  const [pending,setPending]=useState(null);

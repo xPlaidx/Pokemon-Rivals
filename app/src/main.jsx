@@ -223,6 +223,7 @@ import "./objectives.css";
 import "./refreshed-motion.css";
 import "./layout-preferences.css";
 import "./interface-polish.css";
+import "./info-controls.css";
 import { HomeDashboard, QuestRings } from "./home-dashboard";
 import { useWelcomeBack } from "./welcome-back";
 import StorageBoard from "./StorageBoard";
