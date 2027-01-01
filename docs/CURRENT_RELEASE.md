@@ -1,13 +1,13 @@
-# Current release — December 31, 2026
+# Current release — January 1, 2027
 
 [Explore the screenshot showcase](SHOWCASE.md).
 
 | Channel | Version | Build |
 | --- | --- | --- |
-| Main | **5.11.0** | **642** |
-| Beta | **5.10.2** | **641** |
-| Shared game server | 5.10.2 | 640 |
-| Web | 5.11.0 | 642 |
+| Main | **5.12.0** | **647** |
+| Beta | **5.12.0** | **648** |
+| Shared game server | 5.11.2 | 645 |
+| Web | 5.12.0 | 647 |
 
 This is the public game showcase and screened reference for privately distributed releases. Main 5.11.0 promotes the approved Beta gameplay features; the web channel now follows Main releases.
 
@@ -108,3 +108,26 @@ Verification: 33 backend smoke checks, 9 release metadata checks, 14 integrated 
 
 <p align="center"><img src="images/latest-5.8.1/recap.png" width="193" alt="Recap"><img src="images/latest-5.8.1/payout.png" width="193" alt="Payout"><img src="images/latest-5.8.1/summit.png" width="193" alt="Summit"></p>
 <p align="center"><img src="images/latest-5.8.1/item.png" width="193" alt="Item"></p>
+
+
+# Main 5.12.0 (build 647)
+
+- Eligible pre-evolution moves remain learnable after evolution, and compatible same-species Day Care move transfers are available.
+- Competitive builds offer tutor moves and saved teams support per-slot held items without changing the original Pokémon or build.
+- Nature Mint lists scroll throughout the selector.
+- Restore Motion plays battle animations by default even when Reduce Motion is enabled.
+- Elite and Master idle expeditions span accessible ordinary routes. Safari, Frontier, tournament and co-op information guides use compact, consistent controls.
+
+Main and web keep the existing Battle Pyramid progression and routes. The separate Beta build retains its experimental Pyramid overhaul. This public showcase contains release notes only; installers remain private.
+
+
+# Beta 5.12.0 (build 648)
+
+Includes the Main 5.12.0 quality-of-life fixes, plus an experimental Battle Pyramid overhaul:
+
+- Five connected lanes with varied room types, branching junctions and distinct Champion tactics.
+- Ten new Pact relics and eight Champion relics, each offering strategic benefits or tradeoffs.
+- Expanded Mystery Events, shop rerolls, relic upgrades and additional battle rewards.
+- New tactical conditions at higher Ascensions and expanded Day Care options.
+
+Existing climbs retain their original rules. The 30-floor structure and A10 maximum remain. The experimental overhaul is exclusive to Beta; Main and web retain the existing Pyramid. Installers remain private.

@@ -3,8 +3,8 @@
 <p align="center"><strong>Collect. Explore. Train. Compete.</strong></p>
 <p align="center">A cartridge-inspired Pokémon adventure across four regions, designed for iPhone, iPad and web.</p>
 <p align="center">
-  <img alt="Main 5.11.0" src="https://img.shields.io/badge/Main-5.11.0-275775">
-  <img alt="Beta 5.10.2" src="https://img.shields.io/badge/Beta-5.10.2-4b81a5">
+  <img alt="Main 5.12.0" src="https://img.shields.io/badge/Main-5.12.0-275775">
+  <img alt="Beta 5.12.0" src="https://img.shields.io/badge/Beta-5.12.0-4b81a5">
   <img alt="iOS and iPadOS 15+" src="https://img.shields.io/badge/iOS%20%2B%20iPadOS-15%2B-19354d">
   <img alt="Non-commercial fan project" src="https://img.shields.io/badge/fan%20project-not%20for%20sale-lightgrey">
 </p>
@@ -62,7 +62,7 @@ Gallery captures use actual promoted gameplay UI and synthetic accounts and save
 
 ## Current release
 
-Main **5.11.0** (642), Beta **5.10.2** (641), shared server **5.10.2** (640), web **5.11.0** (642). [Release details](docs/CURRENT_RELEASE.md).
+Main **5.12.0** (647), Beta **5.12.0** (648), shared server **5.11.2** (645), web **5.12.0** (647). [Release details](docs/CURRENT_RELEASE.md).
 
 ## Explore the documentation
 
@@ -155,3 +155,8 @@ Pokémon Rivals is not affiliated with, endorsed or sponsored by Nintendo, Creat
 - Stable swipe-back: Battles cards retain their layout while dragging back from venues or stats. Cancel or complete without changing tab bar position, card sizing or saved scroll.
 
 Earlier synthetic screenshots remain labeled by release. [Full release details](docs/CURRENT_RELEASE.md).
+
+
+## Main 5.12.0 — Competitive quality of life
+
+See [Main release notes](docs/releases/main-5.12.0.md) and [Beta release notes](docs/releases/beta-5.12.0.md).
